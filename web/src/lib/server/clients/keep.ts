@@ -58,6 +58,16 @@ export interface PlanMappingUpdate {
 	apiKeyRateLimit?: ApiKeyRateLimit | null
 }
 
+// design/adrs/0107: one of the tenant's active Stripe prices, as keep lists
+// them for the plan-mapping form to choose from.
+export interface StripePriceListing {
+	id: string
+	productName: string
+	unitAmount: number | null
+	currency: string
+	interval: 'day' | 'week' | 'month' | 'year' | null
+}
+
 export interface StripeConfigStatus {
 	configured: boolean
 }
@@ -82,6 +92,7 @@ export class KeepNotFoundError extends Error {}
 export interface KeepClient {
 	getStripeConfig(tenantSlug: string): Promise<StripeConfigStatus | null>
 	setStripeConfig(tenantSlug: string, input: StripeConfigInput): Promise<StripeConfigStatus>
+	listStripePrices(tenantSlug: string): Promise<StripePriceListing[]>
 	listPlanMappings(tenantSlug: string, status?: 'active' | 'retired' | 'all'): Promise<PlanMapping[]>
 	getPlanMapping(tenantSlug: string, id: string): Promise<PlanMapping | null>
 	createPlanMapping(tenantSlug: string, input: PlanMappingInput): Promise<PlanMapping>
@@ -137,6 +148,9 @@ export function createKeepClient(options: CreateKeepClientOptions): KeepClient {
 		},
 		setStripeConfig(tenantSlug, input) {
 			return request('PATCH', `/tenants/${tenantSlug}/stripe-config`, input)
+		},
+		listStripePrices(tenantSlug) {
+			return request('GET', `/tenants/${tenantSlug}/stripe-prices`)
 		},
 		listPlanMappings(tenantSlug, status) {
 			const query = status ? `?status=${status}` : ''

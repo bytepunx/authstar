@@ -7,6 +7,7 @@ import {
 	type PlanMappingInput,
 	type PlanMappingUpdate,
 	type StripeConfigInput,
+	type StripePriceListing,
 } from '../../src/lib/server/clients/keep'
 
 // Mirrors fake-tower-client.ts's own conventions exactly -- an in-memory
@@ -20,6 +21,10 @@ export interface FakeKeepClientOptions {
 	rejectMutations?: boolean
 	/** Force every call to fail with this status, as keep does when it is down (500). */
 	failWithStatus?: number
+	/** The tenant's active Stripe prices, as keep's stripe-prices route lists them. */
+	stripePrices?: StripePriceListing[]
+	/** Make listStripePrices fail as keep would, with this status (409 no config, 502 Stripe failed). */
+	stripePricesStatus?: number
 }
 
 export function createFakeKeepClient(options: FakeKeepClientOptions = {}) {
@@ -34,6 +39,12 @@ export function createFakeKeepClient(options: FakeKeepClientOptions = {}) {
 			if (options.rejectMutations) throw new KeepRequestError('rejected', 400)
 			configured = true
 			return { configured: true }
+		}),
+		listStripePrices: vi.fn(async (_tenantSlug: string) => {
+			if (options.stripePricesStatus) {
+				throw new KeepRequestError(`keep: stripe-prices -> ${options.stripePricesStatus}`, options.stripePricesStatus)
+			}
+			return options.stripePrices ?? []
 		}),
 		listPlanMappings: vi.fn(async (_tenantSlug: string, status?: 'active' | 'retired' | 'all') => {
 			const all = [...mappings.values()]
@@ -111,6 +122,17 @@ export function fakePlanMapping(overrides: Partial<PlanMapping> = {}): PlanMappi
 		currency: 'usd',
 		interval: 'month',
 		status: 'active',
+		...overrides,
+	}
+}
+
+export function fakeStripePrice(overrides: Partial<StripePriceListing> = {}): StripePriceListing {
+	return {
+		id: 'price_pro',
+		productName: 'Pro',
+		unitAmount: 1200,
+		currency: 'usd',
+		interval: 'month',
 		...overrides,
 	}
 }

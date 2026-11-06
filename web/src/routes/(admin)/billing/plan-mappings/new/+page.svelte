@@ -1,10 +1,25 @@
 <script lang="ts">
 	import { enhance } from '$app/forms'
 	import SubmitButton, { pendingSubmit } from '$lib/components/SubmitButton.svelte'
-	import type { ActionData } from './$types'
+	import type { ActionData, PageData } from './$types'
 
-	let { form }: { form: ActionData } = $props()
+	let { data, form }: { data: PageData; form: ActionData } = $props()
 	const pending = $state<Record<string, boolean>>({})
+
+	type StripePriceListing = PageData['prices'][number]
+
+	// Stripe amounts are in the currency's smallest unit; Intl knows how many
+	// decimals each currency has, so zero-decimal currencies come out right.
+	function priceLabel(price: StripePriceListing): string {
+		const currency = price.currency.toUpperCase()
+		let amount = 'variable amount'
+		if (price.unitAmount !== null) {
+			const format = new Intl.NumberFormat('en', { style: 'currency', currency, currencyDisplay: 'code' })
+			const decimals = format.resolvedOptions().maximumFractionDigits ?? 2
+			amount = format.format(price.unitAmount / 10 ** decimals)
+		}
+		return `${price.productName} — ${amount}${price.interval ? ` / ${price.interval}` : ''}`
+	}
 </script>
 
 <h1 class="text-xl font-semibold">New plan mapping</h1>
@@ -14,11 +29,28 @@
 {/if}
 
 <form method="POST" use:enhance={pendingSubmit(pending, 'create')} class="mt-4 flex max-w-xl flex-col gap-4">
+	{#if data.pricesNotice}
+		<p class="rounded bg-amber-50 p-3 text-sm text-amber-800" role="status">{data.pricesNotice}</p>
+	{/if}
+
+	{#if data.prices.length > 0}
+		<label class="flex flex-col gap-1 text-sm">
+			Stripe price
+			<select name="stripePriceChoice" class="rounded border border-slate-300 px-2 py-1">
+				<option value="" selected={!form?.values?.stripePriceChoice}>Choose one of your active prices</option>
+				{#each data.prices as price (price.id)}
+					<option value={price.id} selected={form?.values?.stripePriceChoice === price.id}>{priceLabel(price)}</option>
+				{/each}
+			</select>
+		</label>
+	{/if}
+
 	<label class="flex flex-col gap-1 text-sm">
-		Stripe price ID
+		{data.prices.length > 0 ? 'Or paste a Stripe price ID not in the list' : 'Stripe price ID'}
 		<input
 			name="stripePriceId"
 			value={form?.values?.stripePriceId ?? ''}
+			placeholder="price_..."
 			class="rounded border border-slate-300 px-2 py-1"
 		/>
 		{#if form?.fieldErrors?.stripePriceId}<span class="text-red-600">{form.fieldErrors.stripePriceId}</span>{/if}

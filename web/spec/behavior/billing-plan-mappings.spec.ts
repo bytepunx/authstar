@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { isHttpError, isRedirect } from '@sveltejs/kit'
 import { load } from '../../src/routes/(admin)/billing/plan-mappings/+page.server'
-import { actions as newActions } from '../../src/routes/(admin)/billing/plan-mappings/new/+page.server'
+import { actions as newActions, load as loadNew } from '../../src/routes/(admin)/billing/plan-mappings/new/+page.server'
 import { actions as detailActions, load as loadDetail } from '../../src/routes/(admin)/billing/plan-mappings/[id]/+page.server'
-import { createFakeKeepClient, fakePlanMapping } from '../fixtures/fake-keep-client'
+import { createFakeKeepClient, fakePlanMapping, fakeStripePrice } from '../fixtures/fake-keep-client'
 import { fakeSession } from '../fixtures/fake-session'
 
 function formRequest(fields: Record<string, string>): Request {
@@ -269,5 +269,78 @@ describe('billing/plan-mappings when keep fails -- S-0011', () => {
 			locals: { session, clients: { keep } },
 		} as Parameters<typeof newActions.default>[0])
 		expect(result?.status).toBe(502)
+	})
+})
+
+describe('billing/plan-mappings/new load', () => {
+	it('lists the tenant\'s active Stripe prices from keep', async () => {
+		const keep = createFakeKeepClient({
+			stripePrices: [fakeStripePrice({ id: 'price_pro' }), fakeStripePrice({ id: 'price_once', productName: 'Setup', interval: null })],
+		})
+		const session = fakeSession({ permissions: ['billing:manage'] })
+
+		const result = await loadNew({ locals: { session, clients: { keep } } } as Parameters<typeof loadNew>[0])
+		expect(result.prices.map((p) => p.id)).toEqual(['price_pro', 'price_once'])
+		expect(result.pricesNotice).toBeNull()
+		expect(keep.listStripePrices).toHaveBeenCalledWith('acme')
+	})
+
+	it('survives a tenant with no Stripe configuration (409) with a notice and no prices', async () => {
+		const keep = createFakeKeepClient({ stripePricesStatus: 409 })
+		const session = fakeSession({ permissions: ['billing:manage'] })
+
+		const result = await loadNew({ locals: { session, clients: { keep } } } as Parameters<typeof loadNew>[0])
+		expect(result.prices).toEqual([])
+		expect(result.pricesNotice).toContain('no Stripe configuration')
+	})
+
+	it('survives Stripe failing (502) with a notice that pasting still works', async () => {
+		const keep = createFakeKeepClient({ stripePricesStatus: 502 })
+		const session = fakeSession({ permissions: ['billing:manage'] })
+
+		const result = await loadNew({ locals: { session, clients: { keep } } } as Parameters<typeof loadNew>[0])
+		expect(result.prices).toEqual([])
+		expect(result.pricesNotice).toContain('paste a price ID')
+	})
+})
+
+describe('billing/plan-mappings/new create action, choosing a listed price', () => {
+	async function submit(fields: Record<string, string>) {
+		const keep = createFakeKeepClient()
+		const session = fakeSession({ permissions: ['billing:manage'] })
+		const result = await newActions
+			.default({
+				request: formRequest(fields),
+				locals: { session, clients: { keep } },
+			} as Parameters<typeof newActions.default>[0])
+			.catch((err: unknown) => {
+				if (isRedirect(err)) return 'redirected'
+				throw err
+			})
+		return { keep, result }
+	}
+
+	it('submits the chosen price\'s ID', async () => {
+		const { keep, result } = await submit({ stripePriceChoice: 'price_pro', stripePriceId: '', name: 'Pro' })
+
+		expect(result).toBe('redirected')
+		expect(keep.createPlanMapping).toHaveBeenCalledWith('acme', expect.objectContaining({ stripePriceId: 'price_pro' }))
+	})
+
+	it('submits a pasted ID, which wins over a chosen price', async () => {
+		const { keep, result } = await submit({ stripePriceChoice: 'price_pro', stripePriceId: 'price_archived', name: 'Legacy' })
+
+		expect(result).toBe('redirected')
+		expect(keep.createPlanMapping).toHaveBeenCalledWith('acme', expect.objectContaining({ stripePriceId: 'price_archived' }))
+	})
+
+	it('requires a chosen or pasted price', async () => {
+		const { keep, result } = await submit({ stripePriceChoice: '', stripePriceId: '', name: 'Pro' })
+
+		expect(result).not.toBe('redirected')
+		if (result === 'redirected' || !result) return expect.unreachable('expected a 400')
+		expect(result.status).toBe(400)
+		expect(result.data?.fieldErrors).toMatchObject({ stripePriceId: expect.any(String) })
+		expect(keep.createPlanMapping).not.toHaveBeenCalled()
 	})
 })

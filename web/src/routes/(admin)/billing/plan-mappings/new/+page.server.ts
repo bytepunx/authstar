@@ -1,12 +1,25 @@
 import { fail, redirect } from '@sveltejs/kit'
 import type { Actions, PageServerLoad } from './$types'
 import { requireSection } from '$lib/server/guard'
-import { KeepRequestError } from '$lib/server/clients/keep'
+import { KeepRequestError, type StripePriceListing } from '$lib/server/clients/keep'
 import { parseGrantedRoles } from '$lib/server/plan-mapping-form'
 
+// ADR-0107: the form offers the tenant's live Stripe prices. A failure to
+// list them never breaks the page -- a pasted price ID still works.
 export const load: PageServerLoad = async ({ locals }) => {
-	requireSection(locals.session, 'billing')
-	return {}
+	const session = requireSection(locals.session, 'billing')
+	let prices: StripePriceListing[] = []
+	let pricesNotice: string | null = null
+	try {
+		prices = await locals.clients.keep.listStripePrices(session.tenantSlug)
+	} catch (err) {
+		if (!(err instanceof KeepRequestError)) throw err
+		pricesNotice =
+			err.status === 409
+				? 'This tenant has no Stripe configuration yet -- set it under Billing > Stripe configuration to choose from your prices. You can still paste a price ID below.'
+				: 'Your Stripe prices could not be loaded right now. You can still paste a price ID below.'
+	}
+	return { prices, pricesNotice }
 }
 
 export const actions: Actions = {
@@ -14,7 +27,11 @@ export const actions: Actions = {
 		const session = requireSection(locals.session, 'billing')
 		const form = await request.formData()
 
-		const stripePriceId = String(form.get('stripePriceId') ?? '').trim()
+		// A pasted ID wins over the list's choice: it is the way to name a
+		// price the list does not show.
+		const pastedPriceId = String(form.get('stripePriceId') ?? '').trim()
+		const chosenPriceId = String(form.get('stripePriceChoice') ?? '').trim()
+		const stripePriceId = pastedPriceId || chosenPriceId
 		const name = String(form.get('name') ?? '').trim()
 		const seatLimitRaw = String(form.get('seatLimit') ?? '').trim()
 		const apiKeyLimitRaw = String(form.get('apiKeyLimit') ?? '').trim()
@@ -23,7 +40,7 @@ export const actions: Actions = {
 		const { roles: grantedRoles, invalid: invalidRoles } = parseGrantedRoles(form.get('grantedRoles'))
 
 		const fieldErrors: Record<string, string> = {}
-		if (!stripePriceId) fieldErrors.stripePriceId = 'Stripe price ID is required'
+		if (!stripePriceId) fieldErrors.stripePriceId = 'choose a Stripe price or paste its ID'
 		if (!name) fieldErrors.name = 'name is required'
 		if (invalidRoles.length > 0) {
 			fieldErrors.grantedRoles = `each entry must be "application:role" -- invalid: ${invalidRoles.join(', ')}`
