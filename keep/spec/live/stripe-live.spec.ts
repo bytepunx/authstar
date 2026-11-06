@@ -377,6 +377,58 @@ describeLive('stripe integration -- live test-mode API', () => {
     }, 60_000) // generous override -- polling a real test-clock advance takes real wall-clock seconds, well past the file's default 30s
   })
 
+  // ADR 0110: listActivePrices against the real API -- that prices.list's
+  // expanded product, auto-pagination, and recurring interval map the way
+  // the fake assumes, and that an archived price drops out of the list.
+  describe('listActivePrices (GET /stripe-prices)', () => {
+    let listedProductId: string
+    let listedPriceId: string
+    const productName = `keep live-test-tier listing ${Date.now()} (safe to archive/delete)`
+
+    beforeAll(async () => {
+      const product = await stripe.products.create({ name: productName })
+      listedProductId = product.id
+      const price = await stripe.prices.create({
+        currency: 'usd',
+        unit_amount: 1500,
+        recurring: { interval: 'month' },
+        product: listedProductId,
+      })
+      listedPriceId = price.id
+    })
+
+    afterAll(async () => {
+      // Best-effort, as the suite's own afterAll: archive the Price and the
+      // Product under it. Not asserted on.
+      try {
+        await stripe.prices.update(listedPriceId, { active: false })
+        await stripe.products.update(listedProductId, { active: false })
+      } catch {
+        // best-effort, see above
+      }
+    })
+
+    beforeEach(async () => {
+      await t.stripeConfig.set(LIVE_TEST_TENANT, { secretKey: liveStripeSecretKey(), webhookSecret })
+    })
+
+    async function listPrices() {
+      const response = await t.app.inject({ method: 'GET', url: `/tenants/${LIVE_TEST_TENANT}/stripe-prices`, headers })
+      expect(response.statusCode).toBe(200)
+      return response.json() as Array<{ id: string, productName: string, unitAmount: number | null, currency: string, interval: string | null }>
+    }
+
+    it('lists a real active price with its product name, amount, currency, and interval, then drops it once archived', async () => {
+      const listed = (await listPrices()).find((p) => p.id === listedPriceId)
+      expect(listed).toEqual({ id: listedPriceId, productName, unitAmount: 1500, currency: 'usd', interval: 'month' })
+
+      await stripe.prices.update(listedPriceId, { active: false })
+
+      const afterArchive = await listPrices()
+      expect(afterArchive.find((p) => p.id === listedPriceId)).toBeUndefined()
+    }, 60_000) // the account may hold many prices, and every page is a real round trip
+  })
+
   describe('webhook signature verification -- real HMAC via the installed stripe SDK', () => {
     beforeEach(async () => {
       await t.stripeConfig.set(LIVE_TEST_TENANT, { secretKey: liveStripeSecretKey(), webhookSecret })

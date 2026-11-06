@@ -99,6 +99,12 @@ entitlement-publishing dependencies.
   the specific gotcha its own code comment flags: `current_period_end` lives on each
   `SubscriptionItem`, not the `Subscription` object itself, in the API version this account is
   pinned to.
+- **`listActivePrices` (ADR 0110)** creates its own Product and a recurring monthly Price on it,
+  lists them through the real `GET /tenants/{tenantSlug}/stripe-prices` route, and checks the
+  price is listed with its product name, amount, currency, and interval. That proves the real
+  `prices.list` call (product expanded, every page followed) maps as the fake assumes. It then
+  archives the Price, lists again, and checks it is gone. The Price and Product are archived
+  in `afterAll`, best-effort as above.
 - **`createPortalSession` (ADR 0090)** creates a real Stripe Customer directly, seeds a
   `customer` actor scoped to an organization, and confirms the real portal-sessions route
   returns a genuine `billing.stripe.com` URL — not `checkout.stripe.com`, proving this hits
