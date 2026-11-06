@@ -1,5 +1,5 @@
 ---
-id: I-0003
+id: I-0008
 title: S-0002 was accepted and archived but its CI and test-tier commits never reached main
 class: defect
 status: closed
@@ -10,7 +10,7 @@ last_reported: 2026-11-06T17:51:52Z
 updated: 2026-11-06T17:56:40Z
 ---
 
-# I-0003 S-0002 was accepted and archived but its CI and test-tier commits never reached main
+# I-0008 S-0002 was accepted and archived but its CI and test-tier commits never reached main
 
 ## Description
 S-0002 was accepted and archived but its CI and test-tier commits never reached main

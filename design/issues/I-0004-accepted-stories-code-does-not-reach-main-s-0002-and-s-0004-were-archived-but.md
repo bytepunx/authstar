@@ -23,9 +23,9 @@ On 2026-11-06, main held only the acceptance commits for S-0002 (e34a1c3) and S-
 
 ### 2026-11-06T17:56:38Z
 Story: S-0008.
-S-0008 met it twice, and recorded both as I-0003, now closed as a duplicate of this issue.
+S-0008 met it twice, and recorded both as I-0008 (first numbered I-0003), now closed as a duplicate of this issue.
 - No test ran: `flai test`, `make test`, and the close-out's test step run only the placeholder `scripts/test.sh`, so they pass without testing S-0008's keep and web code.
 - ADR numbers collide: `flai adr new` sees main, worktrees, and local story branches, not origin/story/S-0004. It gave S-0008's ADR the number 0107, which S-0004's unmerged ADR already holds, and S-0008 renumbered it to 0110 by hand.
-- Issue IDs collide the same way: S-0008's I-0003 took the ID that origin/story/S-0002's own I-0003 holds.
+- Issue IDs collide the same way: S-0008's I-0003 (now I-0008) took the ID that origin/story/S-0002's own I-0003 holds.
 
 ## Remediation
