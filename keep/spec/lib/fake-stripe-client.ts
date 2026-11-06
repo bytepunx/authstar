@@ -2,6 +2,7 @@ import type {
   StripeClient,
   StripeClientFactory,
   StripePrice,
+  StripePriceListing,
   CheckoutSessionParams,
   CheckoutSession,
   PortalSessionParams,
@@ -18,8 +19,21 @@ import type {
 // logic (right event -> right actor commands -> right entitlement events),
 // not Stripe's SDK internals (already Stripe's own responsibility to test).
 
+// A price as the fake's list call sees it: the listing keep returns, plus
+// whether the price and its product are active, so a test can seed the
+// entries `listActivePrices` must leave out.
+export interface FakePriceListing extends StripePriceListing {
+  active: boolean
+  productActive: boolean
+}
+
 export interface FakeStripeState {
   prices: Map<string, StripePrice>
+  // Keyed by the tenant secret key the client was dialled with, as each
+  // tenant's prices live on its own Stripe account (ADR 0046). A key with
+  // no entry is refused by `listActivePrices`, as Stripe refuses an
+  // unknown key.
+  priceListings: Map<string, FakePriceListing[]>
   subscriptions: Map<string, StripeSubscriptionSummary>
   validApiKeys: Set<string>
   // Disputed charges, keyed by charge id: what `retrieveCharge` returns.
@@ -31,6 +45,7 @@ export interface FakeStripeState {
 export function createFakeStripeState(): FakeStripeState {
   return {
     prices: new Map(),
+    priceListings: new Map(),
     subscriptions: new Map(),
     validApiKeys: new Set(),
     charges: new Map(),
@@ -46,6 +61,14 @@ class FakeStripeClient implements StripeClient {
     const price = this.state.prices.get(stripePriceId)
     if (!price) throw new Error(`no such price: ${stripePriceId}`)
     return price
+  }
+
+  async listActivePrices(): Promise<StripePriceListing[]> {
+    const listings = this.state.priceListings.get(this.apiKey)
+    if (!listings) throw new Error('invalid api key')
+    return listings
+      .filter((l) => l.active && l.productActive)
+      .map(({ id, productName, unitAmount, currency, interval }) => ({ id, productName, unitAmount, currency, interval }))
   }
 
   async createCheckoutSession(params: CheckoutSessionParams): Promise<CheckoutSession> {

@@ -18,6 +18,18 @@ export interface StripePrice {
   interval: 'month' | 'year'
 }
 
+// One entry of a tenant's live price list (ADR-0107): what web's
+// plan-mapping form offers as a choice.
+export interface StripePriceListing {
+  id: string
+  productName: string
+  // Smallest currency unit; null for a price with no fixed amount.
+  unitAmount: number | null
+  currency: string
+  // Null for a one-off price.
+  interval: 'day' | 'week' | 'month' | 'year' | null
+}
+
 export interface CheckoutSessionParams {
   stripePriceId: string
   stripeCustomerId?: string
@@ -75,6 +87,8 @@ export interface StripeChargeSummary {
 
 export interface StripeClient {
   getPrice(stripePriceId: string): Promise<StripePrice>
+  /** Lists the account's active prices whose product is active, every page followed (ADR-0107). */
+  listActivePrices(): Promise<StripePriceListing[]>
   createCheckoutSession(params: CheckoutSessionParams): Promise<CheckoutSession>
   // ADR 0090. No customerEmail/implicit-creation fallback like
   // createCheckoutSession has -- the route layer 404s if no Stripe
@@ -123,6 +137,23 @@ class RealStripeClient implements StripeClient {
       currency: price.currency,
       interval: (price.recurring?.interval as 'month' | 'year') ?? 'month',
     }
+  }
+
+  async listActivePrices(): Promise<StripePriceListing[]> {
+    const listings: StripePriceListing[] = []
+    // The SDK's list promise is async-iterable and fetches every page.
+    for await (const price of this.stripe.prices.list({ active: true, expand: ['data.product'], limit: 100 })) {
+      const product = price.product
+      if (typeof product === 'string' || product.deleted || !product.active) continue
+      listings.push({
+        id: price.id,
+        productName: product.name,
+        unitAmount: price.unit_amount,
+        currency: price.currency,
+        interval: price.recurring?.interval ?? null,
+      })
+    }
+    return listings
   }
 
   async createCheckoutSession(params: CheckoutSessionParams): Promise<CheckoutSession> {
