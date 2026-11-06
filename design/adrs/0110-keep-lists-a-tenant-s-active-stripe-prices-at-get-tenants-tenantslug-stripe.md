@@ -1,5 +1,5 @@
 ---
-id: ADR-0107
+id: ADR-0110
 title: "Keep lists a tenant's active Stripe prices at GET /tenants/{tenantSlug}/stripe-prices, read with the tenant's own key"
 status: accepted
 date: 2026-11-06
@@ -8,7 +8,7 @@ superseded_by: []
 refines: [ADR-0041]
 ---
 
-# ADR-0107 Keep lists a tenant's active Stripe prices at GET /tenants/{tenantSlug}/stripe-prices, read with the tenant's own key
+# ADR-0110 Keep lists a tenant's active Stripe prices at GET /tenants/{tenantSlug}/stripe-prices, read with the tenant's own key
 
 ## Context
 

@@ -19,10 +19,12 @@ entitlement-publishing dependencies.
   `src/lib/role-reference-cache.ts`, `src/lib/entitlement-publisher.ts`'s in-memory
   implementations) — one shared builder, `spec/lib/test-app.ts`, assembles all of it per test.
 - One file per route group (`plan-mappings`, `webhooks`, `checkout-sessions`, `billing-reads`,
-  `trials`, `coupons`, `usage`, `stripe-config`, `portal-sessions`), asserting exactly what's in
-  the corresponding Story's acceptance criteria (`portal-sessions.spec.ts` is ADR 0090, not a
-  Story — no direct customer-creation route exists, so it seeds a `customer` actor via
-  `consequent.handle()` the same way every other actor-with-no-creation-route is tested).
+  `trials`, `coupons`, `usage`, `stripe-config`, `portal-sessions`, `stripe-prices`), asserting
+  exactly what's in the corresponding Story's acceptance criteria (`portal-sessions.spec.ts` is
+  ADR 0090, not a Story — no direct customer-creation route exists, so it seeds a `customer` actor
+  via `consequent.handle()` the same way every other actor-with-no-creation-route is tested;
+  `stripe-prices.spec.ts` is ADR 0110, and seeds the fake's per-key `priceListings`, where a key
+  with no entry is refused as Stripe refuses an unknown key).
   `billing-reads.spec.ts` seeds `customer`, `subscription`, `refund`, and `dispute` records
   with `{account}` or `{organization}` scopes only, and shows the retired tenant-scoped
   customer read, `GET /tenants/{tenantSlug}/customer`, is no longer a route and answers 404

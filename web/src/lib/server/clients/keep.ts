@@ -58,7 +58,7 @@ export interface PlanMappingUpdate {
 	apiKeyRateLimit?: ApiKeyRateLimit | null
 }
 
-// design/adrs/0107: one of the tenant's active Stripe prices, as keep lists
+// ADR-0110: one of the tenant's active Stripe prices, as keep lists
 // them for the plan-mapping form to choose from.
 export interface StripePriceListing {
 	id: string

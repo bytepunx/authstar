@@ -4,7 +4,7 @@ import { requireSection } from '$lib/server/guard'
 import { KeepRequestError, type StripePriceListing } from '$lib/server/clients/keep'
 import { parseGrantedRoles } from '$lib/server/plan-mapping-form'
 
-// ADR-0107: the form offers the tenant's live Stripe prices. A failure to
+// ADR-0110: the form offers the tenant's live Stripe prices. A failure to
 // list them never breaks the page -- a pasted price ID still works.
 export const load: PageServerLoad = async ({ locals }) => {
 	const session = requireSection(locals.session, 'billing')

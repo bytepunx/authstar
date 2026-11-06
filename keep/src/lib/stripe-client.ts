@@ -18,7 +18,7 @@ export interface StripePrice {
   interval: 'month' | 'year'
 }
 
-// One entry of a tenant's live price list (ADR-0107): what web's
+// One entry of a tenant's live price list (ADR-0110): what web's
 // plan-mapping form offers as a choice.
 export interface StripePriceListing {
   id: string
@@ -87,7 +87,7 @@ export interface StripeChargeSummary {
 
 export interface StripeClient {
   getPrice(stripePriceId: string): Promise<StripePrice>
-  /** Lists the account's active prices whose product is active, every page followed (ADR-0107). */
+  /** Lists the account's active prices whose product is active, every page followed (ADR-0110). */
   listActivePrices(): Promise<StripePriceListing[]>
   createCheckoutSession(params: CheckoutSessionParams): Promise<CheckoutSession>
   // ADR 0090. No customerEmail/implicit-creation fallback like
