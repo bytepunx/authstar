@@ -117,6 +117,52 @@ export function normalizePlanMapping(raw: RawPlanMapping): PlanMapping {
 	return { ...rest, roles: roles ?? grantedRoles ?? [] }
 }
 
+// keep accepts a tenant scope too, but ADR-0109 retires it for entitlements,
+// so web never sends one.
+export type CheckoutScope = { account: string } | { organization: string }
+
+export interface CheckoutSessionInput {
+	planMappingId: string
+	scope: CheckoutScope
+	successUrl: string
+	cancelUrl: string
+	customerEmail?: string
+}
+
+export interface CheckoutSession {
+	id: string
+	url: string
+}
+
+export type CheckoutSessionErrorReason =
+	| 'plan-mapping-not-found'
+	| 'plan-mapping-retired'
+	| 'stripe-not-configured'
+	| 'forbidden'
+
+/** Why keep refused to create a checkout session, from its 404, 409, or 403. */
+export class CheckoutSessionError extends Error {
+	constructor(
+		message: string,
+		public readonly reason: CheckoutSessionErrorReason,
+	) {
+		super(message)
+	}
+}
+
+// keep's checkout-sessions route tells its two 409s apart only by the body's
+// `error` text (keep/src/routes/checkout-sessions.ts).
+const checkoutConflictReasons: Record<string, CheckoutSessionErrorReason> = {
+	'plan mapping is retired': 'plan-mapping-retired',
+	'tenant has no stripe configuration': 'stripe-not-configured',
+}
+
+function checkoutConflictReason(body: unknown): CheckoutSessionErrorReason | undefined {
+	if (typeof body !== 'object' || body === null) return undefined
+	const error = (body as { error?: unknown }).error
+	return typeof error === 'string' ? checkoutConflictReasons[error] : undefined
+}
+
 export interface KeepClient {
 	getStripeConfig(tenantSlug: string): Promise<StripeConfigStatus | null>
 	setStripeConfig(tenantSlug: string, input: StripeConfigInput): Promise<StripeConfigStatus>
@@ -128,6 +174,8 @@ export interface KeepClient {
 	retirePlanMapping(tenantSlug: string, id: string): Promise<PlanMapping>
 	/** The tenant's MRR and subscription counts; needs `billing:read`. */
 	getRevenueSummary(tenantSlug: string): Promise<RevenueSummary>
+	/** Creates a Stripe Checkout Session for a plan mapping; throws CheckoutSessionError when keep refuses. */
+	createCheckoutSession(tenantSlug: string, input: CheckoutSessionInput): Promise<CheckoutSession>
 }
 
 export interface CreateKeepClientOptions {
@@ -206,6 +254,25 @@ export function createKeepClient(options: CreateKeepClientOptions): KeepClient {
 		},
 		getRevenueSummary(tenantSlug) {
 			return request('GET', `/tenants/${tenantSlug}/revenue-summary`)
+		},
+		async createCheckoutSession(tenantSlug, input) {
+			const path = `/tenants/${tenantSlug}/checkout-sessions`
+			try {
+				const session = await request<CheckoutSession>('POST', path, input)
+				return { id: session.id, url: session.url }
+			} catch (err) {
+				if (err instanceof KeepNotFoundError) {
+					throw new CheckoutSessionError(`keep: POST ${path} -> 404`, 'plan-mapping-not-found')
+				}
+				if (err instanceof KeepRequestError && err.status === 403) {
+					throw new CheckoutSessionError(err.message, 'forbidden')
+				}
+				if (err instanceof KeepRequestError && err.status === 409) {
+					const reason = checkoutConflictReason(err.body)
+					if (reason) throw new CheckoutSessionError(err.message, reason)
+				}
+				throw err
+			}
 		},
 	}
 }

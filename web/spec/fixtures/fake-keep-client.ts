@@ -1,7 +1,10 @@
 import { vi, type Mock } from 'vitest'
 import {
+	CheckoutSessionError,
 	KeepNotFoundError,
 	KeepRequestError,
+	type CheckoutSessionErrorReason,
+	type CheckoutSessionInput,
 	type KeepClient,
 	type PlanMapping,
 	type PlanMappingInput,
@@ -30,13 +33,20 @@ export interface FakeKeepClientOptions {
 	revenueSummary?: RevenueSummary
 	/** Make `getRevenueSummary` alone throw this. */
 	revenueSummaryError?: Error
+	/** The Stripe Checkout URL createCheckoutSession answers; defaults to FAKE_CHECKOUT_URL. */
+	checkoutUrl?: string
+	/** Make createCheckoutSession refuse as keep would, for this reason. */
+	checkoutError?: CheckoutSessionErrorReason
 }
+
+export const FAKE_CHECKOUT_URL = 'https://checkout.stripe.com/c/pay/cs_test_fake'
 
 export function createFakeKeepClient(options: FakeKeepClientOptions = {}) {
 	let configured = options.stripeConfigured ?? false
 	const mappings = new Map<string, PlanMapping>()
 	for (const m of options.planMappings ?? []) mappings.set(m.id, m)
 	let nextId = mappings.size + 1
+	let nextSession = 0
 
 	const client: KeepClient = {
 		getStripeConfig: vi.fn(async () => (configured ? { configured: true } : null)),
@@ -103,6 +113,13 @@ export function createFakeKeepClient(options: FakeKeepClientOptions = {}) {
 		getRevenueSummary: vi.fn(async (_tenantSlug: string) => {
 			if (options.revenueSummaryError) throw options.revenueSummaryError
 			return options.revenueSummary ?? fakeRevenueSummary()
+		}),
+		createCheckoutSession: vi.fn(async (_tenantSlug: string, _input: CheckoutSessionInput) => {
+			if (options.checkoutError) {
+				throw new CheckoutSessionError(`keep: fake checkout refused (${options.checkoutError})`, options.checkoutError)
+			}
+			nextSession++
+			return { id: `cs_test_${nextSession}`, url: options.checkoutUrl ?? FAKE_CHECKOUT_URL }
 		}),
 	}
 
