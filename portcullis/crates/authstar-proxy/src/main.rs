@@ -20,6 +20,7 @@ use authstar_middleware::api_key_verifier::{ApiKeyVerifier, TowerApiKeyVerifier}
 use authstar_middleware::enricher::{ClaimsEnricher, TowerClaimsEnricher};
 use authstar_middleware::router::{apply_auth_gate, apply_cors, oauth_routes, webhook_routes, me_routes};
 use authstar_middleware::state::{build_state, HttpClients, PortcullisState};
+use authstar_middleware::upgrade::upgrade_routes;
 use authstar_proxy::proxy::proxy_handler;
 use axum::Router;
 use tokio_util::sync::CancellationToken;
@@ -215,6 +216,9 @@ async fn main() {
     for warning in &warnings {
         tracing::warn!(%warning, "startup warning");
     }
+    if state.web_upstream.is_none() {
+        tracing::warn!("no webUpstream configured in bundle — /_authstar/upgrade will always 503");
+    }
     tracing::info!(
         tenants = state.tenants.len(),
         hosts = state.host_index.len(),
@@ -279,11 +283,14 @@ fn build_app(state: Arc<PortcullisState>) -> Router {
     // ADR 0071: the self-service family sits behind the same gate as the proxied fallback,
     // so its handlers receive the gate's ForwardContext (and the internal token in it).
     let me_router = apply_auth_gate(me_routes(), state.clone());
+    // ADR 0065/0066: the upgrade page is protected, so it sits inside the gate like the proxy.
+    let upgrade_router = apply_auth_gate(upgrade_routes(), state.clone());
 
     let app: Router<Arc<PortcullisState>> = Router::new()
         .merge(oauth_routes())
         .merge(webhook_routes())
         .merge(me_router)
+        .merge(upgrade_router)
         .merge(proxy_router);
     let app = apply_cors(app, state.clone());
     app.with_state(state)

@@ -71,7 +71,7 @@ each made), this pass implements the full critical-path list end to end:
 | 020 — Analytics event ingestion | Fire-and-forget `auth.*` dispatch to lookout's `POST /events` from the callback and logout, configured by the optional `lookoutUpstream` bundle key; wiremock tests for each event, each failure reason, and a hanging, refusing, or failing lookout | Partial — `analytics.request`, `auth.invite-redeemed`, the client-side ingestion route, per-application sampling, and SPIFFE mTLS to lookout are deferred |
 | 021 — Usage metering reporting | — | **Deferred** |
 | 022 — Stripe webhook passthrough | — | **Deferred** |
-| 023 — Branded page proxying | — | **Deferred** |
+| 023 — Branded page proxying | `/_authstar/upgrade` and its return pages only (see "Hosted upgrade page" below) | Partial — `/oauth2/select` and `/_authstar/link/confirm` still deferred |
 | 024 — Self-service identity linking | — | **Deferred** |
 | 025 — Self-service widget data proxying | — | **Deferred** |
 | 026 — SES webhook passthrough | — | **Deferred** |
@@ -106,6 +106,25 @@ machinery needs in place first. Concretely, what's missing to implement them:
   `proxy_handler` is forwarded as an ordinary buffered HTTP request, which will simply fail
   against an upstream expecting a real handshake — it does not crash portcullis itself, but it
   doesn't work either.
+
+### Hosted upgrade page (ADR 0065, ADR 0066)
+
+`authstar-middleware::upgrade` forwards these routes to `webUpstream`, on the same path and query,
+inside the auth gate (they are never exempt):
+
+| Route | Method |
+|---|---|
+| `/_authstar/upgrade` | `GET` (plan list), `POST` (the form action that answers web's 303 to Stripe Checkout) |
+| `/_authstar/upgrade/success` | `GET` |
+| `/_authstar/upgrade/cancelled` | `GET` |
+
+The forward carries the gate's internal JWT as `Authorization: Bearer` and the inbound host as
+`X-Forwarded-Host`. It relays web's status, headers (every `Set-Cookie`), and body unchanged.
+Redirects are never followed (`proxy_http_client`). An unreachable web answers 502, a timeout
+504, and no `webUpstream` 503. There is no fallback page. The tests are the `upgrade_*` cases in
+`crates/authstar-middleware/tests/integration_tests.rs`: the forward with the JWT and host, the
+form post's unfollowed 303, the return pages with their query, the redirect to sign-in without a
+session, 503, 502, and 504.
 
 ---
 

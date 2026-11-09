@@ -20,6 +20,7 @@ use authstar_middleware::enricher::{ClaimsEnricher, TowerClaimsEnricher, Unreach
 use authstar_middleware::gate::auth_gate;
 use authstar_middleware::router::{apply_auth_gate, apply_cors, oauth_routes};
 use authstar_middleware::state::{build_state, HttpClients, PortcullisState};
+use authstar_middleware::upgrade::upgrade_routes;
 use axum::body::Body;
 use axum::http::{header, Request, StatusCode};
 use axum::middleware::from_fn_with_state;
@@ -32,7 +33,9 @@ use p256::pkcs8::{EncodePrivateKey, LineEnding};
 use p256::SecretKey;
 use serde_json::json;
 use tower::ServiceExt;
-use wiremock::matchers::{body_json, method, path};
+use wiremock::matchers::{
+    body_json, body_string_contains, header as header_matcher, method, path, query_param,
+};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 // ---------------------------------------------------------------------------------------------
@@ -81,6 +84,11 @@ struct Harness {
 }
 
 async fn build_harness() -> Harness {
+    build_harness_with_web(None).await
+}
+
+/// [`build_harness`], with the bundle's `webUpstream` set to `web_upstream` when given.
+async fn build_harness_with_web(web_upstream: Option<serde_json::Value>) -> Harness {
     let oidc_server = MockServer::start().await;
     Mock::given(method("GET"))
         .and(path("/.well-known/openid-configuration"))
@@ -128,7 +136,13 @@ async fn build_harness() -> Harness {
         .mount(&tower_server)
         .await;
 
-    let state = build_state_for(&oidc_server.uri(), &tower_server.uri()).await;
+    let state = build_state_with_web_upstream(
+        &oidc_server.uri(),
+        &tower_server.uri(),
+        &tower_server.uri(),
+        web_upstream,
+    )
+    .await;
     let app = build_app(state);
 
     Harness {
@@ -152,11 +166,22 @@ async fn build_state_with_enricher_base(
     identities_tower_base: &str,
     enrich_tower_base: &str,
 ) -> Arc<PortcullisState> {
+    build_state_with_web_upstream(oidc_base, identities_tower_base, enrich_tower_base, None).await
+}
+
+/// Like [`build_state_with_enricher_base`], with the bundle's installation-wide `webUpstream`
+/// set to `web_upstream` (`{ address, timeout }`) when given.
+async fn build_state_with_web_upstream(
+    oidc_base: &str,
+    identities_tower_base: &str,
+    enrich_tower_base: &str,
+    web_upstream: Option<serde_json::Value>,
+) -> Arc<PortcullisState> {
     let session_key = generate_pem_key();
     let internal_key = generate_pem_key();
     let identity_hash_key = "identity-hash-key-material";
 
-    let bundle_json = json!({
+    let mut bundle_json = json!({
         "tenants": {
             "acme": {
                 "status": "active",
@@ -206,6 +231,10 @@ async fn build_state_with_enricher_base(
         }
     });
 
+    if let Some(web) = web_upstream {
+        bundle_json["webUpstream"] = web;
+    }
+
     let config: Bundle = serde_json::from_value(bundle_json.clone()).unwrap();
     let secrets = RawSecrets::from_bundle_json(&bundle_json).unwrap();
     let http_client = reqwest::Client::new();
@@ -213,13 +242,18 @@ async fn build_state_with_enricher_base(
         http_client.clone(),
         enrich_tower_base.to_string(),
     ));
+    // Like the real binary's proxy client: a 3xx from web must reach the browser unfollowed.
+    let proxy_http_client = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap();
 
     let (state, warnings) = build_state(
         config,
         secrets,
         HttpClients {
             http_client: http_client.clone(),
-            proxy_http_client: http_client.clone(),
+            proxy_http_client,
             tower_http_client: http_client,
         },
         enricher,
@@ -457,8 +491,12 @@ async fn stub_fallback(req: Request<Body>) -> axum::response::Response {
 fn build_app(state: Arc<PortcullisState>) -> Router {
     let proxy_router: Router<Arc<PortcullisState>> = Router::new().fallback(stub_fallback);
     let proxy_router = apply_auth_gate(proxy_router, state.clone());
+    let upgrade_router = apply_auth_gate(upgrade_routes(), state.clone());
 
-    let app: Router<Arc<PortcullisState>> = Router::new().merge(oauth_routes()).merge(proxy_router);
+    let app: Router<Arc<PortcullisState>> = Router::new()
+        .merge(oauth_routes())
+        .merge(upgrade_router)
+        .merge(proxy_router);
     let app = apply_cors(app, state.clone());
     app.with_state(state)
 }
@@ -2444,4 +2482,204 @@ async fn logout_answers_the_same_with_lookout_down() {
     assert!(set_cookie_headers(&response)
         .iter()
         .any(|c| c.starts_with("jwt=") && c.contains("Max-Age=0")));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Hosted upgrade page proxied to web behind the gate (ADR 0065, ADR 0066)
+// ---------------------------------------------------------------------------------------------
+
+async fn web_harness(web: &MockServer) -> Harness {
+    build_harness_with_web(Some(json!({ "address": web.uri(), "timeout": 1 }))).await
+}
+
+#[tokio::test]
+async fn upgrade_page_forwards_to_web_with_internal_jwt_and_host() {
+    let web = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/_authstar/upgrade"))
+        .and(header_matcher("x-forwarded-host", "app.acme.test"))
+        .respond_with(ResponseTemplate::new(200).set_body_string("<h1>Plans</h1>"))
+        .expect(1)
+        .mount(&web)
+        .await;
+    let harness = web_harness(&web).await;
+    let jwt = login_and_get_session_cookie(&harness.app).await;
+
+    let req = Request::builder()
+        .uri("/_authstar/upgrade")
+        .header(header::HOST, "app.acme.test")
+        .header(header::COOKIE, format!("jwt={jwt}"))
+        .body(Body::empty())
+        .unwrap();
+    let response = harness.app.oneshot(req).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(body_string(response).await, "<h1>Plans</h1>");
+
+    let received = web.received_requests().await.unwrap();
+    let auth = received[0]
+        .headers
+        .get("authorization")
+        .expect("the internal JWT is forwarded")
+        .to_str()
+        .unwrap();
+    let token = auth.strip_prefix("Bearer ").expect("a bearer token");
+    assert_ne!(
+        token, jwt,
+        "the internal JWT, not the session cookie, is forwarded"
+    );
+    let claims = decode_claims(token);
+    assert_eq!(claims["sub"], "user@example.com");
+    assert_eq!(claims["accountId"], "acct-1");
+}
+
+#[tokio::test]
+async fn upgrade_form_post_relays_webs_303_to_stripe_unfollowed() {
+    let web = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/_authstar/upgrade"))
+        .and(body_string_contains("planMappingId=pm_1"))
+        .respond_with(
+            ResponseTemplate::new(303)
+                .insert_header("location", "https://checkout.stripe.com/c/pay/cs_test_1")
+                .append_header("set-cookie", "a=1; Path=/")
+                .append_header("set-cookie", "b=2; Path=/"),
+        )
+        .expect(1)
+        .mount(&web)
+        .await;
+    let harness = web_harness(&web).await;
+    let jwt = login_and_get_session_cookie(&harness.app).await;
+
+    let req = Request::builder()
+        .method("POST")
+        .uri("/_authstar/upgrade")
+        .header(header::HOST, "app.acme.test")
+        .header(header::COOKIE, format!("jwt={jwt}"))
+        .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+        .body(Body::from("planMappingId=pm_1"))
+        .unwrap();
+    let response = harness.app.oneshot(req).await.unwrap();
+    assert_eq!(response.status(), StatusCode::SEE_OTHER);
+    assert_eq!(
+        response.headers().get(header::LOCATION).unwrap(),
+        "https://checkout.stripe.com/c/pay/cs_test_1"
+    );
+    assert_eq!(set_cookie_headers(&response).len(), 2);
+}
+
+#[tokio::test]
+async fn upgrade_return_pages_forward_with_their_query() {
+    let web = MockServer::start().await;
+    for page in ["/_authstar/upgrade/success", "/_authstar/upgrade/cancelled"] {
+        Mock::given(method("GET"))
+            .and(path(page))
+            .and(query_param("session_id", "cs_test_1"))
+            .respond_with(ResponseTemplate::new(200).set_body_string(page))
+            .expect(1)
+            .mount(&web)
+            .await;
+    }
+    let harness = web_harness(&web).await;
+    let jwt = login_and_get_session_cookie(&harness.app).await;
+
+    for page in ["/_authstar/upgrade/success", "/_authstar/upgrade/cancelled"] {
+        let req = Request::builder()
+            .uri(format!("{page}?session_id=cs_test_1"))
+            .header(header::HOST, "app.acme.test")
+            .header(header::COOKIE, format!("jwt={jwt}"))
+            .body(Body::empty())
+            .unwrap();
+        let response = harness.app.clone().oneshot(req).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK, "{page}");
+        assert_eq!(body_string(response).await, page);
+    }
+}
+
+#[tokio::test]
+async fn upgrade_page_without_session_redirects_to_sign_in() {
+    let web = MockServer::start().await;
+    Mock::given(method("GET"))
+        .respond_with(ResponseTemplate::new(200))
+        .expect(0)
+        .mount(&web)
+        .await;
+    let harness = web_harness(&web).await;
+
+    let req = Request::builder()
+        .uri("/_authstar/upgrade")
+        .header(header::HOST, "app.acme.test")
+        .header(header::ACCEPT, "text/html")
+        .body(Body::empty())
+        .unwrap();
+    let response = harness.app.oneshot(req).await.unwrap();
+    assert_eq!(response.status(), StatusCode::FOUND);
+    assert_eq!(
+        response.headers().get(header::LOCATION).unwrap(),
+        "/oauth2/testidp/login"
+    );
+    assert!(set_cookie_headers(&response)
+        .iter()
+        .any(|c| c.starts_with("authstar-return=/_authstar/upgrade")));
+}
+
+#[tokio::test]
+async fn upgrade_page_without_web_upstream_is_503() {
+    let harness = build_harness().await;
+    let jwt = login_and_get_session_cookie(&harness.app).await;
+
+    let req = Request::builder()
+        .uri("/_authstar/upgrade")
+        .header(header::HOST, "app.acme.test")
+        .header(header::COOKIE, format!("jwt={jwt}"))
+        .body(Body::empty())
+        .unwrap();
+    let response = harness.app.oneshot(req).await.unwrap();
+    assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
+}
+
+#[tokio::test]
+async fn upgrade_page_with_unreachable_web_is_502() {
+    // A port that was just bound and released: nothing listens there, so the connection is
+    // refused at once rather than left to time out.
+    let closed_port = std::net::TcpListener::bind("127.0.0.1:0")
+        .unwrap()
+        .local_addr()
+        .unwrap()
+        .port();
+    let harness = build_harness_with_web(Some(json!({
+        "address": format!("http://127.0.0.1:{closed_port}"),
+        "timeout": 5,
+    })))
+    .await;
+    let jwt = login_and_get_session_cookie(&harness.app).await;
+
+    let req = Request::builder()
+        .uri("/_authstar/upgrade")
+        .header(header::HOST, "app.acme.test")
+        .header(header::COOKIE, format!("jwt={jwt}"))
+        .body(Body::empty())
+        .unwrap();
+    let response = harness.app.oneshot(req).await.unwrap();
+    assert_eq!(response.status(), StatusCode::BAD_GATEWAY);
+}
+
+#[tokio::test]
+async fn upgrade_page_with_slow_web_is_504() {
+    let web = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/_authstar/upgrade"))
+        .respond_with(ResponseTemplate::new(200).set_delay(std::time::Duration::from_secs(3)))
+        .mount(&web)
+        .await;
+    let harness = web_harness(&web).await;
+    let jwt = login_and_get_session_cookie(&harness.app).await;
+
+    let req = Request::builder()
+        .uri("/_authstar/upgrade")
+        .header(header::HOST, "app.acme.test")
+        .header(header::COOKIE, format!("jwt={jwt}"))
+        .body(Body::empty())
+        .unwrap();
+    let response = harness.app.oneshot(req).await.unwrap();
+    assert_eq!(response.status(), StatusCode::GATEWAY_TIMEOUT);
 }
