@@ -1,6 +1,6 @@
 ---
 title: "Story 010: Hosted Pages"
-updated: 2026-08-06
+updated: 2026-11-09
 status: draft
 ---
 # Story 010 — Hosted Pages
@@ -43,11 +43,20 @@ to a separate domain.
 
 ## `/_authstar/upgrade` — checkout initiation, protected
 
-- [ ] Calls keep's plan-mappings/checkout-sessions routes ([keep Story 003](../keep/003-plan-mappings-checkout-and-billing-reads.md))
+Built by S-0007, with `success` and `cancelled` return pages, per
+[ADR 0065](../../adrs/0065-portal-upgrade-flow.md). Any signed-in account of the tenant may list
+its active plan mappings ([ADR 0112](../../adrs/0112-any-signed-in-caller-of-a-tenant-may-list-its-active-plan-mappings-every-other.md)).
+Web builds Stripe's return URLs from the host the user came from, never from the form.
+The page is not tenant-branded yet: it reads no branding headers. Portcullis proxies only the
+upgrade paths to web so far; `/oauth2/select` and `/_authstar/link/confirm` proxying stay deferred
+([proxy Story 023](../proxy/023-branded-page-proxying.md)). The integration harness's golden path
+does not exercise the page yet.
+
+- [x] Calls keep's plan-mappings/checkout-sessions routes ([keep Story 003](../keep/003-plan-mappings-checkout-and-billing-reads.md))
       server-side, using the forwarded internal JWT already attached by the time portcullis
       proxies here — same auth posture as any `_admin` screen, just not part of `_admin`'s own
       navigation.
-- [ ] No fallback if `web` is unreachable (plain `502`/`504`) — unlike `/oauth2/select`, there's
+- [x] No fallback if `web` is unreachable (plain `502`/`504`) — unlike `/oauth2/select`, there's
       no bare-bones equivalent to fall back to for a checkout flow.
 - [ ] Tenant-branded via the same header-attachment mechanism as `/oauth2/select`.
 

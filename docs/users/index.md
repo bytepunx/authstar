@@ -8,6 +8,7 @@ status: draft
 
 authstar signs you in to the applications a tenant runs behind it and tells those applications what you are entitled to. Most of it is invisible: you log in through the provider the application offers and arrive back in the application with a session.
 
+
 ## Self-service widgets
 
 An application can embed authstar's Web Components to show you your own account data without leaving the page. They talk to the application's own origin under `/_authstar/me/`, so they work wherever the application does.
@@ -50,3 +51,26 @@ A plan mapping ties one of your Stripe prices to the roles a subscriber gets. In
 To map a price the list does not show, such as one whose product is archived, paste its price ID instead. A pasted ID is used over the one chosen from the list.
 
 The roles you map are removed again when a subscription lapses, as [Plan roles and non-payment](#plan-roles-and-non-payment) says.
+
+## Upgrading to a paid plan
+
+An application can offer its users a paid plan through authstar. The application shows an upgrade button (`<authstar-upgrade-button>`). It links to `/_authstar/upgrade` on the application's own address, so you never leave the site you are on.
+
+### Choosing a plan
+
+You must be signed in. If you are not, you are sent to sign in first and then brought back.
+
+The page lists the plans the service offers. Each plan shows its name, its price, and whether it is billed per month or per year. Choose a plan to go on.
+
+If no plan is on offer, the page says so. If the service has not set up payments yet, or the plan you chose is no longer offered, the page says that instead. Choose another plan, or try again later.
+
+### Paying
+
+Choosing a plan takes you to Stripe's own checkout page. You enter your payment details there, not on the application's site. authstar never sees your card.
+
+### After checkout
+
+- **Payment went through.** The success page thanks you. Your new plan takes effect once Stripe confirms the payment, usually within a minute. You can then close the tab and return to the application.
+- **You cancelled.** The cancelled page says you were not charged and your plan has not changed. You can close the tab, or choose a plan again.
+
+Both pages are on the same address you started from.

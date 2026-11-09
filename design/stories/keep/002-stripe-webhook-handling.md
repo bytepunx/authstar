@@ -107,8 +107,11 @@ loosely. Resolved here as **both, serving different purposes**, not alternatives
 
 ## Not Covered Here
 
-- The actual `POST /tenants/{tenantSlug}/checkout-sessions` creation call (what starts a
-  subscription in the first place) — a separate future story.
+- The `POST /tenants/{tenantSlug}/checkout-sessions` creation call (what starts a subscription
+  in the first place). Its first caller is web's hosted upgrade page
+  ([web Story 010](../web/010-hosted-pages.md), [ADR 0065](../../adrs/0065-portal-upgrade-flow.md)),
+  which lists plans under [ADR 0112](../../adrs/0112-any-signed-in-caller-of-a-tenant-may-list-its-active-plan-mappings-every-other.md).
+  The resulting `checkout.session.completed` is handled as the table above says.
 - Tower's consumption of `entitlement.*` — already specified in
   [tower Story 001](../tower/001-actor-definitions.md) (`account.usage`) and ADR 0018/0031
   generally; this story only covers keep's publishing side.

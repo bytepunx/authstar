@@ -1,6 +1,6 @@
 ---
 title: "Story 005: Billing"
-updated: 2026-08-06
+updated: 2026-11-09
 status: draft
 ---
 # Story 005 — Billing
@@ -47,8 +47,8 @@ already fully specified there.
 
 ## Checkout Sessions
 
-- [ ] Not a primary screen action — session creation is driven by `/_authstar/upgrade` (a
-      future hosted-pages story) or the `<authstar-upgrade-button>` widget, not something an
+- [ ] Not a primary screen action — session creation is driven by `/_authstar/upgrade` (the
+      hosted upgrade page, [Story 010](010-hosted-pages.md), [ADR 0065](../../adrs/0065-portal-upgrade-flow.md)) or the `<authstar-upgrade-button>` widget, not something an
       admin routinely does *for* a user. A small "send this customer a checkout link" affordance
       on the Customer detail view is reasonable, not a dedicated section.
 
@@ -89,4 +89,4 @@ already fully specified there.
 ## Not Covered Here
 
 - The Communications section (herald) — a future story.
-- `/_authstar/upgrade` itself — a future hosted-pages story.
+- `/_authstar/upgrade` itself — the hosted upgrade page in [Story 010](010-hosted-pages.md).
