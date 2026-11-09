@@ -163,6 +163,64 @@ describe('plan mappings -- API contract', () => {
       const response = await t.app.inject({ method: 'GET', url: '/tenants/acme/plan-mappings', headers })
       expect(response.json()).toHaveLength(1)
     })
+
+    // The hosted upgrade page's caller: a signed-in account of the tenant
+    // with no billing permission lists the plans it may buy, and nothing else.
+    describe('as an account of the tenant without billing:manage', () => {
+      let accountHeaders: { authorization: string }
+
+      beforeEach(async () => {
+        accountHeaders = await t.headers({ tenant: 'acme', accountId: 'acct-1', permissions: [] })
+      })
+
+      it('lists active mappings with their amount, currency, and interval', async () => {
+        const active = await createMapping('Basic')
+        const retired = await createMapping('Old')
+        await t.app.inject({ method: 'DELETE', url: `/tenants/acme/plan-mappings/${retired.id}`, headers })
+
+        const response = await t.app.inject({ method: 'GET', url: '/tenants/acme/plan-mappings?status=active', headers: accountHeaders })
+
+        expect(response.statusCode).toBe(200)
+        const body = response.json()
+        expect(body).toHaveLength(1)
+        expect(body[0]).toMatchObject({ id: active.id, name: 'Basic', status: 'active', unitAmount: 1000, currency: 'usd', interval: 'month' })
+      })
+
+      it.each(['retired', 'all'])('is refused (403) for status=%s', async (status) => {
+        const response = await t.app.inject({ method: 'GET', url: `/tenants/acme/plan-mappings?status=${status}`, headers: accountHeaders })
+        expect(response.statusCode).toBe(403)
+      })
+
+      it('is refused (403) with no status filter', async () => {
+        const response = await t.app.inject({ method: 'GET', url: '/tenants/acme/plan-mappings', headers: accountHeaders })
+        expect(response.statusCode).toBe(403)
+      })
+
+      it('is refused (403) for another tenant\'s slug', async () => {
+        const response = await t.app.inject({ method: 'GET', url: '/tenants/other/plan-mappings?status=active', headers: accountHeaders })
+        expect(response.statusCode).toBe(403)
+      })
+
+      it('is refused (403) with a degraded token', async () => {
+        const degraded = await t.headers({ tenant: 'acme', enrichmentStatus: 'degraded' })
+        const response = await t.app.inject({ method: 'GET', url: '/tenants/acme/plan-mappings?status=active', headers: degraded })
+        expect(response.statusCode).toBe(403)
+      })
+
+      it('is still refused (403) every other plan-mapping route', async () => {
+        const mapping = await createMapping('Basic')
+        const attempts = [
+          { method: 'GET' as const, url: `/tenants/acme/plan-mappings/${mapping.id}` },
+          { method: 'POST' as const, url: '/tenants/acme/plan-mappings', payload: { stripePriceId: 'price_basic', name: 'Mine' } },
+          { method: 'PATCH' as const, url: `/tenants/acme/plan-mappings/${mapping.id}`, payload: { name: 'Mine' } },
+          { method: 'DELETE' as const, url: `/tenants/acme/plan-mappings/${mapping.id}` },
+        ]
+        for (const attempt of attempts) {
+          const response = await t.app.inject({ ...attempt, headers: accountHeaders })
+          expect(response.statusCode, `${attempt.method} ${attempt.url}`).toBe(403)
+        }
+      })
+    })
   })
 
   describe('GET /tenants/:tenantSlug/plan-mappings/:id', () => {

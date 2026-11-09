@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify'
+import type { InternalClaims } from '@bytepunx/authstar-fastify'
 import { searchCriteria } from '../lib/consequent-types.js'
 import type { PlanMappingState, GrantedRole, ApiKeyRateLimit } from '../actors/plan_mapping_actor.js'
 import generateId from '../lib/ids.js'
@@ -97,6 +98,17 @@ async function fetchMapping(app: FastifyInstance, id: string): Promise<PlanMappi
   return instance!.state as unknown as PlanMappingState
 }
 
+/**
+ * Whether the caller may list the tenant's plan mappings with this status filter.
+ * `billing:manage` lists any status; any other signed-in caller of the route's
+ * tenant lists only `status=active`, the plans the hosted upgrade page offers.
+ */
+function canListPlanMappings(claims: InternalClaims | undefined, tenantSlug: string, status: string | undefined): boolean {
+  if (claims?.enrichmentStatus !== 'ok') return false
+  if (claims.permissions.includes('billing:manage')) return true
+  return status === 'active' && claims.tenant === tenantSlug
+}
+
 function toResponse(state: PlanMappingState) {
   const { createdAt: _createdAt, ...rest } = state
   return rest
@@ -170,9 +182,14 @@ const planMappingRoutes: FastifyPluginAsync = async function (app: FastifyInstan
     return reply.code(201).send(toResponse(created))
   })
 
-  app.get('/tenants/:tenantSlug/plan-mappings', { schema: { params: tenantParamsSchema, querystring: listQuerySchema }, preHandler: requirePermission('billing:manage') }, async (request) => {
+  // The relaxed read below is ADR-0112's.
+  app.get('/tenants/:tenantSlug/plan-mappings', { schema: { params: tenantParamsSchema, querystring: listQuerySchema } }, async (request, reply) => {
     const { tenantSlug } = request.params as { tenantSlug: string }
     const { status } = request.query as { status?: 'active' | 'retired' | 'all' }
+
+    if (!canListPlanMappings(request.authstar, tenantSlug, status)) {
+      return reply.code(403).send({ error: 'forbidden' })
+    }
 
     const instances = await app.consequent.find('planMapping', searchCriteria({ tenant: tenantSlug }))
     const mappings = instances.map((i) => i.state as unknown as PlanMappingState).filter(exists)
