@@ -29,6 +29,10 @@ S-0006's close-out at fbb0a1d stopped in steward's Playwright e2e (9 failed). S-
 Story: S-0006.
 S-0006's close-out at 595e4bf: 4611 was free when the run started, and 5 steward e2e specs still failed with net::ERR_CONNECTION_REFUSED at 127.0.0.1:4611/connect partway through. Another worktree's run took the port first, S-0006's Playwright reused that server, and it went away when that run finished.
 
+### 2026-11-09T21:10:35Z
+Story: S-0007.
+S-0007 ran `flai test` on keep, portcullis, and web paths. scripts/test.sh ran every project for 8m59s and failed in steward, which S-0007 does not touch: 13 of steward's 16 Playwright e2e tests failed. While it ran, S-0013's worktree was running steward's `playwright test` too (pid 492681, `.flai-cache/worktrees/S-0013/steward`), so the fixed ports 4610/4611 with reuseExistingServer were shared. Each of S-0007's three layer-1 task sub-agents hit the same failure, and two of them fell back to running cargo or vitest by hand to see their own results. The close-out's test tier will stop on the same failure for as long as another story runs steward's e2e.
+
 ### 2026-11-09T21:21:04Z
 Story: S-0013.
 T-0044's flai test on steward paths ran every suite for 9m12s. Then 13 of steward's 16 e2e tests hung on "Connecting...". Run by hand on the same commit, all 16 passed in 7.3s. The next two tier runs at later commits passed. Other stories' agents were running the tier at the same time, so the fixed ports and server reuse are the likely cause.
