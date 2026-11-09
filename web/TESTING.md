@@ -129,8 +129,11 @@ Three flows, matching this task's own framing:
   issue/revoke a usage credential, delete) → verify section gating denies both nav visibility
   *and* direct URL access for an account without the grant, and that an unauthenticated visit is
   rejected outright.
-- `e2e/hosted-oauth2-select.spec.ts` / `signup.spec.ts` — the two hosted pages implemented in this
-  slice (see "Deferred" below for the other two).
+- `e2e/hosted-oauth2-select.spec.ts` / `signup.spec.ts` — the first two hosted pages.
+- `e2e/hosted-upgrade.spec.ts` — the upgrade flow's success and cancelled pages, and the plan
+  list's 401 without a session. The list with plans and the choice that redirects to Stripe are
+  covered at the behavior tier only (`spec/behavior/hosted-upgrade.spec.ts`): the e2e fake
+  backend serves no keep routes, and `playwright.config.ts` sets no `KEEP_BASE_URL`.
 - `e2e/widget-embed.spec.ts` — a **plain HTML file** (`e2e/fixtures/static/index.html`, no
   SvelteKit, no build step) loading the built widget bundle via a single `<script type="module">`
   tag, exactly as Story 011 requires this be proven: "verifying it actually renders and behaves
@@ -177,7 +180,7 @@ added 002 and 007:
 | 003 — Applications | List, Create (all sub-sections' fields: basic info, hosts+primary-host→publicUrl derivation, upstream, CORS, exempt paths, exposed providers), Edit (slug immutability enforced server-side), Delete (soft alias), usage-reporting credentials (issue with one-time-reveal, revoke) | Full — behavior tests for every action, integration test against real HTTP, e2e for the full create→edit→delete→credential flow |
 | 002 — Overview | `(admin)/+page.server.ts` streams three permission-gated tiles (Active Users from chronicle, Revenue Summary from keep, Recent Activity from tower), each with loading, loaded, and unavailable states | Full but for the merged feed: Recent Activity reads tower's feed alone. `spec/behavior/overview.spec.ts` covers each tile present, unavailable, and absent; `spec/components/overview-tiles.spec.ts` renders each state |
 | 007 — Analytics | `(admin)/analytics` charts the auth funnel and active users for a date range, granularity, and application, through `AuthFunnelChart.svelte` and `ActiveUsersChart.svelte` | Partial — Explore, CSV export, and "data as of" are not built. `spec/behavior/analytics.spec.ts`, `spec/components/analytics-page.spec.ts`, `active-users-chart.spec.ts`, `auth-funnel-chart.spec.ts` |
-| 010 — Hosted Pages | `/oauth2/select` (header-only, no live call), public `/signup` (the one browser-direct-to-tower call in the whole design) | Partial — these two of four; see Deferred |
+| 010 — Hosted Pages | `/oauth2/select` (header-only, no live call), public `/signup` (the one browser-direct-to-tower call in the whole design), `/_authstar/upgrade` with its success and cancelled pages (ADR-0065: lists the tenant's active plan mappings with prices, sends the chosen one to keep's checkout-sessions route for the caller's account, 303 to Stripe Checkout) | Partial — three of four; see Deferred |
 | 011 — Embeddable Widgets | `<authstar-upgrade-button>` (static), `<authstar-subscription-status>` (fetch-driven, all states incl. `past_due`/`null`/error) | Partial — 2 of 6; see Deferred. Chosen specifically as one representative of each widget shape (no-fetch vs. fetch-with-state) |
 
 ### Test counts (all green as of this pass)
@@ -213,10 +216,12 @@ added 002 and 007:
 - **007 — Analytics**: the Explore screen, CSV export, and the "data as of" indicator
   ([ADR 0059](../design/adrs/0059-web-analytics-screens.md)) are not built.
 
-- **010 — Hosted Pages**: `/_authstar/upgrade` (checkout initiation via keep) and
-  `/_authstar/link/confirm` (identity-linking confirmation) are not implemented — both need
-  either a keep client (`/_authstar/upgrade`) or portcullis-owned POST semantics
-  (`/_authstar/link/confirm`) this pass didn't build.
+- **010 — Hosted Pages**: `/_authstar/link/confirm` (identity-linking confirmation) is not
+  implemented — it needs portcullis-owned POST semantics this pass didn't build.
+  `/_authstar/upgrade` is implemented (S-0007). It builds Stripe's return URLs from
+  `X-Forwarded-Host` and `X-Forwarded-Proto` (https unless the edge says http), as portcullis
+  forwards them, falling back to the request's own origin, and never from the form. It redirects
+  only to `https://checkout.stripe.com`.
 - **011 — Embeddable Widgets**: `<authstar-account-summary>` (identity/roles + linked-identity
   diffing against `/oauth2/providers`), `<authstar-usage-meter>`, `<authstar-invite-widget>`
   (permission-gated create), `<authstar-data-export-button>` are not implemented. The two that

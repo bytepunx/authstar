@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import { SignJWT, exportJWK, generateKeyPair } from 'jose'
 import type { ActivityEntry, ApplicationDetail, Organization, OrganizationInvite, OrganizationMembership, OrganizationRoleDefinition } from '../../src/lib/server/clients/tower'
+import type { PlanMapping } from '../../src/lib/server/clients/keep'
 
 // A small, real HTTP stand-in for tower's application routes (tower Story
 // 004) plus tower's public pre-tenant `/tenants` ingress (Story 010's
@@ -21,6 +22,26 @@ import type { ActivityEntry, ApplicationDetail, Organization, OrganizationInvite
 const PROVIDERS = [
 	{ name: 'google', label: 'Google' },
 	{ name: 'github', label: 'GitHub' },
+]
+
+/** The Stripe Checkout URL the fake keep checkout-sessions route answers. */
+export const FAKE_CHECKOUT_URL = 'https://checkout.stripe.com/c/pay/cs_test_e2e'
+
+const PLAN_MAPPINGS: Omit<PlanMapping, 'tenant'>[] = [
+	{
+		id: 'pm_pro',
+		stripePriceId: 'price_pro',
+		name: 'Pro',
+		seatLimit: null,
+		grantedRoles: [{ application: 'demo-app', role: 'pro' }],
+		meter: null,
+		apiKeyLimit: null,
+		apiKeyRateLimit: null,
+		unitAmount: 1000,
+		currency: 'usd',
+		interval: 'month',
+		status: 'active',
+	},
 ]
 
 const INTERNAL_JWT_KID = 'fake-tower-e2e-key'
@@ -302,6 +323,26 @@ export function createFakeTowerServer(options: FakeTowerServerOptions = {}): Ser
 				const start = Number(url.searchParams.get('cursor') ?? 0)
 				const end = start + limit
 				send(res, 200, { data: entries.slice(start, end), nextCursor: end < entries.length ? String(end) : null })
+				return
+			}
+
+			// keep's plan-mappings list and checkout-sessions routes (ADR 0041),
+			// for the hosted upgrade page's e2e spec (ADR-0065): playwright.config.ts
+			// points web's KEEP_BASE_URL here too. One fixed plan, no Stripe.
+			if (segments[2] === 'plan-mappings' && segments.length === 3 && req.method === 'GET') {
+				const status = url.searchParams.get('status') ?? 'active'
+				const plans = PLAN_MAPPINGS.filter((m) => status === 'all' || m.status === status).map((m) => ({ ...m, tenant }))
+				send(res, 200, plans)
+				return
+			}
+
+			if (segments[2] === 'checkout-sessions' && segments.length === 3 && req.method === 'POST') {
+				const body = await readJsonBody(req)
+				if (!PLAN_MAPPINGS.some((m) => m.id === body.planMappingId && m.status === 'active')) {
+					send(res, 404, { error: 'plan mapping not found' })
+					return
+				}
+				send(res, 201, { id: 'cs_test_e2e', url: FAKE_CHECKOUT_URL })
 				return
 			}
 

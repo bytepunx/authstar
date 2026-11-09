@@ -72,6 +72,9 @@ export default defineConfig({
 			command: `npm run build && npm run preview -- --port ${ADMIN_PORT} --strictPort --host 127.0.0.1`,
 			env: {
 				TOWER_BASE_URL: FAKE_BACKEND_URL,
+				// The fake backend serves keep's plan-mappings and checkout-sessions
+				// routes too, for the hosted upgrade page's spec.
+				KEEP_BASE_URL: FAKE_BACKEND_URL,
 				PUBLIC_TOWER_BASE_URL: FAKE_BACKEND_URL,
 				INTERNAL_JWT_JWKS_URL: `${FAKE_BACKEND_URL}/__jwks`,
 				PORT: String(ADMIN_PORT),
