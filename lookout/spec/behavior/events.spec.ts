@@ -23,7 +23,7 @@ describe('POST /events -- API contract', () => {
     await app.close()
   })
 
-  describe('server-side-originated events (trusted, no size cap or allowlist)', () => {
+  describe('server-side-originated events (trusted, no size cap or rate limit)', () => {
     it('accepts a well-formed `request` event and publishes it with a generated eventId', async () => {
       const response = await app.inject({
         method: 'POST',
@@ -99,6 +99,7 @@ describe('POST /events -- API contract', () => {
           tenant: 'acme',
           application: 'portal',
           eventType: 'auth.login-failed',
+          idp: 'google',
           reason: 'the upstream IdP returned a 500 with body: <html>...',
         },
       })
@@ -115,6 +116,7 @@ describe('POST /events -- API contract', () => {
           tenant: 'acme',
           application: 'portal',
           eventType: 'auth.login-failed',
+          idp: 'google',
           reason: 'state_mismatch',
         },
       })
@@ -123,18 +125,105 @@ describe('POST /events -- API contract', () => {
       expect('identityHash' in publisher.published[0].message).toBe(false)
     })
 
-    it('has no allowlist restriction on server-side eventType beyond well-formedness', async () => {
+    it('accepts a `request` event with no auth fields -- the auth.* rules leave it alone', async () => {
       const response = await app.inject({
         method: 'POST',
         url: '/events',
-        payload: {
-          tenant: 'acme',
-          application: 'portal',
-          eventType: 'auth.invite-redeemed',
-        },
+        payload: { tenant: 'acme', application: 'portal', eventType: 'request', method: 'GET', path: '/' },
       })
 
       expect(response.statusCode).toBe(202)
+    })
+  })
+
+  describe('server-side auth.* events held to ADR 0058', () => {
+    const post = (payload: Record<string, unknown>) => app.inject({ method: 'POST', url: '/events', payload })
+
+    it.each([
+      { eventType: 'auth.login-succeeded', idp: 'google', identityHash: 'hash-1' },
+      { eventType: 'auth.login-failed', idp: 'google', reason: 'userinfo_failed' },
+      { eventType: 'auth.logout', identityHash: 'hash-1' },
+      { eventType: 'auth.invite-redeemed', identityHash: 'hash-1' },
+      { eventType: 'auth.signup-completed', idp: 'google', identityHash: 'hash-1' },
+    ])('accepts and publishes $eventType', async (fields) => {
+      const response = await post({ tenant: 'acme', application: 'portal', ...fields })
+
+      expect(response.statusCode).toBe(202)
+      expect(publisher.published).toHaveLength(1)
+      expect(publisher.published[0].routingKey).toBe(`analytics.${fields.eventType}`)
+    })
+
+    it('accepts auth.logout without identityHash, when no session verified', async () => {
+      const response = await post({ tenant: 'acme', application: 'portal', eventType: 'auth.logout' })
+
+      expect(response.statusCode).toBe(202)
+      expect('identityHash' in publisher.published[0].message).toBe(false)
+    })
+
+    it('rejects an auth.* type outside the allowlist (400)', async () => {
+      const response = await post({ tenant: 'acme', application: 'portal', eventType: 'auth.login-attempted', idp: 'google' })
+
+      expect(response.statusCode).toBe(400)
+      expect(response.json().error).toContain('auth.login-attempted')
+      expect(publisher.published).toHaveLength(0)
+    })
+
+    it.each(['auth.login-succeeded', 'auth.login-failed'])('rejects %s without idp (400)', async (eventType) => {
+      const response = await post({ tenant: 'acme', application: 'portal', eventType, identityHash: 'hash-1' })
+
+      expect(response.statusCode).toBe(400)
+      expect(response.json().error).toContain('idp')
+      expect(publisher.published).toHaveLength(0)
+    })
+
+    it.each(['auth.login-succeeded', 'auth.logout', 'auth.signup-completed', 'auth.invite-redeemed'])(
+      'rejects a reason on %s (400) -- reason belongs to auth.login-failed only',
+      async (eventType) => {
+        const response = await post({ tenant: 'acme', application: 'portal', eventType, idp: 'google', reason: 'state_mismatch' })
+
+        expect(response.statusCode).toBe(400)
+        expect(response.json().error).toContain('reason')
+        expect(publisher.published).toHaveLength(0)
+      },
+    )
+
+    it.each(['state_mismatch', 'pkce_missing', 'token_exchange_failed', 'userinfo_failed', 'incomplete_profile'])(
+      'accepts auth.login-failed with reason %s',
+      async (reason) => {
+        const response = await post({ tenant: 'acme', application: 'portal', eventType: 'auth.login-failed', idp: 'google', reason })
+
+        expect(response.statusCode).toBe(202)
+        expect(publisher.published[0].message.reason).toBe(reason)
+      },
+    )
+
+    it('rejects auth.login-failed with a reason outside ADR 0058\'s categories (400)', async () => {
+      const response = await post({ tenant: 'acme', application: 'portal', eventType: 'auth.login-failed', idp: 'google', reason: 'timeout' })
+
+      expect(response.statusCode).toBe(400)
+      expect(publisher.published).toHaveLength(0)
+    })
+
+    it('takes its allowlist from buildApp, so a narrower one refuses what the default accepts', async () => {
+      const narrowApp = await buildApp({ publisher, serverAuthEventAllowlist: new Set(['auth.logout']) })
+
+      try {
+        const allowed = await narrowApp.inject({
+          method: 'POST',
+          url: '/events',
+          payload: { tenant: 'acme', application: 'portal', eventType: 'auth.logout' },
+        })
+        const refused = await narrowApp.inject({
+          method: 'POST',
+          url: '/events',
+          payload: { tenant: 'acme', application: 'portal', eventType: 'auth.login-succeeded', idp: 'google' },
+        })
+
+        expect(allowed.statusCode).toBe(202)
+        expect(refused.statusCode).toBe(400)
+      } finally {
+        await narrowApp.close()
+      }
     })
   })
 

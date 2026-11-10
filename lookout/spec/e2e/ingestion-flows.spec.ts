@@ -29,6 +29,12 @@ describe('a burst of mixed valid/invalid events, as portcullis would actually se
       { payload: { tenant: 'acme', application: 'portal', eventType: 'request', method: 'GET', path: '/dashboard', status: 200, latencyMs: 12 }, expectedStatus: 202 },
       // valid: server-side auth event, no session yet
       { payload: { tenant: 'acme', application: 'portal', eventType: 'auth.login-failed', idp: 'google', reason: 'pkce_missing' }, expectedStatus: 202 },
+      // invalid: an auth type ADR 0058 does not define
+      { payload: { tenant: 'acme', application: 'portal', eventType: 'auth.login-attempted', idp: 'google' }, expectedStatus: 400 },
+      // invalid: login-succeeded without the idp ADR 0058 requires
+      { payload: { tenant: 'acme', application: 'portal', eventType: 'auth.login-succeeded', identityHash: 'hash-7' }, expectedStatus: 400 },
+      // invalid: a reason on an event other than login-failed
+      { payload: { tenant: 'acme', application: 'portal', eventType: 'auth.logout', reason: 'state_mismatch' }, expectedStatus: 400 },
       // invalid: missing required `application`
       { payload: { tenant: 'acme', eventType: 'request' }, expectedStatus: 400 },
       // invalid: unknown field, must not be silently stripped and forwarded
@@ -114,6 +120,24 @@ describe('server-side dispatch vs. client-side forwarded dispatch, same endpoint
     // Both post-authentication events carry the same session's identityHash.
     expect(publisher.published[1].message.identityHash).toBe('hash-99')
     expect(publisher.published[2].message.identityHash).toBe('hash-99')
+  })
+
+  it('carries every auth.* type portcullis dispatches, a session from login through logout, to the broker', async () => {
+    const session = [
+      { eventType: 'auth.login-failed', idp: 'google', reason: 'state_mismatch' },
+      { eventType: 'auth.login-succeeded', idp: 'google', identityHash: 'hash-7' },
+      { eventType: 'auth.signup-completed', idp: 'google', identityHash: 'hash-7' },
+      { eventType: 'auth.invite-redeemed', identityHash: 'hash-7' },
+      { eventType: 'auth.logout', identityHash: 'hash-7' },
+    ]
+
+    for (const fields of session) {
+      // eslint-disable-next-line no-await-in-loop
+      const response = await app.inject({ method: 'POST', url: '/events', payload: { tenant: 'acme', application: 'portal', ...fields } })
+      expect(response.statusCode, fields.eventType).toBe(202)
+    }
+
+    expect(publisher.published.map((p) => p.routingKey)).toEqual(session.map((fields) => `analytics.${fields.eventType}`))
   })
 
   it('then a client-side page-view arrives via the forwarded route with server-verified identity already attached', async () => {

@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify'
-import { isClientEventType } from '../lib/event-types.js'
+import { LOGIN_FAILURE_REASONS, authEventViolation, isAuthEventType, isClientEventType } from '../lib/event-types.js'
 
 // Per design/stories/lookout/001-ingestion-contract.md. One endpoint, two
 // callers (portcullis's server-side dispatch, and portcullis's forwarded
@@ -27,12 +27,10 @@ const eventBodySchema = {
     // Present only when a valid session existed at event time -- omitted
     // entirely otherwise, never a null placeholder (Story 001).
     identityHash: { type: 'string', minLength: 1 },
-    // auth.* event fields (ADR 0058).
+    // auth.* event fields (ADR 0058). Which types need `idp` and may carry
+    // `reason` is checked in the handler below.
     idp: { type: 'string', minLength: 1 },
-    reason: {
-      type: 'string',
-      enum: ['state_mismatch', 'pkce_missing', 'token_exchange_failed', 'userinfo_failed', 'incomplete_profile'],
-    },
+    reason: { type: 'string', enum: LOGIN_FAILURE_REASONS },
     // request event fields.
     method: { type: 'string', minLength: 1 },
     path: { type: 'string', minLength: 1 },
@@ -61,7 +59,15 @@ interface EventBody {
   payload?: Record<string, unknown>
 }
 
-const eventRoutes: FastifyPluginAsync = async function (app: FastifyInstance) {
+// What buildApp hands the route: the `auth.*` types it accepts (ADR 0058).
+export interface EventRoutesOptions {
+  serverAuthEventAllowlist: ReadonlySet<string>
+}
+
+const eventRoutes: FastifyPluginAsync<EventRoutesOptions> = async function (
+  app: FastifyInstance,
+  options: EventRoutesOptions,
+) {
   app.post('/events', { schema: { body: eventBodySchema } }, async (request, reply) => {
     const body = request.body as EventBody
 
@@ -90,10 +96,19 @@ const eventRoutes: FastifyPluginAsync = async function (app: FastifyInstance) {
       if (!app.rateLimiter.consume(rateLimitKey)) {
         return reply.code(429).send({ error: 'rate limit exceeded' })
       }
+    } else if (isAuthEventType(body.eventType)) {
+      // Server-side auth events are trusted input -- no size cap and no rate
+      // limit -- but their type and fields are held to ADR 0058, so a
+      // misnamed type or a missing `idp` is refused rather than stored as a
+      // row the auth-funnel report cannot count.
+      const violation = authEventViolation(body, options.serverAuthEventAllowlist)
+      if (violation !== undefined) {
+        return reply.code(400).send({ error: violation })
+      }
     }
-    // Server-side-originated events (`request`, `auth.*`) are trusted input
-    // -- no size cap, no type-allowlist check beyond the well-formedness
-    // the schema above already enforces (Story 001).
+    // Other server-side-originated events (`request`) are trusted input --
+    // no size cap, no type-allowlist check beyond the well-formedness the
+    // schema above already enforces (Story 001).
 
     const eventId = app.nextEventId()
     const event = {

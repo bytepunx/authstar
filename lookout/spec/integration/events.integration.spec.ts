@@ -128,6 +128,29 @@ describe('POST /events -- real RabbitMQ', () => {
     expect(clientMessage.payload).toEqual({ page: '/pricing' })
   })
 
+  it('publishes each auth.* type ADR 0058 allows onto its own routing key', async () => {
+    const events = [
+      { eventType: 'auth.login-succeeded', idp: 'google', identityHash: 'hash-2' },
+      { eventType: 'auth.login-failed', idp: 'google', reason: 'incomplete_profile' },
+      { eventType: 'auth.logout', identityHash: 'hash-2' },
+      { eventType: 'auth.invite-redeemed', identityHash: 'hash-2' },
+      { eventType: 'auth.signup-completed', idp: 'google', identityHash: 'hash-2' },
+    ]
+
+    for (const fields of events) {
+      // eslint-disable-next-line no-await-in-loop
+      const queue = await bindQueue(`analytics.${fields.eventType}`)
+      // eslint-disable-next-line no-await-in-loop
+      const response = await app.inject({ method: 'POST', url: '/events', payload: { tenant: 'acme', application: 'portal', ...fields } })
+      expect(response.statusCode, fields.eventType).toBe(202)
+
+      // eslint-disable-next-line no-await-in-loop
+      const received = await consumeOne(queue)
+      expect(received.eventType).toBe(fields.eventType)
+      expect(received.eventId).toBe(response.json().eventId)
+    }
+  })
+
   it('publishes onto a non-durable exchange -- the deliberate loss-tolerant trade-off ADR 0035 accepts for analytics traffic', async () => {
     // assertExchange with mismatched durability options throws if the
     // exchange already exists with different settings -- successfully

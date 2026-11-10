@@ -2,7 +2,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { getBase62Provider } from 'node-flakes'
 import type { Publisher } from './publisher.js'
 import { type RateLimiter, createInMemoryRateLimiter } from './rate-limiter.js'
-import { CLIENT_EVENT_ALLOWLIST, CLIENT_PAYLOAD_MAX_BYTES } from './event-types.js'
+import { CLIENT_EVENT_ALLOWLIST, CLIENT_PAYLOAD_MAX_BYTES, SERVER_AUTH_EVENT_ALLOWLIST } from './event-types.js'
 import registerEventRoutes from '../routes/events.js'
 
 export interface BuildAppOptions {
@@ -11,6 +11,7 @@ export interface BuildAppOptions {
   rateLimiter?: RateLimiter
   clientEventAllowlist?: ReadonlySet<string>
   clientPayloadMaxBytes?: number
+  serverAuthEventAllowlist?: ReadonlySet<string>
 }
 
 // A single place to assemble the fastify instance so behavior/e2e/
@@ -37,6 +38,8 @@ export default async function buildApp(options: BuildAppOptions): Promise<Fastif
   app.decorate('clientPayloadMaxBytes', options.clientPayloadMaxBytes ?? CLIENT_PAYLOAD_MAX_BYTES)
   app.decorate('nextEventId', getBase62Provider())
 
-  await app.register(registerEventRoutes)
+  await app.register(registerEventRoutes, {
+    serverAuthEventAllowlist: options.serverAuthEventAllowlist ?? SERVER_AUTH_EVENT_ALLOWLIST,
+  })
   return app
 }

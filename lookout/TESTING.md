@@ -22,14 +22,15 @@ only the integration tier hands it the real `amqplib`-backed implementation
 - One file per route group (currently just `events.spec.ts`, since Story 001 is lookout's only
   route), asserting exactly what's in the Story's acceptance criteria: request/response shapes,
   status codes, and the specific rules (the client-only allowlist/size-cap/rate-limit trio, the
-  unconditional no-IP rule, the AJV `removeAdditional` fix).
+  server-side `auth.*` allowlist and ADR 0058's `idp`/`reason` rules, the unconditional no-IP
+  rule, the AJV `removeAdditional` fix).
 
 ## `spec/e2e/*.spec.ts` -- full flows, still no external dependencies
 
 - Same fake `Publisher` as the behavior tier, but exercises a realistic *sequence* of calls
   through the HTTP surface -- a burst of mixed valid/invalid traffic the way portcullis would
-  actually fire it, or a full auth-funnel sequence (failed login -> succeeded login -> signup)
-  followed by a client-side page-view forwarded with server-attached identity -- not one call's
+  actually fire it, a full auth-funnel sequence (failed login -> succeeded login -> signup),
+  every `auth.*` type portcullis dispatches through to logout, or a sequence followed by a client-side page-view forwarded with server-attached identity -- not one call's
   contract in isolation.
 - Lookout has no setup step that needs bypassing the HTTP layer (no tenant/account to seed --
   the whole point of this service is that it's stateless), so unlike tower's e2e tier this one

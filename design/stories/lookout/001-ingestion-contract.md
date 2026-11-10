@@ -1,6 +1,6 @@
 ---
 title: "Story 001: Ingestion Contract"
-updated: 2026-08-06
+updated: 2026-11-10
 status: draft
 ---
 # Story 001 — Ingestion Contract
@@ -59,8 +59,14 @@ POST /events
 
 - [ ] **Server-side-originated events** (`analytics.request`, `analytics.auth.*` — portcullis's
       own direct dispatch, never touching the client-facing route) are trusted input — no size
-      cap, no type-allowlist check beyond well-formedness. This is internal, SPIFFE-authenticated
-      traffic from a service that already constructs these events correctly by construction.
+      cap and no rate limit. `request` is checked for well-formedness only. `auth.*` events are
+      held to [ADR 0058](../../adrs/0058-analytics-event-shape-corrections.md), each failure a
+      `400`:
+  - [ ] The type is one of `auth.login-succeeded`, `auth.login-failed`, `auth.logout`,
+        `auth.invite-redeemed`, `auth.signup-completed`, the names chronicle recognizes.
+  - [ ] `auth.login-succeeded` and `auth.login-failed` carry `idp`.
+  - [ ] `reason` appears on `auth.login-failed` only, and is one of `state_mismatch`,
+        `pkce_missing`, `token_exchange_failed`, `userinfo_failed`, `incomplete_profile`.
 - [ ] **Client-originated events** (`analytics.client.<eventType>`, forwarded through portcullis's
       local route) get the defenses ADR 0035 names explicitly, all enforced **by lookout, not
       portcullis** — "portcullis's job here is identity attachment and routing, not payload
