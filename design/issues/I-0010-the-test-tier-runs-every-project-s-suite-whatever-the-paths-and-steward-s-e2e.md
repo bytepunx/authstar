@@ -3,8 +3,8 @@ id: I-0010
 title: The test tier runs every project's suite whatever the paths, and steward's e2e uses fixed ports shared across worktrees
 class: efficiency
 status: closed
-count: 18
-cost: 12m
+count: 19
+cost: 13m
 first_reported: 2026-11-06T18:29:23Z
 last_reported: 2026-11-15T07:18:41Z
 updated: 2026-11-15T07:18:41Z
@@ -32,6 +32,10 @@ S-0006's close-out at 595e4bf: 4611 was free when the run started, and 5 steward
 ### 2026-11-09T21:21:04Z
 Story: S-0013.
 T-0044's flai test on steward paths ran every suite for 9m12s. Then 13 of steward's 16 e2e tests hung on "Connecting...". Run by hand on the same commit, all 16 passed in 7.3s. The next two tier runs at later commits passed. Other stories' agents were running the tier at the same time, so the fixed ports and server reuse are the likely cause.
+
+### 2026-11-10T05:24:12Z
+Story: S-0010.
+S-0010's T-0048 changed only lookout files, but `flai test` ran every Node project's suite, 9m per run. One run failed in steward's Playwright e2e (13 of 16 failed), which T-0048 doesn't touch. The same paths passed on the next run, so steward's e2e looks flaky too. The T-0049 sub-agent saw 5–7 min per portcullis-only run.
 
 ### 2026-11-13T21:55:06Z
 Story: S-0025.
