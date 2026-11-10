@@ -3,8 +3,8 @@ id: I-0019
 title: "flai check finds `roles.definition` outside the story at close-out"
 class: efficiency
 status: closed
-count: 14
-first_reported: 2026-11-09T07:16:37Z
+count: 15
+first_reported: 2026-11-09T07:01:12Z
 last_reported: 2026-11-15T06:18:13Z
 updated: 2026-11-15T07:12:19Z
 ---
@@ -15,6 +15,11 @@ updated: 2026-11-15T07:12:19Z
 flai check finds `roles.definition` outside the story at close-out
 
 ## Instances
+
+### 2026-11-09T07:01:12Z
+Story: S-0008.
+flai check found outside the story:
+`design/workflows/roles/orchestrator.md`: definition.tools lists mcp__flai__verify, which the role's rules refuse: verify is neither a read every agent has nor in tools or a permission's tools; remove it, or grant it
 
 ### 2026-11-09T07:16:37Z
 Story: S-0006.
