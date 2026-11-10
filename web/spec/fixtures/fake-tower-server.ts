@@ -27,13 +27,14 @@ const PROVIDERS = [
 /** The Stripe Checkout URL the fake keep checkout-sessions route answers. */
 export const FAKE_CHECKOUT_URL = 'https://checkout.stripe.com/c/pay/cs_test_e2e'
 
-const PLAN_MAPPINGS: Omit<PlanMapping, 'tenant'>[] = [
+// The upgrade page reads no roles, so the fake leaves them out. Omitting both
+// names keeps it valid across keep's grantedRoles -> roles rename (ADR-0108).
+const PLAN_MAPPINGS: Omit<PlanMapping, 'tenant' | 'grantedRoles' | 'roles'>[] = [
 	{
 		id: 'pm_pro',
 		stripePriceId: 'price_pro',
 		name: 'Pro',
 		seatLimit: null,
-		grantedRoles: [{ application: 'demo-app', role: 'pro' }],
 		meter: null,
 		apiKeyLimit: null,
 		apiKeyRateLimit: null,
