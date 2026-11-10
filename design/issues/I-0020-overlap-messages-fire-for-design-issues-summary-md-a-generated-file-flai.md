@@ -3,11 +3,11 @@ id: I-0020
 title: Overlap messages fire for design/issues/summary.md, a generated file flai regenerates at every rebase
 class: efficiency
 status: open
-count: 2
+count: 3
 cost: 5m
 first_reported: 2026-11-09T21:21:20Z
-last_reported: 2026-11-10T03:46:13Z
-updated: 2026-11-10T03:46:13Z
+last_reported: 2026-11-10T05:24:46Z
+updated: 2026-11-10T05:24:46Z
 ---
 
 # I-0020 Overlap messages fire for design/issues/summary.md, a generated file flai regenerates at every rebase
@@ -24,5 +24,9 @@ Recording any issue with `--commit` widens the story's claim to `design/issues/s
 ### 2026-11-10T03:46:13Z
 Story: S-0008.
 Again on MS-0019, with S-0005, at 2026-11-10T03:45Z. S-0005 recorded an issue, and the claim message woke S-0008's agent to agree an order for `design/issues/summary.md`, a generated file. It is the seventh such message S-0008 has answered with the same reply.
+
+### 2026-11-10T05:24:46Z
+Story: S-0008.
+Again on MS-0011, with S-0010, at 2026-11-10T05:24Z. S-0010 recorded an issue, and the claim message woke S-0008's agent to agree an order for the generated `design/issues/summary.md`. It is the eighth such message S-0008 has answered.
 
 ## Remediation
