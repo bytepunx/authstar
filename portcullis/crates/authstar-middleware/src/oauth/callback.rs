@@ -1,6 +1,13 @@
 //! OAuth2 callback: code exchange, userinfo fetch, identity hash + resolution, session issuance
 //! (Story 006). Identity linking (Story 024's `oauth2-link-mode` branch) is not implemented in
 //! this pass — see `TESTING.md` — so this handler only ever runs the "ordinary login" path.
+//!
+//! Each outcome is posted to lookout as an auth-funnel event (Story 020, ADR 0058), fire and
+//! forget through `PortcullisState::analytics`: `auth.login-succeeded` and, for a first login,
+//! `auth.signup-completed` once the session is issued; `auth.login-failed` with ADR 0058's
+//! coarse `reason` for each failure Story 006's error table names. A failure outside that table
+//! is a server fault, not a login outcome, and emits nothing. The raw provider error never
+//! leaves this handler's log.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -11,6 +18,7 @@ use axum::http::{header, HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use serde::{Deserialize, Serialize};
 
+use crate::analytics::{AuthEvent, EventContext, LoginFailureReason};
 use crate::cookies::{build_cookie, expired_cookie, read_cookie_from_headers};
 use crate::identities::resolve_identity;
 use crate::jwt::session::{sign_session, SignSessionParams};
@@ -99,17 +107,39 @@ pub async fn callback_handler(
         ),
     ];
 
+    // From here the callback is a login attempt at a known, working provider: each failure Story
+    // 006's error table names is an `auth.login-failed` with ADR 0058's category. No session
+    // exists yet, so no failure carries an identity hash.
+    let emit_login_failed = |reason: LoginFailureReason| {
+        state.analytics.emit(
+            EventContext {
+                tenant: &tenant.slug,
+                application: &application.slug,
+                identity_hash: None,
+            },
+            AuthEvent::LoginFailed {
+                idp: provider_name.clone(),
+                reason,
+            },
+        );
+    };
+
     let cookie_state = read_cookie_from_headers(&headers, "oauth2-state");
     let state_matches = matches!((&cookie_state, &params.state), (Some(c), Some(q)) if c == q);
     if !state_matches {
+        emit_login_failed(LoginFailureReason::StateMismatch);
         return bad_request_with_cookies("state mismatch or missing", expiring_cookies);
     }
 
     let Some(code_verifier) = read_cookie_from_headers(&headers, "oauth2-pkce-verifier") else {
+        emit_login_failed(LoginFailureReason::PkceMissing);
         return bad_request_with_cookies("missing PKCE verifier cookie", expiring_cookies);
     };
 
+    // A callback without a code (the provider sent `error=` instead, such as a denied consent)
+    // has nothing to exchange: the token exchange failed before it began.
     let Some(code) = params.code else {
+        emit_login_failed(LoginFailureReason::TokenExchangeFailed);
         return bad_request_with_cookies("missing authorization code", expiring_cookies);
     };
 
@@ -138,10 +168,12 @@ pub async fn callback_handler(
         Ok(r) if r.status().is_success() => r,
         Ok(r) => {
             tracing::error!(status = %r.status(), "token exchange returned non-2xx");
+            emit_login_failed(LoginFailureReason::TokenExchangeFailed);
             return internal_error_with_cookies(expiring_cookies);
         }
         Err(e) => {
             tracing::error!(error = %e, "token exchange request failed");
+            emit_login_failed(LoginFailureReason::TokenExchangeFailed);
             return internal_error_with_cookies(expiring_cookies);
         }
     };
@@ -150,6 +182,7 @@ pub async fn callback_handler(
         Ok(t) => t,
         Err(e) => {
             tracing::error!(error = %e, "malformed token response");
+            emit_login_failed(LoginFailureReason::TokenExchangeFailed);
             return internal_error_with_cookies(expiring_cookies);
         }
     };
@@ -166,16 +199,19 @@ pub async fn callback_handler(
         Ok(r) if r.status().is_success() => r.json().await.unwrap_or_default(),
         Ok(r) => {
             tracing::error!(status = %r.status(), "userinfo request returned non-2xx");
+            emit_login_failed(LoginFailureReason::UserinfoFailed);
             return internal_error_with_cookies(expiring_cookies);
         }
         Err(e) => {
             tracing::error!(error = %e, "userinfo request failed");
+            emit_login_failed(LoginFailureReason::UserinfoFailed);
             return internal_error_with_cookies(expiring_cookies);
         }
     };
 
     let (Some(email), Some(sub)) = (userinfo.email, userinfo.sub) else {
         tracing::error!("userinfo response missing email and/or sub");
+        emit_login_failed(LoginFailureReason::IncompleteProfile);
         return internal_error_with_cookies(expiring_cookies);
     };
 
@@ -216,10 +252,6 @@ pub async fn callback_handler(
         return internal_error_with_cookies(expiring_cookies);
     };
 
-    if resolution.is_new_account {
-        tracing::info!(tenant = %tenant.slug, application = %application.slug, "signup completed (analytics dispatch deferred, see TESTING.md)");
-    }
-
     let Some(session_key) = tenant.session_keys.current() else {
         tracing::error!(tenant = %tenant.slug, "no session signing key configured");
         return internal_error_with_cookies(expiring_cookies);
@@ -242,6 +274,29 @@ pub async fn callback_handler(
             return internal_error_with_cookies(expiring_cookies);
         }
     };
+
+    // The session is issued: the login succeeded. `isNewAccount` is consumed here, for the
+    // signup event only, and goes on no token (ADR 0058). Both events wait for the session so
+    // that every counted signup is also a counted login.
+    let issued = EventContext {
+        tenant: &tenant.slug,
+        application: &application.slug,
+        identity_hash: Some(&current_hash),
+    };
+    state.analytics.emit(
+        issued,
+        AuthEvent::LoginSucceeded {
+            idp: provider_name.clone(),
+        },
+    );
+    if resolution.is_new_account {
+        state.analytics.emit(
+            issued,
+            AuthEvent::SignupCompleted {
+                idp: provider_name.clone(),
+            },
+        );
+    }
 
     let session_cookie = build_cookie(
         "jwt",

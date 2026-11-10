@@ -1,6 +1,6 @@
 ---
 title: "Story 020: Analytics Event Ingestion"
-updated: 2026-08-01
+updated: 2026-11-10
 status: draft
 ---
 # Story 020 — Analytics Event Ingestion
@@ -44,8 +44,10 @@ report analytics through a first-party endpoint instead of a third-party script.
       (`state_mismatch | pkce_missing | token_exchange_failed | userinfo_failed |
       incomplete_profile`, mapped from Story 006's error table) — never the raw provider error,
       which stays server-side-only per Story 006's existing discipline.
-- [ ] `analytics.auth.signup-completed` is dispatched from Story 010, when enrichment's `Allow`
-      outcome carries `isNewAccount: true` (ADR 0058) — not derived or inferred anywhere else.
+- [ ] `analytics.auth.signup-completed` is dispatched from the OAuth2 callback (Story 006), when
+      tower's login-time identity resolution answers `isNewAccount: true` (ADR 0058, as corrected
+      on 2026-08-03) — not from Story 010's per-request enrichment, which never creates an account,
+      and not derived or inferred anywhere else.
 - [ ] Sampling rate is configurable per application (default: full fidelity) — exact config key
       not decided here, flagged as a tunable per ADR 0035.
 

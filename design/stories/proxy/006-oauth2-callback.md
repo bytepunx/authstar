@@ -68,7 +68,8 @@ endpoint — capturing both `email` **and** the provider's own immutable `sub`, 
 - [ ] **`isNewAccount: true`** → portcullis dispatches an `analytics.auth.signup-completed` event
       (Story 020's fire-and-forget discipline, ADR 0058) — consumed by portcullis for this
       dispatch only, never placed on any token; a purely authstar-internal analytics signal with
-      no reason to reach the upstream application.
+      no reason to reach the upstream application. It is dispatched once the session is issued,
+      beside `analytics.auth.login-succeeded`, so every counted signup is also a counted login.
 - [ ] On success, the handler issues a session JWT (Story 008) carrying `sub = email`, `idp =
       <provider name>`, `identityHash = <the current-generation hash computed above>`, and
       redirects per Story 007. The session always carries the **current**-generation hash,
@@ -79,13 +80,21 @@ endpoint — capturing both `email` **and** the provider's own immutable `sub`, 
 
 ## Error Handling
 
-| Scenario | Response |
-|----------|----------|
-| State mismatch / missing | `400 Bad Request` |
-| PKCE verifier cookie missing | `400 Bad Request` |
-| Token exchange HTTP error | `500` + generic message |
-| Userinfo HTTP error | `500` + generic message |
-| `email` or `sub` absent from userinfo | `500` + generic message |
+| Scenario | Response | `analytics.auth.login-failed` `reason` (ADR 0058) |
+|----------|----------|-------------------------------------------------|
+| State mismatch / missing | `400 Bad Request` | `state_mismatch` |
+| PKCE verifier cookie missing | `400 Bad Request` | `pkce_missing` |
+| Authorization `code` missing (the provider answered `error=`) | `400 Bad Request` | `token_exchange_failed` |
+| Token exchange HTTP error, or a malformed token response | `500` + generic message | `token_exchange_failed` |
+| Userinfo HTTP error | `500` + generic message | `userinfo_failed` |
+| `email` or `sub` absent from userinfo | `500` + generic message | `incomplete_profile` |
+
+Each `login-failed` carries the provider's name as `idp` and no `identityHash`: no session
+exists yet. A failure outside this table — no identity-hash key, a failed identity resolution
+at tower, no session signing key, or a session that cannot be signed — is a server fault, not a
+login outcome: it answers `500` and dispatches nothing. A successful callback dispatches
+`analytics.auth.login-succeeded` with `idp` and the session's current-generation
+`identityHash`.
 
 ---
 

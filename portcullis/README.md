@@ -84,6 +84,8 @@ listens on `3710`.
 
 This is the critical path only — not all 27 design stories. See `TESTING.md` for the full
 implemented-vs-deferred breakdown; short version: everything through CORS/logout/provider
-listing (Stories 001, 003–010, 011, 012, 013–019) is implemented and tested. WebSocket
-passthrough (011a) and the analytics/usage-metering/webhook-passthrough/branded-page/self-
-service stories (020–027) are deferred.
+listing (Stories 001, 003–010, 011, 012, 013–019) is implemented and tested, and so is Story
+020's server-side `auth.*` dispatch to `lookout` from the callback and logout, configured by the
+optional `lookoutUpstream` bundle key. WebSocket passthrough (011a), the rest of analytics (020's
+`analytics.request` and client-side route), and the usage-metering/webhook-passthrough/branded-
+page/self-service stories (021–027) are deferred.

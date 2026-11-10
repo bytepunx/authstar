@@ -1992,3 +1992,456 @@ async fn a_disabled_emitter_sends_nothing() {
     let response = emitting_app(state).oneshot(emit_request()).await.unwrap();
     assert_eq!(response.status(), StatusCode::OK);
 }
+
+// ---------------------------------------------------------------------------------------------
+// Auth-funnel dispatch from the OAuth2 callback and logout (Story 020, ADR 0058): each outcome
+// posts its event to a wiremock lookout, and the response is the same whether lookout answers
+// or not.
+// ---------------------------------------------------------------------------------------------
+
+/// A fake OIDC provider whose token and userinfo endpoints answer `token` and `userinfo`.
+async fn start_oidc(token: ResponseTemplate, userinfo: ResponseTemplate) -> MockServer {
+    let oidc = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/.well-known/openid-configuration"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "authorization_endpoint": format!("{}/authorize", oidc.uri()),
+            "token_endpoint": format!("{}/token", oidc.uri()),
+            "userinfo_endpoint": format!("{}/userinfo", oidc.uri()),
+        })))
+        .mount(&oidc)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/token"))
+        .respond_with(token)
+        .mount(&oidc)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/userinfo"))
+        .respond_with(userinfo)
+        .mount(&oidc)
+        .await;
+    oidc
+}
+
+fn token_ok() -> ResponseTemplate {
+    ResponseTemplate::new(200).set_body_json(json!({ "access_token": "test-access-token" }))
+}
+
+fn userinfo_ok() -> ResponseTemplate {
+    ResponseTemplate::new(200).set_body_json(json!({
+        "email": "user@example.com",
+        "sub": "provider-sub-123",
+    }))
+}
+
+/// A fake tower whose login-time resolution answers `resolve`.
+async fn start_tower(resolve: ResponseTemplate) -> MockServer {
+    let tower = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/identities/resolve"))
+        .respond_with(resolve)
+        .mount(&tower)
+        .await;
+    tower
+}
+
+fn resolved(is_new_account: bool) -> ResponseTemplate {
+    ResponseTemplate::new(200).set_body_json(json!({
+        "accountId": "acct-1",
+        "isNewAccount": is_new_account,
+    }))
+}
+
+/// A fake lookout that accepts every event.
+async fn start_lookout() -> MockServer {
+    let lookout = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/events"))
+        .respond_with(ResponseTemplate::new(202))
+        .mount(&lookout)
+        .await;
+    lookout
+}
+
+/// The `acme` tenant with the `testidp` provider at `oidc_base`, tower at `tower_base`, and
+/// `lookoutUpstream` at `lookout_base`, behind the same router the other callback tests use.
+async fn login_app_with_lookout(oidc_base: &str, tower_base: &str, lookout_base: &str) -> Router {
+    let bundle_json = json!({
+        "tenants": {
+            "acme": {
+                "status": "active",
+                "providers": {
+                    "testidp": {
+                        "clientId": "client-123",
+                        "discoveryUrl": oidc_base,
+                        "scope": ["openid", "email"],
+                    }
+                },
+                "cookie": {
+                    "domain": "app.acme.test",
+                    "path": "/",
+                    "maxAge": 604800,
+                    "httpOnly": true,
+                    "secure": false,
+                },
+                "jwt": { "issuer": "authstar", "audience": "acme", "expiresIn": "168h" },
+                "identityHashKeyGenerations": [{ "version": 1 }],
+                "applications": {
+                    "app": {
+                        "hosts": ["app.acme.test"],
+                        "server": { "publicUrl": "http://app.acme.test" },
+                        "upstream": { "base": "http://upstream.invalid", "routes": {}, "timeout": 30 },
+                        "exempt": [],
+                        "providers": ["testidp"],
+                    }
+                }
+            }
+        },
+        "lookoutUpstream": { "address": lookout_base },
+        "secrets": {
+            "tenant-acme-session-key": b64(&generate_pem_key()),
+            "tenant-acme-internal-key": b64(&generate_pem_key()),
+            "tenant-acme-identity-hash-key-1": b64("identity-hash-key-material"),
+            "tenant-acme-provider-testidp-client-secret": b64("provider-client-secret"),
+        }
+    });
+
+    let config: Bundle = serde_json::from_value(bundle_json.clone()).unwrap();
+    let secrets = RawSecrets::from_bundle_json(&bundle_json).unwrap();
+    let http_client = reqwest::Client::new();
+    let (state, warnings) = build_state(
+        config,
+        secrets,
+        HttpClients {
+            http_client: http_client.clone(),
+            proxy_http_client: http_client.clone(),
+            tower_http_client: http_client,
+        },
+        Arc::new(UnreachableEnricher),
+        Arc::new(UnreachableApiKeyVerifier),
+        tower_base.to_string(),
+        String::new(),
+    )
+    .await;
+    assert!(
+        warnings.is_empty(),
+        "expected no startup warnings, got: {:?}",
+        warnings.iter().map(|w| w.to_string()).collect::<Vec<_>>()
+    );
+    build_app(Arc::new(state))
+}
+
+/// Runs the callback on `app` with `query` and the flow cookies `cookies`.
+async fn run_callback(app: &Router, query: &str, cookies: String) -> axum::response::Response {
+    let req = Request::builder()
+        .uri(format!("/oauth2/testidp/callback?{query}"))
+        .header(header::HOST, "app.acme.test")
+        .header(header::COOKIE, cookies)
+        .body(Body::empty())
+        .unwrap();
+    app.clone().oneshot(req).await.unwrap()
+}
+
+/// Logs in through `app` and runs the callback with a valid state and code.
+async fn run_valid_callback(app: &Router) -> axum::response::Response {
+    let flow_cookies = perform_login(app).await;
+    let state_value = flow_cookies.get("oauth2-state").unwrap().clone();
+    run_callback(
+        app,
+        &format!("code=abc123&state={state_value}"),
+        cookie_header(&flow_cookies),
+    )
+    .await
+}
+
+/// The bodies lookout received, once `count` have arrived or two seconds have passed, and after
+/// a further short wait so that an unexpected extra event is caught too.
+async fn lookout_events(lookout: &MockServer, count: usize) -> Vec<serde_json::Value> {
+    wait_for_requests(lookout, count).await;
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    lookout
+        .received_requests()
+        .await
+        .unwrap()
+        .iter()
+        .map(|r| serde_json::from_slice(&r.body).unwrap())
+        .collect()
+}
+
+/// Asserts that lookout received exactly one event, an `auth.login-failed` with `reason`, the
+/// provider's `idp`, and no identity hash.
+async fn assert_one_login_failed(lookout: &MockServer, reason: &str) {
+    let events = lookout_events(lookout, 1).await;
+    assert_eq!(
+        events,
+        vec![json!({
+            "tenant": "acme",
+            "application": "app",
+            "eventType": "auth.login-failed",
+            "idp": "testidp",
+            "reason": reason,
+        })]
+    );
+}
+
+#[tokio::test]
+async fn a_returning_login_emits_login_succeeded_with_idp_and_identity_hash_and_no_signup() {
+    let oidc = start_oidc(token_ok(), userinfo_ok()).await;
+    let tower = start_tower(resolved(false)).await;
+    let lookout = start_lookout().await;
+    let app = login_app_with_lookout(&oidc.uri(), &tower.uri(), &lookout.uri()).await;
+
+    let response = run_valid_callback(&app).await;
+    assert_eq!(response.status(), StatusCode::FOUND);
+
+    let events = lookout_events(&lookout, 1).await;
+    assert_eq!(events.len(), 1, "expected login-succeeded only, got {events:?}");
+    let event = &events[0];
+    assert_eq!(event["eventType"], "auth.login-succeeded");
+    assert_eq!(event["tenant"], "acme");
+    assert_eq!(event["application"], "app");
+    assert_eq!(event["idp"], "testidp");
+    assert!(
+        event["identityHash"].as_str().is_some_and(|h| !h.is_empty()),
+        "login-succeeded carries the session's identity hash: {event}"
+    );
+    assert!(event.get("reason").is_none());
+    assert!(event.get("accountId").is_none());
+    assert!(event.get("isNewAccount").is_none());
+}
+
+#[tokio::test]
+async fn a_first_login_also_emits_signup_completed_and_no_token_carries_is_new_account() {
+    let oidc = start_oidc(token_ok(), userinfo_ok()).await;
+    let tower = start_tower(resolved(true)).await;
+    let lookout = start_lookout().await;
+    let app = login_app_with_lookout(&oidc.uri(), &tower.uri(), &lookout.uri()).await;
+
+    let response = run_valid_callback(&app).await;
+    assert_eq!(response.status(), StatusCode::FOUND);
+    let session = extract_cookie_value(&set_cookie_headers(&response), "jwt");
+    let payload = session.split('.').nth(1).unwrap();
+    let claims = base64::engine::general_purpose::URL_SAFE_NO_PAD
+        .decode(payload)
+        .unwrap();
+    assert!(
+        !String::from_utf8(claims).unwrap().contains("isNewAccount"),
+        "isNewAccount must never reach a token"
+    );
+
+    let mut events = lookout_events(&lookout, 2).await;
+    events.sort_by_key(|e| e["eventType"].as_str().unwrap().to_string());
+    assert_eq!(events.len(), 2, "expected login-succeeded and signup-completed, got {events:?}");
+    assert_eq!(events[0]["eventType"], "auth.login-succeeded");
+    assert_eq!(events[1]["eventType"], "auth.signup-completed");
+    assert_eq!(events[1]["idp"], "testidp");
+    assert_eq!(events[0]["identityHash"], events[1]["identityHash"]);
+}
+
+#[tokio::test]
+async fn a_state_mismatch_emits_login_failed_state_mismatch() {
+    let oidc = start_oidc(token_ok(), userinfo_ok()).await;
+    let tower = start_tower(resolved(false)).await;
+    let lookout = start_lookout().await;
+    let app = login_app_with_lookout(&oidc.uri(), &tower.uri(), &lookout.uri()).await;
+
+    let flow_cookies = perform_login(&app).await;
+    let response = run_callback(
+        &app,
+        "code=abc123&state=wrong-state",
+        cookie_header(&flow_cookies),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    assert_one_login_failed(&lookout, "state_mismatch").await;
+}
+
+#[tokio::test]
+async fn a_missing_pkce_verifier_emits_login_failed_pkce_missing() {
+    let oidc = start_oidc(token_ok(), userinfo_ok()).await;
+    let tower = start_tower(resolved(false)).await;
+    let lookout = start_lookout().await;
+    let app = login_app_with_lookout(&oidc.uri(), &tower.uri(), &lookout.uri()).await;
+
+    let flow_cookies = perform_login(&app).await;
+    let state_value = flow_cookies.get("oauth2-state").unwrap().clone();
+    let response = run_callback(
+        &app,
+        &format!("code=abc123&state={state_value}"),
+        format!("oauth2-state={state_value}"),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    assert_one_login_failed(&lookout, "pkce_missing").await;
+}
+
+#[tokio::test]
+async fn a_callback_without_a_code_emits_login_failed_token_exchange_failed() {
+    let oidc = start_oidc(token_ok(), userinfo_ok()).await;
+    let tower = start_tower(resolved(false)).await;
+    let lookout = start_lookout().await;
+    let app = login_app_with_lookout(&oidc.uri(), &tower.uri(), &lookout.uri()).await;
+
+    let flow_cookies = perform_login(&app).await;
+    let state_value = flow_cookies.get("oauth2-state").unwrap().clone();
+    let response = run_callback(
+        &app,
+        &format!("error=access_denied&state={state_value}"),
+        cookie_header(&flow_cookies),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    assert_one_login_failed(&lookout, "token_exchange_failed").await;
+}
+
+#[tokio::test]
+async fn a_failed_token_exchange_emits_login_failed_token_exchange_failed() {
+    let oidc = start_oidc(
+        ResponseTemplate::new(400).set_body_json(json!({ "error": "invalid_grant" })),
+        userinfo_ok(),
+    )
+    .await;
+    let tower = start_tower(resolved(false)).await;
+    let lookout = start_lookout().await;
+    let app = login_app_with_lookout(&oidc.uri(), &tower.uri(), &lookout.uri()).await;
+
+    let response = run_valid_callback(&app).await;
+    assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    // ADR 0058's category only: the provider's own error never reaches lookout.
+    assert_one_login_failed(&lookout, "token_exchange_failed").await;
+}
+
+#[tokio::test]
+async fn a_failed_userinfo_request_emits_login_failed_userinfo_failed() {
+    let oidc = start_oidc(token_ok(), ResponseTemplate::new(500)).await;
+    let tower = start_tower(resolved(false)).await;
+    let lookout = start_lookout().await;
+    let app = login_app_with_lookout(&oidc.uri(), &tower.uri(), &lookout.uri()).await;
+
+    let response = run_valid_callback(&app).await;
+    assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    assert_one_login_failed(&lookout, "userinfo_failed").await;
+}
+
+#[tokio::test]
+async fn a_userinfo_without_email_emits_login_failed_incomplete_profile() {
+    let oidc = start_oidc(
+        token_ok(),
+        ResponseTemplate::new(200).set_body_json(json!({ "sub": "provider-sub-123" })),
+    )
+    .await;
+    let tower = start_tower(resolved(false)).await;
+    let lookout = start_lookout().await;
+    let app = login_app_with_lookout(&oidc.uri(), &tower.uri(), &lookout.uri()).await;
+
+    let response = run_valid_callback(&app).await;
+    assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    assert_one_login_failed(&lookout, "incomplete_profile").await;
+}
+
+#[tokio::test]
+async fn a_failed_identity_resolution_is_a_server_fault_and_emits_nothing() {
+    let oidc = start_oidc(token_ok(), userinfo_ok()).await;
+    let tower = start_tower(ResponseTemplate::new(500)).await;
+    let lookout = start_lookout().await;
+    let app = login_app_with_lookout(&oidc.uri(), &tower.uri(), &lookout.uri()).await;
+
+    let response = run_valid_callback(&app).await;
+    assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    assert!(lookout_events(&lookout, 1).await.is_empty());
+}
+
+#[tokio::test]
+async fn the_callback_answers_the_same_with_lookout_down() {
+    let oidc = start_oidc(token_ok(), userinfo_ok()).await;
+    let tower = start_tower(resolved(true)).await;
+    // Nothing listens on port 1: every post to lookout is refused.
+    let app = login_app_with_lookout(&oidc.uri(), &tower.uri(), "http://127.0.0.1:1").await;
+
+    let response = run_valid_callback(&app).await;
+    assert_eq!(response.status(), StatusCode::FOUND);
+    assert_eq!(response.headers().get(header::LOCATION).unwrap(), "/");
+    assert!(set_cookie_headers(&response)
+        .iter()
+        .any(|c| c.starts_with("jwt=")));
+
+    let flow_cookies = perform_login(&app).await;
+    let response = run_callback(
+        &app,
+        "code=abc123&state=wrong-state",
+        cookie_header(&flow_cookies),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+}
+
+async fn run_logout(app: &Router, cookie: Option<String>) -> axum::response::Response {
+    let mut req = Request::builder()
+        .uri("/oauth2/logout")
+        .header(header::HOST, "app.acme.test");
+    if let Some(cookie) = cookie {
+        req = req.header(header::COOKIE, cookie);
+    }
+    app.clone()
+        .oneshot(req.body(Body::empty()).unwrap())
+        .await
+        .unwrap()
+}
+
+#[tokio::test]
+async fn logout_with_a_verified_session_emits_logout_with_its_identity_hash() {
+    let oidc = start_oidc(token_ok(), userinfo_ok()).await;
+    let tower = start_tower(resolved(false)).await;
+    let lookout = start_lookout().await;
+    let app = login_app_with_lookout(&oidc.uri(), &tower.uri(), &lookout.uri()).await;
+
+    let login = run_valid_callback(&app).await;
+    let session = extract_cookie_value(&set_cookie_headers(&login), "jwt");
+    let login_hash = lookout_events(&lookout, 1).await[0]["identityHash"].clone();
+
+    let response = run_logout(&app, Some(format!("jwt={session}"))).await;
+    assert_eq!(response.status(), StatusCode::FOUND);
+
+    let events = lookout_events(&lookout, 2).await;
+    assert_eq!(events.len(), 2, "expected login-succeeded then logout, got {events:?}");
+    assert_eq!(
+        events[1],
+        json!({
+            "tenant": "acme",
+            "application": "app",
+            "eventType": "auth.logout",
+            "identityHash": login_hash,
+        })
+    );
+}
+
+#[tokio::test]
+async fn logout_without_a_verified_session_emits_logout_without_an_identity_hash() {
+    let oidc = start_oidc(token_ok(), userinfo_ok()).await;
+    let tower = start_tower(resolved(false)).await;
+    let lookout = start_lookout().await;
+    let app = login_app_with_lookout(&oidc.uri(), &tower.uri(), &lookout.uri()).await;
+
+    let no_cookie = run_logout(&app, None).await;
+    assert_eq!(no_cookie.status(), StatusCode::FOUND);
+    let forged = run_logout(&app, Some("jwt=not.a.session".to_string())).await;
+    assert_eq!(forged.status(), StatusCode::FOUND);
+
+    let logout = json!({ "tenant": "acme", "application": "app", "eventType": "auth.logout" });
+    assert_eq!(lookout_events(&lookout, 2).await, vec![logout.clone(), logout]);
+}
+
+#[tokio::test]
+async fn logout_answers_the_same_with_lookout_down() {
+    let oidc = start_oidc(token_ok(), userinfo_ok()).await;
+    let tower = start_tower(resolved(false)).await;
+    let app = login_app_with_lookout(&oidc.uri(), &tower.uri(), "http://127.0.0.1:1").await;
+
+    let response = run_logout(&app, None).await;
+    assert_eq!(response.status(), StatusCode::FOUND);
+    assert_eq!(response.headers().get(header::LOCATION).unwrap(), "/");
+    assert!(set_cookie_headers(&response)
+        .iter()
+        .any(|c| c.starts_with("jwt=") && c.contains("Max-Age=0")));
+}

@@ -53,7 +53,7 @@ each made), this pass implements the full critical-path list end to end:
 | 003 — Exempt route matching | Exact + trailing-`/*` prefix matching | Full — unit tests match the story's own test table exactly |
 | 004 — OIDC discovery | Concurrent per-tenant/provider discovery, per-tenant/provider failure isolation, 10s timeout | Full, minus the `/provider-discovery-status` fire-and-forget report to tower (see Deferred) |
 | 005 — OAuth2 login initiation | PKCE (S256), CSRF state, cookie issuance | Full — RFC 7636 test vector, integration tests |
-| 006 — OAuth2 callback | State/PKCE validation, token exchange, userinfo fetch, identity hash + tower `/identities/resolve`, session issuance | Full — minus the identity-*linking* branch (Story 024, deferred) and the `signup-completed` analytics dispatch (Story 020, deferred — logged instead) |
+| 006 — OAuth2 callback | State/PKCE validation, token exchange, userinfo fetch, identity hash + tower `/identities/resolve`, session issuance | Full — minus the identity-*linking* branch (Story 024, deferred). Dispatches `auth.login-succeeded`, `auth.signup-completed` (on `isNewAccount: true`), and `auth.login-failed` with ADR 0058's `reason` (Story 020) |
 | 007 — Return URL preservation | `authstar-return` cookie, `is_safe_return_url` | Full — story's own test table covered exactly |
 | 008 — JWT session cookie issuance | ES256 signing, per-tenant keys from signet secrets, full claims/cookie tables | Full |
 | 009 — JWT verification | `kid`-selected key, issuer/audience/expiry checks, 30s leeway | Full — no rotation-overlap (see Judgment calls) |
@@ -64,11 +64,11 @@ each made), this pass implements the full critical-path list end to end:
 | 013 — Authentication gate | Tenant status check before application resolution, JWT verify, exempt check, enrichment branching | Full |
 | 014 — Browser/API detection | `Accept` header heuristic | Full — story's own test table covered exactly |
 | 015 — Gate rejection responses | 401/403+/503 generic bodies, `WWW-Authenticate`, detail-server-side-only | Full |
-| 016 — Logout | Cookie clearing, redirect | Full |
+| 016 — Logout | Cookie clearing, redirect, `auth.logout` dispatch (identity hash only for a session that verifies) | Full |
 | 017 — Provider list endpoint | JSON list, capitalized display names, working-providers-only | Full |
 | 018 — Provider selection page | Minimal HTML picker | Full (as the story's own fallback path; Story 023's `web`-proxying primary path is deferred) |
 | 019 — CORS | Origin matching, preflight, credentialed headers | Full |
-| 020 — Analytics event ingestion | — | **Deferred** |
+| 020 — Analytics event ingestion | Fire-and-forget `auth.*` dispatch to lookout's `POST /events` from the callback and logout, configured by the optional `lookoutUpstream` bundle key; wiremock tests for each event, each failure reason, and a hanging, refusing, or failing lookout | Partial — `analytics.request`, `auth.invite-redeemed`, the client-side ingestion route, per-application sampling, and SPIFFE mTLS to lookout are deferred |
 | 021 — Usage metering reporting | — | **Deferred** |
 | 022 — Stripe webhook passthrough | — | **Deferred** |
 | 023 — Branded page proxying | — | **Deferred** |
@@ -77,14 +77,19 @@ each made), this pass implements the full critical-path list end to end:
 | 026 — SES webhook passthrough | — | **Deferred** |
 | 027 — Batched usage reporting | — | **Deferred** |
 
-### Why 020–027 (and 011a) are deferred
+### Why the rest of 020, 021–027 (and 011a) are deferred
 
 Per the driving task's own priority list, these were explicitly lower priority than the critical
 path above, and every one of them is additive — a new reserved route proxied to a specific
 backend (`keep`, `herald`, `web`, `lookout`) — rather than something the core gate/OAuth2/proxy
 machinery needs in place first. Concretely, what's missing to implement them:
 
-- **020/021/027** need a RabbitMQ publisher (`lapin`, already identified in `tech-stack.md` as
+- **020**'s server-side `auth.*` dispatch is built: portcullis posts each event to lookout's
+  `POST /events` over plain in-cluster HTTP with the shared `http_client`, on a spawned task with
+  a 2s timeout (`authstar-middleware/src/analytics.rs`), and lookout publishes it. What is left is
+  the per-request `analytics.request` event, `auth.invite-redeemed`, the client-side
+  `/_authstar/analytics/events` route, per-application sampling, and SPIFFE mTLS to lookout.
+- **021/027** need a RabbitMQ publisher (`lapin`, already identified in `tech-stack.md` as
   portcullis's AMQP client) and/or an internal-JWT-authenticated local route — straightforward
   additions on top of the existing gate/JWT code, not attempted here for time.
 - **022/026** are the simplest deferred stories (unauthenticated passthrough to `keep`/`herald`)
