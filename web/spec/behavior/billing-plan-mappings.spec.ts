@@ -3,6 +3,7 @@ import { isHttpError, isRedirect } from '@sveltejs/kit'
 import { load } from '../../src/routes/(admin)/billing/plan-mappings/+page.server'
 import { actions as newActions, load as loadNew } from '../../src/routes/(admin)/billing/plan-mappings/new/+page.server'
 import { actions as detailActions, load as loadDetail } from '../../src/routes/(admin)/billing/plan-mappings/[id]/+page.server'
+import { createKeepClient } from '../../src/lib/server/clients/keep'
 import { createFakeKeepClient, fakePlanMapping, fakeStripePrice } from '../fixtures/fake-keep-client'
 import { fakeSession } from '../fixtures/fake-session'
 
@@ -342,5 +343,57 @@ describe('billing/plan-mappings/new create action, choosing a listed price', () 
 		expect(result.status).toBe(400)
 		expect(result.data?.fieldErrors).toMatchObject({ stripePriceId: expect.any(String) })
 		expect(keep.createPlanMapping).not.toHaveBeenCalled()
+	})
+})
+
+// ADR-0108: keep with S-0005 returns a plan's roles as `roles`; keep before
+// it returns `grantedRoles`. Web's keep client reads either as `roles`.
+describe('keep client plan-mapping roles (ADR-0108)', () => {
+	const base = {
+		id: 'pm_1',
+		tenant: 'acme',
+		stripePriceId: 'price_1',
+		name: 'Pro',
+		seatLimit: null,
+		meter: null,
+		apiKeyLimit: null,
+		apiKeyRateLimit: null,
+		unitAmount: 1200,
+		currency: 'usd',
+		interval: 'month',
+		status: 'active',
+	}
+	const loci = [{ application: 'loci', role: 'plan:business' }]
+
+	function clientReturning(body: unknown) {
+		const fetch = async () => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })
+		return createKeepClient({ baseUrl: 'http://keep.internal', authorization: 'token', fetch })
+	}
+
+	it('reads roles from a keep that returns roles', async () => {
+		const mapping = await clientReturning({ ...base, roles: loci }).getPlanMapping('acme', 'pm_1')
+		expect(mapping?.roles).toEqual(loci)
+		expect(mapping).not.toHaveProperty('grantedRoles')
+	})
+
+	it('reads roles from a keep that still returns grantedRoles', async () => {
+		const [mapping] = await clientReturning([{ ...base, grantedRoles: loci }]).listPlanMappings('acme')
+		expect(mapping.roles).toEqual(loci)
+		expect(mapping).not.toHaveProperty('grantedRoles')
+	})
+
+	it('reads roles from create and update responses too', async () => {
+		const created = await clientReturning({ ...base, grantedRoles: loci }).createPlanMapping('acme', { stripePriceId: 'price_1', name: 'Pro', grantedRoles: loci })
+		const updated = await clientReturning({ ...base, roles: loci }).updatePlanMapping('acme', 'pm_1', { name: 'Pro' })
+		expect(created.roles).toEqual(loci)
+		expect(updated.roles).toEqual(loci)
+	})
+
+	it('the list load exposes each mapping\'s roles', async () => {
+		const keep = createFakeKeepClient({ planMappings: [fakePlanMapping({ id: 'pm_1', roles: loci })] })
+		const session = fakeSession({ permissions: ['billing:manage'] })
+
+		const result = await load({ locals: { session, clients: { keep } } } as Parameters<typeof load>[0])
+		expect(result.planMappings[0].roles).toEqual(loci)
 	})
 })

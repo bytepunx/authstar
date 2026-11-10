@@ -25,7 +25,9 @@ export interface PlanMapping {
 	stripePriceId: string
 	name: string
 	seatLimit: number | null
-	grantedRoles: GrantedRole[]
+	// ADR-0108: the roles this plan grants, named `roles` on a plan and
+	// `grantedRoles` only on a tower account or organization.
+	roles: GrantedRole[]
 	meter: string | null
 	apiKeyLimit: number | null
 	apiKeyRateLimit: ApiKeyRateLimit | null
@@ -35,6 +37,8 @@ export interface PlanMapping {
 	status: 'active' | 'retired'
 }
 
+// Writes still send `grantedRoles`: keep before S-0005 rejects `roles` on
+// input, and keep after it accepts `grantedRoles` as ADR-0108's deprecated alias.
 export interface PlanMappingInput {
 	stripePriceId: string
 	name: string
@@ -88,6 +92,18 @@ export class KeepRequestError extends Error {
 }
 
 export class KeepNotFoundError extends Error {}
+
+// A plan mapping as keep returns it: `roles` from keep with ADR-0108
+// (S-0005), `grantedRoles` from keep before it.
+type RawPlanMapping = Omit<PlanMapping, 'roles'> & { roles?: GrantedRole[]; grantedRoles?: GrantedRole[] }
+
+// ADR-0108: reads a plan mapping's roles from `roles`, falling back to the
+// `grantedRoles` keep returned before S-0005. Drop the fallback once keep on
+// main returns only `roles`.
+export function normalizePlanMapping(raw: RawPlanMapping): PlanMapping {
+	const { grantedRoles, roles, ...rest } = raw
+	return { ...rest, roles: roles ?? grantedRoles ?? [] }
+}
 
 export interface KeepClient {
 	getStripeConfig(tenantSlug: string): Promise<StripeConfigStatus | null>
@@ -152,26 +168,27 @@ export function createKeepClient(options: CreateKeepClientOptions): KeepClient {
 		listStripePrices(tenantSlug) {
 			return request('GET', `/tenants/${tenantSlug}/stripe-prices`)
 		},
-		listPlanMappings(tenantSlug, status) {
+		async listPlanMappings(tenantSlug, status) {
 			const query = status ? `?status=${status}` : ''
-			return request('GET', `/tenants/${tenantSlug}/plan-mappings${query}`)
+			const mappings = await request<RawPlanMapping[]>('GET', `/tenants/${tenantSlug}/plan-mappings${query}`)
+			return mappings.map(normalizePlanMapping)
 		},
 		async getPlanMapping(tenantSlug, id) {
 			try {
-				return await request<PlanMapping>('GET', `/tenants/${tenantSlug}/plan-mappings/${id}`)
+				return normalizePlanMapping(await request<RawPlanMapping>('GET', `/tenants/${tenantSlug}/plan-mappings/${id}`))
 			} catch (err) {
 				if (err instanceof KeepNotFoundError) return null
 				throw err
 			}
 		},
-		createPlanMapping(tenantSlug, input) {
-			return request('POST', `/tenants/${tenantSlug}/plan-mappings`, input)
+		async createPlanMapping(tenantSlug, input) {
+			return normalizePlanMapping(await request<RawPlanMapping>('POST', `/tenants/${tenantSlug}/plan-mappings`, input))
 		},
-		updatePlanMapping(tenantSlug, id, input) {
-			return request('PATCH', `/tenants/${tenantSlug}/plan-mappings/${id}`, input)
+		async updatePlanMapping(tenantSlug, id, input) {
+			return normalizePlanMapping(await request<RawPlanMapping>('PATCH', `/tenants/${tenantSlug}/plan-mappings/${id}`, input))
 		},
 		async retirePlanMapping(tenantSlug, id) {
-			return request('DELETE', `/tenants/${tenantSlug}/plan-mappings/${id}`)
+			return normalizePlanMapping(await request<RawPlanMapping>('DELETE', `/tenants/${tenantSlug}/plan-mappings/${id}`))
 		},
 	}
 }

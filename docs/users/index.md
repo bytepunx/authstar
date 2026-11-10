@@ -33,3 +33,5 @@ To keep a role through non-payment, give it a name no plan mapping uses.
 A plan mapping ties one of your Stripe prices to the roles a subscriber gets. In the admin app, open Billing, then Plan mappings, then New: the form lists your active Stripe prices, each with its product name, amount, and interval, read live from your own Stripe account.
 
 To map a price the list does not show, such as one whose product is archived, paste its price ID instead. A pasted ID is used over the one chosen from the list.
+
+A plan's roles are removed when its subscription lapses, even if an admin also granted the same role. Give a role that must survive non-payment a name no plan uses.

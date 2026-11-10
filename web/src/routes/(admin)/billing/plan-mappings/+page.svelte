@@ -23,7 +23,7 @@
 			<tr class="border-b border-slate-200 text-slate-500">
 				<th class="py-2">Name</th>
 				<th class="py-2">Stripe price</th>
-				<th class="py-2">Granted roles</th>
+				<th class="py-2">Roles</th>
 				<th class="py-2">Seat limit</th>
 				<th class="py-2"></th>
 			</tr>
@@ -34,7 +34,7 @@
 					<td class="py-2">{mapping.name}</td>
 					<td class="py-2"><code>{mapping.stripePriceId}</code></td>
 					<td class="py-2">
-						{mapping.grantedRoles.map((r) => `${r.application}:${r.role}`).join(', ') || '-'}
+						{mapping.roles.map((r) => `${r.application}:${r.role}`).join(', ') || '-'}
 					</td>
 					<td class="py-2">{mapping.seatLimit ?? '-'}</td>
 					<td class="py-2">

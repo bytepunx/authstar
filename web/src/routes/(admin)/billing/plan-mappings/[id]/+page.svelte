@@ -29,13 +29,16 @@
 	</label>
 
 	<label class="flex flex-col gap-1 text-sm">
-		Granted roles (application:role, comma-separated)
+		Roles (application:role, comma-separated)
 		<input
 			name="grantedRoles"
-			value={mapping.grantedRoles.map((r) => `${r.application}:${r.role}`).join(', ')}
+			value={mapping.roles.map((r) => `${r.application}:${r.role}`).join(', ')}
 			class="rounded border border-slate-300 px-2 py-1"
 		/>
 		{#if form?.fieldErrors?.grantedRoles}<span class="text-red-600">{form.fieldErrors.grantedRoles}</span>{/if}
+		<span class="text-xs text-slate-500">
+			A plan's roles are removed when its subscription lapses, even if an admin also granted the same role. Give a role that must survive non-payment a name no plan uses.
+		</span>
 	</label>
 
 	<label class="flex flex-col gap-1 text-sm">
