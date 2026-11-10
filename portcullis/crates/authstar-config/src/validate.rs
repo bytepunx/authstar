@@ -236,4 +236,23 @@ mod tests {
             .iter()
             .any(|e| matches!(e, ValidationError::DuplicateKeyGeneration { .. })));
     }
+
+    #[test]
+    fn lookout_upstream_is_optional_and_parses_beside_the_other_upstreams() {
+        assert!(minimal_bundle(serde_json::json!({}))
+            .lookout_upstream
+            .is_none());
+
+        let bundle: Bundle = serde_json::from_value(serde_json::json!({
+            "tenants": {},
+            "lookoutUpstream": { "address": "http://lookout.authstar.svc.cluster.local:3000" },
+        }))
+        .unwrap();
+        assert!(validate_bundle(&bundle).is_empty());
+        let lookout = bundle.lookout_upstream.expect("lookoutUpstream parsed");
+        assert_eq!(
+            lookout.address,
+            "http://lookout.authstar.svc.cluster.local:3000"
+        );
+    }
 }

@@ -15,6 +15,7 @@ use authstar_config::secrets::{
 use authstar_config::RawSecrets;
 use indexmap::IndexMap;
 
+use crate::analytics::AnalyticsEmitter;
 use crate::api_key_verifier::ApiKeyVerifier;
 use crate::enricher::ClaimsEnricher;
 use crate::identity_hash::IdentityHashKeys;
@@ -139,6 +140,11 @@ pub struct PortcullisState {
     /// simply inert against a plain `http://` address, and introducing a third client for this
     /// one call would add no real separation of concerns.
     pub keep_base_url: String,
+    /// Fire-and-forget poster of auth-funnel events to lookout (`analytics::AnalyticsEmitter`),
+    /// built from the bundle's `lookoutUpstream` with `http_client`, for the same reason keep is
+    /// reached with it: lookout listens on plain in-cluster HTTP. Disabled when the bundle has
+    /// no `lookoutUpstream`.
+    pub analytics: AnalyticsEmitter,
 }
 
 /// Every local route (the gate's proxy fallback, and every portcullis-owned `/oauth2/*` /
@@ -464,6 +470,15 @@ pub async fn build_state(
         );
     }
 
+    let analytics = AnalyticsEmitter::new(
+        http_client.clone(),
+        bundle
+            .lookout_upstream
+            .as_ref()
+            .map(|l| l.address.as_str())
+            .unwrap_or_default(),
+    );
+
     let state = PortcullisState {
         tenants,
         host_index,
@@ -476,6 +491,7 @@ pub async fn build_state(
         tower_http_client,
         tower_base_url,
         keep_base_url,
+        analytics,
     };
 
     (state, warnings)

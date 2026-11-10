@@ -1,3 +1,4 @@
+pub mod analytics;
 pub mod api_key;
 pub mod api_key_verifier;
 pub mod context;

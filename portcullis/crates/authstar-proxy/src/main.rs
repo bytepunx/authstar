@@ -185,6 +185,18 @@ async fn main() {
         );
     }
 
+    // Read by `build_state` straight from the bundle; checked here only to warn.
+    let lookout_configured = fetched
+        .config
+        .lookout_upstream
+        .as_ref()
+        .is_some_and(|l| !l.address.is_empty());
+    if !lookout_configured {
+        tracing::warn!(
+            "no lookoutUpstream configured in bundle — portcullis emits no analytics events"
+        );
+    }
+
     let (state, warnings) = build_state(
         fetched.config,
         fetched.secrets,

@@ -38,6 +38,13 @@ pub struct Bundle {
     /// simply 502s, matching `towerUpstream`'s own missing-config posture).
     #[serde(default)]
     pub keep_upstream: Option<WebUpstreamConfig>,
+    /// Installation-wide address of `lookout`, which portcullis posts its server-side
+    /// `auth.*` analytics events to (`POST /events`, Story 020, ADR 0058). Optional: without
+    /// it portcullis emits no analytics and every request behaves the same. Its `timeout` is
+    /// not used; the emitter bounds each post at its own short timeout, and no request waits
+    /// on one.
+    #[serde(default)]
+    pub lookout_upstream: Option<WebUpstreamConfig>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

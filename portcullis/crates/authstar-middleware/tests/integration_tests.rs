@@ -8,9 +8,13 @@
 
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use authstar_config::bundle::Bundle;
 use authstar_config::RawSecrets;
+use authstar_middleware::analytics::{
+    AnalyticsEmitter, AuthEvent, EventContext, LoginFailureReason,
+};
 use authstar_middleware::api_key_verifier::{ApiKeyVerifier, TowerApiKeyVerifier, UnreachableApiKeyVerifier};
 use authstar_middleware::enricher::{ClaimsEnricher, TowerClaimsEnricher, UnreachableEnricher};
 use authstar_middleware::gate::auth_gate;
@@ -28,7 +32,7 @@ use p256::pkcs8::{EncodePrivateKey, LineEnding};
 use p256::SecretKey;
 use serde_json::json;
 use tower::ServiceExt;
-use wiremock::matchers::{method, path};
+use wiremock::matchers::{body_json, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 // ---------------------------------------------------------------------------------------------
@@ -1761,5 +1765,230 @@ async fn direct_gate_call_smoke_test() {
         .body(Body::empty())
         .unwrap();
     let response = app.oneshot(req).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Analytics emitter (Story 020, ADR 0058): portcullis posts auth-funnel events to lookout's
+// `POST /events` on a spawned task, never awaited by the request that emitted. Lookout is
+// faked with wiremock.
+// ---------------------------------------------------------------------------------------------
+
+/// A tenant with no providers (so discovery has nothing to do), with `lookoutUpstream` set to
+/// `lookout_base` when given.
+async fn build_state_with_lookout(lookout_base: Option<&str>) -> Arc<PortcullisState> {
+    let mut bundle_json = json!({
+        "tenants": {
+            "acme": {
+                "status": "active",
+                "cookie": {
+                    "domain": "app.acme.test",
+                    "path": "/",
+                    "maxAge": 604800,
+                    "httpOnly": true,
+                    "secure": false,
+                },
+                "jwt": { "issuer": "authstar", "audience": "acme", "expiresIn": "168h" },
+                "identityHashKeyGenerations": [{ "version": 1 }],
+                "applications": {
+                    "app": {
+                        "hosts": ["app.acme.test"],
+                        "server": { "publicUrl": "http://app.acme.test" },
+                        "upstream": { "base": "http://upstream.invalid", "routes": {}, "timeout": 30 },
+                        "exempt": [],
+                    }
+                }
+            }
+        },
+        "secrets": {
+            "tenant-acme-session-key": b64(&generate_pem_key()),
+            "tenant-acme-internal-key": b64(&generate_pem_key()),
+            "tenant-acme-identity-hash-key-1": b64("identity-hash-key-material"),
+        }
+    });
+    if let Some(base) = lookout_base {
+        bundle_json["lookoutUpstream"] = json!({ "address": base });
+    }
+
+    let config: Bundle = serde_json::from_value(bundle_json.clone()).unwrap();
+    let secrets = RawSecrets::from_bundle_json(&bundle_json).unwrap();
+    let http_client = reqwest::Client::new();
+    let (state, warnings) = build_state(
+        config,
+        secrets,
+        HttpClients {
+            http_client: http_client.clone(),
+            proxy_http_client: http_client.clone(),
+            tower_http_client: http_client,
+        },
+        Arc::new(UnreachableEnricher),
+        Arc::new(UnreachableApiKeyVerifier),
+        "http://tower.invalid".to_string(),
+        String::new(),
+    )
+    .await;
+    assert!(
+        warnings.is_empty(),
+        "expected no startup warnings, got: {:?}",
+        warnings.iter().map(|w| w.to_string()).collect::<Vec<_>>()
+    );
+    Arc::new(state)
+}
+
+/// An app with one route that emits `auth.login-succeeded` and answers 200 at once, standing in
+/// for the OAuth2 handlers that will emit.
+fn emitting_app(state: Arc<PortcullisState>) -> Router {
+    Router::new()
+        .route(
+            "/emit",
+            get(|axum::extract::State(state): axum::extract::State<Arc<PortcullisState>>| async move {
+                state.analytics.emit(
+                    EventContext {
+                        tenant: "acme",
+                        application: "app",
+                        identity_hash: Some("hash-1"),
+                    },
+                    AuthEvent::LoginSucceeded { idp: "testidp".into() },
+                );
+                "emitted"
+            }),
+        )
+        .with_state(state)
+}
+
+fn emit_request() -> Request<Body> {
+    Request::builder()
+        .uri("/emit")
+        .header(header::HOST, "app.acme.test")
+        .body(Body::empty())
+        .unwrap()
+}
+
+/// Waits up to two seconds for `server` to have received `count` requests.
+async fn wait_for_requests(server: &MockServer, count: usize) -> Vec<wiremock::Request> {
+    let deadline = Instant::now() + Duration::from_secs(2);
+    loop {
+        let received = server.received_requests().await.unwrap();
+        if received.len() >= count || Instant::now() > deadline {
+            return received;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+}
+
+#[tokio::test]
+async fn bundle_lookout_upstream_enables_the_emitter_and_its_absence_disables_it() {
+    assert!(build_state_with_lookout(Some("http://lookout.invalid")).await.analytics.is_enabled());
+    assert!(!build_state_with_lookout(None).await.analytics.is_enabled());
+}
+
+#[tokio::test]
+async fn emitter_posts_the_event_body_to_lookout_events() {
+    let lookout = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/events"))
+        .and(body_json(json!({
+            "tenant": "acme",
+            "application": "app",
+            "eventType": "auth.login-succeeded",
+            "identityHash": "hash-1",
+            "idp": "testidp",
+        })))
+        .respond_with(ResponseTemplate::new(202))
+        .expect(1)
+        .mount(&lookout)
+        .await;
+
+    let state = build_state_with_lookout(Some(&lookout.uri())).await;
+    let response = emitting_app(state).oneshot(emit_request()).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+
+    let received = wait_for_requests(&lookout, 1).await;
+    assert_eq!(received.len(), 1, "lookout received no event");
+    lookout.verify().await;
+}
+
+#[tokio::test]
+async fn emitter_posts_a_failure_with_its_reason_and_no_identity_hash() {
+    let lookout = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/events"))
+        .and(body_json(json!({
+            "tenant": "acme",
+            "application": "app",
+            "eventType": "auth.login-failed",
+            "idp": "testidp",
+            "reason": "state_mismatch",
+        })))
+        .respond_with(ResponseTemplate::new(202))
+        .expect(1)
+        .mount(&lookout)
+        .await;
+
+    let emitter = AnalyticsEmitter::new(reqwest::Client::new(), &lookout.uri());
+    emitter.emit(
+        EventContext {
+            tenant: "acme",
+            application: "app",
+            identity_hash: None,
+        },
+        AuthEvent::LoginFailed {
+            idp: "testidp".into(),
+            reason: LoginFailureReason::StateMismatch,
+        },
+    );
+
+    assert_eq!(wait_for_requests(&lookout, 1).await.len(), 1);
+    lookout.verify().await;
+}
+
+#[tokio::test]
+async fn a_hanging_lookout_does_not_delay_the_request_that_emitted() {
+    let lookout = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/events"))
+        .respond_with(ResponseTemplate::new(202).set_delay(Duration::from_secs(30)))
+        .mount(&lookout)
+        .await;
+
+    let state = build_state_with_lookout(Some(&lookout.uri())).await;
+    let started = Instant::now();
+    let response = emitting_app(state).oneshot(emit_request()).await.unwrap();
+    let elapsed = started.elapsed();
+
+    assert_eq!(response.status(), StatusCode::OK);
+    let body = response.into_body().collect().await.unwrap().to_bytes();
+    assert_eq!(&body[..], b"emitted");
+    assert!(
+        elapsed < Duration::from_millis(500),
+        "the request waited on lookout: {elapsed:?}"
+    );
+    // The post did go out; it is the reply that hangs.
+    assert_eq!(wait_for_requests(&lookout, 1).await.len(), 1);
+}
+
+#[tokio::test]
+async fn a_refusing_or_failing_lookout_does_not_fail_the_request_that_emitted() {
+    // Nothing listens on port 1: the connection is refused.
+    let refused = build_state_with_lookout(Some("http://127.0.0.1:1")).await;
+    let response = emitting_app(refused).oneshot(emit_request()).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+
+    let lookout = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/events"))
+        .respond_with(ResponseTemplate::new(500))
+        .mount(&lookout)
+        .await;
+    let failing = build_state_with_lookout(Some(&lookout.uri())).await;
+    let response = emitting_app(failing).oneshot(emit_request()).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(wait_for_requests(&lookout, 1).await.len(), 1);
+}
+
+#[tokio::test]
+async fn a_disabled_emitter_sends_nothing() {
+    let state = build_state_with_lookout(None).await;
+    let response = emitting_app(state).oneshot(emit_request()).await.unwrap();
     assert_eq!(response.status(), StatusCode::OK);
 }
