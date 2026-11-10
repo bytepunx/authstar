@@ -1,0 +1,40 @@
+---
+title: Portcullis configuration
+updated: 2026-11-10
+status: draft
+---
+
+# Portcullis configuration
+
+The installation-wide upstreams portcullis reads from its signet bundle. Portcullis has no other configuration source: it holds one signet scope, `ns/authstar/sa/portcullis`, and reads every setting from that one bundle ([ADR 0014](../../design/adrs/0014-single-bundle-prefixed-tenant-keys.md)). The per-tenant keys (`tenants`, providers, cookies, JWT settings, and signing keys) are described in [Story 001](../../design/stories/proxy/001-configuration-and-secrets.md). This page lists the upstreams.
+
+## Upstreams
+
+Each upstream is an object with `address`, a base URL, and `timeout`, in seconds, default `10`. Each one is optional: a bundle without it still parses.
+
+| Bundle key | Service | Used for | Without it |
+|------------|---------|----------|------------|
+| `webUpstream` | web | Branded pages: `/oauth2/select`, `/_authstar/upgrade`, `/_authstar/link/confirm` ([ADR 0066](../../design/adrs/0066-portcullis-proxies-branded-pages-to-web.md)) | Those routes fall back or answer 502 |
+| `towerUpstream` | tower | Claims enrichment and login-time identity resolution ([ADR 0001](../../design/adrs/0001-claims-enrichment-via-tower.md)) | Enrichment and identity resolution always report tower unreachable, so no login completes; portcullis warns at startup |
+| `keepUpstream` | keep | Forwarding Stripe webhooks to keep ([ADR 0095](../../design/adrs/0095-portcullis-forwards-stripe-webhooks-to-keep.md)) | `POST /_authstar/webhooks/stripe` answers 502 |
+| `lookoutUpstream` | lookout | Posting the auth-funnel analytics events ([ADR 0058](../../design/adrs/0058-analytics-event-shape-corrections.md)) | Portcullis emits no analytics, and warns at startup |
+
+### `lookoutUpstream`
+
+Portcullis posts one event to `{address}/events` for each of these:
+
+- `auth.login-succeeded`, with `idp` and the session's `identityHash`, when the OAuth2 callback issues a session.
+- `auth.signup-completed`, beside it, when tower's login-time resolution creates a new account.
+- `auth.login-failed`, with `idp` and a coarse `reason` (`state_mismatch`, `pkce_missing`, `token_exchange_failed`, `userinfo_failed`, `incomplete_profile`), when the callback fails for one of those reasons.
+- `auth.logout`, with `identityHash` only when the cleared session still verifies.
+
+No request waits on a post. Each post runs in the background with its own 2-second limit, so the key's `timeout` is not used. A slow, refusing, or absent lookout changes no response. A failed post is logged at `debug`, with the static message `analytics event not delivered to lookout` or `lookout rejected analytics event`. No event carries an IP address or an account ID.
+
+Portcullis reaches lookout over plain in-cluster HTTP:
+
+```yaml
+lookoutUpstream:
+  address: http://lookout.authstar.svc.cluster.local:3000
+```
+
+Without the key, portcullis logs `no lookoutUpstream configured in bundle — portcullis emits no analytics events` at `warn` when it starts, and chronicle's auth-funnel report stays empty.
