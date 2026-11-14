@@ -41,6 +41,10 @@ S-0025's close-out at afe869f (job S-0025-20261113T215227Z) stopped at the test 
 Story: S-0016.
 S-0016 ran `flai test` on `tower/src/lib/spiffe-mtls.ts` and `tower/src/server.ts` only. The tier ran every Node project and stopped after 6m48s on 13 steward Playwright e2e failures, in `operator-console.spec.ts` and `error-page.spec.ts`. S-0016 changes no steward file. At the time, S-0013's worktree was running `playwright test` on the same fixed ports. Tower's behavior tests run after steward's, so they never ran.
 
+### 2026-11-14T10:30:30Z
+Story: S-0014.
+S-0014, T-0058: `flai test` was given only three tower paths, yet it ran steward's Playwright e2e first. Steward's web server failed to bind 127.0.0.1:4611 (EADDRINUSE), because another worktree's run held the port. The whole tier failed (9 failed, 7 passed) before tower's suite started. A rerun passed after 6m43s.
+
 ### 2026-11-14T10:38:38Z
 Story: S-0013.
 S-0013's close-out at fd9bf95 (job S-0013-20261114T102955Z) failed 19 of 22 steward e2e tests. Each one hung at 'Connecting...' on steward's fixed port 4611 with the fake tower on 4610, while S-0014 and S-0015, which also change steward, were running in parallel. The code had not changed since b980be4, where every steward suite passed, and both ports were free when I looked afterwards.
