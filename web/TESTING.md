@@ -18,10 +18,13 @@ Four directories, four different jobs:
 - `e2e/` — Playwright's own conventional top-level directory (not nested under `spec/`, unlike
   the other three) — real browser, driving the actual built app.
 
-Run per-tier (`npm run test:behavior` / `test:components` / `test:integration` / `test:e2e`), the
-first three together (`npm run test`), or everything (`npm run test:all`). `pretest:e2e` builds
-the widget bundle first (`npm run build:widgets`) since the widget-embed e2e spec loads it from a
-static file server.
+Run per-tier (`npm run test:behavior` / `test:components` / `test:integration` / `test:e2e`), or
+all four in that order with `npm test` (`npm run test:all` is the same). `npm test` is what the
+repository's test tier runs (`scripts/test.sh`, so `make test`, `flai test`, the close-out, and
+CI), so the e2e specs run there too; `scripts/check-e2e-tiers.sh` fails the tier if `test` ever
+leaves `test:e2e` out again (I-0017). `pretest:e2e` builds the widget bundle first
+(`npm run build:widgets`) since the widget-embed e2e spec loads it from a static file server. The
+e2e tier needs Playwright's chromium, which `make install` at the repository root installs.
 
 ## `spec/behavior/` — SvelteKit server contract
 
@@ -93,7 +96,10 @@ that only exists for tests.
 ## `e2e/` — real browser, per this task's own tier definition
 
 Two real Vite/Node processes, started by Playwright's own `webServer` (`playwright.config.ts`),
-so `npm run test:e2e` is a single command with no manual setup:
+so `npm run test:e2e` is a single command with no manual setup. Each run picks two free loopback
+ports for them (`e2e/fixtures/urls.ts`; set `WEB_E2E_BACKEND_PORT` and `WEB_E2E_ADMIN_PORT` to
+choose them) and never reuses a server already listening, so runs in two worktrees at once each
+test their own build:
 
 1. **`spec/fixtures/fake-tower-server.ts`** run standalone (`tsx`) — the same fixture the
    integration tier uses, plus three e2e-only routes: `/__reset` (clears in-memory state between

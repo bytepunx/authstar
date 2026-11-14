@@ -18,10 +18,10 @@
     "test:behavior": "vitest run --config vitest.config.ts spec/behavior",
     "test:components": "vitest run --config vitest.components.config.ts",
     "test:integration": "vitest run --config vitest.config.ts spec/integration",
-    "test": "npm run test:behavior && npm run test:components && npm run test:integration",
+    "test": "npm run test:behavior && npm run test:components && npm run test:integration && npm run test:e2e",
     "pretest:e2e": "npm run build:widgets",
     "test:e2e": "playwright test",
-    "test:all": "npm run test && npm run test:e2e",
+    "test:all": "npm test",
     "test:watch": "vitest --config vitest.config.ts"
   },
   "dependencies": {
