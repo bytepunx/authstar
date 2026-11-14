@@ -65,6 +65,10 @@ S-0013's close-out at 5985e15 (job S-0013-20261114T103845Z) failed the same 19 o
 Story: S-0016.
 S-0016's close-out at 8ed3b88 (job S-0016-20261114T105204Z) stopped at the test tier on 12 steward Playwright e2e failures. That commit changes only `design/issues/` files. At the time, S-0021's worktree was running `playwright test` for steward and holding 127.0.0.1:4610. The same suite passed in S-0016's close-out at 51aaf50 an hour earlier.
 
+### 2026-11-14T11:31:30Z
+Story: S-0022.
+S-0022's close-out job S-0022-20261114T112521Z, at 9c6bae8, stopped at the test tier after 5m45s: 9 of steward's 16 e2e specs in `tests/e2e/operator-console.spec.ts` failed while other worktrees' close-outs and `flai test` runs (S-0021's among them, TH-0062) were driving steward's e2e on fixed ports 4610/4611 with `reuseExistingServer` on. S-0022 changes no steward code, and its own `flai test` run 15 minutes before passed. Web's e2e no longer has this hazard: S-0022's T-0115 gives it ports picked per run and no reuse.
+
 ### 2026-11-14T17:49:28Z
 Story: S-0023.
 T-0126's `flai test` on three herald spec files ran every project's suite. Herald passed, then the tier failed after 6m54s on steward's Playwright e2e specs (`operator-console`, `stuck-erasure-requests`, `tenant-activity`, `tenant-stuck-erasures`), which S-0023 does not touch.
