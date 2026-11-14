@@ -3,11 +3,11 @@ id: I-0030
 title: The golden path logs in while tower's signet-coordinated restart after provisioning is under way, so the portcullis callback gets a 500
 class: defect
 status: open
-count: 2
-cost: 28m
+count: 3
+cost: 32m
 first_reported: 2026-11-14T11:14:19Z
-last_reported: 2026-11-14T11:19:49Z
-updated: 2026-11-14T11:19:49Z
+last_reported: 2026-11-14T11:27:46Z
+updated: 2026-11-14T11:27:46Z
 ---
 
 # I-0030 The golden path logs in while tower's signet-coordinated restart after provisioning is under way, so the portcullis callback gets a 500
@@ -36,5 +36,18 @@ Chronicle:
 - Provisioning answered 201 again, so the redeploy gave a fresh database while signet kept run 1's state.
 
 The run took about 70 seconds; passing runs take about 10, so the restarts it triggers land mid-run. Same class as the first instance: the golden path does not wait for the signet-coordinated restarts it sets off. No service but tower reads `seatLimit`, and S-0014 changes none of these paths.
+
+### 2026-11-14T11:27:46Z
+Story: S-0014.
+S-0014's third run at 68d1887, and a checks rerun with no redeploy at 11:23:59Z, both passed herald and failed only chronicle's auth-funnel report through portcullis (401 `missing or invalid internal token`).
+
+In the rerun:
+- Herald's rotation at 11:24:10 changed signet's bundle. Tower took its restart lock at 11:24:20, received SIGTERM at 11:24:47, and was serving again at 11:24:49.
+- Chronicle's report came at 11:24:31, inside that window.
+- Chronicle resolves the tenant's domain with `GET {towerBaseUrl}/tenants/acme`. Tower's log shows no such request, because tower was closed.
+- With no domain, `perTenantJwksKeyProvider` throws and chronicle answers 401.
+- Keep verified the same session's internal token at 11:24:08, before the window. From chronicle's pod, `GET https://tower.s-0014.svc.cluster.local:8080/tenants/acme` answers 200 with `domain: acme.authstar.app` once tower is back.
+
+Herald's send-and-verify takes about 20 seconds in this cluster, against about 1 in passing runs, so step 6 now lands in tower's window every time.
 
 ## Remediation
