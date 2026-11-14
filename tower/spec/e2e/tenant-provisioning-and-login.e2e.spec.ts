@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify'
 import buildApp from '../../src/lib/build-app.js'
 import buildInMemoryConsequent from '../lib/in-memory-consequent.js'
 import { createSpyPublisher, createSpySignetAdmin, createDeterministicIds } from '../lib/fakes.js'
-import { startEntitlementConsumer, type ChannelLike, type ConsumedMessage } from '../../src/lib/entitlement-consumer.js'
+import { startEntitlementConsumer, type ChannelLike, type ConsumedMessage, type EntitlementLogger } from '../../src/lib/entitlement-consumer.js'
 import type { ConsequentApi } from '../../src/lib/consequent-types.js'
 import type { ProvisioningConfig } from '../../src/routes/provisioning.js'
 
@@ -15,18 +15,27 @@ import type { ProvisioningConfig } from '../../src/routes/provisioning.js'
 // the very next enrichment call (ADR 0038). All through the HTTP surface
 // (except the entitlement publish, simulated via a fake RabbitMQ channel
 // exactly like the behavior-tier consumer test), no external dependencies.
+// A tenant-scoped grant, a scope ADR-0109 retired, is then logged as
+// malformed, acked, and grants nothing.
 
 function fakeChannel() {
   let onMessage: ((msg: ConsumedMessage | null) => void) | undefined
+  const acked: ConsumedMessage[] = []
+  const nacked: ConsumedMessage[] = []
   const channel: ChannelLike = {
     async consume(_queue, cb) { onMessage = cb; return {} },
-    ack() {},
-    nack() {},
+    ack(msg) { acked.push(msg) },
+    nack(msg) { nacked.push(msg) },
   }
   function deliver(routingKey: string, payload: unknown) {
     onMessage!({ content: Buffer.from(JSON.stringify(payload), 'utf8'), fields: { routingKey } })
   }
-  return { channel, deliver }
+  return { channel, deliver, acked, nacked }
+}
+function spyLogger() {
+  const warnings: Array<{ fields: Record<string, unknown>, msg: string }> = []
+  const log: EntitlementLogger = { warn(fields, msg) { warnings.push({ fields, msg }) } }
+  return { log, warnings }
 }
 async function flush() {
   await new Promise((resolve) => setTimeout(resolve, 0))
@@ -108,8 +117,9 @@ describe('tenant provisioning -> first-admin login -> enrichment -> entitlement 
 
     // 4. keep grants a paid-tier role via its entitlement.* publish --
     // tower's consumer translates it into a real grant on the account.
-    const { channel, deliver } = fakeChannel()
-    await startEntitlementConsumer(channel, 'q', { consequent })
+    const { channel, deliver, acked, nacked } = fakeChannel()
+    const { log, warnings } = spyLogger()
+    await startEntitlementConsumer(channel, 'q', { consequent, log })
     deliver('entitlement.role-granted', {
       tenant: 'acme', scope: { account: accountId }, sequence: 1,
       role: { name: 'pro', scope: 'tenant' },
@@ -124,5 +134,27 @@ describe('tenant provisioning -> first-admin login -> enrichment -> entitlement 
       payload: { tenant: 'acme', idp: 'dex', identityHash: 'admin-identity-hash', email: '', application: '_admin' },
     })
     expect(enrich2.json().grantedRoles).toEqual(['pro'])
+    expect(warnings).toHaveLength(0)
+
+    // 6. A tenant-scoped grant names neither an account nor an organization
+    // (ADR-0109): the consumer logs it once as malformed, naming the event
+    // and its scope, acks it rather than requeueing it, and grants nothing.
+    deliver('entitlement.role-granted', {
+      tenant: 'acme', scope: { tenant: 'acme' }, sequence: 2,
+      role: { name: 'enterprise', scope: 'tenant' },
+    })
+    await flush()
+
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0].fields).toEqual({ event: 'role-granted', scope: { tenant: 'acme' } })
+    expect(acked).toHaveLength(2)
+    expect(nacked).toHaveLength(0)
+
+    const enrich3 = await app.inject({
+      method: 'POST',
+      url: '/enrich',
+      payload: { tenant: 'acme', idp: 'dex', identityHash: 'admin-identity-hash', email: '', application: '_admin' },
+    })
+    expect(enrich3.json().grantedRoles).toEqual(['pro'])
   })
 })
