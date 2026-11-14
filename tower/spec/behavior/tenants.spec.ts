@@ -57,6 +57,8 @@ describe('tenant management -- API contract', () => {
       // the same fetched actor state technically has them.
       expect(body.applications).toBeUndefined()
       expect(body.providers).toBeUndefined()
+      // ADR-0109: the tenant scope is retired, so a tenant has no seat limit.
+      expect(body).not.toHaveProperty('seatLimit')
     })
   })
 
@@ -87,6 +89,8 @@ describe('tenant management -- API contract', () => {
 
       expect(response.statusCode).toBe(200)
       expect(response.json().name).toBe('Acme Corp')
+      // ADR-0109: the tenant scope is retired, so a tenant has no seat limit.
+      expect(response.json()).not.toHaveProperty('seatLimit')
     })
 
     it('edits cookie fields but never accepts httpOnly', async () => {

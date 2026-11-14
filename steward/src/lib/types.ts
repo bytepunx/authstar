@@ -8,7 +8,6 @@ export interface Tenant {
   slug: string
   name: string
   status: 'active' | 'suspended' | 'deleted'
-  seatLimit?: number
   createdAt?: string
   // ADR 0091: not present on tower's GET /operator/tenants list response
   // (routes/operator.ts's own tenantResponse projection doesn't include it)

@@ -58,7 +58,6 @@ export interface TenantState {
   adminContactId: string
   status: 'active' | 'suspended' | 'deleted'
   cookie: TenantCookie
-  seatLimit: number | null
   branding: TenantBranding
   applications: TenantApplicationRef[]
   providers: TenantProviderRef[]
@@ -107,10 +106,6 @@ interface AddApplicationCommand {
 
 interface AddProviderCommand {
   name: string
-}
-
-interface SetSeatLimitCommand {
-  seatLimit: number | null
 }
 
 interface MarkSecretsProvisionedCommand {}
@@ -229,10 +224,6 @@ function rejectDuplicateProvider() {
   return Promise.reject(new Error('provider name already exists for this tenant'))
 }
 
-function setSeatLimit(_tenant: TenantState, command: SetSeatLimitCommand) {
-  return { type: 'tenant.seat-limit-set', seatLimit: command.seatLimit }
-}
-
 function markSecretsProvisioned(_tenant: TenantState, _command: MarkSecretsProvisionedCommand) {
   return { type: 'tenant.secrets-provisioned' }
 }
@@ -254,7 +245,6 @@ function created(tenant: TenantState, event: { slug: string, name: string, domai
     httpOnly: true,
     secure: true,
   }
-  tenant.seatLimit = null
   tenant.branding = { name: '', logoUrl: '', primaryColor: '' }
   tenant.applications = []
   tenant.providers = []
@@ -288,10 +278,6 @@ function providerAdded(tenant: TenantState, event: { name: string }) {
   tenant.providers = [...tenant.providers, { name: event.name }]
 }
 
-function seatLimitSet(tenant: TenantState, event: { seatLimit: number | null }) {
-  tenant.seatLimit = event.seatLimit
-}
-
 function secretsProvisioned(tenant: TenantState) {
   tenant.secretsProvisioned = true
 }
@@ -320,7 +306,6 @@ export default function tenantActor() {
       adminContactId: '',
       status: 'active',
       cookie: { domain: '', path: '/', maxAge: 604_800, httpOnly: true, secure: true },
-      seatLimit: null,
       branding: { name: '', logoUrl: '', primaryColor: '' },
       applications: [],
       providers: [],
@@ -344,7 +329,6 @@ export default function tenantActor() {
         { when: providerNameNotTaken, then: addProvider },
         rejectDuplicateProvider,
       ],
-      'set-seat-limit': setSeatLimit,
       'mark-secrets-provisioned': markSecretsProvisioned,
       'mark-portcullis-registered': markPortcullisRegistered,
       'set-domain': [
@@ -358,7 +342,6 @@ export default function tenantActor() {
       suspended,
       'application-added': applicationAdded,
       'provider-added': providerAdded,
-      'seat-limit-set': seatLimitSet,
       'secrets-provisioned': secretsProvisioned,
       'portcullis-registered': portcullisRegistered,
       'domain-set': domainSet,
