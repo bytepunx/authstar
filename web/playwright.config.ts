@@ -15,6 +15,11 @@ import { ADMIN_PORT, ADMIN_URL, FAKE_BACKEND_PORT, FAKE_BACKEND_URL } from './e2
 // Backend calls are still faked (no real tower/keep/Postgres) -- only the
 // admin UI and the widget host page are "real browser" here, per this
 // project's own tier definition.
+//
+// Both servers take ports picked per run (`e2e/fixtures/urls.ts`, which
+// this import evaluates before anything below) and neither is ever reused:
+// a server already listening belongs to another run, possibly another
+// worktree's build, and a run must test its own.
 
 export default defineConfig({
 	testDir: './e2e',
@@ -53,7 +58,7 @@ export default defineConfig({
 				FAKE_TOWER_WIDGETS_DIR: 'dist-widgets',
 			},
 			url: FAKE_BACKEND_URL,
-			reuseExistingServer: !process.env.CI,
+			reuseExistingServer: false,
 		},
 		{
 			// --host 127.0.0.1 is required, not cosmetic: vite preview's default
@@ -64,7 +69,7 @@ export default defineConfig({
 			// polling GET never connects and the whole webServer wait times
 			// out even though the server is actually up and serving requests
 			// on ::1.
-			command: 'npm run build && npm run preview -- --port 4173 --host 127.0.0.1',
+			command: `npm run build && npm run preview -- --port ${ADMIN_PORT} --strictPort --host 127.0.0.1`,
 			env: {
 				TOWER_BASE_URL: FAKE_BACKEND_URL,
 				PUBLIC_TOWER_BASE_URL: FAKE_BACKEND_URL,
@@ -72,7 +77,7 @@ export default defineConfig({
 				PORT: String(ADMIN_PORT),
 			},
 			url: ADMIN_URL,
-			reuseExistingServer: !process.env.CI,
+			reuseExistingServer: false,
 			// 120s wasn't enough on a shared GitHub Actions runner -- this
 			// entry runs a full cold `npm run build` (not just `preview`
 			// startup) before the server is even listening, and CI's
