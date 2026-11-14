@@ -23,8 +23,15 @@ export interface ChannelLike {
   nack(msg: ConsumedMessage, allUpTo: boolean, requeue: boolean): void
 }
 
+// The slice of a pino-style logger the consumer needs: a malformed event
+// is warned about once, with the variable data in fields (logging.md).
+export interface EntitlementLogger {
+  warn(fields: Record<string, unknown>, msg: string): void
+}
+
 export interface EntitlementConsumerDeps {
   consequent: ConsequentApi
+  log: EntitlementLogger
 }
 
 interface RoleRef {
@@ -32,9 +39,12 @@ interface RoleRef {
   scope: 'tenant' | { application: string }
 }
 
+// ADR-0109: the entitlement scopes are `{account}` and `{organization}`.
+// `scope` is typed `unknown` because anything else on the wire, the
+// retired `{tenant}` scope included, is malformed and is read defensively.
 interface EntitlementEnvelope {
   tenant: string
-  scope: { account: string } | { tenant: string } | { organization: string }
+  scope?: unknown
   sequence?: number
   role?: RoleRef
   roles?: RoleRef[]
@@ -45,20 +55,30 @@ interface EntitlementEnvelope {
   apiKeyRateLimit?: { requestsPerMinute: number, burst?: number } | null
 }
 
-function accountIdFrom(scope: EntitlementEnvelope['scope']): string | undefined {
-  return 'account' in scope ? scope.account : undefined
+function scopeIdFrom(scope: unknown, key: 'account' | 'organization'): string | undefined {
+  if (typeof scope !== 'object' || scope === null) return undefined
+  const value = (scope as Record<string, unknown>)[key]
+  return typeof value === 'string' && value !== '' ? value : undefined
 }
 
-function tenantIdFrom(scope: EntitlementEnvelope['scope']): string | undefined {
-  return 'tenant' in scope ? scope.tenant : undefined
+function accountIdFrom(scope: unknown): string | undefined {
+  return scopeIdFrom(scope, 'account')
 }
 
 // ADR 0100: {organization} publishes straight to the organization itself
 // (`organization.grantedRoles`/`.seatLimit`) -- never merged onto any
 // individual member's own `account.roles`, which is what keeps org-
 // purchased entitlement distinguishable from a member's personal usage.
-function organizationIdFrom(scope: EntitlementEnvelope['scope']): string | undefined {
-  return 'organization' in scope ? scope.organization : undefined
+function organizationIdFrom(scope: unknown): string | undefined {
+  return scopeIdFrom(scope, 'organization')
+}
+
+// ADR-0109: a role or seat event that names neither an account nor an
+// organization grants nothing, and is logged as malformed rather than
+// dropped silently. The message is still acked: redelivering it cannot
+// make it well-formed.
+function warnMalformedScope(log: EntitlementLogger, eventType: string, scope: unknown): void {
+  log.warn({ event: eventType, scope: scope ?? null }, 'malformed entitlement event: no account or organization scope')
 }
 
 // keep's webhooks.ts publishes a role as `{ name: role.role, scope:
@@ -75,7 +95,7 @@ function grantedRoleFrom(role: RoleRef): { application: string, role: string } {
 
 // Idempotent, defensive, set-membership translation from keep's open
 // `entitlement.*` vocabulary into commands against the target `account`/
-// `tenant` actor -- ADR 0038's own layered ordering defense (idempotent
+// `organization` actor -- ADR 0038's own layered ordering defense (idempotent
 // handlers first, consequent's per-actor command queue second, invariant
 // checks third, the `sequence` field available-but-not-mandatory fourth).
 // This pilot slice relies on the first two layers only (sufficient given
@@ -86,10 +106,11 @@ function grantedRoleFrom(role: RoleRef): { application: string, role: string } {
 // Unrecognized event types are logged and ignored, not an error -- ADR
 // 0031's vocabulary is explicitly open/extensible.
 export async function handleEntitlementEvent(
-  consequent: ConsequentApi,
+  deps: EntitlementConsumerDeps,
   eventType: string,
   payload: EntitlementEnvelope,
 ): Promise<void> {
+  const { consequent, log } = deps
   switch (eventType) {
     case 'role-granted': {
       if (!payload.role) return
@@ -99,7 +120,10 @@ export async function handleEntitlementEvent(
         return
       }
       const accountId = accountIdFrom(payload.scope)
-      if (!accountId) return
+      if (!accountId) {
+        warnMalformedScope(log, eventType, payload.scope)
+        return
+      }
       await consequent.handle(accountId, 'account.grant-role', { role: payload.role })
       return
     }
@@ -111,7 +135,10 @@ export async function handleEntitlementEvent(
         return
       }
       const accountId = accountIdFrom(payload.scope)
-      if (!accountId) return
+      if (!accountId) {
+        warnMalformedScope(log, eventType, payload.scope)
+        return
+      }
       await consequent.handle(accountId, 'account.revoke-role', { role: payload.role })
       return
     }
@@ -132,24 +159,20 @@ export async function handleEntitlementEvent(
       await Promise.all(roles.map((role) => consequent.handle(accountId, 'account.grant-role', { role })))
       return
     }
+    // ADR-0109: seat limits live on organizations only (ADR 0100); an
+    // individual account has none, so any other scope is malformed.
     case 'seat-limit-changed': {
       const organizationId = organizationIdFrom(payload.scope)
-      if (organizationId) {
-        await consequent.handle(organizationId, 'organization.set-seat-limit', { seatLimit: payload.seatLimit ?? null })
+      if (!organizationId) {
+        warnMalformedScope(log, eventType, payload.scope)
         return
       }
-      const tenant = tenantIdFrom(payload.scope) ?? payload.tenant
-      if (!tenant) return
-      await consequent.handle(tenant, 'tenant.set-seat-limit', { seatLimit: payload.seatLimit ?? null })
+      await consequent.handle(organizationId, 'organization.set-seat-limit', { seatLimit: payload.seatLimit ?? null })
       return
     }
     // design/adrs/0101-api-keys.md: unlike `seat-limit-changed` above,
-    // `EntitlementScope` here can be `{account}` as well as `{organization}`
-    // -- an individual account's own key limit is meaningful, keep's
-    // `entitlement-publisher.ts` deliberately doesn't restrict these two
-    // event types to `{tenant}|{organization}` the way `SeatLimitChangedEvent`
-    // is restricted. No `{tenant}` fallback -- this feature is entirely
-    // plan-mapping-scoped, never provisioning-time tenant-wide.
+    // the scope here can be `{account}` as well as `{organization}` -- an
+    // individual account's own key limit is meaningful.
     case 'api-key-limit-changed': {
       // `payload.apiKeyLimit` is `number | null | undefined` -- `null`
       // (keep's own "unlimited") must survive as `null`, not collapse to
@@ -202,7 +225,7 @@ export async function startEntitlementConsumer(
     }
 
     const eventType = msg.fields.routingKey.replace(/^entitlement\./, '')
-    handleEntitlementEvent(deps.consequent, eventType, payload)
+    handleEntitlementEvent(deps, eventType, payload)
       .then(() => channel.ack(msg))
       .catch(() => channel.nack(msg, false, true)) // transient failure -- requeue for redelivery
   })

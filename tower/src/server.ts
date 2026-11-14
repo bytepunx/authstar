@@ -5,6 +5,7 @@ import { initialize as initializePostgresAdapters } from 'consequent-postgres'
 import initializeConsequent from 'consequent'
 import amqplib from 'amqplib'
 import { Pool } from 'pg'
+import pino from 'pino'
 import buildApp from './lib/build-app.js'
 import { createPgContactStore, ensureContactsSchema } from './lib/contact-store.js'
 import { createSignetAdmin } from './lib/signet-admin.js'
@@ -150,7 +151,10 @@ async function main(): Promise<void> {
 
   const entitlementQueue = await amqpChannel.assertQueue('tower.entitlement', { durable: true })
   await amqpChannel.bindQueue(entitlementQueue.queue, 'authstar', 'entitlement.#')
-  await startEntitlementConsumer(amqpChannel, entitlementQueue.queue, { consequent })
+  // Fastify's `app.log` is built only with the app below, so the consumer,
+  // which starts first, gets its own pino logger at the same level.
+  const entitlementLog = pino({ level: process.env.LOG_LEVEL ?? 'info' }).child({ component: 'entitlement-consumer' })
+  await startEntitlementConsumer(amqpChannel, entitlementQueue.queue, { consequent, log: entitlementLog })
 
   const ackQueue = await amqpChannel.assertQueue('tower.contact-purge-ack', { durable: true })
   await amqpChannel.bindQueue(ackQueue.queue, 'authstar', 'contact.purge.acknowledged')
