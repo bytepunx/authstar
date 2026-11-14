@@ -5,6 +5,9 @@
 # npm projects whose `npm test` is the behavior and e2e tiers.
 NODE_PROJECTS="chart/hook chronicle clients/typescript herald keep lookout steward tower web"
 
+# npm projects whose `npm test` runs Playwright, so `make install` installs chromium for them.
+PLAYWRIGHT_PROJECTS="steward web"
+
 # npm projects with a `test:integration` script (real adapters via testcontainers; needs Docker).
 INTEGRATION_PROJECTS="chronicle herald keep lookout steward tower web"
 

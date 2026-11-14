@@ -27,7 +27,7 @@ Three tiers, each run only after the cheaper one passes. The Make targets call t
 
 | Command | Runs | Needs |
 |---------|------|-------|
-| `make install` | `npm ci` in every npm project and `cargo fetch` for portcullis | Node 22 or newer, npm, cargo |
+| `make install` | `npm ci` in every npm project, Playwright's chromium for steward and web, and `cargo fetch` for portcullis | Node 22 or newer, npm, cargo |
 | `make test` | Every npm project's `npm test` (behavior and e2e tiers), then `cargo test` and clippy for portcullis | nothing external |
 | `make integration` | `npm run test:integration` in every service that has one; testcontainers start Postgres, RabbitMQ, and ClickHouse | a running Docker daemon |
 | `make smoke` | The golden-path scenario in `integration/` against a disposable k3d cluster | the cluster `integration/README.md` describes |

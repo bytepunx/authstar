@@ -195,5 +195,5 @@ npm run test:e2e           # 10 tests, builds first, real Chromium via Playwrigh
 npm test                   # all three, in that order
 ```
 
-`npx playwright install chromium` is required once before `test:e2e` will run in a fresh
-checkout (not run automatically by `npm install`, matching Playwright's own convention).
+`test:e2e` needs Playwright's chromium. `make install` at the repository root installs it;
+without it, run `npx playwright install chromium` here once.

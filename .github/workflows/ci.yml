@@ -28,6 +28,7 @@ jobs:
 
   node:
     # Behavior and e2e tiers, exactly what each project's own `npm test` runs.
+    # steward's and web's e2e run Playwright, so those two install chromium first.
     # The integration tier needs Docker (testcontainers) and runs with `make integration`.
     runs-on: ubuntu-latest
     strategy:
@@ -54,6 +55,8 @@ jobs:
           cache: npm
           cache-dependency-path: ${{ matrix.project }}/package-lock.json
       - run: npm ci
+      - if: matrix.project == 'steward' || matrix.project == 'web'
+        run: npx playwright install --with-deps chromium
       - run: npm test
 
   rust:
