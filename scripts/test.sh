@@ -8,6 +8,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 . scripts/lib-projects.sh
+sh scripts/check-e2e-tiers.sh
 
 known="$NODE_PROJECTS portcullis"
 # The project list is space-separated paths with no spaces or globs, so splitting it is intended.
