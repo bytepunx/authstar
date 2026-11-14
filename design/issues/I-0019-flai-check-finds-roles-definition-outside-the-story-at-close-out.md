@@ -71,6 +71,11 @@ Story: S-0021.
 flai check found outside the story:
 `design/workflows/roles/orchestrator.md`: definition.tools lists mcp__flai__verify, which the role's rules refuse: verify is neither a read every agent has nor in tools or a permission's tools; remove it, or grant it
 
+### 2026-11-14T11:09:04Z
+Story: S-0014.
+flai check found outside the story:
+`design/workflows/roles/orchestrator.md`: definition.tools lists mcp__flai__verify, which the role's rules refuse: verify is neither a read every agent has nor in tools or a permission's tools; remove it, or grant it
+
 ### 2026-11-14T17:59:45Z
 Story: S-0023.
 flai check found outside the story:
