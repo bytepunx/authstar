@@ -198,6 +198,20 @@ the erasure cascade. Same three-tier convention as above; new suites:
   implementation against a real, disposable Postgres, following the same testcontainers template
   as `tenants.integration.spec.ts`.
 
+**Malformed entitlement scope ([ADR-0109](../design/adrs/0109-entitlement-scopes-are-accounts-and-organizations-the-tenant-scope-is-retired.md))**:
+the entitlement scopes are `{account}` and `{organization}`; the `{tenant}` scope is retired.
+
+- `entitlement-consumer.spec.ts` has a malformed-scope block with a spy logger. It covers a
+  `role-granted` with no scope, a `{tenant}`-scoped `role-revoked`, and a `{tenant}`-scoped
+  `seat-limit-changed`. Each is logged once as a warning naming the event and scope, acked, and
+  sends no actor command.
+- `tenant-provisioning-and-login.e2e.spec.ts` then sends a `{tenant}`-scoped `role-granted`. It
+  asserts one warning, an ack with no nack, and that enrichment still returns only the
+  account-scoped role.
+- The old test that set a tenant's `seatLimit` is gone. A tenant has no seat limit; only an
+  organization does. `tenants.spec.ts` pins that `GET` and `PATCH /tenants/:tenantSlug` return
+  no `seatLimit`.
+
 **Fixed after the fact — a real cross-service shape bug, caught by herald's own build pass**:
 `provisioning.ts`'s `comms.transactional.invite-sent` publish originally used a pre-ADR-0025
 plaintext shape (`{to, templateData, ...}`) that predates herald's amended, encrypted-payload

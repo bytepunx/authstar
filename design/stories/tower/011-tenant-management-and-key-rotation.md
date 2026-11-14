@@ -1,6 +1,6 @@
 ---
 title: "Story 011: Tenant Management and Key Rotation"
-updated: 2026-08-05
+updated: 2026-11-14
 status: draft
 ---
 # Story 011 — Tenant Management and Key Rotation
@@ -25,7 +25,9 @@ Per [ADR 0002](../../adrs/0002-multi-tenant-architecture-and-key-management.md),
 
 - [ ] Returns `tenant`'s own core fields — `slug`, `name`, `status`, `cookie` (non-secret parts:
       `domain`/`path`/`maxAge`/`secure`; `httpOnly` included but never as an editable-looking
-      field), `seatLimit`, `branding`, `createdAt`. **Does not** include the full `applications`/
+      field), `branding`, `createdAt`. No `seatLimit`: a tenant has none
+      ([ADR-0109](../../adrs/0109-entitlement-scopes-are-accounts-and-organizations-the-tenant-scope-is-retired.md)).
+      **Does not** include the full `applications`/
       `providers` arrays — those are Story 004's dedicated list routes; this detail view isn't
       where a caller goes to enumerate them, even though the same underlying `tenant` fetch
       technically has them available.

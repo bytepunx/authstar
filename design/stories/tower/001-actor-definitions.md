@@ -1,6 +1,6 @@
 ---
 title: "Story 001: Tower Actor Definitions"
-updated: 2026-08-05
+updated: 2026-11-14
 status: draft
 ---
 # Story 001 — Tower Actor Definitions
@@ -56,7 +56,6 @@ here — not yet numbered).
   state: {
     slug: '', name: '', status: 'active',   // active | suspended | deleted
     cookie: { domain: '', path: '/', maxAge: 604800, httpOnly: true, secure: true },
-    seatLimit: null,
     branding: { name: '', logoUrl: '', primaryColor: '' },
     applications: [],   // [{ _id, slug, name, status, hosts, ... }] — see below
     providers: [],       // [{ _id, key, name, status, discoveryUrl, ... }] — see below
@@ -105,9 +104,12 @@ this, and no expansion to `consequent` itself is needed either:
       branding) — no separate `portcullisBundle` view actor, no second read path to keep in sync
       with the first.
 
-**ADRs:** 0020 (origin), 0031 (`seatLimit`), 0064 (`branding`), 0062 (status restriction,
+**ADRs:** 0020 (origin), 0064 (`branding`), 0062 (status restriction,
 `httpOnly`), 0067 (creation), 0080 (rotation), 0082 (removes the old nested `providers` map,
 promotes `provider` to its own actor — resolved into the `aggregateFrom` shape above).
+[ADR-0109](../../adrs/0109-entitlement-scopes-are-accounts-and-organizations-the-tenant-scope-is-retired.md)
+retires the `seatLimit` that ADR 0031 gave the tenant, with its `set-seat-limit` command and
+`seat-limit-set` event. Seat limits live on organizations only.
 
 ---
 
