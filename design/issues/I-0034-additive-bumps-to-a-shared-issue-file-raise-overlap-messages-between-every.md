@@ -3,11 +3,11 @@ id: I-0034
 title: Additive bumps to a shared issue file raise overlap messages between every story that bumped it, each waking the other story's agent
 class: efficiency
 status: open
-count: 2
-cost: 8m
+count: 3
+cost: 7m
 first_reported: 2026-11-14T18:00:38Z
-last_reported: 2026-11-15T06:19:29Z
-updated: 2026-11-15T06:19:29Z
+last_reported: 2026-11-15T07:19:02Z
+updated: 2026-11-15T07:19:02Z
 ---
 
 # I-0034 Additive bumps to a shared issue file raise overlap messages between every story that bumped it, each waking the other story's agent
@@ -24,5 +24,9 @@ S-0014 bumped I-0010 once, and its close-out recorded one I-0019 instance. Since
 ### 2026-11-15T06:19:29Z
 Story: S-0014.
 S-0018's close-out bumped I-0019, and flai woke S-0014's agent on MS-0080, though S-0018 had already settled the conversation itself ("No reply needed"). S-0014 was woken to read a settled message about an additive bump.
+
+### 2026-11-15T07:19:02Z
+Story: S-0014.
+S-0024's claim grew to I-0010, and flai woke S-0014's agent on MS-0086 to agree who changes the file first. The answer was the same as on MS-0054, MS-0066, MS-0071, and MS-0080: S-0014's one bump is committed, and whichever story lands second keeps both sides' instances. That makes seven wake-ups for S-0014 on additive issue bumps since 2026-11-14, while it waits on TH-0063.
 
 ## Remediation
