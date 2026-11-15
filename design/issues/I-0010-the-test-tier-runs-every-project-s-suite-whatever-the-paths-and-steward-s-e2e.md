@@ -3,7 +3,7 @@ id: I-0010
 title: The test tier runs every project's suite whatever the paths, and steward's e2e uses fixed ports shared across worktrees
 class: efficiency
 status: closed
-count: 17
+count: 18
 cost: 12m
 first_reported: 2026-11-06T18:29:23Z
 last_reported: 2026-11-15T07:18:41Z
@@ -76,6 +76,10 @@ T-0126's `flai test` on three herald spec files ran every project's suite. Heral
 ### 2026-11-14T17:59:58Z
 Story: S-0023.
 S-0023's close-out job S-0023-20261114T175021Z stopped at the test tier after 9m24s, at c8d23b0. 19 of steward's Playwright e2e tests failed (`operator-console`, `stuck-erasure-requests`, `tenant-activity`, `tenant-stuck-erasures`). S-0021's close-out, job S-0021-20261114T175011Z, started 10 s earlier and passed steward's e2e on the same fixed ports. S-0023 changes no steward file.
+
+### 2026-11-15T06:05:50Z
+Story: S-0022.
+S-0022's `flai test` after syncing onto S-0015's acceptance (head 3cb696a) failed after 11m48s on steward's e2e, including S-0013's new stuck-erasure and tenant-activity specs. During the run, 127.0.0.1:4610 and 4611 were held by a process whose working directory was `.flai-cache/worktrees/S-0018/steward`. S-0022's run reused those servers, which belong to S-0018's branch.
 
 ### 2026-11-15T06:06:04Z
 Story: S-0023.
