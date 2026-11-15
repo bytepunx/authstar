@@ -3,11 +3,11 @@ id: I-0034
 title: Additive bumps to a shared issue file raise overlap messages between every story that bumped it, each waking the other story's agent
 class: efficiency
 status: open
-count: 1
-cost: 10m
+count: 2
+cost: 8m
 first_reported: 2026-11-14T18:00:38Z
-last_reported: 2026-11-14T18:00:38Z
-updated: 2026-11-14T18:00:38Z
+last_reported: 2026-11-15T06:19:29Z
+updated: 2026-11-15T06:19:29Z
 ---
 
 # I-0034 Additive bumps to a shared issue file raise overlap messages between every story that bumped it, each waking the other story's agent
@@ -20,5 +20,9 @@ Additive bumps to a shared issue file raise overlap messages between every story
 ### 2026-11-14T18:00:38Z
 Story: S-0014.
 S-0014 bumped I-0010 once, and its close-out recorded one I-0019 instance. Since then flai has woken S-0014's agent for overlap messages from S-0021 (MS-0054, twice), S-0022 (MS-0066, twice), and S-0023 (MS-0071, twice). Each message asked which story changes I-0010 or I-0019 first, and S-0014 held two ready stories, S-0007 and S-0010, on I-0010 until it shared the path (MS-0055, MS-0056). Every answer is the same: each story adds its own instance, and whichever lands second keeps both. A bump only adds an instance and raises a count, which merges by keeping both sides. Each wake-up costs a session start, inbox reads, and a reply. Treating `design/issues/I-*.md` like the generated `summary.md`, as additive and outside claims or in `claims.shared`, would remove these messages (see I-0020 and I-0022 on S-0008's and S-0007's branches, which cover `summary.md`).
+
+### 2026-11-15T06:19:29Z
+Story: S-0014.
+S-0018's close-out bumped I-0019, and flai woke S-0014's agent on MS-0080, though S-0018 had already settled the conversation itself ("No reply needed"). S-0014 was woken to read a settled message about an additive bump.
 
 ## Remediation
