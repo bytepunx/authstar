@@ -1,0 +1,80 @@
+#!/usr/bin/env sh
+# Behavior test for scripts/kluster-build.sh's retry (I-0026), against a fake
+# `docker` first on PATH, so it needs neither Docker nor a registry.
+#   test-kluster-build.sh [script]
+# The script under test defaults to scripts/kluster-build.sh beside this one; give
+# another path to run the cases against an older copy. Prints one line per case
+# and exits non-zero on the first that fails.
+set -eu
+here="$(cd "$(dirname "$0")" && pwd)"
+script="${1:-$here/kluster-build.sh}"
+[ -f "$script" ] || { echo "test-kluster-build.sh: no script at $script" >&2; exit 2; }
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+mkdir "$work/bin"
+
+# The fake counts its calls in $FAKE_CALLS and answers `build` by $FAKE_MODE:
+#   flaky   fails the first call with I-0026's line, then passes
+#   always  fails every call with I-0026's line
+#   compile fails with a compile error and exit 7
+cat > "$work/bin/docker" <<'EOF'
+#!/usr/bin/env sh
+set -eu
+n=$(cat "$FAKE_CALLS" 2>/dev/null || echo 0)
+n=$((n + 1))
+echo "$n" > "$FAKE_CALLS"
+token='ERROR: failed to solve: node:22-slim: failed to resolve source metadata for docker.io/library/node:22-slim: failed to fetch oauth token: Post "https://auth.docker.io/token": unexpected EOF'
+case "$FAKE_MODE" in
+  flaky) if [ "$n" -ge 2 ]; then echo "fake docker: built"; exit 0; fi; echo "$token"; exit 1 ;;
+  always) echo "$token"; exit 1 ;;
+  compile) echo 'src/main.ts(1,1): error TS2304: Cannot find name foo.'; exit 7 ;;
+  *) echo "fake docker: unknown FAKE_MODE $FAKE_MODE" >&2; exit 99 ;;
+esac
+EOF
+chmod +x "$work/bin/docker"
+
+failed=0
+fail() { echo "FAIL $case_name: $*"; failed=1; }
+
+# run_case <mode>: runs the script for tower with the fake, leaving its exit code
+# in $code, the fake's call count in $calls, and the images file's line count in
+# $listed.
+run_case() {
+  rm -f "$work/calls" "$work/images" "$work/out"
+  : > "$work/images"
+  set +e
+  FAKE_MODE="$1" FAKE_CALLS="$work/calls" PATH="$work/bin:$PATH" \
+    FLAI_KLUSTER_TAG=test FLAI_KLUSTER_IMAGES="$work/images" \
+    KLUSTER_BUILD_ATTEMPTS=3 KLUSTER_BUILD_RETRY_DELAY=0 \
+    sh "$script" tower > "$work/out" 2>&1
+  code=$?
+  set -e
+  calls=$(cat "$work/calls" 2>/dev/null || echo 0)
+  listed=$(wc -l < "$work/images" | tr -d ' ')
+}
+
+case_name="dropped token call, then a pass: retried and listed once"
+run_case flaky
+[ "$code" -eq 0 ] || fail "exit $code, want 0"
+[ "$calls" -eq 2 ] || fail "docker build called $calls times, want 2"
+[ "$listed" -eq 1 ] || fail "images file lists $listed lines, want 1"
+[ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+[ "$failed" -eq 0 ] || { cat "$work/out"; exit 1; }
+case_name="dropped token call every time: fails after KLUSTER_BUILD_ATTEMPTS, nothing listed"
+run_case always
+[ "$code" -ne 0 ] || fail "exit 0, want non-zero"
+[ "$calls" -eq 3 ] || fail "docker build called $calls times, want 3"
+[ "$listed" -eq 0 ] || fail "images file lists $listed lines, want 0"
+[ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+[ "$failed" -eq 0 ] || { cat "$work/out"; exit 1; }
+case_name="compile error: fails at once with the build's exit code"
+run_case compile
+[ "$code" -eq 7 ] || fail "exit $code, want 7"
+[ "$calls" -eq 1 ] || fail "docker build called $calls times, want 1"
+[ "$listed" -eq 0 ] || fail "images file lists $listed lines, want 0"
+[ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+[ "$failed" -eq 0 ] || { cat "$work/out"; exit 1; }
