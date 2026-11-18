@@ -24,6 +24,11 @@
 // unless KLUSTER_DRY_RUN=1, KLUSTER_SIGNET_SERVER and KLUSTER_SIGNET_TOKEN_FILE.
 // KLUSTER_DRY_RUN=1 prints each bundle's config and secret names, never a
 // secret's value, and pushes nothing.
+//
+// KLUSTER_SIGNET_SECRETS=checkout pushes every secret as lib-secrets.sh holds
+// it, for integration/scripts/provision.sh's harness in the default namespace
+// (I-0014): FLAI_KLUSTER_STATE, its amqp-url, and the operator tokens are then
+// neither needed nor read, and nothing is written.
 import { execFileSync } from 'node:child_process'
 import { generateKeyPairSync, randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -47,14 +52,10 @@ function need(name) {
 }
 
 const dryRun = env.KLUSTER_DRY_RUN === '1'
+const asInCheckout = env.KLUSTER_SIGNET_SECRETS === 'checkout'
 const ns = need('FLAI_KLUSTER_NAMESPACE')
 const prefix = env.FLAI_KLUSTER_PREFIX ?? die('FLAI_KLUSTER_PREFIX is not set; flai sets it, empty for the default namespace')
-const state = need('FLAI_KLUSTER_STATE')
 const defaultNs = env.KLUSTER_DEFAULT_NAMESPACE || 'authstar'
-const tokens = { tower: need('TOWER_OPERATOR_TOKEN'), herald: need('HERALD_OPERATOR_TOKEN') }
-const amqpFile = join(state, 'amqp-url')
-if (!existsSync(amqpFile)) die(`${amqpFile} is missing; scripts/kluster-deploy.sh writes it when it makes the namespace's vhost`)
-const amqpUrl = readFileSync(amqpFile, 'utf8').trim()
 
 const hostFrom = `.${defaultNs}.svc.cluster.local`
 const hostTo = `.${ns}.svc.cluster.local`
@@ -88,7 +89,22 @@ function freshValue(value) {
   return undefined
 }
 
+// Each service's secrets, as lib-secrets.sh holds them.
+function checkoutSecrets() {
+  const secrets = {}
+  for (const [svc, name, value] of readSecretEntries()) {
+    secrets[svc] ??= {}
+    secrets[svc][name] = value
+  }
+  return secrets
+}
+
 function buildSecrets() {
+  const state = need('FLAI_KLUSTER_STATE')
+  const tokens = { tower: need('TOWER_OPERATOR_TOKEN'), herald: need('HERALD_OPERATOR_TOKEN') }
+  const amqpFile = join(state, 'amqp-url')
+  if (!existsSync(amqpFile)) die(`${amqpFile} is missing; scripts/kluster-deploy.sh writes it when it makes the namespace's vhost`)
+  const amqpUrl = readFileSync(amqpFile, 'utf8').trim()
   const keptFile = join(state, 'signet-secrets.json')
   const kept = existsSync(keptFile) ? JSON.parse(readFileSync(keptFile, 'utf8')) : {}
   const secrets = {}
@@ -204,7 +220,7 @@ async function push(secrets, configs) {
   client.close()
 }
 
-const secrets = buildSecrets()
+const secrets = asInCheckout ? checkoutSecrets() : buildSecrets()
 const configs = buildConfigs()
 if (dryRun) {
   for (const svc of Object.keys(configs)) {

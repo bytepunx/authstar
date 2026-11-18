@@ -1,16 +1,14 @@
 #!/usr/bin/env bash
-# Generated alongside secrets/authstar/**/*.yaml from one source (see
-# scripts/README-generation-note if present, or the repo README's
-# "regenerating placeholder secrets" section) — the values here are
-# byte-identical to those committed files' plaintext `value:` fields.
-# Sourced by scripts/provision.sh only.
-#
-# Values live here (not re-parsed from secrets/*.yaml at provision time)
-# because after a real `signet secret set` run those files become genuine
-# SOPS ciphertext, and signet's threat model deliberately never exposes the
-# age private key to CLI users to decrypt them back server-side-only
-# decryption is the whole point. This file is the durable plaintext source
-# of record instead.
+# shellcheck disable=SC2034 # the values are read by name, by indirection
+# The harness's placeholder secrets, the one plaintext source of record for
+# them. Read by scripts/kluster-signet-push.mjs, which integration/scripts/
+# provision.sh runs (push_bundles in lib.sh) to push each secret, as this file
+# holds it, from the checkout through signet's SyncBundle, and which a story
+# namespace's deploy runs with that namespace's own values (S-0019). No git
+# repository is registered with signet (I-0014), and the SOPS ciphertext under
+# secrets/authstar/ is not what reaches the cluster: signet's threat model
+# never hands the age private key back to CLI users, so those files cannot be
+# read back as plaintext, and this file is.
 #
 # Plain indexed variables + bash indirect expansion (${!varname}), not an
 # associative array — associative arrays need bash 4+, and macOS ships
@@ -39,9 +37,8 @@
 # above, not its own least-privilege one.
 
 # service/name pairs this repo currently provisions placeholder secrets
-# for. scripts/provision.sh iterates this list (rather than globbing
-# secrets/authstar/*/*.yaml) so the list is correct even before any file
-# in that tree has been created.
+# for. scripts/kluster-signet-push.mjs iterates this list, reading each
+# value from its SECRET_VALUE__<service>__<name> variable below.
 SECRET_ENTRIES=(
   "tower/dbConnectionString"
   "tower/rabbitmqUrl"
@@ -141,7 +138,9 @@ SECRET_VALUE__herald__rabbitmqUrl='amqp://tower:6dd9a30b4b819743ed58e3db6080d399
 # minutes even with no explicit `signet repo sync` call) -- so that git-
 # tracked placeholder was clobbering every real rotation back down to
 # generation 1 within minutes of the rotate-keys call that created
-# generation 2, independent of whether herald itself ever restarted.
+# generation 2, independent of whether herald itself ever restarted. (No
+# repository is registered with signet any more, so nothing reconciles; the
+# push's SyncBundle never deletes, so a rotation survives a rerun too.)
 # Symptom chain that led here: after a live payload-key rotation + a fresh
 # invite, herald failed with "no payload key generation 2" even though
 # rotate-keys's own HTTP response confirmed generation 2 was created and

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Shared helpers sourced by the other scripts in this directory.
+# shellcheck disable=SC2034 # its constants are read by the scripts that source it
 set -euo pipefail
 
 CLUSTER_NAME="authstar-integration"
@@ -16,10 +17,10 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # steward/web have no live signet wiring yet — see README.md.
 AUTHSTAR_NAMESPACE="authstar"
 
-# The 8 authstar services, in the order they're discussed in claude.md.
-# scripts/provision.sh iterates this for --config-path layout only; which
-# services actually have secrets to author comes from lib-secrets.sh's own
-# SECRET_ENTRIES list (steward and web currently have none — see README.md).
+# The 8 authstar services, in the order they're discussed in claude.md. Each
+# has a config/authstar/<service>.yaml; which services have secrets comes
+# from lib-secrets.sh's own SECRET_ENTRIES list (steward and web currently
+# have none — see README.md).
 SERVICES=(tower keep herald lookout chronicle steward web portcullis)
 
 log() { echo "[$(date +%H:%M:%S)] $*" >&2; }
@@ -126,4 +127,19 @@ wait_for_signet_restart() {
 # the *cluster* fine but signetd itself rejects it as Unauthenticated.
 admin_token() {
   kubectl create token signet-admin -n "$SIGNET_NAMESPACE" --audience signet --duration=1h
+}
+
+# push_bundles <server> <token-file> pushes the eight services' bundles in
+# AUTHSTAR_NAMESPACE from this checkout through signet's SyncBundle, with
+# scripts/kluster-signet-push.mjs as a story namespace's deploy does (D-0036):
+# each config from config/authstar/<service>.yaml and each secret as
+# lib-secrets.sh holds it. No git repository is registered with signet, so a
+# branch's config change reaches the cluster on the next push (I-0014).
+# KLUSTER_DRY_RUN=1 prints each bundle's config and secret names, never a
+# value, and pushes nothing.
+push_bundles() {
+  FLAI_KLUSTER_NAMESPACE="$AUTHSTAR_NAMESPACE" FLAI_KLUSTER_PREFIX="" \
+    KLUSTER_DEFAULT_NAMESPACE="$AUTHSTAR_NAMESPACE" KLUSTER_SIGNET_SECRETS=checkout \
+    KLUSTER_SIGNET_SERVER="$1" KLUSTER_SIGNET_TOKEN_FILE="$2" KLUSTER_DRY_RUN="${KLUSTER_DRY_RUN:-}" \
+    node "$REPO_ROOT/../scripts/kluster-signet-push.mjs"
 }
