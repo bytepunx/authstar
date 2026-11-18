@@ -26,6 +26,8 @@ for p in "$@"; do
   if [ "$p" = scripts ]; then
     echo "test.sh: scripts/test-kluster-kubeconfig.sh" >&2
     scripts/test-kluster-kubeconfig.sh
+    echo "test.sh: scripts/kluster-teardown.test.sh" >&2
+    scripts/kluster-teardown.test.sh
   elif [ "$p" = portcullis ]; then
     run_in portcullis cargo test --workspace
     run_in portcullis cargo clippy --workspace --all-targets -- -D warnings
