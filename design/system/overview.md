@@ -1,6 +1,6 @@
 ---
 title: System overview
-updated: 2026-11-14
+updated: 2026-11-18
 status: active
 topics: [all]
 ---
@@ -52,7 +52,7 @@ The dotted portcullis-to-lookout edge is designed but not implemented; see the s
 | web | `web/` | Tenant admin app behind portcullis, hosted pages (OAuth provider select, signup), and embeddable Web Components for end users. | SvelteKit, Tailwind | [ADR-0049](../adrs/0049-web-admin-information-architecture.md) [ADR-0061](../adrs/0061-web-overview-screen.md) [ADR-0066](../adrs/0066-portcullis-proxies-branded-pages-to-web.md) [ADR-0071](../adrs/0071-self-service-widget-data-access.md) [ADR-0099](../adrs/0099-hosted-tenant-brandable-ui-surfaces.md) | [web](../stories/web/) |
 | clients | `clients/` | Published SDKs: `@bytepunx/authstar-core` and the Fastify plugin, for applications that verify the internal JWT and call tower. | TypeScript, npm workspaces | [ADR-0101](../adrs/0101-api-keys.md) | none |
 | chart | `chart/` | Helm chart for the whole platform and the signet-provisioning hook that bootstraps every service's config and secrets; aggregates per-service signet manifests. | Helm, Node hook | [ADR-0104](../adrs/0104-helm-chart-and-provisioning-hook.md) [ADR-0105](../adrs/0105-signet-manifest-and-aggregated-onboarding-spec.md) | [chart](../stories/chart/) |
-| integration | `integration/` | Disposable k3d cluster bring-up, SOPS-encrypted secrets, Kubernetes manifests, and the scripted golden-path scenario across all eight services. | Shell, kluster, signet, SOPS | [ADR-0005](../adrs/0005-kluster-for-local-development-and-testing.md) [ADR-0097](../adrs/0097-cloudflared-tunnel-credentials-via-signet.md) | none |
+| integration | `integration/` | Disposable k3d cluster bring-up, placeholder secrets and config pushed to signet from the checkout, Kubernetes manifests, and the scripted golden-path scenario across all eight services. | Shell, kluster, signet, Node | [ADR-0005](../adrs/0005-kluster-for-local-development-and-testing.md) [ADR-0097](../adrs/0097-cloudflared-tunnel-credentials-via-signet.md) | none |
 
 ## Cross-cutting
 
@@ -62,7 +62,7 @@ The dotted portcullis-to-lookout edge is designed but not implemented; see the s
 | Service identity | SPIRE issues X.509 SVIDs; portcullis calls tower over mTLS. Chronicle, herald, keep, steward, and web verify tower's SVID against the SPIRE trust bundle and the trust domain, for tower's origin alone; every other call keeps Node's default verification. | [ADR-0008](../adrs/0008-rabbitmq-identity-without-native-spiffe.md) [ADR-0113](../adrs/0113-node-services-verify-tower-s-certificate-against-the-spire-trust-bundle-and-its.md) |
 | Messaging | One RabbitMQ topic exchange per domain: `authstar` for entitlements and comms, `analytics` for events. | [ADR-0006](../adrs/0006-rabbitmq-as-message-broker.md) [ADR-0012](../adrs/0012-rabbitmq-user-provisioning-job.md) |
 | Internal JWT | Portcullis mints an ES256 token per request, keyed per tenant, published at the tenant's JWKS URL; web and the SDKs verify it. | [ADR-0086](../adrs/0086-jwks-endpoint-for-internal-jwt-verification.md) [ADR-0091](../adrs/0091-tenant-owned-domains-and-the-authstar-admin-surface.md) |
-| Local environment | One k3d cluster via kluster, from `integration/kluster.yaml`, whose shared signet, RabbitMQ, Postgres, ClickHouse, and Dex every namespace uses. flai deploys each story in review into its own namespace, with its own vhost, prefixed databases, and signet bundles, and promotes main into `authstar`, through the `kluster:` block's scripts ([integration/README.md](../../integration/README.md)). | [ADR-0005](../adrs/0005-kluster-for-local-development-and-testing.md) |
+| Local environment | One k3d cluster via kluster, from `integration/kluster.yaml`, whose shared signet, RabbitMQ, Postgres, ClickHouse, and Dex every namespace uses. flai deploys each story in review into its own namespace, with its own vhost, prefixed databases, and signet bundles, and promotes main into `authstar`, through the `kluster:` block's scripts ([integration/README.md](../../integration/README.md)). Every signet bundle, the story namespaces' and the harness's own from `integration/scripts/provision.sh`, is pushed from the checkout through `SyncBundle` with `scripts/kluster-signet-push.mjs`; no git repository is registered with signet, so a branch's change to `integration/config/authstar/*.yaml` reaches the cluster on its next push. | [ADR-0005](../adrs/0005-kluster-for-local-development-and-testing.md) |
 
 ## State on 2026-10-21
 

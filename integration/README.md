@@ -11,11 +11,15 @@ lifecycle, and `scripts/scenario-golden-path.sh` — a repeatable, scripted test
 golden path (tenant provisioning → portcullis auth → tower → keep billing → herald key
 rotation → chronicle analytics) against a real cluster.
 
-Per signet's own model, **this git repository is the thing you register with signet** —
-there is no separate "provisioning tool" repo. The repo is both the SOPS/age-encrypted
-secrets source and (by convention) home to the scripts that provision it. See
-[`~/git/signet-smoke-test`](https://github.com/bytepunx/signet-smoke-test) for the
-reference pattern this repo's mechanics (not content) are copied from.
+No git repository is registered with signet. `scripts/provision.sh` pushes each
+service's bundle from the checkout through signet's `SyncBundle`, with
+[`../scripts/kluster-signet-push.mjs`](../scripts/kluster-signet-push.mjs), as a story
+namespace's deploy does. Each config comes from `config/authstar/<service>.yaml` and each
+secret from `scripts/lib-secrets.sh`. So a branch's change to `config/authstar/*.yaml`
+reaches the cluster at the next `scripts/provision.sh` or `flai kluster deploy` (I-0014).
+Until S-0031 the harness registered `bytepunx/authstar-integration` with signet on `main`,
+so a branch's config change never reached the cluster. Archiving that repository stays
+the operator's action.
 
 A real infinite-loop bug in herald's comms consumer (confirmed live at 1,300+
 messages/second) was found, **fixed**, and **re-verified live against a fresh
@@ -37,9 +41,8 @@ signetd's next reconciliation cycle. Nothing this repo (or `authstar-tower`/
 ## Directory layout
 
 ```text
-.sops.yaml              placeholder creation_rules; rewritten for real by
-                         `signet sops-key update-config` the first time
-                         scripts/provision.sh runs against a live cluster
+.sops.yaml              placeholder creation_rules from the retired git-sync
+                         flow; scripts/provision.sh no longer reads it
 kluster.yaml             cluster name / profile / trust-domain for scripts/up.sh
                          and scripts/down.sh (kluster's "authstar" profile —
                          SPIRE + signet + RabbitMQ + Dex + Postgres + ClickHouse)
@@ -72,7 +75,8 @@ scripts/
   lib-secrets.sh           generated: the plaintext source of record for
                            every placeholder secret value (see below)
   up.sh / down.sh          thin kluster wrappers
-  provision.sh             the signet provisioning flow (secrets/config)
+  provision.sh             the signet provisioning flow: pushes each
+                           bundle from this checkout (secrets/config)
   deploy.sh                applies namespace + db-init + all 8 service
                            manifests; requires DOCKERHUB_USERNAME/
                            DOCKERHUB_TOKEN in the environment for the
@@ -83,10 +87,9 @@ scripts/
   scenario-golden-path.sh  the repeatable, scripted cross-service test --
                            see "Golden-path scenario" below
 secrets/authstar/<service>/<name>.yaml
-                         one file per secret, at signet's own
-                         <secrets-root>/<namespace>/<service>/<name>.yaml
-                         convention (single shared "authstar" namespace, one
-                         signet scope per service — ADR 0014)
+                         one SOPS file per secret from the retired git-sync
+                         flow; nothing reads them now: provision.sh pushes
+                         each secret from lib-secrets.sh
 config/authstar/<service>.yaml
                          plain (non-secret) config per service. MUST be a flat
                          file at exactly <config-root>/<namespace>/<service>.yaml
@@ -150,70 +153,67 @@ cat "$(ls -t .flai-cache/kluster/teardowns/s-0019-*.log | head -n 1)"
 
 ```text
 scripts/up.sh          # kluster up --profile authstar; kluster use <cluster>
-scripts/provision.sh   # admin RBAC, SOPS key, secrets, deploy key,
-                        # repo registration + sync
+scripts/provision.sh   # admin RBAC, policy grants, the 8 bundles
+                        # pushed from the checkout
 scripts/deploy.sh       # namespace, db-init Job, all 8 service Deployments/
                         # Services -- run after provision.sh (pods crashloop
                         # on a bundle-fetch failure if run before it)
 scripts/down.sh         # kluster down — ALWAYS run this when finished
 ```
 
-`scripts/provision.sh` is adapted line-for-line from signet-smoke-test's own
-`provision.sh`, generalized from one toy service to authstar's 8 real ones:
+`scripts/provision.sh` started from signet-smoke-test's own `provision.sh`, generalized
+from one toy service to authstar's 8 real ones. It runs these steps:
 
 1. Apply `manifests/admin-rbac.yaml` (signetd's admin RPCs 403 without it — see the
    file's own comment).
 2. Port-forward signet's admin port, mint a `signet-admin` token, confirm `signet
    status`.
-3. Ensure a SOPS age key exists (`sops-key rotate` if none), then `sops-key
-   update-config` — this rewrites `.sops.yaml`'s placeholder recipient with the live
-   cluster's real public key. **Must** happen before the next step, since `signet
-   secret set` encrypts against whatever `.sops.yaml` currently names.
-4. Author all 22 placeholder secrets via `signet secret set`, one call per entry in
-   `lib-secrets.sh`'s `SECRET_ENTRIES` list.
-5. Provision the four [ADR 0103](../design/adrs/0103-spiffe-scoped-signet-writes-retire-admin-tokens.md)
+3. Provision the four [ADR 0103](../design/adrs/0103-spiffe-scoped-signet-writes-retire-admin-tokens.md)
    cross-service policy grants via `signet policy create` — herald's SPIFFE ID → `put` on
    tower's, keep's, and portcullis's namespace/service, and tower's SPIFFE ID → `put` on
    portcullis's namespace/service. keep needs none (it only ever writes its own bundle).
    Skips any grant `signet policy list` already shows, since `policy create` itself has no
    server-side dedup.
-6. Ensure a read-only GitHub deploy key exists, commit, push.
-7. Register the repo with signet (`repo add`, or reuse an existing registration), then
-   trigger an explicit `repo sync`.
+4. Push the 8 services' bundles in the `authstar` namespace from the checkout, with
+   `push_bundles` in `scripts/lib.sh`. It runs
+   [`../scripts/kluster-signet-push.mjs`](../scripts/kluster-signet-push.mjs) with
+   `KLUSTER_SIGNET_SECRETS=checkout`. The push takes signet's SOPS public key, rotating to
+   make the first one when there is none. It encrypts each secret to that key in memory
+   and sends each bundle through `SyncBundle`. Nothing is written to the checkout. The
+   push needs `@bytepunx/signet-client` under `tower`, `keep`, or `herald`'s
+   `node_modules`; run `make install` first.
 
-Idempotent throughout — safe to re-run against an already-provisioned cluster, matching
-signet-smoke-test's own idempotency checks (existing SOPS key / repo registration are
-detected and reused rather than duplicated; `secret set` is naturally idempotent since
-it's just "overwrite plaintext, re-encrypt"). The policy grants aren't naturally
-idempotent the same way (`policy create` has no server-side dedup) — `provision.sh`
-checks `policy list` first and skips any grant already present.
+No GitHub deploy key, no commit or push, and no `signet repo add` or `repo sync` remain.
 
-### Why secret values live in `lib-secrets.sh`, not just in `secrets/*.yaml`
+Idempotent throughout — safe to re-run against an already-provisioned cluster.
+`SyncBundle` adds or updates and never deletes, so a re-run with the same values changes
+nothing, and a secret a service wrote at runtime, such as herald's rotated keys, stays.
+The policy grants aren't naturally idempotent the same way (`policy create` has no
+server-side dedup) — `provision.sh` checks `policy list` first and skips any grant already
+present.
 
-`secrets/authstar/**/*.yaml` starts out as **plaintext placeholders** — the exact shape
-`signet secret set` itself writes before it shells out to `sops --encrypt --in-place`.
-After a real `scripts/provision.sh` run, those files become genuine SOPS ciphertext
-(same as every file already committed in `signet-smoke-test/secrets/`).
+`KLUSTER_DRY_RUN=1` makes the push print each bundle's config and secret names, never a
+value, and push nothing:
 
-That creates a problem for idempotent re-runs: signet's whole threat model is that the
-age *private* key never leaves signetd — the CLI has no `secret get`/decrypt path, by
-design. So once a file is real ciphertext, nothing on your laptop can read the
-placeholder value back out of it to feed to `secret set` again next time.
+```sh
+KLUSTER_DRY_RUN=1 bash -c 'source integration/scripts/lib.sh; push_bundles localhost:8444 /dev/null'
+```
 
-`scripts/lib-secrets.sh` solves this by being the durable plaintext source of record,
-generated once (see below) and never overwritten by `provision.sh`. Every value in it is
-byte-identical to what's currently committed in `secrets/*.yaml` (verified at authoring
-time — see "Regenerating placeholder secrets").
+### Secret values live in `lib-secrets.sh`
+
+`scripts/lib-secrets.sh` is the plaintext source of record for every placeholder secret.
+The push reads each value from it. These values work only against a disposable local
+cluster.
+
+`.sops.yaml` and `secrets/authstar/**/*.yaml` are no longer read by `provision.sh` or the
+push. They were the SOPS-encrypted files the old repository sync handed to signet.
 
 ### Regenerating placeholder secrets
 
-Both `secrets/authstar/**/*.yaml` and `scripts/lib-secrets.sh` were generated from one
-Python script (not committed to this repo — it shelled out to `openssl` for the EC/RSA
-key material and was run once at authoring time). If you need to rotate a placeholder
-value, edit `lib-secrets.sh`'s `SECRET_VALUE__<service>__<name>` variable directly and
-copy the same value into the matching `secrets/authstar/<service>/<name>.yaml`'s `value:`
-field (or just let the next `scripts/provision.sh` run overwrite the latter — either
-way, keep them in sync until this repo grows a real regeneration script of its own).
+`scripts/lib-secrets.sh` was generated from one Python script (not committed to this
+repo — it shelled out to `openssl` for the EC/RSA key material and was run once at
+authoring time). To rotate a placeholder value, edit `lib-secrets.sh`'s
+`SECRET_VALUE__<service>__<name>` variable and run `scripts/provision.sh` again.
 
 ## What's provisioned, per service
 
@@ -609,8 +609,10 @@ golden path was "proven working end-to-end" — that claim did not survive a fre
   alone — see "A second, deeper, separate bug" above), and a real lookout → RabbitMQ →
   ClickHouse → chronicle-report chain. Since S-0017, step 6 also reads the report through
   portcullis with a genuine ES256 internal JWT (see "The tenant's JWKS host in-cluster").
-- The GitHub repository (`bytepunx/authstar-integration`, private) received real pushes
-  throughout this pass — the deploy-key/`repo add`/`repo sync` steps work as designed.
+- History: in this pass `provision.sh` still pushed to the GitHub repository
+  `bytepunx/authstar-integration` (private) and registered it with signet through a deploy
+  key, `repo add`, and `repo sync`. S-0031 removed those steps; `provision.sh` now pushes
+  the bundles from the checkout. Archiving that repository stays the operator's action.
 
 ### `scripts/deploy-local.sh` (new)
 
