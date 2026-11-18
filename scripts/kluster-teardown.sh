@@ -9,6 +9,13 @@
 # It refuses the default namespace and an empty prefix: a teardown never drops
 # main's databases or bundles. Each step removes only what is present, so a
 # second run passes.
+#
+# flai deletes the teardown's own log once it passes (I-0024), so the script
+# keeps a report of what each step found and removed, and the outcome, in
+# KLUSTER_TEARDOWN_REPORTS, by default the main checkout's
+# .flai-cache/kluster/teardowns, which flai and acceptance leave alone:
+# <namespace>-<UTC timestamp>.log. A refusal writes none. Its last line names
+# the report.
 set -eu
 cd "$(dirname "$0")/.."
 . scripts/lib-kluster.sh
@@ -25,24 +32,74 @@ fi
 ns="$FLAI_KLUSTER_NAMESPACE"
 prefix="$FLAI_KLUSTER_PREFIX"
 
+if [ -n "${KLUSTER_TEARDOWN_REPORTS:-}" ]; then
+  reports="$KLUSTER_TEARDOWN_REPORTS"
+else
+  reports="$(kluster_main_checkout)/.flai-cache/kluster/teardowns"
+fi
+
+# on_exit stops signet's port-forward and closes the report with the outcome.
+on_exit() {
+  _status=$?
+  [ "$signet_connected" = no ] || signet_disconnect
+  kluster_report_close "$_status"
+  exit "$_status"
+}
+signet_connected=no
+trap on_exit EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+kluster_report_open "$reports" "$ns"
+dry=no
+kluster_dry_run && dry=yes
+kluster_log "$(date -u +%Y-%m-%dT%H:%M:%SZ) teardown of namespace $ns, prefix $prefix, commit $(git rev-parse --short HEAD 2>/dev/null || echo unknown), dry run: $dry"
+
 kluster_step "rabbitmq: delete vhost and user $ns"
 kluster_need_pod "$KLUSTER_RMQ_NAMESPACE" "$KLUSTER_RMQ_POD" RabbitMQ
-rmq_exec "
-  if rabbitmqctl -q list_vhosts | grep -qx '$ns'; then rabbitmqctl -q delete_vhost '$ns'; fi
-  if rabbitmqctl -q list_users | cut -f1 | grep -qx '$ns'; then rabbitmqctl -q delete_user '$ns'; fi"
+rmq_exec "set -e
+  if rabbitmqctl -q list_vhosts | grep -qx '$ns'; then
+    rabbitmqctl -q delete_vhost '$ns'; echo 'rabbitmq: vhost $ns was present, deleted'
+  else echo 'rabbitmq: vhost $ns already gone'; fi
+  if rabbitmqctl -q list_users | cut -f1 | grep -qx '$ns'; then
+    rabbitmqctl -q delete_user '$ns'; echo 'rabbitmq: user $ns was present, deleted'
+  else echo 'rabbitmq: user $ns already gone'; fi"
+kluster_dry_run && kluster_log "rabbitmq: dry run: the vhost and the user are not looked up"
+
+# drop_db <engine> <database> <count query> <drop query> drops a database the
+# count query finds, and says whether it was dropped or absent.
+drop_db() {
+  if kluster_dry_run; then
+    "$1"_drop "$4"
+    kluster_log "$1: dry run: $2 is not looked up"
+    return 0
+  fi
+  _dd_found="$("$1"_drop "$3")"
+  if [ "${_dd_found:-0}" != 0 ]; then
+    "$1"_drop "$4"
+    kluster_log "$1: $2 was present, dropped"
+  else
+    kluster_log "$1: $2 absent"
+  fi
+}
+postgres_drop() { pg_exec postgres "$1"; }
+clickhouse_drop() { ch_exec "$1"; }
 
 kluster_step "postgres: drop ${prefix}tower, ${prefix}keep, ${prefix}herald"
 kluster_need_pod "$KLUSTER_PG_NAMESPACE" "$KLUSTER_PG_POD" Postgres
 for db in tower keep herald; do
-  pg_exec postgres "DROP DATABASE IF EXISTS ${prefix}${db} WITH (FORCE)"
+  drop_db postgres "${prefix}${db}" \
+    "SELECT count(*) FROM pg_database WHERE datname = '${prefix}${db}'" \
+    "DROP DATABASE IF EXISTS ${prefix}${db} WITH (FORCE)"
 done
 
 kluster_step "clickhouse: drop ${prefix}chronicle"
 kluster_need_pod "$KLUSTER_CH_NAMESPACE" "$KLUSTER_CH_POD" ClickHouse
-ch_exec "DROP DATABASE IF EXISTS ${prefix}chronicle"
+drop_db clickhouse "${prefix}chronicle" \
+  "SELECT count() FROM system.databases WHERE name = '${prefix}chronicle'" \
+  "DROP DATABASE IF EXISTS ${prefix}chronicle"
 
 kluster_step "signet: remove the policies of spiffe://$KLUSTER_TRUST_DOMAIN/ns/$ns/sa/*"
-trap signet_disconnect EXIT
+signet_connected=yes
 signet_connect
 if kluster_dry_run; then
   signet_cli policy list

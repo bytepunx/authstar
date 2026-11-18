@@ -17,6 +17,8 @@
 #   KLUSTER_CH_PASSWORD          clickhouse
 #   KLUSTER_RMQ_NAMESPACE/POD    rabbitmq / rabbitmq-0
 #   KLUSTER_RMQ_CONTAINER        rabbitmq
+#   KLUSTER_TEARDOWN_REPORTS     <main checkout>/.flai-cache/kluster/teardowns:
+#                                where kluster-teardown.sh keeps its reports
 
 KLUSTER_DRY_RUN="${KLUSTER_DRY_RUN:-}"
 KLUSTER_DEFAULT_NAMESPACE="${KLUSTER_DEFAULT_NAMESPACE:-authstar}"
@@ -45,9 +47,53 @@ kluster_die() {
   exit 1
 }
 
-# kluster_step prints a dated "==> <name>" line to stderr as a step starts.
+# kluster_step prints a dated "==> <name>" line to stderr as a step starts,
+# and keeps its name in KLUSTER_STEP for kluster_report_close.
 kluster_step() {
+  KLUSTER_STEP="$*"
   printf '%s ==> %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >&2
+}
+
+# kluster_main_checkout prints the root of the main checkout, the same from any
+# of its worktrees, as the parent of git's common directory.
+kluster_main_checkout() {
+  _kmc_common="$(git rev-parse --git-common-dir 2>/dev/null)" \
+    || kluster_die "$(pwd) is not in a git checkout, so the main checkout cannot be found; run from the checkout, or set the report folder"
+  (cd "$_kmc_common/.." && pwd -P)
+}
+
+# kluster_report_open <folder> <name> copies everything the script prints from
+# here on, its stdout and stderr together, to stderr and to a new report
+# <folder>/<name>-<UTC timestamp>.log, whose path it keeps in KLUSTER_REPORT.
+# It saves the original stderr on descriptor 3. Call kluster_report_close from
+# an EXIT trap.
+kluster_report_open() {
+  mkdir -p "$1" || kluster_die "could not make the report folder $1; check it is writable"
+  KLUSTER_REPORT="$1/$2-$(date -u +%Y%m%dT%H%M%SZ).log"
+  KLUSTER_REPORT_FIFO_DIR="$(mktemp -d)"
+  mkfifo "$KLUSTER_REPORT_FIFO_DIR/report"
+  exec 3>&2
+  tee -a "$KLUSTER_REPORT" <"$KLUSTER_REPORT_FIFO_DIR/report" >&3 &
+  KLUSTER_REPORT_TEE_PID=$!
+  exec >"$KLUSTER_REPORT_FIFO_DIR/report" 2>&1
+}
+
+# kluster_report_close <exit status> ends the report with the outcome, passed
+# or failed at the step KLUSTER_STEP names, waits for the report's copy to
+# finish, and prints the report's path to stderr as the last line.
+kluster_report_close() {
+  [ -n "${KLUSTER_REPORT_TEE_PID:-}" ] || return 0
+  if [ "$1" = 0 ]; then
+    printf '%s outcome: passed\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >&2
+  else
+    printf '%s outcome: failed at step "%s" with exit %s\n' \
+      "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${KLUSTER_STEP:-before the first step}" "$1" >&2
+  fi
+  exec 1>&3 2>&3
+  wait "$KLUSTER_REPORT_TEE_PID" || true
+  KLUSTER_REPORT_TEE_PID=""
+  rm -rf "$KLUSTER_REPORT_FIFO_DIR"
+  printf 'report: %s\n' "$KLUSTER_REPORT" >&2
 }
 
 # kluster_dry_run is true when KLUSTER_DRY_RUN=1.
