@@ -2,12 +2,12 @@
 id: I-0014
 title: "A story branch cannot change the harness's signet config: signet syncs it from bytepunx/authstar-integration's main, not the monorepo"
 class: blocker
-status: open
+status: closed
 count: 2
 cost: 38m
 first_reported: 2026-11-09T07:16:18Z
 last_reported: 2026-11-09T20:54:10Z
-updated: 2026-11-14T09:55:08Z
+updated: 2026-11-18T13:05:26Z
 ---
 
 # I-0014 A story branch cannot change the harness's signet config: signet syncs it from bytepunx/authstar-integration's main, not the monorepo
@@ -28,3 +28,4 @@ With the operator's approval on TH-0031, S-0006 pushed keepUpstream to bytepunx/
 ## Remediation
 
 Story S-0031 remediates this issue, created from it at 2026-11-14T09:55:08Z.
+Closed 2026-11-18T13:05:26Z: Fixed by S-0031: integration/scripts/provision.sh no longer registers bytepunx/authstar-integration with signet (no deploy key, push, repo add or repo sync). It pushes each of the eight bundles from the checkout through SyncBundle with scripts/kluster-signet-push.mjs (push_bundles in integration/scripts/lib.sh), as story namespaces already did (D-0036), so a branch's change to integration/config/authstar/*.yaml reaches the cluster on its next push. scripts/harness-config.test.mjs, in the harness test tier, guards both. Archiving the old repository is left to the operator (D-0006).
