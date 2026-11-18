@@ -2,12 +2,12 @@
 id: I-0031
 title: "Tower stays down for about 27 seconds after taking its signet restart lock: app.close() does not finish, so the process waits for Kubernetes' SIGTERM"
 class: defect
-status: open
+status: closed
 count: 1
 cost: 15m
 first_reported: 2026-11-14T11:27:50Z
 last_reported: 2026-11-14T11:27:50Z
-updated: 2026-11-14T11:27:50Z
+updated: 2026-11-18T12:52:21Z
 ---
 
 # I-0031 Tower stays down for about 27 seconds after taking its signet restart lock: app.close() does not finish, so the process waits for Kubernetes' SIGTERM
@@ -29,3 +29,4 @@ Found by S-0014's kluster checks in namespace s-0014. In `tower/src/server.ts`, 
 Throughout that window tower accepts no requests, so portcullis's identity resolution and chronicle's tenant-domain lookup fail (I-0030). The likely cause is that Fastify's `app.close()` waits for keep-alive connections, such as portcullis's client pool, to go idle. Fastify's `forceCloseConnections` option, or closing idle connections on the restart path, would bring the restart down to seconds. The restart path is on main as it stands; S-0014 does not change it.
 
 ## Remediation
+Closed 2026-11-18T12:52:21Z: Duplicate of I-0029, which S-0038 fixed and closed: tower's restart path no longer hangs after its signet restart lock (operator on TH-0063, 2026-11-18).
