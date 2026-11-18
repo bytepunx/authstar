@@ -2,12 +2,12 @@
 id: I-0023
 title: flai's kept kluster kubeconfig goes stale when the k3d containers restart and the API port moves
 class: defect
-status: open
+status: closed
 count: 2
 cost: 20m
 first_reported: 2026-11-13T12:32:47Z
 last_reported: 2026-11-13T19:47:34Z
-updated: 2026-11-14T08:26:32Z
+updated: 2026-11-18T13:13:44Z
 ---
 
 # I-0023 flai's kept kluster kubeconfig goes stale when the k3d containers restart and the API port moves
@@ -28,3 +28,4 @@ Three more jobs failed on the stale kubeconfig (still 127.0.0.1:41600, while the
 ## Remediation
 
 Story S-0027 remediates this issue, created from it at 2026-11-14T08:26:32Z.
+Closed 2026-11-18T13:13:44Z: S-0027: kluster_require in scripts/lib-kluster.sh now follows a moved k3d API port. When /readyz does not answer on the kept kubeconfig, it reads the port k3d's server load balancer publishes now (docker port k3d-<cluster>-serverlb 6443), writes a kubeconfig copy naming it at $FLAI_KLUSTER_STATE/kubeconfig, and goes on with that copy, so the deploy, signet, and teardown scripts and main's promote heal themselves. flai's kept .flai-cache/kluster/kubeconfig is never written, so flai's own steps that read it still need flai kluster up after a port move. scripts/test-kluster-kubeconfig.sh reproduces the moved port with a fake kubectl and docker, and runs in the scripts test tier. S-0027's live deploy (S-0027-deploy-20261118T130131Z) passed through the changed check at cfdaa08.
