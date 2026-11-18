@@ -5,6 +5,8 @@
 #
 # Variables flai gives every command: FLAI_KLUSTER_NAMESPACE, FLAI_KLUSTER_PREFIX,
 # FLAI_KLUSTER_TAG, FLAI_KLUSTER_STATE, FLAI_KLUSTER_CONTEXT, KUBECONFIG.
+# When the kluster's API port has moved, kluster_require exports KUBECONFIG as a
+# copy under FLAI_KLUSTER_STATE naming the new port; flai's own file is never written.
 #
 # Variables of this library, each with its default:
 #   KLUSTER_DRY_RUN=1            print each cluster command instead of running it
@@ -85,10 +87,61 @@ kluster_require() {
   [ -n "${KUBECONFIG:-}" ] || kluster_die "KUBECONFIG is not set; point it at the kluster's kubeconfig"
   kluster_need kubectl
   # A k3d cluster's API port moves when its containers restart, and a kept
-  # kubeconfig then names a port nothing listens on: fail here, saying so,
-  # rather than on the first step that reads the cluster.
-  _kr_err="$(kubectl --context "$FLAI_KLUSTER_CONTEXT" get --raw /readyz 2>&1 >/dev/null)" \
-    || kluster_die "the cluster on context $FLAI_KLUSTER_CONTEXT in $KUBECONFIG does not answer: ${_kr_err:-kubectl failed with no message}; if the kluster's containers restarted, its API port moved: write the kubeconfig again with flai kluster up"
+  # kubeconfig then names a port nothing listens on (I-0023): follow the port
+  # k3d publishes now, or fail here, saying so, rather than on the first step
+  # that reads the cluster.
+  _kr_err="$(kubectl --context "$FLAI_KLUSTER_CONTEXT" get --raw /readyz 2>&1 >/dev/null)" && return 0
+  _kr_kept="$KUBECONFIG"
+  _kh_why=""
+  if kluster_heal_port; then
+    _kr_healed="$(kubectl --context "$FLAI_KLUSTER_CONTEXT" get --raw /readyz 2>&1 >/dev/null)" && return 0
+    _kh_why="it does not answer on k3d's port in $KUBECONFIG either: ${_kr_healed:-kubectl failed with no message}"
+  fi
+  kluster_die "the cluster on context $FLAI_KLUSTER_CONTEXT in $_kr_kept does not answer: ${_kr_err:-kubectl failed with no message}; ${_kh_why:+$_kh_why; }if the kluster's containers restarted, its API port moved: write the kubeconfig again with flai kluster up"
+}
+
+# kluster_heal_port points KUBECONFIG at a copy under FLAI_KLUSTER_STATE naming
+# the API port k3d's server load balancer publishes now, leaving the kept
+# kubeconfig as it is; it fails, with why in _kh_why, when it cannot.
+kluster_heal_port() {
+  case "$FLAI_KLUSTER_CONTEXT" in
+    k3d-?*) ;;
+    *) _kh_why="context $FLAI_KLUSTER_CONTEXT is not a k3d one, so its load balancer cannot be found"; return 1 ;;
+  esac
+  command -v docker >/dev/null 2>&1 \
+    || { _kh_why="docker is not on PATH, so the port k3d publishes now cannot be read"; return 1; }
+  _kh_lb="$FLAI_KLUSTER_CONTEXT-serverlb"
+  _kh_out="$(docker port "$_kh_lb" 6443 2>&1)" \
+    || { _kh_why="docker port $_kh_lb 6443 failed: ${_kh_out:-no message}"; return 1; }
+  _kh_port="$(printf '%s\n' "$_kh_out" | sed -n '1s/^.*:\([0-9][0-9]*\)[[:space:]]*$/\1/p')"
+  [ -n "$_kh_port" ] \
+    || { _kh_why="docker port $_kh_lb 6443 named no port: ${_kh_out:-no output}"; return 1; }
+  _kh_cluster="$(kubectl config view --kubeconfig "$KUBECONFIG" \
+    -o "jsonpath={.contexts[?(@.name==\"$FLAI_KLUSTER_CONTEXT\")].context.cluster}" 2>&1)" \
+    || { _kh_why="could not read $KUBECONFIG: ${_kh_cluster:-no message}"; return 1; }
+  [ -n "$_kh_cluster" ] \
+    || { _kh_why="$KUBECONFIG names no cluster for context $FLAI_KLUSTER_CONTEXT"; return 1; }
+  _kh_server="$(kubectl config view --kubeconfig "$KUBECONFIG" \
+    -o "jsonpath={.clusters[?(@.name==\"$_kh_cluster\")].cluster.server}" 2>&1)" \
+    || { _kh_why="could not read $KUBECONFIG: ${_kh_server:-no message}"; return 1; }
+  [ -n "$_kh_server" ] \
+    || { _kh_why="$KUBECONFIG names no server for cluster $_kh_cluster"; return 1; }
+  _kh_old="${_kh_server##*:}"
+  case "$_kh_old" in
+    '' | *[!0-9]*) _kh_why="server $_kh_server in $KUBECONFIG names no port to replace"; return 1 ;;
+  esac
+  [ "$_kh_old" != "$_kh_port" ] \
+    || { _kh_why="$KUBECONFIG already names port $_kh_port, the one $_kh_lb publishes"; return 1; }
+  _kh_new="${_kh_server%:*}:$_kh_port"
+  _kh_copy="$FLAI_KLUSTER_STATE/kubeconfig"
+  if [ "$KUBECONFIG" != "$_kh_copy" ]; then
+    _kh_err="$(mkdir -p "$FLAI_KLUSTER_STATE" 2>&1 && (umask 077 && rm -f "$_kh_copy" && cp "$KUBECONFIG" "$_kh_copy") 2>&1)" \
+      || { _kh_why="could not copy $KUBECONFIG to $_kh_copy: ${_kh_err:-no message}"; return 1; }
+  fi
+  _kh_err="$(kubectl config set-cluster "$_kh_cluster" --server "$_kh_new" --kubeconfig "$_kh_copy" 2>&1 >/dev/null)" \
+    || { _kh_why="could not set server $_kh_new in $_kh_copy: ${_kh_err:-no message}"; return 1; }
+  export KUBECONFIG="$_kh_copy"
+  kluster_log "the kluster's API moved from $_kh_server to $_kh_new; using $_kh_copy, not the kept kubeconfig"
 }
 
 # kc runs kubectl on FLAI_KLUSTER_CONTEXT; a dry run prints it, and its stdin when an argument is "-".
