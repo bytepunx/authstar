@@ -2,12 +2,12 @@
 id: I-0030
 title: The golden path logs in while tower's signet-coordinated restart after provisioning is under way, so the portcullis callback gets a 500
 class: defect
-status: open
+status: closed
 count: 3
 cost: 32m
 first_reported: 2026-11-14T11:14:19Z
 last_reported: 2026-11-14T11:27:46Z
-updated: 2026-11-14T11:27:46Z
+updated: 2026-11-18T12:52:20Z
 ---
 
 # I-0030 The golden path logs in while tower's signet-coordinated restart after provisioning is under way, so the portcullis callback gets a 500
@@ -51,3 +51,4 @@ In the rerun:
 Herald's send-and-verify takes about 20 seconds in this cluster, against about 1 in passing runs, so step 6 now lands in tower's window every time.
 
 ## Remediation
+Closed 2026-11-18T12:52:20Z: Duplicate of I-0035, which S-0039 fixed and closed: the golden path now waits for the signet-coordinated restarts it triggers (operator on TH-0063, 2026-11-18).
