@@ -84,6 +84,30 @@ describe('usage records and credentials -- API contract', () => {
 
       expect(second.json().periodUsage).toBe(7)
     })
+
+    // I-0021, ADR-0114: the event is scoped to the reporting account and
+    // carries that account's own running total, never the tenant's.
+    it('scopes each entitlement.usage-updated to the reporting account, with that account\'s own total, never {tenant}', async () => {
+      const report = (accountId: string, quantity: number, idempotencyKey: string) => t.app.inject({
+        method: 'POST', url: '/tenants/acme/usage-records',
+        payload: { application: 'demo-app', accountId, meter: 'api-calls', quantity, idempotencyKey },
+      })
+
+      await report('acct_1', 3, 'one-a')
+      const second = await report('acct_2', 10, 'two-a')
+      const third = await report('acct_1', 4, 'one-b')
+
+      expect(second.json().periodUsage).toBe(10)
+      expect(third.json().periodUsage).toBe(7)
+
+      const updates = t.publisher.published.filter((e) => e.type === 'entitlement.usage-updated')
+      expect(updates.map((e) => ({ scope: e.scope, periodUsage: (e as { periodUsage: number }).periodUsage, sequence: e.sequence }))).toEqual([
+        { scope: { account: 'acct_1' }, periodUsage: 3, sequence: 1 },
+        { scope: { account: 'acct_2' }, periodUsage: 10, sequence: 1 },
+        { scope: { account: 'acct_1' }, periodUsage: 7, sequence: 2 },
+      ])
+      expect(updates.some((e) => 'tenant' in e.scope)).toBe(false)
+    })
   })
 
   describe('GET /tenants/:tenantSlug/usage-records', () => {

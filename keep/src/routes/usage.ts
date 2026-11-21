@@ -113,18 +113,21 @@ const usageRoutes: FastifyPluginAsync = async function (app: FastifyInstance) {
     })
 
     // Current-value-replace, filtered to the resolved application (Story
-    // 001) -- this pilot's running total is the sum of every usageRecord
-    // for this tenant/application/meter (a real deployment would likely
-    // maintain a running materialized total rather than re-summing on
-    // every write; left as a follow-up, TESTING.md).
-    const allForMeter = await app.consequent.find('usageRecord', searchCriteria({ tenant: tenantSlug, application: body.application, meter: body.meter }))
-    const periodUsage = allForMeter.reduce((sum, i) => sum + ((i.state as unknown as UsageRecordState).quantity ?? 0), 0)
+    // 001), and scoped to the account that reported the record (ADR-0114):
+    // the running total is the sum of that account's usageRecords for this
+    // tenant/application/meter, never the tenant's (ADR-0109 retired
+    // `{tenant}`). A real deployment would likely maintain a running
+    // materialized total rather than re-summing on every write; left as a
+    // follow-up, TESTING.md.
+    const scope = { account: body.accountId }
+    const accountRecords = await app.consequent.find('usageRecord', searchCriteria({ tenant: tenantSlug, application: body.application, meter: body.meter, accountId: body.accountId }))
+    const periodUsage = accountRecords.reduce((sum, i) => sum + ((i.state as unknown as UsageRecordState).quantity ?? 0), 0)
 
-    const sequence = await app.sequences.next(tenantSlug, { tenant: tenantSlug })
+    const sequence = await app.sequences.next(tenantSlug, scope)
     await app.entitlements.publish({
       type: 'entitlement.usage-updated',
       tenant: tenantSlug,
-      scope: { tenant: tenantSlug },
+      scope,
       application: body.application,
       meter: body.meter,
       periodUsage,

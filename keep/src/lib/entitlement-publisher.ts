@@ -70,17 +70,12 @@ export interface TrialExtendedEvent {
   newExpiresAt: string
 }
 
-// ADR 0043's usage total is still summed per tenant, application, and meter,
-// so `routes/usage.ts` publishes it with `{tenant}`. ADR 0109 retires that
-// scope from every event; moving usage to `{account}` changes what the total
-// means and is left to its own story (design/issues). No other event may
-// carry `{tenant}`.
-export type UsageScope = EntitlementScope | { tenant: string }
-
+// ADR-0114: scoped to the account that reported the usage, carrying that
+// account's running total for the tenant, application, and meter.
 export interface UsageUpdatedEvent {
   type: 'entitlement.usage-updated'
   tenant: string
-  scope: UsageScope
+  scope: EntitlementScope
   application: string
   meter: string
   periodUsage: number
@@ -139,13 +134,12 @@ export interface EntitlementPublisher {
 // existing test that only needs "some SequenceProvider, no real durability
 // concern" keeps using it unchanged.
 export interface SequenceProvider {
-  next(tenant: string, scope: UsageScope): Promise<number>
+  next(tenant: string, scope: EntitlementScope): Promise<number>
 }
 
-export function scopeKey(scope: UsageScope): string {
+export function scopeKey(scope: EntitlementScope): string {
   if ('account' in scope) return `account:${scope.account}`
-  if ('organization' in scope) return `organization:${scope.organization}`
-  return `tenant:${scope.tenant}`
+  return `organization:${scope.organization}`
 }
 
 export function createInMemorySequenceProvider(): SequenceProvider {

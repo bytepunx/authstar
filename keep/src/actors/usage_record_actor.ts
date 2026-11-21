@@ -63,7 +63,8 @@ export default function usageRecordActor() {
       namespace: 'keep',
       type: 'usageRecord',
       identifiedBy: 'key',
-      searchableBy: ['tenant', 'application', 'meter'],
+      // `accountId` so usage-updated's per-account total is a search (ADR-0114).
+      searchableBy: ['tenant', 'application', 'meter', 'accountId'],
     },
     state: {
       key: '',
