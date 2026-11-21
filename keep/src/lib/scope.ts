@@ -37,12 +37,12 @@ export function isTenantScope(value: unknown): value is RetiredTenantScope {
   return typeof v.tenant === 'string' && Object.keys(v).length === 1
 }
 
-// Whether two stored scopes name the same account or organization. A record
-// persisted before ADR 0109 may still hold `{tenant}`, which matches only itself.
-export function scopesEqual(a: Scope | RetiredTenantScope, b: Scope | RetiredTenantScope): boolean {
+// Whether a stored scope names the account or organization asked for. A record
+// persisted before ADR 0109 may still hold `{tenant}`; no read asks for one
+// (ADR 0114), so it matches nothing.
+export function scopesEqual(a: Scope | RetiredTenantScope, b: Scope): boolean {
   if ('account' in a && 'account' in b) return a.account === b.account
   if ('organization' in a && 'organization' in b) return a.organization === b.organization
-  if ('tenant' in a && 'tenant' in b) return a.tenant === b.tenant
   return false
 }
 
