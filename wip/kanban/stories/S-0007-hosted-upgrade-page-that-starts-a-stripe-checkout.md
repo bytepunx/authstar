@@ -7,7 +7,7 @@ status: ready
 parent: E-0002
 owner: alex
 created: 2026-10-21T05:13:12Z
-updated: 2026-11-21T17:32:44Z
+updated: 2026-11-21T17:43:51Z
 transitions:
   - to: ready
     at: 2026-11-09T20:44:48Z
@@ -95,10 +95,10 @@ cost_of_delay:
     at: 2026-11-06T18:21:07Z
 forecast:
   duration: 8h
-  delivery: 2026-12-16T17:38:00Z
-  basis: "Its own forecast of 8h; 2nd in the pull order with an in-progress limit of 4, behind S-0012."
+  delivery: 2026-12-16T17:49:00Z
+  basis: "Its own forecast of 8h; 2nd in the pull order with an in-progress limit of 4, behind S-0030 and S-0012."
   by: flai
-  at: 2026-11-21T17:32:44Z
+  at: 2026-11-21T17:43:51Z
 ---
 # S-0007 Hosted upgrade page that starts a Stripe checkout
 
