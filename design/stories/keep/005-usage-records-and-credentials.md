@@ -1,6 +1,6 @@
 ---
 title: "Story 005: Usage Records and Usage-Reporting Credentials"
-updated: 2026-08-05
+updated: 2026-11-21
 status: draft
 ---
 # Story 005 — Usage Records and Usage-Reporting Credentials
@@ -37,13 +37,19 @@ specifies.** Per [ADR 0030](../../adrs/0030-tower-api-surface.md),
       no-op recorded against nothing.
 - [ ] `key` constructed as `{tenant}:{idempotencyKey}` (Story 001/ADR 0083's correction) — a
       redelivered or app-retried report with the same key is a no-op, not a double-charge.
-- [ ] Response can include the current period's running total for that meter — a synchronous
+- [ ] Response can include the reporting account's running total for that meter — a synchronous
       answer in addition to the async `entitlement.usage-updated` publish (below), useful for an
       app that wants to show a usage indicator immediately without waiting on the eventually-
       consistent path.
 - [ ] Publishes `entitlement.usage-updated` (Story 001's shape) — current-value-replace, filtered
       to the resolved `application`. Publish cadence (every event vs. debounced) is keep's own
       implementation choice; tower doesn't care, it applies whatever value arrives (ADR 0043).
+- [ ] The event's `scope` is `{ account: accountId }`, the account that reported the record, never
+      `{tenant}`; `periodUsage` sums that account's records for the tenant, application, and
+      meter, and `sequence` is taken per account scope
+      ([ADR 0114](../../adrs/0114-keep-s-usage-updated-event-is-scoped-to-the-reporting-account-and-the-tenant.md),
+      refining ADR 0043 and
+      [ADR 0109](../../adrs/0109-entitlement-scopes-are-accounts-and-organizations-the-tenant-scope-is-retired.md)).
 
 ### `GET /tenants/{tenantSlug}/usage-records` — admin list
 

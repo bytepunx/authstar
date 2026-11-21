@@ -1,6 +1,6 @@
 ---
 title: "Story 001: Keep Actor Definitions"
-updated: 2026-08-05
+updated: 2026-11-21
 status: draft
 ---
 # Story 001 — Keep Actor Definitions
@@ -47,13 +47,18 @@ rule for secrets.
 {
   actor: { namespace: 'keep', type: 'customer', identifiedBy: 'id',
            searchableBy: ['tenant', 'scope', 'stripeCustomerId'] },
-  state: { tenant: '', scope: { account: '' } | { tenant: '' }, stripeCustomerId: '' },
+  state: { tenant: '', scope: { account: '' } | { organization: '' }, stripeCustomerId: '' },
 }
 ```
 
-- [ ] `id` is a generated `node-flakes` id — **not** derived from `scope`, even though a
-      tenant-scoped and an account-scoped customer are structurally different lookups; both are
-      just "a customer record" and don't need different key shapes (ADR 0083).
+- [ ] `id` is a generated `node-flakes` id — **not** derived from `scope`, even though an
+      account-scoped and an organization-scoped customer are structurally different lookups; both
+      are just "a customer record" and don't need different key shapes (ADR 0083).
+- [ ] `scope` is `{account}` or `{organization}` only. `{tenant}` is retired
+      ([ADR 0109](../../adrs/0109-entitlement-scopes-are-accounts-and-organizations-the-tenant-scope-is-retired.md)),
+      and so is the tenant-scoped read, `GET /tenants/{tenantSlug}/customer`
+      ([ADR 0114](../../adrs/0114-keep-s-usage-updated-event-is-scoped-to-the-reporting-account-and-the-tenant.md)).
+      The account-scoped read, `GET /tenants/{tenantSlug}/accounts/{accountId}/customer`, stays.
 - [ ] `searchableBy` includes `stripeCustomerId` specifically because the webhook handler that
       creates these on first completed checkout needs to check for an already-existing record
       before creating a duplicate.
@@ -63,7 +68,8 @@ rule for secrets.
       0042); the shape itself never changed across that correction.
 
 **ADRs:** 0042 (shape origin, superseded ownership premise), 0046 (ownership corrected —
-controlling), 0083 (`identifiedBy`/`searchableBy` made explicit for the first time).
+controlling), 0083 (`identifiedBy`/`searchableBy` made explicit for the first time), 0109
+(`{tenant}` scope retired), 0114 (tenant-scoped read removed).
 
 ---
 
@@ -115,7 +121,7 @@ clarified).
   actor: { namespace: 'keep', type: 'subscription', identifiedBy: 'stripeSubscriptionId',
            searchableBy: ['tenant', 'scope', 'status'] },
   state: {
-    tenant: '', scope: { account: '' } | { tenant: '' },
+    tenant: '', scope: { account: '' } | { organization: '' },
     stripeSubscriptionId: '', stripePriceId: '',
     status: 'active',   // active | past_due | canceled | trialing
     currentPeriodEnd: '',
@@ -131,7 +137,7 @@ clarified).
       webhook-driven (ADR 0053 confirms this explicitly, not merely an oversight).
 
 **ADRs:** 0038 (origin), 0046 (ownership account corrected), 0053 (confirms no `DELETE`), 0083
-(`identifiedBy` made explicit).
+(`identifiedBy` made explicit), 0109 (`{tenant}` scope retired).
 
 ---
 
@@ -142,8 +148,8 @@ clarified).
   actor: { namespace: 'keep', type: 'trial', identifiedBy: 'id',
            searchableBy: ['tenant', 'scope', 'status'] },
   state: {
-    tenant: '', scope: { account: '' } | { tenant: '' },
-    grantedRoles: [], seatLimit: null,   // seatLimit only meaningful for tenant scope
+    tenant: '', scope: { account: '' } | { organization: '' },
+    grantedRoles: [], seatLimit: null,   // seatLimit only meaningful for organization scope
     expiresAt: '', status: 'active',      // active | converted | expired
     extensions: [ { by: '', at: '', newExpiresAt: '' } ],
   }
@@ -158,7 +164,8 @@ clarified).
 - [ ] `DELETE` is an alias for `PATCH { status: "expired" }` — revoke is immediate expiration, no
       separate state value needed (ADR 0053).
 
-**ADRs:** 0039 (origin), 0053 (`DELETE`-alias correction), 0083 (`identifiedBy`/`searchableBy`).
+**ADRs:** 0039 (origin), 0053 (`DELETE`-alias correction), 0083 (`identifiedBy`/`searchableBy`),
+0109 (`{tenant}` scope retired; seat limits live on organizations).
 
 ---
 
@@ -200,7 +207,7 @@ clarified).
 ```ts
 {
   actor: { namespace: 'keep', type: 'usageRecord', identifiedBy: 'key',
-           searchableBy: ['tenant', 'application', 'meter'] },
+           searchableBy: ['tenant', 'application', 'meter', 'accountId'] },
   state: {
     key: '',   // `${tenant}:${idempotencyKey}`
     tenant: '', application: '', accountId: '',
@@ -218,13 +225,17 @@ clarified).
       `planMapping` entries, not recorded against nothing (ADR 0043).
 - [ ] No `DELETE` — already correctly immutable, API/webhook-driven only (ADR 0053).
 - [ ] Publishes `entitlement.usage-updated` downstream — **current-value-replace, not a delta**
-      (the same shape ADR 0031's `seat-limit-changed` already established): `{ tenant, scope,
-      application, meter, periodUsage, periodLimit, sequence }`. A redelivered or out-of-order
-      copy applied twice produces the same result.
+      (the same shape ADR 0031's `seat-limit-changed` already established): `{ tenant, scope:
+      { account: accountId }, application, meter, periodUsage, periodLimit, sequence }`. A
+      redelivered or out-of-order copy applied twice produces the same result.
+- [ ] The event's `scope` is the reporting account, never `{tenant}`, and `periodUsage` is the
+      sum of that account's records for the tenant, application, and meter; `sequence` is taken
+      per account scope. `accountId` is searchable so the sum is a search
+      ([ADR 0114](../../adrs/0114-keep-s-usage-updated-event-is-scoped-to-the-reporting-account-and-the-tenant.md)).
 
 **ADRs:** 0043 (origin, idempotency, meter validation), 0031 (current-value-replace shape
 reused), 0053 (confirms no `DELETE`), 0079 (second ingress converging on identical recording
-logic), 0083 (composite key correction).
+logic), 0083 (composite key correction), 0114 (event scoped to the reporting account).
 
 ---
 
@@ -265,7 +276,7 @@ originally specified — no fix needed here, unlike the two composite-key correc
   actor: { namespace: 'keep', type: 'refund', identifiedBy: 'stripeRefundId',
            searchableBy: ['tenant', 'stripeChargeId'] },
   state: {
-    tenant: '', scope: { account: '' } | { tenant: '' },
+    tenant: '', scope: { account: '' } | { organization: '' },
     stripeChargeId: '', stripeRefundId: '',
     amount: 0, currency: '', reason: '', refundedAt: '',
   }
@@ -279,7 +290,8 @@ originally specified — no fix needed here, unlike the two composite-key correc
       via `customer.subscription.deleted`. Visibility/audit only (ADR 0077).
 - [ ] Read-only — no write routes at all.
 
-**ADRs:** 0077 (sole source), 0083 (`stripeRefundId` as the real key).
+**ADRs:** 0077 (sole source), 0083 (`stripeRefundId` as the real key), 0109 (`{tenant}` scope
+retired).
 
 ---
 
@@ -290,7 +302,7 @@ originally specified — no fix needed here, unlike the two composite-key correc
   actor: { namespace: 'keep', type: 'dispute', identifiedBy: 'stripeDisputeId',
            searchableBy: ['tenant', 'stripeChargeId', 'status'] },
   state: {
-    tenant: '', scope: { account: '' } | { tenant: '' },
+    tenant: '', scope: { account: '' } | { organization: '' },
     stripeChargeId: '', stripeDisputeId: '',
     status: 'needs_response',   // needs_response | under_review | won | lost
     amount: 0, currency: '', reason: '', createdAt: '',
@@ -306,7 +318,8 @@ originally specified — no fix needed here, unlike the two composite-key correc
       `customer.subscription.deleted`, not duplicated here.
 - [ ] Read-only — no write routes at all.
 
-**ADRs:** 0077 (sole source), 0083 (`stripeDisputeId` as the real key).
+**ADRs:** 0077 (sole source), 0083 (`stripeDisputeId` as the real key), 0109 (`{tenant}` scope
+retired).
 
 ---
 
