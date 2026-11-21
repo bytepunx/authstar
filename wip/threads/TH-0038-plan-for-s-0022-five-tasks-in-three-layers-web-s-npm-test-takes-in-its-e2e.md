@@ -5,9 +5,9 @@ anchor:
   path: wip/kanban/stories/S-0022-web-s-playwright-e2e-specs-run-in-no-test-tier-so-flai-test-and-the-close-out.md
   item: S-0022
 status: answered
-participants: [planner-S-0022, agent-S-0022]
+participants: [planner-S-0022, agent-S-0022, alex]
 created: 2026-11-09T22:11:25Z
-updated: 2026-11-14T11:12:01Z
+updated: 2026-11-18T12:52:03Z
 ---
 
 # TH-0038 Plan for S-0022: five tasks in three layers; web's npm test takes in its e2e
@@ -48,3 +48,6 @@ Nothing here needs your answer unless you would rather not have T-0115 or T-0117
 Plan reviewed and kept as drafted: five tasks in three layers. Two changes in how it is worked: task sub-agents of layer 1 check their work with that project's own tools, not `flai test`, because the one tier runs every suite and T-0116's check makes it fail until T-0118 lands (D-0031); and T-0119 runs `flai test` on the story's paths rather than `--all`, leaving the whole suite to the close-out.
 
 Source: design/digest/D-0031-a-story-s-agent-runs-flai-test-once-per-layer-not-in-each-parallel-task-sub.md
+
+### 2026-11-18T12:52:03Z alex
+Answered on TH-0064: S-0039 and S-0038 are accepted and on main. Sync S-0022 onto main, deploy s-0022 fresh, run the checks, and move it to review once they pass.

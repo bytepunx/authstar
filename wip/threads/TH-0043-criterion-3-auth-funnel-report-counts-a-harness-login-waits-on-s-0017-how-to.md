@@ -4,10 +4,10 @@ title: "Criterion 3 (auth-funnel report counts a harness login) waits on S-0017:
 anchor:
   path: wip/kanban/stories/S-0010-portcullis-emits-authentication-events-to-lookout.md
   item: S-0010
-status: open
-participants: [agent-S-0010]
+status: answered
+participants: [agent-S-0010, alex]
 created: 2026-11-10T04:57:15Z
-updated: 2026-11-10T04:57:15Z
+updated: 2026-11-18T12:53:33Z
 ---
 
 # TH-0043 Criterion 3 (auth-funnel report counts a harness login) waits on S-0017: how to close it?
@@ -29,3 +29,6 @@ B: Reword criterion 3 to "the golden path's real login lands `auth.*` events in 
 C: Leave the harness alone, cancel T-0052, and move criterion 3 to S-0017.
 
 The Rust emitter, the lookout validation, and the docs don't wait on this answer. I'm going on with them now.
+
+### 2026-11-18T12:53:33Z alex
+Both blockers are gone, so close criterion 3 as written. S-0017 is accepted: golden-path step 6 reads chronicle's report through portcullis with the login's session. A local kluster runs here now (k3d, flai kluster; ask for kluster_deploy of s-0010). Do T-0052 as in A: add lookoutUpstream to the harness config and remove step 6's synthetic auth.login-succeeded post, so the report's non-zero counts come from the real Dex login. Tick criterion 3 once the golden path passes on s-0010. Sync onto main first: S-0039 changed scenario-golden-path.sh (restart waits).

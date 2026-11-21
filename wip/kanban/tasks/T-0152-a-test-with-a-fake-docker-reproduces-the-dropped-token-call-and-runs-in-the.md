@@ -3,16 +3,37 @@ id: T-0152
 type: task
 nature: remediation
 title: A test with a fake docker reproduces the dropped token call and runs in the test tier
-status: backlog
+status: done
 parent: S-0030
 owner: bytepunx
 created: 2026-11-14T10:09:46Z
-updated: 2026-11-14T10:09:46Z
-transitions: []
+updated: 2026-11-18T12:57:53Z
+transitions:
+  - to: ready
+    at: 2026-11-18T12:56:41Z
+    by: agent-S-0030
+  - to: in-progress
+    at: 2026-11-18T12:56:41Z
+    by: agent-S-0030
+  - to: done
+    at: 2026-11-18T12:57:53Z
+    by: agent-S-0030
 stream: S-0030
 tags: [kluster, scripts, testing]
 touches: [scripts/test-kluster-build.sh, scripts/test.sh]
 after: [T-0150]
+usage:
+  source: log
+  seconds: 72
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 9
+      output: 1523
+      cache_read: 933340
+      cache_write: 11107
+      cost: 0.306
 ---
 # T-0152 A test with a fake docker reproduces the dropped token call and runs in the test tier
 

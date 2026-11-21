@@ -4,10 +4,10 @@ title: flai serve's checks against S-0022's kluster namespace failed
 anchor:
   path: wip/kanban/stories/S-0022-web-s-playwright-e2e-specs-run-in-no-test-tier-so-flai-test-and-the-close-out.md
   item: S-0022
-status: answered
-participants: [flai serve, agent-S-0022, bytepunx]
+status: resolved
+participants: [flai serve, agent-S-0022, bytepunx, alex]
 created: 2026-11-14T11:42:29Z
-updated: 2026-11-18T07:55:32Z
+updated: 2026-11-18T12:56:31Z
 ---
 
 # TH-0064 flai serve's checks against S-0022's kluster namespace failed
@@ -88,3 +88,9 @@ Which do you want?
 1. **Hold S-0022 in progress until S-0039 is accepted (recommended).** Then I sync, deploy fresh, run the checks, and move S-0022 to review once they pass. The free slot goes to S-0038 meanwhile.
 2. **Deploy fresh now** at f6ff837 and move S-0022 to review if the checks pass. If the race fails it again, it comes back here.
 3. **Move S-0022 to review now** under your earlier answer of 1, leaving the review's deploy to take the free namespace. Its golden path may fail the same way until S-0039 lands.
+
+### 2026-11-18T12:50:12Z alex
+1, and its condition is met: S-0039 (golden path and kluster deploy wait for signet-coordinated restarts) and S-0038 (tower, herald, keep exit within 2s of the restart lock) are accepted and on main. Sync S-0022 onto main, deploy s-0022 fresh, run the checks, and move it to review once they pass. Both agent namespaces are free.
+
+### 2026-11-18T12:56:31Z flai serve
+Resolved: flai serve's checks of S-0022 against its namespace s-0022 passed at 0d3611fa4f14.

@@ -3,11 +3,11 @@ id: S-0014
 type: story
 nature: remediation
 title: Tower retires the tenant entitlement scope
-status: in-progress
+status: done
 parent: E-0002
 owner: alex
 created: 2026-10-21T05:29:21Z
-updated: 2026-11-15T19:31:31Z
+updated: 2026-11-21T17:32:43Z
 transitions:
   - to: ready
     at: 2026-11-14T10:07:01Z
@@ -33,6 +33,12 @@ transitions:
   - to: in-progress
     at: 2026-11-14T11:22:56Z
     by: flai
+  - to: review
+    at: 2026-11-18T13:01:00Z
+    by: agent-S-0014
+  - to: done
+    at: 2026-11-21T17:32:43Z
+    by: bytepunx
 blocked:
   - from: 2026-11-14T11:28:27Z
     until: 2026-11-14T11:31:30Z
@@ -64,7 +70,7 @@ touches: [tower/src/lib/entitlement-consumer.ts, tower/src/server.ts, tower/spec
 after: [S-0004]
 usage:
   source: log
-  seconds: 4439
+  seconds: 4976
   priced_by: harness
   turns:
     - day: 2026-11-14
@@ -74,24 +80,28 @@ usage:
     - day: 2026-11-15
       ceremony: 2
       work: 4
+    - day: 2026-11-18
+      ceremony: 1
+      hand_edits: 1
+      work: 49
   models:
     - model: claude-opus-5-5
-      input: 394
-      output: 93362
-      cache_read: 42996002
-      cache_write: 1128237
-      cost: 19.3021
+      input: 500
+      output: 103034
+      cache_read: 63954242
+      cache_write: 1544427
+      cost: 27.0171
   strategic:
     - kind: orchestrator
-      seconds: 202
+      seconds: 222
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 102
-          output: 622
-          cache_read: 3072641
-          cache_write: 413118
-          cost: 3.9123
+          input: 116
+          output: 726
+          cache_read: 3554887
+          cache_write: 490913
+          cost: 4.5302
 cost_of_delay:
   inputs:
     revenue_per_week: 0
@@ -162,3 +172,4 @@ S-0014's agent verified every criterion from the code, a grep, and the close-out
 - 2026-11-14T11:12:56Z: moved to in-progress: flai serve's checks of S-0014 against its kluster namespace ended failed, at the check golden-path, at commit 731afd4d3456
 - 2026-11-14T11:18:24Z: moved to in-progress: flai serve's checks of S-0014 against its kluster namespace ended failed, at the check golden-path, at commit ff7bb98675f2
 - 2026-11-14T11:22:56Z: moved to in-progress: flai serve's checks of S-0014 against its kluster namespace ended failed, at the check golden-path, at commit 68d18872fe05
+- 2026-11-18: S-0039 and S-0038, which fixed the golden-path race and tower's restart hang, were on main. S-0014 was synced onto main and deployed fresh to s-0014 at ee010b0. The golden path passed there (checks ended 13:00:38Z), and the close-out passed at the same commit. I-0030 and I-0031 were closed as duplicates of I-0035 and I-0029.

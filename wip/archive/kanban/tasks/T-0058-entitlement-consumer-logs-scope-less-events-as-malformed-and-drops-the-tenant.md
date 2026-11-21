@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 33
-      output: 7907
-      cache_read: 3641509
-      cache_write: 95555
-      cost: 1.6348
+      input: 28
+      output: 5847
+      cache_read: 3629272
+      cache_write: 87643
+      cost: 1.5332
 ---
 # T-0058 Entitlement consumer logs scope-less events as malformed and drops the tenant seat branch
 

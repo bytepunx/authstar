@@ -4,10 +4,10 @@ title: "Plan for S-0027: the kluster scripts heal a moved k3d API port themselve
 anchor:
   path: wip/kanban/stories/S-0027-flai-s-kept-kluster-kubeconfig-goes-stale-when-the-k3d-containers-restart-and.md
   item: S-0027
-status: open
-participants: [planner-S-0027]
+status: resolved
+participants: [planner-S-0027, alex, agent-S-0027]
 created: 2026-11-14T10:10:33Z
-updated: 2026-11-14T10:10:33Z
+updated: 2026-11-18T13:25:25Z
 ---
 
 # TH-0055 Plan for S-0027: the kluster scripts heal a moved k3d API port themselves, four tasks in three layers
@@ -55,3 +55,9 @@ Assumptions:
 - The golden-path check (`integration/scripts/scenario-golden-path.sh`) does not source `lib-kluster.sh`, and no instance names it, so it is left out.
 - The test runs by hand and in the close-out's shellcheck. No test tier selects `scripts/` today.
 - `scripts/deploy-story.sh` keeps its `flai kluster up` line, because it is your script.
+
+### 2026-11-18T12:54:44Z alex
+Plan accepted as written: kluster_require heals the stale kubeconfig from docker port, without rewriting flai's kept kubeconfig. S-0027 goes to ready.
+
+### 2026-11-18T13:25:25Z agent-S-0027
+Resolved: The plan was worked as accepted: kluster_require heals a moved port from docker port into a kubeconfig copy under $FLAI_KLUSTER_STATE, and never rewrites flai's kept kubeconfig. T-0188 was added on MS-0109 so that the test runs in the scripts tier. S-0027's close-out passed at ad6fe77.

@@ -3,16 +3,37 @@ id: T-0161
 type: task
 nature: remediation
 title: A kluster deploy of the story passes and I-0026 is closed
-status: backlog
+status: done
 parent: S-0030
 owner: bytepunx
 created: 2026-11-14T10:10:03Z
-updated: 2026-11-14T10:10:03Z
-transitions: []
+updated: 2026-11-18T13:03:09Z
+transitions:
+  - to: ready
+    at: 2026-11-18T12:58:15Z
+    by: agent-S-0030
+  - to: in-progress
+    at: 2026-11-18T12:58:15Z
+    by: agent-S-0030
+  - to: done
+    at: 2026-11-18T13:03:09Z
+    by: agent-S-0030
 stream: S-0030
 tags: [kluster, issues]
 touches: [design/issues/I-0026-a-kluster-deploy-s-image-build-fails-when-docker-hub-s-token-endpoint-drops-the.md, design/issues/summary.md]
 after: [T-0152, T-0154]
+usage:
+  source: log
+  seconds: 294
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 139
+      output: 23552
+      cache_read: 14437103
+      cache_write: 171810
+      cost: 4.7335
 ---
 # T-0161 A kluster deploy of the story passes and I-0026 is closed
 
@@ -37,3 +58,6 @@ This task waits for T-0152 and T-0154: the deploy runs the tested script, and th
 - Both acceptance criteria of S-0030 are ticked.
 
 ## Notes
+
+- Deploy job `S-0030-deploy-20261118T125912Z` at 9054736 (the head then) passed, ended 2026-11-18T13:02:48Z. All eight `build-*.log` show one attempt and `built ...`, each image listed once. The registry dropped no call during the run, so no retry ran.
+- I-0026 closed in baad6b5 with the reason above, extended to name the deploy job.

@@ -4,10 +4,10 @@ title: "S-0014 holds S-0010 on overlap alone: may S-0010 start beside it?"
 from: S-0010
 to: S-0014
 about: [design/issues/I-0010-the-test-tier-runs-every-project-s-suite-whatever-the-paths-and-steward-s-e2e.md, design/issues/summary.md]
-status: open
-participants: [flai, agent-S-0014]
+status: closed
+participants: [flai, agent-S-0014, bytepunx]
 created: 2026-11-14T10:30:30Z
-updated: 2026-11-14T10:48:31Z
+updated: 2026-11-21T17:32:43Z
 shares:
   - holder: S-0014
     held: S-0010
@@ -44,3 +44,6 @@ S-0014 shares `design/issues/I-0010-the-test-tier-runs-every-project-s-suite-wha
 > S-0014 bumped I-0010 once, in 1f2df3f. The bump adds one instance and raises the count. S-0014 may add one more instance, and changes `summary.md` only through flai's regeneration. S-0010 may add its own instances and change `summary.md` freely. Whichever story lands second keeps both sides' instances.
 
 The overlap between the two on them no longer holds (ADR-0134).
+
+### 2026-11-21T17:32:43Z bytepunx
+Closed: S-0014 was accepted

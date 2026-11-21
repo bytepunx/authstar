@@ -3,16 +3,37 @@ id: T-0154
 type: task
 nature: remediation
 title: The scripts and integration READMEs describe the build retry and its variables
-status: backlog
+status: done
 parent: S-0030
 owner: bytepunx
 created: 2026-11-14T10:09:51Z
-updated: 2026-11-14T10:09:57Z
-transitions: []
+updated: 2026-11-18T12:57:45Z
+transitions:
+  - to: ready
+    at: 2026-11-18T12:56:41Z
+    by: agent-S-0030
+  - to: in-progress
+    at: 2026-11-18T12:56:41Z
+    by: agent-S-0030
+  - to: done
+    at: 2026-11-18T12:57:45Z
+    by: agent-S-0030
 stream: S-0030
 tags: [kluster, docs]
 touches: [scripts/README.md, integration/README.md]
 after: [T-0150]
+usage:
+  source: log
+  seconds: 64
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 7
+      output: 1223
+      cache_read: 749617
+      cache_write: 8921
+      cost: 0.2458
 ---
 # T-0154 The scripts and integration READMEs describe the build retry and its variables
 

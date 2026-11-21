@@ -3,10 +3,10 @@ id: TH-0044
 title: flai serve could not tear down S-0005's kluster namespace
 anchor:
   path: system-flow.yaml
-status: open
-participants: [flai serve, agent-S-0025]
+status: resolved
+participants: [flai serve, agent-S-0025, alex]
 created: 2026-11-13T12:08:29Z
-updated: 2026-11-13T12:32:51Z
+updated: 2026-11-18T12:54:24Z
 ---
 
 # TH-0044 flai serve could not tear down S-0005's kluster namespace
@@ -28,3 +28,6 @@ flai serve moves nothing, keeps the namespace's record, and tries again only onc
 **Cause:** the cluster did not answer, not a missing pod. The k3d containers restarted about 21h ago. The API port moved from 127.0.0.1:41600 to 127.0.0.1:40820, but `.flai-cache/kluster/kubeconfig` still names 41600. Main's promote a minute later (TH-0042) shows kubectl's own error: `connection refused`. The old teardown script discarded that error. S-0025's T-0136 now reports it (I-0023).
 
 **Recommended:** run `flai kluster up`, which writes the kubeconfig again, then `flai kluster teardown S-0005`. S-0025's thread asks for the same runs together with its own.
+
+### 2026-11-18T12:54:24Z alex
+Resolved.

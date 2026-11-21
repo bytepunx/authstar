@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 18
-      output: 2973
-      cache_read: 2673920
-      cache_write: 58775
-      cost: 1.061
+      input: 17
+      output: 2653
+      cache_read: 2665307
+      cache_write: 64597
+      cost: 1.1
 ---
 # T-0118 Make web's npm test run its Playwright e2e, as steward's does
 

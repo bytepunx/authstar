@@ -3,16 +3,37 @@ id: T-0168
 type: task
 nature: remediation
 title: Close I-0014 saying provision.sh now pushes the harness's bundles from the checkout
-status: backlog
+status: done
 parent: S-0031
 owner: bytepunx
 created: 2026-11-14T10:10:23Z
-updated: 2026-11-14T10:10:23Z
-transitions: []
+updated: 2026-11-18T13:05:34Z
+transitions:
+  - to: ready
+    at: 2026-11-18T13:05:10Z
+    by: agent-S-0031
+  - to: in-progress
+    at: 2026-11-18T13:05:11Z
+    by: agent-S-0031
+  - to: done
+    at: 2026-11-18T13:05:34Z
+    by: agent-S-0031
 stream: S-0031
 tags: [integration]
 touches: [design/issues/I-0014-a-story-branch-cannot-change-the-harness-s-signet-config-signet-syncs-it-from.md, design/issues/summary.md]
 after: [T-0160, T-0165]
+usage:
+  source: log
+  seconds: 23
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 10
+      output: 2306
+      cache_read: 1218982
+      cache_write: 12225
+      cost: 0.3787
 ---
 # T-0168 Close I-0014 saying provision.sh now pushes the harness's bundles from the checkout
 

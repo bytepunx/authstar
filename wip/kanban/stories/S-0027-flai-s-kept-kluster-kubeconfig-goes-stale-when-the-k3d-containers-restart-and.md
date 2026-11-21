@@ -3,23 +3,44 @@ id: S-0027
 type: story
 nature: remediation
 title: flai's kept kluster kubeconfig goes stale when the k3d containers restart and the API port moves
-status: backlog
+status: review
 owner: bytepunx
 created: 2026-11-14T08:26:32Z
-updated: 2026-11-18T12:44:30Z
-transitions: []
+updated: 2026-11-18T13:25:25Z
+transitions:
+  - to: ready
+    at: 2026-11-18T12:54:44Z
+    by: alex
+  - to: in-progress
+    at: 2026-11-18T12:54:49Z
+    by: agent-S-0027
+  - to: review
+    at: 2026-11-18T13:25:25Z
+    by: agent-S-0027
 tags: []
 topics: [kluster, integration, testing]
-touches: [scripts/lib-kluster.sh, scripts/test-kluster-kubeconfig.sh, scripts/README.md, integration/README.md, design/issues/I-0023-flai-s-kept-kluster-kubeconfig-goes-stale-when-the-k3d-containers-restart-and.md, design/issues/summary.md]
+touches: [scripts/lib-kluster.sh, scripts/test-kluster-kubeconfig.sh, scripts/README.md, integration/README.md, design/issues/I-0023-flai-s-kept-kluster-kubeconfig-goes-stale-when-the-k3d-containers-restart-and.md, design/issues/summary.md, scripts/test.sh, system-flow.yaml, design/issues/I-0044-flai-verify-panics-with-a-nil-pointer-dereference-when-its-close-out-job-is.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1848
+  priced_by: harness
+  turns:
+    - day: 2026-11-18
+      ceremony: 1
+      hand_edits: 2
+      work: 122
+  models:
+    - model: claude-opus-5-5
+      input: 296
+      output: 55473
+      cache_read: 32682970
+      cache_write: 357680
+      cost: 10.4056
   strategic:
     - kind: planner
       seconds: 2
@@ -32,15 +53,15 @@ usage:
           cache_write: 5253
           cost: 0.0829
     - kind: orchestrator
-      seconds: 25
+      seconds: 40
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 7
-          output: 46
-          cache_read: 248307
-          cache_write: 26675
-          cost: 0.3157
+          input: 16
+          output: 111
+          cache_read: 591216
+          cache_write: 84781
+          cost: 0.7585
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 40m
@@ -66,18 +87,23 @@ finalized:
 This story remediates [I-0023](../../../design/issues/I-0023-flai-s-kept-kluster-kubeconfig-goes-stale-when-the-k3d-containers-restart-and.md), "flai's kept kluster kubeconfig goes stale when the k3d containers restart and the API port moves". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0023 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0023 is closed with `flai issue close I-0023 --reason` saying what fixed it
+- [x] The cause I-0023 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0023 is closed with `flai issue close I-0023 --reason` saying what fixed it
 
 ## Tasks
 - T-0153 kluster_require writes a kubeconfig with the API port k3d publishes now when the kept one's port is dead
 - T-0156 A shell test reproduces a moved k3d API port with a fake kubectl and docker on PATH
 - T-0159 scripts/README.md and integration/README.md say the kluster scripts follow a moved API port themselves
 - T-0163 A live deploy of S-0027 passes through the new check, and I-0023 is closed
+- T-0188 test-kluster-kubeconfig.sh runs in the scripts test tier
 
 ## Notes
 
 Cost of delay inputs set by flai from I-0023. time_lost_per_cycle 40m: 20m per occurrence × 2 occurrences ÷ 1 cycle of 168h (first reported 2026-11-13T12:32:47Z, 0.8 days before this story; under one cycle counts as one).
+
+### Live proof
+
+The namespace was deployed and checked at cfdaa08, the commit holding every code change (T-0163's Notes). Commits after it change only `design/issues/`. The deploy cannot move k3d's API port, so the healing path itself is proved by `scripts/test-kluster-kubeconfig.sh`, not live. `s-0027` was torn down afterwards, as T-0163 planned.
 
 ### Planning
 

@@ -9,7 +9,7 @@ date: 2026-11-15
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0038, S-0039, TH-0076, TH-0077, TH-0078]
 ---
 
 # D-0056 S-0014's golden-path check fails every run in tower's 27-second restart window: accept without it, wait for a fix, or fix it here: 1
@@ -22,6 +22,6 @@ TH-0063 offered three options: "1. Accept S-0014 without a passing golden path (
 
 S-0021 and S-0022 changed no deployed service, only scripts, configuration, and docs. Their golden paths failed at the login: tower restarted after step 1's tenant provisioning changed its signet bundle, and portcullis's call to tower's `/identities/resolve` failed with a 500. agent-S-0021 recorded this as I-0035, with a likely fix: wait for tower's rollout or `/_ready` after step 1. S-0022's runs also hit I-0032, where the golden path exits with no fail line when a curl to tower cannot connect. Redeploys and checks reruns failed the same way. Both agents recommended "Accept ... without a passing golden path", as on TH-0063. The operator answered "1" on TH-0065 at 2026-11-15T19:32:51Z and on TH-0064 at 2026-11-15T19:33:12Z. S-0021 went to review with its Notes naming I-0030/I-0035 and I-0031, and was accepted.
 
-Accepting past a failing kluster check is the operator's alone (D-0057). A story whose golden path fails only in tower's restart window, and which changes neither the harness nor the restart path, may ask for the same. It records the instance first, as D-0052 says, and shows from the pods' logs that the failure is tower being unreachable after a signet change. Until the golden path waits for tower after each signet change, more redeploys rarely help.
+Accepting past a failing kluster check is the operator's alone (D-0057). A story whose golden path fails only in tower's restart window, and which changes neither the harness nor the restart path, may ask for the same. It records the instance first, as D-0052 says, and shows from the pods' logs that the failure is tower being unreachable after a signet change. Until the golden path waits for tower after each signet change, more redeploys rarely help. S-0039, accepted 2026-11-18, added those waits after step 1 and step 5 (I-0035, D-0060) and to the kluster deploy (I-0040, D-0061), so a branch that has it should not need this answer for those steps.
 
 Source: TH-0063, TH-0061, S-0014, TH-0065, S-0021, TH-0064, S-0022.

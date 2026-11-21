@@ -4,10 +4,10 @@ title: "Plan for S-0028: the teardown keeps its own report where flai does not d
 anchor:
   path: wip/kanban/stories/S-0028-a-passing-kluster-teardown-deletes-its-own-log-so-what-it-removed-cannot-be.md
   item: S-0028
-status: open
-participants: [planner-S-0028]
+status: answered
+participants: [planner-S-0028, alex]
 created: 2026-11-14T10:10:51Z
-updated: 2026-11-14T10:10:51Z
+updated: 2026-11-18T12:54:44Z
 ---
 
 # TH-0056 Plan for S-0028: the teardown keeps its own report where flai does not delete it, four tasks in three layers
@@ -48,3 +48,6 @@ T-0162 and T-0164 share no path, so they run together.
 4. Reports pile up under `.flai-cache/kluster/teardowns/` and are never pruned. They are small, and the folder is ignored by git.
 
 No splits, merges, or drops proposed.
+
+### 2026-11-18T12:54:44Z alex
+Plan accepted as written: fix it in this repository's scripts, leaving flai's job record out. S-0028 goes to ready.

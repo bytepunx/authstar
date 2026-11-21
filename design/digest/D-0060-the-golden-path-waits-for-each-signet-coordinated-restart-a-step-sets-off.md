@@ -1,0 +1,32 @@
+---
+id: D-0060
+title: The golden path waits for each signet-coordinated restart a step sets off, through lib.sh's wait_for_signet_restart, before its next step (I-0035, fixed by S-0039)
+kind: cause
+sources: [I-0035, S-0039]
+topics: [integration, kluster, testing, signet, tower, herald, shell]
+paths: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, integration/README.md, design/issues/I-0035-golden-path-s-login-races-tower-s-restart-after-tenant-provisioning-changes-its.md]
+date: 2026-11-18
+status: active
+absorbed_by: ""
+asked_again: []
+cited: []
+---
+
+# D-0060 The golden path waits for each signet-coordinated restart a step sets off, through lib.sh's wait_for_signet_restart, before its next step (I-0035, fixed by S-0039)
+
+The golden path's login raced tower's restart after step 1's tenant provisioning changed tower's signet bundle, so portcullis's callback returned 500 (I-0035). S-0039 fixed it in `integration/scripts/lib.sh` and `integration/scripts/scenario-golden-path.sh`.
+
+I-0035's fix, as recorded at its close: "the golden path now waits for each signet-coordinated restart it sets off (integration/scripts/lib.sh's wait_for_signet_restart): after step 1's provisioning, for tower and portcullis, before the login; and after herald's key rotation, for herald and tower, before the invite, so tower encrypts it with the rotated key and step 6 starts once tower is back."
+
+How the wait works, from S-0039's narrative under Decisions:
+
+- Before the step, it takes a restart marker of each workload whose bundle the step changes: pod names and container restart counts.
+- A restart counts as begun when the marker changes, a container stops being Ready, or the workload logs its restart-lock line after the step began. The NotReady signal was added because "tower's tcpSocket readiness probe marks it NotReady about 15s into its restart-lock hang, before its restart count rises."
+- With no restart begun within a 45s settle window (`SIGNET_RESTART_SETTLE_SECONDS`), it goes on, so a rerun that changes no bundle passes. Once begun, it waits up to 120s (`SIGNET_RESTART_TIMEOUT_SECONDS`) for the marker to change and every container to be Ready, and dies naming the workload otherwise.
+- Step 1 waits for tower and portcullis, because `tower/src/routes/provisioning.ts` pushes to both. Step 5 waits for herald and tower, because `herald/src/routes/operator-rotate-keys.ts` pushes to both.
+
+Verified on `s-0039` at 19867b9: the first checks run against fresh tenant state passed 11/11 after waiting 41s for tower's post-provisioning restart, and a rerun with no redeploy passed 11/11. I-0030, recorded on `story/S-0014`, is the same defect, to be closed as a duplicate of I-0035 when S-0014 lands.
+
+A step that newly changes a service's signet bundle should call the same helper for each workload it changes, rather than sleep or retry. The golden-path failures in tower's restart window that D-0056 and D-0052 describe should no longer occur after step 1 or step 5 once a story's branch has S-0039.
+
+Source: I-0035, S-0039.

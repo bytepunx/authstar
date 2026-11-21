@@ -3,15 +3,36 @@ id: T-0150
 type: task
 nature: remediation
 title: kluster-build.sh retries docker build on a transient registry failure
-status: backlog
+status: done
 parent: S-0030
 owner: bytepunx
 created: 2026-11-14T10:09:38Z
-updated: 2026-11-14T10:09:38Z
-transitions: []
+updated: 2026-11-18T12:56:27Z
+transitions:
+  - to: ready
+    at: 2026-11-18T12:55:53Z
+    by: agent-S-0030
+  - to: in-progress
+    at: 2026-11-18T12:55:53Z
+    by: agent-S-0030
+  - to: done
+    at: 2026-11-18T12:56:27Z
+    by: agent-S-0030
 stream: S-0030
 tags: [kluster, scripts]
 touches: [scripts/kluster-build.sh]
+usage:
+  source: log
+  seconds: 34
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 4
+      output: 688
+      cache_read: 421744
+      cache_write: 5019
+      cost: 0.1383
 ---
 # T-0150 kluster-build.sh retries docker build on a transient registry failure
 

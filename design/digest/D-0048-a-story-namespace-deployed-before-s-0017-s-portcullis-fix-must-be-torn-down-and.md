@@ -9,7 +9,7 @@ date: 2026-11-14
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0022, TH-0064]
 ---
 
 # D-0048 A story namespace deployed before S-0017's portcullis fix must be torn down and redeployed: its first-admin invite was never redeemed, so golden-path step 6 answers 403 missing analytics:read

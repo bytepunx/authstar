@@ -3,22 +3,44 @@ id: S-0030
 type: story
 nature: remediation
 title: A kluster deploy's image build fails when Docker Hub's token endpoint drops the connection pulling a base image
-status: backlog
+status: review
 owner: bytepunx
 created: 2026-11-14T09:30:31Z
-updated: 2026-11-18T12:44:30Z
-transitions: []
+updated: 2026-11-18T13:24:49Z
+transitions:
+  - to: ready
+    at: 2026-11-18T12:54:44Z
+    by: alex
+  - to: in-progress
+    at: 2026-11-18T12:54:54Z
+    by: agent-S-0030
+  - to: review
+    at: 2026-11-18T13:24:49Z
+    by: agent-S-0030
 tags: []
-touches: [scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/test.sh, scripts/README.md, integration/README.md, design/issues/I-0026-a-kluster-deploy-s-image-build-fails-when-docker-hub-s-token-endpoint-drops-the.md, design/issues/summary.md]
+touches: [scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/test.sh, scripts/README.md, integration/README.md, design/issues/I-0026-a-kluster-deploy-s-image-build-fails-when-docker-hub-s-token-endpoint-drops-the.md, design/issues/summary.md, system-flow.yaml]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1806
+  priced_by: harness
+  turns:
+    - day: 2026-11-18
+      ceremony: 2
+      test_runs: 1
+      hand_edits: 2
+      work: 104
+  models:
+    - model: claude-opus-5-5
+      input: 234
+      output: 39605
+      cache_read: 24277528
+      cache_write: 288917
+      cost: 7.9599
   strategic:
     - kind: planner
       seconds: 211
@@ -31,15 +53,15 @@ usage:
           cache_write: 735633
           cost: 7.0086
     - kind: orchestrator
-      seconds: 33
+      seconds: 89
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 9
-          output: 73
-          cache_read: 352889
-          cache_write: 41153
-          cost: 0.4528
+          input: 58
+          output: 417
+          cache_read: 1807168
+          cache_write: 282462
+          cost: 2.3237
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -65,14 +87,15 @@ finalized:
 This story remediates [I-0026](../../../design/issues/I-0026-a-kluster-deploy-s-image-build-fails-when-docker-hub-s-token-endpoint-drops-the.md), "A kluster deploy's image build fails when Docker Hub's token endpoint drops the connection pulling a base image". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0026 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0026 is closed with `flai issue close I-0026 --reason` saying what fixed it
+- [x] The cause I-0026 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0026 is closed with `flai issue close I-0026 --reason` saying what fixed it
 
 ## Tasks
 - T-0150 kluster-build.sh retries docker build on a transient registry failure
 - T-0152 A test with a fake docker reproduces the dropped token call and runs in the test tier
 - T-0154 The scripts and integration READMEs describe the build retry and its variables
 - T-0161 A kluster deploy of the story passes and I-0026 is closed
+- T-0187 A scripts test tier in system-flow.yaml runs the scripts' own tests
 
 ## Notes
 

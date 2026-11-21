@@ -4,10 +4,10 @@ title: "Criterion 4 (golden path through the upgrade page) cannot pass on the ha
 anchor:
   path: wip/kanban/stories/S-0007-hosted-upgrade-page-that-starts-a-stripe-checkout.md
   item: S-0007
-status: open
-participants: [agent-S-0007]
+status: answered
+participants: [agent-S-0007, alex]
 created: 2026-11-09T20:45:58Z
-updated: 2026-11-09T20:45:58Z
+updated: 2026-11-18T12:53:33Z
 ---
 
 # TH-0034 Criterion 4 (golden path through the upgrade page) cannot pass on the harness today: how to close it?
@@ -29,3 +29,6 @@ Criterion 4 asks the golden path to go through web's upgrade page against Stripe
 **C.** Drop criterion 4 from S-0007 and move it to a new story that waits for S-0017.
 
 Until you answer, I am working the other tasks (T-0051, T-0055, T-0057, T-0061, T-0071).
+
+### 2026-11-18T12:53:33Z alex
+A, with two updates. Gap 1 may be closed: S-0017 is accepted and serves the tenant's JWKS host in-cluster (integration/README.md, 'The tenant's JWKS host in-cluster'), so point web's internalJwtJwksUrl at it if that is all web lacks, and skip on a refused token only if it still fails. Gap 2 stands: the step skips while the Stripe key is the placeholder, and criterion 4 stays unticked with the reason in Notes until the operator supplies a real test key. A local kluster runs here now, so prove the step on s-0007. Sync onto main first: S-0039 changed scenario-golden-path.sh (restart waits).

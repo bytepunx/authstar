@@ -3,10 +3,10 @@ id: S-0022
 type: story
 nature: remediation
 title: Web's Playwright e2e specs run in no test tier, so flai test and the close-out never run web/e2e
-status: in-progress
+status: review
 owner: bytepunx
 created: 2026-11-09T09:04:34Z
-updated: 2026-11-18T07:55:43Z
+updated: 2026-11-18T12:56:53Z
 transitions:
   - to: ready
     at: 2026-11-14T10:09:03Z
@@ -32,6 +32,9 @@ transitions:
   - to: in-progress
     at: 2026-11-18T07:52:13Z
     by: flai
+  - to: review
+    at: 2026-11-18T12:56:53Z
+    by: agent-S-0022
 blocked:
   - from: 2026-11-14T11:53:36Z
     until: 2026-11-14T17:29:38Z
@@ -58,6 +61,7 @@ blocked:
     until: 2026-11-18T07:39:58Z
     reason: awaiting the operator on TH-0038
   - from: 2026-11-18T07:55:43Z
+    until: 2026-11-18T12:51:38Z
     reason: awaiting the operator on TH-0038
 tags: [web]
 topics: [testing]
@@ -69,7 +73,7 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 4549
+  seconds: 4841
   priced_by: harness
   turns:
     - day: 2026-11-14
@@ -80,25 +84,25 @@ usage:
       work: 14
     - day: 2026-11-18
       ceremony: 2
-      work: 59
+      work: 86
   models:
     - model: claude-opus-5-5
-      input: 506
-      output: 83427
-      cache_read: 75026143
-      cache_write: 1649146
-      cost: 29.7693
+      input: 562
+      output: 88327
+      cache_read: 88720786
+      cache_write: 2150246
+      cost: 36.6152
   strategic:
     - kind: orchestrator
-      seconds: 291
+      seconds: 322
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 135
-          output: 1035
-          cache_read: 4049122
-          cache_write: 509466
-          cost: 5.0839
+          input: 160
+          output: 1224
+          cache_read: 4705410
+          cache_write: 670270
+          cost: 5.9837
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m

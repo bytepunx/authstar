@@ -3,16 +3,37 @@ id: T-0165
 type: task
 nature: remediation
 title: integration/README.md and the system overview say the harness's signet config comes from the checkout, not a registered repository
-status: backlog
+status: done
 parent: S-0031
 owner: bytepunx
 created: 2026-11-14T10:10:14Z
-updated: 2026-11-14T10:10:14Z
-transitions: []
+updated: 2026-11-18T13:04:34Z
+transitions:
+  - to: ready
+    at: 2026-11-18T13:02:02Z
+    by: agent-S-0031
+  - to: in-progress
+    at: 2026-11-18T13:02:02Z
+    by: agent-S-0031
+  - to: done
+    at: 2026-11-18T13:04:34Z
+    by: agent-S-0031
 stream: S-0031
 tags: [integration, docs]
 touches: [integration/README.md, design/system/overview.md]
 after: [T-0155]
+usage:
+  source: log
+  seconds: 152
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 16
+      output: 3505
+      cache_read: 1852636
+      cache_write: 18580
+      cost: 0.5755
 ---
 # T-0165 integration/README.md and the system overview say the harness's signet config comes from the checkout, not a registered repository
 

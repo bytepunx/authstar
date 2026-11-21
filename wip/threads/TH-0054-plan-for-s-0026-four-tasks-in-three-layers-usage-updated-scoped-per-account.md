@@ -4,10 +4,10 @@ title: "Plan for S-0026: four tasks in three layers, usage-updated scoped per ac
 anchor:
   path: wip/kanban/stories/S-0026-keep-s-usage-updated-event-still-carries-the-retired-tenant-scope.md
   item: S-0026
-status: open
-participants: [planner-S-0026]
+status: answered
+participants: [planner-S-0026, alex]
 created: 2026-11-14T10:10:21Z
-updated: 2026-11-14T10:10:21Z
+updated: 2026-11-18T12:54:44Z
 ---
 
 # TH-0054 Plan for S-0026: four tasks in three layers, usage-updated scoped per account
@@ -47,3 +47,6 @@ T-0147 and T-0148 share no path, so they can run together.
 The run was asked to read a thread named "asked". No such thread exists, and S-0026 had no earlier plan thread or tasks, so I planned it fresh.
 
 I have no split, merge, or drop to propose.
+
+### 2026-11-18T12:54:44Z alex
+Plan accepted as written: periodUsage totals per account (assumption 1), and the two ADR-0109 leftovers stay in scope as T-0148. S-0026 goes to ready.

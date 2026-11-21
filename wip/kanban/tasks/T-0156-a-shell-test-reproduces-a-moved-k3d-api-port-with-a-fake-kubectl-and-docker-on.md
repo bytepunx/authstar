@@ -3,16 +3,37 @@ id: T-0156
 type: task
 nature: remediation
 title: A shell test reproduces a moved k3d API port with a fake kubectl and docker on PATH
-status: backlog
+status: done
 parent: S-0027
 owner: bytepunx
 created: 2026-11-14T10:09:57Z
-updated: 2026-11-14T10:09:57Z
-transitions: []
+updated: 2026-11-18T12:59:02Z
+transitions:
+  - to: ready
+    at: 2026-11-18T12:57:26Z
+    by: agent-S-0027
+  - to: in-progress
+    at: 2026-11-18T12:57:27Z
+    by: agent-S-0027
+  - to: done
+    at: 2026-11-18T12:59:02Z
+    by: agent-S-0027
 stream: S-0027
 tags: [kluster, scripts, testing]
 touches: [scripts/test-kluster-kubeconfig.sh]
 after: [T-0153]
+usage:
+  source: log
+  seconds: 95
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 7
+      output: 1309
+      cache_read: 771196
+      cache_write: 8440
+      cost: 0.2455
 ---
 # T-0156 A shell test reproduces a moved k3d API port with a fake kubectl and docker on PATH
 

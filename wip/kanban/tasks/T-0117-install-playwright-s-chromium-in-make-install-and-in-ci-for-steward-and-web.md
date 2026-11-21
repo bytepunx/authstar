@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 8
-      output: 1357
-      cache_read: 1220258
-      cache_write: 26822
-      cost: 0.4842
+      output: 1211
+      cache_read: 1216327
+      cache_write: 29479
+      cost: 0.502
 ---
 # T-0117 Install Playwright's chromium in make install and in CI for steward and web
 

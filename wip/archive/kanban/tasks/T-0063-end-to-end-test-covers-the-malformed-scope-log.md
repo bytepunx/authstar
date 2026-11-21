@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 11
-      output: 2556
-      cache_read: 1177030
-      cache_write: 30886
-      cost: 0.5284
+      input: 9
+      output: 1890
+      cache_read: 1173075
+      cache_write: 28329
+      cost: 0.4956
 ---
 # T-0063 End-to-end test covers the malformed-scope log
 

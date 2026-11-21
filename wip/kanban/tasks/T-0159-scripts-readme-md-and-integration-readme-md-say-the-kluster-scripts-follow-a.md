@@ -3,16 +3,37 @@ id: T-0159
 type: task
 nature: remediation
 title: scripts/README.md and integration/README.md say the kluster scripts follow a moved API port themselves
-status: backlog
+status: done
 parent: S-0027
 owner: bytepunx
 created: 2026-11-14T10:10:01Z
-updated: 2026-11-14T10:10:01Z
-transitions: []
+updated: 2026-11-18T12:59:39Z
+transitions:
+  - to: ready
+    at: 2026-11-18T12:57:27Z
+    by: agent-S-0027
+  - to: in-progress
+    at: 2026-11-18T12:57:27Z
+    by: agent-S-0027
+  - to: done
+    at: 2026-11-18T12:59:39Z
+    by: agent-S-0027
 stream: S-0027
 tags: [kluster, docs]
 touches: [scripts/README.md, integration/README.md]
 after: [T-0153]
+usage:
+  source: log
+  seconds: 132
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 22
+      output: 4064
+      cache_read: 2394618
+      cache_write: 26207
+      cost: 0.7624
 ---
 # T-0159 scripts/README.md and integration/README.md say the kluster scripts follow a moved API port themselves
 

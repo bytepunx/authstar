@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 9
-      output: 1500
-      cache_read: 1348508
-      cache_write: 29641
-      cost: 0.5351
+      output: 1338
+      cache_read: 1344164
+      cache_write: 32577
+      cost: 0.5547
 ---
 # T-0116 Add scripts/check-e2e-tiers.sh, which fails when a project's npm test leaves out its test:e2e, and run it from scripts/test.sh
 

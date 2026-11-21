@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 15
-      output: 3650
-      cache_read: 1680951
-      cache_write: 44109
-      cost: 0.7546
+      input: 13
+      output: 2699
+      cache_read: 1675302
+      cache_write: 40457
+      cost: 0.7077
 ---
 # T-0060 Tenant actor and steward's Tenant type lose seatLimit
 

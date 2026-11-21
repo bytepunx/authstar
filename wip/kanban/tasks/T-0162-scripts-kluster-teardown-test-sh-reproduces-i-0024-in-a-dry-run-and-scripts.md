@@ -3,16 +3,37 @@ id: T-0162
 type: task
 nature: remediation
 title: scripts/kluster-teardown.test.sh reproduces I-0024 in a dry run, and scripts/test.sh runs it
-status: backlog
+status: done
 parent: S-0028
 owner: bytepunx
 created: 2026-11-14T10:10:08Z
-updated: 2026-11-14T10:10:08Z
-transitions: []
+updated: 2026-11-18T13:07:06Z
+transitions:
+  - to: ready
+    at: 2026-11-18T13:05:46Z
+    by: agent-S-0028
+  - to: in-progress
+    at: 2026-11-18T13:05:46Z
+    by: agent-S-0028
+  - to: done
+    at: 2026-11-18T13:07:06Z
+    by: agent-S-0028
 stream: S-0028
 tags: [kluster, shell, testing]
-touches: [scripts/kluster-teardown.test.sh, scripts/test.sh]
+touches: [scripts/kluster-teardown.test.sh, scripts/test.sh, system-flow.yaml]
 after: [T-0158]
+usage:
+  source: log
+  seconds: 80
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 17
+      output: 3995
+      cache_read: 1576190
+      cache_write: 21981
+      cost: 0.5588
 ---
 # T-0162 scripts/kluster-teardown.test.sh reproduces I-0024 in a dry run, and scripts/test.sh runs it
 

@@ -3,16 +3,37 @@ id: T-0164
 type: task
 nature: improvement
 title: scripts/README.md and integration/README.md say where a teardown's report is kept and how to read it
-status: backlog
+status: done
 parent: S-0028
 owner: bytepunx
 created: 2026-11-14T10:10:14Z
-updated: 2026-11-14T10:10:14Z
-transitions: []
+updated: 2026-11-18T13:07:09Z
+transitions:
+  - to: ready
+    at: 2026-11-18T13:05:46Z
+    by: agent-S-0028
+  - to: in-progress
+    at: 2026-11-18T13:05:46Z
+    by: agent-S-0028
+  - to: done
+    at: 2026-11-18T13:07:09Z
+    by: agent-S-0028
 stream: S-0028
 tags: [kluster, docs]
 touches: [scripts/README.md, integration/README.md]
 after: [T-0158]
+usage:
+  source: log
+  seconds: 83
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 13
+      output: 3102
+      cache_read: 1223628
+      cache_write: 17064
+      cost: 0.4338
 ---
 # T-0164 scripts/README.md and integration/README.md say where a teardown's report is kept and how to read it
 

@@ -3,11 +3,14 @@ id: S-0026
 type: story
 nature: remediation
 title: keep's usage-updated event still carries the retired tenant scope
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-11-13T12:08:12Z
-updated: 2026-11-18T12:44:30Z
-transitions: []
+updated: 2026-11-18T12:54:45Z
+transitions:
+  - to: ready
+    at: 2026-11-18T12:54:45Z
+    by: alex
 tags: [keep]
 touches: [design/adrs/0113-keep-s-usage-updated-event-is-scoped-to-the-reporting-account.md, design/adrs/README.md, keep/src/routes/usage.ts, keep/src/actors/usage_record_actor.ts, keep/src/lib/entitlement-publisher.ts, keep/src/lib/consequent-sequence-provider.ts, keep/spec/behavior/usage.spec.ts, keep/spec/behavior/consequent-sequence-provider.spec.ts, keep/src/routes/billing-reads.ts, keep/spec/behavior/billing-reads.spec.ts, keep/TESTING.md, design/stories/keep/001-actor-definitions.md, design/stories/keep/005-usage-records-and-credentials.md, design/issues/I-0021-keep-s-usage-updated-event-still-carries-the-retired-tenant-scope.md, design/issues/summary.md]
 agent:
@@ -31,15 +34,15 @@ usage:
           cache_write: 16070
           cost: 0.381
     - kind: orchestrator
-      seconds: 34
+      seconds: 38
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 11
-          output: 74
-          cache_read: 352891
-          cache_write: 41155
-          cost: 0.4528
+          input: 14
+          output: 86
+          cache_read: 429130
+          cache_write: 54392
+          cost: 0.5515
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m

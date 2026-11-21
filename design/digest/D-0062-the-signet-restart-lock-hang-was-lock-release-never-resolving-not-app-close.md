@@ -1,0 +1,25 @@
+---
+id: D-0062
+title: "The signet restart-lock hang was Lock.release() never resolving, not app.close(): tower, herald, and keep bound the release at 2s and exit, which frees the lock (I-0029, fixed by S-0038)"
+kind: cause
+sources: [I-0029, S-0038, TH-0076, I-0039, I-0041, T-0179]
+topics: [signet, tower, herald, keep, chronicle, portcullis, node, kluster, testing]
+paths: [tower/src/lib/restart-on-bundle-change.ts, herald/src/lib/restart-on-bundle-change.ts, keep/src/lib/restart-on-bundle-change.ts, tower/src/server.ts, tower/TESTING.md, design/issues/I-0029-services-hang-25s-after-taking-signet-s-restart-lock-so-the-golden-path-fails.md, design/issues/I-0039-signet-never-ends-a-restart-lock-stream-the-client-half-closes-so-the-node.md]
+date: 2026-11-18
+status: active
+absorbed_by: ""
+asked_again: []
+cited: []
+---
+
+# D-0062 The signet restart-lock hang was Lock.release() never resolving, not app.close(): tower, herald, and keep bound the release at 2s and exit, which frees the lock (I-0029, fixed by S-0038)
+
+Services stayed down about 25s after taking signet's restart lock on a bundle change (I-0029; I-0031 on `story/S-0014` is the same defect). S-0038 found the hang in `await lock.release()`, not in `app.close()` as I-0031 guessed. Its narrative's Decisions: "signet's `holdLock` selects only on `ctx.Done()` and heartbeats, so a half-close never ends the stream, and signet-client 0.9.0's `Lock.release()` awaits `recvDone` forever." Fastify 5 closes idle connections by default, and a SIGTERM in the window exits in about 1s through the settled `closeOnce()`. The upstream defect is recorded as I-0039. Signet and signet-client are other repositories, so S-0038 did not change them.
+
+The fix: `shutDownForRestart` in each service's `src/lib/restart-on-bundle-change.ts` closes the app, then races `lock.release()` against a 2s timeout (`RESTART_LOCK_RELEASE_TIMEOUT_MS`), and `server.ts` exits. In the narrative's words: "the exit closes the gRPC connection, the RPC's context is cancelled, and `holdLock`'s deferred Release frees the lock at once." It adds no grace on `app.close()` and no final exit deadline, since nothing showed either step hanging. Tower, herald, and keep each keep their own copy of the module and its behavior spec, as with `tower-tls.ts` (ADR-0113). `tower/TESTING.md` § Bounded restart-lock release describes it.
+
+Chronicle and portcullis were left alone (T-0179 cancelled). Chronicle calls `process.exit(0)` before `lock.release()`, so it never waits, and the exit frees the lock. Portcullis's Rust client drops the stream after `close_send()`. On TH-0076 the operator, alex, accepted the plan with T-0174's finding (lock.release(), I-0039) and asked for no ADR.
+
+Live on s-0038, tower and herald exited 0 2s after taking the lock, with no liveness kill. A second clean restart within minutes leaves tower down about 10s longer, from the kubelet's restart back-off (I-0041). A new Node service that takes signet's restart lock should copy this module, or exit before releasing. Until I-0039 is fixed upstream, it should not await `lock.release()` unbounded.
+
+Source: I-0029, S-0038, TH-0076, I-0039, I-0041, T-0179.

@@ -3,15 +3,36 @@ id: T-0153
 type: task
 nature: remediation
 title: kluster_require writes a kubeconfig with the API port k3d publishes now when the kept one's port is dead
-status: backlog
+status: done
 parent: S-0027
 owner: bytepunx
 created: 2026-11-14T10:09:47Z
-updated: 2026-11-14T10:09:47Z
-transitions: []
+updated: 2026-11-18T12:57:20Z
+transitions:
+  - to: ready
+    at: 2026-11-18T12:55:33Z
+    by: agent-S-0027
+  - to: in-progress
+    at: 2026-11-18T12:55:33Z
+    by: agent-S-0027
+  - to: done
+    at: 2026-11-18T12:57:20Z
+    by: agent-S-0027
 stream: S-0027
 tags: [kluster, scripts]
 touches: [scripts/lib-kluster.sh]
+usage:
+  source: log
+  seconds: 107
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 13
+      output: 2492
+      cache_read: 1468324
+      cache_write: 16069
+      cost: 0.4675
 ---
 # T-0153 kluster_require writes a kubeconfig with the API port k3d publishes now when the kept one's port is dead
 

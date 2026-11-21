@@ -3,23 +3,49 @@ id: S-0031
 type: story
 nature: remediation
 title: "A story branch cannot change the harness's signet config: signet syncs it from bytepunx/authstar-integration's main, not the monorepo"
-status: backlog
+status: review
 owner: bytepunx
 created: 2026-11-14T09:55:08Z
-updated: 2026-11-18T12:44:30Z
-transitions: []
+updated: 2026-11-18T13:31:10Z
+transitions:
+  - to: ready
+    at: 2026-11-18T12:54:45Z
+    by: alex
+  - to: in-progress
+    at: 2026-11-18T12:57:04Z
+    by: agent-S-0031
+  - to: review
+    at: 2026-11-18T13:10:55Z
+    by: agent-S-0031
+  - to: in-progress
+    at: 2026-11-18T13:17:38Z
+    by: flai
+  - to: review
+    at: 2026-11-18T13:31:10Z
+    by: agent-S-0031
 tags: []
 topics: [integration, signet, kluster, testing]
-touches: [integration/scripts/provision.sh, integration/scripts/lib.sh, integration/scripts/lib-secrets.sh, scripts/kluster-signet-push.mjs, scripts/harness-config.test.mjs, scripts/test.sh, scripts/README.md, integration/README.md, design/system/overview.md, design/issues/I-0014-a-story-branch-cannot-change-the-harness-s-signet-config-signet-syncs-it-from.md, design/issues/summary.md]
+touches: [integration/scripts/provision.sh, integration/scripts/lib.sh, integration/scripts/lib-secrets.sh, scripts/kluster-signet-push.mjs, scripts/harness-config.test.mjs, scripts/test.sh, scripts/README.md, integration/README.md, design/system/overview.md, design/issues/I-0014-a-story-branch-cannot-change-the-harness-s-signet-config-signet-syncs-it-from.md, design/issues/summary.md, system-flow.yaml, design/issues/I-0042-integration-sops-yaml-and-integration-secrets-authstar-are-committed-but.md, design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1659
+  priced_by: harness
+  turns:
+    - day: 2026-11-18
+      ceremony: 2
+      work: 127
+  models:
+    - model: claude-opus-5-5
+      input: 376
+      output: 83017
+      cache_read: 43878433
+      cache_write: 440057
+      cost: 13.6302
   strategic:
     - kind: planner
       seconds: 31
@@ -32,15 +58,15 @@ usage:
           cache_write: 38407
           cost: 0.6715
     - kind: orchestrator
-      seconds: 24
+      seconds: 128
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 6
-          output: 44
-          cache_read: 248305
-          cache_write: 26674
-          cost: 0.3157
+          input: 85
+          output: 600
+          cache_read: 2706799
+          cache_write: 378785
+          cost: 3.417
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1h16m
@@ -66,8 +92,8 @@ finalized:
 This story remediates [I-0014](../../../design/issues/I-0014-a-story-branch-cannot-change-the-harness-s-signet-config-signet-syncs-it-from.md), "A story branch cannot change the harness's signet config: signet syncs it from bytepunx/authstar-integration's main, not the monorepo". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0014 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0014 is closed with `flai issue close I-0014 --reason` saying what fixed it
+- [x] The cause I-0014 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0014 is closed with `flai issue close I-0014 --reason` saying what fixed it
 
 ## Tasks
 - T-0155 provision.sh seeds the harness's signet bundles from the checkout instead of registering bytepunx/authstar-integration
@@ -106,3 +132,4 @@ Forecast: 1h30m, delivery 2026-11-16T23:29:00Z. `flai forecast` gave 18m: 79 s p
 Cost of delay value: 190 USD a week, as `flai cod` works it out from the inputs flai set from I-0014 (1h16m lost per 168h cycle at 150 USD an hour). It stands. The story namespaces already avoid the cause, so the time lost per cycle may now be lower than the input says, but that input is the operator's to change.
 
 No `after`: the story reads `kluster-signet-push.mjs` and D-0036's push path, which S-0019 and S-0025 wrote and which are on main already.
+- 2026-11-18T13:17:38Z: moved to in-progress: flai serve's checks of S-0031 against its kluster namespace ended failed, at the check golden-path, at commit 7cd8c5203574

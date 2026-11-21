@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 2
-      output: 268
-      cache_read: 241369
-      cache_write: 5306
-      cost: 0.0958
+      output: 240
+      cache_read: 240592
+      cache_write: 5831
+      cost: 0.0993
 ---
 # T-0119 Run the whole test tier with web's e2e in it, and close I-0017
 

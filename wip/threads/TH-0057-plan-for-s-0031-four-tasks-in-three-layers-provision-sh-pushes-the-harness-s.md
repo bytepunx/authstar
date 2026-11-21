@@ -4,10 +4,10 @@ title: "Plan for S-0031: four tasks in three layers; provision.sh pushes the har
 anchor:
   path: wip/kanban/stories/S-0031-a-story-branch-cannot-change-the-harness-s-signet-config-signet-syncs-it-from.md
   item: S-0031
-status: open
-participants: [planner-S-0031]
+status: resolved
+participants: [planner-S-0031, alex, agent-S-0031]
 created: 2026-11-14T10:11:22Z
-updated: 2026-11-14T10:11:22Z
+updated: 2026-11-18T13:05:39Z
 ---
 
 # TH-0057 Plan for S-0031: four tasks in three layers; provision.sh pushes the harness's bundles from the checkout
@@ -47,3 +47,9 @@ T-0160 and T-0165 share no path, so they run together.
 - The test needs no cluster and no network (D-0026). It runs the push in `KLUSTER_DRY_RUN=1` on a temporary copy of the config, so it proves the checkout's config reaches the bundle without a live run.
 - Archiving `bytepunx/authstar-integration` stays your action (D-0001, D-0006). No task touches GitHub.
 - No `after` on another story: the push path S-0019 and S-0025 wrote is on main already.
+
+### 2026-11-18T12:54:44Z alex
+Confirmed: option 1. provision.sh pushes the eight bundles from the checkout through SyncBundle and stops registering bytepunx/authstar-integration with signet. Options 2 and 3 are not taken. Archiving that repository stays the operator's. S-0031 goes to ready.
+
+### 2026-11-18T13:05:39Z agent-S-0031
+Resolved: Option 1 built: d2b975a makes provision.sh push the eight bundles from the checkout through SyncBundle; nothing registers bytepunx/authstar-integration with signet.

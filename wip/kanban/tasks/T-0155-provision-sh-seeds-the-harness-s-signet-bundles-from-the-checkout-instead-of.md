@@ -3,15 +3,36 @@ id: T-0155
 type: task
 nature: remediation
 title: provision.sh seeds the harness's signet bundles from the checkout instead of registering bytepunx/authstar-integration
-status: backlog
+status: done
 parent: S-0031
 owner: bytepunx
 created: 2026-11-14T10:09:52Z
-updated: 2026-11-14T10:09:52Z
-transitions: []
+updated: 2026-11-18T13:01:44Z
+transitions:
+  - to: ready
+    at: 2026-11-18T12:58:10Z
+    by: agent-S-0031
+  - to: in-progress
+    at: 2026-11-18T12:58:10Z
+    by: agent-S-0031
+  - to: done
+    at: 2026-11-18T13:01:44Z
+    by: agent-S-0031
 stream: S-0031
 tags: [integration, signet]
 touches: [integration/scripts/provision.sh, integration/scripts/lib.sh, integration/scripts/lib-secrets.sh, scripts/kluster-signet-push.mjs]
+usage:
+  source: log
+  seconds: 214
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 38
+      output: 8387
+      cache_read: 4432667
+      cache_write: 44455
+      cost: 1.3769
 ---
 # T-0155 provision.sh seeds the harness's signet bundles from the checkout instead of registering bytepunx/authstar-integration
 

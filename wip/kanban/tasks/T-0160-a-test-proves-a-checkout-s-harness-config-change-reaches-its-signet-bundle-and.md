@@ -3,16 +3,37 @@ id: T-0160
 type: task
 nature: remediation
 title: A test proves a checkout's harness config change reaches its signet bundle and that no harness script registers a git repository
-status: backlog
+status: done
 parent: S-0031
 owner: bytepunx
 created: 2026-11-14T10:10:02Z
-updated: 2026-11-14T10:10:02Z
-transitions: []
+updated: 2026-11-18T13:05:00Z
+transitions:
+  - to: ready
+    at: 2026-11-18T13:02:02Z
+    by: agent-S-0031
+  - to: in-progress
+    at: 2026-11-18T13:02:02Z
+    by: agent-S-0031
+  - to: done
+    at: 2026-11-18T13:05:00Z
+    by: agent-S-0031
 stream: S-0031
 tags: [integration, testing]
-touches: [scripts/harness-config.test.mjs, scripts/test.sh, scripts/README.md]
+touches: [scripts/harness-config.test.mjs, scripts/test.sh, scripts/README.md, system-flow.yaml]
 after: [T-0155]
+usage:
+  source: log
+  seconds: 178
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 40
+      output: 8786
+      cache_read: 4643768
+      cache_write: 46572
+      cost: 1.4425
 ---
 # T-0160 A test proves a checkout's harness config change reaches its signet bundle and that no harness script registers a git repository
 

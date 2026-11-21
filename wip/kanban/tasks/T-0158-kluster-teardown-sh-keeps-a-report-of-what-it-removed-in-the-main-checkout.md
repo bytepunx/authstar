@@ -3,15 +3,36 @@ id: T-0158
 type: task
 nature: remediation
 title: kluster-teardown.sh keeps a report of what it removed in the main checkout, where flai does not delete it
-status: backlog
+status: done
 parent: S-0028
 owner: bytepunx
 created: 2026-11-14T10:09:59Z
-updated: 2026-11-14T10:09:59Z
-transitions: []
+updated: 2026-11-18T13:05:22Z
+transitions:
+  - to: ready
+    at: 2026-11-18T13:01:47Z
+    by: agent-S-0028
+  - to: in-progress
+    at: 2026-11-18T13:01:47Z
+    by: agent-S-0028
+  - to: done
+    at: 2026-11-18T13:05:22Z
+    by: agent-S-0028
 stream: S-0028
 tags: [kluster, shell]
 touches: [scripts/kluster-teardown.sh, scripts/lib-kluster.sh]
+usage:
+  source: log
+  seconds: 215
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 29
+      output: 6752
+      cache_read: 2663527
+      cache_write: 37144
+      cost: 0.9443
 ---
 # T-0158 kluster-teardown.sh keeps a report of what it removed in the main checkout, where flai does not delete it
 

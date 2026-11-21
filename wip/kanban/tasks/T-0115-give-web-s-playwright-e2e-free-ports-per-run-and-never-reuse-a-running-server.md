@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 9
-      output: 1480
-      cache_read: 1330611
-      cache_write: 29248
-      cost: 0.528
+      input: 8
+      output: 1320
+      cache_read: 1326324
+      cache_write: 32145
+      cost: 0.5474
 ---
 # T-0115 Give web's Playwright e2e free ports per run and never reuse a running server
 

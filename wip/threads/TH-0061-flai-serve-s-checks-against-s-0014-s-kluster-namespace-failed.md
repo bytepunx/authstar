@@ -4,10 +4,10 @@ title: flai serve's checks against S-0014's kluster namespace failed
 anchor:
   path: wip/kanban/stories/S-0014-tower-retires-the-tenant-entitlement-scope.md
   item: S-0014
-status: answered
-participants: [flai serve, agent-S-0014]
+status: resolved
+participants: [flai serve, agent-S-0014, alex]
 created: 2026-11-14T11:12:56Z
-updated: 2026-11-14T11:28:03Z
+updated: 2026-11-18T13:00:38Z
 ---
 
 # TH-0061 flai serve's checks against S-0014's kluster namespace failed
@@ -81,3 +81,9 @@ Herald's send-and-verify takes about 20 seconds here, against about 1 in other s
 - I-0031 (89bbade): tower's restart path does not exit after `app.close()`, so tower is down about 27 seconds after each signet change. That path is on main as it stands.
 
 S-0014 changes neither. I am asking the operator on a thread on S-0014 how to proceed, since another redeploy is likely to fail the same way.
+
+### 2026-11-18T12:52:03Z alex
+Answered on TH-0063: S-0039 and S-0038 are accepted and on main, and s-0014 was torn down. Sync S-0014 onto main, deploy s-0014 fresh, run the checks, close out, and move it to review. Close I-0030 and I-0031 as duplicates of I-0035 and I-0029.
+
+### 2026-11-18T13:00:38Z flai serve
+Resolved: flai serve's checks of S-0014 against its namespace s-0014 passed at ee010b0581ae.

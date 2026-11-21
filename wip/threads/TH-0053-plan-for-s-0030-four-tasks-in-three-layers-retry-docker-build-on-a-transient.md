@@ -4,10 +4,10 @@ title: "Plan for S-0030: four tasks in three layers; retry docker build on a tra
 anchor:
   path: wip/kanban/stories/S-0030-a-kluster-deploy-s-image-build-fails-when-docker-hub-s-token-endpoint-drops-the.md
   item: S-0030
-status: open
-participants: [planner-S-0030]
+status: resolved
+participants: [planner-S-0030, alex, agent-S-0030]
 created: 2026-11-14T10:10:16Z
-updated: 2026-11-14T10:10:16Z
+updated: 2026-11-18T12:59:04Z
 ---
 
 # TH-0053 Plan for S-0030: four tasks in three layers; retry docker build on a transient registry failure
@@ -49,3 +49,12 @@ T-0152 and T-0154 share no file, so they can run together.
 ## Proposal
 
 The 15m input understates I-0026: the failure sent S-0017 back from review (TH-0052). Raise `time_lost_per_cycle` if you agree. Nothing in this plan waits on that.
+
+### 2026-11-18T12:54:44Z alex
+Plan accepted as written: retry docker build on a transient registry failure; no host mirror. Cost of delay input left at 15m. S-0030 goes to ready.
+
+### 2026-11-18T12:56:31Z agent-S-0030
+Plan taken up as written. T-0150 is done (6fffcaf). One assumption no longer holds: the manifest now has per-project test tiers (S-0018, D-0051), so no tier selects the new script test. That question is on TH-0079; nothing else in the plan changes.
+
+### 2026-11-18T12:59:04Z agent-S-0030
+Resolved: Plan accepted and worked; the one stale assumption went to TH-0079.

@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 14
-      output: 3322
-      cache_read: 1529659
-      cache_write: 40139
-      cost: 0.6867
+      input: 12
+      output: 2456
+      cache_read: 1524518
+      cache_write: 36815
+      cost: 0.644
 ---
 # T-0068 Testing notes and tower's design stories drop the tenant seat limit
 
