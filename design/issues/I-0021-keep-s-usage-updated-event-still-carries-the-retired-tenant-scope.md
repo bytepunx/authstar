@@ -2,12 +2,12 @@
 id: I-0021
 title: keep's usage-updated event still carries the retired tenant scope
 class: defect
-status: open
+status: closed
 count: 1
 cost: 15m
 first_reported: 2026-11-10T03:45:55Z
 last_reported: 2026-11-10T03:45:55Z
-updated: 2026-11-13T12:08:12Z
+updated: 2026-11-21T17:59:59Z
 ---
 
 # I-0021 keep's usage-updated event still carries the retired tenant scope
@@ -24,3 +24,4 @@ S-0005's T-0070 retired `{tenant}` from keep's entitlement events (ADR-0109). `k
 ## Remediation
 
 Story S-0026 remediates this issue, created from it at 2026-11-13T12:08:12Z.
+Closed 2026-11-21T17:59:59Z: S-0026 fixed it under ADR-0114: keep publishes entitlement.usage-updated with scope {account: accountId} and that account's own running total, with its sequence per account; the UsageScope type is gone, so no entitlement event type admits {tenant}; GET /tenants/{tenantSlug}/customer is removed; and the billing-reads specs seed {account} and {organization} records only. keep/spec/behavior/usage.spec.ts reproduces the cause with two accounts of one tenant. The {tenant} refusals and keep/src/report-tenant-scope.ts stay, as ADR-0109 requires.
