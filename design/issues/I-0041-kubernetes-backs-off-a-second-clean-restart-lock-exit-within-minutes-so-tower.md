@@ -7,7 +7,7 @@ count: 1
 cost: 5m
 first_reported: 2026-11-18T08:51:25Z
 last_reported: 2026-11-18T08:51:25Z
-updated: 2026-11-18T08:51:25Z
+updated: 2026-11-21T17:32:44Z
 ---
 
 # I-0041 Kubernetes backs off a second clean restart-lock exit within minutes, so tower stays down about 10s longer
@@ -28,3 +28,5 @@ The kubelet treats any container exit as a restart and backs off. It logged `Bac
 The hang S-0038 fixed (I-0029) is gone. Kubernetes' CrashLoop back-off (10s, then doubling, reset after 10 minutes up) still adds downtime when a service restarts for several signet changes in quick succession, as the golden path does. S-0039's waits cover it in the harness. Not measured beyond this one run.
 
 ## Remediation
+
+Story S-0042 remediates this issue, created from it at 2026-11-21T17:32:44Z.
