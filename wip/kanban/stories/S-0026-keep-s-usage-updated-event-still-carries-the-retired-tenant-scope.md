@@ -6,7 +6,7 @@ title: keep's usage-updated event still carries the retired tenant scope
 status: ready
 owner: bytepunx
 created: 2026-11-13T12:08:12Z
-updated: 2026-11-18T12:54:45Z
+updated: 2026-11-21T17:32:44Z
 transitions:
   - to: ready
     at: 2026-11-18T12:54:45Z
@@ -53,10 +53,10 @@ cost_of_delay:
   at: 2026-11-14T10:10:00Z
 forecast:
   duration: 1h
-  delivery: 2026-12-03T15:09:00Z
-  basis: "Its own forecast of 1h; 5th in the pull order with an in-progress limit of 4, behind S-0014, S-0022, S-0012, S-0007, S-0008 and S-0010."
+  delivery: 2026-12-06T19:57:00Z
+  basis: "Its own forecast of 1h; 5th in the pull order with an in-progress limit of 4, behind S-0012, S-0007, S-0008 and S-0010."
   by: flai
-  at: 2026-11-18T12:44:30Z
+  at: 2026-11-21T17:32:44Z
 finalized:
   by: bytepunx
   at: 2026-11-14T10:15:18Z
