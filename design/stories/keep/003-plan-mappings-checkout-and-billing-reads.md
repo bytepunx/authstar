@@ -1,6 +1,6 @@
 ---
 title: "Story 003: Plan Mappings, Checkout Sessions, and Billing Reads"
-updated: 2026-08-05
+updated: 2026-11-21
 status: draft
 ---
 # Story 003 — Plan Mappings, Checkout Sessions, and Billing Reads
@@ -75,9 +75,12 @@ admin-facing read/write surface those writes feed).
 
 ## Read-only billing surfaces
 
-### `GET /tenants/{tenantSlug}/customer` / `GET /tenants/{tenantSlug}/accounts/{accountId}/customer`
+### `GET /tenants/{tenantSlug}/accounts/{accountId}/customer`
 
 - [ ] Read-only — `customer` is always webhook-created (Story 001/002), never admin-created.
+- [ ] There is no tenant-scoped read: `GET /tenants/{tenantSlug}/customer` is retired with the
+      `{tenant}` scope
+      ([ADR 0114](../../adrs/0114-keep-s-usage-updated-event-is-scoped-to-the-reporting-account-and-the-tenant.md)).
 
 ### `GET /tenants/{tenantSlug}/subscriptions` / `GET .../subscriptions/{id}`
 

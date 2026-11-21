@@ -37,14 +37,9 @@ function toResponse<T extends { createdAt: string }>(state: T) {
 }
 
 const billingReadRoutes: FastifyPluginAsync = async function (app: FastifyInstance) {
-  app.get('/tenants/:tenantSlug/customer', { schema: { params: tenantParamsSchema }, preHandler: requirePermission('billing:read') }, async (request, reply) => {
-    const { tenantSlug } = request.params as { tenantSlug: string }
-    const instances = await app.consequent.find('customer', searchCriteria({ tenant: tenantSlug }))
-    const customer = instances.map((i) => i.state as unknown as CustomerState).find((c) => scopesEqual(c.scope, { tenant: tenantSlug }))
-    if (!customer) return reply.code(404).send()
-    return toResponse(customer)
-  })
-
+  // A customer is read per account only. The tenant-scoped read,
+  // `GET /tenants/:tenantSlug/customer`, is retired with the `{tenant}`
+  // scope (ADR-0109, ADR-0114): no write path creates such a customer.
   app.get('/tenants/:tenantSlug/accounts/:accountId/customer', { schema: { params: accountParamsSchema }, preHandler: requirePermission('billing:read') }, async (request, reply) => {
     const { tenantSlug, accountId } = request.params as { tenantSlug: string, accountId: string }
     const instances = await app.consequent.find('customer', searchCriteria({ tenant: tenantSlug }))

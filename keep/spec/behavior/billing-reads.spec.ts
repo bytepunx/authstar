@@ -18,17 +18,14 @@ describe('billing read surfaces -- API contract', () => {
     await t.app.close()
   })
 
-  describe('GET /tenants/:tenantSlug/customer', () => {
-    it('returns the tenant-scoped customer, 404 if none exists', async () => {
+  describe('GET /tenants/:tenantSlug/customer (retired, ADR-0114)', () => {
+    it('answers 404 even with an account-scoped customer on file -- the tenant-scoped read is gone', async () => {
       const headers = await t.headers({ permissions: ['billing:read'] })
-      const missing = await t.app.inject({ method: 'GET', url: '/tenants/acme/customer', headers })
-      expect(missing.statusCode).toBe(404)
+      await t.consequent.handle('cust_1', 'customer.create', { id: 'cust_1', tenant: 'acme', scope: { account: 'acct_1' }, stripeCustomerId: 'cus_1' })
 
-      await t.consequent.handle('cust_1', 'customer.create', { id: 'cust_1', tenant: 'acme', scope: { tenant: 'acme' }, stripeCustomerId: 'cus_1' })
-
-      const found = await t.app.inject({ method: 'GET', url: '/tenants/acme/customer', headers })
-      expect(found.statusCode).toBe(200)
-      expect(found.json().stripeCustomerId).toBe('cus_1')
+      expect(t.app.hasRoute({ method: 'GET', url: '/tenants/:tenantSlug/customer' })).toBe(false)
+      const response = await t.app.inject({ method: 'GET', url: '/tenants/acme/customer', headers })
+      expect(response.statusCode).toBe(404)
     })
   })
 
@@ -82,11 +79,11 @@ describe('billing read surfaces -- API contract', () => {
     it('lists refunds and disputes, read-only, scoped to the tenant', async () => {
       const headers = await t.headers({ permissions: ['billing:read'] })
       await t.consequent.handle('re_1', 'refund.create', {
-        stripeRefundId: 're_1', tenant: 'acme', scope: { tenant: 'acme' },
+        stripeRefundId: 're_1', tenant: 'acme', scope: { account: 'acct_1' },
         stripeChargeId: 'ch_1', amount: 500, currency: 'usd', reason: 'requested_by_customer', refundedAt: '2026-01-01T00:00:00.000Z',
       })
       await t.consequent.handle('dp_1', 'dispute.create', {
-        stripeDisputeId: 'dp_1', tenant: 'acme', scope: { tenant: 'acme' },
+        stripeDisputeId: 'dp_1', tenant: 'acme', scope: { organization: 'org_1' },
         stripeChargeId: 'ch_2', amount: 750, currency: 'usd', reason: 'fraudulent',
       })
 
@@ -141,7 +138,7 @@ describe('billing read surfaces -- API contract', () => {
 
   it('rejects with 403 for billing:manage alone -- these reads need billing:read specifically (Story 007)', async () => {
     const headers = await t.headers({ permissions: ['billing:manage'] })
-    const response = await t.app.inject({ method: 'GET', url: '/tenants/acme/customer', headers })
+    const response = await t.app.inject({ method: 'GET', url: '/tenants/acme/accounts/acct_1/customer', headers })
     expect(response.statusCode).toBe(403)
   })
 

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import buildTestApp, { type TestApp } from '../lib/test-app.js'
+import { searchCriteria } from '../../src/lib/consequent-types.js'
 
 // Behavior tier: the public HTTP contract for
 // design/stories/keep/002-stripe-webhook-handling.md. Signature
@@ -174,8 +175,8 @@ describe('stripe webhook handling -- API contract', () => {
       expect(t.publisher.published).toHaveLength(0)
       const subscriptions = await t.app.inject({ method: 'GET', url: '/tenants/acme/subscriptions', headers: readHeaders })
       expect(subscriptions.json()).toHaveLength(0)
-      const customer = await t.app.inject({ method: 'GET', url: '/tenants/acme/customer', headers: readHeaders })
-      expect(customer.statusCode).toBe(404)
+      const customers = await t.consequent.find('customer', searchCriteria({ tenant: 'acme' }))
+      expect(customers).toHaveLength(0)
     })
 
     it('takes the scope of the customer keep already knows when the metadata has none', async () => {
