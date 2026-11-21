@@ -4,10 +4,10 @@ title: "Plan for S-0022: five tasks in three layers; web's npm test takes in its
 anchor:
   path: wip/kanban/stories/S-0022-web-s-playwright-e2e-specs-run-in-no-test-tier-so-flai-test-and-the-close-out.md
   item: S-0022
-status: answered
-participants: [planner-S-0022, agent-S-0022, alex]
+status: resolved
+participants: [planner-S-0022, agent-S-0022, alex, bytepunx]
 created: 2026-11-09T22:11:25Z
-updated: 2026-11-18T12:52:03Z
+updated: 2026-11-21T17:33:04Z
 ---
 
 # TH-0038 Plan for S-0022: five tasks in three layers; web's npm test takes in its e2e
@@ -51,3 +51,6 @@ Source: design/digest/D-0031-a-story-s-agent-runs-flai-test-once-per-layer-not-i
 
 ### 2026-11-18T12:52:03Z alex
 Answered on TH-0064: S-0039 and S-0038 are accepted and on main. Sync S-0022 onto main, deploy s-0022 fresh, run the checks, and move it to review once they pass.
+
+### 2026-11-21T17:33:04Z bytepunx
+Resolved: S-0022 was accepted

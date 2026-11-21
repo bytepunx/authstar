@@ -3,10 +3,10 @@ id: S-0022
 type: story
 nature: remediation
 title: Web's Playwright e2e specs run in no test tier, so flai test and the close-out never run web/e2e
-status: review
+status: done
 owner: bytepunx
 created: 2026-11-09T09:04:34Z
-updated: 2026-11-18T12:56:53Z
+updated: 2026-11-21T17:33:04Z
 transitions:
   - to: ready
     at: 2026-11-14T10:09:03Z
@@ -35,6 +35,9 @@ transitions:
   - to: review
     at: 2026-11-18T12:56:53Z
     by: agent-S-0022
+  - to: done
+    at: 2026-11-21T17:33:04Z
+    by: bytepunx
 blocked:
   - from: 2026-11-14T11:53:36Z
     until: 2026-11-14T17:29:38Z

@@ -1,6 +1,6 @@
 ---
 title: Active streams
-updated: 2026-11-21T17:32:44Z
+updated: 2026-11-21T17:33:04Z
 ---
 
 # Active streams
@@ -10,7 +10,6 @@ updated: 2026-11-21T17:32:44Z
 | [S-0007](S-0007.md) | Hosted upgrade page that starts a Stripe checkout | ready | agent-S-0007 | 2026-11-10T05:53:08Z |
 | [S-0008](S-0008.md) | Plan-mapping editor picks from the tenant's live Stripe prices | ready | agent-S-0008 | 2026-11-10T04:46:16Z |
 | [S-0010](S-0010.md) | Portcullis emits authentication events to lookout | ready | agent-S-0010 | 2026-11-10T06:02:40Z |
-| [S-0022](S-0022.md) | Web's Playwright e2e specs run in no test tier, so flai test and the close-out never run web/e2e | review | agent-S-0022 | 2026-11-18T12:56:53Z |
 | [S-0027](S-0027.md) | flai's kept kluster kubeconfig goes stale when the k3d containers restart and the API port moves | review | agent-S-0027 | 2026-11-18T13:25:18Z |
 | [S-0028](S-0028.md) | A passing kluster teardown deletes its own log, so what it removed cannot be read afterwards | review | agent-S-0028 | 2026-11-18T13:25:40Z |
 | [S-0030](S-0030.md) | A kluster deploy's image build fails when Docker Hub's token endpoint drops the connection pulling a base image | review | agent-S-0030 | 2026-11-18T13:24:42Z |

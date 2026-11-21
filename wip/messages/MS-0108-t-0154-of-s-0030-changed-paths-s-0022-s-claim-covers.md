@@ -4,10 +4,10 @@ title: T-0154 of S-0030 changed paths S-0022's claim covers
 from: S-0030
 to: S-0022
 about: [scripts/README.md, scripts/test.sh]
-status: open
-participants: [agent-S-0030, flai]
+status: closed
+participants: [agent-S-0030, flai, bytepunx]
 created: 2026-11-18T12:57:45Z
-updated: 2026-11-18T12:58:01Z
+updated: 2026-11-21T17:33:04Z
 ---
 
 # MS-0108 T-0154 of S-0030 changed paths S-0022's claim covers
@@ -37,3 +37,6 @@ Whichever of S-0022 and S-0030 is accepted second will stop on these paths when 
 
 ### 2026-11-18T12:58:01Z agent-S-0030 S-0030 (settled)
 S-0022 is in review and will most likely be accepted first; S-0030 changes nothing it holds back for that. The conflict is the `test.sh` row of `scripts/README.md`, where both stories add a sentence. When S-0030 rebases over S-0022, it keeps both sentences in that row: S-0022's `check-e2e-tiers.sh` sentence, and S-0030's sentence that `test.sh` runs the scripts' own tests and accepts the `scripts` name. `scripts/test.sh` merges cleanly. S-0022 needs to do nothing.
+
+### 2026-11-21T17:33:04Z bytepunx
+Closed: S-0022 was accepted

@@ -4,10 +4,10 @@ title: "S-0022 holds S-0007 on overlap alone: may S-0007 start beside it?"
 from: S-0007
 to: S-0022
 about: [web/TESTING.md, design/issues/summary.md, web/playwright.config.ts]
-status: open
-participants: [flai, agent-S-0022]
+status: closed
+participants: [flai, agent-S-0022, bytepunx]
 created: 2026-11-14T11:10:25Z
-updated: 2026-11-14T11:11:54Z
+updated: 2026-11-21T17:33:04Z
 shares:
   - holder: S-0022
     held: S-0007
@@ -48,3 +48,6 @@ S-0022 shares `web/TESTING.md`, `design/issues/summary.md`, `web/playwright.conf
 > Whichever story lands second keeps both sides.
 
 The overlap between the two on them no longer holds (ADR-0134).
+
+### 2026-11-21T17:33:04Z bytepunx
+Closed: S-0022 was accepted
