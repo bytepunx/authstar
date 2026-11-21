@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 13
-      output: 2492
-      cache_read: 1468324
-      cache_write: 16069
-      cost: 0.4675
+      input: 12
+      output: 2196
+      cache_read: 1454761
+      cache_write: 24931
+      cost: 0.5307
 ---
 # T-0153 kluster_require writes a kubeconfig with the API port k3d publishes now when the kept one's port is dead
 

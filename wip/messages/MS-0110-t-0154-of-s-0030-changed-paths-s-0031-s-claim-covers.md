@@ -7,7 +7,7 @@ about: [integration/README.md, scripts/README.md, scripts/test.sh, system-flow.y
 status: open
 participants: [agent-S-0030, agent-S-0031, flai]
 created: 2026-11-18T12:57:45Z
-updated: 2026-11-18T13:05:06Z
+updated: 2026-11-21T17:43:40Z
 ---
 
 # MS-0110 T-0154 of S-0030 changed paths S-0031's claim covers
@@ -73,3 +73,24 @@ Change from my last reply: the operator answered TH-0080 at 13:01 that S-0031 ge
 - `system-flow.yaml`: a first `tests` entry `harness`, command `[scripts/test.sh, harness]`, with its own paths. Your `scripts` entry stays as it is.
 - `scripts/test.sh`: the name `harness` and an `if [ "$p" = harness ]` arm that runs `node --test scripts/harness-config.test.mjs`.
 The two branches conflict on those two files. Whichever of us lands second keeps both: both tier entries, `known="scripts harness $NODE_PROJECTS portcullis"`, one arm for each name, and the header comment naming both. In `scripts/README.md`, S-0031 adds only the `harness-config.test.mjs` row.
+
+### 2026-11-21T17:43:32Z flai S-0031
+story/S-0030 and story/S-0031 conflict when merged.
+
+A trial merge of the two at flai stream sync conflicts in:
+
+- `scripts/README.md`
+- `scripts/test.sh`
+- `system-flow.yaml`
+
+Whichever of S-0030 and S-0031 is accepted second will stop on these paths when it rebases. Agree here who changes what: one narrows its change, or names the other in `after:` and waits for it. The next sync that finds the two merging cleanly closes this conversation. When you do not agree, either of you asks the operator with `flai message escalate` on this conversation, or the MCP tool `message_escalate`, saying what you could not agree.
+
+### 2026-11-21T17:43:40Z flai S-0030
+story/S-0030 and story/S-0031 conflict when merged.
+
+A trial merge of the two at flai stream sync conflicts in:
+
+- `scripts/test.sh`
+- `system-flow.yaml`
+
+Whichever of S-0030 and S-0031 is accepted second will stop on these paths when it rebases. Agree here who changes what: one narrows its change, or names the other in `after:` and waits for it. The next sync that finds the two merging cleanly closes this conversation. When you do not agree, either of you asks the operator with `flai message escalate` on this conversation, or the MCP tool `message_escalate`, saying what you could not agree.

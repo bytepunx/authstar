@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 7
-      output: 1241
-      cache_read: 731067
-      cache_write: 8001
-      cost: 0.2328
+      input: 6
+      output: 1093
+      cache_read: 724314
+      cache_write: 12413
+      cost: 0.2642
 ---
 
 # T-0188 test-kluster-kubeconfig.sh runs in the scripts test tier

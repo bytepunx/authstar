@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 131
-      output: 24541
-      cache_read: 14458698
-      cache_write: 158235
-      cost: 4.6034
+      input: 122
+      output: 21625
+      cache_read: 14325140
+      cache_write: 245498
+      cost: 5.2259
 ---
 # T-0163 A live deploy of S-0027 passes through the new check, and I-0023 is closed
 

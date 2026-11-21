@@ -3,10 +3,10 @@ id: S-0030
 type: story
 nature: remediation
 title: A kluster deploy's image build fails when Docker Hub's token endpoint drops the connection pulling a base image
-status: review
+status: in-progress
 owner: bytepunx
 created: 2026-11-14T09:30:31Z
-updated: 2026-11-18T13:24:49Z
+updated: 2026-11-21T17:43:22Z
 transitions:
   - to: ready
     at: 2026-11-18T12:54:44Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-11-18T13:24:49Z
     by: agent-S-0030
+  - to: in-progress
+    at: 2026-11-21T17:43:22Z
+    by: flai
 tags: []
 touches: [scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/test.sh, scripts/README.md, integration/README.md, design/issues/I-0026-a-kluster-deploy-s-image-build-fails-when-docker-hub-s-token-endpoint-drops-the.md, design/issues/summary.md, system-flow.yaml]
 agent:
@@ -125,3 +128,4 @@ Figures:
 
 - Forecast: flai gave 12m (79 s per unit over 5 done remediation stories, size 9). Raised to 1h30m: the close-out runs the `integration` and `smoke` tiers on every story, and showing criterion 1 live takes a kluster deploy of eight image builds under a 30m timeout. Delivery stays flai's, 2026-11-16T22:10:00Z, which the pull order sets (14th, in-progress limit 4).
 - Cost of delay value: 37.50 USD a week, as `flai cod` works it out from the input flai set: 15m lost per 168h cycle at 150 USD an hour. It stands. The instance also sent S-0017 back from review (TH-0052), which costs more than 15m, but the input is the operator's to raise.
+- 2026-11-21T17:43:22Z: moved to in-progress: rebase and resolve job S-0030-20261121T174321Z: the rebase of story/S-0030 onto main stopped on conflicts in scripts/README.md, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0030

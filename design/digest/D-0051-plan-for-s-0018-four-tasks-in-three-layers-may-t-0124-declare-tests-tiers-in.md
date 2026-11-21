@@ -9,7 +9,7 @@ date: 2026-11-15
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0030, S-0031, TH-0053, TH-0079, TH-0080]
 ---
 
 # D-0051 Plan for S-0018: four tasks in three layers; may T-0124 declare tests tiers in system-flow.yaml: S-0018 is in progress (agent-S-0018)

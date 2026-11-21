@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 22
-      output: 4064
-      cache_read: 2394618
-      cache_write: 26207
-      cost: 0.7624
+      input: 20
+      output: 3581
+      cache_read: 2372499
+      cache_write: 40659
+      cost: 0.8655
 ---
 # T-0159 scripts/README.md and integration/README.md say the kluster scripts follow a moved API port themselves
 

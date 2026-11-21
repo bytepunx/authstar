@@ -3,10 +3,10 @@ id: S-0027
 type: story
 nature: remediation
 title: flai's kept kluster kubeconfig goes stale when the k3d containers restart and the API port moves
-status: review
+status: done
 owner: bytepunx
 created: 2026-11-14T08:26:32Z
-updated: 2026-11-18T13:25:25Z
+updated: 2026-11-21T17:43:50Z
 transitions:
   - to: ready
     at: 2026-11-18T12:54:44Z
@@ -17,9 +17,18 @@ transitions:
   - to: review
     at: 2026-11-18T13:25:25Z
     by: agent-S-0027
+  - to: in-progress
+    at: 2026-11-21T17:36:41Z
+    by: flai
+  - to: review
+    at: 2026-11-21T17:43:31Z
+    by: agent-S-0027
+  - to: done
+    at: 2026-11-21T17:43:50Z
+    by: bytepunx
 tags: []
 topics: [kluster, integration, testing]
-touches: [scripts/lib-kluster.sh, scripts/test-kluster-kubeconfig.sh, scripts/README.md, integration/README.md, design/issues/I-0023-flai-s-kept-kluster-kubeconfig-goes-stale-when-the-k3d-containers-restart-and.md, design/issues/summary.md, scripts/test.sh, system-flow.yaml, design/issues/I-0044-flai-verify-panics-with-a-nil-pointer-dereference-when-its-close-out-job-is.md]
+touches: [scripts/lib-kluster.sh, scripts/test-kluster-kubeconfig.sh, scripts/README.md, integration/README.md, design/issues/I-0023-flai-s-kept-kluster-kubeconfig-goes-stale-when-the-k3d-containers-restart-and.md, design/issues/summary.md, scripts/test.sh, system-flow.yaml, design/issues/I-0044-flai-verify-panics-with-a-nil-pointer-dereference-when-its-close-out-job-is.md, design/issues/I-0047-flai-serve-sends-a-story-back-from-review-when-its-own-restart-cancels-the.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -27,20 +36,23 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1848
+  seconds: 2259
   priced_by: harness
   turns:
     - day: 2026-11-18
       ceremony: 1
       hand_edits: 2
       work: 122
+    - day: 2026-11-21
+      ceremony: 1
+      work: 23
   models:
     - model: claude-opus-5-5
-      input: 296
-      output: 55473
-      cache_read: 32682970
-      cache_write: 357680
-      cost: 10.4056
+      input: 348
+      output: 61787
+      cache_read: 40929706
+      cache_write: 701436
+      cost: 14.9315
   strategic:
     - kind: planner
       seconds: 2
@@ -53,15 +65,15 @@ usage:
           cache_write: 5253
           cost: 0.0829
     - kind: orchestrator
-      seconds: 40
+      seconds: 73
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 16
-          output: 111
-          cache_read: 591216
-          cache_write: 84781
-          cost: 0.7585
+          input: 42
+          output: 396
+          cache_read: 1293230
+          cache_write: 168994
+          cost: 1.63
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 40m
@@ -128,3 +140,4 @@ Figures:
 
 - Forecast 1h, up from flai's 11m: four tasks, a new shell test with fakes, one live `kluster_deploy` job of about 3m, and a close-out of about 7m (S-0006's took 6m55s). T-0136, a smaller change to the same function, took 6m alone. Delivery stays flai's, 2026-11-16T21:51:00Z, from the pull order.
 - Cost of delay 100 USD a week, as `flai cod` worked it from the operator's input of 40m lost per cycle at 150 USD an hour. It stands: each port move fails every kluster job until someone runs `flai kluster up`.
+- 2026-11-21T17:36:41Z: moved to in-progress: flai serve's checks of S-0027 against its kluster namespace ended cancelled, at the check golden-path, at commit f224550bf7d9

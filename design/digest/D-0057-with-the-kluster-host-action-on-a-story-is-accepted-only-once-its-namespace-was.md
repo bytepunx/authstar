@@ -2,7 +2,7 @@
 id: D-0057
 title: With the kluster host action on, a story is accepted only once its namespace was deployed and its checks passed at its branch head, even when it changes no service code
 kind: decision
-sources: [S-0024, TH-0074, TH-0063]
+sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064]
 topics: [kluster, workflow, review, all]
 paths: [system-flow.yaml, integration/scripts/scenario-golden-path.sh]
 date: 2026-11-15
@@ -20,6 +20,8 @@ That advisory did not carry it through acceptance. When the operator asked for t
 
 S-0024's agent redeployed rather than ask for `--without-kluster`. Its first deploy at 05535bd failed the golden path on the restart-lock hang (D-0052); the redeploy at 738ae9f passed deploy and checks, and the close-out then passed every step, kluster included.
 
+S-0022, which changed only the test tier, CI, and web's Playwright config, met the same rule. Its narrative's Decisions: "Did not deploy namespace s-0022: S-0022 changes the test tier, CI and web's Playwright config, none of which the cluster runs". flai serve deployed and checked it in review all the same, and its failing checks sent it back each time (TH-0064). It reached acceptance only after a fresh deploy passed its checks on 2026-11-18 (D-0056).
+
 So a story whose change cannot show in its namespace still needs a passing deploy and checks at its head before review, or the operator's explicit `--without-kluster`. The operator gave that for S-0014 on TH-0063, whose golden path failed every run in tower's restart window (D-0056).
 
 The operator, bytepunx, answered TH-0063 again at 2026-11-15T19:50:38Z.
@@ -30,4 +32,4 @@ The answer:
 1
 ```
 
-Source: S-0024, TH-0074, TH-0063.
+Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064.

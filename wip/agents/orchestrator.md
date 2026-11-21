@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 112.2375
-accrued_seconds: 7044
-tasks_completed: 365
-last_run: 2026-11-18T13:32:15Z
+accrued_cost: 113.7431
+accrued_seconds: 7128
+tasks_completed: 371
+last_run: 2026-11-21T17:38:21Z
 ---
 
 # Orchestrator activity
@@ -2567,6 +2567,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 10
 - Cost: 0.1233 USD, estimated
 
+### 2026-11-21T17:33:31Z
+
+- Summary: Release-due on S-0014 and S-0022: did not evaluate or publish, because system-flow.yaml has no orchestration block, so publish is off (the pack's figures: judgement policy, not met, 2 accepted stories unreleased, 25 USD/week, S-0014 unvalued).
+- Items: S-0014, S-0022
+- Seconds: 14
+- Cost: 0.3305 USD, estimated
+
+### 2026-11-21T17:33:44Z
+
+- Summary: I published nothing for S-0014 and S-0022. `system-flow.yaml` has no `orchestration` block, which leaves every permission off, `publish` included. With `publish` off, I'm not allowed to judge or publish a release.
+- Items: none
+- Seconds: 13
+- Cost: 0.1136 USD, estimated
+
+### 2026-11-21T17:37:30Z
+
+- Summary: TH-0083 (S-0027's kluster checks cancelled by flai serve's own self-upgrade restart) left to the operator: system-flow.yaml has no orchestration block, so answer_threads is off; agent-S-0027 recorded I-0047 and is redeploying with kluster_deploy, and a passing checks run resolves the thread.
+- Items: S-0027
+- Seconds: 15
+- Cost: 0.4174 USD, estimated
+
+### 2026-11-21T17:37:42Z
+
+- Summary: I didn't reply on TH-0083. `system-flow.yaml` has no `orchestration` block, so every permission is off, including `answer_threads`. I logged that decision in `wip/agents/orchestrator.md`.
+- Items: none
+- Seconds: 12
+- Cost: 0.0985 USD, estimated
+
+### 2026-11-21T17:38:09Z
+
+- Summary: TH-0083 (S-0027 checks cancelled by flai serve's auto-upgrade restart): left alone. system-flow.yaml has no orchestration block, so answer_threads and every other permission are off. The thread asks no question: agent-S-0027 recorded I-0047 and is redeploying at its head, and a passing checks run resolves the thread.
+- Items: S-0027
+- Seconds: 18
+- Cost: 0.4541 USD, estimated
+
+### 2026-11-21T17:38:21Z
+
+- Summary: I left TH-0083 alone and did nothing else.
+- Items: none
+- Seconds: 12
+- Cost: 0.0915 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -2788,3 +2830,8 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 
 - Call: `flai accept S-0027 --by orchestrator --verified ad6fe7754b6aedd0d4165cac5e220d299c308fb8 --dry-run`
 - Needs: orchestration.permissions.accept_reviews
+
+### 2026-11-21T17:38:03Z
+
+- Call: `flai config get orchestration`
+- Needs: none

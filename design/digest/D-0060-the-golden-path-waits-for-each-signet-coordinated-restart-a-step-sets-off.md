@@ -2,9 +2,9 @@
 id: D-0060
 title: The golden path waits for each signet-coordinated restart a step sets off, through lib.sh's wait_for_signet_restart, before its next step (I-0035, fixed by S-0039)
 kind: cause
-sources: [I-0035, S-0039]
+sources: [I-0035, S-0039, I-0030]
 topics: [integration, kluster, testing, signet, tower, herald, shell]
-paths: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, integration/README.md, design/issues/I-0035-golden-path-s-login-races-tower-s-restart-after-tenant-provisioning-changes-its.md]
+paths: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, integration/README.md, design/issues/I-0035-golden-path-s-login-races-tower-s-restart-after-tenant-provisioning-changes-its.md, design/issues/I-0030-the-golden-path-logs-in-while-tower-s-signet-coordinated-restart-after.md]
 date: 2026-11-18
 status: active
 absorbed_by: ""
@@ -25,8 +25,10 @@ How the wait works, from S-0039's narrative under Decisions:
 - With no restart begun within a 45s settle window (`SIGNET_RESTART_SETTLE_SECONDS`), it goes on, so a rerun that changes no bundle passes. Once begun, it waits up to 120s (`SIGNET_RESTART_TIMEOUT_SECONDS`) for the marker to change and every container to be Ready, and dies naming the workload otherwise.
 - Step 1 waits for tower and portcullis, because `tower/src/routes/provisioning.ts` pushes to both. Step 5 waits for herald and tower, because `herald/src/routes/operator-rotate-keys.ts` pushes to both.
 
-Verified on `s-0039` at 19867b9: the first checks run against fresh tenant state passed 11/11 after waiting 41s for tower's post-provisioning restart, and a rerun with no redeploy passed 11/11. I-0030, recorded on `story/S-0014`, is the same defect, to be closed as a duplicate of I-0035 when S-0014 lands.
+Verified on `s-0039` at 19867b9: the first checks run against fresh tenant state passed 11/11 after waiting 41s for tower's post-provisioning restart, and a rerun with no redeploy passed 11/11.
+
+I-0030, recorded on `story/S-0014`, is the same defect. Its recorded fix: "Duplicate of I-0035, which S-0039 fixed and closed: the golden path now waits for the signet-coordinated restarts it triggers (operator on TH-0063, 2026-11-18)." S-0014, synced onto main with S-0039, then passed its golden path on a fresh `s-0014` deploy (TH-0063, D-0056).
 
 A step that newly changes a service's signet bundle should call the same helper for each workload it changes, rather than sleep or retry. The golden-path failures in tower's restart window that D-0056 and D-0052 describe should no longer occur after step 1 or step 5 once a story's branch has S-0039.
 
-Source: I-0035, S-0039.
+Source: I-0035, S-0039, I-0030.

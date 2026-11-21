@@ -2,7 +2,7 @@
 id: D-0048
 title: "A story namespace deployed before S-0017's portcullis fix must be torn down and redeployed: its first-admin invite was never redeemed, so golden-path step 6 answers 403 missing analytics:read"
 kind: decision
-sources: [S-0006, S-0017]
+sources: [S-0006, S-0017, S-0022, TH-0064]
 topics: [kluster, integration, portcullis, all]
 paths: [integration/scripts/scenario-golden-path.sh, integration/README.md]
 date: 2026-11-14
@@ -18,6 +18,8 @@ S-0017 fixed portcullis so it sends tower the login's email, which lets the gold
 
 S-0006 met this on `s-0006` after S-0017 landed. Its narrative's Decisions: "Tore down and redeployed `s-0006` before the passing run: its account predated S-0017's portcullis fix, so its first-admin invite was never redeemed and step 6 answered 403 missing analytics:read."
 
-So when golden-path step 6 answers 403 for a missing `analytics:read` on a namespace that was first deployed before S-0017's acceptance (2026-11-14), ask flai serve for a teardown and then a deploy (`kluster_teardown`, `kluster_deploy`, D-0026), not a redeploy alone. The stories in progress across that date, S-0007, S-0008, and S-0010 among them, may have such a namespace.
+S-0022 met it on `s-0022` on 2026-11-18. That namespace's admin account was made on 2026-11-14, in runs where the login hit tower's restart window (D-0056), so its invite was never redeemed either. Its fourth checks run passed steps 1 to 5 and failed step 6 with the same 403. Its narrative's Decisions: "Tore down s-0022 rather than redeploy in place: its admin account was made on 2026-11-14 before an invite was redeemed, so step 6's 403 missing analytics:read would repeat on every redeploy (D-0048)." It deployed fresh after the operator's answer on TH-0064, and its checks passed.
 
-Source: S-0006, S-0017.
+So when golden-path step 6 answers 403 for a missing `analytics:read`, ask flai serve for a teardown and then a deploy (`kluster_teardown`, `kluster_deploy`, D-0026), not a redeploy alone. That holds for a namespace first deployed before S-0017's acceptance (2026-11-14), and for any namespace whose first login failed before the invite was redeemed. The stories in progress across that date, S-0007, S-0008, and S-0010 among them, may have such a namespace.
+
+Source: S-0006, S-0017, S-0022, TH-0064.

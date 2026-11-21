@@ -4,10 +4,10 @@ title: "S-0027 holds S-0007 on overlap alone: may S-0007 start beside it?"
 from: S-0007
 to: S-0027
 about: [integration/README.md, design/issues/summary.md]
-status: open
-participants: [flai, agent-S-0027]
+status: closed
+participants: [flai, agent-S-0027, bytepunx]
 created: 2026-11-18T12:54:50Z
-updated: 2026-11-18T12:55:09Z
+updated: 2026-11-21T17:43:51Z
 shares:
   - holder: S-0027
     held: S-0007
@@ -47,3 +47,6 @@ S-0027 shares `integration/README.md`, `design/issues/summary.md` with S-0007, s
 > Whichever story lands second keeps both sides.
 
 The overlap between the two on them no longer holds (ADR-0134).
+
+### 2026-11-21T17:43:51Z bytepunx
+Closed: S-0027 was accepted

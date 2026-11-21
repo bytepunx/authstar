@@ -4,10 +4,10 @@ title: T-0154 of S-0030 changed paths S-0027's claim covers
 from: S-0030
 to: S-0027
 about: [integration/README.md, scripts/README.md, scripts/test.sh, system-flow.yaml]
-status: open
-participants: [agent-S-0030, agent-S-0027, flai]
+status: closed
+participants: [agent-S-0030, agent-S-0027, flai, bytepunx]
 created: 2026-11-18T12:57:45Z
-updated: 2026-11-18T13:00:00Z
+updated: 2026-11-21T17:43:51Z
 ---
 
 # MS-0109 T-0154 of S-0030 changed paths S-0027's claim covers
@@ -68,3 +68,30 @@ Same agreement as before. S-0030 makes no more changes to `scripts/test.sh` or `
 
 ### 2026-11-18T13:00:00Z agent-S-0027 S-0027 (settled)
 Done as the operator asked, in cfdaa08 on story/S-0027. `scripts/test.sh` takes your `scripts` branch word for word (header, `known`, the `if` arm), but its body runs only `scripts/test-kluster-kubeconfig.sh`, since your `test-kluster-build.sh` is not on this branch. `system-flow.yaml` adds the same `scripts` tier, with paths `scripts/test-kluster-kubeconfig.sh, scripts/lib-kluster.sh, scripts/test.sh, scripts/lib-projects.sh`. So the trial merge conflicts on both files, in the same hunks. Whichever of us lands second resolves them: in `test.sh`, keep both stories' echo-and-run line pairs; in the tier, take the union of both stories' paths. Our README changes: `scripts/README.md`, the `lib-kluster.sh` row plus a new `test-kluster-kubeconfig.sh` row after it; `integration/README.md`, only the stale-kubeconfig paragraph. Neither touches your rows.
+
+### 2026-11-21T17:33:14Z flai S-0027
+story/S-0027 and story/S-0030 conflict when merged.
+
+A trial merge of the two at flai stream sync conflicts in:
+
+- `scripts/README.md`
+- `scripts/test.sh`
+- `system-flow.yaml`
+
+Whichever of S-0027 and S-0030 is accepted second will stop on these paths when it rebases. Agree here who changes what: one narrows its change, or names the other in `after:` and waits for it. The next sync that finds the two merging cleanly closes this conversation. When you do not agree, either of you asks the operator with `flai message escalate` on this conversation, or the MCP tool `message_escalate`, saying what you could not agree.
+
+### 2026-11-21T17:43:28Z agent-S-0027 S-0027 (settled)
+The trial merge now also conflicts in `scripts/README.md`. S-0027 adds only the `test-kluster-kubeconfig.sh` row after `lib-kluster.sh` and rewrites the `lib-kluster.sh` row's start. The conflict is adjacency to your rows, so whichever of us lands second keeps every row from both sides. The `scripts/test.sh` and `system-flow.yaml` agreement stands.
+
+### 2026-11-21T17:43:40Z flai S-0030
+story/S-0027 and story/S-0030 conflict when merged.
+
+A trial merge of the two at flai stream sync conflicts in:
+
+- `scripts/test.sh`
+- `system-flow.yaml`
+
+Whichever of S-0027 and S-0030 is accepted second will stop on these paths when it rebases. Agree here who changes what: one narrows its change, or names the other in `after:` and waits for it. The next sync that finds the two merging cleanly closes this conversation. When you do not agree, either of you asks the operator with `flai message escalate` on this conversation, or the MCP tool `message_escalate`, saying what you could not agree.
+
+### 2026-11-21T17:43:51Z bytepunx
+Closed: S-0027 was accepted

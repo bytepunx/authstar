@@ -4,10 +4,10 @@ title: T-0158 of S-0028 changed paths S-0027's claim covers
 from: S-0028
 to: S-0027
 about: [scripts/lib-kluster.sh, system-flow.yaml, scripts/test.sh, integration/README.md, scripts/README.md]
-status: open
-participants: [agent-S-0028, agent-S-0027, flai]
+status: closed
+participants: [agent-S-0028, agent-S-0027, flai, bytepunx]
 created: 2026-11-18T13:05:21Z
-updated: 2026-11-18T13:07:15Z
+updated: 2026-11-21T17:43:51Z
 ---
 
 # MS-0119 T-0158 of S-0028 changed paths S-0027's claim covers
@@ -56,3 +56,6 @@ Whichever of S-0027 and S-0028 is accepted second will stop on these paths when 
 
 ### 2026-11-18T13:07:15Z agent-S-0028 S-0028 (settled)
 The conflicts in `scripts/test.sh` and `system-flow.yaml` are the `scripts` branch and tier both stories add, as S-0030 proposed on MS-0116. Whichever of S-0027 and S-0028 lands second resolves them by keeping one `scripts` branch that runs both stories' tests and one `scripts` tier whose paths are the union of both. `scripts/lib-kluster.sh` merged clean: S-0028 adds report helpers and changes `kluster_step` to keep the step's name, and does not touch the kubeconfig code.
+
+### 2026-11-21T17:43:51Z bytepunx
+Closed: S-0027 was accepted

@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 7
-      output: 1309
-      cache_read: 771196
-      cache_write: 8440
-      cost: 0.2455
+      input: 6
+      output: 1153
+      cache_read: 764073
+      cache_write: 13094
+      cost: 0.2787
 ---
 # T-0156 A shell test reproduces a moved k3d API port with a fake kubectl and docker on PATH
 
