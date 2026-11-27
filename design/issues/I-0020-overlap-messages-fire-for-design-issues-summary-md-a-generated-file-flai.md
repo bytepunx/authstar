@@ -3,11 +3,11 @@ id: I-0020
 title: Overlap messages fire for design/issues/summary.md, a generated file flai regenerates at every rebase
 class: efficiency
 status: open
-count: 3
+count: 4
 cost: 5m
 first_reported: 2026-11-09T21:21:20Z
-last_reported: 2026-11-10T05:24:46Z
-updated: 2026-11-10T05:24:46Z
+last_reported: 2026-11-27T23:36:44Z
+updated: 2026-11-27T23:36:44Z
 ---
 
 # I-0020 Overlap messages fire for design/issues/summary.md, a generated file flai regenerates at every rebase
@@ -28,5 +28,9 @@ Again on MS-0019, with S-0005, at 2026-11-10T03:45Z. S-0005 recorded an issue, a
 ### 2026-11-10T05:24:46Z
 Story: S-0008.
 Again on MS-0011, with S-0010, at 2026-11-10T05:24Z. S-0010 recorded an issue, and the claim message woke S-0008's agent to agree an order for the generated `design/issues/summary.md`. It is the eighth such message S-0008 has answered.
+
+### 2026-11-27T23:36:44Z
+Story: S-0008.
+On 2026-11-27, S-0007 and S-0010 were held on overlap partly on `design/issues/summary.md`, which S-0008 claims only because it recorded issues. S-0030 and S-0031 had to share the file with S-0008 on MS-0103 and MS-0106 before S-0008 could start, and S-0008's agent answered both with the same agreement. The sync regenerated the file at every conflicting step of the rebase, so none of those holds or shares changed the outcome.
 
 ## Remediation
