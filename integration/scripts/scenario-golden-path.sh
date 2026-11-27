@@ -28,15 +28,19 @@
 #     used here)
 #   - keep: a real Stripe-signature-verified webhook call (keep's own HMAC
 #     scheme, computable in bash via openssl -- no Stripe account needed)
-#   - chronicle: lookout's genuinely unauthenticated /events ingestion route,
-#     then chronicle's report route without a token, which must answer 401.
+#   - chronicle: no event is posted by the script. The auth-funnel events
+#     are the ones portcullis posts to lookout for step 2's real login
+#     (lookoutUpstream in config/authstar/portcullis.yaml, S-0010), carried
+#     through RabbitMQ into ClickHouse. Chronicle's report route without a
+#     token must answer 401.
 #     Chronicle verifies only the ES256 internal JWT portcullis mints, per
 #     tenant against https://authstar.<domain>/.well-known/jwks.json (S-0009).
 #     Inside chronicle's pod that host is its TLS front, with the harness CA
 #     chronicle trusts (manifests/14-chronicle.yaml, S-0017): the step proves
 #     the trust from inside the pod, then reads the auth-funnel report
 #     through portcullis's chronicle application with step 2's session
-#     cookie, so chronicle verifies a genuine portcullis-forwarded token
+#     cookie, so chronicle verifies a genuine portcullis-forwarded token,
+#     and checks that the report counts that login from dex
 #   - herald: a real key rotation followed by a real invite, the invite only
 #     once the herald and tower restarts the rotation sets off have finished
 #     (lib.sh's wait_for_signet_restart, I-0035), verified by
@@ -107,7 +111,6 @@ TOWER_LOCAL_PORT="${TOWER_LOCAL_PORT:-19443}"
 PORTCULLIS_LOCAL_PORT="${PORTCULLIS_LOCAL_PORT:-19080}"
 DEX_LOCAL_PORT="${DEX_LOCAL_PORT:-19081}"
 KEEP_LOCAL_PORT="${KEEP_LOCAL_PORT:-19091}"
-LOOKOUT_LOCAL_PORT="${LOOKOUT_LOCAL_PORT:-19092}"
 CHRONICLE_LOCAL_PORT="${CHRONICLE_LOCAL_PORT:-19093}"
 HERALD_LOCAL_PORT="${HERALD_LOCAL_PORT:-19090}"
 
@@ -169,14 +172,12 @@ port_forward tower "$TOWER_LOCAL_PORT" 8080
 port_forward portcullis "$PORTCULLIS_LOCAL_PORT" 3710
 port_forward dex "$DEX_LOCAL_PORT" 5556 dex
 port_forward keep "$KEEP_LOCAL_PORT" 8080
-port_forward lookout "$LOOKOUT_LOCAL_PORT" 3000
 port_forward chronicle "$CHRONICLE_LOCAL_PORT" 3000
 
 TOWER_URL="https://localhost:${TOWER_LOCAL_PORT}"
 PORTCULLIS_URL="http://localhost:${PORTCULLIS_LOCAL_PORT}"
 DEX_URL="http://localhost:${DEX_LOCAL_PORT}"
 KEEP_URL="http://localhost:${KEEP_LOCAL_PORT}"
-LOOKOUT_URL="http://localhost:${LOOKOUT_LOCAL_PORT}"
 CHRONICLE_URL="http://localhost:${CHRONICLE_LOCAL_PORT}"
 
 TOWER_OPERATOR_TOKEN="${TOWER_OPERATOR_TOKEN:-dev-placeholder-nWvzdBisvYWVX4ZqZ4iE3k7jC-dmh5nbrU_9DcI536A}"
@@ -467,37 +468,28 @@ else
 fi
 
 ##############################################################################
-log "step 6/6: chronicle analytics -- real lookout ingest -> ClickHouse -> report"
+log "step 6/6: chronicle analytics -- portcullis's own auth events -> lookout -> ClickHouse -> report"
 ##############################################################################
-event_id="scenario-$(date +%s)"
-ingest_response="$(curl -s -X POST "${LOOKOUT_URL}/events" \
-  -H "Content-Type: application/json" \
-  -d "{\"tenant\":\"${TENANT_SLUG}\",\"application\":\"web\",\"eventType\":\"auth.login-succeeded\",\"identityHash\":\"${event_id}\",\"idp\":\"dex\"}" \
-  -w '\n%{http_code}')"
-ingest_status="$(echo "$ingest_response" | tail -1)"
-if [[ "$ingest_status" != "202" ]]; then
-  fail "lookout event ingestion (HTTP $ingest_status): $(echo "$ingest_response" | head -1)"
+# Chronicle accepts only the ES256 internal JWT portcullis mints. Without
+# one it must refuse the report: a 401 proves chronicle is up and enforces
+# its verification rather than serving tenant data unauthenticated.
+report_from="$(date -u -v-1d +%Y-%m-%d 2>/dev/null || date -u -d '1 day ago' +%Y-%m-%d)"
+report_to="$(date -u -v+1d +%Y-%m-%d 2>/dev/null || date -u -d '1 day' +%Y-%m-%d)"
+unauth_status="$(curl -s -o /dev/null -w '%{http_code}' \
+  "${CHRONICLE_URL}/tenants/${TENANT_SLUG}/analytics/reports/auth-funnel?from=${report_from}&to=${report_to}")"
+if [[ "$unauth_status" == "401" ]]; then
+  pass "chronicle refuses the auth-funnel report without an internal JWT (401)"
 else
-  # Chronicle accepts only the ES256 internal JWT portcullis mints. Without
-  # one it must refuse the report: a 401 proves chronicle is up and enforces
-  # its verification rather than serving tenant data unauthenticated.
-  report_from="$(date -u -v-1d +%Y-%m-%d 2>/dev/null || date -u -d '1 day ago' +%Y-%m-%d)"
-  report_to="$(date -u -v+1d +%Y-%m-%d 2>/dev/null || date -u -d '1 day' +%Y-%m-%d)"
-  unauth_status="$(curl -s -o /dev/null -w '%{http_code}' \
-    "${CHRONICLE_URL}/tenants/${TENANT_SLUG}/analytics/reports/auth-funnel?from=${report_from}&to=${report_to}")"
-  if [[ "$unauth_status" == "401" ]]; then
-    pass "chronicle refuses the auth-funnel report without an internal JWT (401)"
-  else
-    fail "chronicle auth-funnel report without an internal JWT answered $unauth_status, expected 401"
-  fi
+  fail "chronicle auth-funnel report without an internal JWT answered $unauth_status, expected 401"
+fi
 
-  # Chronicle fetches the tenant's JWKS from https://authstar.<domain>, which
-  # inside its pod is the TLS front (manifests/14-chronicle.yaml). Fetch it
-  # from chronicle's own container with NODE_TLS_REJECT_UNAUTHORIZED unset,
-  # so only the harness CA in NODE_EXTRA_CA_CERTS can make the cert trusted.
-  jwks_url="https://authstar.${TENANT_DOMAIN}/.well-known/jwks.json"
-  # shellcheck disable=SC2016 # JavaScript for node, not shell
-  trust_check='fetch(process.argv[1]).then(async (r) => {
+# Chronicle fetches the tenant's JWKS from https://authstar.<domain>, which
+# inside its pod is the TLS front (manifests/14-chronicle.yaml). Fetch it
+# from chronicle's own container with NODE_TLS_REJECT_UNAUTHORIZED unset,
+# so only the harness CA in NODE_EXTRA_CA_CERTS can make the cert trusted.
+jwks_url="https://authstar.${TENANT_DOMAIN}/.well-known/jwks.json"
+# shellcheck disable=SC2016 # JavaScript for node, not shell
+trust_check='fetch(process.argv[1]).then(async (r) => {
   const body = await r.json().catch(() => ({}))
   if (r.ok && Array.isArray(body.keys) && body.keys.length > 0) {
     console.log(`HTTP ${r.status} with ${body.keys.length} key(s)`)
@@ -509,19 +501,39 @@ else
   console.log(String(err.cause ?? err))
   process.exit(1)
 })'
-  if trust_output="$(kubectl exec -n "$AUTHSTAR_NAMESPACE" deploy/chronicle -c chronicle -- \
-    env -u NODE_TLS_REJECT_UNAUTHORIZED node -e "$trust_check" "$jwks_url" 2>&1)"; then
-    pass "chronicle trusts the TLS front's cert for ${jwks_url} through the harness CA alone (${trust_output})"
-  else
-    fail "chronicle cannot fetch ${jwks_url} with the harness CA alone: ${trust_output}"
-  fi
+if trust_output="$(kubectl exec -n "$AUTHSTAR_NAMESPACE" deploy/chronicle -c chronicle -- \
+  env -u NODE_TLS_REJECT_UNAUTHORIZED node -e "$trust_check" "$jwks_url" 2>&1)"; then
+  pass "chronicle trusts the TLS front's cert for ${jwks_url} through the harness CA alone (${trust_output})"
+else
+  fail "chronicle cannot fetch ${jwks_url} with the harness CA alone: ${trust_output}"
+fi
 
-  # The report through portcullis's chronicle application with step 2's
-  # session cookie: the gate mints the ES256 internal JWT, chronicle verifies
-  # it against that JWKS, and the invite step 2 redeemed grants analytics:read.
-  if [[ -z "${session_jwt:-}" ]]; then
-    fail "chronicle report read through portcullis -- no session cookie from the login step to read it with"
-  else
+# The report through portcullis's chronicle application with step 2's
+# session cookie: the gate mints the ES256 internal JWT, chronicle verifies
+# it against that JWKS, and the invite step 2 redeemed grants analytics:read.
+# The counts must come from step 2's login alone: nothing in this script
+# posts an event, so a login counted for dex is one portcullis emitted
+# (S-0010). The events reach ClickHouse asynchronously through RabbitMQ, so
+# the read is repeated for up to 30s before the counts are judged.
+# shellcheck disable=SC2016 # Python for python3, not shell
+funnel_check='import json, sys
+d = json.load(sys.stdin)
+shape = isinstance(d.get("byProvider"), list) and isinstance(d.get("failureReasons"), list) and isinstance(d.get("signupConversion"), dict) and isinstance(d.get("inviteRedemptions"), dict)
+if not shape:
+    sys.exit(2)
+dex = sum(p.get("succeeded", 0) for p in d["byProvider"] if p.get("idp") == "dex")
+logins = d["signupConversion"].get("logins", 0)
+signups = d["signupConversion"].get("signups", 0)
+print(f"logins={logins} dex_succeeded={dex} signups={signups}")
+sys.exit(0 if logins > 0 and dex > 0 else 1)'
+if [[ -z "${session_jwt:-}" ]]; then
+  fail "chronicle report read through portcullis -- no session cookie from the login step to read it with"
+else
+  funnel_rc=2
+  report_status=""
+  report_body=""
+  funnel_counts=""
+  for _ in $(seq 1 15); do
     report_response="$(curl -s \
       "${PORTCULLIS_URL}/tenants/${TENANT_SLUG}/analytics/reports/auth-funnel?from=${report_from}&to=${report_to}" \
       -H "Host: chronicle.${TENANT_DOMAIN}" \
@@ -529,11 +541,23 @@ else
       -w '\n%{http_code}')"
     report_status="$(echo "$report_response" | tail -1)"
     report_body="$(echo "$report_response" | sed '$d')"
-    # chronicle's AuthFunnelResult (chronicle/src/lib/types.ts).
-    if [[ "$report_status" == "200" ]] && echo "$report_body" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if isinstance(d.get("byProvider"), list) and isinstance(d.get("failureReasons"), list) and isinstance(d.get("signupConversion"), dict) and isinstance(d.get("inviteRedemptions"), dict) else 1)' 2>/dev/null; then
-      pass "chronicle auth-funnel report read through portcullis with a portcullis-forwarded ES256 token"
+    funnel_rc=2
+    if [[ "$report_status" == "200" ]]; then
+      # chronicle's AuthFunnelResult (chronicle/src/lib/types.ts).
+      funnel_rc=0
+      funnel_counts="$(echo "$report_body" | python3 -c "$funnel_check" 2>/dev/null)" || funnel_rc=$?
+    fi
+    [[ "$funnel_rc" -eq 1 ]] || break
+    sleep 2
+  done
+  if [[ "$funnel_rc" -eq 2 ]]; then
+    fail "chronicle auth-funnel report through portcullis (HTTP $report_status): $report_body"
+  else
+    pass "chronicle auth-funnel report read through portcullis with a portcullis-forwarded ES256 token"
+    if [[ "$funnel_rc" -eq 0 ]]; then
+      pass "chronicle's auth funnel counts step 2's dex login, emitted by portcullis (${funnel_counts})"
     else
-      fail "chronicle auth-funnel report through portcullis (HTTP $report_status): $report_body"
+      fail "chronicle's auth funnel counts no dex login after 30s (${funnel_counts}): is lookoutUpstream in portcullis's bundle, and does lookout accept its auth.* events?"
     fi
   fi
 fi

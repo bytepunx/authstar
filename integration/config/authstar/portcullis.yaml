@@ -37,6 +37,15 @@ keepUpstream:
   address: http://keep.authstar.svc.cluster.local:8080
   timeout: 10
 
+# Where portcullis posts its auth-funnel events (POST /events, ADR 0058):
+# login succeeded, login failed, signup completed, and logout. Fire and
+# forget: the emitter bounds each post at its own 2s and never holds a
+# request, so `timeout` here is not used. Without this key portcullis emits
+# nothing, and golden-path step 6's funnel check fails.
+lookoutUpstream:
+  address: http://lookout.authstar.svc.cluster.local:3000
+  timeout: 10
+
 tenants:
   acme:
     status: active

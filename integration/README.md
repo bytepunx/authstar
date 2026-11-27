@@ -312,6 +312,13 @@ Stripe webhook signature, how chronicle's report is read with a portcullis-forwa
 deliberately stops short of sending a real email — see "A critical, unresolved bug"
 below).
 
+Step 6's auth-funnel counts come from portcullis. The script posts no analytics event of
+its own: portcullis posts `auth.login-succeeded` (and `auth.signup-completed` for a new
+account) to lookout for step 2's Dex login, through the `lookoutUpstream` key in
+`config/authstar/portcullis.yaml` (S-0010, ADR 0058). Step 6 passes only when the report
+counts a login, and one for `dex`. Without `lookoutUpstream` portcullis emits nothing and
+the check fails.
+
 This script was **not** written from documentation and trusted — every single step was
 first driven by hand against a real cluster, and every failure that surfaced along the
 way was chased to a real root cause and fixed (not worked around) before being captured
