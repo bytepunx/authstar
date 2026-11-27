@@ -1,13 +1,12 @@
 ---
 title: Users guide
-updated: 2026-11-13
+updated: 2026-11-27
 status: draft
 ---
 
 # authstar for users
 
 authstar signs you in to the applications a tenant runs behind it and tells those applications what you are entitled to. Most of it is invisible: you log in through the provider the application offers and arrive back in the application with a session.
-
 
 ## Self-service widgets
 
@@ -34,4 +33,4 @@ A plan mapping ties one of your Stripe prices to the roles a subscriber gets. In
 
 To map a price the list does not show, such as one whose product is archived, paste its price ID instead. A pasted ID is used over the one chosen from the list.
 
-A plan's roles are removed when its subscription lapses, even if an admin also granted the same role. Give a role that must survive non-payment a name no plan uses.
+The roles you map are removed again when a subscription lapses, as [Plan roles and non-payment](#plan-roles-and-non-payment) says.
