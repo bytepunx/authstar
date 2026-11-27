@@ -5,6 +5,7 @@
 use std::sync::Arc;
 
 use authstar_config::bundle::{CookieConfig, TenantJwtConfig, TenantStatus, UpstreamConfig};
+use authstar_middleware::analytics::AnalyticsEmitter;
 use authstar_middleware::api_key_verifier::UnreachableApiKeyVerifier;
 use authstar_middleware::context::ForwardContext;
 use authstar_middleware::enricher::{ClaimsEnricher, EnrichmentContext, EnrichmentOutcome};
@@ -90,6 +91,7 @@ fn test_state(keep_base_url: String) -> Arc<PortcullisState> {
         tower_http_client: reqwest::Client::new(),
         tower_base_url: String::new(),
         keep_base_url,
+        analytics: AnalyticsEmitter::disabled(),
     })
 }
 
