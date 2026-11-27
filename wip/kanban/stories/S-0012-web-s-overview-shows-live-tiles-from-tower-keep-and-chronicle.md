@@ -7,7 +7,7 @@ status: ready
 parent: E-0004
 owner: alex
 created: 2026-10-21T05:13:43Z
-updated: 2026-11-27T23:23:54Z
+updated: 2026-11-27T23:51:11Z
 transitions:
   - to: ready
     at: 2026-11-09T20:44:57Z
@@ -36,10 +36,10 @@ cost_of_delay:
   at: 2026-11-06T18:09:26Z
 forecast:
   duration: 8h
-  delivery: 2026-12-22T23:29:00Z
-  basis: "Its own forecast of 8h; 1st in the pull order with an in-progress limit of 4, with nothing ahead of it."
+  delivery: 2026-12-22T23:56:00Z
+  basis: "Its own forecast of 8h; 1st in the pull order with an in-progress limit of 4, behind S-0007."
   by: flai
-  at: 2026-11-27T23:23:54Z
+  at: 2026-11-27T23:51:11Z
 ---
 # S-0012 Web's Overview shows live tiles from tower, keep, and chronicle
 
