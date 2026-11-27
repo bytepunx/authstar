@@ -1,20 +1,31 @@
-# SIGNET_* bootstrap now set here (ADR 0102 / web story 012), enabling
-# Signet-Configured Mode for web's plain config (towerBaseUrl/keepBaseUrl,
-# sourced from config/authstar/web.yaml, overriding TOWER_BASE_URL/
-# KEEP_BASE_URL below if both present) once web's own companion PR adds
-# the dialWorkload/getServiceBundle wiring. Until then, web stays in
-# today's Env-Only Mode unchanged (per ADR 0102, that mode remains
-# legitimate for web). No SIGNET_ADMIN_ADDR: web makes no admin/GitOps
-# calls.
+# SIGNET_* bootstrap is set here (ADR 0102 / web story 012), so web runs in
+# Signet-Configured Mode: towerBaseUrl, keepBaseUrl, and internalJwtJwksUrl
+# come from its signet bundle (config/authstar/web.yaml) alone, and the
+# TOWER_BASE_URL/KEEP_BASE_URL/INTERNAL_JWT_JWKS_URL env vars below are the
+# Env-Only Mode fallback, ignored while SIGNET_ADDR is set. No
+# SIGNET_ADMIN_ADDR: web makes no admin/GitOps calls.
 #
-# INTERNAL_JWT_JWKS_URL is now set for real (see
-# config/authstar/web.yaml's own much longer comment on this exact field
-# for the two remaining gaps -- portcullis has no JWKS route yet, and the
-# admin.acme.authstar.app host has no in-cluster DNS path -- both flagged
-# for operator verification before deploy, neither fixed by this value
-# being set). KEEP_BASE_URL is added here too: used in code but was
-# missing from this manifest entirely. CHRONICLE_BASE_URL (S-0012) mirrors
-# web.yaml's chronicleBaseUrl for Env-Only Mode.
+# The JWKS host (S-0007, as keep's in 11-keep.yaml and chronicle's in
+# 14-chronicle.yaml). Web verifies the internal JWT portcullis forwards on
+# every proxied page, the hosted upgrade page among them, against
+# https://authstar.<domain>/.well-known/jwks.json, and portcullis listens
+# plain HTTP. Inside this pod only, hostAliases send
+# authstar.acme.authstar.app to 127.0.0.1, where the tls-front sidecar
+# terminates TLS on 443 with the cert in Secret authstar-tls and proxies to
+# portcullis:3710, keeping Host. The sidecar runs web's own image (node is
+# in it) with the script in ConfigMap chronicle-tls-front, which
+# 14-chronicle.yaml defines. Web trusts the harness CA through
+# NODE_EXTRA_CA_CERTS. The pod sysctl lets the image's non-root node user
+# bind 443.
+#
+# HOST_HEADER and PROTOCOL_HEADER tell adapter-node to take the request's
+# origin from the X-Forwarded-Host and X-Forwarded-Proto portcullis sets, so
+# SvelteKit's CSRF check compares a form POST's Origin with the tenant's host
+# the browser is on, not web's in-cluster Service name. Portcullis overwrites
+# X-Forwarded-Host on every request it proxies, and nothing else reaches web.
+#
+# KEEP_BASE_URL and CHRONICLE_BASE_URL (S-0012) mirror web.yaml's
+# keepBaseUrl and chronicleBaseUrl for Env-Only Mode.
 #
 # PUBLIC_TOWER_BASE_URL is browser-visible ($env/dynamic/public) and only
 # matters for a human driving the signup page directly; it assumes
@@ -40,6 +51,15 @@ spec:
       serviceAccountName: web
       imagePullSecrets:
         - name: dockerhub-pull
+      # The tenant's JWKS host resolves to the tls-front sidecar below.
+      hostAliases:
+        - ip: 127.0.0.1
+          hostnames:
+            - authstar.acme.authstar.app
+      securityContext:
+        sysctls:
+          - name: net.ipv4.ip_unprivileged_port_start
+            value: "0"
       containers:
         - name: web
           image: bytepunx/authstar-web:latest
@@ -83,18 +103,70 @@ spec:
             - name: CHRONICLE_BASE_URL
               value: http://chronicle.authstar.svc.cluster.local:3000
             - name: INTERNAL_JWT_JWKS_URL
-              value: https://admin.acme.authstar.app/.well-known/jwks.json
+              value: https://authstar.acme.authstar.app/.well-known/jwks.json
             - name: PUBLIC_TOWER_BASE_URL
               value: http://localhost:8080
+            # The request's origin is the host portcullis forwards (see above).
+            - name: HOST_HEADER
+              value: x-forwarded-host
+            - name: PROTOCOL_HEADER
+              value: x-forwarded-proto
+            # The harness CA that signed tls-front's cert for the JWKS host.
+            - name: NODE_EXTRA_CA_CERTS
+              value: /etc/authstar-tls-ca/ca.crt
           volumeMounts:
             - name: spiffe
               mountPath: /run/spire/sockets
+              readOnly: true
+            - name: authstar-tls-ca
+              mountPath: /etc/authstar-tls-ca
+              readOnly: true
+        - name: tls-front
+          image: bytepunx/authstar-web:latest
+          imagePullPolicy: Always
+          command: ["node", "/etc/tls-front/front.mjs"]
+          env:
+            - name: TLS_FRONT_UPSTREAM
+              value: http://portcullis:3710
+          # The front listens on the pod's loopback only, which a tcpSocket
+          # probe (sent from the node to the pod IP) cannot reach.
+          readinessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - "require('node:net').connect(443, '127.0.0.1').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          volumeMounts:
+            - name: tls-front
+              mountPath: /etc/tls-front
+              readOnly: true
+            - name: authstar-tls
+              mountPath: /etc/authstar-tls
               readOnly: true
       volumes:
         - name: spiffe
           csi:
             driver: csi.spiffe.io
             readOnly: true
+        - name: tls-front
+          configMap:
+            name: chronicle-tls-front
+        - name: authstar-tls
+          secret:
+            secretName: authstar-tls
+            items:
+              - key: tls.crt
+                path: tls.crt
+              - key: tls.key
+                path: tls.key
+        - name: authstar-tls-ca
+          secret:
+            secretName: authstar-tls
+            items:
+              - key: ca.crt
+                path: ca.crt
 ---
 apiVersion: v1
 kind: Service

@@ -301,7 +301,8 @@ not guessed:
 ## Golden-path scenario (`scripts/scenario-golden-path.sh`)
 
 A real, repeatable, checked-in script exercising tenant provisioning → portcullis auth
-→ tower → keep billing → herald key rotation → chronicle analytics, against a live
+→ tower → keep billing → the hosted upgrade page and a Stripe test-mode checkout → herald
+key rotation → chronicle analytics, against a live
 cluster (`scripts/up.sh` + `scripts/provision.sh` + `scripts/deploy.sh`/`deploy-local.sh`
 first). Run it directly: `./scripts/scenario-golden-path.sh`. Every step drives a real
 API call — no mocking — and reports PASS/FAIL per step, exiting non-zero if anything
@@ -399,11 +400,12 @@ databases, not asserted:
 
 ### Waiting for the restarts the golden path sets off
 
-Two steps change signet bundles, and each workload whose bundle changes restarts under signet's fleet-wide restart lock. A step that ran inside such a restart failed: the login's callback answered 500, chronicle's report answered 401, or tower encrypted the invite with a key herald no longer held ([I-0035](../design/issues/I-0035-golden-path-s-login-races-tower-s-restart-after-tenant-provisioning-changes-its.md)). So the scenario waits for each restart it sets off before the next step:
+Three steps change signet bundles, and each workload whose bundle changes restarts under signet's fleet-wide restart lock. A step that ran inside such a restart failed: the login's callback answered 500, chronicle's report answered 401, or tower encrypted the invite with a key herald no longer held ([I-0035](../design/issues/I-0035-golden-path-s-login-races-tower-s-restart-after-tenant-provisioning-changes-its.md)). So the scenario waits for each restart it sets off before the next step:
 
 | Step | Changes the bundles of | Waits before |
 |------|------------------------|--------------|
 | 1, provisioning and the tenant's domain | tower, portcullis | step 2's login |
+| 4c, keep's Stripe key through web's billing settings | keep | step 4c's plan mapping and checkout |
 | 5, herald's key rotation | herald, tower | step 5's invite |
 
 Before the step it takes each workload's restart mark (`restart_mark` in [`scripts/lib.sh`](scripts/lib.sh)): its pod's name and restart count. After it, `wait_for_signet_restart` counts the restart as begun when the mark changes, a container stops being Ready, or the workload logs its restart-lock line. It then waits until the mark has changed and the pod is Ready, and starts the step's port-forwards again where they died. When no restart begins within the settle window, as on a rerun that changes no bundle, it goes on. Each wait logs a `restart wait:` line with its outcome and duration.
@@ -415,24 +417,27 @@ Before the step it takes each workload's restart mark (`restart_mark` in [`scrip
 
 ### The tenant's JWKS host in-cluster
 
-Chronicle verifies the ES256 internal JWT portcullis forwards against
-`https://authstar.<tenant domain>/.well-known/jwks.json`. `@bytepunx/authstar-fastify` fixes the
-scheme to `https`, and portcullis listens plain HTTP on 3710. The harness bridges the gap
-inside chronicle's pod only. It needs no cluster-wide DNS, so story namespaces that share one
-kluster do not collide (S-0017).
+Chronicle, keep, and web verify the ES256 internal JWT portcullis forwards against
+`https://authstar.<tenant domain>/.well-known/jwks.json`. `@bytepunx/authstar-fastify` and web's
+`config/authstar/web.yaml` fix the scheme to `https`, and portcullis listens plain HTTP on 3710.
+The harness bridges the gap inside each of those pods only. It needs no cluster-wide DNS, so
+story namespaces that share one kluster do not collide (S-0017; keep's in S-0006, web's in
+S-0007).
 
 | Piece | Where | What it does |
 |-------|-------|--------------|
 | Harness CA and cert | [`scripts/harness-tls.sh`](scripts/harness-tls.sh), run by [`scripts/kluster-deploy.sh`](../scripts/kluster-deploy.sh) and [`scripts/deploy.sh`](scripts/deploy.sh) | Makes a self-signed CA and a cert for `authstar.acme.authstar.app`. Loads them as Secret `authstar-tls` (`ca.crt`, `tls.crt`, `tls.key`). The kluster deploy keeps the CA in the namespace's flai state; `deploy.sh` keeps an existing Secret. No key is written into the checkout |
-| Host resolution | `hostAliases` in [`manifests/14-chronicle.yaml`](manifests/14-chronicle.yaml) | Sends `authstar.acme.authstar.app` to `127.0.0.1` in chronicle's pod |
-| TLS front | The `tls-front` container and ConfigMap `chronicle-tls-front` in the same manifest | Runs chronicle's own image with a Node built-ins proxy on `127.0.0.1:443`. It terminates TLS with the Secret's cert and proxies to `portcullis:3710`, keeping `Host` so portcullis resolves the tenant. A pod sysctl lets the non-root `node` user bind 443 |
-| Trust | `NODE_EXTRA_CA_CERTS` on the chronicle container | Trusts the harness CA for the JWKS host. Tower's SVID is verified apart, against the SPIRE trust bundle ([ADR-0113](../design/adrs/0113-node-services-verify-tower-s-certificate-against-the-spire-trust-bundle-and-its.md)) |
+| Host resolution | `hostAliases` in [`manifests/14-chronicle.yaml`](manifests/14-chronicle.yaml), [`manifests/11-keep.yaml`](manifests/11-keep.yaml), and [`manifests/16-web.yaml`](manifests/16-web.yaml) | Sends `authstar.acme.authstar.app` to `127.0.0.1` in the pod |
+| TLS front | The `tls-front` container in each of those manifests, running the script in ConfigMap `chronicle-tls-front`, which `14-chronicle.yaml` defines | Runs the pod's own image with a Node built-ins proxy on `127.0.0.1:443`. It terminates TLS with the Secret's cert and proxies to `portcullis:3710`, keeping `Host` so portcullis resolves the tenant. A pod sysctl lets the non-root `node` user bind 443 |
+| Trust | `NODE_EXTRA_CA_CERTS` on the chronicle, keep, and web containers | Trusts the harness CA for the JWKS host. Tower's SVID is verified apart, against the SPIRE trust bundle ([ADR-0113](../design/adrs/0113-node-services-verify-tower-s-certificate-against-the-spire-trust-bundle-and-its.md)) |
+| Web's JWKS URL | `internalJwtJwksUrl` in [`config/authstar/web.yaml`](config/authstar/web.yaml) | Web runs in Signet-Configured Mode, so it reads the URL from its bundle, not the `INTERNAL_JWT_JWKS_URL` env var |
 | Tenant routing | `_admin` and `chronicle` applications of `acme` in [`config/authstar/portcullis.yaml`](config/authstar/portcullis.yaml) | `authstar.acme.authstar.app` resolves to acme. `chronicle.acme.authstar.app` fronts chronicle, so the gate mints the internal JWT for it |
 
 The golden path uses all of it:
 
 - Step 1 gives `acme` the domain `acme.authstar.app`. Tower then adds its `_admin` application to the acme that `portcullis.yaml` already configures, and leaves the rest alone.
 - Step 2 logs in with the first-admin invite, which grants `analytics:read`.
+- Step 4c opens the hosted upgrade page through portcullis, so web verifies the forwarded token at the JWKS host.
 - Step 6 checks from chronicle's own container, with `NODE_TLS_REJECT_UNAUTHORIZED` unset, that the JWKS host's cert is trusted. It then reads the auth-funnel report through portcullis on `chronicle.acme.authstar.app` with step 2's session cookie.
 
 Run it against a story's namespace once `flai kluster deploy` has passed. The script takes the namespace, its database prefix, and its operator tokens (`$FLAI_KLUSTER_STATE/tokens.env`) from the `FLAI_KLUSTER_*` variables. flai serve's `golden-path` check sets them, and so does `flai kluster exec`; `KLUSTER_NAMESPACE`, `KLUSTER_PREFIX`, and `KLUSTER_TOKENS` override them. It needs a kubeconfig that reaches the `dex` and `postgres` namespaces too, so a story agent's namespace-scoped one is not enough:
@@ -657,6 +662,35 @@ condition is the all-null `{status, planName, currentPeriodEnd}` shape with HTTP
 was added without a cluster to run it on; the first run after S-0006 lands should confirm it and
 update this note.
 
+## Step 4c: the hosted upgrade page and a test-mode checkout (added by S-0007)
+
+After step 4b, the scenario drives the hosted upgrade page ([ADR 0065](../design/adrs/0065-portal-upgrade-flow.md)) through portcullis on `acme.authstar.app`, with step 2's `jwt` session cookie. Portcullis's gate mints the internal JWT and proxies `/_authstar/upgrade` to web's upstream (`webUpstream` in `config/authstar/portcullis.yaml`), and web verifies the token at the tenant's JWKS host (above). Web's form actions are posted with `Origin: https://acme.authstar.app`, the origin a browser sends. `manifests/16-web.yaml` sets `HOST_HEADER` and `PROTOCOL_HEADER` so adapter-node takes web's own origin from portcullis's `X-Forwarded-Host` and `X-Forwarded-Proto`, and SvelteKit's CSRF check passes.
+
+| Check | Needs Stripe | What passes |
+|-------|--------------|-------------|
+| The upgrade page | no | `GET /_authstar/upgrade` answers 200 with web's plan list, not its notice that the account could not be confirmed |
+| The return pages | no | `GET /_authstar/upgrade/success` and `/cancelled` render |
+| Keep's Stripe key | yes | Web's billing settings form (`/billing/stripe-config`) sets keep's `stripe-secret-key-acme` to the test-mode key, which keep checks with Stripe, and keeps the webhook secret step 4 signs with. Keep restarts under signet's restart lock, and the step waits for it |
+| The plan's role | yes | Tower defines the application role `golden-path-pro` on `chronicle` through its operator tree (`/operator/tenants/acme/role-definitions`, with step 1's operator token and `X-Operator-Actor`), once. Tower holds no `chronicle` application until the step makes it there too, with the host `config/authstar/portcullis.yaml` gives it. Tower's create pushes nothing to portcullis; it publishes `application.created` and `roleDefinition.created`, which keep's reference cache consumes (ADR 0047) |
+| A plan to buy | yes | A recurring test-mode price, found by its lookup key `authstar-golden-path-monthly` or made once ($10.00 a month), and an active plan mapping `Golden path pro` on it granting `chronicle:golden-path-pro`, made through web's plan-mapping form unless the upgrade page lists it already. Keep refuses the role until its cache has learned it, so the create is tried again every 3 seconds until keep takes it, or fails after `UPGRADE_ROLE_WAIT_SECONDS` (90). The page lists the plan with its price |
+| Choosing the plan | yes | A plain form POST answers a 303 to a `cs_test_` session on `https://checkout.stripe.com`, which keep created. Stripe's session names the account's scope and returns to `https://acme.authstar.app/_authstar/upgrade/success` |
+| Paying | yes | Stripe's hosted page needs a browser, so the step attaches Stripe's test card `pm_card_visa` to the session's customer, or a new one, and makes an active subscription on the price through Stripe's API |
+| The webhook | yes | `checkout.session.completed`, naming the session and that subscription, signed with the tenant's webhook secret, through portcullis's `/_authstar/webhooks/stripe` answers 200. Keep fetches the subscription back from Stripe |
+| Keep's record | yes | `/_authstar/me/subscription` answers this run's subscription: `active`, on `Golden path pro`, ending when Stripe's period ends |
+| Tower's grant | yes | Tower's operator account read (`/operator/tenants/acme/accounts/<id>`) for the step-2 account lists `golden-path-pro` on `chronicle` in `grantedRoles` within `UPGRADE_ROLE_WAIT_SECONDS`. Keep's `role-granted` event reaches tower over RabbitMQ |
+| Cleanup | yes | The step cancels the test-mode subscription at Stripe and delivers the `customer.subscription.deleted` Stripe would send, through portcullis's webhook route. Keep degrades the subscription and revokes the role, and tower's account no longer holds it, so the next run sees the grant afresh |
+
+A run that stops before its cleanup leaves the role granted and logs that on the next run, whose grant check then cannot tell its own grant from the earlier one. Tower's operator revoke cannot clear it: keep publishes a role's scope as the bare application slug, `"chronicle"`, while tower compares an operator revoke's scope as `{application: "chronicle"}`, so the two never match. Delivering the cleanup's `customer.subscription.deleted` is what removes it.
+
+The Stripe checks need a Stripe test-mode key in `STRIPE_LIVE_TEST_SECRET_KEY` (`sk_test_` or `rk_test_`), the variable keep's live tier reads (`keep/TESTING.md`). Export it, or the script does not see it:
+
+```sh
+export STRIPE_LIVE_TEST_SECRET_KEY
+flai kluster exec S-0007 -- integration/scripts/scenario-golden-path.sh
+```
+
+Without it, keep's `stripe-secret-key-acme` stays `lib-secrets.sh`'s placeholder, which Stripe refuses, and the step skips the Stripe checks with a line naming the variable. A key with any other prefix is never used, so the step never calls live Stripe. The key reaches `curl` through files under the script's temporary directory, never its arguments or its output.
+
 ## Not yet done
 
 - **Keep's trial-grant path** (`POST /tenants/:slug/trials`) — the other keep billing
@@ -690,20 +724,12 @@ update this note.
   (`{}`) instead of `nil`, closing the parse error now that `manifests/13-lookout.yaml`
   actually sets bootstrap `SIGNET_*` vars (once lookout's own companion PR merges, sync
   cycles against this file will stop erroring).
-- **Herald and web still cannot verify a portcullis-forwarded token in-cluster.** Chronicle's
-  pod and keep's have the TLS front for the tenant's JWKS host (see "The tenant's JWKS host
-  in-cluster"); keep's, in `manifests/11-keep.yaml`, runs the script from chronicle's ConfigMap
-  `chronicle-tls-front`, and its `towerBaseUrl` is `https://` (S-0006). Each of the other two
-  needs the same `hostAliases`, `tls-front` sidecar, and `NODE_EXTRA_CA_CERTS` in its own
-  manifest, and herald's `towerBaseUrl` still says `http://` (I-0006). Web's Overview and
-  Analytics read chronicle with that forwarded token (S-0012), so the golden path does not
-  fetch them until web can verify it.
-- Web's own JWKS wiring — `INTERNAL_JWT_JWKS_URL` is now set, in both
-  `config/authstar/web.yaml` (`internalJwtJwksUrl`, signet-sourced once web's own
-  companion PR lands) and `manifests/16-web.yaml` (`INTERNAL_JWT_JWKS_URL` env var, for
-  today's Env-Only Mode), to `https://admin.acme.authstar.app/.well-known/jwks.json` —
-  the per-tenant JWKS host convention (`perTenantJwksKeyProvider`, ADR 0086/0091) this
-  repo's own portcullis config already registers for `acme`. Portcullis now serves
-  `/.well-known/jwks.json` (`authstar-middleware/src/router.rs`), but web's pod has no path
-  to that host: it does not resolve there, and nothing trusts a cert for it. Web needs
-  chronicle's in-pod TLS front (see the item above), pointed at `authstar.<tenant domain>`.
+- **Herald still cannot verify a portcullis-forwarded token in-cluster.** Chronicle's, keep's,
+  and web's pods have the TLS front for the tenant's JWKS host (see "The tenant's JWKS host
+  in-cluster"); keep's and web's run the script from chronicle's ConfigMap
+  `chronicle-tls-front` (S-0006, S-0007). Herald needs the same `hostAliases`, `tls-front`
+  sidecar, and `NODE_EXTRA_CA_CERTS` in its own manifest, and herald's `towerBaseUrl` still
+  says `http://` (I-0006).
+- **The golden path does not read web's Overview or Analytics.** Both read chronicle with the
+  forwarded token (S-0012). Web now verifies that token in-cluster (step 4c proves it), but no
+  step fetches those pages yet.

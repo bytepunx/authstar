@@ -28,6 +28,11 @@
 #     used here)
 #   - keep: a real Stripe-signature-verified webhook call (keep's own HMAC
 #     scheme, computable in bash via openssl -- no Stripe account needed)
+#   - the hosted upgrade page (step 4c, S-0007): step 2's session cookie
+#     through portcullis, so web verifies the forwarded token at the tenant's
+#     JWKS host (manifests/16-web.yaml's TLS front); with a Stripe test-mode
+#     key in STRIPE_LIVE_TEST_SECRET_KEY it also starts a real test-mode
+#     Checkout session and delivers its checkout.session.completed
 #   - chronicle: no event is posted by the script. The auth-funnel events
 #     are the ones portcullis posts to lookout for step 2's real login
 #     (lookoutUpstream in config/authstar/portcullis.yaml, S-0010), carried
@@ -366,6 +371,411 @@ else
     pass "me/subscription through portcullis (gate -> internal JWT -> keep): $me_body"
   else
     fail "me/subscription through portcullis (HTTP $me_status): $me_body"
+  fi
+fi
+
+##############################################################################
+log "step 4c: hosted upgrade page -- portcullis /_authstar/upgrade -> web -> keep -> Stripe test mode (S-0007, ADR 0065)"
+##############################################################################
+# Through portcullis on the tenant's host with step 2's session cookie, so the
+# gate mints the internal JWT web verifies at the tenant's JWKS host
+# (manifests/16-web.yaml's tls-front). Web's form actions are posted with the
+# Origin the browser would send, the tenant's https host: web takes its own
+# origin from portcullis's X-Forwarded-Host (HOST_HEADER), so SvelteKit's CSRF
+# check compares the two.
+#
+# The Stripe half needs a test-mode key in STRIPE_LIVE_TEST_SECRET_KEY
+# (sk_test_ or rk_test_; exported, so this script sees it). Without one, keep's
+# stripe-secret-key-acme stays lib-secrets.sh's placeholder, which Stripe
+# refuses, and the checks that call Stripe are skipped. The key is never
+# printed: it reaches curl through files under $WORKDIR, never argv.
+#
+# Paying on Stripe's hosted page needs a browser. So once web has answered
+# with the real test-mode Checkout session keep created, this step makes a
+# subscription for the same price and customer through Stripe's API, then
+# delivers the checkout.session.completed Stripe would send, naming that
+# session and subscription, signed with the tenant's webhook secret. Keep
+# fetches the subscription back from Stripe (routes/webhooks.ts), records it,
+# which /_authstar/me/subscription then answers, and grants the plan's role,
+# which tower's account then holds. The plan's role is an application role
+# tower defines through its operator tree, on the application portcullis.yaml
+# fronts as chronicle, which keep accepts once its reference cache has
+# learned it (ADR 0047). Cleaning up, the step cancels the subscription at
+# Stripe and delivers the customer.subscription.deleted Stripe would send,
+# so keep revokes the role again and the next run sees it granted afresh.
+UPGRADE_HOST="${TENANT_SLUG}.authstar.app"
+UPGRADE_ORIGIN="https://${UPGRADE_HOST}"
+UPGRADE_PLAN_NAME="${UPGRADE_PLAN_NAME:-Golden path pro}"
+UPGRADE_PRICE_LOOKUP_KEY="${UPGRADE_PRICE_LOOKUP_KEY:-authstar-golden-path-monthly}"
+UPGRADE_ROLE="${UPGRADE_ROLE:-golden-path-pro}"
+UPGRADE_ROLE_APPLICATION="${UPGRADE_ROLE_APPLICATION:-chronicle}"
+# How long keep's reference cache may take to accept the role, and tower to
+# grant or revoke it, before the check fails.
+UPGRADE_ROLE_WAIT_SECONDS="${UPGRADE_ROLE_WAIT_SECONDS:-90}"
+
+# web_page PATH prints the body of GET PATH through portcullis, then its HTTP
+# status on a line of its own.
+web_page() {
+  curl -s "${PORTCULLIS_URL}$1" -H "Host: ${UPGRADE_HOST}" -H "Cookie: jwt=${session_jwt}" -w '\n%{http_code}'
+}
+
+# web_action PATH ARGS... posts a form to the SvelteKit action at PATH as
+# use:enhance does, and prints SvelteKit's JSON action result (type success,
+# failure, or redirect), then the HTTP status on a line of its own. ARGS are
+# curl --data-urlencode arguments.
+web_action() {
+  local path="$1"
+  shift
+  curl -s -X POST "${PORTCULLIS_URL}${path}" -H "Host: ${UPGRADE_HOST}" -H "Cookie: jwt=${session_jwt}" \
+    -H "Origin: ${UPGRADE_ORIGIN}" -H "Accept: application/json" -H "x-sveltekit-action: true" \
+    "$@" -w '\n%{http_code}'
+}
+
+# stripe_api METHOD PATH ARGS... calls Stripe's API with the test-mode key from
+# the curl config file, and prints the JSON body. ARGS are curl -d arguments.
+stripe_api() {
+  local method="$1" path="$2"
+  shift 2
+  curl -s -K "$WORKDIR/stripe-curl.conf" -X "$method" "https://api.stripe.com/v1${path}" "$@"
+}
+
+# json_field EXPR prints EXPR evaluated in Python against the JSON on stdin as
+# d, empty when the JSON or the field is missing.
+json_field() {
+  python3 -c "import json,sys
+try:
+    d=json.load(sys.stdin); v=$1
+    print('' if v is None else v)
+except Exception:
+    print('')"
+}
+
+# tower_operator METHOD PATH [BODY] calls tower's operator tree with step 1's
+# operator token, and prints the body, then the HTTP status on a line of its
+# own.
+tower_operator() {
+  local method="$1" path="$2" body="${3:-}"
+  if [[ -n "$body" ]]; then
+    curl -sk -X "$method" "${TOWER_URL}/operator/tenants/${TENANT_SLUG}${path}" \
+      -H "Authorization: Bearer ${TOWER_OPERATOR_TOKEN}" -H "X-Operator-Actor: scenario-script" \
+      -H "Content-Type: application/json" -d "$body" -w '\n%{http_code}'
+  else
+    curl -sk -X "$method" "${TOWER_URL}/operator/tenants/${TENANT_SLUG}${path}" \
+      -H "Authorization: Bearer ${TOWER_OPERATOR_TOKEN}" -H "X-Operator-Actor: scenario-script" -w '\n%{http_code}'
+  fi
+}
+
+# account_holds_role ACCOUNT exits 0 when tower's account ACCOUNT holds
+# UPGRADE_ROLE on UPGRADE_ROLE_APPLICATION in grantedRoles. Keep publishes the
+# role's scope as the bare application slug, tower's own grants as
+# {application}: either counts.
+account_holds_role() {
+  tower_operator GET "/accounts/$1" | sed '$d' | ROLE="$UPGRADE_ROLE" APP="$UPGRADE_ROLE_APPLICATION" python3 -c '
+import json, os, sys
+try:
+    roles = json.load(sys.stdin).get("grantedRoles") or []
+except Exception:
+    sys.exit(1)
+app = os.environ["APP"]
+held = any(r.get("name") == os.environ["ROLE"] and (r.get("scope") == app or (isinstance(r.get("scope"), dict) and r["scope"].get("application") == app)) for r in roles)
+sys.exit(0 if held else 1)'
+}
+
+# wait_for_role ACCOUNT WANT waits, at most UPGRADE_ROLE_WAIT_SECONDS, until
+# tower's account ACCOUNT holds the plan's role (WANT held) or does not (WANT
+# absent), and exits 1 on the timeout.
+wait_for_role() {
+  local deadline=$((SECONDS + UPGRADE_ROLE_WAIT_SECONDS))
+  while (( SECONDS < deadline )); do
+    if account_holds_role "$1"; then
+      [[ "$2" == "held" ]] && return 0
+    else
+      [[ "$2" == "absent" ]] && return 0
+    fi
+    sleep 2
+  done
+  return 1
+}
+
+# deliver_stripe_event PAYLOAD posts PAYLOAD to portcullis's webhook route on
+# the tenant's host, signed with the tenant's webhook secret as Stripe signs,
+# and prints the body, then the HTTP status on a line of its own.
+deliver_stripe_event() {
+  local ts sig
+  ts="$(date +%s)"
+  sig="$(printf '%s.%s' "$ts" "$1" | openssl dgst -sha256 -hmac "$KEEP_WEBHOOK_SECRET" | sed 's/^.* //')"
+  curl -s -X POST "${PORTCULLIS_URL}/_authstar/webhooks/stripe" \
+    -H "Host: ${UPGRADE_HOST}" \
+    -H "stripe-signature: t=${ts},v1=${sig}" \
+    -H "Content-Type: application/json" \
+    -d "$1" \
+    -w '\n%{http_code}'
+}
+
+# upgrade_plan_id prints the id of the plan the upgrade page body on stdin
+# lists under UPGRADE_PLAN_NAME, empty when it lists none.
+upgrade_plan_id() {
+  python3 -c '
+import re, sys
+html, name = sys.stdin.read(), sys.argv[1]
+for m in re.finditer(r"data-testid=\"upgrade-plan-([^\"]+)\"(.*?)</li>", html, re.S):
+    if name in m.group(2):
+        print(m.group(1)); break
+' "$UPGRADE_PLAN_NAME"
+}
+
+# upgrade_plan_html ID prints the list item of plan ID from the upgrade page
+# body on stdin.
+upgrade_plan_html() {
+  python3 -c '
+import re, sys
+html, plan = sys.stdin.read(), sys.argv[1]
+m = re.search(r"data-testid=\"upgrade-plan-" + re.escape(plan) + r"\"(.*?)</li>", html, re.S)
+print(m.group(1) if m else "")
+' "$1"
+}
+
+if [[ -z "${session_jwt:-}" ]]; then
+  fail "upgrade page -- no session cookie from the login step to open it with"
+else
+  upgrade_response="$(web_page /_authstar/upgrade)"
+  upgrade_status="$(echo "$upgrade_response" | tail -1)"
+  upgrade_body="$(echo "$upgrade_response" | sed '$d')"
+  if [[ "$upgrade_status" == "200" ]] && grep -q 'Choose a plan' <<<"$upgrade_body" \
+    && ! grep -q 'data-testid="upgrade-notice"' <<<"$upgrade_body"; then
+    pass "upgrade page through portcullis (gate -> internal JWT -> web verifies at the JWKS host -> keep lists plans)"
+  else
+    fail "upgrade page through portcullis (HTTP $upgrade_status): web refused the forwarded token or could not list keep's plans: $(head -c 300 <<<"$upgrade_body")"
+  fi
+
+  for page in success cancelled; do
+    page_response="$(web_page "/_authstar/upgrade/${page}")"
+    page_status="$(echo "$page_response" | tail -1)"
+    if [[ "$page_status" == "200" ]] && grep -q "data-testid=\"upgrade-${page}\"" <<<"$page_response"; then
+      pass "upgrade ${page} page renders through portcullis"
+    else
+      fail "upgrade ${page} page through portcullis (HTTP $page_status)"
+    fi
+  done
+
+  stripe_key="${STRIPE_LIVE_TEST_SECRET_KEY:-}"
+  case "$stripe_key" in
+    sk_test_*|rk_test_*) stripe_ready=1 ;;
+    *) stripe_ready="" ;;
+  esac
+
+  if [[ -z "$stripe_ready" ]]; then
+    skip "upgrade checkout, webhook, and subscription -- STRIPE_LIVE_TEST_SECRET_KEY is not an exported sk_test_/rk_test_ key, so keep's stripe-secret-key-acme stays the placeholder Stripe refuses (README.md, golden-path step 4c)"
+  else
+    (umask 077 && printf 'user = "%s:"\n' "$stripe_key" > "$WORKDIR/stripe-curl.conf" \
+      && printf '%s' "$stripe_key" > "$WORKDIR/stripe-key")
+    unset stripe_key
+
+    # Keep takes the key through web's billing settings form, as an admin
+    # sets it. Keep checks it against Stripe, pushes it to its own signet
+    # bundle, and restarts under signet's restart lock: wait for that.
+    keep_since="$(restart_since)"
+    keep_mark="$(restart_mark "$AUTHSTAR_NAMESPACE" keep)"
+    config_response="$(web_action /billing/stripe-config \
+      --data-urlencode "secretKey@${WORKDIR}/stripe-key" \
+      --data-urlencode "webhookSecret=${KEEP_WEBHOOK_SECRET}")"
+    config_result="$(echo "$config_response" | sed '$d' | json_field 'd.get("type")')"
+    if [[ "$config_result" == "success" ]]; then
+      pass "keep takes the test-mode Stripe key through web's billing settings (keep validated it with Stripe)"
+    else
+      fail "keep's Stripe key through web's billing settings (HTTP $(echo "$config_response" | tail -1)): $(echo "$config_response" | sed '$d' | head -c 300)"
+    fi
+    wait_for_signet_restart "$AUTHSTAR_NAMESPACE" keep "$keep_mark" "$keep_since"
+    refresh_port_forward keep "$KEEP_LOCAL_PORT" 8080
+
+    # A test-mode recurring price, found by its lookup key, else made once.
+    price_id="$(stripe_api GET /prices -G --data-urlencode "lookup_keys[]=${UPGRADE_PRICE_LOOKUP_KEY}" -d active=true \
+      | json_field 'd["data"][0]["id"] if d["data"] else None')"
+    if [[ -z "$price_id" ]]; then
+      product_id="$(stripe_api POST /products -d "name=authstar golden path" -d "metadata[authstar]=golden-path" | json_field 'd.get("id")')"
+      price_id="$(stripe_api POST /prices -d "product=${product_id}" -d unit_amount=1000 -d currency=usd \
+        -d "recurring[interval]=month" -d "lookup_key=${UPGRADE_PRICE_LOOKUP_KEY}" | json_field 'd.get("id")')"
+      log "made test-mode price ${price_id} (lookup key ${UPGRADE_PRICE_LOOKUP_KEY})"
+    fi
+    price_json="$(stripe_api GET "/prices/${price_id}")"
+    expected_price="$(echo "$price_json" | json_field '"$%.2f" % (d["unit_amount"] / 100) if d.get("currency") == "usd" else None')"
+
+    # The plan's role: an application role tower defines, on the application
+    # portcullis.yaml fronts as chronicle. Tower holds no application actor
+    # for it until one is made, so the step makes it through the operator
+    # tree once (tower's create pushes nothing to portcullis; it publishes
+    # application.created, which keep's reference cache consumes).
+    app_response="$(tower_operator GET "/applications/${UPGRADE_ROLE_APPLICATION}")"
+    if [[ "$(echo "$app_response" | tail -1)" != "200" ]]; then
+      app_body="$(SLUG="$UPGRADE_ROLE_APPLICATION" HOST="${UPGRADE_ROLE_APPLICATION}.${TENANT_DOMAIN}" python3 -c '
+import json, os
+print(json.dumps({"slug": os.environ["SLUG"], "name": os.environ["SLUG"], "hosts": [os.environ["HOST"]], "publicUrl": "https://" + os.environ["HOST"]}))')"
+      app_response="$(tower_operator POST /applications "$app_body")"
+      log "tower: made application ${UPGRADE_ROLE_APPLICATION} (HTTP $(echo "$app_response" | tail -1))"
+    fi
+    role_defined="$(tower_operator GET "/role-definitions?scope=${UPGRADE_ROLE_APPLICATION}&status=active" | sed '$d' \
+      | ROLE="$UPGRADE_ROLE" python3 -c 'import json,os,sys; print("yes" if any(r.get("name") == os.environ["ROLE"] for r in json.load(sys.stdin)) else "")' 2>/dev/null || true)"
+    if [[ -z "$role_defined" ]]; then
+      role_body="$(ROLE="$UPGRADE_ROLE" APP="$UPGRADE_ROLE_APPLICATION" python3 -c '
+import json, os
+print(json.dumps({"name": os.environ["ROLE"], "scope": {"application": os.environ["APP"]}, "description": "Granted by the golden path plan"}))')"
+      role_response="$(tower_operator POST /role-definitions "$role_body")"
+      role_status="$(echo "$role_response" | tail -1)"
+      if [[ "$role_status" == "201" || "$role_status" == "409" ]]; then
+        pass "tower defines application role ${UPGRADE_ROLE} on ${UPGRADE_ROLE_APPLICATION} through its operator tree (HTTP $role_status)"
+      else
+        fail "tower role definition ${UPGRADE_ROLE} on ${UPGRADE_ROLE_APPLICATION} (HTTP $role_status): $(echo "$role_response" | sed '$d' | head -c 300)"
+      fi
+    else
+      pass "tower defines application role ${UPGRADE_ROLE} on ${UPGRADE_ROLE_APPLICATION} (from an earlier run)"
+    fi
+
+    # The tenant's active plan mapping on that price, granting that role,
+    # made through web's plan-mapping form when the upgrade page lists none
+    # by its name. Keep refuses the role until its reference cache has
+    # learned it from tower, so the create is tried again until it is taken.
+    plan_id="$(web_page /_authstar/upgrade | sed '$d' | upgrade_plan_id)"
+    if [[ -z "$plan_id" ]]; then
+      mapping_deadline=$((SECONDS + UPGRADE_ROLE_WAIT_SECONDS))
+      mapping_tries=0
+      while :; do
+        mapping_tries=$((mapping_tries + 1))
+        mapping_response="$(web_action /billing/plan-mappings/new \
+          --data-urlencode "stripePriceId=${price_id}" --data-urlencode "name=${UPGRADE_PLAN_NAME}" \
+          --data-urlencode "grantedRoles=${UPGRADE_ROLE_APPLICATION}:${UPGRADE_ROLE}")"
+        mapping_location="$(echo "$mapping_response" | sed '$d' | json_field 'd.get("location") if d.get("type") == "redirect" else None')"
+        [[ -n "$mapping_location" ]] && break
+        (( SECONDS < mapping_deadline )) || break
+        sleep 3
+      done
+      plan_id="${mapping_location##*#}"
+      if [[ -n "$mapping_location" && -n "$plan_id" ]]; then
+        pass "plan mapping ${plan_id} granting ${UPGRADE_ROLE_APPLICATION}:${UPGRADE_ROLE} made through web's plan-mapping form on test-mode price ${price_id} (keep took the role on try ${mapping_tries})"
+      else
+        fail "plan mapping through web's plan-mapping form: keep did not take role ${UPGRADE_ROLE_APPLICATION}:${UPGRADE_ROLE} within ${UPGRADE_ROLE_WAIT_SECONDS}s (${mapping_tries} tries; last HTTP $(echo "$mapping_response" | tail -1)): $(echo "$mapping_response" | sed '$d' | head -c 300)"
+      fi
+    else
+      log "plan mapping ${plan_id} ('${UPGRADE_PLAN_NAME}') exists from an earlier run"
+    fi
+
+    plan_html="$(web_page /_authstar/upgrade | sed '$d' | upgrade_plan_html "$plan_id")"
+    if [[ -n "$plan_id" && -n "$plan_html" ]] && { [[ -z "$expected_price" ]] || grep -qF "$expected_price" <<<"$plan_html"; }; then
+      pass "upgrade page lists plan '${UPGRADE_PLAN_NAME}' with its price ${expected_price:-(not usd, not compared)}"
+    else
+      fail "upgrade page does not list plan '${UPGRADE_PLAN_NAME}' (${plan_id:-no id}) with its price ${expected_price}"
+    fi
+
+    # Choosing the plan: a plain form POST, so web answers the 303 a browser
+    # follows to Stripe's hosted Checkout.
+    choose_headers="$WORKDIR/upgrade-choose-headers.txt"
+    choose_status="$(curl -s -D "$choose_headers" -o /dev/null -w '%{http_code}' -X POST "${PORTCULLIS_URL}/_authstar/upgrade" \
+      -H "Host: ${UPGRADE_HOST}" -H "Cookie: jwt=${session_jwt}" -H "Origin: ${UPGRADE_ORIGIN}" \
+      --data-urlencode "planMappingId=${plan_id}")"
+    checkout_url="$(grep -i '^location:' "$choose_headers" | sed 's/^[Ll]ocation: //' | tr -d '\r')"
+    checkout_session="$(grep -oE 'cs_test_[A-Za-z0-9]+' <<<"$checkout_url" | head -1 || true)"
+    if [[ "$choose_status" == "303" && "$checkout_url" == https://checkout.stripe.com/* && -n "$checkout_session" ]]; then
+      pass "choosing the plan redirects (303) to Stripe test-mode Checkout session ${checkout_session}"
+    else
+      fail "choosing the plan answered HTTP $choose_status, location '${checkout_url%%#*}', not a 303 to a test-mode checkout.stripe.com session"
+    fi
+
+    if [[ -n "$checkout_session" ]]; then
+      session_json="$(stripe_api GET "/checkout/sessions/${checkout_session}")"
+      session_scope="$(echo "$session_json" | json_field 'd["metadata"]["scope"]')"
+      session_customer="$(echo "$session_json" | json_field 'd.get("customer")')"
+      session_account="$(echo "$session_scope" | json_field 'd.get("account")')"
+      session_success="$(echo "$session_json" | json_field 'd.get("success_url")')"
+      if [[ -n "$session_account" && "$session_success" == "${UPGRADE_ORIGIN}/_authstar/upgrade/success" ]]; then
+        pass "Stripe's session is for account ${session_account} and returns to ${session_success}"
+      else
+        fail "Stripe's session ${checkout_session}: scope '${session_scope}', success_url '${session_success}'"
+      fi
+
+      # The payment the hosted page would take: Stripe's test card, on the
+      # session's customer, or a new one on a first purchase.
+      if [[ -z "$session_customer" ]]; then
+        session_customer="$(stripe_api POST /customers -d "email=${DEX_LOGIN}" -d "metadata[authstar]=golden-path" | json_field 'd.get("id")')"
+      fi
+      payment_method="$(stripe_api POST /payment_methods/pm_card_visa/attach -d "customer=${session_customer}" | json_field 'd.get("id")')"
+      sub_json="$(stripe_api POST /subscriptions -d "customer=${session_customer}" -d "items[0][price]=${price_id}" \
+        -d "default_payment_method=${payment_method}" --data-urlencode "metadata[scope]=${session_scope}")"
+      sub_id="$(echo "$sub_json" | json_field 'd.get("id")')"
+      sub_status="$(echo "$sub_json" | json_field 'd.get("status")')"
+      sub_period_end="$(echo "$sub_json" | json_field 'd["items"]["data"][0].get("current_period_end") or d.get("current_period_end")')"
+      if [[ "$sub_status" == "active" ]]; then
+        pass "Stripe test mode made active subscription ${sub_id} for ${session_customer} on ${price_id}"
+      else
+        fail "Stripe test-mode subscription for ${session_customer}: status '${sub_status}': $(echo "$sub_json" | json_field 'd.get("error", {}).get("message")')"
+      fi
+
+      # A run that stopped before its cleanup leaves the role granted: say
+      # so, since the grant check below cannot then tell this run's grant.
+      if [[ -n "$session_account" ]] && account_holds_role "$session_account"; then
+        log "tower's account ${session_account} holds ${UPGRADE_ROLE} before this run's webhook (an earlier run's grant was not revoked)"
+      fi
+
+      # checkout.session.completed, through portcullis's webhook route.
+      completed_payload="$(CS="$checkout_session" CUS="$session_customer" SUB="$sub_id" SCOPE="$session_scope" python3 -c '
+import json, os
+print(json.dumps({"id": "evt_golden_" + os.environ["CS"], "object": "event", "type": "checkout.session.completed",
+  "data": {"object": {"id": os.environ["CS"], "object": "checkout.session", "mode": "subscription",
+    "customer": os.environ["CUS"], "subscription": os.environ["SUB"], "metadata": {"scope": os.environ["SCOPE"]}}}}, separators=(",", ":")))')"
+      completed_response="$(deliver_stripe_event "$completed_payload")"
+      completed_status="$(echo "$completed_response" | tail -1)"
+      if [[ "$completed_status" == "200" ]] && ! grep -q '"duplicate"' <<<"$completed_response"; then
+        pass "checkout.session.completed for ${checkout_session} through portcullis's webhook route (signature verified, handled)"
+      else
+        fail "checkout.session.completed through portcullis (HTTP $completed_status): $(echo "$completed_response" | head -1)"
+      fi
+
+      # Keep recorded this run's subscription for the account: the widget
+      # route answers it as active, on the plan, ending when Stripe's does.
+      expected_end="$(SEC="${sub_period_end:-0}" python3 -c 'import datetime,os; print(datetime.datetime.fromtimestamp(int(os.environ["SEC"]), datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"))')"
+      activated=""
+      for _ in $(seq 1 10); do
+        me_body="$(curl -s "${PORTCULLIS_URL}/_authstar/me/subscription" -H "Host: ${UPGRADE_HOST}" -H "Cookie: jwt=${session_jwt}")"
+        if [[ "$(echo "$me_body" | json_field 'd.get("status")')" == "active" \
+          && "$(echo "$me_body" | json_field 'd.get("planName")')" == "$UPGRADE_PLAN_NAME" \
+          && "$(echo "$me_body" | json_field 'd.get("currentPeriodEnd")')" == "${expected_end}"* ]]; then
+          activated=1
+          break
+        fi
+        sleep 1
+      done
+      if [[ -n "$activated" ]]; then
+        pass "keep activated the account's subscription from the webhook: $me_body"
+      else
+        fail "keep did not activate ${sub_id} for the account (me/subscription: ${me_body}, expected active '${UPGRADE_PLAN_NAME}' ending ${expected_end})"
+      fi
+      # Keep's role-granted event reaches tower over RabbitMQ.
+      if [[ -n "$session_account" ]] && wait_for_role "$session_account" held; then
+        pass "tower's account ${session_account} holds the plan's role ${UPGRADE_ROLE_APPLICATION}:${UPGRADE_ROLE} in grantedRoles"
+      else
+        fail "tower's account ${session_account:-(none)} does not hold ${UPGRADE_ROLE_APPLICATION}:${UPGRADE_ROLE} within ${UPGRADE_ROLE_WAIT_SECONDS}s of the webhook"
+      fi
+
+      # Leave the test-mode account as it was: cancel the subscription at
+      # Stripe, then deliver the customer.subscription.deleted Stripe would
+      # send, so keep degrades it and tower drops the role again.
+      if [[ -n "$sub_id" ]]; then
+        canceled_json="$(stripe_api DELETE "/subscriptions/${sub_id}")"
+        cancel_status="$(echo "$canceled_json" | json_field 'd.get("status")')"
+        log "cancelled test-mode subscription ${sub_id} at Stripe (status ${cancel_status:-unknown})"
+        deleted_payload="$(echo "$canceled_json" | SUB="$sub_id" python3 -c '
+import json, os, sys
+sub = json.load(sys.stdin)
+print(json.dumps({"id": "evt_golden_deleted_" + os.environ["SUB"], "object": "event", "type": "customer.subscription.deleted",
+  "data": {"object": sub}}, separators=(",", ":")))')"
+        deleted_status="$(deliver_stripe_event "$deleted_payload" | tail -1)"
+        if [[ "$deleted_status" == "200" && "$cancel_status" == "canceled" ]] \
+          && [[ -n "$session_account" ]] && wait_for_role "$session_account" absent; then
+          pass "customer.subscription.deleted for ${sub_id}: keep degraded it and tower's account no longer holds ${UPGRADE_ROLE}"
+        else
+          fail "cleanup of ${sub_id}: Stripe status '${cancel_status}', webhook HTTP ${deleted_status}, or tower's account still holds ${UPGRADE_ROLE} after ${UPGRADE_ROLE_WAIT_SECONDS}s"
+        fi
+      fi
+    fi
+    rm -f "$WORKDIR/stripe-curl.conf" "$WORKDIR/stripe-key"
   fi
 fi
 
