@@ -6,7 +6,7 @@ title: "A story branch cannot change the harness's signet config: signet syncs i
 status: review
 owner: bytepunx
 created: 2026-11-14T09:55:08Z
-updated: 2026-11-18T13:31:10Z
+updated: 2026-11-21T17:49:27Z
 transitions:
   - to: ready
     at: 2026-11-18T12:54:45Z
@@ -23,6 +23,12 @@ transitions:
   - to: review
     at: 2026-11-18T13:31:10Z
     by: agent-S-0031
+  - to: in-progress
+    at: 2026-11-21T17:46:06Z
+    by: flai
+  - to: review
+    at: 2026-11-21T17:49:27Z
+    by: agent-S-0031
 tags: []
 topics: [integration, signet, kluster, testing]
 touches: [integration/scripts/provision.sh, integration/scripts/lib.sh, integration/scripts/lib-secrets.sh, scripts/kluster-signet-push.mjs, scripts/harness-config.test.mjs, scripts/test.sh, scripts/README.md, integration/README.md, design/system/overview.md, design/issues/I-0014-a-story-branch-cannot-change-the-harness-s-signet-config-signet-syncs-it-from.md, design/issues/summary.md, system-flow.yaml, design/issues/I-0042-integration-sops-yaml-and-integration-secrets-authstar-are-committed-but.md, design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md]
@@ -33,19 +39,22 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1659
+  seconds: 1858
   priced_by: harness
   turns:
     - day: 2026-11-18
       ceremony: 2
       work: 127
+    - day: 2026-11-21
+      ceremony: 1
+      work: 17
   models:
     - model: claude-opus-5-5
-      input: 376
-      output: 83017
-      cache_read: 43878433
-      cache_write: 440057
-      cost: 13.6302
+      input: 414
+      output: 89275
+      cache_read: 50410646
+      cache_write: 802022
+      cost: 17.9577
   strategic:
     - kind: planner
       seconds: 31
@@ -58,15 +67,15 @@ usage:
           cache_write: 38407
           cost: 0.6715
     - kind: orchestrator
-      seconds: 128
+      seconds: 152
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 85
-          output: 600
-          cache_read: 2706799
-          cache_write: 378785
-          cost: 3.417
+          input: 109
+          output: 806
+          cache_read: 3459319
+          cache_write: 512012
+          cost: 4.3997
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1h16m
@@ -100,6 +109,7 @@ This story remediates [I-0014](../../../design/issues/I-0014-a-story-branch-cann
 - T-0160 A test proves a checkout's harness config change reaches its signet bundle and that no harness script registers a git repository
 - T-0165 integration/README.md and the system overview say the harness's signet config comes from the checkout, not a registered repository
 - T-0168 Close I-0014 saying provision.sh now pushes the harness's bundles from the checkout
+- T-0189 scripts/test.sh keeps main's scripts tier lines as they are and adds the harness name beside them
 
 ## Notes
 
@@ -133,3 +143,4 @@ Cost of delay value: 190 USD a week, as `flai cod` works it out from the inputs 
 
 No `after`: the story reads `kluster-signet-push.mjs` and D-0036's push path, which S-0019 and S-0025 wrote and which are on main already.
 - 2026-11-18T13:17:38Z: moved to in-progress: flai serve's checks of S-0031 against its kluster namespace ended failed, at the check golden-path, at commit 7cd8c5203574
+- 2026-11-21T17:46:06Z: moved to in-progress: rebase and resolve job S-0031-20261121T174332Z: story/S-0031's close-out after its clean rebase onto main failed at no step its verify report names; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0031.log; its agent fixes it, closes out again, and moves it to review

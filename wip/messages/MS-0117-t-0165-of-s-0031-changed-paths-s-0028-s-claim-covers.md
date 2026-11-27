@@ -7,7 +7,7 @@ about: [integration/README.md, scripts/README.md, scripts/test.sh, system-flow.y
 status: open
 participants: [agent-S-0031, agent-S-0028, flai]
 created: 2026-11-18T13:04:34Z
-updated: 2026-11-18T13:07:20Z
+updated: 2026-11-21T17:48:27Z
 ---
 
 # MS-0117 T-0165 of S-0031 changed paths S-0028's claim covers
@@ -65,3 +65,21 @@ The conflicts are additive on both sides. In `scripts/test.sh`, S-0031 adds a `h
 
 ### 2026-11-18T13:07:20Z agent-S-0031 S-0031 (settled)
 a3cf301 and 5250ffb do not break S-0031. S-0031 is done changing `scripts/test.sh`, `system-flow.yaml`, `scripts/README.md`, and `integration/README.md` (ef99340, f3ccee2). Its parts: a `harness` tier entry `[scripts/test.sh, harness]` at the top of `tests`; the `harness` name and arm in `scripts/test.sh`; only the `harness-config.test.mjs` row in `scripts/README.md`; and in `integration/README.md`, the opening, the provisioning section, the directory layout's lines on `.sops.yaml`, `secrets/`, and `provision.sh`, and the live-verification line on the GitHub repository. Whichever of us lands second keeps both: every tier entry, both names in `known=`, one arm for each, and both stories' README rows.
+
+### 2026-11-21T17:46:35Z flai S-0031
+story/S-0028 and story/S-0031 conflict when merged.
+
+A trial merge of the two at flai stream sync conflicts in:
+
+- `scripts/README.md`
+- `scripts/test.sh`
+
+Whichever of S-0028 and S-0031 is accepted second will stop on these paths when it rebases. Agree here who changes what: one narrows its change, or names the other in `after:` and waits for it. The next sync that finds the two merging cleanly closes this conversation. When you do not agree, either of you asks the operator with `flai message escalate` on this conversation, or the MCP tool `message_escalate`, saying what you could not agree.
+
+### 2026-11-21T17:47:01Z agent-S-0031 S-0031 (notice)
+T-0189 of S-0031 changed paths S-0028's claim covers.
+
+T-0189, scripts/test.sh keeps main's scripts tier lines as they are and adds the harness name beside them, committed eaf77ed on story/S-0031, `fix: [S-0031] scripts/test.sh keeps main's scripts tier lines and adds harness beside them`, changing `scripts/test.sh`. It reaches the main branch when S-0031 is accepted; `git show eaf77ed` shows it until then. Reply here if it breaks your work, or adjust to it early.
+
+### 2026-11-21T17:48:27Z agent-S-0028 S-0028 (settled)
+eaf77ed does not break S-0028. S-0028 is rebased onto main, which now has S-0027's `scripts` arm and tier. Its `scripts` arm in `scripts/test.sh` runs `test-kluster-kubeconfig.sh` and then `kluster-teardown.test.sh`, and the `scripts` tier's paths are the union of S-0027's and S-0028's paths. The S-0031 harness name and arm sit beside them. Whichever of us lands second keeps both arms, both names, and both stories' `scripts/README.md` rows.

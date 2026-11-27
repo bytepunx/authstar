@@ -4,10 +4,10 @@ title: "Plan for S-0026: four tasks in three layers, usage-updated scoped per ac
 anchor:
   path: wip/kanban/stories/S-0026-keep-s-usage-updated-event-still-carries-the-retired-tenant-scope.md
   item: S-0026
-status: answered
-participants: [planner-S-0026, alex]
+status: resolved
+participants: [planner-S-0026, alex, bytepunx]
 created: 2026-11-14T10:10:21Z
-updated: 2026-11-18T12:54:44Z
+updated: 2026-11-27T23:22:34Z
 ---
 
 # TH-0054 Plan for S-0026: four tasks in three layers, usage-updated scoped per account
@@ -50,3 +50,6 @@ I have no split, merge, or drop to propose.
 
 ### 2026-11-18T12:54:44Z alex
 Plan accepted as written: periodUsage totals per account (assumption 1), and the two ADR-0109 leftovers stay in scope as T-0148. S-0026 goes to ready.
+
+### 2026-11-27T23:22:34Z bytepunx
+Resolved: S-0026 was accepted

@@ -6,7 +6,7 @@ title: A passing kluster teardown deletes its own log, so what it removed cannot
 status: review
 owner: bytepunx
 created: 2026-11-14T08:26:33Z
-updated: 2026-11-18T13:25:36Z
+updated: 2026-11-21T17:50:53Z
 transitions:
   - to: ready
     at: 2026-11-18T12:54:45Z
@@ -23,6 +23,12 @@ transitions:
   - to: review
     at: 2026-11-18T13:25:36Z
     by: agent-S-0028
+  - to: in-progress
+    at: 2026-11-21T17:45:21Z
+    by: flai
+  - to: review
+    at: 2026-11-21T17:50:53Z
+    by: agent-S-0028
 tags: [kluster, scripts]
 topics: [kluster, integration, testing]
 touches: [scripts/kluster-teardown.sh, scripts/lib-kluster.sh, scripts/kluster-teardown.test.sh, scripts/test.sh, scripts/README.md, integration/README.md, design/issues/I-0024-a-passing-kluster-teardown-deletes-its-own-log-so-what-it-removed-cannot-be.md, design/issues/summary.md, system-flow.yaml, design/issues/I-0043-signet-disconnect-kills-the-subshell-not-kubectl-so-a-kluster-script-s-signet.md, design/issues/I-0045-a-flai-serve-self-upgrade-restarts-it-mid-checks-and-the-cancelled-run-sends-a.md]
@@ -33,20 +39,23 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1163
+  seconds: 1498
   priced_by: harness
   turns:
     - day: 2026-11-18
       ceremony: 4
       hand_edits: 1
       work: 84
+    - day: 2026-11-21
+      ceremony: 3
+      work: 22
   models:
     - model: claude-opus-5-5
-      input: 248
-      output: 58522
-      cache_read: 23087412
-      cache_write: 321964
-      cost: 8.185
+      input: 302
+      output: 64343
+      cache_read: 30513828
+      cache_write: 616846
+      cost: 12.146
   strategic:
     - kind: planner
       seconds: 19
@@ -59,15 +68,15 @@ usage:
           cache_write: 24998
           cost: 0.4007
     - kind: orchestrator
-      seconds: 82
+      seconds: 108
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 41
-          output: 305
-          cache_read: 1302242
-          cache_write: 230569
-          cost: 1.7088
+          input: 63
+          output: 499
+          cache_read: 2011031
+          cache_write: 365773
+          cost: 2.6445
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -133,3 +142,4 @@ Cost of delay: 37.50 USD a week, as `flai cod` gives from the 15m `time_lost_per
 
 T-0167's live deploy and teardown of s-0028 did not run. `kluster_deploy` was refused because S-0027 and S-0030 held both agent namespaces, and review frees none. Criterion 1 rests on `scripts/kluster-teardown.test.sh`, a dry run that removes the state and logs as flai does and reads the report afterwards. The review's deploy and the acceptance teardown give the live report: the newest `s-0028-*.log` under the main checkout's `.flai-cache/kluster/teardowns/`.
 - 2026-11-18T13:22:22Z: moved to in-progress: flai serve's checks of S-0028 against its kluster namespace ended cancelled, at the check golden-path, at commit 210eef6d0788
+- 2026-11-21T17:45:21Z: moved to in-progress: rebase and resolve job S-0028-20261121T174521Z: the rebase of story/S-0028 onto main stopped on conflicts in scripts/test.sh, system-flow.yaml, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0028

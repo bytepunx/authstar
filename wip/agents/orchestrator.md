@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 113.7431
-accrued_seconds: 7128
-tasks_completed: 371
-last_run: 2026-11-21T17:38:21Z
+accrued_cost: 119.1299
+accrued_seconds: 7333
+tasks_completed: 385
+last_run: 2026-11-21T18:23:29Z
 ---
 
 # Orchestrator activity
@@ -2609,6 +2609,104 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 12
 - Cost: 0.0915 USD, estimated
 
+### 2026-11-21T17:44:17Z
+
+- Summary: Took no action on any of my three reasons. system-flow.yaml has no orchestration block, so every permission is off. TH-0084: the last entry is flai's notice for S-0030's agent, and answer_threads is off, so I left it alone. review:S-0027: bytepunx accepted it at 2026-11-21T17:43:50Z, nothing left to do, and accept_reviews is off. release: publish is off, so I neither evaluated nor published (judgement policy; the prime pack shows 3 stories accepted and not released, 125 USD/week).
+- Items: S-0030, S-0027, S-0014, S-0022
+- Seconds: 21
+- Cost: 0.6468 USD, estimated
+
+### 2026-11-21T17:44:31Z
+
+- Summary: I didn't act on any of the three reasons. `system-flow.yaml` has no `orchestration` block, so every permission I work under is off.
+- Items: none
+- Seconds: 14
+- Cost: 0.2271 USD, estimated
+
+### 2026-11-21T17:46:01Z
+
+- Summary: TH-0085 on S-0028: left alone. Its only entry is flai serve's send-back notice, which is not by a story's agent or a planner, and it is addressed to agent-S-0028, which flai serve has already restarted to settle the rebase conflicts in scripts/test.sh and system-flow.yaml. flai serve resolves the thread once S-0028 is back in review. No action taken.
+- Items: S-0028
+- Seconds: 6
+- Cost: 0.1827 USD, estimated
+
+### 2026-11-21T17:46:13Z
+
+- Summary: I took no action on TH-0085, and my reasons are done.
+- Items: none
+- Seconds: 12
+- Cost: 0.1657 USD, estimated
+
+### 2026-11-21T17:46:46Z
+
+- Summary: TH-0086 on S-0031: no action. Its only entry is flai serve's send-back notice, addressed to S-0031's agent, which has already been restarted on it. Under answer_threads I leave alone threads whose last entry is by neither a story's agent nor a planner. flai serve resolves it once S-0031 is back in review.
+- Items: S-0031
+- Seconds: 6
+- Cost: 0.2404 USD, estimated
+
+### 2026-11-21T17:46:56Z
+
+- Summary: I took no action on TH-0086, and nothing about it needs you.
+- Items: none
+- Seconds: 10
+- Cost: 0.1347 USD, estimated
+
+### 2026-11-21T17:50:18Z
+
+- Summary: S-0031 moved to review (close-out passed at eaf77ed833e0, the branch head); left it in review for the operator: system-flow.yaml sets no orchestration.permissions, so accept_reviews is off and nothing else applies.
+- Items: S-0031
+- Seconds: 18
+- Cost: 0.7423 USD, estimated
+
+### 2026-11-21T17:50:29Z
+
+- Summary: I didn't accept S-0031: the main checkout's `system-flow.yaml` has no `orchestration` block, so `accept_reviews` and every other permission is off. The story stays in review for you to accept.
+- Items: none
+- Seconds: 11
+- Cost: 0.1107 USD, estimated
+
+### 2026-11-21T17:51:44Z
+
+- Summary: Took no action on TH-0085 or S-0028. system-flow.yaml has no orchestration block, so every permission is off, accept_reviews and answer_threads included. TH-0085 is already resolved: flai serve resolved it when S-0028 went back to review. S-0028 stays in review at 5e38075, where its close-out passed. The operator has two blockers to clear: TH-0056 is unresolved, and the branch's system-flow.yaml undoes main's change (agent-S-0028 proposes flai accept S-0028 --keep-removal system-flow.yaml).
+- Items: S-0028
+- Seconds: 20
+- Cost: 0.7530 USD, estimated
+
+### 2026-11-21T17:51:58Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so all my permissions are off, including `accept_reviews` and `answer_threads`.
+- Items: none
+- Seconds: 14
+- Cost: 0.2053 USD, estimated
+
+### 2026-11-21T18:05:57Z
+
+- Summary: Took no action on S-0026 in review: system-flow.yaml has no orchestration block, so accept_reviews and every other permission are off by default. S-0026 is left for the operator to accept. Its last verify passed at the branch head c77bbd29e7b9, and TH-0054 is still unresolved on it.
+- Items: S-0026
+- Seconds: 22
+- Cost: 0.8181 USD, estimated
+
+### 2026-11-21T18:06:09Z
+
+- Summary: I did not accept S-0026, because I don't have permission to. `system-flow.yaml` in the main checkout has no `orchestration` block, so `accept_reviews` and all my other permissions are off.
+- Items: none
+- Seconds: 12
+- Cost: 0.1763 USD, estimated
+
+### 2026-11-21T18:23:15Z
+
+- Summary: Took no action on review:S-0030 or ready-empty: system-flow.yaml has no orchestration block, so accept_reviews, promote_to_ready and order_ready are all off by default. S-0030's last verify passed at its branch head 490d498b, but the queue lists the blocker undone_main on system-flow.yaml. promote_candidates lists one candidate, S-0029 (fifo rank 1), left in the backlog.
+- Items: S-0030, S-0029
+- Seconds: 25
+- Cost: 0.7709 USD, estimated
+
+### 2026-11-21T18:23:29Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so every permission is off: `accept_reviews`, `promote_to_ready` and `order_ready` included.
+- Items: none
+- Seconds: 14
+- Cost: 0.2128 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -2834,4 +2932,19 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-11-21T17:38:03Z
 
 - Call: `flai config get orchestration`
+- Needs: none
+
+### 2026-11-21T17:50:11Z
+
+- Call: `flai config get orchestration`
+- Needs: none
+
+### 2026-11-21T17:51:36Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-21T18:05:45Z
+
+- Call: `flai config show`
 - Needs: none

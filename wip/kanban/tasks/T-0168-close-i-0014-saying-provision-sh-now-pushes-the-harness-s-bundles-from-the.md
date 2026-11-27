@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 10
-      output: 2306
-      cache_read: 1218982
-      cache_write: 12225
-      cost: 0.3787
+      output: 2142
+      cache_read: 1209617
+      cache_write: 19245
+      cost: 0.4309
 ---
 # T-0168 Close I-0014 saying provision.sh now pushes the harness's bundles from the checkout
 

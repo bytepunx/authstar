@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 4
-      output: 688
-      cache_read: 421744
-      cache_write: 5019
-      cost: 0.1383
+      output: 614
+      cache_read: 419052
+      cache_write: 7711
+      cost: 0.1578
 ---
 # T-0150 kluster-build.sh retries docker build on a transient registry failure
 

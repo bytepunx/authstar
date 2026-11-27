@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 38
-      output: 8387
-      cache_read: 4432667
-      cache_write: 44455
-      cost: 1.3769
+      input: 36
+      output: 7790
+      cache_read: 4398612
+      cache_write: 69981
+      cost: 1.5669
 ---
 # T-0155 provision.sh seeds the harness's signet bundles from the checkout instead of registering bytepunx/authstar-integration
 

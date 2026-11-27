@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 13
-      output: 3102
-      cache_read: 1223628
-      cache_write: 17064
-      cost: 0.4338
+      input: 12
+      output: 2550
+      cache_read: 1209338
+      cache_write: 24447
+      cost: 0.4814
 ---
 # T-0164 scripts/README.md and integration/README.md say where a teardown's report is kept and how to read it
 

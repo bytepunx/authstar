@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 7
-      output: 1223
-      cache_read: 749617
-      cache_write: 8921
-      cost: 0.2458
+      output: 1091
+      cache_read: 744833
+      cache_write: 13706
+      cost: 0.2805
 ---
 # T-0154 The scripts and integration READMEs describe the build retry and its variables
 

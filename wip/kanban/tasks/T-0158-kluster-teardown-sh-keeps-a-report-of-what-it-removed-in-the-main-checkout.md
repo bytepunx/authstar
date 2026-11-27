@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 29
-      output: 6752
-      cache_read: 2663527
-      cache_write: 37144
-      cost: 0.9443
+      input: 26
+      output: 5551
+      cache_read: 2632422
+      cache_write: 53215
+      cost: 1.0478
 ---
 # T-0158 kluster-teardown.sh keeps a report of what it removed in the main checkout, where flai does not delete it
 

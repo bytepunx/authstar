@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 17
-      output: 3995
-      cache_read: 1576190
-      cache_write: 21981
-      cost: 0.5588
+      input: 15
+      output: 3285
+      cache_read: 1557783
+      cache_write: 31491
+      cost: 0.6201
 ---
 # T-0162 scripts/kluster-teardown.test.sh reproduces I-0024 in a dry run, and scripts/test.sh runs it
 

@@ -3,16 +3,37 @@ id: T-0147
 type: task
 nature: remediation
 title: Keep publishes usage-updated scoped to the reporting account with that account's running total
-status: backlog
+status: done
 parent: S-0026
 owner: bytepunx
 created: 2026-11-14T10:09:23Z
-updated: 2026-11-14T10:09:23Z
-transitions: []
+updated: 2026-11-21T17:59:22Z
+transitions:
+  - to: ready
+    at: 2026-11-21T17:56:34Z
+    by: agent-S-0026
+  - to: in-progress
+    at: 2026-11-21T17:56:34Z
+    by: agent-S-0026
+  - to: done
+    at: 2026-11-21T17:59:22Z
+    by: agent-S-0026
 stream: S-0026
 tags: [keep]
-touches: [keep/src/routes/usage.ts, keep/src/actors/usage_record_actor.ts, keep/src/lib/entitlement-publisher.ts, keep/src/lib/consequent-sequence-provider.ts, keep/spec/behavior/usage.spec.ts, keep/spec/behavior/consequent-sequence-provider.spec.ts]
+touches: [keep/src/routes/usage.ts, keep/src/actors/usage_record_actor.ts, keep/src/lib/entitlement-publisher.ts, keep/src/lib/consequent-sequence-provider.ts, keep/spec/behavior/usage.spec.ts]
 after: [T-0146]
+usage:
+  source: log
+  seconds: 168
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 35
+      output: 253
+      cache_read: 2859112
+      cache_write: 35130
+      cost: 1.1113
 ---
 # T-0147 Keep publishes usage-updated scoped to the reporting account with that account's running total
 

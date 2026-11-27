@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 30
-      output: 7190
-      cache_read: 2836375
-      cache_write: 39554
-      cost: 1.0056
+      input: 28
+      output: 5911
+      cache_read: 2803251
+      cache_write: 56669
+      cost: 1.1158
 ---
 # T-0167 A live teardown of s-0028 leaves its report readable after flai removes the log, and I-0024 is closed
 

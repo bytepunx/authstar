@@ -3,16 +3,37 @@ id: T-0148
 type: task
 nature: remediation
 title: Keep drops the tenant-scoped customer read and its specs seed account and organization records only
-status: backlog
+status: done
 parent: S-0026
 owner: bytepunx
 created: 2026-11-14T10:09:29Z
-updated: 2026-11-14T10:09:29Z
-transitions: []
+updated: 2026-11-21T17:59:25Z
+transitions:
+  - to: ready
+    at: 2026-11-21T17:56:34Z
+    by: agent-S-0026
+  - to: in-progress
+    at: 2026-11-21T17:56:34Z
+    by: agent-S-0026
+  - to: done
+    at: 2026-11-21T17:59:25Z
+    by: agent-S-0026
 stream: S-0026
 tags: [keep]
-touches: [keep/src/routes/billing-reads.ts, keep/spec/behavior/billing-reads.spec.ts, keep/TESTING.md]
+touches: [keep/src/routes/billing-reads.ts, keep/spec/behavior/billing-reads.spec.ts, keep/TESTING.md, keep/spec/behavior/webhooks.spec.ts, design/stories/keep/003-plan-mappings-checkout-and-billing-reads.md]
 after: [T-0146]
+usage:
+  source: log
+  seconds: 171
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 39
+      output: 266
+      cache_read: 3155579
+      cache_write: 27786
+      cost: 1.2223
 ---
 # T-0148 Keep drops the tenant-scoped customer read and its specs seed account and organization records only
 

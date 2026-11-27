@@ -3,15 +3,36 @@ id: T-0146
 type: task
 nature: remediation
 title: An ADR scopes keep's usage-updated event to the reporting account and retires the tenant customer read
-status: backlog
+status: done
 parent: S-0026
 owner: bytepunx
 created: 2026-11-14T10:09:07Z
-updated: 2026-11-14T10:09:16Z
-transitions: []
+updated: 2026-11-21T17:56:20Z
+transitions:
+  - to: ready
+    at: 2026-11-21T17:54:32Z
+    by: agent-S-0026
+  - to: in-progress
+    at: 2026-11-21T17:54:33Z
+    by: agent-S-0026
+  - to: done
+    at: 2026-11-21T17:56:20Z
+    by: agent-S-0026
 stream: S-0026
 tags: [keep, adr]
-touches: [design/adrs/0113-keep-s-usage-updated-event-is-scoped-to-the-reporting-account.md, design/adrs/README.md, design/stories/keep/001-actor-definitions.md, design/stories/keep/005-usage-records-and-credentials.md]
+touches: [design/adrs/README.md, design/stories/keep/001-actor-definitions.md, design/stories/keep/005-usage-records-and-credentials.md, design/adrs/0114-keep-s-usage-updated-event-is-scoped-to-the-reporting-account-and-the-tenant.md]
+usage:
+  source: log
+  seconds: 107
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 38
+      output: 330
+      cache_read: 2496216
+      cache_write: 40398
+      cost: 0.974
 ---
 # T-0146 An ADR scopes keep's usage-updated event to the reporting account and retires the tenant customer read
 

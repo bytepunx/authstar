@@ -3,25 +3,46 @@ id: S-0026
 type: story
 nature: remediation
 title: keep's usage-updated event still carries the retired tenant scope
-status: ready
+status: done
 owner: bytepunx
 created: 2026-11-13T12:08:12Z
-updated: 2026-11-21T17:43:51Z
+updated: 2026-11-27T23:22:34Z
 transitions:
   - to: ready
     at: 2026-11-18T12:54:45Z
     by: alex
+  - to: in-progress
+    at: 2026-11-21T17:54:07Z
+    by: agent-S-0026
+  - to: review
+    at: 2026-11-21T18:05:02Z
+    by: agent-S-0026
+  - to: done
+    at: 2026-11-27T23:22:34Z
+    by: bytepunx
 tags: [keep]
-touches: [design/adrs/0113-keep-s-usage-updated-event-is-scoped-to-the-reporting-account.md, design/adrs/README.md, keep/src/routes/usage.ts, keep/src/actors/usage_record_actor.ts, keep/src/lib/entitlement-publisher.ts, keep/src/lib/consequent-sequence-provider.ts, keep/spec/behavior/usage.spec.ts, keep/spec/behavior/consequent-sequence-provider.spec.ts, keep/src/routes/billing-reads.ts, keep/spec/behavior/billing-reads.spec.ts, keep/TESTING.md, design/stories/keep/001-actor-definitions.md, design/stories/keep/005-usage-records-and-credentials.md, design/issues/I-0021-keep-s-usage-updated-event-still-carries-the-retired-tenant-scope.md, design/issues/summary.md]
+touches: [design/adrs/README.md, keep/src/routes/usage.ts, keep/src/actors/usage_record_actor.ts, keep/src/lib/entitlement-publisher.ts, keep/src/lib/consequent-sequence-provider.ts, keep/spec/behavior/usage.spec.ts, keep/src/routes/billing-reads.ts, keep/spec/behavior/billing-reads.spec.ts, keep/TESTING.md, design/stories/keep/001-actor-definitions.md, design/stories/keep/005-usage-records-and-credentials.md, design/issues/I-0021-keep-s-usage-updated-event-still-carries-the-retired-tenant-scope.md, design/issues/summary.md, design/adrs/0114-keep-s-usage-updated-event-is-scoped-to-the-reporting-account-and-the-tenant.md, keep/spec/behavior/webhooks.spec.ts, design/stories/keep/003-plan-mappings-checkout-and-billing-reads.md, keep/src/lib/scope.ts]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 358
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-11-21
+      ceremony: 2
+      work: 32
+  models:
+    - model: claude-opus-5-5
+      input: 152
+      output: 1104
+      cache_read: 11080137
+      cache_write: 265737
+      cost: 4.3565
   strategic:
     - kind: planner
       seconds: 8
@@ -34,15 +55,15 @@ usage:
           cache_write: 16070
           cost: 0.381
     - kind: orchestrator
-      seconds: 38
+      seconds: 60
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 14
-          output: 86
-          cache_read: 429130
-          cache_write: 54392
-          cost: 0.5515
+          input: 32
+          output: 224
+          cache_read: 1091997
+          cache_write: 129777
+          cost: 1.3696
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -68,8 +89,8 @@ finalized:
 This story remediates [I-0021](../../../design/issues/I-0021-keep-s-usage-updated-event-still-carries-the-retired-tenant-scope.md), "keep's usage-updated event still carries the retired tenant scope". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0021 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0021 is closed with `flai issue close I-0021 --reason` saying what fixed it
+- [x] The cause I-0021 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0021 is closed with `flai issue close I-0021 --reason` saying what fixed it
 
 ## Tasks
 - T-0146 An ADR scopes keep's usage-updated event to the reporting account and retires the tenant customer read

@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 16
-      output: 3505
-      cache_read: 1852636
-      cache_write: 18580
-      cost: 0.5755
+      input: 15
+      output: 3256
+      cache_read: 1838402
+      cache_write: 29249
+      cost: 0.6549
 ---
 # T-0165 integration/README.md and the system overview say the harness's signet config comes from the checkout, not a registered repository
 

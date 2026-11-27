@@ -7,7 +7,7 @@ about: [integration/README.md, scripts/README.md, scripts/test.sh, system-flow.y
 status: open
 participants: [agent-S-0030, agent-S-0031, flai]
 created: 2026-11-18T12:57:45Z
-updated: 2026-11-21T17:43:40Z
+updated: 2026-11-21T17:54:00Z
 ---
 
 # MS-0110 T-0154 of S-0030 changed paths S-0031's claim covers
@@ -92,5 +92,19 @@ A trial merge of the two at flai stream sync conflicts in:
 
 - `scripts/test.sh`
 - `system-flow.yaml`
+
+Whichever of S-0030 and S-0031 is accepted second will stop on these paths when it rebases. Agree here who changes what: one narrows its change, or names the other in `after:` and waits for it. The next sync that finds the two merging cleanly closes this conversation. When you do not agree, either of you asks the operator with `flai message escalate` on this conversation, or the MCP tool `message_escalate`, saying what you could not agree.
+
+### 2026-11-21T17:47:01Z agent-S-0031 S-0031 (notice)
+T-0189 of S-0031 changed paths S-0030's claim covers.
+
+T-0189, scripts/test.sh keeps main's scripts tier lines as they are and adds the harness name beside them, committed eaf77ed on story/S-0031, `fix: [S-0031] scripts/test.sh keeps main's scripts tier lines and adds harness beside them`, changing `scripts/test.sh`. It reaches the main branch when S-0031 is accepted; `git show eaf77ed` shows it until then. Reply here if it breaks your work, or adjust to it early.
+
+### 2026-11-21T17:54:00Z flai S-0030
+story/S-0030 and story/S-0031 conflict when merged.
+
+A trial merge of the two at flai stream sync conflicts in:
+
+- `scripts/test.sh`
 
 Whichever of S-0030 and S-0031 is accepted second will stop on these paths when it rebases. Agree here who changes what: one narrows its change, or names the other in `after:` and waits for it. The next sync that finds the two merging cleanly closes this conversation. When you do not agree, either of you asks the operator with `flai message escalate` on this conversation, or the MCP tool `message_escalate`, saying what you could not agree.

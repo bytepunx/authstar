@@ -3,10 +3,10 @@ id: S-0030
 type: story
 nature: remediation
 title: A kluster deploy's image build fails when Docker Hub's token endpoint drops the connection pulling a base image
-status: in-progress
+status: review
 owner: bytepunx
 created: 2026-11-14T09:30:31Z
-updated: 2026-11-21T17:43:22Z
+updated: 2026-11-21T18:22:17Z
 transitions:
   - to: ready
     at: 2026-11-18T12:54:44Z
@@ -20,8 +20,11 @@ transitions:
   - to: in-progress
     at: 2026-11-21T17:43:22Z
     by: flai
+  - to: review
+    at: 2026-11-21T18:22:17Z
+    by: agent-S-0030
 tags: []
-touches: [scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/test.sh, scripts/README.md, integration/README.md, design/issues/I-0026-a-kluster-deploy-s-image-build-fails-when-docker-hub-s-token-endpoint-drops-the.md, design/issues/summary.md, system-flow.yaml]
+touches: [scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/test.sh, scripts/README.md, integration/README.md, design/issues/I-0026-a-kluster-deploy-s-image-build-fails-when-docker-hub-s-token-endpoint-drops-the.md, design/issues/summary.md, system-flow.yaml, design/issues/I-0047-flai-serve-sends-a-story-back-from-review-when-its-own-restart-cancels-the.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -29,7 +32,7 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1806
+  seconds: 4143
   priced_by: harness
   turns:
     - day: 2026-11-18
@@ -37,13 +40,17 @@ usage:
       test_runs: 1
       hand_edits: 2
       work: 104
+    - day: 2026-11-21
+      ceremony: 2
+      test_runs: 1
+      work: 24
   models:
     - model: claude-opus-5-5
-      input: 234
-      output: 39605
-      cache_read: 24277528
-      cache_write: 288917
-      cost: 7.9599
+      input: 290
+      output: 48236
+      cache_read: 32918785
+      cache_write: 605755
+      cost: 12.3957
   strategic:
     - kind: planner
       seconds: 211
@@ -56,15 +63,15 @@ usage:
           cache_write: 735633
           cost: 7.0086
     - kind: orchestrator
-      seconds: 89
+      seconds: 108
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 58
-          output: 417
-          cache_read: 1807168
-          cache_write: 282462
-          cost: 2.3237
+          input: 70
+          output: 487
+          cache_read: 2239824
+          cache_write: 344509
+          cost: 2.8709
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
