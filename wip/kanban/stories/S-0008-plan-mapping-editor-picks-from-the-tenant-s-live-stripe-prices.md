@@ -7,7 +7,7 @@ status: ready
 parent: E-0002
 owner: alex
 created: 2026-10-21T05:13:12Z
-updated: 2026-11-27T23:22:34Z
+updated: 2026-11-27T23:23:54Z
 transitions:
   - to: ready
     at: 2026-10-21T05:29:49Z
@@ -137,10 +137,10 @@ cost_of_delay:
     at: 2026-11-06T17:59:54Z
 forecast:
   duration: 5h
-  delivery: 2026-12-13T14:26:00Z
+  delivery: 2026-12-13T14:27:00Z
   basis: "Its own forecast of 5h; 3rd in the pull order with an in-progress limit of 4, behind S-0012 and S-0007."
   by: flai
-  at: 2026-11-27T23:22:34Z
+  at: 2026-11-27T23:23:54Z
 ---
 # S-0008 Plan-mapping editor picks from the tenant's live Stripe prices
 
