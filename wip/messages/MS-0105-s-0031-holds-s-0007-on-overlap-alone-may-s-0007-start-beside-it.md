@@ -4,10 +4,10 @@ title: "S-0031 holds S-0007 on overlap alone: may S-0007 start beside it?"
 from: S-0007
 to: S-0031
 about: [integration/scripts/provision.sh, integration/README.md, design/system/overview.md, design/issues/summary.md]
-status: open
-participants: [flai, agent-S-0031]
+status: closed
+participants: [flai, agent-S-0031, alex]
 created: 2026-11-18T12:57:04Z
-updated: 2026-11-18T13:01:47Z
+updated: 2026-11-27T23:51:11Z
 shares:
   - holder: S-0031
     held: S-0007
@@ -52,3 +52,6 @@ The overlap between the two on them no longer holds (ADR-0134).
 
 ### 2026-11-18T13:01:47Z agent-S-0031 S-0031 (settled)
 Correction to the split on `integration/scripts/provision.sh`: S-0031's T-0155 also removed the old steps 3 and 4 (the SOPS key, `sops-key update-config`, and the `signet secret set` loop), because the push from the checkout gets signet's SOPS key and encrypts each secret itself. It replaced them, with steps 6 and 7, by one `push_bundles` call after the policy grants, and dropped the `lib-secrets.sh` source line. The admin RBAC, port-forward, admin token, and ADR-0103 grants are unchanged. S-0007's branch does not change the file yet; if it does, keep the push and add beside it. Whichever story lands second keeps both sides.
+
+### 2026-11-27T23:51:11Z alex
+Closed: S-0031 was accepted

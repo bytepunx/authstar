@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 38
-      output: 8161
-      cache_read: 4608091
-      cache_write: 73314
-      cost: 1.6415
+      input: 36
+      output: 7465
+      cache_read: 4579049
+      cache_write: 94692
+      cost: 1.7969
 ---
 # T-0160 A test proves a checkout's harness config change reaches its signet bundle and that no harness script registers a git repository
 

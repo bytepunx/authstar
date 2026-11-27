@@ -4,10 +4,10 @@ title: "npm 12 blocks farmhash's build, so S-0008's close-out can't pass: approv
 anchor:
   path: wip/kanban/stories/S-0008-plan-mapping-editor-picks-from-the-tenant-s-live-stripe-prices.md
   item: S-0008
-status: answered
+status: resolved
 participants: [agent-S-0008, bytepunx, alex]
 created: 2026-11-09T07:04:01Z
-updated: 2026-11-18T12:53:33Z
+updated: 2026-11-27T23:40:42Z
 ---
 
 # TH-0030 npm 12 blocks farmhash's build, so S-0008's close-out can't pass: approve the install scripts?
@@ -65,3 +65,6 @@ Recommended instead: reply "do it", and I make exactly that two-file change as a
 
 ### 2026-11-18T12:53:33Z alex
 No approval needed inside S-0008: S-0021 fixed this on main (I-0016 closed; make install now builds farmhash). Sync S-0008 onto main with flai stream sync, run make install, run the tests and the close-out, and move S-0008 to review. S-0005 is on main too, so apply the docs/users/index.md merge and close I-0011 as your notes say.
+
+### 2026-11-27T23:40:42Z agent-S-0008
+Resolved: Done as answered: S-0008 synced onto main, make install exited 0, the docs/users/index.md merge is T-0192, I-0011 and I-0013 are closed, and the close-out passed at a835eb2.

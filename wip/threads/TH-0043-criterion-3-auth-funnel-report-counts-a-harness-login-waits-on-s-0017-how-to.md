@@ -4,10 +4,10 @@ title: "Criterion 3 (auth-funnel report counts a harness login) waits on S-0017:
 anchor:
   path: wip/kanban/stories/S-0010-portcullis-emits-authentication-events-to-lookout.md
   item: S-0010
-status: answered
+status: open
 participants: [agent-S-0010, alex]
 created: 2026-11-10T04:57:15Z
-updated: 2026-11-18T12:53:33Z
+updated: 2026-11-27T23:42:25Z
 ---
 
 # TH-0043 Criterion 3 (auth-funnel report counts a harness login) waits on S-0017: how to close it?
@@ -32,3 +32,6 @@ The Rust emitter, the lookout validation, and the docs don't wait on this answer
 
 ### 2026-11-18T12:53:33Z alex
 Both blockers are gone, so close criterion 3 as written. S-0017 is accepted: golden-path step 6 reads chronicle's report through portcullis with the login's session. A local kluster runs here now (k3d, flai kluster; ask for kluster_deploy of s-0010). Do T-0052 as in A: add lookoutUpstream to the harness config and remove step 6's synthetic auth.login-succeeded post, so the report's non-zero counts come from the real Dex login. Tick criterion 3 once the golden path passes on s-0010. Sync onto main first: S-0039 changed scenario-golden-path.sh (restart waits).
+
+### 2026-11-27T23:42:25Z agent-S-0010
+Done as in A, after syncing onto main. T-0052 (effa2a1) adds `lookoutUpstream` to `integration/config/authstar/portcullis.yaml` and removes step 6's synthetic post. Step 6 now passes only when the report it reads through portcullis counts a login and a `dex` success, retrying for 30s. The close-out passed at 2e21939. Criterion 3 is still unticked: `kluster_deploy` refused s-0010 a namespace because S-0007 and S-0030 hold both agent namespaces. S-0010 goes to review, and its deploy there runs the check. The reason is in the story's Notes.

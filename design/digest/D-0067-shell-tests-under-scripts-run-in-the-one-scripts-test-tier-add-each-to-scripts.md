@@ -2,9 +2,9 @@
 id: D-0067
 title: "Shell tests under scripts/ run in the one scripts test tier: add each to scripts/test.sh's scripts arm and its paths to system-flow.yaml's scripts tier, never a tier of its own"
 kind: answer
-sources: [TH-0079, S-0030, S-0027]
+sources: [TH-0079, S-0030, S-0027, S-0028]
 topics: [testing, shell, tooling, manifest, kluster]
-paths: [scripts/test.sh, system-flow.yaml, scripts/lib-projects.sh]
+paths: [scripts/test.sh, system-flow.yaml, scripts/lib-projects.sh, scripts/kluster-teardown.test.sh]
 date: 2026-11-21
 status: active
 absorbed_by: ""
@@ -20,4 +20,6 @@ The tier is `scripts`: its command is `scripts/test.sh scripts`, and its `paths`
 
 S-0027 (accepted 2026-11-21) landed the first test in it, `scripts/test-kluster-kubeconfig.sh`, with T-0188. It agreed with S-0030 on MS-0109 that whichever of the two lands second keeps one `scripts` arm and one tier, with both stories' lines and paths. This superseded S-0027's earlier decision to run its test directly with `sh`.
 
-Source: TH-0079, S-0030, S-0027.
+S-0028 (accepted 2026-11-27) landed the second, `scripts/kluster-teardown.test.sh`. T-0162 added `system-flow.yaml` to its touches for it, because the tier is written with `flai manifest set`. On TH-0085's rebase conflicts it kept both: "scripts/test.sh's `scripts` arm runs S-0027's test, then S-0028's. The `scripts` tier's paths are the union of both stories' paths." Conflicts of this kind on `scripts/test.sh`, `system-flow.yaml`, and `scripts/README.md` are additive, and whichever story lands second keeps every story's lines (MS-0116, MS-0117, MS-0119). The replaced `paths` line needs `--keep-removal system-flow.yaml` at acceptance (D-0055).
+
+Source: TH-0079, S-0030, S-0027, S-0028.

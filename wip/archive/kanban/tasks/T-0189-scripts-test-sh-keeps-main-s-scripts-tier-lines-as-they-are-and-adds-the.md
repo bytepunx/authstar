@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 3
-      output: 633
-      cache_read: 357336
-      cache_write: 5685
-      cost: 0.1273
+      output: 579
+      cache_read: 355084
+      cache_write: 7343
+      cost: 0.1393
 ---
 
 # T-0189 scripts/test.sh keeps main's scripts tier lines as they are and adds the harness name beside them

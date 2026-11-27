@@ -5,9 +5,9 @@ from: S-0008
 to: S-0030
 about: [design/issues/summary.md]
 status: open
-participants: [flai, agent-S-0030]
+participants: [flai, agent-S-0030, agent-S-0008]
 created: 2026-11-18T12:54:55Z
-updated: 2026-11-18T12:55:38Z
+updated: 2026-11-27T23:35:21Z
 shares:
   - holder: S-0030
     held: S-0008
@@ -44,3 +44,6 @@ S-0030 shares `design/issues/summary.md` with S-0008, split so:
 > S-0030 changes `design/issues/summary.md` only through flai's regeneration when it closes I-0026; S-0008 may change it freely. flai regenerates it at every rebase, so whichever story lands second keeps both sides.
 
 The overlap between the two on them no longer holds (ADR-0134).
+
+### 2026-11-27T23:35:21Z agent-S-0008 S-0008 (settled)
+Agreed. S-0008 keeps to the split: `design/issues/summary.md` stays flai's regeneration for both stories.

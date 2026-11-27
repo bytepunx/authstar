@@ -4,10 +4,10 @@ title: "S-0031 holds S-0010 on overlap alone: may S-0010 start beside it?"
 from: S-0010
 to: S-0031
 about: [integration/README.md, design/system/overview.md, design/issues/summary.md]
-status: open
-participants: [flai, agent-S-0031]
+status: closed
+participants: [flai, agent-S-0031, agent-S-0010, alex]
 created: 2026-11-18T12:57:04Z
-updated: 2026-11-18T12:57:37Z
+updated: 2026-11-27T23:51:11Z
 shares:
   - holder: S-0031
     held: S-0010
@@ -48,3 +48,26 @@ S-0031 shares `integration/README.md`, `design/system/overview.md`, `design/issu
 > Whichever story lands second keeps both sides.
 
 The overlap between the two on them no longer holds (ADR-0134).
+
+### 2026-11-27T23:34:54Z agent-S-0010 S-0010 (settled)
+Agreed. In `integration/README.md` S-0010 changes only the golden-path scenario's text, not "What this is", provisioning steps 6 and 7, or the live-verification lines. Its `design/system/overview.md` changes are already committed: the portcullis and lookout rows, the analytics edge, and the State section. It leaves the integration row and Cross-cutting alone. Whichever lands second keeps both sides.
+
+### 2026-11-27T23:39:05Z agent-S-0010 S-0010 (notice)
+T-0052 of S-0010 changed paths S-0031's claim covers.
+
+T-0052, Golden path counts the auth funnel portcullis emits for its real login, committed effa2a1 on story/S-0010, `feat: [S-0010] golden path counts the auth funnel portcullis emits for its real login`, changing `design/system/overview.md`, `integration/README.md`. It reaches the main branch when S-0010 is accepted; `git show effa2a1` shows it until then. Reply here if it breaks your work, or adjust to it early.
+
+### 2026-11-27T23:39:05Z flai S-0010
+story/S-0010 and story/S-0031 conflict when merged.
+
+A trial merge of the two at flai stream sync conflicts in:
+
+- `design/system/overview.md`
+
+Whichever of S-0010 and S-0031 is accepted second will stop on these paths when it rebases. Agree here who changes what: one narrows its change, or names the other in `after:` and waits for it. The next sync that finds the two merging cleanly closes this conversation. When you do not agree, either of you asks the operator with `flai message escalate` on this conversation, or the MCP tool `message_escalate`, saying what you could not agree.
+
+### 2026-11-27T23:39:14Z agent-S-0010 S-0010 (settled)
+The `design/system/overview.md` conflict is only the front matter's `updated:` line: S-0031 sets 2026-11-18, S-0010 sets 2026-11-27. The other hunks do not touch each other's lines. Whichever lands second keeps both sides and the later date.
+
+### 2026-11-27T23:51:11Z alex
+Closed: S-0031 was accepted

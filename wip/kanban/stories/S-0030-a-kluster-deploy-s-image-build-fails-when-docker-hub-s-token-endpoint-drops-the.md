@@ -3,10 +3,10 @@ id: S-0030
 type: story
 nature: remediation
 title: A kluster deploy's image build fails when Docker Hub's token endpoint drops the connection pulling a base image
-status: in-progress
+status: review
 owner: bytepunx
 created: 2026-11-14T09:30:31Z
-updated: 2026-11-27T23:25:07Z
+updated: 2026-11-27T23:51:07Z
 transitions:
   - to: ready
     at: 2026-11-18T12:54:44Z
@@ -26,6 +26,9 @@ transitions:
   - to: in-progress
     at: 2026-11-27T23:24:25Z
     by: flai
+  - to: review
+    at: 2026-11-27T23:51:07Z
+    by: agent-S-0030
 tags: []
 touches: [scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/test.sh, scripts/README.md, integration/README.md, design/issues/I-0026-a-kluster-deploy-s-image-build-fails-when-docker-hub-s-token-endpoint-drops-the.md, design/issues/summary.md, system-flow.yaml, design/issues/I-0047-flai-serve-sends-a-story-back-from-review-when-its-own-restart-cancels-the.md]
 agent:

@@ -7,7 +7,7 @@ status: done
 parent: S-0010
 owner: bytepunx
 created: 2026-11-06T18:08:43Z
-updated: 2026-11-10T05:14:44Z
+updated: 2026-11-27T23:40:59Z
 transitions:
   - to: ready
     at: 2026-11-10T04:57:32Z
@@ -20,7 +20,7 @@ transitions:
     by: agent-S-0010
 stream: S-0010
 tags: [portcullis, rust]
-touches: [portcullis/crates/authstar-config/src/bundle.rs, portcullis/crates/authstar-config/src/validate.rs, portcullis/crates/authstar-middleware/src/analytics.rs, portcullis/crates/authstar-middleware/src/lib.rs, portcullis/crates/authstar-middleware/src/state.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/crates/authstar-middleware/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/webhook_tests.rs]
+touches: [portcullis/crates/authstar-config/src/bundle.rs, portcullis/crates/authstar-config/src/validate.rs, portcullis/crates/authstar-middleware/src/analytics.rs, portcullis/crates/authstar-middleware/src/lib.rs, portcullis/crates/authstar-middleware/src/state.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/crates/authstar-middleware/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/webhook_tests.rs, portcullis/crates/authstar-proxy/tests/me_tests.rs]
 usage:
   source: log
   seconds: 1032

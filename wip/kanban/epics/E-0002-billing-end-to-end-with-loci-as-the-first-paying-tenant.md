@@ -17,8 +17,9 @@ transitions:
 tags: []
 usage:
   source: sum
-  seconds: 22382
-  priced_by: harness
+  seconds: 22489
+  estimated: true
+  priced_by: estimate
   turns:
     - day: 2026-11-06
       ceremony: 6
@@ -44,24 +45,28 @@ usage:
       ceremony: 1
       hand_edits: 1
       work: 49
+    - day: 2026-11-27
+      ceremony: 2
+      hand_edits: 1
+      work: 23
   models:
     - model: claude-opus-5-5
-      input: 2458
-      output: 639132
-      cache_read: 293988292
-      cache_write: 8231652
-      cost: 126.9568
+      input: 2516
+      output: 639554
+      cache_read: 297105124
+      cache_write: 8385513
+      cost: 128.2317
   strategic:
     - kind: orchestrator
-      seconds: 785
+      seconds: 795
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 447
-          output: 3089
-          cache_read: 12871347
-          cache_write: 2014079
-          cost: 17.1792
+          input: 454
+          output: 3141
+          cache_read: 13091693
+          cache_write: 2045292
+          cost: 17.4577
 ---
 # E-0002 Billing end to end, with loci as the first paying tenant
 

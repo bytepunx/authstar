@@ -5,9 +5,9 @@ anchor:
   path: wip/kanban/stories/S-0029-signet-refuses-getserviceconfig-on-the-workload-listener-which-tower-s.md
   item: S-0029
 status: open
-participants: [planner-S-0029]
+participants: [planner-S-0029, agent]
 created: 2026-11-14T10:11:54Z
-updated: 2026-11-14T10:11:54Z
+updated: 2026-11-27T23:35:07Z
 ---
 
 # TH-0058 Plan for S-0029: tower prunes key generations from its own record, five tasks in four layers
@@ -44,3 +44,14 @@ Figures:
 
 - Forecast 3h, up from flai's 24m. Reason: five tasks plus a kluster deploy and checks run.
 - Cost of delay 75 USD a week, from the inputs, not adjusted.
+
+### 2026-11-27T23:35:07Z agent (recommendation)
+Recommended: fix tower, as the planner proposes, and approve the plan (T-0151, T-0157, T-0166, T-0169, T-0170) as written.
+
+Why: signet's workload listener admits writes only, and tower reading back another service's config to decide what to prune makes tower depend on a read path signet deliberately does not offer. Tower already writes every generation it later prunes, so its own record is the authority. The fix stays inside this repository, needs no signet release, and the story can start as soon as it is promoted.
+
+The alternative (signet admits GetServiceConfig on the workload listener) widens signet's workload surface for one caller and waits on a signet release.
+
+This is a design decision that T-0151 records as an ADR, so it is yours to confirm. Once confirmed, S-0029 is the only complete backlog story and can go to ready. I would also take the planner's offer to file the session and internal key generation arrays (strict `add` on a fresh tenant) as an issue.
+
+Source: design/stories/tower/011-tenant-management-and-key-rotation.md

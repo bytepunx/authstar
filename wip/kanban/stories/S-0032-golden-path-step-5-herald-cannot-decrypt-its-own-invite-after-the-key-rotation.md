@@ -6,20 +6,56 @@ title: "Golden path step 5: herald cannot decrypt its own invite after the key r
 status: backlog
 owner: bytepunx
 created: 2026-11-14T17:29:38Z
-updated: 2026-11-14T17:29:38Z
+updated: 2026-11-27T23:39:52Z
 transitions: []
-tags: []
+tags: [integration, tower]
+topics: [integration, kluster, signet, herald, tower, testing]
+touches: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, integration/README.md, tower/src/lib/herald-payload-crypto.ts, tower/spec/behavior/herald-payload-crypto.spec.ts, tower/src/server.ts, design/issues/I-0027-golden-path-step-5-herald-cannot-decrypt-its-own-invite-after-the-key-rotation.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 43
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 27
+          output: 5849
+          cache_read: 1430272
+          cache_write: 32578
+          cost: 0.7987
+    - kind: orchestrator
+      seconds: 45
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 27
+          output: 196
+          cache_read: 794102
+          cache_write: 113297
+          cost: 1.0053
 draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
     by: flai
     at: 2026-11-14T17:29:38Z
+  value: 75
+  by: planner-S-0032
+  at: 2026-11-27T23:39:52Z
+forecast:
+  duration: 1h30m
+  delivery: 2026-11-28T11:58:00Z
+  basis: flai forecast's 58m (345 s per unit over 3 medium remediation stories, size 10), plus about 30m for T-0200's fresh kluster deploy and three checks runs with up to 2m of restart wait each.
+  by: planner-S-0032
+  at: 2026-11-27T23:39:52Z
 ---
 # S-0032 Golden path step 5: herald cannot decrypt its own invite after the key rotation (OAEP decoding error), intermittently
 
@@ -32,7 +68,45 @@ This story remediates [I-0027](../../../design/issues/I-0027-golden-path-step-5-
 - [ ] I-0027 is closed with `flai issue close I-0027 --reason` saying what fixed it
 
 ## Tasks
+- T-0197 Golden path step 5 requires herald's and tower's restarts after the key rotation instead of going on without them
+- T-0199 Tower's ephemeral herald payload key takes version 0, which no herald generation holds
+- T-0200 Verify step 5 on a fresh s-0032 deploy and reruns, then close I-0027
 
 ## Notes
 
 Cost of delay inputs set by flai from I-0027. time_lost_per_cycle 30m: 30m per occurrence × 1 occurrence ÷ 1 cycle of 168h (first reported 2026-11-14T10:26:37Z, 0.3 days before this story; under one cycle counts as one).
+
+### Planning
+
+Proposed cause, from the code and I-0027's instances. This is the planner's reading, and the story's agent confirms it in T-0200:
+
+- Tower reads herald's payload public key once at boot and never reloads it (`tower/src/server.ts` lines 68-81 and 168, `tower/src/lib/build-app.ts` line 114). Until the rotation's signet push reaches it, tower holds an ephemeral key at version 1 (`tower/src/lib/herald-payload-crypto.ts` line 37).
+- Herald's first generation is also version 1 (`herald/src/lib/payload-crypto.ts`), and the envelope names its key only by `keyVersion`. So an invite tower encrypts before it restarts is decrypted with the wrong version-1 private key, which gives `oaep decoding error`.
+- Step 5 waits for tower's restart (S-0039, D-0060), but `wait_for_signet_restart` goes on when no restart begins within its 45s settle window (`integration/scripts/lib.sh` lines 96-98). In the S-0038 instance, tower took its lock at 08:50:38Z, after the invite at 08:50:33Z.
+
+Proposed fix:
+
+- T-0197 makes step 5 require both restarts, since every rotation changes both bundles.
+- T-0199 moves tower's ephemeral key to version 0, so a stale send fails as `no payload key generation 0` instead of an OAEP error.
+- T-0200 verifies the fix on a fresh deploy and closes I-0027.
+
+Touches, and where each came from:
+
+| Touch | Source |
+|-------|--------|
+| `integration/scripts/lib.sh` | layout: `wait_for_signet_restart` (T-0197) |
+| `integration/scripts/scenario-golden-path.sh` | design: D-0060 and the issue name step 5 (T-0197) |
+| `integration/README.md` | design: D-0060's restart-wait section (T-0197) |
+| `tower/src/lib/herald-payload-crypto.ts` | layout: the ephemeral key (T-0199) |
+| `tower/spec/behavior/herald-payload-crypto.spec.ts` | layout: its spec, the reproducing test (T-0199) |
+| `tower/src/server.ts` | layout: the fallback's log line (T-0199) |
+| I-0027's file and `design/issues/summary.md` | criteria: `flai issue close` writes them (T-0200) |
+
+`flai touches suggest` listed no co-change above 10%, so none was added. The story declared no touches before, and it keeps no folder touch.
+
+Figures:
+
+- The forecast is 1h30m, up from `flai forecast`'s 58m. The extra 30m covers T-0200's kluster deploy and three checks runs, each of which can wait up to 2m for restarts.
+- The cost of delay is 75 USD a week, as `flai cod` works it out from the inputs. The inputs count one occurrence, but I-0027 now records four between 2026-11-14 and 2026-11-18. The inputs are the operator's, so they stand, and the plan's thread raises the question.
+
+The story has no `after`.

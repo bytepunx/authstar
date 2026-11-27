@@ -3,11 +3,11 @@ id: S-0008
 type: story
 nature: feature
 title: Plan-mapping editor picks from the tenant's live Stripe prices
-status: ready
+status: review
 parent: E-0002
 owner: alex
 created: 2026-10-21T05:13:12Z
-updated: 2026-11-27T23:23:54Z
+updated: 2026-11-27T23:40:57Z
 transitions:
   - to: ready
     at: 2026-10-21T05:29:49Z
@@ -18,6 +18,12 @@ transitions:
   - to: ready
     at: 2026-11-13T19:46:48Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-11-27T23:34:41Z
+    by: agent-S-0008
+  - to: review
+    at: 2026-11-27T23:40:57Z
+    by: agent-S-0008
 blocked:
   - from: 2026-11-06T17:54:45Z
     until: 2026-11-06T17:56:15Z
@@ -93,11 +99,12 @@ blocked:
     reason: awaiting the operator on TH-0030
 tags: [web]
 topics: [billing]
-touches: [design/adrs/0110-keep-lists-a-tenant-s-active-stripe-prices-at-get-tenants-tenantslug-stripe.md, design/adrs/README.md, design/system/overview.md, keep/src/lib/stripe-client.ts, keep/spec/lib/fake-stripe-client.ts, keep/src/routes/stripe-prices.ts, keep/src/lib/build-app.ts, keep/spec/behavior/stripe-prices.spec.ts, keep/TESTING.md, keep/spec/live/stripe-live.spec.ts, web/src/lib/server/clients/keep.ts, web/spec/fixtures/fake-keep-client.ts, web/src/routes/(admin)/billing/plan-mappings/new/+page.server.ts, web/src/routes/(admin)/billing/plan-mappings/new/+page.svelte, web/spec/behavior/billing-plan-mappings.spec.ts, docs/users/index.md, design/issues/I-0003-s-0002-was-accepted-and-archived-but-its-ci-and-test-tier-commits-never-reached.md, design/issues/summary.md, design/issues/I-0005-keep-s-permission-check-does-not-compare-the-token-s-tenant-with-the-route-s.md, design/issues/I-0004-accepted-stories-code-does-not-reach-main-s-0002-and-s-0004-were-archived-but.md, design/issues/I-0008-s-0002-was-accepted-and-archived-but-its-ci-and-test-tier-commits-never-reached.md, design/issues/I-0009-no-test-tier-type-checks-web-or-steward-scripts-test-sh-runs-vitest-only-never.md, design/issues/I-0011-keep-s-live-portal-session-test-sends-a-pre-adr-0100-token-and-gets-403.md, design/issues/I-0013-npm-12-blocks-dependency-install-scripts-so-farmhash-is-never-built-and-herald.md, design/issues/I-0020-overlap-messages-fire-for-design-issues-summary-md-a-generated-file-flai.md]
+touches: [design/adrs/0110-keep-lists-a-tenant-s-active-stripe-prices-at-get-tenants-tenantslug-stripe.md, design/adrs/README.md, design/system/overview.md, keep/src/lib/stripe-client.ts, keep/spec/lib/fake-stripe-client.ts, keep/src/routes/stripe-prices.ts, keep/src/lib/build-app.ts, keep/spec/behavior/stripe-prices.spec.ts, keep/TESTING.md, keep/spec/live/stripe-live.spec.ts, web/src/lib/server/clients/keep.ts, web/spec/fixtures/fake-keep-client.ts, web/src/routes/(admin)/billing/plan-mappings/new/+page.server.ts, web/src/routes/(admin)/billing/plan-mappings/new/+page.svelte, web/spec/behavior/billing-plan-mappings.spec.ts, docs/users/index.md, design/issues/I-0003-s-0002-was-accepted-and-archived-but-its-ci-and-test-tier-commits-never-reached.md, design/issues/summary.md, design/issues/I-0005-keep-s-permission-check-does-not-compare-the-token-s-tenant-with-the-route-s.md, design/issues/I-0004-accepted-stories-code-does-not-reach-main-s-0002-and-s-0004-were-archived-but.md, design/issues/I-0008-s-0002-was-accepted-and-archived-but-its-ci-and-test-tier-commits-never-reached.md, design/issues/I-0009-no-test-tier-type-checks-web-or-steward-scripts-test-sh-runs-vitest-only-never.md, design/issues/I-0011-keep-s-live-portal-session-test-sends-a-pre-adr-0100-token-and-gets-403.md, design/issues/I-0013-npm-12-blocks-dependency-install-scripts-so-farmhash-is-never-built-and-herald.md, design/issues/I-0020-overlap-messages-fire-for-design-issues-summary-md-a-generated-file-flai.md, design/issues/I-0019-flai-check-finds-roles-definition-outside-the-story-at-close-out.md, web/src/routes/(admin)/billing/plan-mappings/+page.svelte, "web/src/routes/(admin)/billing/plan-mappings/[id]/+page.svelte"]
 usage:
   source: log
-  seconds: 2711
-  priced_by: harness
+  seconds: 2818
+  estimated: true
+  priced_by: estimate
   turns:
     - day: 2026-11-06
       ceremony: 6
@@ -110,24 +117,28 @@ usage:
     - day: 2026-11-10
       hand_edits: 1
       work: 36
+    - day: 2026-11-27
+      ceremony: 2
+      hand_edits: 1
+      work: 23
   models:
     - model: claude-opus-5-5
-      input: 580
-      output: 130164
-      cache_read: 80578244
-      cache_write: 1705308
-      cost: 32.121
+      input: 638
+      output: 130586
+      cache_read: 83695076
+      cache_write: 1859169
+      cost: 33.3959
   strategic:
     - kind: orchestrator
-      seconds: 192
+      seconds: 202
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 117
-          output: 874
-          cache_read: 3036246
-          cache_write: 460493
-          cost: 4.2673
+          input: 124
+          output: 926
+          cache_read: 3256592
+          cache_write: 491706
+          cost: 4.5458
 cost_of_delay:
   inputs:
     revenue_per_week: 0
@@ -163,6 +174,7 @@ Creating a plan mapping in web lists the tenant's active Stripe prices and produ
 - T-0026 Web's plan-mapping form offers the tenant's live Stripe prices
 - T-0085 Renumber S-0008's closed duplicate issue from I-0003 to I-0008
 - T-0133 Web reads a plan mapping's roles as keep's roles field (ADR-0108)
+- T-0192 Users guide's Plan mappings section links the Plan roles and non-payment section instead of repeating it
 
 ## Notes
 
@@ -172,6 +184,8 @@ Creating a plan mapping in web lists the tenant's active Stripe prices and produ
 
 - Criteria 1 and 2 are verified. After the operator merged S-0002 and S-0004 into main, `make install` ran in the worktree. `flai test` on keep's and web's changed paths then passed: `scripts/test.sh`, every npm project's `npm test` plus portcullis's `cargo test` and clippy, in 7m21s. Keep's `npm test` type-checks with `tsc` first. Web's does not (I-0009), so `npm run check` (svelte-check) ran once in `web/`: 0 errors, 0 warnings.
 - Criterion 3 is verified. Its fake half runs in `make test` (`keep/spec/behavior/stripe-prices.spec.ts`). Its live half ran against Stripe test mode with the operator's key: `npm run test:live` in `keep/`, with the key exported, passed `listActivePrices (GET /stripe-prices)` in 505ms. The suite passed 11 of 12. The other failure is the pre-existing portal-session test, which S-0008 does not touch (I-0011). The key was set in the shell but not exported, so a plain `npm run test:live` skipped all 12 tests silently.
+- Again on 2026-11-27, after the sync onto main: `make install` exited 0, and the close-out passed at a835eb2 (keep's and web's tiers, `flai check`). svelte-check in `web/` found 0 errors and 0 warnings in 753 files. I-0011 is closed by S-0005's fix to the portal-session live case.
+- No kluster run. `flai kluster deploy S-0008` was refused: S-0007 and S-0030 hold the two namespaces `kluster.agent_namespaces` allows. The criteria rest on the tiers and the live Stripe run above. The review's deploy checks them against a running system.
 
 ### Planning
 

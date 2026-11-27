@@ -3,11 +3,11 @@ id: S-0007
 type: story
 nature: feature
 title: Hosted upgrade page that starts a Stripe checkout
-status: ready
+status: in-progress
 parent: E-0002
 owner: alex
 created: 2026-10-21T05:13:12Z
-updated: 2026-11-27T23:23:54Z
+updated: 2026-11-27T23:35:08Z
 transitions:
   - to: ready
     at: 2026-11-09T20:44:48Z
@@ -18,6 +18,9 @@ transitions:
   - to: ready
     at: 2026-11-13T19:46:48Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-11-27T23:35:08Z
+    by: agent-S-0007
 blocked:
   - from: 2026-11-09T21:40:14Z
     until: 2026-11-10T03:14:47Z

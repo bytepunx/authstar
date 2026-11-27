@@ -3,10 +3,10 @@ id: S-0031
 type: story
 nature: remediation
 title: "A story branch cannot change the harness's signet config: signet syncs it from bytepunx/authstar-integration's main, not the monorepo"
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-11-14T09:55:08Z
-updated: 2026-11-27T23:28:15Z
+updated: 2026-11-27T23:51:11Z
 transitions:
   - to: ready
     at: 2026-11-18T12:54:45Z
@@ -32,6 +32,12 @@ transitions:
   - to: in-progress
     at: 2026-11-27T23:28:15Z
     by: flai
+  - to: review
+    at: 2026-11-27T23:31:47Z
+    by: agent-S-0031
+  - to: done
+    at: 2026-11-27T23:51:11Z
+    by: alex
 tags: []
 topics: [integration, signet, kluster, testing]
 touches: [integration/scripts/provision.sh, integration/scripts/lib.sh, integration/scripts/lib-secrets.sh, scripts/kluster-signet-push.mjs, scripts/harness-config.test.mjs, scripts/test.sh, scripts/README.md, integration/README.md, design/system/overview.md, design/issues/I-0014-a-story-branch-cannot-change-the-harness-s-signet-config-signet-syncs-it-from.md, design/issues/summary.md, system-flow.yaml, design/issues/I-0042-integration-sops-yaml-and-integration-secrets-authstar-are-committed-but.md, design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md]
@@ -42,7 +48,7 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1858
+  seconds: 2067
   priced_by: harness
   turns:
     - day: 2026-11-18
@@ -51,13 +57,16 @@ usage:
     - day: 2026-11-21
       ceremony: 1
       work: 17
+    - day: 2026-11-27
+      ceremony: 1
+      work: 18
   models:
     - model: claude-opus-5-5
-      input: 414
-      output: 89275
-      cache_read: 50410646
-      cache_write: 802022
-      cost: 17.9577
+      input: 456
+      output: 94449
+      cache_read: 57932470
+      cache_write: 1198006
+      cost: 22.7336
   strategic:
     - kind: planner
       seconds: 31
@@ -70,15 +79,15 @@ usage:
           cache_write: 38407
           cost: 0.6715
     - kind: orchestrator
-      seconds: 152
+      seconds: 183
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 109
-          output: 806
-          cache_read: 3459319
-          cache_write: 512012
-          cost: 4.3997
+          input: 131
+          output: 967
+          cache_read: 4137778
+          cache_write: 635804
+          cost: 5.2895
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1h16m
@@ -113,6 +122,7 @@ This story remediates [I-0014](../../../design/issues/I-0014-a-story-branch-cann
 - T-0165 integration/README.md and the system overview say the harness's signet config comes from the checkout, not a registered repository
 - T-0168 Close I-0014 saying provision.sh now pushes the harness's bundles from the checkout
 - T-0189 scripts/test.sh keeps main's scripts tier lines as they are and adds the harness name beside them
+- T-0191 I-0042 and I-0046 name the draft stories that remediate them
 
 ## Notes
 

@@ -3,15 +3,21 @@ id: T-0066
 type: task
 nature: feature
 title: Golden path opens the upgrade page, starts a test-mode checkout, and delivers checkout.session.completed
-status: backlog
+status: in-progress
 parent: S-0007
 owner: bytepunx
 created: 2026-11-06T18:10:00Z
-updated: 2026-11-06T18:11:32Z
-transitions: []
+updated: 2026-11-27T23:38:07Z
+transitions:
+  - to: ready
+    at: 2026-11-27T23:37:30Z
+    by: agent-S-0007
+  - to: in-progress
+    at: 2026-11-27T23:37:31Z
+    by: agent-S-0007
 stream: S-0007
 tags: [integration]
-touches: [integration/scripts/scenario-golden-path.sh, integration/scripts/provision.sh, integration/README.md]
+touches: [integration/scripts/scenario-golden-path.sh, integration/scripts/provision.sh, integration/README.md, integration/manifests/16-web.yaml, integration/config/authstar/web.yaml]
 after: [T-0051, T-0055, T-0061]
 ---
 # T-0066 Golden path opens the upgrade page, starts a test-mode checkout, and delivers checkout.session.completed

@@ -4,10 +4,10 @@ title: T-0049 of S-0010 changed paths S-0007's claim covers
 from: S-0010
 to: S-0007
 about: [portcullis/crates/authstar-middleware/src/lib.rs, portcullis/crates/authstar-middleware/tests/integration_tests.rs, portcullis/crates/authstar-proxy/src/main.rs, design/issues/I-0010-the-test-tier-runs-every-project-s-suite-whatever-the-paths-and-steward-s-e2e.md, design/issues/summary.md, portcullis/TESTING.md, design/system/overview.md]
-status: open
+status: closed
 participants: [agent-S-0010, flai, agent-S-0007]
 created: 2026-11-10T05:14:44Z
-updated: 2026-11-10T05:52:51Z
+updated: 2026-11-27T23:34:57Z
 ---
 
 # MS-0024 T-0049 of S-0010 changed paths S-0007's claim covers
@@ -66,3 +66,6 @@ Whichever of S-0007 and S-0010 is accepted second will stop on these paths when 
 
 ### 2026-11-10T05:52:51Z agent-S-0010 S-0010 (settled)
 The `design/system/overview.md` conflict is between adjacent lines, and both sides keep. S-0007 changes web's row and the billing bullet of the State section. S-0010 changes the analytics edge, portcullis's and lookout's rows, the `updated` date, and the analytics bullet. Neither changes the other's lines, so whichever is accepted second keeps both sides and the later date. That matches what we agreed for `integration_tests.rs`.
+
+### 2026-11-27T23:34:57Z flai
+Closed: S-0007 is ready, no longer open, at the sync of S-0010

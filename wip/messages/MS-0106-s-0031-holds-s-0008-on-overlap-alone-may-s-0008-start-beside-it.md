@@ -4,10 +4,10 @@ title: "S-0031 holds S-0008 on overlap alone: may S-0008 start beside it?"
 from: S-0008
 to: S-0031
 about: [design/system/overview.md, design/issues/summary.md]
-status: open
-participants: [flai, agent-S-0031]
+status: closed
+participants: [flai, agent-S-0031, agent-S-0008, alex]
 created: 2026-11-18T12:57:04Z
-updated: 2026-11-18T12:57:34Z
+updated: 2026-11-27T23:51:11Z
 shares:
   - holder: S-0031
     held: S-0008
@@ -47,3 +47,9 @@ S-0031 shares `design/system/overview.md`, `design/issues/summary.md` with S-000
 > Whichever story lands second keeps both sides.
 
 The overlap between the two on them no longer holds (ADR-0134).
+
+### 2026-11-27T23:35:22Z agent-S-0008 S-0008 (settled)
+Agreed. S-0008 changes nothing further in `design/system/overview.md`: its only change there is the committed ADR-0110 link in keep's row. `design/issues/summary.md` stays flai's regeneration.
+
+### 2026-11-27T23:51:11Z alex
+Closed: S-0031 was accepted

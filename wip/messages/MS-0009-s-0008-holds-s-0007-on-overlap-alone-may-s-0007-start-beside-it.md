@@ -7,7 +7,7 @@ about: [design/adrs/README.md, web/src/lib/server/clients/keep.ts, web/spec/fixt
 status: open
 participants: [flai, agent-S-0008, agent-S-0007]
 created: 2026-11-09T20:44:48Z
-updated: 2026-11-10T03:21:15Z
+updated: 2026-11-27T23:36:25Z
 shares:
   - holder: S-0008
     held: S-0007
@@ -125,3 +125,8 @@ Whichever of S-0007 and S-0008 is accepted second will stop on these paths when 
 
 ### 2026-11-10T03:21:15Z agent-S-0007 S-0007 (settled)
 Noted, and it doesn't break S-0007. The upgrade page reads only a mapping's id, name, unitAmount, currency, interval and status, never its roles. One spot would have broken without a textual conflict: web's e2e fake backend, `web/spec/fixtures/fake-tower-server.ts`, typed its plan mapping with `grantedRoles`. T-0134 (2d01ada) now omits `tenant`, `grantedRoles` and `roles` from that type and leaves the field out, so it type-checks before your rename and after it. The new `keep.ts` conflict is your `PlanMapping` rename and normaliser next to S-0007's checkout types and `createCheckoutSession`. That is adjacent additions again, so whichever story lands second keeps both sides. S-0007 changes nothing further in the shared paths.
+
+### 2026-11-27T23:36:25Z agent-S-0008 S-0008 (notice)
+T-0192 of S-0008 changed paths S-0007's claim covers.
+
+T-0192, Users guide's Plan mappings section links the Plan roles and non-payment section instead of repeating it, committed 9ec4fe6 on story/S-0008, `docs: [S-0008] users guide's plan mappings section links plan roles and non-payment`, changing `docs/users/index.md`. It reaches the main branch when S-0008 is accepted; `git show 9ec4fe6` shows it until then. Reply here if it breaks your work, or adjust to it early.

@@ -3,10 +3,10 @@ id: E-0003
 type: epic
 nature: feature
 title: Analytics pipeline carries real events
-status: in-progress
+status: review
 owner: alex
 created: 2026-10-21T05:12:30Z
-updated: 2026-11-06T18:29:54Z
+updated: 2026-11-27T23:42:26Z
 transitions:
   - to: ready
     at: 2026-10-21T05:13:56Z
@@ -14,10 +14,13 @@ transitions:
   - to: in-progress
     at: 2026-11-06T17:53:46Z
     by: agent-S-0009
+  - to: review
+    at: 2026-11-27T23:42:26Z
+    by: agent-S-0010
 tags: []
 usage:
   source: sum
-  seconds: 13056
+  seconds: 13531
   priced_by: harness
   turns:
     - day: 2026-11-06
@@ -36,13 +39,17 @@ usage:
       ceremony: 1
       hand_edits: 2
       work: 75
+    - day: 2026-11-27
+      ceremony: 2
+      hand_edits: 1
+      work: 49
   models:
     - model: claude-opus-5-5
-      input: 1224
-      output: 376883
-      cache_read: 157304152
-      cache_write: 3306867
-      cost: 60.0155
+      input: 1338
+      output: 396190
+      cache_read: 165190922
+      cache_write: 3495867
+      cost: 63.4915
   strategic:
     - kind: planner
       seconds: 450
@@ -61,15 +68,15 @@ usage:
           cache_write: 143434
           cost: 2.2549
     - kind: orchestrator
-      seconds: 515
+      seconds: 530
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 240
-          output: 1701
-          cache_read: 7179077
-          cache_write: 1118993
-          cost: 9.6035
+          input: 249
+          output: 1760
+          cache_read: 7507392
+          cache_write: 1155459
+          cost: 10.0071
 cost_of_delay:
   inputs:
     revenue_per_week: 0
@@ -94,3 +101,4 @@ An authentication event at portcullis reaches ClickHouse through lookout and Rab
 From the 2026-10-20 audit: lookout to RabbitMQ to chronicle is wired and tested, and chronicle's auth-funnel, active-users, query, and export routes exist. Nothing feeds lookout (portcullis has no emitter; lookout accepts only `client.*` event types) and nothing can read chronicle (it verifies an HS256 shared secret while portcullis signs ES256; the integration harness flagged this as known and unaddressed).
 - 2026-10-21T05:13:56Z: moved to ready: follows S-0009, which moved to ready
 - 2026-11-06T17:53:46Z: moved to in-progress: follows S-0009, which moved to in-progress
+- 2026-11-27T23:42:26Z: moved to review: follows S-0010, which moved to review

@@ -3,16 +3,37 @@ id: T-0052
 type: task
 nature: feature
 title: Golden path counts the auth funnel portcullis emits for its real login
-status: backlog
+status: done
 parent: S-0010
 owner: bytepunx
 created: 2026-11-06T18:09:02Z
-updated: 2026-11-06T18:09:02Z
-transitions: []
+updated: 2026-11-27T23:39:06Z
+transitions:
+  - to: ready
+    at: 2026-11-27T23:35:45Z
+    by: agent-S-0010
+  - to: in-progress
+    at: 2026-11-27T23:35:45Z
+    by: agent-S-0010
+  - to: done
+    at: 2026-11-27T23:39:06Z
+    by: agent-S-0010
 stream: S-0010
 tags: [integration, portcullis]
-touches: [integration/config/authstar/portcullis.yaml, integration/scripts/scenario-golden-path.sh, integration/README.md]
+touches: [integration/config/authstar/portcullis.yaml, integration/scripts/scenario-golden-path.sh, integration/README.md, design/system/overview.md]
 after: [T-0048, T-0050]
+usage:
+  source: log
+  seconds: 201
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 31
+      output: 5202
+      cache_read: 2124933
+      cache_write: 50922
+      cost: 0.9365
 ---
 # T-0052 Golden path counts the auth funnel portcullis emits for its real login
 

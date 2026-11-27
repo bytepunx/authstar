@@ -3,11 +3,11 @@ id: S-0010
 type: story
 nature: feature
 title: Portcullis emits authentication events to lookout
-status: ready
+status: review
 parent: E-0003
 owner: alex
 created: 2026-10-21T05:13:43Z
-updated: 2026-11-27T23:23:54Z
+updated: 2026-11-27T23:42:26Z
 transitions:
   - to: ready
     at: 2026-11-09T20:44:52Z
@@ -18,6 +18,12 @@ transitions:
   - to: ready
     at: 2026-11-13T19:46:48Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-11-27T23:34:44Z
+    by: agent-S-0010
+  - to: review
+    at: 2026-11-27T23:42:26Z
+    by: agent-S-0010
 blocked:
   - from: 2026-11-10T06:02:55Z
     until: 2026-11-13T12:32:48Z
@@ -27,35 +33,39 @@ blocked:
     reason: awaiting the operator on TH-0043
 tags: [portcullis]
 topics: [analytics]
-touches: [lookout/src/lib/event-types.ts, lookout/src/routes/events.ts, lookout/src/lib/build-app.ts, lookout/spec/behavior/events.spec.ts, lookout/spec/e2e/ingestion-flows.spec.ts, lookout/spec/integration/events.integration.spec.ts, lookout/TESTING.md, design/stories/lookout/001-ingestion-contract.md, portcullis/crates/authstar-config/src/bundle.rs, portcullis/crates/authstar-config/src/validate.rs, portcullis/crates/authstar-middleware/src/analytics.rs, portcullis/crates/authstar-middleware/src/lib.rs, portcullis/crates/authstar-middleware/src/state.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/crates/authstar-middleware/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/webhook_tests.rs, portcullis/crates/authstar-middleware/src/oauth/callback.rs, portcullis/crates/authstar-middleware/src/oauth/logout.rs, portcullis/TESTING.md, portcullis/README.md, design/stories/proxy/020-analytics-event-ingestion.md, design/stories/proxy/006-oauth2-callback.md, integration/config/authstar/portcullis.yaml, integration/scripts/scenario-golden-path.sh, integration/README.md, design/system/overview.md, docs/operators/portcullis-configuration.md, docs/operators/index.md, design/issues/I-0010-the-test-tier-runs-every-project-s-suite-whatever-the-paths-and-steward-s-e2e.md, design/issues/summary.md]
+touches: [lookout/src/lib/event-types.ts, lookout/src/routes/events.ts, lookout/src/lib/build-app.ts, lookout/spec/behavior/events.spec.ts, lookout/spec/e2e/ingestion-flows.spec.ts, lookout/spec/integration/events.integration.spec.ts, lookout/TESTING.md, design/stories/lookout/001-ingestion-contract.md, portcullis/crates/authstar-config/src/bundle.rs, portcullis/crates/authstar-config/src/validate.rs, portcullis/crates/authstar-middleware/src/analytics.rs, portcullis/crates/authstar-middleware/src/lib.rs, portcullis/crates/authstar-middleware/src/state.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/crates/authstar-middleware/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/webhook_tests.rs, portcullis/crates/authstar-middleware/src/oauth/callback.rs, portcullis/crates/authstar-middleware/src/oauth/logout.rs, portcullis/TESTING.md, portcullis/README.md, design/stories/proxy/020-analytics-event-ingestion.md, design/stories/proxy/006-oauth2-callback.md, integration/config/authstar/portcullis.yaml, integration/scripts/scenario-golden-path.sh, integration/README.md, design/system/overview.md, docs/operators/portcullis-configuration.md, docs/operators/index.md, design/issues/I-0010-the-test-tier-runs-every-project-s-suite-whatever-the-paths-and-steward-s-e2e.md, design/issues/summary.md, portcullis/crates/authstar-proxy/tests/me_tests.rs]
 after: [S-0009]
 usage:
   source: log
-  seconds: 4121
+  seconds: 4596
   priced_by: harness
   turns:
     - day: 2026-11-10
       ceremony: 3
       hand_edits: 2
       work: 41
+    - day: 2026-11-27
+      ceremony: 2
+      hand_edits: 1
+      work: 49
   models:
     - model: claude-opus-5-5
-      input: 224
-      output: 83381
-      cache_read: 16626710
-      cache_write: 1087966
-      cost: 11.054
+      input: 338
+      output: 102688
+      cache_read: 24513480
+      cache_write: 1276966
+      cost: 14.53
   strategic:
     - kind: orchestrator
-      seconds: 42
+      seconds: 57
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 22
-          output: 155
-          cache_read: 659916
-          cache_write: 108278
-          cost: 0.877
+          input: 31
+          output: 214
+          cache_read: 988231
+          cache_write: 144744
+          cost: 1.2806
 cost_of_delay:
   value: 37.5
   by: planner-S-0010
@@ -109,3 +119,7 @@ After S-0009. S-0010's criterion 3 reads the auth-funnel report through the gold
 Forecast: 6h, raised from the default 1h. `flai forecast` had too few done stories with usage, so it used `planning.default_duration`. Five tasks span a Rust emitter, callback and logout wiring with a failure mapping, lookout validation, a live-harness step, and docs, the same spread as S-0009's 6h. Delivery is `flai forecast`'s start, fourth in the pull order, plus 6h.
 
 Cost of delay: 37.50 USD a week, as `flai cod` gives it. S-0010 has no inputs of its own, so it takes its forecast's share of E-0003's 75.00 USD a week (30m lost per cycle at `planning.hour_rate` 150): 6h of the 12h forecast across E-0003's two open stories. It stands unadjusted.
+
+### Criterion 3
+
+Unticked at the move to review, because it has not been verified on a running system yet. On TH-0043 the operator asked for it to be ticked once the golden path passes on `s-0010`. `kluster_deploy` refused S-0010 a namespace twice on 2026-11-27: S-0007 and S-0030 held the two that `kluster.agent_namespaces` allows. T-0052 is done: `lookoutUpstream` is in `integration/config/authstar/portcullis.yaml`, and golden-path step 6 posts nothing of its own. It passes only when chronicle's report, read through portcullis, counts a login and a `dex` success. The review's deploy of `s-0010` runs that check. If step 6 answers 403 for a missing `analytics:read`, tear the namespace down and deploy again (D-0048).

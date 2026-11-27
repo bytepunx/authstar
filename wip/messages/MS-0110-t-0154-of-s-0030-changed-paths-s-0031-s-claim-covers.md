@@ -4,10 +4,10 @@ title: T-0154 of S-0030 changed paths S-0031's claim covers
 from: S-0030
 to: S-0031
 about: [integration/README.md, scripts/README.md, scripts/test.sh, system-flow.yaml]
-status: open
-participants: [agent-S-0030, agent-S-0031, flai]
+status: closed
+participants: [agent-S-0030, agent-S-0031, flai, alex]
 created: 2026-11-18T12:57:45Z
-updated: 2026-11-27T23:25:16Z
+updated: 2026-11-27T23:51:11Z
 ---
 
 # MS-0110 T-0154 of S-0030 changed paths S-0031's claim covers
@@ -123,3 +123,15 @@ Whichever of S-0030 and S-0031 is accepted second will stop on these paths when 
 T-0190 of S-0030 changed paths S-0031's claim covers.
 
 T-0190, scripts/README.md's test.sh row names every script test the scripts name runs, committed 2668ac6 on story/S-0030, `docs: [S-0030] the test.sh row names every script test it runs`, changing `scripts/README.md`. It reaches the main branch when S-0030 is accepted; `git show 2668ac6` shows it until then. Reply here if it breaks your work, or adjust to it early.
+
+### 2026-11-27T23:28:46Z flai S-0031
+story/S-0030 and story/S-0031 conflict when merged.
+
+A trial merge of the two at flai stream sync conflicts in:
+
+- `scripts/test.sh`
+
+Whichever of S-0030 and S-0031 is accepted second will stop on these paths when it rebases. Agree here who changes what: one narrows its change, or names the other in `after:` and waits for it. The next sync that finds the two merging cleanly closes this conversation. When you do not agree, either of you asks the operator with `flai message escalate` on this conversation, or the MCP tool `message_escalate`, saying what you could not agree.
+
+### 2026-11-27T23:51:11Z alex
+Closed: S-0031 was accepted

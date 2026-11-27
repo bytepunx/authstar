@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 32.7556
-accrued_seconds: 3375
-tasks_completed: 22
-last_run: 2026-11-27T23:27:02Z
+accrued_cost: 33.8953
+accrued_seconds: 3496
+tasks_completed: 23
+last_run: 2026-11-27T23:29:13Z
 ---
 
 # Curator activity
@@ -187,3 +187,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0055, D-0063, D-0069, D-0070, D-0071
 - Seconds: 264
 - Cost: 1.6131 USD, estimated
+
+### 2026-11-27T23:29:13Z
+
+- Summary: The harvest since 2026-11-27T23:27:02Z was empty, but S-0028's eight narrative decisions had not been taken in, so I curated those. I wrote D-0072, merged S-0028 into D-0067 and D-0055, absorbed nothing, and `flai digest compact` compacted nothing.
+- Trigger: accepted S-0028
+- Items: D-0055, D-0067, D-0072
+- Seconds: 121
+- Cost: 1.1397 USD, estimated
