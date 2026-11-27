@@ -3,10 +3,10 @@ id: S-0031
 type: story
 nature: remediation
 title: "A story branch cannot change the harness's signet config: signet syncs it from bytepunx/authstar-integration's main, not the monorepo"
-status: review
+status: in-progress
 owner: bytepunx
 created: 2026-11-14T09:55:08Z
-updated: 2026-11-21T17:49:27Z
+updated: 2026-11-27T23:28:15Z
 transitions:
   - to: ready
     at: 2026-11-18T12:54:45Z
@@ -29,6 +29,9 @@ transitions:
   - to: review
     at: 2026-11-21T17:49:27Z
     by: agent-S-0031
+  - to: in-progress
+    at: 2026-11-27T23:28:15Z
+    by: flai
 tags: []
 topics: [integration, signet, kluster, testing]
 touches: [integration/scripts/provision.sh, integration/scripts/lib.sh, integration/scripts/lib-secrets.sh, scripts/kluster-signet-push.mjs, scripts/harness-config.test.mjs, scripts/test.sh, scripts/README.md, integration/README.md, design/system/overview.md, design/issues/I-0014-a-story-branch-cannot-change-the-harness-s-signet-config-signet-syncs-it-from.md, design/issues/summary.md, system-flow.yaml, design/issues/I-0042-integration-sops-yaml-and-integration-secrets-authstar-are-committed-but.md, design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md]
@@ -144,3 +147,4 @@ Cost of delay value: 190 USD a week, as `flai cod` works it out from the inputs 
 No `after`: the story reads `kluster-signet-push.mjs` and D-0036's push path, which S-0019 and S-0025 wrote and which are on main already.
 - 2026-11-18T13:17:38Z: moved to in-progress: flai serve's checks of S-0031 against its kluster namespace ended failed, at the check golden-path, at commit 7cd8c5203574
 - 2026-11-21T17:46:06Z: moved to in-progress: rebase and resolve job S-0031-20261121T174332Z: story/S-0031's close-out after its clean rebase onto main failed at no step its verify report names; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0031.log; its agent fixes it, closes out again, and moves it to review
+- 2026-11-27T23:28:15Z: moved to in-progress: rebase and resolve job S-0031-20261127T232815Z: the rebase of story/S-0031 onto main stopped on conflicts in scripts/README.md, scripts/test.sh, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0031

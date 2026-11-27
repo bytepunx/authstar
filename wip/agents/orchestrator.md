@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 119.6332
-accrued_seconds: 7360
-tasks_completed: 387
-last_run: 2026-11-27T23:23:34Z
+accrued_cost: 120.6710
+accrued_seconds: 7425
+tasks_completed: 391
+last_run: 2026-11-27T23:25:43Z
 ---
 
 # Orchestrator activity
@@ -2720,6 +2720,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 11
 - Cost: 0.1303 USD, estimated
+
+### 2026-11-27T23:24:47Z
+
+- Summary: Release-due on S-0028: did not publish. system-flow.yaml has no orchestration block, so publish is off. Primed figures (judgement policy, not met): 5 accepted unreleased stories (S-0014, S-0022, S-0026, S-0027, S-0028), 200 USD/week, S-0014 unvalued. Releasing is the operator's call.
+- Items: S-0028
+- Seconds: 19
+- Cost: 0.4301 USD, estimated
+
+### 2026-11-27T23:25:01Z
+
+- Summary: I didn't publish a release for S-0028. `system-flow.yaml` has no `orchestration` block, so every permission is off, including `publish`. Whether to release is your call.
+- Items: none
+- Seconds: 14
+- Cost: 0.0912 USD, estimated
+
+### 2026-11-27T23:25:26Z
+
+- Summary: TH-0087 (S-0030 sent back on rebase conflicts in scripts/test.sh): no action. Its last entry is flai serve's notice, addressed to S-0030's agent, which is already working the story (T-0190 in progress); system-flow.yaml sets no orchestration.permissions, so answer_threads is off.
+- Items: S-0030
+- Seconds: 15
+- Cost: 0.3453 USD, estimated
+
+### 2026-11-27T23:25:43Z
+
+- Summary: I took no action on TH-0087, and this run is finished.
+- Items: none
+- Seconds: 17
+- Cost: 0.1712 USD, estimated
 
 ## Refusals
 

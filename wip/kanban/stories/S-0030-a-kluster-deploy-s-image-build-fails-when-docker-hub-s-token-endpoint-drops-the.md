@@ -3,10 +3,10 @@ id: S-0030
 type: story
 nature: remediation
 title: A kluster deploy's image build fails when Docker Hub's token endpoint drops the connection pulling a base image
-status: review
+status: in-progress
 owner: bytepunx
 created: 2026-11-14T09:30:31Z
-updated: 2026-11-21T18:22:17Z
+updated: 2026-11-27T23:25:07Z
 transitions:
   - to: ready
     at: 2026-11-18T12:54:44Z
@@ -23,6 +23,9 @@ transitions:
   - to: review
     at: 2026-11-21T18:22:17Z
     by: agent-S-0030
+  - to: in-progress
+    at: 2026-11-27T23:24:25Z
+    by: flai
 tags: []
 touches: [scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/test.sh, scripts/README.md, integration/README.md, design/issues/I-0026-a-kluster-deploy-s-image-build-fails-when-docker-hub-s-token-endpoint-drops-the.md, design/issues/summary.md, system-flow.yaml, design/issues/I-0047-flai-serve-sends-a-story-back-from-review-when-its-own-restart-cancels-the.md]
 agent:
@@ -32,8 +35,9 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 4143
-  priced_by: harness
+  seconds: 4184
+  estimated: true
+  priced_by: estimate
   turns:
     - day: 2026-11-18
       ceremony: 2
@@ -44,13 +48,16 @@ usage:
       ceremony: 2
       test_runs: 1
       work: 24
+    - day: 2026-11-27
+      hand_edits: 1
+      work: 7
   models:
     - model: claude-opus-5-5
-      input: 290
-      output: 48236
-      cache_read: 32918785
-      cache_write: 605755
-      cost: 12.3957
+      input: 306
+      output: 48406
+      cache_read: 35290491
+      cache_write: 947467
+      cost: 13.3976
   strategic:
     - kind: planner
       seconds: 211
@@ -63,15 +70,15 @@ usage:
           cache_write: 735633
           cost: 7.0086
     - kind: orchestrator
-      seconds: 108
+      seconds: 123
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 70
-          output: 487
-          cache_read: 2239824
-          cache_write: 344509
-          cost: 2.8709
+          input: 80
+          output: 566
+          cache_read: 2500776
+          cache_write: 395295
+          cost: 3.2162
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -106,6 +113,7 @@ This story remediates [I-0026](../../../design/issues/I-0026-a-kluster-deploy-s-
 - T-0154 The scripts and integration READMEs describe the build retry and its variables
 - T-0161 A kluster deploy of the story passes and I-0026 is closed
 - T-0187 A scripts test tier in system-flow.yaml runs the scripts' own tests
+- T-0190 scripts/README.md's test.sh row names every script test the scripts name runs
 
 ## Notes
 
@@ -136,3 +144,4 @@ Figures:
 - Forecast: flai gave 12m (79 s per unit over 5 done remediation stories, size 9). Raised to 1h30m: the close-out runs the `integration` and `smoke` tiers on every story, and showing criterion 1 live takes a kluster deploy of eight image builds under a 30m timeout. Delivery stays flai's, 2026-11-16T22:10:00Z, which the pull order sets (14th, in-progress limit 4).
 - Cost of delay value: 37.50 USD a week, as `flai cod` works it out from the input flai set: 15m lost per 168h cycle at 150 USD an hour. It stands. The instance also sent S-0017 back from review (TH-0052), which costs more than 15m, but the input is the operator's to raise.
 - 2026-11-21T17:43:22Z: moved to in-progress: rebase and resolve job S-0030-20261121T174321Z: the rebase of story/S-0030 onto main stopped on conflicts in scripts/README.md, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0030
+- 2026-11-27T23:24:25Z: moved to in-progress: rebase and resolve job S-0030-20261127T232425Z: the rebase of story/S-0030 onto main stopped on conflicts in scripts/test.sh, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0030
