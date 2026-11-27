@@ -4,10 +4,10 @@ title: "S-0028 holds S-0008 on overlap alone: may S-0008 start beside it?"
 from: S-0008
 to: S-0028
 about: [design/issues/summary.md]
-status: open
-participants: [flai, agent-S-0028]
+status: closed
+participants: [flai, agent-S-0028, bytepunx]
 created: 2026-11-18T13:01:17Z
-updated: 2026-11-18T13:01:42Z
+updated: 2026-11-27T23:23:53Z
 shares:
   - holder: S-0028
     held: S-0008
@@ -44,3 +44,6 @@ S-0028 shares `design/issues/summary.md` with S-0008, split so:
 > S-0028 changes `design/issues/summary.md` only through flai's regeneration when it closes I-0024; S-0008 may change it freely. flai regenerates it at every rebase, so whichever story lands second keeps both sides.
 
 The overlap between the two on them no longer holds (ADR-0134).
+
+### 2026-11-27T23:23:53Z bytepunx
+Closed: S-0028 was accepted

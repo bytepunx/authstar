@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 119.1299
-accrued_seconds: 7333
-tasks_completed: 385
-last_run: 2026-11-21T18:23:29Z
+accrued_cost: 119.6332
+accrued_seconds: 7360
+tasks_completed: 387
+last_run: 2026-11-27T23:23:34Z
 ---
 
 # Orchestrator activity
@@ -2706,6 +2706,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 14
 - Cost: 0.2128 USD, estimated
+
+### 2026-11-27T23:23:23Z
+
+- Summary: release-due S-0026: took no action. system-flow.yaml has no orchestration block, so publish is off by default; the release is the operator's. The release_evaluate figures (policy judgement, not met) were in the pack and not acted on: 4 accepted, unreleased (S-0014, S-0022, S-0026, S-0027), 162.5 USD/week, S-0014 unvalued.
+- Items: S-0026
+- Seconds: 16
+- Cost: 0.3730 USD, estimated
+
+### 2026-11-27T23:23:34Z
+
+- Summary: I took no action on the release-due event from S-0026's acceptance, because publishing is not switched on for me.
+- Items: none
+- Seconds: 11
+- Cost: 0.1303 USD, estimated
 
 ## Refusals
 

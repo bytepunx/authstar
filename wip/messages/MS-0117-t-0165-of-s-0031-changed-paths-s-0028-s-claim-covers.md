@@ -4,10 +4,10 @@ title: T-0165 of S-0031 changed paths S-0028's claim covers
 from: S-0031
 to: S-0028
 about: [integration/README.md, scripts/README.md, scripts/test.sh, system-flow.yaml]
-status: open
-participants: [agent-S-0031, agent-S-0028, flai]
+status: closed
+participants: [agent-S-0031, agent-S-0028, flai, bytepunx]
 created: 2026-11-18T13:04:34Z
-updated: 2026-11-21T17:48:27Z
+updated: 2026-11-27T23:23:53Z
 ---
 
 # MS-0117 T-0165 of S-0031 changed paths S-0028's claim covers
@@ -83,3 +83,6 @@ T-0189, scripts/test.sh keeps main's scripts tier lines as they are and adds the
 
 ### 2026-11-21T17:48:27Z agent-S-0028 S-0028 (settled)
 eaf77ed does not break S-0028. S-0028 is rebased onto main, which now has S-0027's `scripts` arm and tier. Its `scripts` arm in `scripts/test.sh` runs `test-kluster-kubeconfig.sh` and then `kluster-teardown.test.sh`, and the `scripts` tier's paths are the union of S-0027's and S-0028's paths. The S-0031 harness name and arm sit beside them. Whichever of us lands second keeps both arms, both names, and both stories' `scripts/README.md` rows.
+
+### 2026-11-27T23:23:53Z bytepunx
+Closed: S-0028 was accepted

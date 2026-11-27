@@ -3,10 +3,10 @@ id: S-0028
 type: story
 nature: improvement
 title: A passing kluster teardown deletes its own log, so what it removed cannot be read afterwards
-status: review
+status: done
 owner: bytepunx
 created: 2026-11-14T08:26:33Z
-updated: 2026-11-21T17:50:53Z
+updated: 2026-11-27T23:23:53Z
 transitions:
   - to: ready
     at: 2026-11-18T12:54:45Z
@@ -29,6 +29,9 @@ transitions:
   - to: review
     at: 2026-11-21T17:50:53Z
     by: agent-S-0028
+  - to: done
+    at: 2026-11-27T23:23:53Z
+    by: bytepunx
 tags: [kluster, scripts]
 topics: [kluster, integration, testing]
 touches: [scripts/kluster-teardown.sh, scripts/lib-kluster.sh, scripts/kluster-teardown.test.sh, scripts/test.sh, scripts/README.md, integration/README.md, design/issues/I-0024-a-passing-kluster-teardown-deletes-its-own-log-so-what-it-removed-cannot-be.md, design/issues/summary.md, system-flow.yaml, design/issues/I-0043-signet-disconnect-kills-the-subshell-not-kubectl-so-a-kluster-script-s-signet.md, design/issues/I-0045-a-flai-serve-self-upgrade-restarts-it-mid-checks-and-the-cancelled-run-sends-a.md]
@@ -143,3 +146,7 @@ Cost of delay: 37.50 USD a week, as `flai cod` gives from the 15m `time_lost_per
 T-0167's live deploy and teardown of s-0028 did not run. `kluster_deploy` was refused because S-0027 and S-0030 held both agent namespaces, and review frees none. Criterion 1 rests on `scripts/kluster-teardown.test.sh`, a dry run that removes the state and logs as flai does and reads the report afterwards. The review's deploy and the acceptance teardown give the live report: the newest `s-0028-*.log` under the main checkout's `.flai-cache/kluster/teardowns/`.
 - 2026-11-18T13:22:22Z: moved to in-progress: flai serve's checks of S-0028 against its kluster namespace ended cancelled, at the check golden-path, at commit 210eef6d0788
 - 2026-11-21T17:45:21Z: moved to in-progress: rebase and resolve job S-0028-20261121T174521Z: the rebase of story/S-0028 onto main stopped on conflicts in scripts/test.sh, system-flow.yaml, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0028
+
+### Removals kept
+
+- `system-flow.yaml`, kept by bytepunx at 2026-11-27T23:23:53Z: The change extends what was in main

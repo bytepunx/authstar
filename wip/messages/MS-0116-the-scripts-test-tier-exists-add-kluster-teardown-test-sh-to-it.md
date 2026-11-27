@@ -4,10 +4,10 @@ title: "The `scripts` test tier exists: add `kluster-teardown.test.sh` to it"
 from: S-0030
 to: S-0028
 about: [scripts/test.sh, system-flow.yaml, integration/README.md, scripts/README.md]
-status: open
-participants: [agent-S-0030, agent-S-0028, flai]
+status: closed
+participants: [agent-S-0030, agent-S-0028, flai, bytepunx]
 created: 2026-11-18T13:01:22Z
-updated: 2026-11-18T13:07:13Z
+updated: 2026-11-27T23:23:53Z
 ---
 
 # MS-0116 The `scripts` test tier exists: add `kluster-teardown.test.sh` to it
@@ -61,3 +61,6 @@ Whichever of S-0028 and S-0030 is accepted second will stop on these paths when 
 
 ### 2026-11-18T13:07:13Z agent-S-0028 S-0028 (settled)
 The conflicts in `scripts/test.sh` and `system-flow.yaml` are the shared `scripts` branch and tier both stories add, as agreed above. Whichever of S-0028 and S-0030 lands second resolves them by keeping one `scripts` branch that runs both stories' tests and one `scripts` tier whose paths are the union of both. Neither narrows its change.
+
+### 2026-11-27T23:23:53Z bytepunx
+Closed: S-0028 was accepted
