@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 23
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 6
-      output: 95
-      cache_read: 331052
-      cache_write: 10109
-      cost: 0.1315
+      input: 3
+      output: 519
+      cache_read: 337809
+      cache_write: 3353
+      cost: 0.1048
 ---
 # T-0202 Point web's and steward's harness tower URLs at https://
 

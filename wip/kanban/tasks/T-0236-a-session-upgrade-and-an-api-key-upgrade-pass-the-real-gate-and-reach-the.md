@@ -1,0 +1,33 @@
+---
+id: T-0236
+type: task
+nature: feature
+title: A session upgrade and an API-key upgrade pass the real gate and reach the upstream with a verifiable internal JWT
+status: backlog
+parent: S-0055
+owner: bytepunx
+created: 2026-11-28T04:46:29Z
+updated: 2026-11-28T04:46:29Z
+transitions: []
+stream: S-0055
+tags: [portcullis]
+touches: [portcullis/crates/authstar-proxy/tests/websocket_tests.rs]
+after: [T-0235]
+---
+# T-0236 A session upgrade and an API-key upgrade pass the real gate and reach the upstream with a verifiable internal JWT
+
+## Work
+
+Add tests to `tests/websocket_tests.rs` that serve the proxy handler behind the real auth gate (`apply_auth_gate`), not behind a hand-built `ForwardContext`, with `wiremock` standing in for tower's `/enrich` and the API-key verification. One opens a WebSocket with a valid session cookie; one with `Authorization: Bearer authstar_<id>_<secret>`. In each, the upstream verifies the `Authorization: Bearer` token it receives with the tenant's internal public key (ES256, `kid`, the `tenant` protected header of ADR-0089), the API-key one finds `apiKeyId`, and messages then cross both ways. Add one where the client sends its own `Authorization` with a session, and the upstream gets only the internal JWT.
+
+If serving the gate and handler together needs `build_app` from `main.rs`, move what the tests need into the crate's `lib.rs` rather than copying it, and add those paths to this task's touches.
+
+Waits for T-0235: the messages after the handshake need its byte copy.
+
+## Done when
+
+- Both upgrades reach the upstream through the real gate, with tokens the tests verify, and exchange messages
+- The client's own `Authorization` never reaches the upstream
+- `cargo test --workspace` and `cargo clippy --workspace --all-targets -- -D warnings` pass in `portcullis/`
+
+## Notes

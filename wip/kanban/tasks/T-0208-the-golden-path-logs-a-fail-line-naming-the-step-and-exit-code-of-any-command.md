@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 116
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 32
-      output: 221
-      cache_read: 1964392
-      cache_write: 20854
-      cost: 0.765
+      output: 7409
+      cache_read: 2008913
+      cache_write: 46404
+      cost: 0.9033
 ---
 # T-0208 The golden path logs a FAIL line naming the step and exit code of any command that stops it
 

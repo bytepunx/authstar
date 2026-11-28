@@ -32,7 +32,7 @@ usage:
       output: 158
       cache_read: 949362
       cache_write: 14471
-      cost: 0.3713
+      cost: 0.3714
 ---
 # T-0197 Golden path step 5 requires herald's and tower's restarts after the key rotation instead of going on without them
 

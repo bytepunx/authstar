@@ -6,10 +6,25 @@ title: WebSocket upgrades pass through portcullis so applications can serve live
 status: backlog
 owner: alex
 created: 2026-11-28T03:47:49Z
-updated: 2026-11-28T03:47:49Z
+updated: 2026-11-28T04:45:11Z
 transitions: []
 tags: []
 touches: [portcullis]
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 18
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 14
+          output: 111
+          cache_read: 360036
+          cache_write: 40279
+          cost: 0.4362
 ---
 # E-0006 WebSocket upgrades pass through portcullis so applications can serve live connections
 
@@ -31,6 +46,11 @@ Done means:
 ## Stories
 
 None written yet. The planner or the agent that takes this epic writes them.
+- S-0055 portcullis forwards a WebSocket handshake to the upstream and passes bytes both ways after its 101
+- S-0056 portcullis refuses a WebSocket handshake without a session or from an origin outside cors.origin, before the upstream
+- S-0057 An idle WebSocket through portcullis closes at its application's websocket.idleTimeout, and an active one outlives its session
+- S-0058 The integration harness opens a WebSocket through portcullis to an echo upstream that verifies the internal JWT
+- S-0059 The application-developer guide says what an upstream receives on a WebSocket upgrade through portcullis and what it must do itself
 
 ## Notes
 

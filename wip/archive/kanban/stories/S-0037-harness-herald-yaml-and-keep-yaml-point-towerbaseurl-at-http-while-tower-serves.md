@@ -3,10 +3,10 @@ id: S-0037
 type: story
 nature: remediation
 title: "Harness herald.yaml and keep.yaml point towerBaseUrl at http:// while tower serves only https"
-status: review
+status: done
 owner: bytepunx
 created: 2026-11-15T07:27:57Z
-updated: 2026-11-28T04:41:29Z
+updated: 2026-11-28T04:49:20Z
 transitions:
   - to: ready
     at: 2026-11-28T04:09:56Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-11-28T04:41:29Z
     by: agent-S-0037
+  - to: done
+    at: 2026-11-28T04:49:20Z
+    by: alex
 tags: [integration, harness, tls]
 topics: [integration, tls]
 touches: [integration/config/authstar/herald.yaml, integration/config/authstar/web.yaml, integration/manifests/15-steward.yaml, integration/manifests/16-web.yaml, scripts/check-harness-tower-urls.sh, scripts/check-harness-tower-urls.test.sh, scripts/test.sh, scripts/kluster-deploy.sh, integration/README.md, design/issues/I-0006-harness-herald-yaml-and-keep-yaml-point-towerbaseurl-at-http-while-tower-serves.md, design/issues/summary.md, integration/config/authstar/steward.yaml, scripts/README.md, system-flow.yaml]
@@ -27,21 +30,21 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 782
-  estimated: true
-  priced_by: estimate
+  seconds: 1890
+  priced_by: harness
   turns:
     - day: 2026-11-28
-      ceremony: 2
+      ceremony: 4
       test_runs: 1
-      work: 62
+      hand_edits: 1
+      work: 114
   models:
     - model: claude-opus-5-5
-      input: 138
-      output: 1424
-      cache_read: 11200158
-      cache_write: 212380
-      cost: 4.397
+      input: 250
+      output: 38549
+      cache_read: 25096149
+      cache_write: 249130
+      cost: 7.7842
   strategic:
     - kind: planner
       seconds: 185
@@ -54,15 +57,15 @@ usage:
           cache_write: 107444
           cost: 3.0263
     - kind: orchestrator
-      seconds: 41
+      seconds: 55
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 22
-          output: 146
-          cache_read: 715086
-          cache_write: 94151
-          cost: 0.8949
+          input: 30
+          output: 207
+          cache_read: 999598
+          cache_write: 131007
+          cost: 1.2459
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 13m

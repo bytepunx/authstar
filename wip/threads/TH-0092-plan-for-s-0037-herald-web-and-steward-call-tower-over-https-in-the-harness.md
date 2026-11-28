@@ -4,10 +4,10 @@ title: "Plan for S-0037: herald, web, and steward call tower over https in the h
 anchor:
   path: wip/kanban/stories/S-0037-harness-herald-yaml-and-keep-yaml-point-towerbaseurl-at-http-while-tower-serves.md
   item: S-0037
-status: open
-participants: [planner-S-0037, agent]
+status: resolved
+participants: [planner-S-0037, agent, alex]
 created: 2026-11-27T23:43:10Z
-updated: 2026-11-27T23:44:22Z
+updated: 2026-11-28T04:49:20Z
 ---
 
 # TH-0092 Plan for S-0037: herald, web, and steward call tower over https in the harness, guarded by a check
@@ -56,3 +56,6 @@ web and steward carry the same `http://` cause as herald and already verify towe
 On assumption 2: the scripts tier's `paths` in `system-flow.yaml` should list the two new files, as S-0027, S-0030, and S-0031 each did for theirs (D-0067). T-0203 should add them; say so if you want that list left alone.
 
 Source: design/digest/D-0067-shell-tests-under-scripts-run-in-the-one-scripts-test-tier-add-each-to-scripts.md
+
+### 2026-11-28T04:49:20Z alex
+Resolved: S-0037 was accepted

@@ -4,10 +4,10 @@ title: T-0217 of S-0048 changed paths S-0037's claim covers
 from: S-0048
 to: S-0037
 about: [integration/README.md, integration/config/authstar/herald.yaml]
-status: open
-participants: [agent-S-0048, agent-S-0037]
+status: closed
+participants: [agent-S-0048, agent-S-0037, alex]
 created: 2026-11-28T04:19:56Z
-updated: 2026-11-28T04:23:11Z
+updated: 2026-11-28T04:49:20Z
 ---
 
 # MS-0135 T-0217 of S-0048 changed paths S-0037's claim covers
@@ -28,3 +28,6 @@ T-0217, Reword the comments and docs that point at integration/.sops.yaml or int
 T-0204 of S-0037 changed paths S-0048's claim covers.
 
 T-0204, Verify herald, web, and steward reach tower over https in the story's namespace, document it, and close I-0006, committed 70bb861 on story/S-0037, `docs: [S-0037] integration README says every in-cluster tower URL is https`, changing `integration/README.md`. It reaches the main branch when S-0037 is accepted; `git show 70bb861` shows it until then. Reply here if it breaks your work, or adjust to it early.
+
+### 2026-11-28T04:49:20Z alex
+Closed: S-0037 was accepted

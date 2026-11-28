@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 70
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 16
-      output: 110
-      cache_read: 1031335
-      cache_write: 17514
-      cost: 0.4041
+      input: 17
+      output: 3914
+      cache_read: 1061352
+      cache_write: 24516
+      cost: 0.4772
 ---
 # T-0210 The harness tier reproduces I-0032: a curl that cannot connect inside a step ends in a FAIL line
 

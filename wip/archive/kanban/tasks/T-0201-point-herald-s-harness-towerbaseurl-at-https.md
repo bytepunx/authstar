@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 18
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 4
-      output: 87
-      cache_read: 196449
-      cache_write: 2653
-      cost: 0.0767
+      input: 2
+      output: 303
+      cache_read: 197145
+      cache_write: 1957
+      cost: 0.0612
 ---
 # T-0201 Point herald's harness towerBaseUrl at https://
 

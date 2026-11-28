@@ -6,7 +6,7 @@ title: "Golden path step 5: herald cannot decrypt its own invite after the key r
 status: in-progress
 owner: bytepunx
 created: 2026-11-14T17:29:38Z
-updated: 2026-11-28T04:10:06Z
+updated: 2026-11-28T04:44:04Z
 transitions:
   - to: ready
     at: 2026-11-28T04:09:52Z
@@ -24,19 +24,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 165
+  seconds: 2021
   estimated: true
   priced_by: estimate
   turns:
     - day: 2026-11-28
-      work: 13
+      work: 42
   models:
     - model: claude-opus-5-5
-      input: 64
-      output: 607
-      cache_read: 3183393
-      cache_write: 147758
-      cost: 1.2833
+      input: 124
+      output: 1178
+      cache_read: 8031618
+      cache_write: 184864
+      cost: 3.166
   strategic:
     - kind: planner
       seconds: 43
@@ -83,8 +83,8 @@ finalized:
 This story remediates [I-0027](../../../design/issues/I-0027-golden-path-step-5-herald-cannot-decrypt-its-own-invite-after-the-key-rotation.md), "Golden path step 5: herald cannot decrypt its own invite after the key rotation (OAEP decoding error), intermittently". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0027 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0027 is closed with `flai issue close I-0027 --reason` saying what fixed it
+- [x] The cause I-0027 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0027 is closed with `flai issue close I-0027 --reason` saying what fixed it
 
 ## Tasks
 - T-0197 Golden path step 5 requires herald's and tower's restarts after the key rotation instead of going on without them

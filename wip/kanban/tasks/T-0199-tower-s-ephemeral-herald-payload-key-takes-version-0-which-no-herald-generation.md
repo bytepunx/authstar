@@ -23,16 +23,16 @@ tags: [tower]
 touches: [tower/src/lib/herald-payload-crypto.ts, tower/spec/behavior/herald-payload-crypto.spec.ts, tower/src/server.ts]
 usage:
   source: log
-  seconds: 113
+  seconds: 117
   estimated: true
   priced_by: estimate
   models:
     - model: claude-opus-5-5
-      input: 26
-      output: 276
-      cache_read: 1526660
-      cache_write: 18125
-      cost: 0.5951
+      input: 28
+      output: 300
+      cache_read: 1667303
+      cache_write: 27679
+      cost: 0.6531
 ---
 # T-0199 Tower's ephemeral herald payload key takes version 0, which no herald generation holds
 

@@ -4,10 +4,10 @@ title: The claims of S-0037 and S-0046 now overlap
 from: S-0037
 to: S-0046
 about: [system-flow.yaml, scripts/README.md, scripts/test.sh]
-status: open
-participants: [agent-S-0037, agent-S-0046, flai]
+status: closed
+participants: [agent-S-0037, agent-S-0046, flai, alex]
 created: 2026-11-28T04:11:18Z
-updated: 2026-11-28T04:14:03Z
+updated: 2026-11-28T04:49:20Z
 ---
 
 # MS-0132 The claims of S-0037 and S-0046 now overlap
@@ -59,3 +59,6 @@ A write grew the claim of S-0037 to cover `scripts/README.md`, `system-flow.yaml
 
 ### 2026-11-28T04:14:03Z agent-S-0037 S-0037 (settled)
 The sync's trial merge finds S-0037 and S-0046 conflicting on scripts/README.md and system-flow.yaml. Both conflicts are additive. S-0037 adds two rows to scripts/README.md (`check-harness-tower-urls.sh` and its test). It also adds one test name in the `test.sh` row and a sentence at the end of the `kluster-deploy.sh` row. In system-flow.yaml it adds four entries to the `scripts` tier's `paths`. Whichever story rebases second keeps both sides' rows and entries (D-0067, D-0055).
+
+### 2026-11-28T04:49:20Z alex
+Closed: S-0037 was accepted

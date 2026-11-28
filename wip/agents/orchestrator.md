@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 152.4891
-accrued_seconds: 9140
-tasks_completed: 485
-last_run: 2026-11-28T04:37:29Z
+accrued_cost: 156.6571
+accrued_seconds: 9365
+tasks_completed: 497
+last_run: 2026-11-28T04:47:54Z
 ---
 
 # Orchestrator activity
@@ -3407,6 +3407,90 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 13
 - Cost: 0.1279 USD, estimated
 
+### 2026-11-28T04:42:10Z
+
+- Summary: Took no action on TH-0104 or S-0037. system-flow.yaml has no orchestration block, so every permission is off: accept_reviews is off and answer_threads is off. TH-0104 is also a flai serve notice, which the orchestrator leaves alone under any setting. S-0037 stays in review for the operator. The queue lists two blockers for it: its verify is stale (it passed at 7c2f038, but the branch head is 5faad15), and TH-0092 is still open.
+- Items: S-0037, S-0048
+- Seconds: 27
+- Cost: 0.7020 USD, estimated
+
+### 2026-11-28T04:42:23Z
+
+- Summary: I did nothing on either reason. `system-flow.yaml` has no `orchestration` block, so every permission is off, including `accept_reviews` and `answer_threads`.
+- Items: none
+- Seconds: 13
+- Cost: 0.1865 USD, estimated
+
+### 2026-11-28T04:43:28Z
+
+- Summary: TH-0104 (S-0048 kluster checks failed, golden path; agent-S-0048 says the cause is outside the story, I-0046, and is redeploying): left alone. system-flow.yaml has no orchestration block, so answer_threads and every other permission are off.
+- Items: S-0048
+- Seconds: 16
+- Cost: 0.4030 USD, estimated
+
+### 2026-11-28T04:43:43Z
+
+- Summary: I took no action on TH-0104. `system-flow.yaml` has no `orchestration` block, so `answer_threads` and every other permission are off.
+- Items: none
+- Seconds: 15
+- Cost: 0.1474 USD, estimated
+
+### 2026-11-28T04:44:30Z
+
+- Summary: review:S-0043 left in review for the operator: flai guard refused flai accept --dry-run because orchestration.permissions.accept_reviews is off. system-flow.yaml has no orchestration block. Last verify passed at the branch head 997fddc7, but no kluster deploy is recorded at that head. ready: did not promote S-0029, promote_candidates' only fifo candidate (rank 1), because promote_to_ready is off. Its plan thread TH-0058 still awaits the operator.
+- Items: S-0043, S-0029
+- Seconds: 29
+- Cost: 0.7006 USD, estimated
+
+### 2026-11-28T04:44:44Z
+
+- Summary: I couldn't act on either reason. The orchestration permissions I'd need are all off: `system-flow.yaml` has no `orchestration` block.
+- Items: none
+- Seconds: 14
+- Cost: 0.1436 USD, estimated
+
+### 2026-11-28T04:45:29Z
+
+- Summary: Left TH-0105 (E-0006: WebSocket on session end, epic cost of delay inputs) to the operator: system-flow.yaml sets no orchestration.permissions, so answer_threads and set_cost_of_delay are off; no action taken.
+- Items: E-0006
+- Seconds: 18
+- Cost: 0.4362 USD, estimated
+
+### 2026-11-28T04:45:41Z
+
+- Summary: I left TH-0105 for you and changed nothing. `system-flow.yaml` has no `orchestration.permissions` block, so every permission is off. That includes `answer_threads` and `set_cost_of_delay`, so I can neither reply on the thread nor set E-0006's cost of delay inputs.
+- Items: none
+- Seconds: 12
+- Cost: 0.0639 USD, estimated
+
+### 2026-11-28T04:46:05Z
+
+- Summary: No action on draft S-0053 or thread TH-0105: system-flow.yaml has no orchestration block, so finalize_drafts and answer_threads are off by default. TH-0105 also already holds my pending recommendation and its last entry is mine.
+- Items: S-0053
+- Seconds: 16
+- Cost: 0.4742 USD, estimated
+
+### 2026-11-28T04:46:17Z
+
+- Summary: I took no action on either reason, because `system-flow.yaml` has no `orchestration` block, so every permission is off by default.
+- Items: none
+- Seconds: 12
+- Cost: 0.1009 USD, estimated
+
+### 2026-11-28T04:47:27Z
+
+- Summary: Took no action on S-0053's draft, its plan (T-0229–T-0233), or TH-0106: system-flow.yaml has no orchestration block, so finalize_drafts, plan_backlog_stories, and answer_threads are all off by default; finalizing S-0053 and answering TH-0106 are the operator's.
+- Items: S-0053, TH-0106
+- Seconds: 26
+- Cost: 0.6245 USD, estimated
+
+### 2026-11-28T04:47:54Z
+
+- Summary: I didn't act on S-0053 or TH-0106. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off, including `finalize_drafts`, `plan_backlog_stories` and `answer_threads`. I logged that and ended.
+- Items: none
+- Seconds: 27
+- Cost: 0.1852 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -3750,6 +3834,36 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Needs: none
 
 ### 2026-11-28T04:37:10Z
+
+- Call: `flai config show`
+- Needs: none
+
+### 2026-11-28T04:42:00Z
+
+- Call: `flai config get orchestration`
+- Needs: none
+
+### 2026-11-28T04:44:25Z
+
+- Call: `flai accept S-0043 --by orchestrator --verified 997fddc77c09bf82e5713dd61ba918e1e1329092 --dry-run`
+- Needs: orchestration.permissions.accept_reviews
+
+### 2026-11-28T04:45:21Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T04:45:58Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T04:47:19Z
+
+- Call: `flai config get orchestration`
+- Needs: none
+
+### 2026-11-28T04:49:11Z
 
 - Call: `flai config show`
 - Needs: none

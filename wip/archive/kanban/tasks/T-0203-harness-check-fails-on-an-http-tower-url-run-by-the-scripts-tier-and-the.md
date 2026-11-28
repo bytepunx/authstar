@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 102
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 20
-      output: 235
-      cache_read: 1651265
-      cache_write: 24605
-      cost: 0.6457
+      input: 17
+      output: 2549
+      cache_read: 1659401
+      cache_write: 16473
+      cost: 0.5147
 ---
 # T-0203 Harness check fails on an http:// tower URL, run by the scripts tier and the kluster deploy
 

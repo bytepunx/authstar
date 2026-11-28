@@ -3,16 +3,37 @@ id: T-0211
 type: task
 nature: remediation
 title: Document the golden path's failure line and close I-0032
-status: backlog
+status: done
 parent: S-0043
 owner: bytepunx
 created: 2026-11-27T23:54:32Z
-updated: 2026-11-27T23:54:44Z
-transitions: []
+updated: 2026-11-28T04:42:44Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:41:46Z
+    by: agent-S-0043
+  - to: in-progress
+    at: 2026-11-28T04:41:46Z
+    by: agent-S-0043
+  - to: done
+    at: 2026-11-28T04:42:44Z
+    by: agent-S-0043
 stream: S-0043
 tags: [integration, docs]
 touches: [integration/README.md, design/issues/I-0032-the-golden-path-exits-without-a-fail-line-when-a-curl-to-tower-cannot-connect.md, design/issues/summary.md]
 after: [T-0208, T-0210]
+usage:
+  source: log
+  seconds: 58
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 22
+      output: 5047
+      cache_read: 1368356
+      cache_write: 31608
+      cost: 0.6153
 ---
 # T-0211 Document the golden path's failure line and close I-0032
 

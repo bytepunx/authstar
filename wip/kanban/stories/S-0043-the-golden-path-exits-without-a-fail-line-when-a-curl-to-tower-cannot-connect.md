@@ -3,16 +3,19 @@ id: S-0043
 type: story
 nature: remediation
 title: The golden path exits without a FAIL line when a curl to tower cannot connect, so its log stops mid-step
-status: in-progress
+status: review
 owner: bytepunx
 created: 2026-11-21T17:33:04Z
-updated: 2026-11-28T04:35:13Z
+updated: 2026-11-28T04:43:26Z
 transitions:
   - to: ready
     at: 2026-11-28T04:10:08Z
     by: alex
   - to: in-progress
     at: 2026-11-28T04:35:13Z
+    by: agent-S-0043
+  - to: review
+    at: 2026-11-28T04:43:26Z
     by: agent-S-0043
 tags: [integration, harness]
 topics: [testing]
@@ -24,20 +27,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 380
-  estimated: true
-  priced_by: estimate
+  seconds: 508
+  priced_by: harness
   turns:
     - day: 2026-11-28
-      ceremony: 1
-      work: 20
+      ceremony: 2
+      hand_edits: 1
+      work: 40
   models:
     - model: claude-opus-5-5
-      input: 82
-      output: 546
-      cache_read: 4453597
-      cache_write: 160318
-      cost: 1.7779
+      input: 138
+      output: 32253
+      cache_read: 8745192
+      cache_write: 202006
+      cost: 3.9324
   strategic:
     - kind: planner
       seconds: 56
@@ -50,15 +53,15 @@ usage:
           cache_write: 56988
           cost: 0.8611
     - kind: orchestrator
-      seconds: 41
+      seconds: 56
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 26
-          output: 241
-          cache_read: 850658
-          cache_write: 121028
-          cost: 1.072
+          input: 35
+          output: 314
+          cache_read: 1142344
+          cache_write: 150426
+          cost: 1.4223
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -84,8 +87,8 @@ finalized:
 This story remediates [I-0032](../../../design/issues/I-0032-the-golden-path-exits-without-a-fail-line-when-a-curl-to-tower-cannot-connect.md), "The golden path exits without a FAIL line when a curl to tower cannot connect, so its log stops mid-step". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0032 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0032 is closed with `flai issue close I-0032 --reason` saying what fixed it
+- [x] The cause I-0032 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0032 is closed with `flai issue close I-0032 --reason` saying what fixed it
 
 ## Tasks
 - T-0208 The golden path logs a FAIL line naming the step and exit code of any command that stops it
@@ -118,3 +121,7 @@ The story has no `after`. S-0007, S-0010, and T-0066 touch `scenario-golden-path
 Forecast: 1h15m, against `flai forecast`'s 52m (345 s per unit of size over 3 medium remediation stories, times size 9). The 23m added covers a kluster deploy and checks run on `s-0043`, to show the scenario still passes with the trap in place. Delivery is moved by the same amount, to 2026-11-28T18:40Z.
 
 Cost of delay: 37.50 USD a week, as `flai cod` works it out from the operator's input of 15m lost per 168h cycle at 150 USD an hour. It stands as computed.
+
+### Verification
+
+No live kluster run before review. `kluster_deploy` refused s-0043 a namespace because S-0032, S-0046, and S-0048 hold the agent namespaces, and review frees none (D-0072). Criterion 1 was verified without a cluster. `scripts/harness-config.test.mjs` runs step 1's curl to tower against a closed loopback port. It ends in one `FAIL: 1/6: tenant provisioning ...: ... exited 7 (line n)` line. Against main's `lib.sh`, the same step exits 7 with no FAIL line, which is I-0032 as reported. The review's deploy and checks run will show that a passing golden path is unchanged with the trap in place.

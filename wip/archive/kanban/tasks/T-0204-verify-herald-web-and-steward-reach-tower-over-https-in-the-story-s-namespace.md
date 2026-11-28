@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 543
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 64
-      output: 638
-      cache_read: 6506940
-      cache_write: 33501
-      cost: 2.5198
+      input: 65
+      output: 9948
+      cache_read: 6476152
+      cache_write: 64289
+      cost: 2.0088
 ---
 # T-0204 Verify herald, web, and steward reach tower over https in the story's namespace, document it, and close I-0006
 
