@@ -32,6 +32,8 @@ import registerActivityRoutes from '../routes/activity.js'
 import registerOperatorRoutes from '../routes/operator.js'
 import registerApiKeyRoutes from '../routes/api-keys.js'
 import registerVerifyApiKeyRoutes from '../routes/verify-api-key.js'
+import registerHealthRoutes from '../routes/health.js'
+import { alwaysReady, type ReadinessCheck } from './readiness.js'
 
 const defaultProvisioningConfig: ProvisioningConfig = {
   selfServiceEnabled: true,
@@ -76,6 +78,10 @@ export interface BuildAppOptions {
   // the one real caller that supplies both, via `fetchServerCredentials()`.
   tls?: { cert: string, key: string, ca: string }
   spiffeTrustDomain?: string
+  // The check `GET /_ready` answers from (`lib/readiness.ts`, I-0051).
+  // Defaults to one that always passes, for callers with no real
+  // dependencies; `src/server.ts` supplies the Postgres checks.
+  readinessCheck?: ReadinessCheck
 }
 
 // A single place to assemble the fastify instance so behavior/e2e/integration
@@ -151,5 +157,6 @@ export default async function buildApp(options: BuildAppOptions): Promise<Fastif
   await app.register(registerOperatorRoutes)
   await app.register(registerApiKeyRoutes)
   await app.register(registerVerifyApiKeyRoutes)
+  await app.register(registerHealthRoutes, { readiness: options.readinessCheck ?? alwaysReady })
   return app
 }

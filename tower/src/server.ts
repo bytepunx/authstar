@@ -17,6 +17,8 @@ import { EPHEMERAL_HERALD_KEY_VERSION, createEphemeralHeraldKey, heraldKeyFromPe
 import { fetchServerCredentials, watchSVIDRotation, type SecureContextTarget } from './lib/spiffe-mtls.js'
 import { resolveProvisioningConfig } from './lib/signet-bundle-config.js'
 import { shutDownForRestart } from './lib/restart-on-bundle-change.js'
+import { createReadinessCheck, IDENTITY_SEARCH_TABLE, selectOneCheck, tableReadCheck } from './lib/readiness.js'
+import { searchCriteria } from './lib/consequent-types.js'
 import type { ProvisioningConfig } from './routes/provisioning.js'
 
 // Production entrypoint. Follows the fetch-once/watch/restart-lock pattern
@@ -145,6 +147,23 @@ async function main(): Promise<void> {
     logging: { level: 'info' },
   })
 
+  // consequent creates a type's Postgres search adapter on the first
+  // `find()` of that type in the process, and that runs DDL (`CREATE TABLE
+  // / INDEX IF NOT EXISTS identity_search`, `CREATE OR REPLACE FUNCTION
+  // set_identity_search_fields`; consequent/dist/search.js,
+  // consequent-postgres/dist/search.js). Unwarmed, the first
+  // `POST /identities/resolve` after every restart runs it, and waits on
+  // whatever lock it needs (I-0051). A find of a hash no identity has runs
+  // it here, before the port opens.
+  await consequent.find('identity', searchCriteria({ identityHash: '' }))
+
+  // I-0051: `/_ready` reads the identity search table resolve reads, on
+  // consequent-postgres's own pool, and tower's contacts pool.
+  const readinessCheck = createReadinessCheck({
+    consequent: tableReadCheck(pgAdapters.client, IDENTITY_SEARCH_TABLE),
+    contacts: selectOneCheck(pgPool),
+  })
+
   const amqpConnection = await amqplib.connect(rabbitmqUrl)
   const amqpChannel = await amqpConnection.createChannel()
   await amqpChannel.assertExchange('authstar', 'topic', { durable: true })
@@ -178,6 +197,7 @@ async function main(): Promise<void> {
     logger: true,
     tls: spiffeCredentials,
     spiffeTrustDomain: trustDomain,
+    readinessCheck,
   })
 
   const port = Number(process.env.PORT ?? 8080)
