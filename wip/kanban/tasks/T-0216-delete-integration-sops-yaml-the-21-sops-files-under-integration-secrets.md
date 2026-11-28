@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 1
-      output: 248
-      cache_read: 60068
-      cache_write: 2245
-      cost: 0.0343
+      input: 0
+      output: 41
+      cache_read: 60305
+      cache_write: 212
+      cost: 0.0145
 ---
 # T-0216 Delete integration/.sops.yaml, the 21 SOPS files under integration/secrets/authstar/, and the two stale .gitignore lines
 

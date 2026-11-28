@@ -3,10 +3,10 @@ id: S-0048
 type: story
 nature: improvement
 title: "integration/.sops.yaml and integration/secrets/authstar/** are committed but nothing reads them since provision.sh pushes from the checkout"
-status: in-progress
+status: review
 owner: bytepunx
 created: 2026-11-27T23:29:07Z
-updated: 2026-11-28T05:20:22Z
+updated: 2026-11-28T06:24:25Z
 transitions:
   - to: ready
     at: 2026-11-28T04:10:02Z
@@ -20,6 +20,9 @@ transitions:
   - to: in-progress
     at: 2026-11-28T04:41:09Z
     by: flai
+  - to: review
+    at: 2026-11-28T06:24:25Z
+    by: agent-S-0048
 tags: [integration, signet]
 topics: [integration, signet]
 touches: [integration/.sops.yaml, integration/secrets/authstar/chronicle/clickhousePassword.yaml, integration/secrets/authstar/chronicle/rabbitmqUrl.yaml, integration/secrets/authstar/herald/dbConnectionString.yaml, integration/secrets/authstar/herald/operatorToken.yaml, integration/secrets/authstar/herald/rabbitmqUrl.yaml, integration/secrets/authstar/keep/credentialSalt.yaml, integration/secrets/authstar/keep/dbConnectionString.yaml, integration/secrets/authstar/keep/rabbitmqUrl.yaml, integration/secrets/authstar/keep/stripe-secret-key-acme.yaml, integration/secrets/authstar/keep/stripe-webhook-secret-acme.yaml, integration/secrets/authstar/lookout/rabbitmqUrl.yaml, integration/secrets/authstar/portcullis/tenant-acme-identity-hash-key-1.yaml, integration/secrets/authstar/portcullis/tenant-acme-internal-key.yaml, integration/secrets/authstar/portcullis/tenant-acme-provider-dex-client-secret.yaml, integration/secrets/authstar/portcullis/tenant-acme-session-key.yaml, integration/secrets/authstar/tower/contactHashPepper.yaml, integration/secrets/authstar/tower/dbConnectionString.yaml, integration/secrets/authstar/tower/default-provider-client-secret.yaml, integration/secrets/authstar/tower/operatorToken.yaml, integration/secrets/authstar/tower/rabbitmqUrl.yaml, integration/secrets/authstar/tower/tenant-acme-contact-hash-pepper.yaml, integration/.gitignore, scripts/harness-config.test.mjs, integration/README.md, docs/contributors/index.md, integration/scripts/lib-secrets.sh, integration/config/authstar/chronicle.yaml, integration/config/authstar/herald.yaml, integration/config/authstar/keep.yaml, integration/config/authstar/lookout.yaml, integration/config/authstar/portcullis.yaml, integration/config/authstar/tower.yaml, integration/manifests/01-db-init-job.yaml, integration/manifests/13-lookout.yaml, integration/manifests/14-chronicle.yaml, design/issues/I-0042-integration-sops-yaml-and-integration-secrets-authstar-are-committed-but.md, design/issues/summary.md, design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md, design/issues/I-0052-kluster-build-sh-does-not-retry-a-base-image-pull-that-fails-on-a-dns-lookup-no.md, design/issues/I-0054-tower-s-redeeminvite-accepts-the-invite-before-it-grants-its-roles-and.md]
@@ -30,18 +33,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 214
+  seconds: 6419
   priced_by: harness
   turns:
     - day: 2026-11-28
-      work: 30
+      ceremony: 5
+      work: 388
   models:
     - model: claude-opus-5-5
-      input: 80
-      output: 18421
-      cache_read: 4459804
-      cache_write: 166657
-      cost: 2.5486
+      input: 816
+      output: 68850
+      cache_read: 101939475
+      cache_write: 358371
+      cost: 24.5898
   strategic:
     - kind: planner
       seconds: 172
@@ -60,15 +64,15 @@ usage:
           cache_write: 193184
           cost: 2.605
     - kind: orchestrator
-      seconds: 115
+      seconds: 155
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 72
-          output: 595
-          cache_read: 2105801
-          cache_write: 300229
-          cost: 2.6381
+          input: 100
+          output: 818
+          cache_read: 2946286
+          cache_write: 402841
+          cost: 3.6581
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 4m
@@ -109,7 +113,16 @@ Cost of delay inputs set by flai from I-0042. time_lost_per_cycle 4m: 5m per occ
 
 ### Kluster
 
-No deploy of s-0048 before review. `kluster_deploy` refused a namespace because S-0032 and S-0037 hold both agent namespaces, and review frees none (D-0072). Both criteria were verified without a cluster: the deleted files had no reader, and the harness tier's new tests fail against main's tree and pass on the branch. The review's deploy can show the push and the golden path still work without the files.
+The first review's checks (TH-0104) and three redeploys before this review all failed, each for a cause outside S-0048, which changes no service:
+
+| Run | Failure | Issue |
+|-----|---------|-------|
+| checks at ae2d68d, 04:37Z | Postgres refused tower during the login (ECONNREFUSED) | I-0046, bumped |
+| deploy at 37e70a4, 05:02Z | portcullis image build could not resolve gcr.io; not retried | I-0052 |
+| checks at 14edc12, 05:14Z | login passed; billing and analytics steps 403, the first-admin invite spent without its grants by the first run | I-0054 |
+| checks on a fresh namespace at 59ce920, 06:11Z | tower hung on resolve, then crashed: "Connection terminated unexpectedly" | I-0046, bumped |
+
+Steps 1 and 5 passed in every run that reached them. s-0048 was torn down at 06:23Z so the review's deploy runs fresh. Both criteria were verified without a cluster: the deleted files had no reader, and the harness tier's new tests fail against main's tree and pass on the branch. TH-0104 resolves once a checks run passes.
 
 ### Planning
 

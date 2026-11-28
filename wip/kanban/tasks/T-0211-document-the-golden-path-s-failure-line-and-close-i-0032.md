@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 22
-      output: 5047
-      cache_read: 1368356
-      cache_write: 31608
-      cost: 0.6153
+      input: 13
+      output: 1681
+      cache_read: 1351944
+      cache_write: 8337
+      cost: 0.3687
 ---
 # T-0211 Document the golden path's failure line and close I-0032
 

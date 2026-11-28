@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 197
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 17
-      output: 184
-      cache_read: 911957
-      cache_write: 12877
-      cost: 0.3565
+      input: 11
+      output: 2371
+      cache_read: 939163
+      cache_write: 10353
+      cost: 0.3094
 ---
 # T-0230 Tower's readiness and liveness probes call /_ready and /_health over HTTPS, in the harness manifest and the chart
 

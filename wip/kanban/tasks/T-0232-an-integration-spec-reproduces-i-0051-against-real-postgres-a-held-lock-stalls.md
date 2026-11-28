@@ -24,16 +24,16 @@ touches: [tower/spec/integration/readiness.integration.spec.ts, tower/TESTING.md
 after: [T-0229]
 usage:
   source: log
-  seconds: 197
+  seconds: 206
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 29
-      output: 188
-      cache_read: 1972899
-      cache_write: 27706
-      cost: 0.7711
+      output: 6039
+      cache_read: 2391835
+      cache_write: 26368
+      cost: 0.788
 ---
 # T-0232 An integration spec reproduces I-0051 against real Postgres: a held lock stalls resolve past 5s while /_ready answers 503 within its bound
 

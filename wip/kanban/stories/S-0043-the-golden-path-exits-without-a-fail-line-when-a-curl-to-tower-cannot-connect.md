@@ -3,10 +3,10 @@ id: S-0043
 type: story
 nature: remediation
 title: The golden path exits without a FAIL line when a curl to tower cannot connect, so its log stops mid-step
-status: in-progress
+status: review
 owner: bytepunx
 created: 2026-11-21T17:33:04Z
-updated: 2026-11-28T05:03:12Z
+updated: 2026-11-28T06:23:07Z
 transitions:
   - to: ready
     at: 2026-11-28T04:10:08Z
@@ -20,9 +20,18 @@ transitions:
   - to: in-progress
     at: 2026-11-28T05:02:36Z
     by: flai
+  - to: review
+    at: 2026-11-28T05:41:07Z
+    by: agent-S-0043
+  - to: in-progress
+    at: 2026-11-28T06:09:31Z
+    by: flai
+  - to: review
+    at: 2026-11-28T06:23:07Z
+    by: agent-S-0043
 tags: [integration, harness]
 topics: [testing]
-touches: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, scripts/harness-config.test.mjs, scripts/README.md, integration/README.md, design/issues/I-0032-the-golden-path-exits-without-a-fail-line-when-a-curl-to-tower-cannot-connect.md, design/issues/summary.md, design/issues/I-0053-kluster-build-sh-does-not-retry-a-base-image-pull-that-fails-on-a-dns-lookup-no.md]
+touches: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, scripts/harness-config.test.mjs, scripts/README.md, integration/README.md, design/issues/I-0032-the-golden-path-exits-without-a-fail-line-when-a-curl-to-tower-cannot-connect.md, design/issues/summary.md, design/issues/I-0053-kluster-build-sh-does-not-retry-a-base-image-pull-that-fails-on-a-dns-lookup-no.md, design/issues/I-0056-keep-s-stripe-webhook-handler-never-answers-checkout-session-completed-right.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -30,20 +39,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 508
+  seconds: 3640
   priced_by: harness
   turns:
     - day: 2026-11-28
-      ceremony: 2
-      hand_edits: 1
-      work: 40
+      ceremony: 7
+      hand_edits: 3
+      work: 203
   models:
     - model: claude-opus-5-5
-      input: 138
-      output: 32253
-      cache_read: 8745192
-      cache_write: 202006
-      cost: 3.9324
+      input: 484
+      output: 63788
+      cache_read: 51312647
+      cache_write: 316424
+      cost: 13.9933
   strategic:
     - kind: planner
       seconds: 56
@@ -56,15 +65,15 @@ usage:
           cache_write: 56988
           cost: 0.8611
     - kind: orchestrator
-      seconds: 90
+      seconds: 160
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 57
-          output: 487
-          cache_read: 1766544
-          cache_write: 246695
-          cost: 2.2039
+          input: 107
+          output: 829
+          cache_read: 3299374
+          cache_write: 461912
+          cost: 4.0964
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -129,3 +138,8 @@ Cost of delay: 37.50 USD a week, as `flai cod` works it out from the operator's 
 
 No live kluster run before review. `kluster_deploy` refused s-0043 a namespace because S-0032, S-0046, and S-0048 hold the agent namespaces, and review frees none (D-0072). Criterion 1 was verified without a cluster. `scripts/harness-config.test.mjs` runs step 1's curl to tower against a closed loopback port. It ends in one `FAIL: 1/6: tenant provisioning ...: ... exited 7 (line n)` line. Against main's `lib.sh`, the same step exits 7 with no FAIL line, which is I-0032 as reported. The review's deploy and checks run will show that a passing golden path is unchanged with the trap in place.
 - 2026-11-28T05:02:36Z: moved to in-progress: flai serve's kluster deploy of S-0043 failed at the build-portcullis step, at commit 997fddc77c09
+
+The build-portcullis failure (TH-0110) was outside S-0043. The host's Docker could not resolve `gcr.io` for a moment, and `kluster-build.sh` does not retry a DNS failure (I-0053). A deploy at d353119 then passed, and its checks run passed: `golden-path (scenario-golden-path.sh): ok`. So the golden path runs clean on a live namespace with the trap in place. The head has since moved only by a clean rebase onto S-0056, which changes no file S-0043 changes.
+- 2026-11-28T06:09:31Z: moved to in-progress: flai serve's checks of S-0043 against its kluster namespace ended failed, at the check golden-path, at commit f41842e494a2
+
+The failed checks at f41842e (TH-0111) were outside S-0043. One check failed, step 4c's `checkout.session.completed through portcullis (HTTP 502)`: keep never answered that webhook 14s after its signet-coordinated restart, though its write landed (I-0056). The trap never fired. A deploy and checks run at 1113dda then passed, `golden-path (scenario-golden-path.sh): ok`, and flai serve resolved TH-0111.

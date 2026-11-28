@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 275
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 54
-      output: 439
-      cache_read: 3772335
-      cache_write: 53687
-      cost: 1.4747
+      input: 47
+      output: 9810
+      cache_read: 3885294
+      cache_write: 42831
+      cost: 1.2801
 ---
 # T-0229 Tower serves /_health and /_ready, and /_ready answers 503 within 2s when a query on the tables resolve reads does not finish
 

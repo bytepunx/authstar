@@ -3,11 +3,11 @@ id: S-0055
 type: story
 nature: feature
 title: portcullis forwards a WebSocket handshake to the upstream and passes bytes both ways after its 101
-status: review
+status: in-progress
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:44:15Z
-updated: 2026-11-28T05:19:50Z
+updated: 2026-11-28T21:45:25Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:11Z
@@ -18,6 +18,9 @@ transitions:
   - to: review
     at: 2026-11-28T05:19:50Z
     by: agent-S-0055
+  - to: in-progress
+    at: 2026-11-28T21:45:25Z
+    by: flai
 tags: [portcullis]
 topics: [portcullis, rust, websocket]
 touches: [portcullis/crates/authstar-proxy/src/proxy/mod.rs, portcullis/crates/authstar-proxy/src/proxy/websocket.rs, portcullis/crates/authstar-proxy/Cargo.toml, portcullis/Cargo.lock, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/TESTING.md, design/tech/tech-stack.md, portcullis/crates/authstar-proxy/src/lib.rs, portcullis/crates/authstar-proxy/src/main.rs]
@@ -120,3 +123,4 @@ Figures:
 ### Verification
 
 Every criterion was verified by the `authstar-proxy` tests, which serve the real app on a loopback listener against a real WebSocket upstream. The close-out passed at `4a0b4d42`. The kluster namespace `s-0055` was not deployed before review. Both agent namespaces (`kluster.agent_namespaces`, 2) are held by S-0043 and S-0048. No criterion needs the cluster, and S-0058 adds the harness's WebSocket check. Until then, the deploy at review shows only that the golden path does not regress.
+- 2026-11-28T21:45:25Z: moved to in-progress: rebase and resolve job S-0055-20261128T214525Z: the rebase of story/S-0055 onto main stopped on conflicts in portcullis/TESTING.md, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0055

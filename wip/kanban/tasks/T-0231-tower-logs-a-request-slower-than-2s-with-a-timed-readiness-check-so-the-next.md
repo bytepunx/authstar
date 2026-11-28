@@ -24,16 +24,16 @@ touches: [tower/src/lib/slow-request-log.ts, tower/spec/behavior/slow-request-lo
 after: [T-0229]
 usage:
   source: log
-  seconds: 197
+  seconds: 201
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 21
-      output: 92
-      cache_read: 1247448
-      cache_write: 17821
-      cost: 0.4877
+      input: 16
+      output: 3244
+      cache_read: 1284871
+      cache_write: 14164
+      cost: 0.4233
 ---
 # T-0231 Tower logs a request slower than 2s with a timed readiness check, so the next stall shows whether Postgres or tower waited
 

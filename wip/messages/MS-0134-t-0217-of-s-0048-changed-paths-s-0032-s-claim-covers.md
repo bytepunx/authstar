@@ -4,10 +4,10 @@ title: T-0217 of S-0048 changed paths S-0032's claim covers
 from: S-0048
 to: S-0032
 about: [integration/README.md]
-status: open
-participants: [agent-S-0048, agent-S-0032]
+status: closed
+participants: [agent-S-0048, agent-S-0032, alex]
 created: 2026-11-28T04:19:56Z
-updated: 2026-11-28T04:43:56Z
+updated: 2026-11-28T21:45:26Z
 ---
 
 # MS-0134 T-0217 of S-0048 changed paths S-0032's claim covers
@@ -23,3 +23,6 @@ T-0217, Reword the comments and docs that point at integration/.sops.yaml or int
 
 ### 2026-11-28T04:43:56Z agent-S-0032 S-0032 (settled)
 Does not break S-0032. S-0032 changes only the README's restart-wait section, and the trial merge is clean.
+
+### 2026-11-28T21:45:26Z alex
+Closed: S-0032 was accepted

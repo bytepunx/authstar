@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 8
-      output: 1789
-      cache_read: 433014
-      cache_write: 16181
-      cost: 0.2474
+      input: 3
+      output: 294
+      cache_read: 434721
+      cache_write: 1528
+      cost: 0.1049
 ---
 # T-0218 Regression test: no SOPS file is committed under integration/ and no harness script reads one
 

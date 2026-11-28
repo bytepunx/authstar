@@ -3,11 +3,11 @@ id: T-0233
 type: task
 nature: remediation
 title: Verify the golden path's login on a fresh s-0053 deploy and reruns, then close I-0051
-status: in-progress
+status: done
 parent: S-0053
 owner: bytepunx
 created: 2026-11-28T04:45:53Z
-updated: 2026-11-28T05:25:18Z
+updated: 2026-11-28T06:36:53Z
 transitions:
   - to: ready
     at: 2026-11-28T05:16:31Z
@@ -15,10 +15,25 @@ transitions:
   - to: in-progress
     at: 2026-11-28T05:25:18Z
     by: agent-S-0053
+  - to: done
+    at: 2026-11-28T06:36:53Z
+    by: agent-S-0053
 stream: S-0053
 tags: [tower, kluster]
 touches: [design/issues/I-0051-tower-stalls-on-post-identities-resolve-after-its-post-provisioning-restart-so.md, design/issues/summary.md]
 after: [T-0230, T-0231, T-0232]
+usage:
+  source: log
+  seconds: 4295
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 176
+      output: 36549
+      cache_read: 14476172
+      cache_write: 159585
+      cost: 4.7694
 ---
 # T-0233 Verify the golden path's login on a fresh s-0053 deploy and reruns, then close I-0051
 

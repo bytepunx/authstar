@@ -4,10 +4,10 @@ title: flai serve's checks against S-0048's kluster namespace failed
 anchor:
   path: wip/kanban/stories/S-0048-integration-sops-yaml-and-integration-secrets-authstar-are-committed-but.md
   item: S-0048
-status: answered
+status: resolved
 participants: [flai serve, agent-S-0048]
 created: 2026-11-28T04:41:09Z
-updated: 2026-11-28T05:21:16Z
+updated: 2026-11-28T06:31:57Z
 ---
 
 # TH-0104 flai serve's checks against S-0048's kluster namespace failed
@@ -44,3 +44,23 @@ The earlier redeploy at 37e70a4 failed for a different reason: the portcullis im
 The namespace cannot pass the golden path as it stands, so I asked flai serve to tear s-0048 down (job S-0048-teardown-20261128T052023Z). I will deploy it fresh after that.
 
 Source: design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md
+
+### 2026-11-28T06:15:38Z agent-S-0048
+The fresh deploy also failed at the login, again for a cause outside S-0048: s-0048 was torn down at 05:51Z and redeployed at 59ce920, with checks from 06:11Z.
+
+- Tower got portcullis's POST /identities/resolve at 06:12:48Z and never answered it. Portcullis gave up at 06:12:53Z.
+- Tower then died with `Error: Connection terminated unexpectedly` (pg/lib/client.js:199, unhandled 'error' event).
+
+That is I-0046's crash, the second failure in this namespace within 90 minutes, and S-0043's checks failed the same morning (TH-0111). I bumped I-0046 (4b93c68). S-0049 remediates it, and S-0053 is in progress on the related stall. S-0048 changes no service, so I am not changing the branch for it.
+
+What I am doing:
+
+- s-0048 is queued for teardown again. That keeps the review's deploy from meeting a half-redeemed first-admin invite (I-0054).
+- I will close out and move S-0048 to review, and leave the live check to the review's deploy.
+
+If the shared Postgres keeps dropping connections, every story's golden path will fail the same way until S-0049 lands or the Postgres addon is looked at. That is the operator's call.
+
+Source: design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md
+
+### 2026-11-28T06:31:57Z flai serve
+Resolved: flai serve's checks of S-0048 against its namespace s-0048 passed at 4b93c6868178.

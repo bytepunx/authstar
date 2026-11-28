@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 18
-      output: 4041
-      cache_read: 978288
-      cache_write: 36557
-      cost: 0.5591
+      input: 8
+      output: 663
+      cache_read: 982145
+      cache_write: 3453
+      cost: 0.2369
 ---
 # T-0217 Reword the comments and docs that point at integration/.sops.yaml or integration/secrets/authstar/
 

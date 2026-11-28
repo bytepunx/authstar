@@ -3,16 +3,19 @@ id: S-0053
 type: story
 nature: remediation
 title: Tower stalls on POST /identities/resolve after its post-provisioning restart, so portcullis's callback gives up after 5s and the golden-path login gets 500
-status: in-progress
+status: review
 owner: alex
 created: 2026-11-28T04:36:13Z
-updated: 2026-11-28T05:24:43Z
+updated: 2026-11-28T06:37:24Z
 transitions:
   - to: ready
     at: 2026-11-28T04:53:00Z
     by: alex
   - to: in-progress
     at: 2026-11-28T05:15:51Z
+    by: agent-S-0053
+  - to: review
+    at: 2026-11-28T06:37:24Z
     by: agent-S-0053
 tags: [tower, kluster]
 topics: [telemetry, testing, kluster]
@@ -25,20 +28,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 541
-  estimated: true
-  priced_by: estimate
+  seconds: 4907
+  priced_by: harness
   turns:
     - day: 2026-11-28
-      ceremony: 1
-      work: 22
+      ceremony: 3
+      hand_edits: 1
+      work: 101
   models:
     - model: claude-opus-5-5
-      input: 144
-      output: 1034
-      cache_read: 9017442
-      cache_write: 235602
-      cost: 3.5665
+      input: 318
+      output: 66058
+      cache_read: 26163730
+      cache_write: 288429
+      cost: 8.62
   strategic:
     - kind: planner
       seconds: 268
@@ -57,15 +60,15 @@ usage:
           cache_write: 196874
           cost: 3.5952
     - kind: orchestrator
-      seconds: 48
+      seconds: 73
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 32
-          output: 232
-          cache_read: 990836
-          cache_write: 179266
-          cost: 1.2736
+          input: 46
+          output: 325
+          cache_read: 1444329
+          cache_write: 246936
+          cost: 1.8365
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -91,8 +94,8 @@ finalized:
 This story remediates [I-0051](../../../design/issues/I-0051-tower-stalls-on-post-identities-resolve-after-its-post-provisioning-restart-so.md), "Tower stalls on POST /identities/resolve after its post-provisioning restart, so portcullis's callback gives up after 5s and the golden-path login gets 500". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0051 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0051 is closed with `flai issue close I-0051 --reason` saying what fixed it
+- [x] The cause I-0051 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0051 is closed with `flai issue close I-0051 --reason` saying what fixed it
 
 ## Tasks
 - T-0229 Tower serves /_health and /_ready, and /_ready answers 503 within 2s when a query on the tables resolve reads does not finish
@@ -133,3 +136,22 @@ Figures:
 
 - Forecast: `flai forecast` gave 33m, from 129 s per unit of size over 9 done large-band remediation stories, times size 15. It is raised to 2h: the story reproduces a lock stall against a real Postgres in testcontainers and must pass three kluster golden-path runs, several minutes each. Delivery is moved by the same 1h27m.
 - Cost of delay: `flai cod` gave 37.50 USD a week, from flai's input of 15m lost per 168h cycle at 150 USD an hour. It stands: one occurrence is all I-0051 records.
+
+### Cause found while working
+
+The planning's premise was wrong. consequent creates a type's search adapter on the first `find()` of that type in a process (`consequent/dist/search.js`, `getAdapter`). consequent-postgres's adapter runs DDL when it is created: `CREATE TABLE`/`INDEX IF NOT EXISTS identity_search` and `CREATE OR REPLACE FUNCTION set_identity_search_fields` (`consequent-postgres/dist/search.js`). So the first `POST /identities/resolve` after every restart ran that DDL on the request path. `tower/src/server.ts` now runs that `find` before `app.listen`. `/_ready` and the probes still gate readiness on a bounded read of `identity_search`.
+
+### Verification
+
+Namespace `s-0053`, deployed at abfe48f (deploy job `S-0053-deploy-20261128T054111Z`, passed). Three checks runs at that head:
+
+| Run | Job | Step 2 login, step 6 callback | Tower restart wait |
+|-----|-----|-------------------------------|--------------------|
+| 1 | `S-0053-checks-20261128T060417Z` | PASS, account resolved | After herald's key rotation: Ready again in 22 s |
+| 2 | `S-0053-checks-20261128T061820Z` | PASS, account resolved | After herald's key rotation: Ready again in 33 s |
+| 3 | `S-0053-checks-20261128T062736Z` | PASS, account resolved | After herald's key rotation: Ready again in 62 s |
+
+- The kubelet calls `/_ready` and `/_health` over HTTPS with no client certificate. The pod is Ready, and the live probe spec reads `httpGet /_ready`, scheme HTTPS.
+- During the first deploy, about 58 s after tower began listening, `/_ready` logged `readiness check failed` with `consequent` not answering within 2000 ms, and the kubelet recorded a 503. That is a stall on `identity_search`, I-0051's kind. The TCP probe used to pass through such a stall; tower now leaves traffic until it clears.
+- No `slow request` line was logged in any run, so no request waited past 2 s.
+- Run 3's restart took 62 s to Ready again, against 22 to 33 s in runs 1 and 2. Tower logged no readiness failure in that window, so the time went before the port opened.

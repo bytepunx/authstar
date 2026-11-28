@@ -4,10 +4,10 @@ title: "Plan for S-0032: require the rotation's restarts in step 5, and give tow
 anchor:
   path: wip/kanban/stories/S-0032-golden-path-step-5-herald-cannot-decrypt-its-own-invite-after-the-key-rotation.md
   item: S-0032
-status: open
-participants: [planner-S-0032, agent]
+status: resolved
+participants: [planner-S-0032, agent, alex]
 created: 2026-11-27T23:40:04Z
-updated: 2026-11-27T23:44:22Z
+updated: 2026-11-28T21:45:26Z
 ---
 
 # TH-0091 Plan for S-0032: require the rotation's restarts in step 5, and give tower's ephemeral key version 0
@@ -52,3 +52,6 @@ Recommended: approve the plan as written, with T-0199 kept in.
 Requiring the restarts in step 5 fixes the harness within ADR-0004's fetch-once, restart-on-change pattern, so no design changes. T-0199 is worth its cost: with the ephemeral key at version 0, a later race shows as a version mismatch rather than an OAEP decoding error, which is what took four occurrences to diagnose.
 
 For you alone: the cost of delay inputs count one occurrence and I-0027 records four. The planner's figure for four is 2h lost per cycle, 300 USD a week, against 75 now. That would put S-0032 ahead of every other backlog story under a cost of delay order. The inputs are yours; I have not changed them.
+
+### 2026-11-28T21:45:26Z alex
+Resolved: S-0032 was accepted
