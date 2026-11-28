@@ -7,7 +7,7 @@ status: backlog
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:45:11Z
-updated: 2026-11-28T04:48:50Z
+updated: 2026-11-28T04:49:21Z
 transitions: []
 tags: [portcullis, docs]
 topics: [portcullis, websocket, documentation]
@@ -21,10 +21,10 @@ agent:
 draft: true
 forecast:
   duration: 26m
-  delivery: 2026-12-21T19:06:00Z
-  basis: "flai forecast: 154 s per unit over 8 done feature stories, times size 10; documentation only, so it stands"
-  by: planner-E-0006
-  at: 2026-11-28T04:48:50Z
+  delivery: 2026-12-21T19:03:00Z
+  basis: "Its own forecast of 26m; 20th in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048, S-0029, S-0034, S-0035, S-0036, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050, S-0051, S-0053, S-0054, S-0055, S-0056, S-0057 and S-0058."
+  by: flai
+  at: 2026-11-28T04:49:21Z
 ---
 # S-0059 The application-developer guide says what an upstream receives on a WebSocket upgrade through portcullis and what it must do itself
 

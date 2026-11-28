@@ -7,7 +7,7 @@ status: backlog
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:44:26Z
-updated: 2026-11-28T04:48:50Z
+updated: 2026-11-28T04:49:21Z
 transitions: []
 tags: [portcullis]
 topics: [portcullis, rust, websocket, security]
@@ -20,10 +20,10 @@ agent:
 draft: true
 forecast:
   duration: 1h
-  delivery: 2026-11-30T16:31:00Z
-  basis: flai forecast's 29m (154 s per unit over 8 done feature stories, size 11) raised to 1h for eight gate-and-CORS integration cases
-  by: planner-E-0006
-  at: 2026-11-28T04:48:50Z
+  delivery: 2026-12-03T00:09:00Z
+  basis: "Its own forecast of 1h; 17th in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048, S-0029, S-0034, S-0035, S-0036, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050, S-0051, S-0053, S-0054 and S-0055."
+  by: flai
+  at: 2026-11-28T04:49:21Z
 ---
 # S-0056 portcullis refuses a WebSocket handshake without a session or from an origin outside cors.origin, before the upstream
 

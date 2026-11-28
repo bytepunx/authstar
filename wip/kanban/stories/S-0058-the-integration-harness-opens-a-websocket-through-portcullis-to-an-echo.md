@@ -7,7 +7,7 @@ status: backlog
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:45:02Z
-updated: 2026-11-28T04:48:50Z
+updated: 2026-11-28T04:49:21Z
 transitions: []
 tags: [portcullis, integration]
 topics: [portcullis, websocket, integration, kluster, shell]
@@ -21,10 +21,10 @@ agent:
 draft: true
 forecast:
   duration: 3h
-  delivery: 2026-12-14T08:56:00Z
-  basis: flai forecast's 36m (154 s per unit over 7 done large feature stories, size 14) raised to 3h for a hand-rolled WebSocket upstream with ES256 checks and kluster deploy and checks runs
-  by: planner-E-0006
-  at: 2026-11-28T04:48:50Z
+  delivery: 2026-12-28T23:38:00Z
+  basis: "Its own forecast of 3h; 19th in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048, S-0029, S-0034, S-0035, S-0036, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050, S-0051, S-0053, S-0054, S-0055, S-0056 and S-0057."
+  by: flai
+  at: 2026-11-28T04:49:21Z
 ---
 # S-0058 The integration harness opens a WebSocket through portcullis to an echo upstream that verifies the internal JWT
 

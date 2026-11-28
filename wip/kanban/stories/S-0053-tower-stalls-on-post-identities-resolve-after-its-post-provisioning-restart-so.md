@@ -6,7 +6,7 @@ title: Tower stalls on POST /identities/resolve after its post-provisioning rest
 status: backlog
 owner: alex
 created: 2026-11-28T04:36:13Z
-updated: 2026-11-28T04:46:27Z
+updated: 2026-11-28T04:49:21Z
 transitions: []
 tags: [tower, kluster]
 topics: [telemetry, testing, kluster]
@@ -59,10 +59,10 @@ cost_of_delay:
   at: 2026-11-28T04:46:27Z
 forecast:
   duration: 2h
-  delivery: 2026-12-02T01:35:00Z
-  basis: "flai forecast gave 33m (129 s per unit of size over 9 done large-band remediation stories, times size 15); raised to 2h for a testcontainers lock reproduction and three kluster golden-path runs, delivery moved by the same 1h27m."
-  by: planner-S-0053
-  at: 2026-11-28T04:46:27Z
+  delivery: 2026-12-02T14:53:00Z
+  basis: "Its own forecast of 2h; 14th in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048, S-0029, S-0034, S-0035, S-0036, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050 and S-0051."
+  by: flai
+  at: 2026-11-28T04:49:21Z
 ---
 # S-0053 Tower stalls on POST /identities/resolve after its post-provisioning restart, so portcullis's callback gives up after 5s and the golden-path login gets 500
 
