@@ -57,6 +57,10 @@ manifests/
   15-steward.yaml
   16-web.yaml
   17-portcullis.yaml
+  18-ws-echo.yaml         the WebSocket echo upstream golden-path step 2b
+                          opens a WebSocket to (see "Step 2b" below); its
+                          script comes from ConfigMap ws-echo, which the
+                          deploys make from scripts/ws-echo-upstream.mjs
   11-keep-pricing-sync-cronjob.yaml
                           daily CronJob re-syncing plan-mapping pricing from
                           Stripe (design/stories/keep/003's "Periodic
@@ -76,7 +80,7 @@ scripts/
   provision.sh             the signet provisioning flow: pushes each
                            bundle from this checkout (secrets/config)
   deploy.sh                applies namespace + db-init + all 8 service
-                           manifests; requires DOCKERHUB_USERNAME/
+                           manifests and ws-echo's; requires DOCKERHUB_USERNAME/
                            DOCKERHUB_TOKEN in the environment for the
                            imagePullSecret (see the script's own header)
   deploy-local.sh          same as deploy.sh, but builds + imports images
@@ -84,6 +88,9 @@ scripts/
                            "scripts/deploy-local.sh (new)" below
   scenario-golden-path.sh  the repeatable, scripted cross-service test --
                            see "Golden-path scenario" below
+  ws-echo-upstream.mjs     the WebSocket echo upstream's script, its one
+                           source (see "Step 2b" below)
+  ws-client.mjs            step 2b's raw-handshake WebSocket client
 config/authstar/<service>.yaml
                          plain (non-secret) config per service. MUST be a flat
                          file at exactly <config-root>/<namespace>/<service>.yaml
@@ -113,7 +120,7 @@ config/authstar/<service>.yaml
 | Step | Script | What it does |
 |------|--------|--------------|
 | Build, one per service | [`scripts/kluster-build.sh`](../scripts/kluster-build.sh) | Builds `docker.io/bytepunx/authstar-<service>:$FLAI_KLUSTER_TAG`. flai then loads it into the cluster's nodes. A build that fails on a transient registry failure, such as Docker Hub's token endpoint dropping the connection while a base image loads, runs again a bounded number of times; any other failure fails at once (see [`scripts/README.md`](../scripts/README.md) for its variables) |
-| Deploy | [`scripts/kluster-deploy.sh`](../scripts/kluster-deploy.sh) | Applies the namespace and `manifests/admin-rbac.yaml`, then makes the namespace's own settings: a RabbitMQ vhost and user named after the namespace, and Postgres databases `<prefix>tower`, `<prefix>keep`, `<prefix>herald` plus ClickHouse `<prefix>chronicle`. It seeds signet bundles under the signet namespace of the same name, with fresh keys and operator tokens, and the four ADR 0103 policies. It applies `manifests/1[0-7]-*.yaml`, renamed into the namespace and tag, and waits for the eight rollouts. Because the fresh keys change the bundles, a redeploy over running services restarts tower, keep, herald, chronicle, and portcullis under signet's restart lock after their rollouts have passed (I-0040). So it marks those five before seeding and waits for their restarts last, as the golden path does (see "Waiting for the restarts the golden path sets off") |
+| Deploy | [`scripts/kluster-deploy.sh`](../scripts/kluster-deploy.sh) | Applies the namespace and `manifests/admin-rbac.yaml`, then makes the namespace's own settings: a RabbitMQ vhost and user named after the namespace, and Postgres databases `<prefix>tower`, `<prefix>keep`, `<prefix>herald` plus ClickHouse `<prefix>chronicle`. It seeds signet bundles under the signet namespace of the same name, with fresh keys and operator tokens, and the four ADR 0103 policies. It makes ConfigMap `ws-echo` from `scripts/ws-echo-upstream.mjs`, applies `manifests/1[0-8]-*.yaml`, renamed into the namespace and tag, and waits for the eight services' rollouts and `ws-echo`'s. Because the fresh keys change the bundles, a redeploy over running services restarts tower, keep, herald, chronicle, and portcullis under signet's restart lock after their rollouts have passed (I-0040). So it marks those five before seeding and waits for their restarts last, as the golden path does (see "Waiting for the restarts the golden path sets off") |
 | Teardown | [`scripts/kluster-teardown.sh`](../scripts/kluster-teardown.sh) | Removes the vhost, user, databases, policies, and the namespace's signet bundles, the last through [`scripts/kluster-signet-remove.mjs`](../scripts/kluster-signet-remove.mjs); flai then deletes the namespace. A second run passes. It keeps a report of what each step found and removed, and the outcome, in the main checkout's `.flai-cache/kluster/teardowns/` |
 
 A story's namespace is its ID in lower case, `s-0019`, with prefix `s0019_`. The default namespace `authstar` has no prefix, so main keeps the profile's names. Its deploy first removes the Deployments and CronJobs the profile made from `latest`. The deploy keeps the namespace's operator tokens, for the golden path, in `.flai-cache/kluster/state/<namespace>/tokens.env`.
@@ -673,6 +680,30 @@ the real DockerHub-backed CI/prod path) — the rewrite happens only in a scratc
 - **Always run `scripts/down.sh` when finished.** This project has had real, repeated
   problems with abandoned clusters left running — this pass's own cluster was torn down
   at the end; confirm the next person does the same.
+
+## Step 2b: a WebSocket through portcullis (added by S-0058)
+
+After the login, the scenario opens a WebSocket through portcullis to `ws-echo`, tenant `acme`'s `wsecho` application on `ws.acme.authstar.app` (`config/authstar/portcullis.yaml`), with step 2's `jwt` session cookie. It proves portcullis's WebSocket passthrough (S-0055) and its `Origin` check on an upgrade (S-0056) against the real gate, the tenant's real keys, and the cluster's network.
+
+The upstream, `manifests/18-ws-echo.yaml`, runs [`scripts/ws-echo-upstream.mjs`](scripts/ws-echo-upstream.mjs) on the chronicle image, with Node built-ins only:
+
+| What | How |
+|------|-----|
+| Each handshake | Verifies the ES256 internal JWT portcullis forwards as `Authorization: Bearer`: the key its `kid` names, its signature, the protected header's `tenant` (`acme`), and `exp`. It answers `401` without upgrading when any check fails |
+| The tenant's JWKS | Read over plain HTTP from portcullis's Service, `http://portcullis:3710/.well-known/jwks.json` with `Host: authstar.acme.authstar.app` (`JWKS_URL`, `JWKS_HOST`). Portcullis serves the JWKS on any host of the tenant's active applications, so the pod needs no TLS front, `hostAliases`, or harness CA. It reads the JWKS again once on an unknown `kid` |
+| After its `101` | Sends one text frame unprompted, `{"type":"hello","sub":"<the token's sub>","tenant":"acme"}`, then echoes every frame and answers ping and close |
+| `GET /stats` | `{"accepted":n,"refused":n}`, the handshakes it accepted and refused since it started |
+| Why a ConfigMap | The script is its one source, tested in the harness tier (`scripts/harness-config.test.mjs`). The deploys make ConfigMap `ws-echo` from it and stamp its sha256 on the pod template, so a changed script rolls `ws-echo` out again. It has no image build and no signet bundle, so it is not in `KLUSTER_SERVICES` |
+
+The step's client, [`scripts/ws-client.mjs`](scripts/ws-client.mjs), does a raw handshake over `node:net`, since Node's built-in `WebSocket` cannot send `Cookie` or `Origin` and does not show a refused handshake's status. It sends the session as `Cookie: jwt=` from the environment, never its arguments. The step reads `ws-echo`'s `/stats` through a port-forward (`WS_ECHO_LOCAL_PORT`, default 19094).
+
+| Check | What passes |
+|-------|-------------|
+| The WebSocket | With the session and `Origin: https://acme.authstar.app`, the application's `cors.origin`: a `101`, the hello whose `sub` is the session's (both tokens carry the login's email), and the echo of a random message |
+| ws-echo saw it | `/stats` counts one more accepted handshake |
+| No session | Portcullis answers anything but `101`: the gate redirects to the application's `loginUrl` |
+| A foreign `Origin` | With the session and `Origin: https://evil.example`, portcullis answers `403` before the gate |
+| ws-echo saw neither | `/stats` is the same before and after the two refused handshakes |
 
 ## Step 4b: the self-service widget route (added by S-0006)
 
