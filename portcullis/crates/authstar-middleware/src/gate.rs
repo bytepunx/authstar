@@ -284,7 +284,10 @@ async fn handle_enrichment_outcome(
             }
         }
         EnrichmentOutcome::Unreachable(err) => {
-            tracing::debug!(tenant = %tenant.slug, application = %application.slug, error = %err, "enrichment unreachable, failing open");
+            // warn, not debug: the degraded token this mints is the only trace that tower was
+            // down, and an application that answers it (keep's 503 on /me/subscription) cannot
+            // say why on its own (I-0038).
+            tracing::warn!(tenant = %tenant.slug, application = %application.slug, error = %err, "enrichment unreachable, failing open");
             // Fail-open is this pass's only implemented policy — see enricher.rs's module doc.
             let Some(internal_key) = tenant.internal_keys.current() else {
                 return if exempt {

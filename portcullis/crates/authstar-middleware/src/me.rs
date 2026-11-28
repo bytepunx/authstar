@@ -53,8 +53,16 @@ pub async fn me_subscription_handler(
         Ok(resp) => {
             let status =
                 StatusCode::from_u16(resp.status().as_u16()).unwrap_or(StatusCode::BAD_GATEWAY);
+            // Keep's Retry-After on a 503 for a degraded token (ADR 0003) tells the widget when
+            // to ask again, so it is the one upstream header relayed besides the content type.
+            let retry_after = resp.headers().get(header::RETRY_AFTER).cloned();
             let body = resp.bytes().await.unwrap_or_default();
-            (status, [(header::CONTENT_TYPE, "application/json")], body).into_response()
+            let mut response =
+                (status, [(header::CONTENT_TYPE, "application/json")], body).into_response();
+            if let Some(value) = retry_after {
+                response.headers_mut().insert(header::RETRY_AFTER, value);
+            }
+            response
         }
         Err(_) => json(StatusCode::BAD_GATEWAY, r#"{"error":"upstream unavailable"}"#),
     }
