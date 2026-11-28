@@ -3,10 +3,10 @@ id: E-0006
 type: epic
 nature: feature
 title: WebSocket upgrades pass through portcullis so applications can serve live connections
-status: in-progress
+status: review
 owner: alex
 created: 2026-11-28T03:47:49Z
-updated: 2026-11-28T04:54:19Z
+updated: 2026-11-28T23:40:18Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:11Z
@@ -14,26 +14,29 @@ transitions:
   - to: in-progress
     at: 2026-11-28T04:54:19Z
     by: agent-S-0055
+  - to: review
+    at: 2026-11-28T23:40:18Z
+    by: agent-S-0058
 tags: []
 touches: [portcullis]
 usage:
   source: sum
-  seconds: 9513
+  seconds: 11197
   estimated: true
   priced_by: estimate
   turns:
     - day: 2026-11-28
-      ceremony: 11
+      ceremony: 17
       test_runs: 3
-      hand_edits: 5
-      work: 310
+      hand_edits: 6
+      work: 366
   models:
     - model: claude-opus-5-5
-      input: 1088
-      output: 211446
-      cache_read: 87892596
-      cache_write: 1848282
-      cost: 36.3434
+      input: 1228
+      output: 253964
+      cache_read: 96314372
+      cache_write: 1983388
+      cost: 40.1241
   strategic:
     - kind: planner
       seconds: 533
@@ -46,15 +49,15 @@ usage:
           cache_write: 301479
           cost: 5.737
     - kind: orchestrator
-      seconds: 305
+      seconds: 408
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 191
-          output: 1288
-          cache_read: 6229684
-          cache_write: 813915
-          cost: 7.6294
+          input: 263
+          output: 1897
+          cache_read: 8487129
+          cache_write: 1027263
+          cost: 10.2687
 cost_of_delay:
   inputs:
     revenue_per_week: 0
@@ -102,3 +105,4 @@ Spotter's working assumption is the second.
 Out of scope, though spotter noticed each as a gap: a Rust client library for verifying the internal JWT (spotter verifies it with its own code), an `aud` claim on the internal JWT, and the `/_authstar/me/account` endpoint.
 - 2026-11-28T04:54:11Z: moved to ready: follows S-0055, which moved to ready
 - 2026-11-28T04:54:19Z: moved to in-progress: follows S-0055, which moved to in-progress
+- 2026-11-28T23:40:18Z: moved to review: follows S-0058, which moved to review

@@ -3,17 +3,26 @@ id: S-0059
 type: story
 nature: feature
 title: The application-developer guide says what an upstream receives on a WebSocket upgrade through portcullis and what it must do itself
-status: in-progress
+status: review
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:45:11Z
-updated: 2026-11-28T23:10:55Z
+updated: 2026-11-28T23:39:23Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:12Z
     by: alex
   - to: in-progress
     at: 2026-11-28T22:56:38Z
+    by: agent-S-0059
+  - to: review
+    at: 2026-11-28T23:31:57Z
+    by: agent-S-0059
+  - to: in-progress
+    at: 2026-11-28T23:33:16Z
+    by: agent
+  - to: review
+    at: 2026-11-28T23:39:23Z
     by: agent-S-0059
 tags: [portcullis, docs]
 topics: [portcullis, websocket, documentation]
@@ -26,32 +35,31 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 741
-  estimated: true
-  priced_by: estimate
+  seconds: 2425
+  priced_by: harness
   turns:
     - day: 2026-11-28
-      ceremony: 1
-      hand_edits: 1
-      work: 15
+      ceremony: 7
+      hand_edits: 2
+      work: 71
   models:
     - model: claude-opus-5-5
-      input: 118
-      output: 739
-      cache_read: 6285621
-      cache_write: 211487
-      cost: 2.5058
+      input: 258
+      output: 43257
+      cache_read: 14707397
+      cache_write: 346593
+      cost: 6.2865
   strategic:
     - kind: orchestrator
-      seconds: 26
+      seconds: 124
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 15
-          output: 111
-          cache_read: 590994
-          cache_write: 70816
-          cost: 0.7195
+          input: 83
+          output: 692
+          cache_read: 2736266
+          cache_write: 268535
+          cost: 3.2221
 cost_of_delay:
   value: 109.24
   by: planner-E-0006
@@ -84,6 +92,7 @@ A developer putting an application behind portcullis learns, in one place, what 
 - T-0250 docs/developers/index.md says what an upstream receives on a WebSocket upgrade and what it must do, linked from docs/README.md and clients/README.md
 - T-0251 portcullis/TESTING.md lists 011a as implemented with no part deferred, and Story 011a is marked implemented
 - T-0276 A WebSocket handshake test routes by prefix, so Story 011a's prefix-routing criterion is tested and ticked
+- T-0278 The guide says an idle or forced close drops the connection with no WebSocket close frame, so a client sees 1006
 
 ## Notes
 
@@ -112,3 +121,4 @@ Figures:
 
 - Forecast: `flai forecast` gave 26m, 154 s per unit of size over 8 done feature stories, times size 10. It stands: the story is documentation of behaviour the stories before it built and tested.
 - Cost of delay: 109.24 USD a week, as the operator set it on TH-0105: `flai cod`'s share of E-0006's 2000 USD-a-week penalty by forecast (26m of 7h56m). It stands.
+- 2026-11-28T23:33:16Z: moved to in-progress: Review finding on TH-0121: the guide's "What portcullis closes" section should say an idle or forced close drops the connection with no WebSocket close frame, so a client sees code 1006. One wording addition, then back to review.

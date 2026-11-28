@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 400
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 32
-      output: 235
-      cache_read: 1916022
-      cache_write: 33125
-      cost: 0.7518
+      input: 33
+      output: 5915
+      cache_read: 1983672
+      cache_write: 39576
+      cost: 0.7821
 ---
 # T-0276 A WebSocket handshake test routes by prefix, so Story 011a's prefix-routing criterion is tested and ticked
 

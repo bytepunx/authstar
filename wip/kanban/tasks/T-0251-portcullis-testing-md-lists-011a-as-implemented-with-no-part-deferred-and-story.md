@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 305
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 26
-      output: 175
-      cache_read: 1309185
-      cache_write: 29703
-      cost: 0.5164
+      input: 23
+      output: 4063
+      cache_read: 1362605
+      cache_write: 27185
+      cost: 0.5372
 ---
 # T-0251 portcullis/TESTING.md lists 011a as implemented with no part deferred, and Story 011a is marked implemented
 

@@ -3,11 +3,11 @@ id: S-0058
 type: story
 nature: feature
 title: The integration harness opens a WebSocket through portcullis to an echo upstream that verifies the internal JWT
-status: in-progress
+status: done
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:45:02Z
-updated: 2026-11-28T23:09:03Z
+updated: 2026-11-28T23:40:36Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:12Z
@@ -15,6 +15,12 @@ transitions:
   - to: in-progress
     at: 2026-11-28T22:07:47Z
     by: agent-S-0058
+  - to: review
+    at: 2026-11-28T23:40:18Z
+    by: agent-S-0058
+  - to: done
+    at: 2026-11-28T23:40:36Z
+    by: alex
 tags: [portcullis, integration]
 topics: [portcullis, websocket, integration, kluster, shell]
 touches: [integration/manifests/18-ws-echo.yaml, integration/scripts/ws-echo-upstream.mjs, scripts/kluster-deploy.sh, integration/scripts/deploy.sh, integration/scripts/deploy-local.sh, integration/config/authstar/portcullis.yaml, integration/scripts/scenario-golden-path.sh, integration/scripts/ws-client.mjs, integration/README.md, scripts/harness-config.test.mjs, design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, design/issues/summary.md, design/issues/I-0058-flai-test-has-no-time-limit-so-a-harness-test-that-leaves-a-socket-open-holds.md]
@@ -74,11 +80,11 @@ A deployed portcullis passes a WebSocket through to an upstream with a real sess
 
 ## Acceptance criteria
 
-- [ ] The harness deploys a WebSocket echo upstream in the namespace, registered in `integration/config/authstar/portcullis.yaml` as an application of tenant `acme` on a host of its own, with a `cors.origin`; it verifies the internal JWT on each handshake against the tenant's JWKS (`/.well-known/jwks.json` on a tenant host) and refuses one that does not verify
-- [ ] A scenario step opens a WebSocket through portcullis with the golden path's session cookie and an allowed `Origin`, sends a message and receives its echo, and receives a message the upstream sends unprompted, carrying the `sub` of the token it verified
-- [ ] The same step shows a handshake with no session and a handshake with an `Origin` outside `cors.origin` refused by portcullis, and the echo upstream reporting no handshake for either
+- [x] The harness deploys a WebSocket echo upstream in the namespace, registered in `integration/config/authstar/portcullis.yaml` as an application of tenant `acme` on a host of its own, with a `cors.origin`; it verifies the internal JWT on each handshake against the tenant's JWKS (`/.well-known/jwks.json` on a tenant host) and refuses one that does not verify
+- [x] A scenario step opens a WebSocket through portcullis with the golden path's session cookie and an allowed `Origin`, sends a message and receives its echo, and receives a message the upstream sends unprompted, carrying the `sub` of the token it verified
+- [x] The same step shows a handshake with no session and a handshake with an `Origin` outside `cors.origin` refused by portcullis, and the echo upstream reporting no handshake for either
 - [x] `scripts/kluster-deploy.sh` and `integration/scripts/deploy.sh` apply and wait for the echo upstream's manifest with the others
-- [ ] `integration/README.md` describes the echo upstream and the step, and the golden path, with the step, passes in a kluster namespace (`flai kluster deploy`, then `flai checks run`)
+- [x] `integration/README.md` describes the echo upstream and the step, and the golden path, with the step, passes in a kluster namespace (`flai kluster deploy`, then `flai checks run`)
 
 ## Tasks
 - T-0245 A ws-echo upstream in the harness verifies the internal JWT on each handshake and echoes messages

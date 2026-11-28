@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 194.0381
-accrued_seconds: 11374
-tasks_completed: 606
-last_run: 2026-11-28T23:14:43Z
+accrued_cost: 197.4128
+accrued_seconds: 11540
+tasks_completed: 615
+last_run: 2026-11-28T23:40:28Z
 ---
 
 # Orchestrator activity
@@ -4254,6 +4254,69 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 13
 - Cost: 0.0779 USD, estimated
 
+### 2026-11-28T23:20:27Z
+
+- Summary: Release reason for S-0060: nothing published. system-flow.yaml has no orchestration block, so publish is off; the pack showed judgement, not met, 3 pending (S-0057, S-0060, S-0063), 478.15 USD/week. Releasing is the operator's.
+- Items: S-0060, S-0057, S-0063
+- Seconds: 16
+- Cost: 0.4101 USD, estimated
+
+### 2026-11-28T23:20:39Z
+
+- Summary: I didn't publish a release. `system-flow.yaml` has no `orchestration` block, so every permission is off, `publish` included, and releasing is yours.
+- Items: none
+- Seconds: 12
+- Cost: 0.0781 USD, estimated
+
+### 2026-11-28T23:32:58Z
+
+- Summary: S-0059 in review (close-out passed at branch head 2280e005c018): left for the operator to accept, because system-flow.yaml has no orchestration block, so accept_reviews and publish are off.
+- Items: S-0059
+- Seconds: 27
+- Cost: 0.6963 USD, estimated
+
+### 2026-11-28T23:33:11Z
+
+- Summary: S-0059 is still in review, waiting for you to accept it. I didn't accept it, because `accept_reviews` isn't turned on.
+- Items: none
+- Seconds: 13
+- Cost: 0.1404 USD, estimated
+
+### 2026-11-28T23:34:08Z
+
+- Summary: Left TH-0121 (S-0059 review finding on the developer guide's close behaviour) for the operator: system-flow.yaml has no orchestration block, so answer_threads is off and every other permission is off by default.
+- Items: S-0059
+- Seconds: 23
+- Cost: 0.5550 USD, estimated
+
+### 2026-11-28T23:34:22Z
+
+- Summary: I didn't reply on TH-0121, and it is still waiting for you. `system-flow.yaml` has no `orchestration` block, so `answer_threads` is off and so is every other permission.
+- Items: none
+- Seconds: 14
+- Cost: 0.1265 USD, estimated
+
+### 2026-11-28T23:38:16Z
+
+- Summary: Left TH-0121 (S-0059 review: idle/forced close is a dropped connection) for the operator: system-flow.yaml has no orchestration block, so answer_threads and every other permission is off.
+- Items: S-0059
+- Seconds: 17
+- Cost: 0.4618 USD, estimated
+
+### 2026-11-28T23:38:29Z
+
+- Summary: I didn't act on TH-0121. `system-flow.yaml` has no `orchestration` block, so `answer_threads` and all my other permissions are off.
+- Items: none
+- Seconds: 13
+- Cost: 0.1170 USD, estimated
+
+### 2026-11-28T23:40:28Z
+
+- Summary: review:S-0059: took no action. system-flow.yaml has no orchestration block, so accept_reviews and publish are off. S-0059 stays in review for the operator to accept; its close-out passed at the branch head b082457b.
+- Items: S-0059
+- Seconds: 31
+- Cost: 0.7895 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -4762,6 +4825,31 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Needs: none
 
 ### 2026-11-28T23:14:19Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T23:20:21Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T23:32:44Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T23:33:58Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T23:38:11Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T23:40:09Z
 
 - Call: `flai manifest get orchestration`
 - Needs: none

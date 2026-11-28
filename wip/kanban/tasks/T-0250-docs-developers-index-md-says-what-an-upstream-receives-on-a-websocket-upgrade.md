@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 303
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 38
-      output: 206
-      cache_read: 2263163
-      cache_write: 52508
-      cost: 0.8931
+      input: 39
+      output: 7027
+      cache_read: 2356686
+      cache_write: 47018
+      cost: 0.9292
 ---
 # T-0250 docs/developers/index.md says what an upstream receives on a WebSocket upgrade and what it must do, linked from docs/README.md and clients/README.md
 

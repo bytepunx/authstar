@@ -2,7 +2,7 @@
 id: D-0044
 title: "A story's fresh worktree has no node_modules: run make install in it before flai test, whose tier stops on a project with none"
 kind: decision
-sources: [S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063]
+sources: [S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060]
 topics: [testing, node, workflow, all]
 paths: [scripts/install.sh, scripts/test.sh, scripts/lib-projects.sh, Makefile]
 date: 2026-11-14
@@ -22,8 +22,8 @@ Since S-0018 (accepted 2026-11-15) the tiers are per project (D-0051), so `flai 
 
 S-0030 (accepted 2026-11-28) skipped this step and paid for it with a wasted close-out: "The first close-out stopped at the `hook` tier because the worktree had no `node_modules`. Changing `scripts/test.sh` selects every project's tier, so `scripts/install.sh` was run in the worktree, and the second close-out passed." So a story that changes `scripts/test.sh` should install before its first close-out, not after it fails.
 
-A story that changes one project needs only that project installed. S-0063 (accepted 2026-11-28) changed keep alone, and its narrative records: "keep's worktree had no node_modules, so flai test failed until `npm ci` in keep/ (scripts/install.sh's step for keep)."
+A story that changes one project needs only that project installed. S-0063 (accepted 2026-11-28) changed keep alone, and its narrative records: "keep's worktree had no node_modules, so flai test failed until `npm ci` in keep/ (scripts/install.sh's step for keep)." S-0060 (accepted 2026-11-28) changed tower alone and did the same: its task sub-agent "ran npm ci in tower/ because the worktree had no node_modules."
 
 `make install` runs `scripts/install.sh`: `npm ci` in every npm project and `cargo fetch` for portcullis (`docs/contributors/index.md`). The npm 12 install-script approvals it needs are in D-0028.
 
-Source: S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063.
+Source: S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060.
