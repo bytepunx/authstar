@@ -255,11 +255,14 @@ brings behavior to 71, for 80 total (see its own section below).
   tar.gz-archive-then-gzip approach as tower's `signet-admin.ts` (`pushSecret`), adapted to
   keep's narrower "own bundle only" scope: no `targetService` parameter, but the same full
   `secrets/<namespace>/<service>/<key>.yaml` path, built from keep's own `SIGNET_NAMESPACE`
-  and `SIGNET_SERVICE`, which signetd requires (I-0048, S-0052). Each secret goes in its own
-  one-file SyncBundle, which leaves the bundle's other secrets alone; the store's header
-  comment gives the evidence. `spec/behavior/signet-stripe-config-store.spec.ts` reads the
-  tar entry names off the faked `syncBundle` writes and pins the path for `set()` and
-  `setPaymentFailureAttempts()`. Secrets are SOPS-encrypted with `encryptForSecret`.
+  and `SIGNET_SERVICE`, which signetd requires (I-0048, S-0052). `set()` sends both secrets as
+  two entries of one archive in one SyncBundle, so keep's bundle changes once and keep
+  restarts once per PATCH (I-0050, S-0063); a SyncBundle adds or updates its files and leaves
+  the bundle's other secrets alone, and the store's header comment gives the evidence.
+  `spec/behavior/signet-stripe-config-store.spec.ts` reads every tar entry name of each
+  faked `syncBundle` push, pins the path for `set()` and `setPaymentFailureAttempts()`, pins
+  one push holding both secrets for `set()`, and shows a rejected push leaves `get()` as it
+  was. Secrets are SOPS-encrypted with `encryptForSecret`.
 - **`spec/integration/entitlement-publishing.integration.spec.ts`** — the new real-RabbitMQ
   integration coverage (`@testcontainers/rabbitmq`, matching the exact devDependency version
   chronicle's own RabbitMQ integration tier pins). `consequent` stays in-memory and Stripe

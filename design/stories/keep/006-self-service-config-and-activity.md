@@ -58,7 +58,8 @@ here, not re-derived).
       it and only discovering it's broken on the tenant's first real checkout or webhook (ADR
       0054). The validation call's result (not just "a key is present") is what `web`'s
       connection-health indicator reflects.
-- [ ] On success, pushes both secrets directly to keep's **own** signet bundle via `SyncBundle`,
+- [ ] On success, pushes both secrets directly to keep's **own** signet bundle in one
+      `SyncBundle`, one archive holding both, so keep's bundle changes once per `PATCH` (I-0050),
       using keep's own narrow `GitOpsService`-scoped admin token (ADR 0052) — never routed
       through tower, since keep (unlike portcullis) has its own admin API to receive the write
       directly.
