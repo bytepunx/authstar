@@ -6,7 +6,7 @@ title: A Rust client crate verifies portcullis's internal JWT, so a Rust upstrea
 status: backlog
 owner: alex
 created: 2026-11-28T04:41:26Z
-updated: 2026-11-28T04:57:26Z
+updated: 2026-11-28T05:02:34Z
 transitions: []
 tags: [clients, rust]
 topics: [jwt, documentation]
@@ -34,10 +34,10 @@ usage:
 draft: true
 forecast:
   duration: 1h30m
-  delivery: 2026-12-12T02:53:00Z
-  basis: "flai forecast's 1h15m (154 s per unit of size over 7 done large feature stories, times size 29), raised 15m for the first cold build of portcullis's middleware as the crate's dev-dependency; delivery as flai played out the pull order, 19th behind 21 stories."
-  by: planner-S-0054
-  at: 2026-11-28T04:57:26Z
+  delivery: 2026-12-13T15:45:00Z
+  basis: "Its own forecast of 1h30m; 19th in the pull order with an in-progress limit of 4, behind S-0032, S-0048, S-0055, S-0056, S-0057, S-0058, S-0059, S-0053, S-0029, S-0034, S-0035, S-0036, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050 and S-0051."
+  by: flai
+  at: 2026-11-28T05:02:34Z
 ---
 # S-0054 A Rust client crate verifies portcullis's internal JWT, so a Rust upstream need not hand-roll it
 
