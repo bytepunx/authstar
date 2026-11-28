@@ -68,7 +68,11 @@ impl ClaimsEnricher for NeverEnricher {
     }
 }
 
-fn test_state(upstream_base: String, timeout: u64) -> Arc<PortcullisState> {
+fn test_state(
+    upstream_base: String,
+    timeout: u64,
+    websocket_idle_timeout: Duration,
+) -> Arc<PortcullisState> {
     let application = ApplicationRuntime {
         slug: "loci".to_string(),
         hosts: vec![HOST.to_string()],
@@ -82,7 +86,7 @@ fn test_state(upstream_base: String, timeout: u64) -> Arc<PortcullisState> {
         exempt: vec![],
         login_url: None,
         exposed_providers: vec![],
-        websocket_idle_timeout: Duration::from_secs(300),
+        websocket_idle_timeout,
     };
     let mut applications = IndexMap::new();
     applications.insert("loci".to_string(), application);
@@ -149,10 +153,20 @@ async fn insert_forward_context(mut req: Request, next: Next) -> Response {
 /// Serves the proxy handler on a loopback listener, as `main.rs` serves the app, and answers
 /// its address.
 async fn serve_portcullis(upstream_base: String, timeout: u64) -> SocketAddr {
+    serve_portcullis_idle(upstream_base, timeout, Duration::from_secs(300)).await
+}
+
+/// [`serve_portcullis`] with the application's WebSocket idle timeout given. The runtime holds
+/// it as a `Duration`, so a test may give less than the config's whole second.
+async fn serve_portcullis_idle(
+    upstream_base: String,
+    timeout: u64,
+    websocket_idle_timeout: Duration,
+) -> SocketAddr {
     let app = Router::new()
         .fallback(proxy_handler)
         .layer(axum::middleware::from_fn(insert_forward_context))
-        .with_state(test_state(upstream_base, timeout));
+        .with_state(test_state(upstream_base, timeout, websocket_idle_timeout));
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     tokio::spawn(async move {
@@ -616,6 +630,15 @@ struct GatedPortcullis {
 }
 
 async fn serve_gated_portcullis(upstream_base: String) -> GatedPortcullis {
+    serve_gated_portcullis_with(upstream_base, json!(null)).await
+}
+
+/// [`serve_gated_portcullis`] with `websocket` as the application's `websocket` object, left out
+/// when null.
+async fn serve_gated_portcullis_with(
+    upstream_base: String,
+    websocket: serde_json::Value,
+) -> GatedPortcullis {
     let tower = MockServer::start().await;
     Mock::given(method("POST"))
         .and(path("/enrich"))
@@ -681,6 +704,10 @@ async fn serve_gated_portcullis(upstream_base: String) -> GatedPortcullis {
             "tenant-acme-identity-hash-key-1": b64("identity-hash-key-material"),
         }
     });
+    let mut bundle_json = bundle_json;
+    if !websocket.is_null() {
+        bundle_json["tenants"][GATED_TENANT]["applications"]["app"]["websocket"] = websocket;
+    }
     let config: Bundle = serde_json::from_value(bundle_json.clone()).unwrap();
     let secrets = RawSecrets::from_bundle_json(&bundle_json).unwrap();
     let http_client = reqwest::Client::new();
@@ -925,4 +952,293 @@ async fn a_session_upgrade_with_the_clients_own_authorization_forwards_only_the_
     assert_ne!(authorization[0], "Bearer client-token");
     let claims = verify_internal_token(&authorization[0], &portcullis.internal_key);
     assert_eq!(claims["sub"], "admin@example.com");
+}
+
+// ---------------------------------------------------------------------------------------------
+// The idle timeout (`websocket.idleTimeout`, S-0057) and a connection that outlives its tokens
+// (ADR-0115). Real sockets and blocking clients run on real time, so the timeouts are short and
+// the margins wide; the relay's own unit tests cover the deadline on in-memory pipes.
+// ---------------------------------------------------------------------------------------------
+
+/// The idle timeout the passthrough tests give the application: long beside the 200 ms between
+/// their messages, short beside [`READ_TIMEOUT`].
+const IDLE: Duration = Duration::from_secs(1);
+
+/// The gap between the messages that keep a connection open.
+const TICK: Duration = Duration::from_millis(200);
+
+/// Messages per phase: enough that each phase lasts longer than [`IDLE`].
+const TICKS: usize = 8;
+
+/// Reads from `ws` until the connection fails, as it does when portcullis drops it without a
+/// close frame, and answers how long that took. Fails if the read times out instead, or if a
+/// message arrives.
+fn time_until_dropped(ws: &mut WebSocket<std::net::TcpStream>) -> Duration {
+    use std::io::ErrorKind;
+    let started = std::time::Instant::now();
+    match ws.read() {
+        Ok(message) => panic!("a message arrived on an idle connection: {message:?}"),
+        Err(tungstenite::Error::Io(e))
+            if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) =>
+        {
+            panic!("portcullis left the idle connection open")
+        }
+        Err(_) => started.elapsed(),
+    }
+}
+
+/// Asserts that a drop measured from the last traffic came at the idle timeout, give or take
+/// the scheduler, and well before a read would have timed out.
+fn assert_dropped_at_idle(elapsed: Duration) {
+    assert!(
+        elapsed >= IDLE - Duration::from_millis(100),
+        "dropped after {elapsed:?}, before the idle timeout of {IDLE:?}"
+    );
+    assert!(
+        elapsed < IDLE + Duration::from_secs(2),
+        "dropped after {elapsed:?}, long after the idle timeout of {IDLE:?}"
+    );
+}
+
+#[tokio::test]
+async fn a_silent_connection_is_closed_on_both_sides_at_the_idle_timeout() {
+    let (upstream, seen) = echo_upstream(Then::Echo);
+    let addr = serve_portcullis_idle(upstream, 2, IDLE).await;
+
+    tokio::task::spawn_blocking(move || {
+        let mut ws = connect_client(addr);
+        assert_eq!(ws.read().unwrap(), Message::Text(GREETING.to_string()));
+        let elapsed = time_until_dropped(&mut ws);
+        assert_dropped_at_idle(elapsed);
+        // The upstream's own read gives up only after READ_TIMEOUT, so an end sooner than that is
+        // portcullis closing its side.
+        let next = seen
+            .recv_timeout(Duration::from_secs(2))
+            .expect("the upstream's connection ends with the client's");
+        assert_eq!(next, Seen::Ended);
+    })
+    .await
+    .unwrap();
+}
+
+/// A WebSocket upstream on a loopback listener that accepts one connection and plays the other
+/// half of [`traffic_one_way_then_the_other_keeps_a_connection_open`]: it reads [`TICKS`]
+/// messages without answering, then sends [`TICKS`] of its own a [`TICK`] apart without reading,
+/// then reads until its connection ends, which it reports.
+fn one_way_upstream() -> (String, mpsc::Receiver<Seen>) {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let (seen, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        stream.set_read_timeout(Some(READ_TIMEOUT)).unwrap();
+        let mut ws = match tungstenite::accept(stream) {
+            Ok(ws) => ws,
+            Err(e) => panic!("the upstream's handshake failed: {e}"),
+        };
+        for _ in 0..TICKS {
+            match ws.read() {
+                Ok(message) => {
+                    let _ = seen.send(Seen::Message(message));
+                }
+                Err(_) => {
+                    let _ = seen.send(Seen::Ended);
+                    return;
+                }
+            }
+        }
+        for i in 0..TICKS {
+            std::thread::sleep(TICK);
+            if ws.send(Message::Text(format!("down {i}"))).is_err() {
+                let _ = seen.send(Seen::Ended);
+                return;
+            }
+        }
+        let started = std::time::Instant::now();
+        while ws.read().is_ok() {}
+        // Reported only when portcullis, not the upstream's own read timeout, ended it.
+        if started.elapsed() < READ_TIMEOUT {
+            let _ = seen.send(Seen::Ended);
+        }
+    });
+    (format!("http://{addr}"), rx)
+}
+
+#[tokio::test]
+async fn traffic_one_way_then_the_other_keeps_a_connection_open() {
+    let (upstream, seen) = one_way_upstream();
+    let addr = serve_portcullis_idle(upstream, 2, IDLE).await;
+
+    tokio::task::spawn_blocking(move || {
+        let mut ws = connect_client(addr);
+        let started = std::time::Instant::now();
+        // Client to upstream only, for longer than the idle timeout.
+        for i in 0..TICKS {
+            std::thread::sleep(TICK);
+            ws.send(Message::Text(format!("up {i}"))).unwrap();
+        }
+        for i in 0..TICKS {
+            assert_eq!(
+                seen.recv_timeout(READ_TIMEOUT).unwrap(),
+                Seen::Message(Message::Text(format!("up {i}")))
+            );
+        }
+        // Upstream to client only, for longer than the idle timeout again.
+        for i in 0..TICKS {
+            assert_eq!(ws.read().unwrap(), Message::Text(format!("down {i}")));
+        }
+        assert!(
+            started.elapsed() > IDLE * 2,
+            "the traffic lasted only {:?}",
+            started.elapsed()
+        );
+        // Then silence, and the idle timeout closes both sides.
+        assert_dropped_at_idle(time_until_dropped(&mut ws));
+        assert_eq!(
+            seen.recv_timeout(Duration::from_secs(2)).unwrap(),
+            Seen::Ended
+        );
+    })
+    .await
+    .unwrap();
+}
+
+#[tokio::test]
+async fn pings_and_pongs_alone_keep_a_connection_open() {
+    let (upstream, seen) = echo_upstream(Then::Echo);
+    let addr = serve_portcullis_idle(upstream, 2, IDLE).await;
+
+    tokio::task::spawn_blocking(move || {
+        let mut ws = connect_client(addr);
+        assert_eq!(ws.read().unwrap(), Message::Text(GREETING.to_string()));
+        let started = std::time::Instant::now();
+        for i in 0..TICKS {
+            std::thread::sleep(TICK);
+            let payload = vec![i as u8];
+            ws.send(Message::Ping(payload.clone())).unwrap();
+            // The upstream's tungstenite answers each ping with a pong on its own.
+            assert_eq!(ws.read().unwrap(), Message::Pong(payload));
+        }
+        assert!(
+            started.elapsed() > IDLE,
+            "the pings lasted only {:?}",
+            started.elapsed()
+        );
+        // Still open: a message crosses and comes back.
+        let text = Message::Text("still here".to_string());
+        ws.send(text.clone()).unwrap();
+        assert_eq!(ws.read().unwrap(), text);
+        assert_eq!(
+            seen.recv_timeout(READ_TIMEOUT).unwrap(),
+            Seen::Message(text)
+        );
+        assert_dropped_at_idle(time_until_dropped(&mut ws));
+    })
+    .await
+    .unwrap();
+}
+
+/// A session cookie for `acme` that the gate still accepts now, and refuses from about
+/// `valid_for` on: its `exp` is set back by the gate's 30-second leeway, so that a test need not
+/// wait the leeway out.
+/// The wall-clock time in whole seconds since the Unix epoch, as JWT times are.
+fn unix_now() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs()
+}
+
+fn session_cookie_expiring(portcullis: &GatedPortcullis, valid_for: Duration) -> String {
+    use authstar_middleware::jwt::session::SessionClaims;
+    const LEEWAY_SECS: u64 = 30;
+    let exp = unix_now() + valid_for.as_secs() - LEEWAY_SECS;
+    let claims = SessionClaims {
+        sub: "admin@example.com".to_string(),
+        idp: "dex".to_string(),
+        identity_hash: "abc123".to_string(),
+        iss: "authstar".to_string(),
+        aud: GATED_TENANT.to_string(),
+        iat: exp - 60,
+        exp,
+    };
+    let mut header = jsonwebtoken::Header::new(Algorithm::ES256);
+    header.kid = Some(portcullis.session_key.kid.clone());
+    let token = jsonwebtoken::encode(&header, &claims, &portcullis.session_key.encoding).unwrap();
+    format!("jwt={token}")
+}
+
+#[tokio::test]
+async fn a_busy_connection_outlives_its_session_jwt_and_its_internal_jwt() {
+    let (upstream, seen) = authorization_recording_echo_upstream();
+    let portcullis =
+        serve_gated_portcullis_with(upstream, json!({ "idleTimeout": IDLE.as_secs() })).await;
+    let cookie = session_cookie_expiring(&portcullis, Duration::from_secs(2));
+    let addr = portcullis.addr;
+
+    let (mut ws, authorization) = {
+        let cookie = cookie.clone();
+        tokio::task::spawn_blocking(move || {
+            let ws = connect_gated(addr, &[("cookie", cookie)]);
+            (ws, seen.recv_timeout(READ_TIMEOUT).unwrap())
+        })
+        .await
+        .unwrap()
+    };
+    let internal = verify_internal_token(&authorization[0], &portcullis.internal_key);
+
+    // Traffic every TICK until both tokens have expired: the session that authenticated the
+    // handshake, which the gate refuses for certain from 3 seconds on (JWT times are whole
+    // seconds and the handshake came up to a second after `exp` was taken), and the internal JWT
+    // the upstream got, whose `exp` is a minute after the handshake. A second past the later
+    // leaves the scheduler room. The wait is real: the internal JWT's `exp` is wall-clock time.
+    let internal_exp = internal["exp"].as_u64().expect("the internal JWT has an exp");
+    let session_ended_at = std::time::Instant::now() + Duration::from_millis(3500);
+    ws = tokio::task::spawn_blocking(move || {
+        let mut i = 0u32;
+        while std::time::Instant::now() < session_ended_at || unix_now() <= internal_exp + 1 {
+            std::thread::sleep(TICK);
+            let message = Message::Text(format!("tick {i}"));
+            ws.send(message.clone()).unwrap();
+            assert_eq!(ws.read().unwrap(), message);
+            i += 1;
+        }
+        ws
+    })
+    .await
+    .unwrap();
+
+    // The same cookie no longer passes the gate on a request of its own (D-0086: JSON, so 401).
+    let refused = reqwest::Client::new()
+        .get(format!("http://{addr}/anything"))
+        .header("host", GATED_HOST)
+        .header("cookie", &cookie)
+        .header("accept", "application/json")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(refused.status(), 401, "the session should have expired");
+
+    // The connection it authenticated is still open and still carries traffic.
+    tokio::task::spawn_blocking(move || {
+        let message = Message::Binary(vec![1, 2, 3]);
+        ws.send(message.clone()).unwrap();
+        assert_eq!(ws.read().unwrap(), message);
+    })
+    .await
+    .unwrap();
+
+    // Portcullis authenticated the connection once, at the handshake: the upstream got one
+    // internal JWT, and tower was asked to enrich once, for the handshake alone.
+    assert_eq!(authorization.len(), 1, "got {authorization:?}");
+    assert_eq!(internal["sub"], "admin@example.com");
+    let enriched = portcullis
+        .tower
+        .received_requests()
+        .await
+        .unwrap()
+        .into_iter()
+        .filter(|r| r.url.path() == "/enrich")
+        .count();
+    assert_eq!(enriched, 1, "the gate ran again for the open connection");
 }

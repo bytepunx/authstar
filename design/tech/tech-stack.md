@@ -73,7 +73,9 @@ Per `claude.md`, follows the Rust reference implementation (`ref-proxy`) — its
   WebSocket client and echo upstream in `tests/websocket_tests.rs`; `jsonwebtoken` 9.3, `p256`
   0.13.2 (`pkcs8`), `rand` 0.8.7, and `base64` 0.22.1, to generate a tenant's ES256 keys and to
   verify the forwarded internal JWT as an upstream would. All were already in the lock, at the
-  versions `authstar-middleware`'s tests use.
+  versions `authstar-middleware`'s tests use. tokio's `test-util` feature (S-0057) gives the
+  relay's unit tests in `src/proxy/websocket.rs` a paused clock, so the idle-timeout tests over
+  in-memory pipes wait no real time. It adds no package.
 
 What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this doc closes):
 

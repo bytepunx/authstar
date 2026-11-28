@@ -98,6 +98,7 @@ pub async fn proxy_handler(
             &upstream_url,
             headers,
             timeout,
+            application.websocket_idle_timeout,
         )
         .await;
     }
