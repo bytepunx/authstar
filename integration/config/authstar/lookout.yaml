@@ -8,7 +8,7 @@
 # credential, and once lookout does adopt signet wiring, a
 # `bundle.field ?? secrets.field`-shaped fallback (the pattern tower/keep/
 # herald already use) would make this config value WIN over the real
-# secrets/authstar/lookout/rabbitmqUrl.yaml value -- exactly the live bug
+# rabbitmqUrl secret in integration/scripts/lib-secrets.sh -- exactly the live bug
 # found and fixed in tower/keep/herald's own config.yaml (stale guest/guest
 # silently overriding a correctly-provisioned secret once config sync
 # started working). Not worth reintroducing here pre-emptively.

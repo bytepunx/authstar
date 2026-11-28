@@ -4,7 +4,7 @@
 # and server.ts's `bundle.field ?? secrets.field` fallback means config WINS
 # over secrets when both are set -- this file used to duplicate both with a
 # stale guest/guest placeholder, which silently overrode the real,
-# correctly-provisioned secrets/authstar/keep/rabbitmqUrl.yaml value the
+# correctly-provisioned rabbitmqUrl secret (now in lib-secrets.sh) the
 # moment config sync started actually working (see this repo's own git log
 # for the config/authstar/<service>/config.yaml -> config/authstar/<service>.yaml
 # path-flattening fix -- config never synced at all before that, which is the
@@ -23,5 +23,5 @@
 # verifies tower's SVID against the SPIRE trust bundle (ADR 0113, I-0006).
 towerBaseUrl: https://tower.authstar.svc.cluster.local:8080
 
-# Per-tenant Stripe key material is secret-only (see secrets/authstar/keep/),
-# never placed here.
+# Per-tenant Stripe key material is secret-only (see
+# integration/scripts/lib-secrets.sh), never placed here.

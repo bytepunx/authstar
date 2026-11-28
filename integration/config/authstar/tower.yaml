@@ -1,13 +1,13 @@
-# Plain (non-secret) config for tower, synced from config/ by signet's
-# repo-sync (see .sops.yaml's secrets/ scope vs this config/ path — this file
-# is never SOPS-encrypted). Field names/shape confirmed against
+# Plain (non-secret) config for tower, pushed from this checkout by
+# provision.sh as the bundle's config (this file is never SOPS-encrypted;
+# secrets come from integration/scripts/lib-secrets.sh). Field names/shape confirmed against
 # tower/src/server.ts (bundle.provisioning.*).
 #
 # dbConnectionString/rabbitmqUrl deliberately NOT here: they're credentials,
 # and server.ts's `bundle.field ?? secrets.field` fallback means config
 # WINS over secrets when both are set -- this file used to duplicate both
 # with a stale guest/guest placeholder, which silently overrode the real,
-# correctly-provisioned secrets/authstar/tower/rabbitmqUrl.yaml value the
+# correctly-provisioned rabbitmqUrl secret (now in lib-secrets.sh) the
 # moment config sync started actually working (see this repo's own git log
 # for the config/authstar/<service>/config.yaml -> config/authstar/<service>.yaml
 # path-flattening fix — config never synced at all before that, which is

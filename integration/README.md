@@ -41,8 +41,6 @@ signetd's next reconciliation cycle. Nothing this repo (or `authstar-tower`/
 ## Directory layout
 
 ```text
-.sops.yaml              placeholder creation_rules from the retired git-sync
-                         flow; scripts/provision.sh no longer reads it
 kluster.yaml             cluster name / profile / trust-domain for scripts/up.sh
                          and scripts/down.sh (kluster's "authstar" profile —
                          SPIRE + signet + RabbitMQ + Dex + Postgres + ClickHouse)
@@ -86,10 +84,6 @@ scripts/
                            "scripts/deploy-local.sh (new)" below
   scenario-golden-path.sh  the repeatable, scripted cross-service test --
                            see "Golden-path scenario" below
-secrets/authstar/<service>/<name>.yaml
-                         one SOPS file per secret from the retired git-sync
-                         flow; nothing reads them now: provision.sh pushes
-                         each secret from lib-secrets.sh
 config/authstar/<service>.yaml
                          plain (non-secret) config per service. MUST be a flat
                          file at exactly <config-root>/<namespace>/<service>.yaml
@@ -205,8 +199,9 @@ KLUSTER_DRY_RUN=1 bash -c 'source integration/scripts/lib.sh; push_bundles local
 The push reads each value from it. These values work only against a disposable local
 cluster.
 
-`.sops.yaml` and `secrets/authstar/**/*.yaml` are no longer read by `provision.sh` or the
-push. They were the SOPS-encrypted files the old repository sync handed to signet.
+The SOPS-encrypted files the old repository sync handed to signet, `.sops.yaml` and
+`secrets/authstar/**/*.yaml`, were deleted in S-0048: nothing read them once the push
+took its values from `lib-secrets.sh`.
 
 ### Regenerating placeholder secrets
 

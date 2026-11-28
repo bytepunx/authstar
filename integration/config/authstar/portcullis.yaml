@@ -3,8 +3,8 @@
 # "camelCase")] throughout — field names below are the literal wire keys,
 # confirmed from the Rust struct definitions, not guessed from ADR 0014's
 # skeleton). Per-tenant secret key material (session-key, internal-key,
-# identity-hash-key-<n>, provider-<name>-client-secret) lives under
-# secrets/authstar/portcullis/ instead — see secrets.rs's own comment that
+# identity-hash-key-<n>, provider-<name>-client-secret) is secret-only, its
+# values in integration/scripts/lib-secrets.sh, instead — see secrets.rs's own comment that
 # ProviderConfig deliberately has no client_secret field.
 #
 # towerUpstream is a judgment call (not explicitly named in the crate's

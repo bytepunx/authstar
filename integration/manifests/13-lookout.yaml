@@ -1,6 +1,6 @@
 # SIGNET_* bootstrap now set here (ADR 0102 / lookout story 002). Lookout
 # has exactly one signet-scoped setting -- LOOKOUT_RABBITMQ_URL -- and the
-# secret scope for it (secrets/authstar/lookout/rabbitmqUrl.yaml) was
+# secret for it (lookout's rabbitmqUrl in scripts/lib-secrets.sh) was
 # already provisioned but never consumed: the hardcoded plaintext value
 # below (including this specific cluster's real broker credential) is
 # exactly the gap story 002 closes. Per that story's own minimal bootstrap

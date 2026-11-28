@@ -1,6 +1,6 @@
 ---
 title: Contributors guide
-updated: 2026-11-15
+updated: 2026-11-28
 status: active
 ---
 
@@ -19,7 +19,7 @@ authstar is one repository holding every component. Start with [`design/system/o
 | How agents and contributors work here | [`design/conventions/`](../../design/conventions/README.md) and the root `CLAUDE.md` |
 | Open work | [`wip/kanban/board.md`](../../wip/kanban/board.md); items are created and moved with `flai` |
 | A component's code | Its folder at the root: `portcullis/`, `tower/`, `keep/`, `herald/`, `lookout/`, `chronicle/`, `steward/`, `web/`, `clients/`, `chart/` |
-| The full stack on a disposable cluster | [`integration/`](../../integration/README.md): k3d bring-up, SOPS-encrypted secrets, manifests, and the scripted golden-path scenario |
+| The full stack on a disposable cluster | [`integration/`](../../integration/README.md): k3d bring-up, placeholder secrets in `scripts/lib-secrets.sh`, manifests, and the scripted golden-path scenario |
 
 ## Running the tests
 

@@ -3,8 +3,8 @@
 # NOTE: as of this writing, chronicle/src/lib/config.ts has NO signet-client
 # wiring either — it reads CHRONICLE_* env vars directly (explicit code
 # comment: "a real signet client isn't wired up in this pilot slice").
-# clickhousePassword/rabbitmqUrl are secret-only (see
-# secrets/authstar/chronicle/); the rest are plain per ADR 0036 ("chronicle
+# clickhousePassword/rabbitmqUrl are secret-only (their values live in
+# integration/scripts/lib-secrets.sh); the rest are plain per ADR 0036 ("chronicle
 # gets its own signet bundle... holding retentionMonths alongside its
 # ClickHouse and RabbitMQ connection details"). Field names below are this
 # repo's own choice (camelCase, mirroring the CHRONICLE_* env vars) since

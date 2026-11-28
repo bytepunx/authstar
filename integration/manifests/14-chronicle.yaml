@@ -1,6 +1,6 @@
 # SIGNET_* bootstrap now set here (ADR 0102 / chronicle story 003): this
-# repo's own config/authstar/chronicle.yaml and secrets/authstar/chronicle/
-# were already fully provisioned (matching ADR 0036's original list), but
+# repo's own config/authstar/chronicle.yaml and chronicle's secrets (now in
+# scripts/lib-secrets.sh) were already fully provisioned (matching ADR 0036's original list), but
 # chronicle's own src/lib/config.ts/server.ts had never actually gained a
 # signet dial to read them -- confirmed real, all thirteen settings were
 # plain CHRONICLE_* process.env reads. Chronicle no longer has a shared JWT

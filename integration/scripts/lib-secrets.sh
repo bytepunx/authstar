@@ -5,10 +5,10 @@
 # provision.sh runs (push_bundles in lib.sh) to push each secret, as this file
 # holds it, from the checkout through signet's SyncBundle, and which a story
 # namespace's deploy runs with that namespace's own values (S-0019). No git
-# repository is registered with signet (I-0014), and the SOPS ciphertext under
-# secrets/authstar/ is not what reaches the cluster: signet's threat model
-# never hands the age private key back to CLI users, so those files cannot be
-# read back as plaintext, and this file is.
+# repository is registered with signet (I-0014). The push SOPS-encrypts each
+# value to signet's own age key; signet's threat model never hands that
+# private key back to CLI users, so this file is the only place a value can be
+# read as plaintext. The old SOPS files under secrets/ were deleted (S-0048).
 #
 # Plain indexed variables + bash indirect expansion (${!varname}), not an
 # associative array — associative arrays need bash 4+, and macOS ships

@@ -2,7 +2,8 @@
 # database ("postgres" / no custom database at all — see
 # kluster-lib/addon/postgres.go and clickhouse.go, neither creates anything
 # per-service). But tower/keep/herald's own committed config/secrets
-# (config/authstar/*/config.yaml, secrets/authstar/*/dbConnectionString.yaml)
+# (config/authstar/*.yaml, the dbConnectionString values in
+# scripts/lib-secrets.sh)
 # each name a distinct per-service database ("tower", "keep", "herald"), and
 # chronicle's config names a "chronicle" ClickHouse database — none of which
 # exist until something creates them. This Job does that, once, before the
