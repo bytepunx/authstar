@@ -9,6 +9,7 @@ import { createNoopRoleReferenceBackfill } from './role-reference-backfill.js'
 import type { EntitlementPublisher, SequenceProvider } from './entitlement-publisher.js'
 import { createInMemorySequenceProvider } from './entitlement-publisher.js'
 import type { SecretHasher } from './hash.js'
+import { registerSlowRequestLog } from './slow-request-log.js'
 import registerPlanMappingRoutes from '../routes/plan-mappings.js'
 import registerCheckoutSessionRoutes from '../routes/checkout-sessions.js'
 import registerPortalSessionRoutes from '../routes/portal-sessions.js'
@@ -50,6 +51,9 @@ export interface BuildAppOptions {
   // locally-generated keypair, so they never make a real JWKS fetch.
   resolveTenantDomain?: (tenantSlug: string) => string | undefined | Promise<string | undefined>
   authstarGetKey?: JWTVerifyGetKey
+  // How long a request runs before it logs as slow (`lib/slow-request-log.ts`);
+  // defaults to `SLOW_REQUEST_THRESHOLD_MS`. Tests shorten it.
+  slowRequestThresholdMs?: number
 }
 
 // A single place to assemble the fastify instance so behavior/e2e/integration
@@ -68,6 +72,9 @@ export default async function buildApp(options: BuildAppOptions): Promise<Fastif
     // what it says everywhere in this service.
     ajv: { customOptions: { removeAdditional: false } },
   })
+  // On the root instance, before any route plugin, so its hooks reach every
+  // route (I-0056).
+  registerSlowRequestLog(app, { thresholdMs: options.slowRequestThresholdMs })
 
   // Stripe webhook signature verification (routes/webhooks.ts) needs the
   // exact raw request bytes the signature was computed over -- fastify's
