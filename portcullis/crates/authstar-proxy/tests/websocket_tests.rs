@@ -1,9 +1,12 @@
 //! WebSocket upgrade passthrough (Story 011a): the handshake is forwarded to the upstream and its
-//! answer relayed. The app and the upstream each run on a real loopback listener, since an
-//! upgrade needs a real connection; the gate is stood in for by a layer that inserts the
-//! `ForwardContext` it would have.
+//! answer relayed, and after a `101` messages cross both ways until either side closes. The app
+//! and the upstream each run on a real loopback listener, since an upgrade needs a real
+//! connection; the gate is stood in for by a layer that inserts the `ForwardContext` it would
+//! have. The message tests drive both ends with tungstenite's blocking API on threads of their
+//! own, which reads and sends messages without a futures crate.
 
 use std::net::SocketAddr;
+use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -30,6 +33,15 @@ use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::handshake::server::{
     Request as WsRequest, Response as WsResponse,
 };
+use tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode;
+use tokio_tungstenite::tungstenite::protocol::CloseFrame;
+use tokio_tungstenite::tungstenite::{self, Message, WebSocket};
+
+/// How long a blocking test socket waits on a read before the test fails rather than hangs.
+const READ_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// The message the echo upstream sends as soon as a connection opens, before the client asks.
+const GREETING: &str = "hello from upstream";
 
 const HOST: &str = "loci.bytepunx.test";
 const INTERNAL_TOKEN: &str = "ey.internal.token";
@@ -352,4 +364,186 @@ async fn answers_504_when_the_handshake_outlasts_the_upstream_timeout() {
         response.text().await.unwrap(),
         r#"{"error":"upstream timeout"}"#
     );
+}
+
+/// What the echo upstream saw on its connection.
+#[derive(Debug, PartialEq)]
+enum Seen {
+    Message(Message),
+    Close,
+    Ended,
+}
+
+/// What the echo upstream does once it has greeted the client.
+#[derive(Clone, Copy)]
+enum Then {
+    Echo,
+    Close,
+}
+
+/// A WebSocket upstream on a loopback listener that accepts one connection, sends
+/// [`GREETING`] unasked, and then echoes every text and binary message back, or with
+/// `Then::Close` closes with code 1000 and reason `bye`. Each message, close, and the end of
+/// its connection is reported on the receiver.
+fn echo_upstream(then: Then) -> (String, mpsc::Receiver<Seen>) {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let (seen, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        stream.set_read_timeout(Some(READ_TIMEOUT)).unwrap();
+        let mut ws = match tungstenite::accept(stream) {
+            Ok(ws) => ws,
+            Err(e) => panic!("the upstream's handshake failed: {e}"),
+        };
+        ws.send(Message::Text(GREETING.to_string())).unwrap();
+        if let Then::Close = then {
+            ws.close(Some(CloseFrame {
+                code: CloseCode::Normal,
+                reason: "bye".into(),
+            }))
+            .unwrap();
+        }
+        loop {
+            match ws.read() {
+                Ok(Message::Close(_)) => {
+                    let _ = seen.send(Seen::Close);
+                }
+                Ok(message @ (Message::Text(_) | Message::Binary(_))) => {
+                    let _ = seen.send(Seen::Message(message.clone()));
+                    if ws.send(message).is_err() {
+                        let _ = seen.send(Seen::Ended);
+                        break;
+                    }
+                }
+                Ok(_) => {}
+                Err(_) => {
+                    let _ = seen.send(Seen::Ended);
+                    break;
+                }
+            }
+        }
+    });
+    (format!("http://{addr}"), rx)
+}
+
+/// Opens a WebSocket to portcullis, blocking, and checks that the handshake ends in `101`.
+fn connect_client(addr: SocketAddr) -> WebSocket<std::net::TcpStream> {
+    let stream = std::net::TcpStream::connect(addr).unwrap();
+    stream.set_read_timeout(Some(READ_TIMEOUT)).unwrap();
+    let request = format!("ws://{HOST}/socket").into_client_request().unwrap();
+    match tungstenite::client(request, stream) {
+        Ok((ws, response)) => {
+            assert_eq!(response.status(), 101);
+            ws
+        }
+        Err(e) => panic!("the handshake through portcullis failed: {e}"),
+    }
+}
+
+/// Reads until the WebSocket's close handshake completes, answering the messages read on the
+/// way, and fails if the connection breaks instead.
+fn read_until_closed(ws: &mut WebSocket<std::net::TcpStream>) -> Vec<Message> {
+    let mut got = Vec::new();
+    loop {
+        match ws.read() {
+            Ok(message) => got.push(message),
+            Err(tungstenite::Error::ConnectionClosed) => return got,
+            Err(e) => panic!("the connection failed instead of closing: {e}"),
+        }
+    }
+}
+
+/// Asserts that portcullis has closed the client's connection: a read on it ends at once
+/// rather than waiting out [`READ_TIMEOUT`].
+fn assert_connection_ended(ws: &mut WebSocket<std::net::TcpStream>) {
+    use std::io::{ErrorKind, Read};
+    let mut buf = [0u8; 16];
+    match ws.get_mut().read(&mut buf) {
+        Ok(0) => {}
+        Ok(n) => panic!("{n} more bytes arrived after the close"),
+        Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => {
+            panic!("portcullis left the client's connection open")
+        }
+        Err(_) => {}
+    }
+}
+
+/// The upstream's reports until its connection ends, failing if it does not end.
+fn seen_until_ended(seen: &mpsc::Receiver<Seen>) -> Vec<Seen> {
+    let mut got = Vec::new();
+    loop {
+        let next = seen
+            .recv_timeout(READ_TIMEOUT)
+            .expect("the upstream's connection ends");
+        let ended = next == Seen::Ended;
+        got.push(next);
+        if ended {
+            return got;
+        }
+    }
+}
+
+#[tokio::test]
+async fn text_and_binary_messages_cross_both_ways() {
+    let (upstream, seen) = echo_upstream(Then::Echo);
+    let addr = serve_portcullis(upstream, 2).await;
+
+    tokio::task::spawn_blocking(move || {
+        let mut ws = connect_client(addr);
+        assert_eq!(ws.read().unwrap(), Message::Text(GREETING.to_string()));
+
+        let text = Message::Text("ping".to_string());
+        let binary = Message::Binary(vec![0, 1, 2, 254, 255]);
+        // Larger than the relay's chunk, so it crosses in more than one read.
+        let large = Message::Binary((0..64 * 1024).map(|i| (i % 251) as u8).collect());
+        for message in [&text, &binary, &large] {
+            ws.send(message.clone()).unwrap();
+            assert_eq!(&ws.read().unwrap(), message);
+            assert_eq!(
+                seen.recv_timeout(READ_TIMEOUT).unwrap(),
+                Seen::Message(message.clone())
+            );
+        }
+    })
+    .await
+    .unwrap();
+}
+
+#[tokio::test]
+async fn a_close_from_the_client_reaches_the_upstream_and_ends_both_connections() {
+    let (upstream, seen) = echo_upstream(Then::Echo);
+    let addr = serve_portcullis(upstream, 2).await;
+
+    tokio::task::spawn_blocking(move || {
+        let mut ws = connect_client(addr);
+        assert_eq!(ws.read().unwrap(), Message::Text(GREETING.to_string()));
+        ws.close(None).unwrap();
+        read_until_closed(&mut ws);
+        assert_connection_ended(&mut ws);
+        assert_eq!(seen_until_ended(&seen), vec![Seen::Close, Seen::Ended]);
+    })
+    .await
+    .unwrap();
+}
+
+#[tokio::test]
+async fn a_close_from_the_upstream_reaches_the_client_and_ends_both_connections() {
+    let (upstream, seen) = echo_upstream(Then::Close);
+    let addr = serve_portcullis(upstream, 2).await;
+
+    tokio::task::spawn_blocking(move || {
+        let mut ws = connect_client(addr);
+        let got = read_until_closed(&mut ws);
+        assert_eq!(got[0], Message::Text(GREETING.to_string()));
+        let Some(Message::Close(Some(frame))) = got.get(1) else {
+            panic!("the client got no close frame: {got:?}");
+        };
+        assert_eq!(frame.code, CloseCode::Normal);
+        assert_eq!(frame.reason, "bye");
+        assert_connection_ended(&mut ws);
+        assert_eq!(seen_until_ended(&seen).last(), Some(&Seen::Ended));
+    })
+    .await
+    .unwrap();
 }
