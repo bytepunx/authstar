@@ -3,10 +3,10 @@ id: S-0030
 type: story
 nature: remediation
 title: A kluster deploy's image build fails when Docker Hub's token endpoint drops the connection pulling a base image
-status: review
+status: in-progress
 owner: bytepunx
 created: 2026-11-14T09:30:31Z
-updated: 2026-11-27T23:51:07Z
+updated: 2026-11-27T23:51:11Z
 transitions:
   - to: ready
     at: 2026-11-18T12:54:44Z
@@ -29,6 +29,9 @@ transitions:
   - to: review
     at: 2026-11-27T23:51:07Z
     by: agent-S-0030
+  - to: in-progress
+    at: 2026-11-27T23:51:11Z
+    by: flai
 tags: []
 touches: [scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/test.sh, scripts/README.md, integration/README.md, design/issues/I-0026-a-kluster-deploy-s-image-build-fails-when-docker-hub-s-token-endpoint-drops-the.md, design/issues/summary.md, system-flow.yaml, design/issues/I-0047-flai-serve-sends-a-story-back-from-review-when-its-own-restart-cancels-the.md]
 agent:
@@ -38,9 +41,8 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 4184
-  estimated: true
-  priced_by: estimate
+  seconds: 5739
+  priced_by: harness
   turns:
     - day: 2026-11-18
       ceremony: 2
@@ -53,14 +55,14 @@ usage:
       work: 24
     - day: 2026-11-27
       hand_edits: 1
-      work: 7
+      work: 13
   models:
     - model: claude-opus-5-5
-      input: 306
-      output: 48406
-      cache_read: 35290491
-      cache_write: 947467
-      cost: 13.3976
+      input: 320
+      output: 53615
+      cache_read: 37775420
+      cache_write: 964576
+      cost: 16.3453
   strategic:
     - kind: planner
       seconds: 211
@@ -73,15 +75,15 @@ usage:
           cache_write: 735633
           cost: 7.0086
     - kind: orchestrator
-      seconds: 123
+      seconds: 137
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 80
-          output: 566
-          cache_read: 2500776
-          cache_write: 395295
-          cost: 3.2162
+          input: 88
+          output: 638
+          cache_read: 2800834
+          cache_write: 435876
+          cost: 3.5924
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -148,3 +150,4 @@ Figures:
 - Cost of delay value: 37.50 USD a week, as `flai cod` works it out from the input flai set: 15m lost per 168h cycle at 150 USD an hour. It stands. The instance also sent S-0017 back from review (TH-0052), which costs more than 15m, but the input is the operator's to raise.
 - 2026-11-21T17:43:22Z: moved to in-progress: rebase and resolve job S-0030-20261121T174321Z: the rebase of story/S-0030 onto main stopped on conflicts in scripts/README.md, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0030
 - 2026-11-27T23:24:25Z: moved to in-progress: rebase and resolve job S-0030-20261127T232425Z: the rebase of story/S-0030 onto main stopped on conflicts in scripts/test.sh, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0030
+- 2026-11-27T23:51:11Z: moved to in-progress: state job S-0030-20261127T235111Z on entering review: the rebase stopped on conflicts in scripts/test.sh: the rebase of story/S-0030 onto main stopped on conflicts in scripts/test.sh, which flai aborted, so the branch is as it was; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0030.state.log

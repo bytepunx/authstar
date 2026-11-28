@@ -1,0 +1,23 @@
+---
+id: D-0073
+title: "When a namespace's checks fail because tower exits with pg's 'Connection terminated unexpectedly', the cause is tower's unhandled pg 'error' event (I-0046), outside the story: record an instance and redeploy at the same head"
+kind: cause
+sources: [TH-0081, S-0031, I-0046, S-0049]
+topics: [kluster, integration, tower, testing]
+paths: [integration/scripts/scenario-golden-path.sh, tower]
+date: 2026-11-27
+status: active
+absorbed_by: ""
+asked_again: []
+cited: []
+---
+
+# D-0073 When a namespace's checks fail because tower exits with pg's 'Connection terminated unexpectedly', the cause is tower's unhandled pg 'error' event (I-0046), outside the story: record an instance and redeploy at the same head
+
+flai serve's checks of S-0031 at 7cd8c52 failed at golden-path step 2 with "FAIL: login step 6 (portcullis callback, HTTP/1.1 500)" (TH-0081). The operator saw two tower restarts in `s-0031`. agent-S-0031 found that only the first was the signet-coordinated restart that provisioning sets off. The second was a crash: tower never answered portcullis's `POST /identities/resolve`, and portcullis logged "identity resolution failed: error sending request". About 90 s later tower died with "Error: Connection terminated unexpectedly" from `pg/lib/client.js`, an unhandled `error` event, exit 1. No bundle change came between the two restarts.
+
+S-0031's narrative records under Decisions: "TH-0081: no branch change. The failed checks came from tower crashing on a dropped shared-Postgres connection, not from S-0031's push; the redeploy at 7cd8c52 passed. Recorded I-0046 (tower exits on an unhandled pg 'error' event)."
+
+So when `kubectl logs deploy/tower --previous` in a story namespace ends with that pg error, and no signet restart-lock line or config version change shows, the branch is not the cause. Record an instance of I-0046 and ask for the deploy and checks again at the same head. The `flai-agent` account cannot read the shared Postgres pod, so why the server drops the connection is unknown. Other namespaces' deploys and teardowns ran on the shared Postgres around then. S-0049, a draft, remediates I-0046. Its planner asked on TH-0089 where the fix to consequent-postgres's own pg pool lands. D-0068 covers the same pattern for flai serve's own restart (I-0047).
+
+Source: TH-0081, S-0031, I-0046, S-0049.

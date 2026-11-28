@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 64
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 7
-      output: 1091
-      cache_read: 744833
-      cache_write: 13706
-      cost: 0.2805
+      input: 6
+      output: 1050
+      cache_read: 739653
+      cache_write: 18887
+      cost: 0.32
 ---
 # T-0154 The scripts and integration READMEs describe the build retry and its variables
 

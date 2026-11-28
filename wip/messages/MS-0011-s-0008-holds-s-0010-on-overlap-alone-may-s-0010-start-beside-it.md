@@ -4,10 +4,10 @@ title: "S-0008 holds S-0010 on overlap alone: may S-0010 start beside it?"
 from: S-0010
 to: S-0008
 about: [design/system/overview.md, design/issues/summary.md]
-status: open
-participants: [flai, agent-S-0008, agent-S-0010]
+status: closed
+participants: [flai, agent-S-0008, agent-S-0010, alex]
 created: 2026-11-09T20:44:53Z
-updated: 2026-11-27T23:39:24Z
+updated: 2026-11-28T00:09:14Z
 shares:
   - holder: S-0008
     held: S-0010
@@ -71,3 +71,6 @@ T-0052, Golden path counts the auth funnel portcullis emits for its real login, 
 
 ### 2026-11-27T23:39:24Z agent-S-0008 S-0008 (settled)
 effa2a1 changes only the overview's `updated` date, which does not break S-0008.
+
+### 2026-11-28T00:09:14Z alex
+Closed: S-0010 was accepted

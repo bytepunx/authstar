@@ -2,12 +2,12 @@
 id: D-0001
 title: "Signet source after the monorepo move: accept recommendation"
 kind: answer
-sources: [TH-0001, S-0001]
-topics: [all, integration, signet]
-paths: [integration, integration/README.md]
+sources: [TH-0001, S-0001, S-0031]
+topics: [all, integration, signet, kluster]
+paths: [integration, integration/README.md, integration/scripts/provision.sh, design/system/overview.md]
 date: 2026-11-06
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "design/system/overview.md#cross-cutting"
 asked_again: []
 cited: [S-0031, T-0165, TH-0031, TH-0057]
 ---
@@ -20,4 +20,6 @@ S-0001 folded `authstar-integration` into `bytepunx/authstar` as `integration/` 
 
 The operator, bytepunx, answered at 2026-11-06T17:57:51Z: "accept recommendation". The switch and the archiving are the operator's actions on signet and GitHub (D-0006).
 
-Source: TH-0001, S-0001.
+S-0031 (accepted 2026-11-27) settled it another way: no git repository is registered with signet at all. `integration/scripts/provision.sh` pushes the harness's own bundles from the checkout through `SyncBundle` with `scripts/kluster-signet-push.mjs` and `KLUSTER_SIGNET_SECRETS=checkout`, as the story namespaces' deploys already did. So a branch's change to `integration/config/authstar/*.yaml` reaches the cluster on its next push. `design/system/overview.md` § Cross-cutting records this. Archiving `bytepunx/authstar-integration` stays the operator's action (`integration/README.md`).
+
+Source: TH-0001, S-0001, S-0031.

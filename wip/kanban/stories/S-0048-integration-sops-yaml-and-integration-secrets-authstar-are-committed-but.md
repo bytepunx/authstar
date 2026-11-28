@@ -6,20 +6,62 @@ title: "integration/.sops.yaml and integration/secrets/authstar/** are committed
 status: backlog
 owner: bytepunx
 created: 2026-11-27T23:29:07Z
-updated: 2026-11-27T23:29:07Z
+updated: 2026-11-28T00:02:04Z
 transitions: []
-tags: []
+tags: [integration, signet]
+topics: [integration, signet]
+touches: [integration/.sops.yaml, integration/secrets/authstar/chronicle/clickhousePassword.yaml, integration/secrets/authstar/chronicle/rabbitmqUrl.yaml, integration/secrets/authstar/herald/dbConnectionString.yaml, integration/secrets/authstar/herald/operatorToken.yaml, integration/secrets/authstar/herald/rabbitmqUrl.yaml, integration/secrets/authstar/keep/credentialSalt.yaml, integration/secrets/authstar/keep/dbConnectionString.yaml, integration/secrets/authstar/keep/rabbitmqUrl.yaml, integration/secrets/authstar/keep/stripe-secret-key-acme.yaml, integration/secrets/authstar/keep/stripe-webhook-secret-acme.yaml, integration/secrets/authstar/lookout/rabbitmqUrl.yaml, integration/secrets/authstar/portcullis/tenant-acme-identity-hash-key-1.yaml, integration/secrets/authstar/portcullis/tenant-acme-internal-key.yaml, integration/secrets/authstar/portcullis/tenant-acme-provider-dex-client-secret.yaml, integration/secrets/authstar/portcullis/tenant-acme-session-key.yaml, integration/secrets/authstar/tower/contactHashPepper.yaml, integration/secrets/authstar/tower/dbConnectionString.yaml, integration/secrets/authstar/tower/default-provider-client-secret.yaml, integration/secrets/authstar/tower/operatorToken.yaml, integration/secrets/authstar/tower/rabbitmqUrl.yaml, integration/secrets/authstar/tower/tenant-acme-contact-hash-pepper.yaml, integration/.gitignore, scripts/harness-config.test.mjs, integration/README.md, docs/contributors/index.md, integration/scripts/lib-secrets.sh, integration/config/authstar/chronicle.yaml, integration/config/authstar/herald.yaml, integration/config/authstar/keep.yaml, integration/config/authstar/lookout.yaml, integration/config/authstar/portcullis.yaml, integration/config/authstar/tower.yaml, integration/manifests/01-db-init-job.yaml, integration/manifests/13-lookout.yaml, integration/manifests/14-chronicle.yaml, design/issues/I-0042-integration-sops-yaml-and-integration-secrets-authstar-are-committed-but.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 172
+      estimated: true
+      models:
+        - model: claude-haiku-5-5
+          input: 26
+          output: 116
+          cache_read: 562514
+          cache_write: 62090
+          cost: 0.0374
+        - model: claude-opus-5-5
+          input: 112
+          output: 17949
+          cache_read: 4668841
+          cache_write: 193184
+          cost: 2.605
+    - kind: orchestrator
+      seconds: 71
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 42
+          output: 365
+          cache_read: 1225543
+          cache_write: 176197
+          cost: 1.5442
 draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 4m
     by: flai
     at: 2026-11-27T23:29:07Z
+  value: 10
+  by: planner-S-0048
+  at: 2026-11-28T00:01:16Z
+forecast:
+  duration: 45m
+  delivery: 2026-11-29T21:30:00Z
+  basis: "flai forecast's 1h17m (115 s per size unit times size 40) cut to 45m: 21 of its 38 touches are SOPS files one git rm deletes, so size overstates the work; delivery kept, set by the 17th place in the pull order."
+  by: planner-S-0048
+  at: 2026-11-28T00:01:16Z
 ---
 # S-0048 integration/.sops.yaml and integration/secrets/authstar/** are committed but nothing reads them since provision.sh pushes from the checkout
 
@@ -32,7 +74,34 @@ This story remediates [I-0042](../../../design/issues/I-0042-integration-sops-ya
 - [ ] I-0042 is closed with `flai issue close I-0042 --reason` saying what fixed it
 
 ## Tasks
+- T-0216 Delete integration/.sops.yaml, the 21 SOPS files under integration/secrets/authstar/, and the two stale .gitignore lines
+- T-0217 Reword the comments and docs that point at integration/.sops.yaml or integration/secrets/authstar/
+- T-0218 Regression test: no SOPS file is committed under integration/ and no harness script reads one
+- T-0219 Close I-0042 with the reason naming the deletion and the regression test
 
 ## Notes
 
 Cost of delay inputs set by flai from I-0042. time_lost_per_cycle 4m: 5m per occurrence × 1 occurrence ÷ 1.3 cycles of 168h (first reported 2026-11-18T13:05:33Z, 9.4 days before this story).
+
+### Planning
+
+Proposed solution, from I-0042's one instance: delete `integration/.sops.yaml` and the 21 SOPS files under `integration/secrets/authstar/`, drop the `.secrets/` and `.integration-repo-id` lines from `integration/.gitignore`, and guard it with a regression test in `scripts/harness-config.test.mjs`. Since S-0031, `integration/scripts/provision.sh` and `scripts/kluster-signet-push.mjs` read every secret from `integration/scripts/lib-secrets.sh`, and no script reads, writes, or registers those files. Then reword the comments and docs that still point at the deleted paths, and close I-0042.
+
+Touches, where each came from:
+
+| Touch | Source |
+|-------|--------|
+| `integration/.sops.yaml`, the 21 files under `integration/secrets/authstar/` | design: I-0042 names them; co-change from `flai touches suggest` lists them too |
+| `integration/.gitignore` | design: I-0042 names its two lines |
+| `scripts/harness-config.test.mjs` | layout: the `harness` tier's test, which already guards I-0014 the same way |
+| `integration/README.md` | co-change; its Directory layout and § Secret values live in `lib-secrets.sh` describe the files |
+| `docs/contributors/index.md` | layout: its table calls `integration/` home to "SOPS-encrypted secrets" |
+| `integration/scripts/lib-secrets.sh`, `integration/config/authstar/{chronicle,herald,keep,lookout,portcullis,tower}.yaml`, `integration/manifests/{01-db-init-job,13-lookout,14-chronicle}.yaml` | layout: comments there name `secrets/authstar/...` or `.sops.yaml` paths this story deletes |
+| `design/issues/I-0042-...md`, `design/issues/summary.md` | design: criterion 2's `flai issue close` writes them |
+
+No folder touch: every file is named. No `after`: the story reads only S-0031's output, which is accepted and on main.
+
+Figures:
+
+- Forecast: `flai forecast` gave 1h17m from size 40. Set to 45m, because 21 of the 38 touches are files one `git rm` deletes, so the size overstates the work. Delivery kept at flai's 2026-11-29T21:30:00Z, which the 17th place in the pull order sets.
+- Cost of delay: 10 USD a week, as `flai cod` works it from flai's input of 4m lost per 168h cycle at 150 USD an hour. It stands: the issue's 5m cost per occurrence is small, and nothing else waits on it.

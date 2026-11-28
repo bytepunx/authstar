@@ -6,20 +6,56 @@ title: signet_disconnect kills the subshell, not kubectl, so a kluster script's 
 status: backlog
 owner: bytepunx
 created: 2026-11-27T23:23:53Z
-updated: 2026-11-27T23:23:53Z
+updated: 2026-11-27T23:54:16Z
 transitions: []
-tags: []
+tags: [scripts, kluster, signet]
+topics: [kluster, testing]
+touches: [scripts/lib-kluster.sh, scripts/kluster-signet-forward.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/issues/I-0043-signet-disconnect-kills-the-subshell-not-kubectl-so-a-kluster-script-s-signet.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 111
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 106
+          output: 11040
+          cache_read: 3892947
+          cache_write: 224636
+          cost: 2.1529
+    - kind: orchestrator
+      seconds: 34
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 20
+          output: 166
+          cache_read: 691428
+          cache_write: 86563
+          cost: 0.8587
 draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 4m
     by: flai
     at: 2026-11-27T23:23:53Z
+  value: 10
+  by: planner-S-0046
+  at: 2026-11-27T23:54:16Z
+forecast:
+  duration: 52m
+  delivery: 2026-11-28T18:19:00Z
+  basis: "flai forecast: median 345 s per unit of size over 3 done remediation stories in the medium band, times size 9 (2 criteria, 7 touches), 15th in the pull order."
+  by: planner-S-0046
+  at: 2026-11-27T23:54:16Z
 ---
 # S-0046 signet_disconnect kills the subshell, not kubectl, so a kluster script's signet port-forward outlives it
 
@@ -32,7 +68,32 @@ This story remediates [I-0043](../../../design/issues/I-0043-signet-disconnect-k
 - [ ] I-0043 is closed with `flai issue close I-0043 --reason` saying what fixed it
 
 ## Tasks
+- T-0205 signet_connect backgrounds kubectl itself, so signet_disconnect stops the port-forward and reaps it
+- T-0206 A test with a fake kubectl reproduces I-0043: no port-forward outlives signet_disconnect
+- T-0207 Close I-0043 saying the port-forward is now kubectl's own PID
 
 ## Notes
 
 Cost of delay inputs set by flai from I-0043. time_lost_per_cycle 4m: 5m per occurrence × 1 occurrence ÷ 1.3 cycles of 168h (first reported 2026-11-18T13:07:24Z, 9.4 days before this story).
+
+### Planning
+
+Proposed fix, from I-0043's instance: `signet_connect` backgrounds `kubectl` itself rather than the `kc` function, so `$!` is kubectl's PID, and `signet_disconnect` kills and then `wait`s for it. The dry-run path keeps `kc`, which backgrounds nothing.
+
+Touches. The story declared none, so `flai touches suggest S-0046 scripts/lib-kluster.sh` was run from the file the issue names.
+
+| Touch | Source | Why |
+|-------|--------|-----|
+| `scripts/lib-kluster.sh` | design (I-0043) | `signet_connect` and `signet_disconnect` live there (T-0205) |
+| `scripts/kluster-signet-forward.test.sh` | layout | the new test, next to `kluster-teardown.test.sh` (T-0206) |
+| `scripts/test.sh` | layout | the `scripts` project runs each script test (T-0206) |
+| `system-flow.yaml` | layout | the `scripts` tier's `paths` list each script test, as S-0028 added its own (T-0206) |
+| `scripts/README.md` | layout | one row per script (T-0206) |
+| `design/issues/I-0043-…md` | design | closed by criterion 2 (T-0207) |
+| `design/issues/summary.md` | layout | flai rewrites it when an issue closes (T-0207) |
+
+`scripts/kluster-teardown.sh` was suggested by co-change (2 of 5 commits, 40%) but left out. It and `scripts/kluster-signet.sh` only call `signet_disconnect` from their EXIT traps, which need no change. No folder touch, and no `after`: the story reads nothing another open story writes.
+
+Forecast. `flai forecast` gave 52m (345 s per unit of size over 3 done remediation stories in the medium band, times size 9). It stands. A one-function fix and one fake-kubectl test is the size of S-0028's teardown fix and test.
+
+Cost of delay. `flai cod` gave 10.00 USD a week, from flai's input of 4m lost per 168h cycle at 150 USD an hour. It stands. Each deploy and teardown leaks one process, and nothing fails yet.

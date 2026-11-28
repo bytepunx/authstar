@@ -9,7 +9,7 @@ date: 2026-11-15
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0038, T-0181]
+cited: [S-0033, S-0038, T-0181, T-0196, TH-0090]
 ---
 
 # D-0052 Golden-path step 4b's 403 on /me/subscription is the signet restart-lock hang (I-0029), outside the story: record an instance and rerun the checks rather than change the branch

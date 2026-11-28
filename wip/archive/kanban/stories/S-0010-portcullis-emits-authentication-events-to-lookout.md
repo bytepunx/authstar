@@ -3,11 +3,11 @@ id: S-0010
 type: story
 nature: feature
 title: Portcullis emits authentication events to lookout
-status: review
+status: done
 parent: E-0003
 owner: alex
 created: 2026-10-21T05:13:43Z
-updated: 2026-11-27T23:42:26Z
+updated: 2026-11-28T00:09:14Z
 transitions:
   - to: ready
     at: 2026-11-09T20:44:52Z
@@ -24,6 +24,9 @@ transitions:
   - to: review
     at: 2026-11-27T23:42:26Z
     by: agent-S-0010
+  - to: done
+    at: 2026-11-28T00:09:14Z
+    by: alex
 blocked:
   - from: 2026-11-10T06:02:55Z
     until: 2026-11-13T12:32:48Z
@@ -86,7 +89,7 @@ Every login attempt, success, failure, and logout at portcullis is posted to loo
 ## Acceptance criteria
 - [x] Portcullis has a lookout client configured from signet, posting events asynchronously so a slow or down lookout never delays a request
 - [x] Lookout accepts the server-side `auth.*` event types alongside `client.*`, validated against ADR-0058
-- [ ] Chronicle's auth-funnel report returns non-zero counts for a login driven through the integration harness
+- [x] Chronicle's auth-funnel report returns non-zero counts for a login driven through the integration harness
 - [x] Rust and Node tests cover the emitter and the new event types; `design/system/overview.md` loses the dotted edge
 
 ## Tasks

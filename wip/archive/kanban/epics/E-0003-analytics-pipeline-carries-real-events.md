@@ -3,10 +3,10 @@ id: E-0003
 type: epic
 nature: feature
 title: Analytics pipeline carries real events
-status: review
+status: done
 owner: alex
 created: 2026-10-21T05:12:30Z
-updated: 2026-11-27T23:42:26Z
+updated: 2026-11-28T00:09:14Z
 transitions:
   - to: ready
     at: 2026-10-21T05:13:56Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-11-27T23:42:26Z
     by: agent-S-0010
+  - to: done
+    at: 2026-11-28T00:09:14Z
+    by: alex
 tags: []
 usage:
   source: sum
@@ -102,3 +105,4 @@ From the 2026-10-20 audit: lookout to RabbitMQ to chronicle is wired and tested,
 - 2026-10-21T05:13:56Z: moved to ready: follows S-0009, which moved to ready
 - 2026-11-06T17:53:46Z: moved to in-progress: follows S-0009, which moved to in-progress
 - 2026-11-27T23:42:26Z: moved to review: follows S-0010, which moved to review
+- 2026-11-28T00:09:14Z: moved to done: follows S-0010, which moved to done

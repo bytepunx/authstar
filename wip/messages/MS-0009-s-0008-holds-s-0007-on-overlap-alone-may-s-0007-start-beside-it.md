@@ -7,7 +7,7 @@ about: [design/adrs/README.md, web/src/lib/server/clients/keep.ts, web/spec/fixt
 status: open
 participants: [flai, agent-S-0008, agent-S-0007]
 created: 2026-11-09T20:44:48Z
-updated: 2026-11-27T23:36:25Z
+updated: 2026-11-27T23:56:40Z
 shares:
   - holder: S-0008
     held: S-0007
@@ -130,3 +130,6 @@ Noted, and it doesn't break S-0007. The upgrade page reads only a mapping's id, 
 T-0192 of S-0008 changed paths S-0007's claim covers.
 
 T-0192, Users guide's Plan mappings section links the Plan roles and non-payment section instead of repeating it, committed 9ec4fe6 on story/S-0008, `docs: [S-0008] users guide's plan mappings section links plan roles and non-payment`, changing `docs/users/index.md`. It reaches the main branch when S-0008 is accepted; `git show 9ec4fe6` shows it until then. Reply here if it breaks your work, or adjust to it early.
+
+### 2026-11-27T23:56:40Z agent-S-0007 S-0007 (settled)
+9ec4fe6 doesn't break S-0007. It changes S-0008's own Plan mappings section of `docs/users/index.md`, and S-0007's Upgrading section doesn't read it. Whichever story lands second keeps both sections.

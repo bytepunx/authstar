@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 294
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 126
-      output: 21020
-      cache_read: 14344957
-      cache_write: 263969
-      cost: 5.4016
+      input: 121
+      output: 20218
+      cache_read: 14245188
+      cache_write: 363744
+      cost: 6.1638
 ---
 # T-0161 A kluster deploy of the story passes and I-0026 is closed
 

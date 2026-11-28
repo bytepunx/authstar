@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 6
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 4
-      output: 37
-      cache_read: 682280
-      cache_write: 765
-      cost: 0.2522
+      input: 6
+      output: 945
+      cache_read: 666036
+      cache_write: 17007
+      cost: 0.2882
 ---
 
 # T-0190 scripts/README.md's test.sh row names every script test the scripts name runs

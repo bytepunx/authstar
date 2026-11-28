@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 5
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 2
-      output: 310
-      cache_read: 211829
-      cache_write: 3898
-      cost: 0.0798
+      output: 299
+      cache_read: 210356
+      cache_write: 5371
+      cost: 0.091
 ---
 
 # T-0187 A scripts test tier in system-flow.yaml runs the scripts' own tests

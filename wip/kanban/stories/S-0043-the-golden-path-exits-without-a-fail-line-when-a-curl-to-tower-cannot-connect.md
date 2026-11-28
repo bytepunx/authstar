@@ -6,20 +6,56 @@ title: The golden path exits without a FAIL line when a curl to tower cannot con
 status: backlog
 owner: bytepunx
 created: 2026-11-21T17:33:04Z
-updated: 2026-11-21T17:33:04Z
+updated: 2026-11-27T23:55:09Z
 transitions: []
-tags: []
+tags: [integration, harness]
+topics: [testing]
+touches: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, scripts/harness-config.test.mjs, scripts/README.md, integration/README.md, design/issues/I-0032-the-golden-path-exits-without-a-fail-line-when-a-curl-to-tower-cannot-connect.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 56
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 33
+          output: 6603
+          cache_read: 1476627
+          cache_write: 56988
+          cost: 0.8611
+    - kind: orchestrator
+      seconds: 41
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 26
+          output: 241
+          cache_read: 850658
+          cache_write: 121028
+          cost: 1.072
 draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
     by: flai
     at: 2026-11-21T17:33:04Z
+  value: 37.5
+  by: planner-S-0043
+  at: 2026-11-27T23:55:09Z
+forecast:
+  duration: 1h15m
+  delivery: 2026-11-28T18:40:00Z
+  basis: "flai forecast's 52m (345 s per unit over 3 medium remediation stories, size 9), plus about 20m for a kluster deploy and checks run on s-0043 to show the golden path still passes; 12th in the pull order."
+  by: planner-S-0043
+  at: 2026-11-27T23:55:09Z
 ---
 # S-0043 The golden path exits without a FAIL line when a curl to tower cannot connect, so its log stops mid-step
 
@@ -32,7 +68,33 @@ This story remediates [I-0032](../../../design/issues/I-0032-the-golden-path-exi
 - [ ] I-0032 is closed with `flai issue close I-0032 --reason` saying what fixed it
 
 ## Tasks
+- T-0208 The golden path logs a FAIL line naming the step and exit code of any command that stops it
+- T-0210 The harness tier reproduces I-0032: a curl that cannot connect inside a step ends in a FAIL line
+- T-0211 Document the golden path's failure line and close I-0032
 
 ## Notes
 
 Cost of delay inputs set by flai from I-0032. time_lost_per_cycle 15m: 15m per occurrence × 1 occurrence ÷ 1 cycle of 168h (first reported 2026-11-14T11:48:43Z, 7.2 days before this story).
+
+### Planning
+
+Proposed fix, from I-0032's instance: an `ERR` trap in `integration/scripts/lib.sh`, which `scenario-golden-path.sh` installs, logs `FAIL: <step>: <command> exited <code> (line <n>)` for any command the scenario does not guard, then exits. A `step` helper records the current step's name. This covers every unguarded command, the Dex login's `curl`s and the `kubectl exec` calls too, not only the calls to tower. It is preferred over `|| true` on each `curl`, which would cover only the calls edited. A cluster-free case in the harness tier reproduces the issue.
+
+Touches, all files, no folder:
+
+| Path | Source | Why |
+|------|--------|-----|
+| `integration/scripts/scenario-golden-path.sh` | design | I-0032 names it; installs the trap and names each step (T-0208) |
+| `integration/scripts/lib.sh` | layout | the scenario's shared helpers; `step` and `trap_step_failure` go here (T-0208) |
+| `scripts/harness-config.test.mjs` | layout | the harness tier, which `integration/scripts/**` selects; the reproducing case goes here, so `scripts/test.sh` and the manifest's tiers stay as they are (T-0210) |
+| `scripts/README.md` | layout | that test's row (T-0210) |
+| `integration/README.md` | co-change | 5 of the 12 commits that changed the scenario changed it; its "Golden-path scenario" section describes the failure line (T-0211) |
+| `design/issues/I-0032-…md`, `design/issues/summary.md` | design | criterion 2's `flai issue close` writes them (T-0211) |
+
+`flai touches suggest` also listed `integration/scripts/deploy-local.sh` (2 of 12 commits). It is left out because the fix does not change how a local deploy runs.
+
+The story has no `after`. S-0007, S-0010, and T-0066 touch `scenario-golden-path.sh` and `integration/README.md` too; a trial merge judges that overlap.
+
+Forecast: 1h15m, against `flai forecast`'s 52m (345 s per unit of size over 3 medium remediation stories, times size 9). The 23m added covers a kluster deploy and checks run on `s-0043`, to show the scenario still passes with the trap in place. Delivery is moved by the same amount, to 2026-11-28T18:40Z.
+
+Cost of delay: 37.50 USD a week, as `flai cod` works it out from the operator's input of 15m lost per 168h cycle at 150 USD an hour. It stands as computed.

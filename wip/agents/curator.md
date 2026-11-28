@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 33.8953
-accrued_seconds: 3496
-tasks_completed: 23
-last_run: 2026-11-27T23:29:13Z
+accrued_cost: 35.3915
+accrued_seconds: 3668
+tasks_completed: 24
+last_run: 2026-11-27T23:54:07Z
 ---
 
 # Curator activity
@@ -195,3 +195,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0055, D-0067, D-0072
 - Seconds: 121
 - Cost: 1.1397 USD, estimated
+
+### 2026-11-27T23:54:07Z
+
+- Summary: I wrote D-0073 and D-0074, merged S-0031 into D-0067, D-0072, D-0001 and D-0034, absorbed D-0001 and D-0034 by `design/system/overview.md` § Cross-cutting, and `flai digest compact` compacted nothing. All 11 harvest candidates came from S-0031's narrative:
+- Trigger: accepted S-0031
+- Items: D-0001, D-0027, D-0034, D-0048, D-0052, D-0060, D-0067, D-0072, D-0073, D-0074
+- Seconds: 172
+- Cost: 1.4962 USD, estimated

@@ -3,11 +3,11 @@ id: T-0066
 type: task
 nature: feature
 title: Golden path opens the upgrade page, starts a test-mode checkout, and delivers checkout.session.completed
-status: in-progress
+status: done
 parent: S-0007
 owner: bytepunx
 created: 2026-11-06T18:10:00Z
-updated: 2026-11-27T23:38:07Z
+updated: 2026-11-27T23:56:30Z
 transitions:
   - to: ready
     at: 2026-11-27T23:37:30Z
@@ -15,10 +15,25 @@ transitions:
   - to: in-progress
     at: 2026-11-27T23:37:31Z
     by: agent-S-0007
+  - to: done
+    at: 2026-11-27T23:56:19Z
+    by: agent-S-0007
 stream: S-0007
 tags: [integration]
-touches: [integration/scripts/scenario-golden-path.sh, integration/scripts/provision.sh, integration/README.md, integration/manifests/16-web.yaml, integration/config/authstar/web.yaml]
+touches: [integration/scripts/scenario-golden-path.sh, integration/README.md, integration/manifests/16-web.yaml, integration/config/authstar/web.yaml, design/issues/I-0022-recording-an-issue-grows-a-story-s-claim-to-the-generated-design-issues-summary.md]
 after: [T-0051, T-0055, T-0061]
+usage:
+  source: log
+  seconds: 1128
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 190
+      output: 956
+      cache_read: 21156395
+      cache_write: 200672
+      cost: 8.6296
 ---
 # T-0066 Golden path opens the upgrade page, starts a test-mode checkout, and delivers checkout.session.completed
 
