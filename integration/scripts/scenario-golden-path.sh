@@ -31,8 +31,11 @@
 #   - the hosted upgrade page (step 4c, S-0007): step 2's session cookie
 #     through portcullis, so web verifies the forwarded token at the tenant's
 #     JWKS host (manifests/16-web.yaml's TLS front); with a Stripe test-mode
-#     key in STRIPE_LIVE_TEST_SECRET_KEY it also starts a real test-mode
-#     Checkout session and delivers its checkout.session.completed
+#     key in STRIPE_LIVE_TEST_SECRET_KEY it also sets keep's Stripe key
+#     through web's billing settings form, waits for keep's
+#     signet-coordinated restart (lib.sh's wait_for_signet_restart), starts a
+#     real test-mode Checkout session, and delivers its
+#     checkout.session.completed
 #   - chronicle: no event is posted by the script. The auth-funnel events
 #     are the ones portcullis posts to lookout for step 2's real login
 #     (lookoutUpstream in config/authstar/portcullis.yaml, S-0010), carried
@@ -567,16 +570,28 @@ else
   if [[ -z "$stripe_ready" ]]; then
     skip "upgrade checkout, webhook, and subscription -- STRIPE_LIVE_TEST_SECRET_KEY is not an exported sk_test_/rk_test_ key, so keep's stripe-secret-key-acme stays the placeholder Stripe refuses (README.md, golden-path step 4c)"
   else
-    (umask 077 && printf 'user = "%s:"\n' "$stripe_key" > "$WORKDIR/stripe-curl.conf")
+    (umask 077 && printf 'user = "%s:"\n' "$stripe_key" > "$WORKDIR/stripe-curl.conf" \
+      && printf '%s' "$stripe_key" > "$WORKDIR/stripe-key")
     unset stripe_key
 
-    # Keep already holds this key: the deploy pushed it into keep's bundle as
-    # stripe-secret-key-acme (lib-secrets.sh takes an exported sk_test_/rk_test_
-    # STRIPE_LIVE_TEST_SECRET_KEY, TH-0100). Setting it through web's billing
-    # settings form waits on I-0048: keep's stripe-config push writes a path
-    # signet refuses. A deploy that did not see the key leaves the placeholder,
-    # and the checkout below fails at Stripe.
-    log "keep's stripe-secret-key-acme comes from the deploy's STRIPE_LIVE_TEST_SECRET_KEY (lib-secrets.sh; the billing-settings form waits on I-0048)"
+    # Keep takes the key through web's billing settings form, as an admin
+    # sets it. Keep checks it against Stripe, pushes it to its own signet
+    # bundle at secrets/<namespace>/keep/ (I-0048), and restarts under
+    # signet's restart lock: wait for that before the plan mapping and checkout.
+    keep_since="$(restart_since)"
+    keep_mark="$(restart_mark "$AUTHSTAR_NAMESPACE" keep)"
+    config_response="$(web_action /billing/stripe-config \
+      --data-urlencode "secretKey@${WORKDIR}/stripe-key" \
+      --data-urlencode "webhookSecret=${KEEP_WEBHOOK_SECRET}")"
+    rm -f "$WORKDIR/stripe-key"
+    config_result="$(echo "$config_response" | sed '$d' | json_field 'd.get("type")')"
+    if [[ "$config_result" == "success" ]]; then
+      pass "keep takes the test-mode Stripe key through web's billing settings (keep validated it with Stripe and pushed it to its signet bundle)"
+    else
+      fail "keep's Stripe key through web's billing settings (HTTP $(echo "$config_response" | tail -1)): $(echo "$config_response" | sed '$d' | head -c 300)"
+    fi
+    wait_for_signet_restart "$AUTHSTAR_NAMESPACE" keep "$keep_mark" "$keep_since"
+    refresh_port_forward keep "$KEEP_LOCAL_PORT" 8080
 
     # A test-mode recurring price, found by its lookup key, else made once.
     price_id="$(stripe_api GET /prices -G --data-urlencode "lookup_keys[]=${UPGRADE_PRICE_LOOKUP_KEY}" -d active=true \

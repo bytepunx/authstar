@@ -400,11 +400,12 @@ databases, not asserted:
 
 ### Waiting for the restarts the golden path sets off
 
-Two steps change signet bundles, and each workload whose bundle changes restarts under signet's fleet-wide restart lock. A step that ran inside such a restart failed: the login's callback answered 500, chronicle's report answered 401, or tower encrypted the invite with a key herald no longer held ([I-0035](../design/issues/I-0035-golden-path-s-login-races-tower-s-restart-after-tenant-provisioning-changes-its.md)). So the scenario waits for each restart it sets off before the next step:
+Three steps change signet bundles, and each workload whose bundle changes restarts under signet's fleet-wide restart lock. A step that ran inside such a restart failed: the login's callback answered 500, chronicle's report answered 401, or tower encrypted the invite with a key herald no longer held ([I-0035](../design/issues/I-0035-golden-path-s-login-races-tower-s-restart-after-tenant-provisioning-changes-its.md)). So the scenario waits for each restart it sets off before the next step:
 
 | Step | Changes the bundles of | Waits before |
 |------|------------------------|--------------|
 | 1, provisioning and the tenant's domain | tower, portcullis | step 2's login |
+| 4c, keep's Stripe key through web's billing settings | keep | step 4c's plan mapping and checkout |
 | 5, herald's key rotation | herald, tower | step 5's invite |
 
 Before the step it takes each workload's restart mark (`restart_mark` in [`scripts/lib.sh`](scripts/lib.sh)): its pod's name and restart count. After it, `wait_for_signet_restart` counts the restart as begun when the mark changes, a container stops being Ready, or the workload logs its restart-lock line. It then waits until the mark has changed and the pod is Ready, and starts the step's port-forwards again where they died. When no restart begins within the settle window, as on a rerun that changes no bundle, it goes on. Each wait logs a `restart wait:` line with its outcome and duration.
@@ -669,7 +670,7 @@ After step 4b, the scenario drives the hosted upgrade page ([ADR 0065](../design
 |-------|--------------|-------------|
 | The upgrade page | no | `GET /_authstar/upgrade` answers 200 with web's plan list, not its notice that the account could not be confirmed |
 | The return pages | no | `GET /_authstar/upgrade/success` and `/cancelled` render |
-| Keep's Stripe key | yes | The deploy has already pushed the test-mode key into keep's bundle as `stripe-secret-key-acme` (see below), so the step sets nothing. Setting it through web's billing settings form (`/billing/stripe-config`) waits on [I-0048](../design/issues/I-0048-keep-s-stripe-config-patch-cannot-write-its-signet-bundle-it-pushes-secrets-key.md): keep's stripe-config push writes a path signet refuses |
+| Keep's Stripe key | yes | Web's billing settings form (`/billing/stripe-config`), posted as acme's first admin, answers success: keep checks the test-mode key with Stripe and pushes it, with the webhook secret step 4 signs with, to its own signet bundle at `secrets/<namespace>/keep/stripe-secret-key-acme.yaml` ([I-0048](../design/issues/I-0048-keep-s-stripe-config-patch-cannot-write-its-signet-bundle-it-pushes-secrets-key.md)). Keep restarts under signet's restart lock, and the step waits for it before the plan mapping and checkout |
 | The plan's role | yes | Tower defines the application role `golden-path-pro` on `chronicle` through its operator tree (`/operator/tenants/acme/role-definitions`, with step 1's operator token and `X-Operator-Actor`), once. Tower holds no `chronicle` application until the step makes it there too, with the host `config/authstar/portcullis.yaml` gives it. Tower's create pushes nothing to portcullis; it publishes `application.created` and `roleDefinition.created`, which keep's reference cache consumes (ADR 0047) |
 | A plan to buy | yes | A recurring test-mode price, found by its lookup key `authstar-golden-path-monthly` or made once ($10.00 a month), and an active plan mapping `Golden path pro` on it granting `chronicle:golden-path-pro`, made through web's plan-mapping form unless the upgrade page lists it already. Keep refuses the role until its cache has learned it, so the create is tried again every 3 seconds until keep takes it, or fails after `UPGRADE_ROLE_WAIT_SECONDS` (90). The page lists the plan with its price |
 | Choosing the plan | yes | A plain form POST answers a 303 to a `cs_test_` session on `https://checkout.stripe.com`, which keep created. Stripe's session names the account's scope and returns to `https://acme.authstar.app/_authstar/upgrade/success` |
@@ -681,15 +682,14 @@ After step 4b, the scenario drives the hosted upgrade page ([ADR 0065](../design
 
 A run that stops before its cleanup leaves the role granted and logs that on the next run, whose grant check then cannot tell its own grant from the earlier one. Tower's operator revoke cannot clear it: keep publishes a role's scope as the bare application slug, `"chronicle"`, while tower compares an operator revoke's scope as `{application: "chronicle"}`, so the two never match. Delivering the cleanup's `customer.subscription.deleted` is what removes it.
 
-The Stripe checks need a Stripe test-mode key in `STRIPE_LIVE_TEST_SECRET_KEY` (`sk_test_` or `rk_test_`), the variable keep's live tier reads (`keep/TESTING.md`). Both the deploy and the scenario need it exported. [`scripts/lib-secrets.sh`](scripts/lib-secrets.sh) puts it in place of keep's placeholder `stripe-secret-key-acme` when the deploy pushes the namespace's bundles, and the scenario calls Stripe's test-mode API with it. It is never written to the checkout or to the namespace's flai state:
+The Stripe checks need a Stripe test-mode key in `STRIPE_LIVE_TEST_SECRET_KEY` (`sk_test_` or `rk_test_`), the variable keep's live tier reads (`keep/TESTING.md`). Only the scenario needs it exported: it gives keep the key through web's billing settings form, as a tenant admin would, and calls Stripe's test-mode API with it. The deploy does not read it, and pushes [`scripts/lib-secrets.sh`](scripts/lib-secrets.sh)'s placeholder `stripe-secret-key-acme` into keep's bundle. The key is never written to the checkout or to the namespace's flai state:
 
 ```sh
 export STRIPE_LIVE_TEST_SECRET_KEY
-flai kluster deploy S-0007
-flai kluster exec S-0007 -- integration/scripts/scenario-golden-path.sh
+flai kluster exec S-0052 -- integration/scripts/scenario-golden-path.sh
 ```
 
-Without it, keep's `stripe-secret-key-acme` stays `lib-secrets.sh`'s placeholder, which Stripe refuses, and the step skips the Stripe checks with a line naming the variable. A deploy that did not see the key while the scenario did leaves keep with the placeholder, and the checkout check fails at Stripe. A key with any other prefix is never used, so the step never calls live Stripe. The key reaches `curl` through a file under the script's temporary directory, never its arguments or its output.
+Without it, keep's `stripe-secret-key-acme` stays the placeholder, which Stripe refuses, and the step skips the Stripe checks with a line naming the variable. A key with any other prefix is never used, so the step never calls live Stripe. The key reaches `curl` through files under the script's temporary directory, never its arguments or its output, and the one the form post reads is removed once the post returns.
 
 ## Not yet done
 

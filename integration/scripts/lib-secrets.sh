@@ -101,15 +101,6 @@ SECRET_VALUE__keep__rabbitmqUrl='amqp://keep:d12bd135729e664f68d704b16400db0e8aa
 # ever writes to its own bundle, so it authenticates with its own workload SVID
 # and needs no CreatePolicy grant at all.
 SECRET_VALUE__keep__stripe_secret_key_acme='sk_test_51PlaceholderAcmeDevKeyDoNotUseInProd00000000'
-# A Stripe test-mode key exported as STRIPE_LIVE_TEST_SECRET_KEY, the variable
-# keep's live tier reads, replaces the placeholder, so golden-path step 4c can
-# start a real test-mode checkout (S-0007, TH-0100). Only an sk_test_/rk_test_
-# key is taken, so a live key never reaches the harness. The value comes from
-# the environment of whatever sources this file (the deploy's push); it is
-# never written here or to the namespace's state.
-case "${STRIPE_LIVE_TEST_SECRET_KEY:-}" in
-  sk_test_*|rk_test_*) SECRET_VALUE__keep__stripe_secret_key_acme="$STRIPE_LIVE_TEST_SECRET_KEY" ;;
-esac
 SECRET_VALUE__keep__stripe_webhook_secret_acme='whsec_PlaceholderAcmeDevWebhookSigningSecret0000'
 # ADR 0102: KEEP_CREDENTIAL_SALT moves from a hardcoded 'keep-dev-salt'
 # literal in hash.ts (justified there by an ADR 0079 citation this ADR
