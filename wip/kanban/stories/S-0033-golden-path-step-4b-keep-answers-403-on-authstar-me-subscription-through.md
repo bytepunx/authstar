@@ -6,7 +6,7 @@ title: "Golden path step 4b: keep answers 403 on /_authstar/me/subscription thro
 status: backlog
 owner: bytepunx
 created: 2026-11-15T07:19:35Z
-updated: 2026-11-28T03:26:06Z
+updated: 2026-11-28T04:09:42Z
 transitions: []
 tags: [keep, portcullis, integration]
 topics: [keep, portcullis, integration, kluster, testing]
@@ -47,7 +47,6 @@ usage:
           cache_read: 676885
           cache_write: 100068
           cost: 0.861
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -62,6 +61,9 @@ forecast:
   basis: "Its own forecast of 2h; 3rd in the pull order with an in-progress limit of 4, behind S-0029 and S-0032."
   by: flai
   at: 2026-11-28T03:26:06Z
+finalized:
+  by: alex
+  at: 2026-11-28T04:09:42Z
 ---
 # S-0033 Golden path step 4b: keep answers 403 on /_authstar/me/subscription through portcullis, intermittently, on a namespace's first checks run
 
