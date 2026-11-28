@@ -6,7 +6,7 @@ title: The golden path exits without a FAIL line when a curl to tower cannot con
 status: backlog
 owner: bytepunx
 created: 2026-11-21T17:33:04Z
-updated: 2026-11-28T01:22:59Z
+updated: 2026-11-28T03:26:06Z
 transitions: []
 tags: [integration, harness]
 topics: [testing]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-11-27T23:55:09Z
 forecast:
   duration: 1h15m
-  delivery: 2026-12-03T08:56:00Z
-  basis: "Its own forecast of 1h15m; 11th in the pull order with an in-progress limit of 4, behind S-0007, S-0029, S-0032, S-0033, S-0034, S-0035, S-0036, S-0037, S-0040, S-0041 and S-0042."
+  delivery: 2026-12-03T07:48:00Z
+  basis: "Its own forecast of 1h15m; 11th in the pull order with an in-progress limit of 4, behind S-0029, S-0032, S-0033, S-0034, S-0035, S-0036, S-0037, S-0040, S-0041 and S-0042."
   by: flai
-  at: 2026-11-28T01:22:59Z
+  at: 2026-11-28T03:26:06Z
 ---
 # S-0043 The golden path exits without a FAIL line when a curl to tower cannot connect, so its log stops mid-step
 
