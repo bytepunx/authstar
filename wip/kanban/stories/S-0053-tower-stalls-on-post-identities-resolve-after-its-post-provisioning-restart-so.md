@@ -6,7 +6,7 @@ title: Tower stalls on POST /identities/resolve after its post-provisioning rest
 status: ready
 owner: alex
 created: 2026-11-28T04:36:13Z
-updated: 2026-11-28T04:54:16Z
+updated: 2026-11-28T05:14:09Z
 transitions:
   - to: ready
     at: 2026-11-28T04:53:00Z
@@ -61,10 +61,10 @@ cost_of_delay:
   at: 2026-11-28T04:46:27Z
 forecast:
   duration: 2h
-  delivery: 2026-12-04T19:26:00Z
-  basis: "Its own forecast of 2h; 6th in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048, S-0055, S-0056, S-0057, S-0058 and S-0059."
+  delivery: 2026-12-04T14:31:00Z
+  basis: "Its own forecast of 2h; 4th in the pull order with an in-progress limit of 4, behind S-0043, S-0048, S-0055, S-0056, S-0057, S-0058 and S-0059."
   by: flai
-  at: 2026-11-28T04:54:16Z
+  at: 2026-11-28T05:14:09Z
 finalized:
   by: alex
   at: 2026-11-28T04:53:00Z
