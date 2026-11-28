@@ -1,6 +1,6 @@
 ---
 title: Tech Stack Reference
-updated: 2026-11-14
+updated: 2026-11-27
 status: active
 topics: [all]
 ---
@@ -128,6 +128,15 @@ What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this 
 SvelteKit 3 on Svelte 5 and TypeScript, tested with vitest and Playwright, styled with
 Tailwind, with the Web Component widget package as a separate build target: see
 [sveltekit.md](sveltekit.md).
+
+**Charts** (web's Analytics section and Overview tile, ADR 0059, ADR 0061): no charting
+library. `ActiveUsersChart.svelte` and `AuthFunnelChart.svelte` under
+`web/src/lib/components/` draw plain SVG from plain props. Two simple charts, a line with
+its sparkline and grouped bars, need no dependency; SVG renders server-side, the component
+tests render it in jsdom with no canvas, the widget bundle (`vite.widgets.config.ts`) gains
+nothing, and npm 12's `allowScripts` needs no new approval. Alternatives considered:
+LayerChart, rejected because it pulls in d3 modules for two charts; Chart.js, rejected
+because it draws on a canvas and renders nothing server-side.
 
 ## Installing
 
