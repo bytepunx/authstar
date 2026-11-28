@@ -33,9 +33,8 @@ use p256::pkcs8::{EncodePrivateKey, LineEnding};
 use p256::SecretKey;
 use serde_json::json;
 use tower::ServiceExt;
-use wiremock::matchers::{
-    body_json, body_string_contains, header as header_matcher, method, path, query_param,
-};
+use wiremock::matchers::{body_json, method, path};
+use wiremock::matchers::{body_string_contains, header as header_matcher, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 // ---------------------------------------------------------------------------------------------
