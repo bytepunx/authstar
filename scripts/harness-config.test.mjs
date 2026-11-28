@@ -10,10 +10,17 @@
 // repository, adds a field the checkout's portcullis.yaml lacks, and runs the
 // push with KLUSTER_DRY_RUN=1, which prints each bundle's config and secret
 // names, never a secret's value, and touches no cluster and no network.
+//
+// It also reproduces I-0032: a curl that cannot connect inside a golden-path
+// step, run under integration/scripts/lib.sh's trap_step_failure, ends in a
+// FAIL line naming the step and curl's exit code, where the scenario used to
+// exit with no FAIL line at all. It runs curl against a closed port on the
+// loopback, and checks that scenario-golden-path.sh installs the trap.
 // Run: node --test scripts/harness-config.test.mjs
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
+import { createServer } from 'node:net'
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
@@ -140,4 +147,77 @@ test('no harness script reads a SOPS file from the checkout', () => {
     }
   }
   assert.deepEqual(found, [], 'a script reads .sops.yaml or secrets/authstar/ from the checkout (I-0042)')
+})
+
+// A loopback port nothing listens on: bound, then closed.
+async function closedPort() {
+  const server = createServer()
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const { port } = server.address()
+  await new Promise((resolve) => server.close(resolve))
+  return port
+}
+
+// The first command on PATH of those named that is missing, or none.
+function missing(...commands) {
+  return commands.find((c) => spawnSync('sh', ['-c', 'command -v "$1"', 'sh', c], { stdio: 'ignore' }).status !== 0)
+}
+
+// runStep runs body in bash under set -euo pipefail, with lib's step and
+// trap_step_failure in place, and answers its exit status and stderr.
+function runStep(lib, body, env) {
+  const script = `set -euo pipefail\nsource "$1"\ntrap_step_failure\nstep "1/6: tenant provisioning"\n${body}\necho unreached >&2\n`
+  const run = spawnSync('bash', ['-c', script, 'golden-path-probe', lib], {
+    encoding: 'utf8',
+    timeout: 20000,
+    env: { PATH: process.env.PATH, ...env },
+  })
+  assert.equal(run.error, undefined, `bash did not run: ${run.error}`)
+  return { status: run.status, stderr: run.stderr }
+}
+
+const lib = join(root, 'integration/scripts/lib.sh')
+const noCurl = missing('bash', 'curl')
+
+test('a curl that cannot connect inside a step ends in a FAIL line naming the step and exit code 7 (I-0032)', { skip: noCurl && `${noCurl} is not on PATH` }, async () => {
+  const port = await closedPort()
+  // As step 1 calls tower: a command substitution at the script's top level.
+  const { status, stderr } = runStep(
+    lib,
+    `provision_response="$(curl -sk --max-time 5 "https://127.0.0.1:$PORT/tenants" -w '\\n%{http_code}')"`,
+    { PORT: String(port) },
+  )
+  assert.equal(status, 7, `the run exited ${status}, not curl's 7; stderr:\n${stderr}`)
+  const fails = stderr.split('\n').filter((l) => l.includes('FAIL:'))
+  assert.equal(fails.length, 1, `want one FAIL line; stderr:\n${stderr}`)
+  assert.match(fails[0], /FAIL: 1\/6: tenant provisioning: provision_response=.*curl .* exited 7 \(line \d+\)$/)
+  assert.ok(!stderr.includes('unreached'), 'the run went on past the failed curl')
+})
+
+test('a failed curl inside a function logs its command as written, never a token it sends (I-0032)', { skip: noCurl && `${noCurl} is not on PATH` }, async () => {
+  const port = await closedPort()
+  const token = `probe-${randomBytes(12).toString('hex')}`
+  const { status, stderr } = runStep(
+    lib,
+    `call_tower() { local out; out="$(curl -sk --max-time 5 -H "Authorization: Bearer \${TOKEN}" "https://127.0.0.1:$PORT/accounts")"; }\ncall_tower`,
+    { PORT: String(port), TOKEN: token },
+  )
+  assert.equal(status, 7, `the run exited ${status}, not curl's 7; stderr:\n${stderr}`)
+  const fails = stderr.split('\n').filter((l) => l.includes('FAIL:'))
+  assert.equal(fails.length, 1, `want one FAIL line; stderr:\n${stderr}`)
+  assert.match(fails[0], /FAIL: 1\/6: tenant provisioning: out=.*\$\{TOKEN\}.* exited 7 \(line \d+\)$/)
+  assert.ok(!stderr.includes(token), 'the FAIL line printed the token')
+  assert.ok(!stderr.includes('unreached'), 'the run went on past the failed curl')
+})
+
+test('scenario-golden-path.sh installs the step trap and names every step through step (I-0032)', () => {
+  const lines = readFileSync(join(root, 'integration/scripts/scenario-golden-path.sh'), 'utf8').split('\n')
+  const code = (l) => !/^\s*#/.test(l)
+  const strict = lines.findIndex((l) => code(l) && /^\s*set -euo pipefail\b/.test(l))
+  const trap = lines.findIndex((l) => code(l) && /^\s*trap_step_failure\s*$/.test(l))
+  assert.notEqual(trap, -1, 'scenario-golden-path.sh does not call trap_step_failure')
+  assert.ok(strict !== -1 && strict < trap, 'scenario-golden-path.sh calls trap_step_failure before set -euo pipefail')
+  const headings = lines.flatMap((l, i) => (code(l) && /^\s*log\s+"step /.test(l) ? [`line ${i + 1}`] : []))
+  assert.deepEqual(headings, [], 'a step heading is logged with log rather than step, so a failure in it names the step before')
+  assert.ok(lines.some((l) => /^step "1\/6: /.test(l)), 'scenario-golden-path.sh names no step 1/6 through step')
 })
