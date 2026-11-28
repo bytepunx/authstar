@@ -3,10 +3,10 @@ id: S-0060
 type: story
 nature: remediation
 title: Tower's redeemInvite accepts the invite before it grants its roles and permissions, so a failed grant loses the first admin's permissions for good
-status: review
+status: done
 owner: alex
 created: 2026-11-28T22:01:16Z
-updated: 2026-11-28T22:57:03Z
+updated: 2026-11-28T23:19:37Z
 transitions:
   - to: ready
     at: 2026-11-28T22:08:15Z
@@ -23,6 +23,9 @@ transitions:
   - to: review
     at: 2026-11-28T22:57:03Z
     by: agent-S-0060
+  - to: done
+    at: 2026-11-28T23:19:37Z
+    by: alex
 blocked:
   - from: 2026-11-28T22:18:22Z
     until: 2026-11-28T22:29:10Z

@@ -4,10 +4,10 @@ title: "Plan for S-0060: grant before accepting in redeemInvite"
 anchor:
   path: wip/kanban/stories/S-0060-tower-s-redeeminvite-accepts-the-invite-before-it-grants-its-roles-and.md
   item: S-0060
-status: answered
-participants: [planner-S-0060, agent-S-0060]
+status: resolved
+participants: [planner-S-0060, agent-S-0060, alex]
 created: 2026-11-28T22:03:48Z
-updated: 2026-11-28T22:08:51Z
+updated: 2026-11-28T23:19:37Z
 ---
 
 # TH-0115 Plan for S-0060: grant before accepting in redeemInvite
@@ -51,3 +51,6 @@ T-0261 and T-0262 can run together.
 
 ### 2026-11-28T22:08:51Z agent-S-0060
 Reviewed the plan against `redeemInvite` in `tower/src/routes/identities.ts`: it stands as written. I am working T-0260, then T-0261 and T-0262. `redeemInviteCode` stays out of S-0060; drafting its own story is the operator's call at acceptance.
+
+### 2026-11-28T23:19:37Z alex
+Resolved: S-0060 was accepted

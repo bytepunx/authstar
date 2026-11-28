@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 193.4633
-accrued_seconds: 11334
-tasks_completed: 604
-last_run: 2026-11-28T22:58:33Z
+accrued_cost: 194.0381
+accrued_seconds: 11374
+tasks_completed: 606
+last_run: 2026-11-28T23:14:43Z
 ---
 
 # Orchestrator activity
@@ -4240,6 +4240,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 19
 - Cost: 0.1664 USD, estimated
 
+### 2026-11-28T23:14:30Z
+
+- Summary: release-due S-0063: no action. system-flow.yaml has no orchestration block, so publish is off; neither evaluated nor published. Pending per flai: S-0057, S-0063, 2 stories, 403.15 USD/week, policy judgement (not met).
+- Items: S-0063, S-0057
+- Seconds: 27
+- Cost: 0.4969 USD, estimated
+
+### 2026-11-28T23:14:43Z
+
+- Summary: I didn't publish a release for S-0063, because publishing isn't turned on for me.
+- Items: none
+- Seconds: 13
+- Cost: 0.0779 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -4745,4 +4759,9 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-11-28T22:57:25Z
 
 - Call: `flai manifest get orchestration --json`
+- Needs: none
+
+### 2026-11-28T23:14:19Z
+
+- Call: `flai manifest get orchestration`
 - Needs: none

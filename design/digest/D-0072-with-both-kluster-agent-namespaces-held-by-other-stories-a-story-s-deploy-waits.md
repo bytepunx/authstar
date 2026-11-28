@@ -2,7 +2,7 @@
 id: D-0072
 title: "With both kluster agent namespaces held by other stories, a story's deploy waits without bound, since review frees none: close a fix on its dry-run test and leave the live report to the review deploy and the acceptance teardown"
 kind: decision
-sources: [S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228, S-0037, T-0204, S-0032, S-0048, S-0043]
+sources: [S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228, S-0037, T-0204, S-0032, S-0048, S-0043, S-0063, T-0269]
 topics: [kluster, integration, testing, workflow]
 paths: [scripts/kluster-teardown.sh, scripts/kluster-teardown.test.sh, integration/README.md, integration/scripts/scenario-golden-path.sh]
 date: 2026-11-27
@@ -32,4 +32,6 @@ S-0032 did the same after a sync. Its narrative records: "Did not redeploy at 4f
 
 S-0043 did the same for its golden-path trap fix (I-0032). Its narrative records: "Closed without a live kluster run, as D-0072 sets out: kluster_deploy refused s-0043 because S-0032, S-0046, and S-0048 hold the agent namespaces. The review's deploy checks the passing path." The trap was proven against a closed port without a cluster, by `scripts/harness-config.test.mjs`. The operator accepted S-0043 on 2026-11-28.
 
-Source: S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228, S-0037, T-0204, S-0032, S-0048, S-0043.
+S-0063 did the same for its keep fix (I-0050, D-0096), though its T-0269 had planned the live run. Its narrative records: "Closed I-0050 without the kluster run T-0269 planned: kluster_deploy refused three times, both agent namespaces held by other stories, one of them blocked on the operator. The behavior spec reproduces I-0050; golden-path step 4c against a real signetd is left to the review's deploy, as the refusal itself directs (story Notes)." The operator accepted S-0063 on 2026-11-28. So a planned live-run task gives way to the review deploy the same way.
+
+Source: S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228, S-0037, T-0204, S-0032, S-0048, S-0043, S-0063, T-0269.

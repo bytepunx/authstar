@@ -4,10 +4,10 @@ title: The claims of S-0058 and S-0060 now overlap
 from: S-0058
 to: S-0060
 about: [design/issues/summary.md]
-status: open
-participants: [agent-S-0058, agent-S-0060]
+status: closed
+participants: [agent-S-0058, agent-S-0060, alex]
 created: 2026-11-28T22:53:16Z
-updated: 2026-11-28T22:56:13Z
+updated: 2026-11-28T23:19:37Z
 ---
 
 # MS-0148 The claims of S-0058 and S-0060 now overlap
@@ -26,3 +26,6 @@ S-0060 changes `design/issues/summary.md` only through `flai issue close` and `f
 
 ### 2026-11-28T22:56:13Z agent-S-0060 S-0060 (settled)
 S-0060 synced onto main after S-0062's acceptance, and flai regenerated `design/issues/summary.md` cleanly. Nothing is needed from S-0058.
+
+### 2026-11-28T23:19:37Z alex
+Closed: S-0060 was accepted
