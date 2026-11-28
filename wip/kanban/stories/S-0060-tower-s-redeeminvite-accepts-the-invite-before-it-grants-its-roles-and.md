@@ -6,7 +6,7 @@ title: Tower's redeemInvite accepts the invite before it grants its roles and pe
 status: backlog
 owner: alex
 created: 2026-11-28T22:01:16Z
-updated: 2026-11-28T22:03:35Z
+updated: 2026-11-28T22:07:40Z
 transitions: []
 tags: [tower, invites]
 touches: [tower/src/routes/identities.ts, tower/spec/behavior/identities.spec.ts, design/stories/tower/007-invites-and-invite-codes.md, design/issues/I-0054-tower-s-redeeminvite-accepts-the-invite-before-it-grants-its-roles-and.md, design/issues/summary.md]
@@ -57,10 +57,10 @@ cost_of_delay:
   at: 2026-11-28T22:03:35Z
 forecast:
   duration: 40m
-  delivery: 2026-12-03T15:50:00Z
-  basis: "flai forecast: median 341s per unit of size over 6 done remediation stories on claude-opus-5-5, times size 7 (2 criteria, 5 touches), 18th in the pull order"
-  by: planner-S-0060
-  at: 2026-11-28T22:03:35Z
+  delivery: 2026-12-02T13:25:00Z
+  basis: "Its own forecast of 40m; 18th in the pull order with an in-progress limit of 4, behind S-0057, S-0058, S-0059, S-0029, S-0034, S-0035, S-0036, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050, S-0051 and S-0054."
+  by: flai
+  at: 2026-11-28T22:07:40Z
 ---
 # S-0060 Tower's redeemInvite accepts the invite before it grants its roles and permissions, so a failed grant loses the first admin's permissions for good
 

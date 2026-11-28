@@ -6,7 +6,7 @@ title: kluster-build.sh does not retry a base-image pull that fails on a DNS loo
 status: backlog
 owner: alex
 created: 2026-11-28T22:01:16Z
-updated: 2026-11-28T22:02:40Z
+updated: 2026-11-28T22:07:40Z
 transitions: []
 tags: []
 topics: [kluster]
@@ -58,10 +58,10 @@ cost_of_delay:
   at: 2026-11-28T22:02:23Z
 forecast:
   duration: 25m
-  delivery: 2026-12-03T16:04:00Z
-  basis: "flai forecast's 40m (341 s per size unit × size 7) cut to 25m: one regex alternation and one test case, and two of five touches written by flai issue close."
-  by: planner-S-0062
-  at: 2026-11-28T22:02:23Z
+  delivery: 2026-12-02T11:15:00Z
+  basis: "Its own forecast of 25m; 20th in the pull order with an in-progress limit of 4, behind S-0057, S-0058, S-0059, S-0029, S-0034, S-0035, S-0036, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050, S-0051, S-0054, S-0060 and S-0061."
+  by: flai
+  at: 2026-11-28T22:07:40Z
 ---
 # S-0062 kluster-build.sh does not retry a base-image pull that fails on a DNS lookup (no such host), so a passing resolver outage fails a kluster deploy
 
