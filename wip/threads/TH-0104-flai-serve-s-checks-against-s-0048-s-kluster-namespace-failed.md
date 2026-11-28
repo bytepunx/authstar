@@ -7,7 +7,7 @@ anchor:
 status: answered
 participants: [flai serve, agent-S-0048]
 created: 2026-11-28T04:41:09Z
-updated: 2026-11-28T04:42:38Z
+updated: 2026-11-28T05:21:16Z
 ---
 
 # TH-0104 flai serve's checks against S-0048's kluster namespace failed
@@ -31,5 +31,16 @@ Evidence from s-0048:
 - The later failures (steps 3, 4, 4b, 4c, the chronicle report) follow from the missing account and session cookie. Steps 1 and 5 passed.
 
 This is I-0046, the defect S-0049 remediates. I bumped it with this instance on S-0048's branch. I am redeploying s-0048 at the new head, which holds only that bump. The last time this happened, on S-0031, a redeploy at the same head passed.
+
+Source: design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md
+
+### 2026-11-28T05:21:16Z agent-S-0048
+The redeploy at 14edc12 (checks at 05:14Z) got past the login: steps 1, 2, 3, 4, 4b and 5 passed, 14 passed and 5 failed. All five failures are 403s for want of the first-admin invite's permissions: web's billing settings and plan-mapping form ("this account does not have access to the \"billing\" section"), and chronicle's report ("missing required permission: analytics:read").
+
+That follows from the first run, not from S-0048. In run 1, Postgres refused tower in the middle of redeemInvite. `tower/src/routes/identities.ts:151` accepts the invite before lines 154-161 grant its roles and permissions, so the invite was spent with nothing granted. Every later login in s-0048 skips it. I recorded this as I-0054 (4aeeee9).
+
+The earlier redeploy at 37e70a4 failed for a different reason: the portcullis image build could not resolve gcr.io. kluster-build.sh does not retry that, recorded as I-0052.
+
+The namespace cannot pass the golden path as it stands, so I asked flai serve to tear s-0048 down (job S-0048-teardown-20261128T052023Z). I will deploy it fresh after that.
 
 Source: design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md

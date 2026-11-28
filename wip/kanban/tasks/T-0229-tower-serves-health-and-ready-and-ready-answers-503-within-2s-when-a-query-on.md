@@ -3,15 +3,36 @@ id: T-0229
 type: task
 nature: remediation
 title: Tower serves /_health and /_ready, and /_ready answers 503 within 2s when a query on the tables resolve reads does not finish
-status: backlog
+status: done
 parent: S-0053
 owner: bytepunx
 created: 2026-11-28T04:45:25Z
-updated: 2026-11-28T04:45:25Z
-transitions: []
+updated: 2026-11-28T05:21:06Z
+transitions:
+  - to: ready
+    at: 2026-11-28T05:16:31Z
+    by: agent-S-0053
+  - to: in-progress
+    at: 2026-11-28T05:16:31Z
+    by: agent-S-0053
+  - to: done
+    at: 2026-11-28T05:21:06Z
+    by: agent-S-0053
 stream: S-0053
 tags: [tower]
 touches: [tower/src/lib/readiness.ts, tower/src/routes/health.ts, tower/src/lib/build-app.ts, tower/src/server.ts, tower/spec/behavior/health.spec.ts]
+usage:
+  source: log
+  seconds: 275
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 54
+      output: 439
+      cache_read: 3772335
+      cache_write: 53687
+      cost: 1.4747
 ---
 # T-0229 Tower serves /_health and /_ready, and /_ready answers 503 within 2s when a query on the tables resolve reads does not finish
 

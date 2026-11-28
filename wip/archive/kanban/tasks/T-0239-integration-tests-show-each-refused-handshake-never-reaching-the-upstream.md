@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 260
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 40
-      output: 291
-      cache_read: 2948922
-      cache_write: 50979
-      cost: 1.156
+      input: 43
+      output: 13004
+      cache_read: 2987533
+      cache_write: 69226
+      cost: 1.3738
 ---
 # T-0239 Integration tests show each refused handshake never reaching the upstream
 

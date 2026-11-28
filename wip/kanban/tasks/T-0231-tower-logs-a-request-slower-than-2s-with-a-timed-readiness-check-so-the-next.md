@@ -3,16 +3,37 @@ id: T-0231
 type: task
 nature: remediation
 title: Tower logs a request slower than 2s with a timed readiness check, so the next stall shows whether Postgres or tower waited
-status: backlog
+status: done
 parent: S-0053
 owner: bytepunx
 created: 2026-11-28T04:45:39Z
-updated: 2026-11-28T04:45:39Z
-transitions: []
+updated: 2026-11-28T05:24:52Z
+transitions:
+  - to: ready
+    at: 2026-11-28T05:16:31Z
+    by: agent-S-0053
+  - to: in-progress
+    at: 2026-11-28T05:21:31Z
+    by: agent-S-0053
+  - to: done
+    at: 2026-11-28T05:24:52Z
+    by: agent-S-0053
 stream: S-0053
 tags: [tower]
 touches: [tower/src/lib/slow-request-log.ts, tower/spec/behavior/slow-request-log.spec.ts, tower/src/lib/build-app.ts]
 after: [T-0229]
+usage:
+  source: log
+  seconds: 197
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 21
+      output: 92
+      cache_read: 1247448
+      cache_write: 17821
+      cost: 0.4877
 ---
 # T-0231 Tower logs a request slower than 2s with a timed readiness check, so the next stall shows whether Postgres or tower waited
 

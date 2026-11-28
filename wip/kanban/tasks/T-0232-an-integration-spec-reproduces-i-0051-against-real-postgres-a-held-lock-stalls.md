@@ -3,16 +3,37 @@ id: T-0232
 type: task
 nature: remediation
 title: "An integration spec reproduces I-0051 against real Postgres: a held lock stalls resolve past 5s while /_ready answers 503 within its bound"
-status: backlog
+status: done
 parent: S-0053
 owner: bytepunx
 created: 2026-11-28T04:45:44Z
-updated: 2026-11-28T04:45:44Z
-transitions: []
+updated: 2026-11-28T05:24:57Z
+transitions:
+  - to: ready
+    at: 2026-11-28T05:16:31Z
+    by: agent-S-0053
+  - to: in-progress
+    at: 2026-11-28T05:21:31Z
+    by: agent-S-0053
+  - to: done
+    at: 2026-11-28T05:24:57Z
+    by: agent-S-0053
 stream: S-0053
 tags: [tower, testing]
 touches: [tower/spec/integration/readiness.integration.spec.ts, tower/TESTING.md]
 after: [T-0229]
+usage:
+  source: log
+  seconds: 197
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 29
+      output: 188
+      cache_read: 1972899
+      cache_write: 27706
+      cost: 0.7711
 ---
 # T-0232 An integration spec reproduces I-0051 against real Postgres: a held lock stalls resolve past 5s while /_ready answers 503 within its bound
 

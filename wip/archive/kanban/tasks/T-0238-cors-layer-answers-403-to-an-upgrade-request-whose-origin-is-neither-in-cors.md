@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 160
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 8
-      output: 87
-      cache_read: 509932
-      cache_write: 7118
-      cost: 0.1993
+      input: 7
+      output: 2241
+      cache_read: 514919
+      cache_write: 11932
+      cost: 0.2368
 ---
 # T-0238 cors_layer answers 403 to an upgrade request whose Origin is neither in cors.origin nor the application's own
 

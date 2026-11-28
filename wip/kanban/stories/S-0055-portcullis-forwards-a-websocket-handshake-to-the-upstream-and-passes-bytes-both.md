@@ -3,11 +3,11 @@ id: S-0055
 type: story
 nature: feature
 title: portcullis forwards a WebSocket handshake to the upstream and passes bytes both ways after its 101
-status: in-progress
+status: review
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:44:15Z
-updated: 2026-11-28T05:10:17Z
+updated: 2026-11-28T05:19:50Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:11Z
@@ -15,9 +15,12 @@ transitions:
   - to: in-progress
     at: 2026-11-28T04:54:19Z
     by: agent-S-0055
+  - to: review
+    at: 2026-11-28T05:19:50Z
+    by: agent-S-0055
 tags: [portcullis]
 topics: [portcullis, rust, websocket]
-touches: [portcullis/crates/authstar-proxy/src/proxy/mod.rs, portcullis/crates/authstar-proxy/src/proxy/websocket.rs, portcullis/crates/authstar-proxy/Cargo.toml, portcullis/Cargo.lock, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/TESTING.md, design/tech/tech-stack.md]
+touches: [portcullis/crates/authstar-proxy/src/proxy/mod.rs, portcullis/crates/authstar-proxy/src/proxy/websocket.rs, portcullis/crates/authstar-proxy/Cargo.toml, portcullis/Cargo.lock, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/TESTING.md, design/tech/tech-stack.md, portcullis/crates/authstar-proxy/src/lib.rs, portcullis/crates/authstar-proxy/src/main.rs]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -25,30 +28,31 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 953
-  estimated: true
-  priced_by: estimate
+  seconds: 1545
+  priced_by: harness
   turns:
     - day: 2026-11-28
-      work: 25
+      ceremony: 1
+      hand_edits: 1
+      work: 47
   models:
     - model: claude-opus-5-5
-      input: 104
-      output: 558
-      cache_read: 6979331
-      cache_write: 224432
-      cost: 2.7759
+      input: 218
+      output: 91961
+      cache_read: 17763319
+      cache_write: 344651
+      cost: 7.7589
   strategic:
     - kind: orchestrator
-      seconds: 15
+      seconds: 30
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 10
-          output: 57
-          cache_read: 308340
-          cache_write: 38474
-          cost: 0.3771
+          input: 18
+          output: 106
+          cache_read: 568197
+          cache_write: 69247
+          cost: 0.6922
 cost_of_delay:
   value: 504.2
   by: planner-E-0006
@@ -71,12 +75,12 @@ A browser or an API client opens a WebSocket to an application through portculli
 
 ## Acceptance criteria
 
-- [ ] A request with `Connection: Upgrade` and `Upgrade: websocket` that the auth gate lets through is forwarded to the upstream that prefix routing (Story 012) picks for its path, keeping `Connection`, `Upgrade`, and the `Sec-WebSocket-*` headers, setting `X-Forwarded-For`, `X-Forwarded-Proto`, and `X-Forwarded-Host` as for a plain request, and carrying the gate's internal JWT as `Authorization: Bearer` in place of any `Authorization` the client sent
+- [x] A request with `Connection: Upgrade` and `Upgrade: websocket` that the auth gate lets through is forwarded to the upstream that prefix routing (Story 012) picks for its path, keeping `Connection`, `Upgrade`, and the `Sec-WebSocket-*` headers, setting `X-Forwarded-For`, `X-Forwarded-Proto`, and `X-Forwarded-Host` as for a plain request, and carrying the gate's internal JWT as `Authorization: Bearer` in place of any `Authorization` the client sent
 - [x] When the upstream answers `101 Switching Protocols`, portcullis answers the client `101` with the upstream's handshake headers, then copies bytes both ways without buffering a message until either side closes; a close or error on one side closes the other, leaving no half-open pair
 - [x] An upstream answer other than `101` reaches the client with its status, headers, and body unchanged; an unreachable upstream answers `502` and a handshake that outlasts the application's `upstream.timeout` answers `504`, as a plain request does
-- [ ] A session-authenticated upgrade and an API-key-authenticated upgrade (`Authorization: Bearer authstar_<id>_<secret>`) each reach the upstream with an internal JWT that the test verifies against the tenant's internal public key, the API-key one carrying `apiKeyId`
-- [ ] Tests in `authstar-proxy` run the real app on a loopback listener against a real WebSocket upstream and exchange messages in both directions, text and binary; the existing plain-request tests still pass unchanged
-- [ ] `portcullis/TESTING.md` lists 011a's handshake and passthrough as implemented, with the tests that cover them, and `design/tech/tech-stack.md` records each dependency the story adds
+- [x] A session-authenticated upgrade and an API-key-authenticated upgrade (`Authorization: Bearer authstar_<id>_<secret>`) each reach the upstream with an internal JWT that the test verifies against the tenant's internal public key, the API-key one carrying `apiKeyId`
+- [x] Tests in `authstar-proxy` run the real app on a loopback listener against a real WebSocket upstream and exchange messages in both directions, text and binary; the existing plain-request tests still pass unchanged
+- [x] `portcullis/TESTING.md` lists 011a's handshake and passthrough as implemented, with the tests that cover them, and `design/tech/tech-stack.md` records each dependency the story adds
 
 ## Tasks
 - T-0234 proxy_handler forwards an upgrade request's handshake to the upstream and relays a non-101 answer unchanged
@@ -112,3 +116,7 @@ Figures:
 
 - Forecast: `flai forecast` gave 34m, 154 s per unit of size over 7 done large feature stories, times size 13. It is raised to 2h: the upgrade path is new code beside the buffered proxy, on hyper's upgrade API, and each of four tasks runs real-socket tests. flai plays the delivery out from the pull order.
 - Cost of delay: 504.20 USD a week, as the operator set it on TH-0105: `flai cod`'s share of E-0006's 2000 USD-a-week penalty by forecast (2h of 7h56m). It stands.
+
+### Verification
+
+Every criterion was verified by the `authstar-proxy` tests, which serve the real app on a loopback listener against a real WebSocket upstream. The close-out passed at `4a0b4d42`. The kluster namespace `s-0055` was not deployed before review. Both agent namespaces (`kluster.agent_namespaces`, 2) are held by S-0043 and S-0048. No criterion needs the cluster, and S-0058 adds the harness's WebSocket check. Until then, the deploy at review shows only that the golden path does not regress.

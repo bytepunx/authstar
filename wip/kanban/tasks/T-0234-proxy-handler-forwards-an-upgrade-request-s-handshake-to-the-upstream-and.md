@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 497
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 38
-      output: 149
-      cache_read: 2803629
-      cache_write: 45044
-      cost: 1.0977
+      input: 36
+      output: 15157
+      cache_read: 2927832
+      cache_write: 56807
+      cost: 1.2789
 ---
 # T-0234 proxy_handler forwards an upgrade request's handshake to the upstream and relays a non-101 answer unchanged
 

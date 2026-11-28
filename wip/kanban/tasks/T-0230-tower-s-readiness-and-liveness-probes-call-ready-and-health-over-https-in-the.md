@@ -3,16 +3,37 @@ id: T-0230
 type: task
 nature: remediation
 title: Tower's readiness and liveness probes call /_ready and /_health over HTTPS, in the harness manifest and the chart
-status: backlog
+status: done
 parent: S-0053
 owner: bytepunx
 created: 2026-11-28T04:45:32Z
-updated: 2026-11-28T04:45:32Z
-transitions: []
+updated: 2026-11-28T05:24:48Z
+transitions:
+  - to: ready
+    at: 2026-11-28T05:16:31Z
+    by: agent-S-0053
+  - to: in-progress
+    at: 2026-11-28T05:21:31Z
+    by: agent-S-0053
+  - to: done
+    at: 2026-11-28T05:24:48Z
+    by: agent-S-0053
 stream: S-0053
 tags: [tower, kluster]
 touches: [integration/manifests/10-tower.yaml, chart/templates/tower/deployment.yaml]
 after: [T-0229]
+usage:
+  source: log
+  seconds: 197
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 17
+      output: 184
+      cache_read: 911957
+      cache_write: 12877
+      cost: 0.3565
 ---
 # T-0230 Tower's readiness and liveness probes call /_ready and /_health over HTTPS, in the harness manifest and the chart
 

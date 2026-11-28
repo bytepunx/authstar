@@ -3,11 +3,11 @@ id: S-0056
 type: story
 nature: feature
 title: portcullis refuses a WebSocket handshake without a session or from an origin outside cors.origin, before the upstream
-status: in-progress
+status: done
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:44:26Z
-updated: 2026-11-28T05:13:35Z
+updated: 2026-11-28T05:40:29Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:12Z
@@ -15,6 +15,12 @@ transitions:
   - to: in-progress
     at: 2026-11-28T05:02:40Z
     by: agent-S-0056
+  - to: review
+    at: 2026-11-28T05:15:44Z
+    by: agent-S-0056
+  - to: done
+    at: 2026-11-28T05:40:29Z
+    by: alex
 tags: [portcullis]
 topics: [portcullis, rust, websocket, security]
 touches: [portcullis/crates/authstar-middleware/src/cors.rs, portcullis/crates/authstar-middleware/tests/integration_tests.rs, design/stories/proxy/011a-websocket-upgrade-and-passthrough.md, design/stories/proxy/019-cors.md, portcullis/TESTING.md, portcullis/crates/authstar-middleware/src/gate.rs]
@@ -25,32 +31,32 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 652
-  estimated: true
-  priced_by: estimate
+  seconds: 796
+  priced_by: harness
   turns:
     - day: 2026-11-28
-      ceremony: 1
+      ceremony: 3
       test_runs: 1
-      work: 29
+      hand_edits: 2
+      work: 41
   models:
     - model: claude-opus-5-5
-      input: 94
-      output: 550
-      cache_read: 6091929
-      cache_write: 192866
-      cost: 2.4219
+      input: 134
+      output: 40735
+      cache_read: 9358158
+      cache_write: 216845
+      cost: 4.3034
   strategic:
     - kind: orchestrator
-      seconds: 24
+      seconds: 50
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 14
-          output: 87
-          cache_read: 456676
-          cache_write: 60235
-          cost: 0.5621
+          input: 32
+          output: 211
+          cache_read: 1078988
+          cache_write: 127660
+          cost: 1.3096
 cost_of_delay:
   value: 252.1
   by: planner-E-0006
@@ -114,3 +120,7 @@ Figures:
 
 - Forecast: `flai forecast` gave 29m, 154 s per unit of size over 8 done feature stories, times size 11. It is raised to 1h: the code is small, but T-0239 drives eight cases through the gate with zero-request expectations. flai plays the delivery out from the pull order.
 - Cost of delay: 252.10 USD a week, as the operator set it on TH-0105: `flai cod`'s share of E-0006's 2000 USD-a-week penalty by forecast (1h of 7h56m). It stands.
+
+### Verification
+
+Every criterion was checked by the in-process tests: the unit tests in `cors.rs`, and the `ws_handshake_*` integration tests through the real CORS layer and gate against a `wiremock` upstream. The close-out passed at 002b6f6. The kluster namespace was not deployed before review. `kluster_deploy` refused because S-0043 and S-0048 hold the two namespaces `kluster.agent_namespaces` allows, so the review's deploy is the first run on a cluster. No criterion needs a cluster to be verified. The golden path sends no WebSocket handshake (that is S-0058), so the cluster can only show that plain requests still pass.

@@ -10,7 +10,6 @@ order:
   - S-0057
   - S-0058
   - S-0059
-  - S-0053
 placed:
   S-0057:
     by: alex

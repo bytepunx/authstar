@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 154
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 16
-      output: 47
-      cache_read: 1315712
-      cache_write: 13963
-      cost: 0.5124
+      input: 19
+      output: 5764
+      cache_read: 1324191
+      cache_write: 30684
+      cost: 0.6089
 ---
 # T-0240 Story 011a and portcullis/TESTING.md state the handshake's origin rule and its refusals
 

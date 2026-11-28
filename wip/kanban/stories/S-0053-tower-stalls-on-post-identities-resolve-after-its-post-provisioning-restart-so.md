@@ -3,17 +3,20 @@ id: S-0053
 type: story
 nature: remediation
 title: Tower stalls on POST /identities/resolve after its post-provisioning restart, so portcullis's callback gives up after 5s and the golden-path login gets 500
-status: ready
+status: in-progress
 owner: alex
 created: 2026-11-28T04:36:13Z
-updated: 2026-11-28T05:14:09Z
+updated: 2026-11-28T05:24:43Z
 transitions:
   - to: ready
     at: 2026-11-28T04:53:00Z
     by: alex
+  - to: in-progress
+    at: 2026-11-28T05:15:51Z
+    by: agent-S-0053
 tags: [tower, kluster]
 topics: [telemetry, testing, kluster]
-touches: [tower/src/lib/readiness.ts, tower/src/routes/health.ts, tower/src/lib/build-app.ts, tower/src/server.ts, tower/spec/behavior/health.spec.ts, tower/src/lib/slow-request-log.ts, tower/spec/behavior/slow-request-log.spec.ts, tower/spec/integration/readiness.integration.spec.ts, tower/TESTING.md, integration/manifests/10-tower.yaml, chart/templates/tower/deployment.yaml, design/issues/I-0051-tower-stalls-on-post-identities-resolve-after-its-post-provisioning-restart-so.md, design/issues/summary.md]
+touches: [tower/src/lib/readiness.ts, tower/src/routes/health.ts, tower/src/lib/build-app.ts, tower/src/server.ts, tower/spec/behavior/health.spec.ts, tower/src/lib/slow-request-log.ts, tower/spec/behavior/slow-request-log.spec.ts, tower/spec/integration/readiness.integration.spec.ts, tower/TESTING.md, integration/manifests/10-tower.yaml, chart/templates/tower/deployment.yaml, design/issues/I-0051-tower-stalls-on-post-identities-resolve-after-its-post-provisioning-restart-so.md, design/issues/summary.md, design/issues/I-0055-tower-s-testcontainers-integration-specs-run-in-no-test-tier-so-flai-test-and.md]
 after: [S-0046]
 agent:
   harness: claude-code
@@ -21,9 +24,21 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 541
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-11-28
+      ceremony: 1
+      work: 22
+  models:
+    - model: claude-opus-5-5
+      input: 144
+      output: 1034
+      cache_read: 9017442
+      cache_write: 235602
+      cost: 3.5665
   strategic:
     - kind: planner
       seconds: 268
@@ -42,15 +57,15 @@ usage:
           cache_write: 196874
           cost: 3.5952
     - kind: orchestrator
-      seconds: 42
+      seconds: 48
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 26
-          output: 193
-          cache_read: 878948
-          cache_write: 129676
-          cost: 1.0987
+          input: 32
+          output: 232
+          cache_read: 990836
+          cache_write: 179266
+          cost: 1.2736
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m

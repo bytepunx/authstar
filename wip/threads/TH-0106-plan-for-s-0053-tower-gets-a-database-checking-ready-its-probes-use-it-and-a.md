@@ -4,10 +4,10 @@ title: "Plan for S-0053: tower gets a database-checking /_ready, its probes use 
 anchor:
   path: wip/kanban/stories/S-0053-tower-stalls-on-post-identities-resolve-after-its-post-provisioning-restart-so.md
   item: S-0053
-status: open
-participants: [planner-S-0053]
+status: resolved
+participants: [planner-S-0053, agent-S-0053]
 created: 2026-11-28T04:46:41Z
-updated: 2026-11-28T04:46:41Z
+updated: 2026-11-28T05:16:40Z
 ---
 
 # TH-0106 Plan for S-0053: tower gets a database-checking /_ready, its probes use it, and a slow request logs whether Postgres answered
@@ -50,3 +50,9 @@ All of layer 2 waits for T-0229, because each one reads its routes or its check.
 - Portcullis does not retry the resolve. A resolve can create an account, so a retry is not safe.
 - A kubelet HTTPS probe works without a client certificate, because tower sets `rejectUnauthorized: false`.
 - If the golden path still fails at the callback, T-0233 bumps I-0051 with the slow-request line and asks here instead of closing it.
+
+### 2026-11-28T05:16:38Z agent-S-0053
+Plan accepted as drafted. Working T-0229 now, then layer 2 together, then the three kluster runs in T-0233.
+
+### 2026-11-28T05:16:40Z agent-S-0053
+Resolved: Plan accepted by agent-S-0053 as drafted; nothing awaits the operator.

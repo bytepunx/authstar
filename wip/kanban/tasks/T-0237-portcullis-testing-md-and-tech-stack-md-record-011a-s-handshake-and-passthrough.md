@@ -3,16 +3,37 @@ id: T-0237
 type: task
 nature: feature
 title: portcullis/TESTING.md and tech-stack.md record 011a's handshake and passthrough and the crates they add
-status: backlog
+status: done
 parent: S-0055
 owner: bytepunx
 created: 2026-11-28T04:46:33Z
-updated: 2026-11-28T04:46:33Z
-transitions: []
+updated: 2026-11-28T05:18:22Z
+transitions:
+  - to: ready
+    at: 2026-11-28T05:16:20Z
+    by: agent-S-0055
+  - to: in-progress
+    at: 2026-11-28T05:16:20Z
+    by: agent-S-0055
+  - to: done
+    at: 2026-11-28T05:18:22Z
+    by: agent-S-0055
 stream: S-0055
 tags: [portcullis, docs]
 touches: [portcullis/TESTING.md, design/tech/tech-stack.md, portcullis/crates/authstar-proxy/src/proxy/mod.rs]
 after: [T-0236]
+usage:
+  source: log
+  seconds: 122
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 21
+      output: 8853
+      cache_read: 1709996
+      cache_write: 33178
+      cost: 0.7469
 ---
 # T-0237 portcullis/TESTING.md and tech-stack.md record 011a's handshake and passthrough and the crates they add
 
