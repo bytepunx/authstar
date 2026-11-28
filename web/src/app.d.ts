@@ -1,6 +1,7 @@
 import type { Session } from '$lib/server/session'
 import type { TowerClient } from '$lib/server/clients/tower'
 import type { KeepClient } from '$lib/server/clients/keep'
+import type { ChronicleClient } from '$lib/server/clients/chronicle'
 
 // See https://svelte.dev/docs/kit/types#app.d.ts
 declare global {
@@ -21,6 +22,7 @@ declare global {
 			clients: {
 				tower: TowerClient
 				keep: KeepClient
+				chronicle: ChronicleClient
 			}
 		}
 		// interface PageData {}

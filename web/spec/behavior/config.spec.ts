@@ -3,7 +3,7 @@ import type { WorkloadConnection } from '@bytepunx/signet-client'
 import { loadConfig, type LoadConfigDeps } from '../../src/lib/server/config'
 
 // ADR 0102/Story 012: signet precedence for web's plain config URLs
-// (`towerBaseUrl`, `keepBaseUrl`, `internalJwtJwksUrl`). `dial` and `env`
+// (`towerBaseUrl`, `keepBaseUrl`, `chronicleBaseUrl`, `internalJwtJwksUrl`). `dial` and `env`
 // are both faked here rather than exercised against a real signet -- same
 // "fake the boundary, not the framework" shape this repo's other
 // spec/behavior tests use for tower/keep clients (see
@@ -29,22 +29,25 @@ describe('loadConfig -- Env-Only Mode (SIGNET_ADDR unset)', () => {
 		expect(config).toEqual({
 			towerBaseUrl: 'http://tower.internal:3000',
 			keepBaseUrl: 'http://keep.internal:3000',
+			chronicleBaseUrl: 'http://chronicle.internal:3000',
 			internalJwtJwksUrl: undefined,
 		})
 	})
 
-	it('honors explicitly-set env values for all three fields', async () => {
+	it('honors explicitly-set env values for every field', async () => {
 		const config = await loadConfig({
 			dial: fakeDial(undefined),
 			env: {
 				TOWER_BASE_URL: 'http://tower.example.com',
 				KEEP_BASE_URL: 'http://keep.example.com',
+				CHRONICLE_BASE_URL: 'http://chronicle.example.com',
 				INTERNAL_JWT_JWKS_URL: 'http://fixture.example.com/.well-known/jwks.json',
 			},
 		})
 		expect(config).toEqual({
 			towerBaseUrl: 'http://tower.example.com',
 			keepBaseUrl: 'http://keep.example.com',
+			chronicleBaseUrl: 'http://chronicle.example.com',
 			internalJwtJwksUrl: 'http://fixture.example.com/.well-known/jwks.json',
 		})
 	})
@@ -63,16 +66,18 @@ describe('loadConfig -- Signet-Configured Mode (SIGNET_ADDR set)', () => {
 		SIGNET_TRUST_DOMAIN: 'authstar.internal',
 	}
 
-	it('sources all three fields exclusively from the bundle', async () => {
+	it('sources every field exclusively from the bundle', async () => {
 		const dial = fakeDial({
 			towerBaseUrl: 'http://tower.signet.example.com',
 			keepBaseUrl: 'http://keep.signet.example.com',
+			chronicleBaseUrl: 'http://chronicle.signet.example.com',
 			internalJwtJwksUrl: 'http://signet.example.com/.well-known/jwks.json',
 		})
 		const config = await loadConfig({ dial, env: bootstrapEnv })
 		expect(config).toEqual({
 			towerBaseUrl: 'http://tower.signet.example.com',
 			keepBaseUrl: 'http://keep.signet.example.com',
+			chronicleBaseUrl: 'http://chronicle.signet.example.com',
 			internalJwtJwksUrl: 'http://signet.example.com/.well-known/jwks.json',
 		})
 	})
@@ -81,6 +86,7 @@ describe('loadConfig -- Signet-Configured Mode (SIGNET_ADDR set)', () => {
 		const dial = fakeDial({
 			towerBaseUrl: 'http://tower.signet.example.com',
 			keepBaseUrl: 'http://keep.signet.example.com',
+			chronicleBaseUrl: 'http://chronicle.signet.example.com',
 			internalJwtJwksUrl: 'http://signet.example.com/.well-known/jwks.json',
 		})
 		const config = await loadConfig({
@@ -89,11 +95,13 @@ describe('loadConfig -- Signet-Configured Mode (SIGNET_ADDR set)', () => {
 				...bootstrapEnv,
 				TOWER_BASE_URL: 'http://should-be-ignored.example.com',
 				KEEP_BASE_URL: 'http://should-be-ignored.example.com',
+				CHRONICLE_BASE_URL: 'http://should-be-ignored.example.com',
 				INTERNAL_JWT_JWKS_URL: 'http://should-be-ignored.example.com/jwks.json',
 			},
 		})
 		expect(config.towerBaseUrl).toBe('http://tower.signet.example.com')
 		expect(config.keepBaseUrl).toBe('http://keep.signet.example.com')
+		expect(config.chronicleBaseUrl).toBe('http://chronicle.signet.example.com')
 		expect(config.internalJwtJwksUrl).toBe('http://signet.example.com/.well-known/jwks.json')
 	})
 
@@ -101,6 +109,7 @@ describe('loadConfig -- Signet-Configured Mode (SIGNET_ADDR set)', () => {
 		const dial = fakeDial({
 			towerBaseUrl: 'http://tower.signet.example.com',
 			keepBaseUrl: 'http://keep.signet.example.com',
+			chronicleBaseUrl: 'http://chronicle.signet.example.com',
 			internalJwtJwksUrl: 'http://signet.example.com/.well-known/jwks.json',
 		})
 		await loadConfig({ dial, env: bootstrapEnv })
@@ -108,12 +117,13 @@ describe('loadConfig -- Signet-Configured Mode (SIGNET_ADDR set)', () => {
 		expect(workload.close).toHaveBeenCalled()
 	})
 
-	it.each(['towerBaseUrl', 'keepBaseUrl', 'internalJwtJwksUrl'] as const)(
+	it.each(['towerBaseUrl', 'keepBaseUrl', 'chronicleBaseUrl', 'internalJwtJwksUrl'] as const)(
 		'fails loud, naming the missing field, when the bundle is missing %s',
 		async (missingField) => {
 			const bundle: Record<string, unknown> = {
 				towerBaseUrl: 'http://tower.signet.example.com',
 				keepBaseUrl: 'http://keep.signet.example.com',
+				chronicleBaseUrl: 'http://chronicle.signet.example.com',
 				internalJwtJwksUrl: 'http://signet.example.com/.well-known/jwks.json',
 			}
 			delete bundle[missingField]
@@ -127,6 +137,7 @@ describe('loadConfig -- Signet-Configured Mode (SIGNET_ADDR set)', () => {
 		const bundle = {
 			towerBaseUrl: 'http://tower.signet.example.com',
 			keepBaseUrl: 'http://keep.signet.example.com',
+			chronicleBaseUrl: 'http://chronicle.signet.example.com',
 			// internalJwtJwksUrl deliberately omitted
 		}
 		await expect(

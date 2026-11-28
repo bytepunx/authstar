@@ -13,7 +13,8 @@
 # admin.acme.authstar.app host has no in-cluster DNS path -- both flagged
 # for operator verification before deploy, neither fixed by this value
 # being set). KEEP_BASE_URL is added here too: used in code but was
-# missing from this manifest entirely.
+# missing from this manifest entirely. CHRONICLE_BASE_URL (S-0012) mirrors
+# web.yaml's chronicleBaseUrl for Env-Only Mode.
 #
 # PUBLIC_TOWER_BASE_URL is browser-visible ($env/dynamic/public) and only
 # matters for a human driving the signup page directly; it assumes
@@ -79,6 +80,8 @@ spec:
               value: http://tower.authstar.svc.cluster.local:8080
             - name: KEEP_BASE_URL
               value: http://keep.authstar.svc.cluster.local:8080
+            - name: CHRONICLE_BASE_URL
+              value: http://chronicle.authstar.svc.cluster.local:3000
             - name: INTERNAL_JWT_JWKS_URL
               value: https://admin.acme.authstar.app/.well-known/jwks.json
             - name: PUBLIC_TOWER_BASE_URL

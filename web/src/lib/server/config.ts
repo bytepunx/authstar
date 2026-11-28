@@ -13,9 +13,9 @@ import { dialWorkload, type WorkloadConnection } from '@bytepunx/signet-client'
 //   already require signet unconditionally).
 // - **Signet-Configured Mode** (`SIGNET_ADDR` set): the instant bootstrap
 //   coordinates are present, web must dial signet and source
-//   `towerBaseUrl`, `keepBaseUrl`, `internalJwtJwksUrl` *exclusively* from
-//   the fetched bundle -- a conflicting env var, if still set, is ignored,
-//   not merged or preferred. A bundle missing any of these three fields
+//   `towerBaseUrl`, `keepBaseUrl`, `chronicleBaseUrl`, `internalJwtJwksUrl`
+//   *exclusively* from the fetched bundle -- a conflicting env var, if still
+//   set, is ignored, not merged or preferred. A bundle missing any of them
 //   fails startup loudly, naming the field and the signet
 //   namespace/service path it needs provisioned -- no fallback to env, no
 //   hardcoded literal default.
@@ -38,6 +38,8 @@ import { dialWorkload, type WorkloadConnection } from '@bytepunx/signet-client'
 export interface WebConfig {
 	towerBaseUrl: string
 	keepBaseUrl: string
+	/** Chronicle's reporting API, which the Overview and Analytics read (S-0012). */
+	chronicleBaseUrl: string
 	internalJwtJwksUrl: string | undefined
 }
 
@@ -62,7 +64,7 @@ function requireEnv(vars: Record<string, string | undefined>, name: string): str
 
 function requireBundleField(
 	bundle: Record<string, unknown>,
-	field: 'towerBaseUrl' | 'keepBaseUrl' | 'internalJwtJwksUrl',
+	field: 'towerBaseUrl' | 'keepBaseUrl' | 'chronicleBaseUrl' | 'internalJwtJwksUrl',
 	namespace: string,
 	service: string,
 ): string {
@@ -81,6 +83,7 @@ function loadFromEnv(vars: Record<string, string | undefined>): WebConfig {
 	return {
 		towerBaseUrl: vars.TOWER_BASE_URL ?? 'http://tower.internal:3000',
 		keepBaseUrl: vars.KEEP_BASE_URL ?? 'http://keep.internal:3000',
+		chronicleBaseUrl: vars.CHRONICLE_BASE_URL ?? 'http://chronicle.internal:3000',
 		internalJwtJwksUrl: vars.INTERNAL_JWT_JWKS_URL || undefined,
 	}
 }
@@ -108,6 +111,7 @@ async function loadFromSignet(signetAddr: string, deps: LoadConfigDeps): Promise
 		return {
 			towerBaseUrl: requireBundleField(bundle, 'towerBaseUrl', namespace, service),
 			keepBaseUrl: requireBundleField(bundle, 'keepBaseUrl', namespace, service),
+			chronicleBaseUrl: requireBundleField(bundle, 'chronicleBaseUrl', namespace, service),
 			internalJwtJwksUrl: requireBundleField(bundle, 'internalJwtJwksUrl', namespace, service),
 		}
 	} finally {
@@ -116,7 +120,7 @@ async function loadFromSignet(signetAddr: string, deps: LoadConfigDeps): Promise
 }
 
 /**
- * Resolves web's `towerBaseUrl`/`keepBaseUrl`/`internalJwtJwksUrl` per ADR
+ * Resolves web's `towerBaseUrl`/`keepBaseUrl`/`chronicleBaseUrl`/`internalJwtJwksUrl` per ADR
  * 0102's precedence rule: Env-Only Mode if `SIGNET_ADDR` is unset (today's
  * behavior, unchanged), Signet-Configured Mode -- signet exclusively, fail
  * loud on a missing field, no env fallback -- if it's set. `deps.dial` is

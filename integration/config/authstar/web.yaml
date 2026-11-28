@@ -47,4 +47,11 @@ internalJwtJwksUrl: https://admin.acme.authstar.app/.well-known/jwks.json
 keepBaseUrl: http://keep.authstar.svc.cluster.local:8080
 
 towerBaseUrl: http://tower.authstar.svc.cluster.local:8080
+
+# chronicleBaseUrl: chronicle's reporting API, which the Overview's Active
+# Users tile and the Analytics section read with the forwarded internal JWT
+# (S-0012). Chronicle's Service listens on 3000 in-cluster, the same upstream
+# portcullis.yaml gives the `chronicle` application. Signet-Configured Mode
+# fails web's startup without it.
+chronicleBaseUrl: http://chronicle.authstar.svc.cluster.local:3000
 publicTowerBaseUrl: http://localhost:8080

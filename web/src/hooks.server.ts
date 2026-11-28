@@ -3,6 +3,7 @@ import { jwksKeyProvider, perTenantJwksKeyProvider } from '@bytepunx/authstar-co
 import { InvalidInternalJwtError, verifyInternalJwt } from '$lib/server/jwt'
 import { createTowerClient } from '$lib/server/clients/tower'
 import { createKeepClient } from '$lib/server/clients/keep'
+import { createChronicleClient } from '$lib/server/clients/chronicle'
 import { loadConfig } from '$lib/server/config'
 import { towerFetchFor } from '$lib/server/tower-tls'
 
@@ -45,6 +46,7 @@ const jwksUrl = config.internalJwtJwksUrl
 
 const towerBaseUrl = config.towerBaseUrl
 const keepBaseUrl = config.keepBaseUrl
+const chronicleBaseUrl = config.chronicleBaseUrl
 
 // ADR 0113 (I-0001): tower serves its SPIRE SVID, so an https tower URL is
 // reached through `towerFetchFor`, which verifies tower's certificate against
@@ -98,6 +100,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}),
 		keep: createKeepClient({
 			baseUrl: keepBaseUrl,
+			authorization: token,
+			fetch: event.fetch,
+		}),
+		chronicle: createChronicleClient({
+			baseUrl: chronicleBaseUrl,
 			authorization: token,
 			fetch: event.fetch,
 		}),

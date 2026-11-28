@@ -1,6 +1,6 @@
 ---
 title: Operators guide
-updated: 2026-11-14
+updated: 2026-11-28
 status: draft
 ---
 
@@ -22,7 +22,20 @@ One page per service lists every setting it reads, where it comes from, and its 
 | Stored configuration (signet) | chronicle | `clickhouseUrl`, `clickhouseUsername`, `clickhouseDatabase`, `towerBaseUrl`, `retentionMonths`, `maxDateRangeDays`, `queryTimeoutMs`, `rateLimitMax`, `rateLimitWindowMs` | [Settings](chronicle-configuration.md#settings) |
 | Stored secret (signet) | chronicle | `clickhousePassword`, `rabbitmqUrl` | [Settings](chronicle-configuration.md#settings) |
 | Stored configuration (signet) | portcullis | `webUpstream`, `towerUpstream`, `keepUpstream`, `lookoutUpstream` | [Upstreams](portcullis-configuration.md#upstreams) |
+| Environment variable | web | `SIGNET_ADDR`, `SIGNET_NAMESPACE`, `SIGNET_TRUST_DOMAIN`, `SIGNET_SERVICE`; with no `SIGNET_ADDR`, `TOWER_BASE_URL`, `KEEP_BASE_URL`, `CHRONICLE_BASE_URL`, `INTERNAL_JWT_JWKS_URL` | [Web's backend URLs](#webs-backend-urls) |
+| Stored configuration (signet) | web | `towerBaseUrl`, `keepBaseUrl`, `chronicleBaseUrl`, `internalJwtJwksUrl` | [Web's backend URLs](#webs-backend-urls) |
 | Tenant setting (keep API) | keep | `paymentFailureAttempts` | [Keep's tenant billing settings](#keeps-tenant-billing-settings) |
+
+### Web's backend URLs
+
+Web reads each URL from plain environment variables while `SIGNET_ADDR` is unset, and only from its signet bundle (`<SIGNET_NAMESPACE>/<SIGNET_SERVICE>`, service `web` by default) once it is set ([ADR 0102](../../design/adrs/0102-signet-precedence-and-fallback-scope.md)). With `SIGNET_ADDR` set, a bundle missing any of these keys stops web at startup, naming the key; web never falls back to the environment variable.
+
+| Bundle key | Environment variable | Default without signet | What web calls there |
+|------------|----------------------|------------------------|----------------------|
+| `towerBaseUrl` | `TOWER_BASE_URL` | `http://tower.internal:3000` | Tower's API |
+| `keepBaseUrl` | `KEEP_BASE_URL` | `http://keep.internal:3000` | Keep's billing API |
+| `chronicleBaseUrl` | `CHRONICLE_BASE_URL` | `http://chronicle.internal:3000` | Chronicle's reporting API, for the Overview's Active Users tile and the Analytics section, with the request's internal JWT |
+| `internalJwtJwksUrl` | `INTERNAL_JWT_JWKS_URL` | none: each tenant's own JWKS | One fixed JWKS for verifying the internal JWT |
 
 ### Keep's tenant billing settings
 
