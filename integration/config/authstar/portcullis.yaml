@@ -105,8 +105,9 @@ tenants:
       # Shaped as tower's registration writes `_admin`
       # (completeDomainDependentProvisioning in tower/src/routes/provisioning.ts),
       # but with web's upstream in this namespace. Setting the domain makes
-      # tower patch portcullis's config itself: today that patch replaces
-      # acme's whole entry, this file's applications included (TH-0047).
+      # tower patch portcullis's config itself: it adds only
+      # /tenants/acme/applications/_admin when acme has an entry, so this
+      # file's other applications stay (TH-0047, D-0041).
       _admin:
         hosts:
           - authstar.acme.authstar.app
@@ -133,6 +134,27 @@ tenants:
           base: http://chronicle.authstar.svc.cluster.local:3000
           routes: {}
           timeout: 30
+        auth:
+          loginUrl: /oauth2/select
+        providers:
+          - dex
+      # The WebSocket echo upstream (S-0058, manifests/18-ws-echo.yaml).
+      # Golden-path step 2b opens a WebSocket here with step 2's session
+      # cookie; portcullis forwards the handshake with the internal JWT as
+      # Authorization: Bearer, which ws-echo verifies against acme's JWKS.
+      # cors.origin is what an upgrade's Origin must match: any other Origin
+      # is answered 403 before the gate (cors.rs).
+      wsecho:
+        hosts:
+          - ws.acme.authstar.app
+        server:
+          publicUrl: https://ws.acme.authstar.app
+        upstream:
+          base: http://ws-echo.authstar.svc.cluster.local:8080
+          routes: {}
+          timeout: 30
+        cors:
+          origin: https://acme.authstar.app
         auth:
           loginUrl: /oauth2/select
         providers:
