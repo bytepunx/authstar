@@ -197,6 +197,9 @@ the erasure cascade. Same three-tier convention as above; new suites:
   `account`, `identity`, `invite`, `erasureRequest`) plus `ContactStore`'s real Postgres
   implementation against a real, disposable Postgres, following the same testcontainers template
   as `tenants.integration.spec.ts`.
+- `spec/integration/readiness.integration.spec.ts`: I-0051's stall reproduced against a real
+  Postgres, and the readiness check that answers it (see "Health, readiness, and slow requests"
+  below).
 
 **Malformed entitlement scope ([ADR-0109](../design/adrs/0109-entitlement-scopes-are-accounts-and-organizations-the-tenant-scope-is-retired.md))**:
 the entitlement scopes are `{account}` and `{organization}`; the `{tenant}` scope is retired.
@@ -722,3 +725,34 @@ own authorization posture exactly rather than inventing a stricter one for this 
   reproduction), `shutDownForRestart` returns within its bound and warns, a stream that ends on
   release logs `info` only, a failed release warns without throwing, and the app closes before the
   release.
+
+## Health, readiness, and slow requests
+
+- **The stall** (I-0051): after its post-provisioning restart, tower's first
+  `POST /identities/resolve` did not answer within portcullis's 5s `RESOLVE_TIMEOUT`, so the
+  golden-path login got 500, while tower's TCP probes called it ready. consequent creates a type's
+  search adapter on the first `find()` of that type in a process, and consequent-postgres's adapter
+  runs DDL for it (`CREATE TABLE`/`INDEX IF NOT EXISTS identity_search`, `CREATE OR REPLACE
+  FUNCTION set_identity_search_fields`), so that first resolve ran DDL and waited on any lock it
+  met.
+- **What tower exposes**:
+  - `GET /_health`: 200 `{status: 'ok'}` while the process serves HTTP; touches no data store.
+  - `GET /_ready`: 200 `{status: 'ok'}` when every dependency check passes, else 503
+    `{status: 'unavailable', failed: [...]}` naming the checks that failed, logged at `warn`.
+    The checks (`src/lib/readiness.ts`) are each bounded by `READINESS_CHECK_TIMEOUT_MS` (2s, below
+    portcullis's 5s): `consequent` reads `identity_search` on consequent-postgres's own pool, under
+    a `statement_timeout`, and `contacts` runs `SELECT 1` on tower's contacts pool. Neither route
+    needs a token or a client certificate.
+  - The warm-up: `src/server.ts` runs `find('identity')` for a hash no identity has before
+    `app.listen`, so the identity search adapter's DDL runs before the port opens, not on the first
+    resolve.
+  - The slow-request line: a request still open after 2s logs one `warn` `slow request` line with
+    the route, the elapsed time, and the result and duration of a readiness check run then, so the
+    next stall says whether Postgres answered.
+- **New tests**: `spec/behavior/health.spec.ts` covers both routes with fake checks, including one
+  that never settles (503 within the bound), and the SQL `tableReadCheck` sends.
+  `spec/integration/readiness.integration.spec.ts` holds an `ACCESS EXCLUSIVE` lock on
+  `identity_search` from a second connection: `POST /identities/resolve` has not answered after
+  5s, the reproduction, while `/_ready` answers 503 naming `consequent` within its bound; once the
+  lock is released `/_ready` answers 200 and the resolve completes. It also shows that the warm-up
+  creates `identity_search` before any resolve.
