@@ -2,12 +2,12 @@
 id: I-0027
 title: "Golden path step 5: herald cannot decrypt its own invite after the key rotation (OAEP decoding error), intermittently"
 class: defect
-status: open
+status: closed
 count: 4
 cost: 14m
 first_reported: 2026-11-14T10:26:37Z
 last_reported: 2026-11-18T08:51:16Z
-updated: 2026-11-18T08:51:16Z
+updated: 2026-11-28T04:43:39Z
 ---
 
 # I-0027 Golden path step 5: herald cannot decrypt its own invite after the key rotation (OAEP decoding error), intermittently
@@ -36,3 +36,4 @@ S-0038's deploy of fresh namespace s-0038 at 56b429b (job S-0038-deploy-20261118
 ## Remediation
 
 Story S-0032 remediates this issue, created from it at 2026-11-14T17:29:38Z.
+Closed 2026-11-28T04:43:39Z: S-0032 fixed it. Golden-path step 5 now requires herald's and tower's restarts after the key rotation (wait_for_signet_restart's required mode, T-0197), so the invite is created only once tower has reloaded the rotated key; before, the wait went on when tower's restart began after the 45s settle window, and tower sealed the invite with its boot-time key. Tower's ephemeral herald payload key now takes version 0, which no herald generation holds (T-0199), so any such stale envelope fails as "no payload key generation 0" rather than an OAEP decoding error. A fresh s-0032 deploy and two reruns at 65cf7a8 each passed step 5, with tower's restart logged before the invite.
