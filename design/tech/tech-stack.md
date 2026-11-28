@@ -1,6 +1,6 @@
 ---
 title: Tech Stack Reference
-updated: 2026-11-27
+updated: 2026-11-28
 status: active
 topics: [all]
 ---
@@ -61,6 +61,19 @@ Per `claude.md`, follows the Rust reference implementation (`ref-proxy`) — its
   depends on throughout (ADR 0028/0080/0081)
 - **HTTP client**: `reqwest`
 - **Logging/tracing**: `tracing` + `tracing-subscriber`
+- **WebSocket passthrough** (Story 011a, S-0055): `hyper` 1.11 for `hyper::upgrade::on`, which
+  takes the client's connection once portcullis has answered `101`, and `hyper-util` 0.1.20
+  (`tokio` feature) for `TokioIo`, which gives that connection tokio's `AsyncRead`/`AsyncWrite`.
+  Both were already in the lock under axum. The upstream leg is `reqwest`'s own
+  `Response::upgrade` on `proxy_http_client`, so every proxied request keeps one client with its
+  TLS and no-redirect policy. Alternatives considered: axum's `ws` extractor, rejected because it
+  terminates the WebSocket protocol and portcullis relays bytes; a separate hyper client for the
+  upstream, rejected because reqwest already upgrades.
+- **Test-only** (`authstar-proxy` dev-dependencies, S-0055): `tokio-tungstenite` 0.24, the
+  WebSocket client and echo upstream in `tests/websocket_tests.rs`; `jsonwebtoken` 9.3, `p256`
+  0.13.2 (`pkcs8`), `rand` 0.8.7, and `base64` 0.22.1, to generate a tenant's ES256 keys and to
+  verify the forwarded internal JWT as an upstream would. All were already in the lock, at the
+  versions `authstar-middleware`'s tests use.
 
 What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this doc closes):
 

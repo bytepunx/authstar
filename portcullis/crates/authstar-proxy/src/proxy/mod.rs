@@ -29,10 +29,8 @@ const HOP_BY_HOP: &[&str] = &[
 /// [`ForwardContext`] to already be present in request extensions (the gate always inserts one
 /// on any request it forwards, per `gate.rs`).
 ///
-/// **Deferred**: Story 011a (WebSocket upgrade passthrough) is not implemented in this pass —
-/// see TESTING.md. A `Connection: Upgrade` request reaching this handler is forwarded as a plain
-/// buffered HTTP request like any other, which will fail against an upstream expecting a real
-/// `101 Switching Protocols` handshake; it does not crash portcullis itself.
+/// A `GET` WebSocket handshake (Story 011a) goes to [`websocket::forward_upgrade`], which forwards
+/// it and relays bytes after the upstream's `101`; every other request is buffered and forwarded.
 pub async fn proxy_handler(
     State(state): State<Arc<PortcullisState>>,
     ConnectInfo(client_addr): ConnectInfo<SocketAddr>,

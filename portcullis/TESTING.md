@@ -34,9 +34,11 @@ cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
-**Test counts, all green**: `authstar-config` 21 unit + 3 real-transport mTLS integration tests;
-`authstar-middleware` 88 unit + 78 integration tests; `authstar-proxy` 6 unit + 20 integration
-tests (`integration_tests.rs` 9, `me_tests.rs` 5, `webhook_tests.rs` 6). **216 tests total.** Clean `cargo build --workspace` and clean `cargo clippy --workspace
+**Test counts, all green** (as `cargo test --workspace -- --list` lists them):
+`authstar-config` 21 unit + 3 real-transport mTLS integration tests; `authstar-middleware` 88
+unit + 78 integration tests; `authstar-proxy` 9 unit + 32 integration tests
+(`integration_tests.rs` 9, `me_tests.rs` 6, `webhook_tests.rs` 6, `websocket_tests.rs` 11).
+**231 tests total.** Clean `cargo build --workspace` and clean `cargo clippy --workspace
 --all-targets -- -D warnings` (zero warnings, not just zero errors).
 
 ---
@@ -59,7 +61,7 @@ each made), this pass implements the full critical-path list end to end:
 | 009 — JWT verification | `kid`-selected key, issuer/audience/expiry checks, 30s leeway | Full — no rotation-overlap (see Judgment calls) |
 | 010 — Internal JWT generation | Allow/Deny/Unreachable three-way outcome, role merge, `enrichment_status`, 60s TTL | Full, with one documented policy simplification (fail-open only, see Judgment calls) |
 | 011 — HTTP reverse proxy | Method/header/body forwarding, hop-by-hop stripping, `X-Forwarded-*`, 502/504 mapping | Full, minus true streaming (buffers request/response bodies, matching ref-proxy's own behavior — see Judgment calls) |
-| 011a — WebSocket upgrade | The handshake's origin check and the gate's refusals of a handshake (S-0056) | **Partial** — the passthrough is deferred, see below |
+| 011a — WebSocket upgrade | The handshake's origin check and the gate's refusals of a handshake (S-0056); handshake forwarding with the internal JWT, non-101 relay, 502/504, byte passthrough both ways after the `101`, close of both sides together (S-0055). See "WebSocket handshake refusals" and "WebSocket handshake and passthrough" below | Partial — the idle timeout (S-0057) is still to come |
 | 012 — Prefix route matching | Longest-prefix-wins, stable tie-break, path stripping | Full — story's own example table covered exactly |
 | 013 — Authentication gate | Tenant status check before application resolution, JWT verify, exempt check, enrichment branching | Full |
 | 014 — Browser/API detection | `Accept` header heuristic | Full — story's own test table covered exactly |
@@ -99,13 +101,41 @@ machinery needs in place first. Concretely, what's missing to implement them:
   cookie flow and (025) prefix-based multi-backend routing analogous to what
   `authstar-proxy::proxy::routing` already does for tenant upstreams — architecturally
   straightforward given the existing `RouteResolver`, just not built.
-- **011a** (WebSocket) needs a real bidirectional byte-passthrough implementation once the
-  upstream responds `101` — a materially different code path from the buffered-body HTTP proxy
-  `proxy_handler` implements, and the design's own story explicitly separated it into its own
-  file for exactly this reason. A `Connection: Upgrade` request reaching the current
-  `proxy_handler` is forwarded as an ordinary buffered HTTP request, which will simply fail
-  against an upstream expecting a real handshake — it does not crash portcullis itself, but it
-  doesn't work either.
+- **011a** (WebSocket): the handshake, the byte passthrough (S-0055), and the handshake's
+  refusals (S-0056) are built, see below. What is left is closing an idle connection at the
+  application's `websocket.idleTimeout` (S-0057), which wraps `relay`.
+
+### WebSocket handshake and passthrough (Story 011a, S-0055)
+
+`proxy_handler` hands a `GET` with `Connection: upgrade` and `Upgrade: websocket` to
+`authstar-proxy::proxy::websocket::forward_upgrade`. The handshake is forwarded as a plain request
+is, by prefix routing, with `X-Forwarded-*` and the gate's internal JWT as `Authorization: Bearer`
+in place of the client's, but keeping `Connection`, `Upgrade`, and `Sec-WebSocket-*`. It goes
+through `proxy_http_client` with reqwest's `Response::upgrade`, as HTTP/1.1 (reqwest's default TLS
+has no ALPN, so an `https` upstream answers on HTTP/1.1 too), bounded by `upstream.timeout` until
+the upstream answers. Any answer but `101` is relayed as a plain response is; an unreachable
+upstream is `502` and a slow one `504`. On `101` the client gets the upstream's handshake headers,
+and `relay` copies bytes both ways, a read at a time, flushing each write. When one side ends its
+stream, writing to the other is shut down and the other direction gets `HALF_CLOSE_GRACE` (5s) to
+end too, so a close frame's reply still crosses; then both connections are dropped, whether or
+not it did. An error on either side drops both at once.
+
+The tests in `crates/authstar-proxy/tests/websocket_tests.rs` run the app on a loopback listener
+against a tungstenite upstream on another:
+
+| Case | Test |
+|---|---|
+| Handshake reaches the upstream with `Connection`, `Upgrade`, `Sec-WebSocket-*`, `X-Forwarded-*`, the upstream's `Host`, and only the internal JWT; the client gets `101` with the upstream's headers | `forwards_the_handshake_with_its_upgrade_headers_and_the_internal_token` |
+| Upstream `400`, `403` relayed with status, headers, and body | `relays_an_upstream_400_unchanged`, `relays_an_upstream_403_unchanged` |
+| Unreachable upstream `502`, handshake past `upstream.timeout` `504` | `answers_502_when_the_upstream_is_unreachable`, `answers_504_when_the_handshake_outlasts_the_upstream_timeout` |
+| Text, binary, and a 64 KiB message both ways, and one the upstream sends first | `text_and_binary_messages_cross_both_ways` |
+| A close from either side reaches the other and ends both connections | `a_close_from_the_client_reaches_the_upstream_and_ends_both_connections`, `a_close_from_the_upstream_reaches_the_client_and_ends_both_connections` |
+| Through the real gate (`build_app`), a session upgrade and an API-key upgrade each carry an internal JWT the upstream verifies with the tenant's internal public key (ES256, `kid`, `tenant` header), the API-key one with `apiKeyId` | `a_session_upgrade_reaches_the_upstream_with_a_verifiable_internal_jwt`, `an_api_key_upgrade_reaches_the_upstream_with_a_verifiable_internal_jwt` |
+| A session upgrade with the client's own `Authorization`: only the internal JWT reaches the upstream | `a_session_upgrade_with_the_clients_own_authorization_forwards_only_the_internal_jwt` |
+
+Unit tests in `websocket.rs` run `relay` on `tokio::io::duplex` streams with a short grace: the
+reply to a close crosses before both end, a side that never ends is cut off after the grace, and
+an error on one side drops the other at once.
 
 ### Hosted upgrade page (ADR 0065, ADR 0066)
 
