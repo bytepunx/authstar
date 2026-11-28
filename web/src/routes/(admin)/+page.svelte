@@ -1,25 +1,33 @@
 <script lang="ts">
 	import type { PageData } from './$types'
+	import ActiveUsersTile from '$lib/components/ActiveUsersTile.svelte'
+	import RevenueSummaryTile from '$lib/components/RevenueSummaryTile.svelte'
+	import RecentActivityTile from '$lib/components/RecentActivityTile.svelte'
 
-	// Story 002 (Overview)'s three permission-gated tiles (Active Users,
-	// Revenue Summary, Recent Activity -- each its own chronicle/keep/merged-
-	// activity backend call) are explicitly deferred for this slice; see
-	// TESTING.md. This route stays a real, reachable landing page -- per
-	// Story 002, Overview itself needs no permission to exist as a
-	// destination -- rather than a placeholder that would make the
-	// (admin) layout's own guard untestable end to end.
+	// Story web/002 (Overview): three tiles, each present only when the session
+	// holds its permission, each streamed from its own source and showing its
+	// own loading and unavailable states. An account with none of the three
+	// sees an empty Overview, still the landing page.
 	let { data }: { data: PageData } = $props()
+
+	let hasTiles = $derived(Boolean(data.tiles.activeUsers || data.tiles.revenueSummary || data.tiles.recentActivity))
 </script>
 
 <h1 class="text-xl font-semibold">Overview</h1>
 <p class="mt-2 text-sm text-slate-600">Signed in to <strong>{data.session.tenantSlug}</strong>.</p>
 
-<ul class="mt-6 grid grid-cols-2 gap-4">
-	{#each data.sections.filter((s) => s.id !== 'overview') as section (section.id)}
-		<li>
-			<a href={section.href} class="block rounded border border-slate-200 p-4 hover:border-slate-400">
-				{section.label}
-			</a>
-		</li>
-	{/each}
-</ul>
+{#if hasTiles}
+	<div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+		{#if data.tiles.activeUsers}
+			<ActiveUsersTile result={data.tiles.activeUsers} />
+		{/if}
+		{#if data.tiles.revenueSummary}
+			<RevenueSummaryTile result={data.tiles.revenueSummary} />
+		{/if}
+		{#if data.tiles.recentActivity}
+			<RecentActivityTile result={data.tiles.recentActivity} />
+		{/if}
+	</div>
+{:else}
+	<p data-testid="overview-empty" class="mt-6 text-sm text-slate-500">Nothing to show for this account's permissions.</p>
+{/if}
