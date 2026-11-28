@@ -3,16 +3,37 @@ id: T-0198
 type: task
 nature: remediation
 title: Pass the kluster deploy and checks on a fresh namespace, then close I-0038 with what fixed it
-status: backlog
+status: done
 parent: S-0033
 owner: bytepunx
 created: 2026-11-27T23:38:33Z
-updated: 2026-11-27T23:38:33Z
-transitions: []
+updated: 2026-11-28T04:28:42Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:27:03Z
+    by: agent-S-0033
+  - to: in-progress
+    at: 2026-11-28T04:27:03Z
+    by: agent-S-0033
+  - to: done
+    at: 2026-11-28T04:28:42Z
+    by: agent-S-0033
 stream: S-0033
 tags: [keep, portcullis, integration]
 touches: [design/issues/I-0038-golden-path-step-4b-keep-answers-403-on-authstar-me-subscription-through.md, design/issues/summary.md]
 after: [T-0194, T-0195, T-0196]
+usage:
+  source: log
+  seconds: 99
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 26
+      output: 5956
+      cache_read: 1656267
+      cache_write: 39321
+      cost: 0.7294
 ---
 # T-0198 Pass the kluster deploy and checks on a fresh namespace, then close I-0038 with what fixed it
 

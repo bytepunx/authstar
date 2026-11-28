@@ -3,15 +3,36 @@ id: T-0217
 type: task
 nature: improvement
 title: Reword the comments and docs that point at integration/.sops.yaml or integration/secrets/authstar/
-status: backlog
+status: done
 parent: S-0048
 owner: bytepunx
 created: 2026-11-28T00:01:52Z
-updated: 2026-11-28T00:01:52Z
-transitions: []
+updated: 2026-11-28T04:19:56Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:18:44Z
+    by: agent-S-0048
+  - to: in-progress
+    at: 2026-11-28T04:18:44Z
+    by: agent-S-0048
+  - to: done
+    at: 2026-11-28T04:19:56Z
+    by: agent-S-0048
 stream: S-0048
 tags: [integration, signet, docs]
 touches: [integration/README.md, docs/contributors/index.md, integration/scripts/lib-secrets.sh, integration/config/authstar/chronicle.yaml, integration/config/authstar/herald.yaml, integration/config/authstar/keep.yaml, integration/config/authstar/lookout.yaml, integration/config/authstar/portcullis.yaml, integration/config/authstar/tower.yaml, integration/manifests/01-db-init-job.yaml, integration/manifests/13-lookout.yaml, integration/manifests/14-chronicle.yaml]
+usage:
+  source: log
+  seconds: 72
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 18
+      output: 4041
+      cache_read: 978288
+      cache_write: 36557
+      cost: 0.5591
 ---
 # T-0217 Reword the comments and docs that point at integration/.sops.yaml or integration/secrets/authstar/
 

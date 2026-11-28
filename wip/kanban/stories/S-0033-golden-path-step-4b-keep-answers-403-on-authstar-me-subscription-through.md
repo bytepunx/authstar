@@ -3,23 +3,44 @@ id: S-0033
 type: story
 nature: remediation
 title: "Golden path step 4b: keep answers 403 on /_authstar/me/subscription through portcullis, intermittently, on a namespace's first checks run"
-status: backlog
+status: review
 owner: bytepunx
 created: 2026-11-15T07:19:35Z
-updated: 2026-11-28T04:09:42Z
-transitions: []
+updated: 2026-11-28T04:28:48Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:10:05Z
+    by: alex
+  - to: in-progress
+    at: 2026-11-28T04:20:34Z
+    by: agent-S-0033
+  - to: review
+    at: 2026-11-28T04:28:48Z
+    by: agent-S-0033
 tags: [keep, portcullis, integration]
 topics: [keep, portcullis, integration, kluster, testing]
-touches: [keep/src/routes/me.ts, keep/spec/behavior/me.spec.ts, keep/TESTING.md, design/stories/keep/006-self-service-config-and-activity.md, docs/users/index.md, portcullis/crates/authstar-middleware/src/gate.rs, portcullis/crates/authstar-proxy/tests/me_tests.rs, integration/scripts/scenario-golden-path.sh, design/issues/I-0038-golden-path-step-4b-keep-answers-403-on-authstar-me-subscription-through.md, design/issues/summary.md]
+touches: [keep/src/routes/me.ts, keep/spec/behavior/me.spec.ts, keep/TESTING.md, design/stories/keep/006-self-service-config-and-activity.md, docs/users/index.md, portcullis/crates/authstar-middleware/src/gate.rs, portcullis/crates/authstar-proxy/tests/me_tests.rs, integration/scripts/scenario-golden-path.sh, design/issues/I-0038-golden-path-step-4b-keep-answers-403-on-authstar-me-subscription-through.md, design/issues/summary.md, portcullis/crates/authstar-middleware/src/me.rs]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 509
+  priced_by: harness
+  turns:
+    - day: 2026-11-28
+      ceremony: 1
+      hand_edits: 1
+      work: 32
+  models:
+    - model: claude-opus-5-5
+      input: 154
+      output: 34749
+      cache_read: 9662568
+      cache_write: 229397
+      cost: 4.2551
   strategic:
     - kind: planner
       seconds: 254
@@ -38,15 +59,15 @@ usage:
           cache_write: 302451
           cost: 3.8427
     - kind: orchestrator
-      seconds: 34
+      seconds: 78
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 21
-          output: 188
-          cache_read: 676885
-          cache_write: 100068
-          cost: 0.861
+          input: 48
+          output: 358
+          cache_read: 1622851
+          cache_write: 202249
+          cost: 2.0088
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -72,8 +93,8 @@ finalized:
 This story remediates [I-0038](../../../design/issues/I-0038-golden-path-step-4b-keep-answers-403-on-authstar-me-subscription-through.md), "Golden path step 4b: keep answers 403 on /_authstar/me/subscription through portcullis, intermittently, on a namespace's first checks run". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0038 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0038 is closed with `flai issue close I-0038 --reason` saying what fixed it
+- [x] The cause I-0038 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0038 is closed with `flai issue close I-0038 --reason` saying what fixed it
 
 ## Tasks
 - T-0194 Keep's /me/subscription answers 503 for a degraded token and logs why it refuses
@@ -114,3 +135,12 @@ Figures:
 - Cost of delay: 12.50 USD a week, as `flai cod` works it out from the operator's input of 5m per cycle at 150 USD an hour. It stands unchanged.
 
 Left out: the `@bytepunx/authstar-fastify` plugin swallows verification errors without a log, but keep takes it from npm, so changing it needs a release of that package. Keep's own `no_token` log covers that case here.
+
+### Kluster verification
+
+S-0033 has had no kluster deploy or checks run. `kluster_deploy` refused twice, at 04:27Z and 04:28Z on 2026-11-28: S-0032 and S-0037 hold the two namespaces `kluster.agent_namespaces` allows. The criteria are ticked on the tests:
+
+- `keep/spec/behavior/me.spec.ts` shows a degraded token getting 503 with `Retry-After`.
+- `portcullis/crates/authstar-proxy/tests/me_tests.rs` reproduces I-0038's degraded token reaching keep and shows keep's 503 relayed.
+
+The close-out passed at 32664fd. The review's deploy of `s-0033` runs the golden path, step 4b included, against a running system.

@@ -1,0 +1,46 @@
+---
+id: E-0006
+type: epic
+nature: feature
+title: WebSocket upgrades pass through portcullis so applications can serve live connections
+status: backlog
+owner: alex
+created: 2026-11-28T03:47:49Z
+updated: 2026-11-28T03:47:49Z
+transitions: []
+tags: []
+touches: [portcullis]
+---
+# E-0006 WebSocket upgrades pass through portcullis so applications can serve live connections
+
+## Outcome
+
+An application behind portcullis can serve WebSocket connections. Today portcullis forwards a `Connection: Upgrade` request as a plain buffered HTTP request, which fails. The passthrough is designed in `design/stories/proxy/011a-websocket-upgrade-and-passthrough.md` and is not implemented; `portcullis/TESTING.md` lists 011a as deferred.
+
+Done means:
+
+- [ ] A browser with a session opens a WebSocket to an application through portcullis and exchanges messages in both directions.
+- [ ] An upgrade without a session, or from an origin not in `cors.origin`, is refused before it reaches the upstream.
+- [ ] The upstream receives the internal JWT on the upgrade request and can verify it against the tenant's JWKS.
+- [ ] An API key authenticates an upgrade as it does any request.
+- [ ] An idle connection is closed at a configured timeout. Story 011a leaves the config key and its default open; this epic sets them.
+- [ ] What happens to an open connection when its session ends is decided, implemented or documented, and tested.
+- [ ] The harness in `integration/` proves an upgrade end to end against an upstream.
+- [ ] The application-developer documentation and `portcullis/TESTING.md` say what an upstream receives on an upgrade and what it must do itself.
+
+## Stories
+
+None written yet. The planner or the agent that takes this epic writes them.
+
+## Notes
+
+Why now: spotter, a sibling project at `../spotter`, is the first application that needs it. Its dashboard talks JSON-RPC 2.0 over one long-lived WebSocket to a Rust (axum) upstream, and it plans to use authstar as its identity mechanism when its second user is onboarded. Until upgrades pass through, spotter cannot sit behind portcullis. Spotter's view of authstar as a client is in `../spotter/design/system/identity.md`. This epic was requested by the operator from a spotter session on 2026-11-28.
+
+A decision spotter needs: story 011a says a connection is not closed when the session expires or the user logs out, and the one token attached at the handshake expires after 60 seconds. An upstream therefore cannot learn from the connection that its user has lost access. Decide one of:
+
+- portcullis closes the connection when the session ends or at a maximum connection age; or
+- the upstream is told to require its client to renew over HTTP at an interval, and the documentation says so.
+
+Spotter's working assumption is the second.
+
+Out of scope, though spotter noticed each as a gap: a Rust client library for verifying the internal JWT (spotter verifies it with its own code), an `aud` claim on the internal JWT, and the `/_authstar/me/account` endpoint.

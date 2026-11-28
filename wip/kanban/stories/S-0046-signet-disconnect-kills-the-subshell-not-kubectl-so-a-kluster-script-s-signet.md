@@ -3,11 +3,20 @@ id: S-0046
 type: story
 nature: remediation
 title: signet_disconnect kills the subshell, not kubectl, so a kluster script's signet port-forward outlives it
-status: backlog
+status: review
 owner: bytepunx
 created: 2026-11-27T23:23:53Z
-updated: 2026-11-28T04:09:43Z
-transitions: []
+updated: 2026-11-28T04:20:27Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:09:59Z
+    by: alex
+  - to: in-progress
+    at: 2026-11-28T04:10:19Z
+    by: agent-S-0046
+  - to: review
+    at: 2026-11-28T04:20:27Z
+    by: agent-S-0046
 tags: [scripts, kluster, signet]
 topics: [kluster, testing]
 touches: [scripts/lib-kluster.sh, scripts/kluster-signet-forward.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/issues/I-0043-signet-disconnect-kills-the-subshell-not-kubectl-so-a-kluster-script-s-signet.md, design/issues/summary.md]
@@ -17,9 +26,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 619
+  priced_by: harness
+  turns:
+    - day: 2026-11-28
+      ceremony: 1
+      work: 64
+  models:
+    - model: claude-opus-5-5
+      input: 172
+      output: 27367
+      cache_read: 12271092
+      cache_write: 193352
+      cost: 4.4976
   strategic:
     - kind: planner
       seconds: 111
@@ -32,15 +52,15 @@ usage:
           cache_write: 224636
           cost: 2.1529
     - kind: orchestrator
-      seconds: 34
+      seconds: 77
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 20
-          output: 166
-          cache_read: 691428
-          cache_write: 86563
-          cost: 0.8587
+          input: 50
+          output: 380
+          cache_read: 1649258
+          cache_write: 207596
+          cost: 2.0416
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 4m
@@ -66,8 +86,8 @@ finalized:
 This story remediates [I-0043](../../../design/issues/I-0043-signet-disconnect-kills-the-subshell-not-kubectl-so-a-kluster-script-s-signet.md), "signet_disconnect kills the subshell, not kubectl, so a kluster script's signet port-forward outlives it". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0043 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0043 is closed with `flai issue close I-0043 --reason` saying what fixed it
+- [x] The cause I-0043 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0043 is closed with `flai issue close I-0043 --reason` saying what fixed it
 
 ## Tasks
 - T-0205 signet_connect backgrounds kubectl itself, so signet_disconnect stops the port-forward and reaps it
@@ -77,6 +97,16 @@ This story remediates [I-0043](../../../design/issues/I-0043-signet-disconnect-k
 ## Notes
 
 Cost of delay inputs set by flai from I-0043. time_lost_per_cycle 4m: 5m per occurrence × 1 occurrence ÷ 1.3 cycles of 168h (first reported 2026-11-18T13:07:24Z, 9.4 days before this story).
+
+### Verification
+
+Criterion 1 was verified without a cluster.
+
+- `scripts/kluster-signet-forward.test.sh` runs `signet_connect` and `signet_disconnect` against a fake `kubectl`.
+- Against main's `lib-kluster.sh` it fails: "kubectl's port-forward (PID …) is still running after signet_disconnect returned".
+- On the branch it passes, and the close-out passed at c3a77f6d.
+
+Namespace s-0046 was not deployed before review. `kluster_deploy` refused it because S-0032 and S-0037 already hold the two namespaces `kluster.agent_namespaces` allows. Neither criterion needs a running system. The review's deploy will run `kluster-signet.sh` and the teardown through the fixed `signet_connect` and `signet_disconnect`.
 
 ### Planning
 

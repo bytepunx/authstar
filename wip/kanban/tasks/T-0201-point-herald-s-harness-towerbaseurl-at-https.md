@@ -3,15 +3,36 @@ id: T-0201
 type: task
 nature: remediation
 title: "Point herald's harness towerBaseUrl at https://"
-status: backlog
+status: done
 parent: S-0037
 owner: bytepunx
 created: 2026-11-27T23:42:30Z
-updated: 2026-11-27T23:42:30Z
-transitions: []
+updated: 2026-11-28T04:11:37Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:11:19Z
+    by: agent-S-0037
+  - to: in-progress
+    at: 2026-11-28T04:11:19Z
+    by: agent-S-0037
+  - to: done
+    at: 2026-11-28T04:11:37Z
+    by: agent-S-0037
 stream: S-0037
 tags: [integration, herald]
 touches: [integration/config/authstar/herald.yaml]
+usage:
+  source: log
+  seconds: 18
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 4
+      output: 87
+      cache_read: 196449
+      cache_write: 2653
+      cost: 0.0767
 ---
 # T-0201 Point herald's harness towerBaseUrl at https://
 

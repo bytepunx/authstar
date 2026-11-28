@@ -3,12 +3,18 @@ id: T-0200
 type: task
 nature: remediation
 title: Verify step 5 on a fresh s-0032 deploy and reruns, then close I-0027
-status: backlog
+status: in-progress
 parent: S-0032
 owner: bytepunx
 created: 2026-11-27T23:38:43Z
-updated: 2026-11-27T23:38:43Z
-transitions: []
+updated: 2026-11-28T04:13:48Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:13:48Z
+    by: agent-S-0032
+  - to: in-progress
+    at: 2026-11-28T04:13:48Z
+    by: agent-S-0032
 stream: S-0032
 tags: [integration]
 touches: [design/issues/I-0027-golden-path-step-5-herald-cannot-decrypt-its-own-invite-after-the-key-rotation.md, design/issues/summary.md]

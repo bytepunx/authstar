@@ -3,16 +3,37 @@ id: T-0206
 type: task
 nature: remediation
 title: "A test with a fake kubectl reproduces I-0043: no port-forward outlives signet_disconnect"
-status: backlog
+status: done
 parent: S-0046
 owner: bytepunx
 created: 2026-11-27T23:53:58Z
-updated: 2026-11-27T23:53:58Z
-transitions: []
+updated: 2026-11-28T04:13:38Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:11:51Z
+    by: agent-S-0046
+  - to: in-progress
+    at: 2026-11-28T04:11:51Z
+    by: agent-S-0046
+  - to: done
+    at: 2026-11-28T04:13:38Z
+    by: agent-S-0046
 stream: S-0046
 tags: [scripts, kluster, testing]
 touches: [scripts/kluster-signet-forward.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md]
 after: [T-0205]
+usage:
+  source: log
+  seconds: 107
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 30
+      output: 4795
+      cache_read: 2149950
+      cache_write: 33876
+      cost: 0.788
 ---
 # T-0206 A test with a fake kubectl reproduces I-0043: no port-forward outlives signet_disconnect
 

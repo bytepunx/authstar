@@ -3,23 +3,47 @@ id: S-0052
 type: story
 nature: remediation
 title: "Keep's stripe-config PATCH cannot write its signet bundle: it pushes secrets/<key>.yaml, which signet refuses for want of <namespace>/<service>/"
-status: backlog
+status: done
 parent: E-0002
 owner: alex
 created: 2026-11-28T01:23:13Z
-updated: 2026-11-28T04:09:42Z
-transitions: []
+updated: 2026-11-28T04:31:02Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:09:49Z
+    by: alex
+  - to: in-progress
+    at: 2026-11-28T04:09:56Z
+    by: agent-S-0052
+  - to: review
+    at: 2026-11-28T04:17:51Z
+    by: agent-S-0052
+  - to: done
+    at: 2026-11-28T04:31:02Z
+    by: alex
 tags: [keep]
-touches: [keep/src/lib/signet-stripe-config-store.ts, keep/src/server.ts, keep/spec/behavior/signet-stripe-config-store.spec.ts, keep/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/scripts/lib-secrets.sh, integration/README.md, design/system/overview.md, design/issues/I-0048-keep-s-stripe-config-patch-cannot-write-its-signet-bundle-it-pushes-secrets-key.md, design/issues/summary.md]
+touches: [keep/src/lib/signet-stripe-config-store.ts, keep/src/server.ts, keep/spec/behavior/signet-stripe-config-store.spec.ts, keep/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/scripts/lib-secrets.sh, integration/README.md, design/system/overview.md, design/issues/I-0048-keep-s-stripe-config-patch-cannot-write-its-signet-bundle-it-pushes-secrets-key.md, design/issues/summary.md, keep/src/sync-pricing.ts]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 488
+  priced_by: harness
+  turns:
+    - day: 2026-11-28
+      ceremony: 1
+      hand_edits: 1
+      work: 33
+  models:
+    - model: claude-opus-5-5
+      input: 160
+      output: 35528
+      cache_read: 11156860
+      cache_write: 244689
+      cost: 4.6954
   strategic:
     - kind: planner
       seconds: 242
@@ -38,15 +62,15 @@ usage:
           cache_write: 127126
           cost: 1.9176
     - kind: orchestrator
-      seconds: 67
+      seconds: 91
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 40
-          output: 259
-          cache_read: 1237565
-          cache_write: 180597
-          cost: 1.5554
+          input: 54
+          output: 349
+          cache_read: 1695487
+          cache_write: 250588
+          cost: 2.1341
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -72,9 +96,9 @@ finalized:
 This story remediates [I-0048](../../../design/issues/I-0048-keep-s-stripe-config-patch-cannot-write-its-signet-bundle-it-pushes-secrets-key.md), "Keep's stripe-config PATCH cannot write its signet bundle: it pushes secrets/<key>.yaml, which signet refuses for want of <namespace>/<service>/". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0048 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] Golden-path step 4c sets keep's Stripe test key through web's billing settings form (`/billing/stripe-config`) again, waits for keep's restart, and passes on a kluster namespace; `integration/scripts/lib-secrets.sh` no longer seeds keep's key from `STRIPE_LIVE_TEST_SECRET_KEY`
-- [ ] I-0048 is closed with `flai issue close I-0048 --reason` saying what fixed it
+- [x] The cause I-0048 describes no longer occurs, with a test that reproduces it where one fits
+- [x] Golden-path step 4c sets keep's Stripe test key through web's billing settings form (`/billing/stripe-config`) again, waits for keep's restart, and passes on a kluster namespace; `integration/scripts/lib-secrets.sh` no longer seeds keep's key from `STRIPE_LIVE_TEST_SECRET_KEY`
+- [x] I-0048 is closed with `flai issue close I-0048 --reason` saying what fixed it
 
 ## Tasks
 - T-0226 Keep's stripe-config store writes secrets/<namespace>/<service>/<key>.yaml, with a spec that reproduces I-0048
@@ -84,6 +108,8 @@ This story remediates [I-0048](../../../design/issues/I-0048-keep-s-stripe-confi
 ## Notes
 
 The operator confirmed on TH-0100 that this story is drafted now and planned ahead of the rest of the backlog: without it no tenant admin can set keep's Stripe key on a signet-backed install, which stands between E-0002 and loci as the first paying tenant. S-0007 seeds keep's key at deploy time in the meantime (TH-0100, answer A). The path fix is in `keep/src/lib/signet-stripe-config-store.ts`: tower's `signet-admin.ts` and `scripts/kluster-signet-push.mjs` write `secrets/<ns>/<svc>/<key>.yaml`. Check too whether a SyncBundle carrying one secret replaces the rest of keep's bundle.
+
+Criterion 2 is unticked: its code is done, but its kluster run is not. Step 4c posts the key through `/billing/stripe-config`, waits for keep's restart, and `lib-secrets.sh` no longer seeds the key, and the harness tier passes. The live run on s-0052 could not be made: `kluster_deploy` refused a namespace on 2026-11-28 because S-0032 and S-0037 hold both agent namespaces, and review frees none (D-0072). The review's deploy runs step 4c against it.
 
 Cost of delay inputs set by flai from I-0048. time_lost_per_cycle 30m: 30m per occurrence × 1 occurrence ÷ 1 cycle of 168h (first reported 2026-11-28T00:17:57Z, 0 days before this story; under one cycle counts as one).
 

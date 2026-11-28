@@ -3,16 +3,31 @@ id: T-0219
 type: task
 nature: improvement
 title: Close I-0042 with the reason naming the deletion and the regression test
-status: backlog
+status: done
 parent: S-0048
 owner: bytepunx
 created: 2026-11-28T00:02:04Z
-updated: 2026-11-28T00:02:04Z
-transitions: []
+updated: 2026-11-28T04:20:36Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:20:32Z
+    by: agent-S-0048
+  - to: in-progress
+    at: 2026-11-28T04:20:32Z
+    by: agent-S-0048
+  - to: done
+    at: 2026-11-28T04:20:36Z
+    by: agent-S-0048
 stream: S-0048
 tags: [integration]
 touches: [design/issues/I-0042-integration-sops-yaml-and-integration-secrets-authstar-are-committed-but.md, design/issues/summary.md]
 after: [T-0218]
+usage:
+  source: log
+  seconds: 4
+  estimated: true
+  priced_by: harness
+  models: []
 ---
 # T-0219 Close I-0042 with the reason naming the deletion and the regression test
 

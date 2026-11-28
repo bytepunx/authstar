@@ -3,15 +3,36 @@ id: T-0194
 type: task
 nature: remediation
 title: Keep's /me/subscription answers 503 for a degraded token and logs why it refuses
-status: backlog
+status: done
 parent: S-0033
 owner: bytepunx
 created: 2026-11-27T23:38:10Z
-updated: 2026-11-27T23:38:10Z
-transitions: []
+updated: 2026-11-28T04:25:37Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:21:04Z
+    by: agent-S-0033
+  - to: in-progress
+    at: 2026-11-28T04:21:04Z
+    by: agent-S-0033
+  - to: done
+    at: 2026-11-28T04:25:37Z
+    by: agent-S-0033
 stream: S-0033
 tags: [keep]
 touches: [keep/src/routes/me.ts, keep/spec/behavior/me.spec.ts, keep/TESTING.md, design/stories/keep/006-self-service-config-and-activity.md, docs/users/index.md]
+usage:
+  source: log
+  seconds: 273
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 47
+      output: 10694
+      cache_read: 2973664
+      cache_write: 70597
+      cost: 1.3095
 ---
 # T-0194 Keep's /me/subscription answers 503 for a degraded token and logs why it refuses
 

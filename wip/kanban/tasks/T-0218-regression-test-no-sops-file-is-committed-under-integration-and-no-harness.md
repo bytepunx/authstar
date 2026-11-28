@@ -3,16 +3,37 @@ id: T-0218
 type: task
 nature: improvement
 title: "Regression test: no SOPS file is committed under integration/ and no harness script reads one"
-status: backlog
+status: done
 parent: S-0048
 owner: bytepunx
 created: 2026-11-28T00:01:59Z
-updated: 2026-11-28T00:01:59Z
-transitions: []
+updated: 2026-11-28T04:20:28Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:20:08Z
+    by: agent-S-0048
+  - to: in-progress
+    at: 2026-11-28T04:20:08Z
+    by: agent-S-0048
+  - to: done
+    at: 2026-11-28T04:20:28Z
+    by: agent-S-0048
 stream: S-0048
 tags: [integration, signet, test]
 touches: [scripts/harness-config.test.mjs]
 after: [T-0216, T-0217]
+usage:
+  source: log
+  seconds: 20
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 8
+      output: 1789
+      cache_read: 433014
+      cache_write: 16181
+      cost: 0.2474
 ---
 # T-0218 Regression test: no SOPS file is committed under integration/ and no harness script reads one
 

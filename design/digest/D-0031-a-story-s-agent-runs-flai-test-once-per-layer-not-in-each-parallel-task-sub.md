@@ -2,7 +2,7 @@
 id: D-0031
 title: "A story's agent runs flai test once per layer, not in each parallel task sub-agent: the one tier runs every suite for about 8 minutes and steward's e2e binds fixed ports"
 kind: decision
-sources: [S-0011, I-0010, S-0020, S-0019, S-0015, S-0018, S-0022]
+sources: [S-0011, I-0010, S-0020, S-0019, S-0015, S-0018, S-0022, S-0007]
 topics: [testing, tooling, delegation, steward, node]
 paths: [scripts/test.sh, steward/tests/e2e, steward/playwright.config.ts, system-flow.yaml, design/issues/I-0010-the-test-tier-runs-every-project-s-suite-whatever-the-paths-and-steward-s-e2e.md]
 date: 2026-11-09
@@ -24,4 +24,6 @@ That condition is met. S-0018 was accepted on 2026-11-15 and I-0010 closed: `sys
 
 S-0022 ran it too, for a reason of its own: one layer-1 task made the tier fail on web until a layer-2 task put `test:e2e` in web's `npm test`. Its narrative's Decisions: "Layer 1's task sub-agents check their work with the project's own tools (shellcheck, node, a YAML parse), not flai test ... I run flai test once after layer 2." So a layer whose tasks leave the tier failing until a later layer lands keeps this rule even with I-0010 closed. Web's e2e has run in the tier since S-0022 (D-0065), and picks free ports as steward's does (D-0066).
 
-Source: S-0011, I-0010, S-0020, S-0019, S-0015, S-0018, S-0022.
+S-0007 ran it before I-0010 closed, for the fixed ports. Its narrative's Decisions: "`flai test` ran the whole suite and failed in steward's e2e, because S-0013 ran steward's Playwright at the same time on the same fixed ports (I-0010, bumped). So the task sub-agents ran cargo, vitest, `npm run check`, and Playwright by hand in their own projects." A later `flai test` at its last task passed the whole tier.
+
+Source: S-0011, I-0010, S-0020, S-0019, S-0015, S-0018, S-0022, S-0007.

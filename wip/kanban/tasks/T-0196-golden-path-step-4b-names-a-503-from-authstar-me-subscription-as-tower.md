@@ -3,16 +3,37 @@ id: T-0196
 type: task
 nature: remediation
 title: Golden path step 4b names a 503 from /_authstar/me/subscription as tower unreachable in its FAIL line
-status: backlog
+status: done
 parent: S-0033
 owner: bytepunx
 created: 2026-11-27T23:38:25Z
-updated: 2026-11-27T23:38:25Z
-transitions: []
+updated: 2026-11-28T04:26:59Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:26:46Z
+    by: agent-S-0033
+  - to: in-progress
+    at: 2026-11-28T04:26:46Z
+    by: agent-S-0033
+  - to: done
+    at: 2026-11-28T04:26:59Z
+    by: agent-S-0033
 stream: S-0033
 tags: [integration]
 touches: [integration/scripts/scenario-golden-path.sh]
 after: [T-0194]
+usage:
+  source: log
+  seconds: 13
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 7
+      output: 1688
+      cache_read: 469437
+      cache_write: 11145
+      cost: 0.2067
 ---
 # T-0196 Golden path step 4b names a 503 from /_authstar/me/subscription as tower unreachable in its FAIL line
 

@@ -3,10 +3,10 @@ id: E-0002
 type: epic
 nature: feature
 title: Billing end to end, with loci as the first paying tenant
-status: in-progress
+status: done
 owner: alex
 created: 2026-10-21T05:12:30Z
-updated: 2026-11-28T01:23:13Z
+updated: 2026-11-28T04:31:02Z
 transitions:
   - to: ready
     at: 2026-10-21T05:13:56Z
@@ -14,10 +14,16 @@ transitions:
   - to: in-progress
     at: 2026-10-21T05:25:51Z
     by: claude
+  - to: review
+    at: 2026-11-28T04:17:51Z
+    by: agent-S-0052
+  - to: done
+    at: 2026-11-28T04:31:02Z
+    by: alex
 tags: []
 usage:
   source: sum
-  seconds: 29204
+  seconds: 29692
   estimated: true
   priced_by: estimate
   turns:
@@ -50,16 +56,16 @@ usage:
       hand_edits: 1
       work: 72
     - day: 2026-11-28
-      ceremony: 5
-      hand_edits: 2
-      work: 129
+      ceremony: 6
+      hand_edits: 3
+      work: 162
   models:
     - model: claude-opus-5-5
-      input: 3062
-      output: 794280
-      cache_read: 373915468
-      cache_write: 8986485
-      cost: 151.0461
+      input: 3222
+      output: 829808
+      cache_read: 385072328
+      cache_write: 9231174
+      cost: 155.7415
     - model: claude-sonnet-5-5
       input: 34
       output: 6023
@@ -67,16 +73,32 @@ usage:
       cache_write: 75070
       cost: 0.3306
   strategic:
+    - kind: planner
+      seconds: 242
+      estimated: true
+      models:
+        - model: claude-haiku-5-5
+          input: 24
+          output: 10270
+          cache_read: 489732
+          cache_write: 71180
+          cost: 0.0189
+        - model: claude-opus-5-5
+          input: 54
+          output: 19884
+          cache_read: 2513640
+          cache_write: 127126
+          cost: 1.9176
     - kind: orchestrator
-      seconds: 859
+      seconds: 975
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 495
-          output: 3458
-          cache_read: 14493415
-          cache_write: 2233378
-          cost: 19.2032
+          input: 563
+          output: 3897
+          cache_read: 16609549
+          cache_write: 2568743
+          cost: 21.8913
 ---
 # E-0002 Billing end to end, with loci as the first paying tenant
 
@@ -98,3 +120,5 @@ A tenant can connect its Stripe account, map prices to roles, send a user throug
 From the 2026-10-20 audit: keep implements checkout, portal, plan mappings, trials, coupons, usage credentials, read-only billing views, and signature-verified webhooks, but nothing in web or steward calls checkout or portal sessions; the hosted upgrade page (ADR-0065) and `GET /me/subscription` (story keep/006) do not exist; webhooks have no event-id dedup; `invoice.payment_failed` revokes roles while keep's record stays `active`; dispute scope is read from metadata Stripe never copies; tenant-scoped role grants are dropped by tower; and `grantedRoles` means opposite things in keep and tower. The semantics stories come first.
 - 2026-10-21T05:13:56Z: moved to ready: follows S-0004, which moved to ready
 - 2026-10-21T05:25:51Z: moved to in-progress: follows S-0004, which moved to in-progress
+- 2026-11-28T04:17:51Z: moved to review: follows S-0052, which moved to review
+- 2026-11-28T04:31:02Z: moved to done: follows S-0052, which moved to done

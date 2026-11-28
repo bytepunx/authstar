@@ -3,16 +3,37 @@ id: T-0203
 type: task
 nature: remediation
 title: "Harness check fails on an http:// tower URL, run by the scripts tier and the kluster deploy"
-status: backlog
+status: done
 parent: S-0037
 owner: bytepunx
 created: 2026-11-27T23:42:46Z
-updated: 2026-11-27T23:42:46Z
-transitions: []
+updated: 2026-11-28T04:13:42Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:12:00Z
+    by: agent-S-0037
+  - to: in-progress
+    at: 2026-11-28T04:12:00Z
+    by: agent-S-0037
+  - to: done
+    at: 2026-11-28T04:13:42Z
+    by: agent-S-0037
 stream: S-0037
 tags: [integration, scripts, test]
-touches: [scripts/check-harness-tower-urls.sh, scripts/check-harness-tower-urls.test.sh, scripts/test.sh, scripts/kluster-deploy.sh]
+touches: [scripts/check-harness-tower-urls.sh, scripts/check-harness-tower-urls.test.sh, scripts/test.sh, scripts/kluster-deploy.sh, system-flow.yaml, scripts/README.md]
 after: [T-0201, T-0202]
+usage:
+  source: log
+  seconds: 102
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 20
+      output: 235
+      cache_read: 1651265
+      cache_write: 24605
+      cost: 0.6457
 ---
 # T-0203 Harness check fails on an http:// tower URL, run by the scripts tier and the kluster deploy
 

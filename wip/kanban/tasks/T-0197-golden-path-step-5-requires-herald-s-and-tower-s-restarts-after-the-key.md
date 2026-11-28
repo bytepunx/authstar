@@ -3,15 +3,36 @@ id: T-0197
 type: task
 nature: remediation
 title: Golden path step 5 requires herald's and tower's restarts after the key rotation instead of going on without them
-status: backlog
+status: done
 parent: S-0032
 owner: bytepunx
 created: 2026-11-27T23:38:30Z
-updated: 2026-11-27T23:38:30Z
-transitions: []
+updated: 2026-11-28T04:12:47Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:10:54Z
+    by: agent-S-0032
+  - to: in-progress
+    at: 2026-11-28T04:10:54Z
+    by: agent-S-0032
+  - to: done
+    at: 2026-11-28T04:12:47Z
+    by: agent-S-0032
 stream: S-0032
 tags: [integration]
 touches: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, integration/README.md]
+usage:
+  source: log
+  seconds: 113
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 18
+      output: 158
+      cache_read: 949362
+      cache_write: 14471
+      cost: 0.3713
 ---
 # T-0197 Golden path step 5 requires herald's and tower's restarts after the key rotation instead of going on without them
 

@@ -3,15 +3,36 @@ id: T-0199
 type: task
 nature: remediation
 title: Tower's ephemeral herald payload key takes version 0, which no herald generation holds
-status: backlog
+status: done
 parent: S-0032
 owner: bytepunx
 created: 2026-11-27T23:38:35Z
-updated: 2026-11-27T23:38:35Z
-transitions: []
+updated: 2026-11-28T04:12:51Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:10:54Z
+    by: agent-S-0032
+  - to: in-progress
+    at: 2026-11-28T04:10:54Z
+    by: agent-S-0032
+  - to: done
+    at: 2026-11-28T04:12:51Z
+    by: agent-S-0032
 stream: S-0032
 tags: [tower]
 touches: [tower/src/lib/herald-payload-crypto.ts, tower/spec/behavior/herald-payload-crypto.spec.ts, tower/src/server.ts]
+usage:
+  source: log
+  seconds: 113
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 26
+      output: 276
+      cache_read: 1526660
+      cache_write: 18125
+      cost: 0.5951
 ---
 # T-0199 Tower's ephemeral herald payload key takes version 0, which no herald generation holds
 

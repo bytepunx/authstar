@@ -3,23 +3,42 @@ id: S-0037
 type: story
 nature: remediation
 title: "Harness herald.yaml and keep.yaml point towerBaseUrl at http:// while tower serves only https"
-status: backlog
+status: in-progress
 owner: bytepunx
 created: 2026-11-15T07:27:57Z
-updated: 2026-11-28T04:09:43Z
-transitions: []
+updated: 2026-11-28T04:23:14Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:09:56Z
+    by: alex
+  - to: in-progress
+    at: 2026-11-28T04:10:12Z
+    by: agent-S-0037
 tags: [integration, harness, tls]
 topics: [integration, tls]
-touches: [integration/config/authstar/herald.yaml, integration/config/authstar/web.yaml, integration/manifests/15-steward.yaml, integration/manifests/16-web.yaml, scripts/check-harness-tower-urls.sh, scripts/check-harness-tower-urls.test.sh, scripts/test.sh, scripts/kluster-deploy.sh, integration/README.md, design/issues/I-0006-harness-herald-yaml-and-keep-yaml-point-towerbaseurl-at-http-while-tower-serves.md, design/issues/summary.md]
+touches: [integration/config/authstar/herald.yaml, integration/config/authstar/web.yaml, integration/manifests/15-steward.yaml, integration/manifests/16-web.yaml, scripts/check-harness-tower-urls.sh, scripts/check-harness-tower-urls.test.sh, scripts/test.sh, scripts/kluster-deploy.sh, integration/README.md, design/issues/I-0006-harness-herald-yaml-and-keep-yaml-point-towerbaseurl-at-http-while-tower-serves.md, design/issues/summary.md, integration/config/authstar/steward.yaml, scripts/README.md, system-flow.yaml]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 782
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-11-28
+      ceremony: 2
+      test_runs: 1
+      work: 62
+  models:
+    - model: claude-opus-5-5
+      input: 138
+      output: 1424
+      cache_read: 11200158
+      cache_write: 212380
+      cost: 4.397
   strategic:
     - kind: planner
       seconds: 185
@@ -66,8 +85,8 @@ finalized:
 This story remediates [I-0006](../../../design/issues/I-0006-harness-herald-yaml-and-keep-yaml-point-towerbaseurl-at-http-while-tower-serves.md), "Harness herald.yaml and keep.yaml point towerBaseUrl at http:// while tower serves only https". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0006 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0006 is closed with `flai issue close I-0006 --reason` saying what fixed it
+- [x] The cause I-0006 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0006 is closed with `flai issue close I-0006 --reason` saying what fixed it
 
 ## Tasks
 - T-0201 Point herald's harness towerBaseUrl at https://

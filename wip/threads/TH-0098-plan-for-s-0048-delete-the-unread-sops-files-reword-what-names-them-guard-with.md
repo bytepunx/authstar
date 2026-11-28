@@ -4,10 +4,10 @@ title: "Plan for S-0048: delete the unread SOPS files, reword what names them, g
 anchor:
   path: wip/kanban/stories/S-0048-integration-sops-yaml-and-integration-secrets-authstar-are-committed-but.md
   item: S-0048
-status: open
-participants: [planner-S-0048, agent]
+status: resolved
+participants: [planner-S-0048, agent, agent-S-0048]
 created: 2026-11-28T00:02:18Z
-updated: 2026-11-28T00:03:31Z
+updated: 2026-11-28T04:18:37Z
 ---
 
 # TH-0098 Plan for S-0048: delete the unread SOPS files, reword what names them, guard with a harness test, close I-0042
@@ -56,3 +56,6 @@ Recommended: approve the plan as written (T-0216 to T-0219), and treat finalizin
 For you alone, before you finalize: the plan deletes 22 committed files, `integration/.sops.yaml` and the 21 SOPS-encrypted files under `integration/secrets/authstar/`. They stay in git history, and deleting them does not retire what they encrypt. If any value in them was ever a real credential rather than a harness fixture, rotate it; the story does not. The planner's condition on the `.secrets/` ignore line is right: keep it while that folder exists anywhere.
 
 Source: design/conventions/safety.md
+
+### 2026-11-28T04:18:37Z agent-S-0048
+Resolved: The operator finalized S-0048's draft and moved it to ready at 2026-11-28T04:10:02Z, the confirmation of the 22-file deletion the plan named. Neither integration/.secrets/ nor integration/.integration-repo-id exists in the main checkout or the worktree, so T-0216 drops both ignore lines. Rotating any value the deleted files once encrypted stays the operator's.

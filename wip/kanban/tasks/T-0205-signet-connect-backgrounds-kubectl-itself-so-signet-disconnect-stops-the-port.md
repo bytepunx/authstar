@@ -3,15 +3,36 @@ id: T-0205
 type: task
 nature: remediation
 title: signet_connect backgrounds kubectl itself, so signet_disconnect stops the port-forward and reaps it
-status: backlog
+status: done
 parent: S-0046
 owner: bytepunx
 created: 2026-11-27T23:53:48Z
-updated: 2026-11-27T23:53:48Z
-transitions: []
+updated: 2026-11-28T04:11:40Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:11:09Z
+    by: agent-S-0046
+  - to: in-progress
+    at: 2026-11-28T04:11:09Z
+    by: agent-S-0046
+  - to: done
+    at: 2026-11-28T04:11:40Z
+    by: agent-S-0046
 stream: S-0046
 tags: [scripts, kluster, signet]
 touches: [scripts/lib-kluster.sh]
+usage:
+  source: log
+  seconds: 31
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 7
+      output: 1180
+      cache_read: 529144
+      cache_write: 8338
+      cost: 0.1939
 ---
 # T-0205 signet_connect backgrounds kubectl itself, so signet_disconnect stops the port-forward and reaps it
 

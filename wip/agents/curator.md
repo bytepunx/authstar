@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 39.0015
-accrued_seconds: 4074
-tasks_completed: 27
-last_run: 2026-11-28T01:25:41Z
+accrued_cost: 40.9760
+accrued_seconds: 4304
+tasks_completed: 28
+last_run: 2026-11-28T03:30:00Z
 ---
 
 # Curator activity
@@ -227,3 +227,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0055, D-0076, D-0077, D-0078, D-0079
 - Seconds: 158
 - Cost: 1.2183 USD, estimated
+
+### 2026-11-28T03:30:00Z
+
+- Summary: Wrote D-0080, D-0081, D-0082, D-0083 from S-0007; merged S-0007 into D-0019 (with TH-0034), D-0031, D-0038, D-0074, and D-0076; absorbed nothing, since no design document, convention, or ADR states an active entry's fact; `flai digest compact` compacted no entries.
+- Trigger: accepted S-0007
+- Items: D-0019, D-0031, D-0038, D-0074, D-0076, D-0080, D-0081, D-0082, D-0083
+- Seconds: 230
+- Cost: 1.9745 USD, estimated

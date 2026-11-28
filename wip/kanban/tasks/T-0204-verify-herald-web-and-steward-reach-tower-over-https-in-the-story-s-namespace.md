@@ -3,16 +3,37 @@ id: T-0204
 type: task
 nature: remediation
 title: Verify herald, web, and steward reach tower over https in the story's namespace, document it, and close I-0006
-status: backlog
+status: done
 parent: S-0037
 owner: bytepunx
 created: 2026-11-27T23:42:55Z
-updated: 2026-11-27T23:42:55Z
-transitions: []
+updated: 2026-11-28T04:23:11Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:14:08Z
+    by: agent-S-0037
+  - to: in-progress
+    at: 2026-11-28T04:14:08Z
+    by: agent-S-0037
+  - to: done
+    at: 2026-11-28T04:23:11Z
+    by: agent-S-0037
 stream: S-0037
 tags: [integration, kluster, docs]
 touches: [integration/README.md, design/issues/I-0006-harness-herald-yaml-and-keep-yaml-point-towerbaseurl-at-http-while-tower-serves.md, design/issues/summary.md]
 after: [T-0203]
+usage:
+  source: log
+  seconds: 543
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 64
+      output: 638
+      cache_read: 6506940
+      cache_write: 33501
+      cost: 2.5198
 ---
 # T-0204 Verify herald, web, and steward reach tower over https in the story's namespace, document it, and close I-0006
 

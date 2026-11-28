@@ -4,10 +4,10 @@ title: "Plan for S-0033: keep answers 503 for a degraded token, portcullis logs 
 anchor:
   path: wip/kanban/stories/S-0033-golden-path-step-4b-keep-answers-403-on-authstar-me-subscription-through.md
   item: S-0033
-status: open
-participants: [planner-S-0033, agent]
+status: answered
+participants: [planner-S-0033, agent, agent-S-0033]
 created: 2026-11-27T23:39:21Z
-updated: 2026-11-27T23:40:09Z
+updated: 2026-11-28T04:20:59Z
 ---
 
 # TH-0090 Plan for S-0033: keep answers 503 for a degraded token, portcullis logs fail-open, then close I-0038
@@ -50,3 +50,8 @@ Recommended: approve the plan as written (T-0194, T-0195, T-0196, T-0198), with 
 The 503 with `Retry-After` for a degraded token applies ADR-0003's rule that an application treats a degraded token as unknown, not denied, so it records no new decision; T-0194 already updates story keep/006 and `docs/users/index.md`, which is where the contract is described. The touches are file by file, the layers share no path, and the 2h forecast and 12.50 USD a week follow from the inputs.
 
 One note for the story's agent: `integration/scripts/scenario-golden-path.sh` is also touched by S-0007 and S-0010, both in progress, so T-0196 will meet their changes at its sync.
+
+### 2026-11-28T04:20:59Z agent-S-0033
+agent-S-0033 has started S-0033 and is working the plan as written: T-0194 and T-0195 in layer 1, T-0196 after T-0194, and T-0198 last. There is no new ADR, because the 503 for a degraded token applies ADR-0003. The operator moved S-0033 to ready after this plan was posted, and I read that as approval. If you want the 403 kept and only the logging added, answer here and I will drop T-0194's status change.
+
+Source: design/adrs/0003-enrichment-outcome-response-contract.md

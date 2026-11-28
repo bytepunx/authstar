@@ -3,11 +3,20 @@ id: S-0048
 type: story
 nature: improvement
 title: "integration/.sops.yaml and integration/secrets/authstar/** are committed but nothing reads them since provision.sh pushes from the checkout"
-status: backlog
+status: review
 owner: bytepunx
 created: 2026-11-27T23:29:07Z
-updated: 2026-11-28T04:09:43Z
-transitions: []
+updated: 2026-11-28T04:21:22Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:10:02Z
+    by: alex
+  - to: in-progress
+    at: 2026-11-28T04:17:59Z
+    by: agent-S-0048
+  - to: review
+    at: 2026-11-28T04:21:22Z
+    by: agent-S-0048
 tags: [integration, signet]
 topics: [integration, signet]
 touches: [integration/.sops.yaml, integration/secrets/authstar/chronicle/clickhousePassword.yaml, integration/secrets/authstar/chronicle/rabbitmqUrl.yaml, integration/secrets/authstar/herald/dbConnectionString.yaml, integration/secrets/authstar/herald/operatorToken.yaml, integration/secrets/authstar/herald/rabbitmqUrl.yaml, integration/secrets/authstar/keep/credentialSalt.yaml, integration/secrets/authstar/keep/dbConnectionString.yaml, integration/secrets/authstar/keep/rabbitmqUrl.yaml, integration/secrets/authstar/keep/stripe-secret-key-acme.yaml, integration/secrets/authstar/keep/stripe-webhook-secret-acme.yaml, integration/secrets/authstar/lookout/rabbitmqUrl.yaml, integration/secrets/authstar/portcullis/tenant-acme-identity-hash-key-1.yaml, integration/secrets/authstar/portcullis/tenant-acme-internal-key.yaml, integration/secrets/authstar/portcullis/tenant-acme-provider-dex-client-secret.yaml, integration/secrets/authstar/portcullis/tenant-acme-session-key.yaml, integration/secrets/authstar/tower/contactHashPepper.yaml, integration/secrets/authstar/tower/dbConnectionString.yaml, integration/secrets/authstar/tower/default-provider-client-secret.yaml, integration/secrets/authstar/tower/operatorToken.yaml, integration/secrets/authstar/tower/rabbitmqUrl.yaml, integration/secrets/authstar/tower/tenant-acme-contact-hash-pepper.yaml, integration/.gitignore, scripts/harness-config.test.mjs, integration/README.md, docs/contributors/index.md, integration/scripts/lib-secrets.sh, integration/config/authstar/chronicle.yaml, integration/config/authstar/herald.yaml, integration/config/authstar/keep.yaml, integration/config/authstar/lookout.yaml, integration/config/authstar/portcullis.yaml, integration/config/authstar/tower.yaml, integration/manifests/01-db-init-job.yaml, integration/manifests/13-lookout.yaml, integration/manifests/14-chronicle.yaml, design/issues/I-0042-integration-sops-yaml-and-integration-secrets-authstar-are-committed-but.md, design/issues/summary.md]
@@ -17,9 +26,19 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 214
+  priced_by: harness
+  turns:
+    - day: 2026-11-28
+      work: 30
+  models:
+    - model: claude-opus-5-5
+      input: 80
+      output: 18421
+      cache_read: 4459804
+      cache_write: 166657
+      cost: 2.5486
   strategic:
     - kind: planner
       seconds: 172
@@ -72,8 +91,8 @@ finalized:
 This story remediates [I-0042](../../../design/issues/I-0042-integration-sops-yaml-and-integration-secrets-authstar-are-committed-but.md), "integration/.sops.yaml and integration/secrets/authstar/** are committed but nothing reads them since provision.sh pushes from the checkout". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0042 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0042 is closed with `flai issue close I-0042 --reason` saying what fixed it
+- [x] The cause I-0042 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0042 is closed with `flai issue close I-0042 --reason` saying what fixed it
 
 ## Tasks
 - T-0216 Delete integration/.sops.yaml, the 21 SOPS files under integration/secrets/authstar/, and the two stale .gitignore lines
@@ -84,6 +103,10 @@ This story remediates [I-0042](../../../design/issues/I-0042-integration-sops-ya
 ## Notes
 
 Cost of delay inputs set by flai from I-0042. time_lost_per_cycle 4m: 5m per occurrence × 1 occurrence ÷ 1.3 cycles of 168h (first reported 2026-11-18T13:05:33Z, 9.4 days before this story).
+
+### Kluster
+
+No deploy of s-0048 before review. `kluster_deploy` refused a namespace because S-0032 and S-0037 hold both agent namespaces, and review frees none (D-0072). Both criteria were verified without a cluster: the deleted files had no reader, and the harness tier's new tests fail against main's tree and pass on the branch. The review's deploy can show the push and the golden path still work without the files.
 
 ### Planning
 

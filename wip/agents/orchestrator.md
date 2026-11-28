@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 144.4238
-accrued_seconds: 8713
-tasks_completed: 460
-last_run: 2026-11-28T02:25:45Z
+accrued_cost: 150.9955
+accrued_seconds: 9054
+tasks_completed: 479
+last_run: 2026-11-28T04:29:55Z
 ---
 
 # Orchestrator activity
@@ -3232,6 +3232,139 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 11
 - Cost: 0.1000 USD, estimated
 
+### 2026-11-28T03:27:04Z
+
+- Summary: Release-due on S-0007's acceptance: did not publish. system-flow.yaml has no orchestration block, so orchestration.permissions.publish is off (default) and the release is the operator's. Pack's figures: policy judgement, not met, 6 accepted unreleased (S-0007, S-0008, S-0010, S-0012, S-0030, S-0031), 312.06 USD/week, S-0007 and S-0008 unvalued.
+- Items: S-0007
+- Seconds: 25
+- Cost: 0.5540 USD, estimated
+
+### 2026-11-28T03:27:17Z
+
+- Summary: I did not publish a release after S-0007's acceptance. Publishing is not allowed for me here, so the release is yours to make.
+- Items: none
+- Seconds: 13
+- Cost: 0.2132 USD, estimated
+
+### 2026-11-28T03:29:18Z
+
+- Summary: Took no action on S-0052's draft edit (tags, touches). system-flow.yaml has no orchestration block, so finalize_drafts and every other permission are off. flai promote --drafts also lists S-0052 as incomplete: no forecast duration, no forecast delivery.
+- Items: S-0052
+- Seconds: 23
+- Cost: 0.5204 USD, estimated
+
+### 2026-11-28T03:29:29Z
+
+- Summary: I left S-0052 as it was, because none of my permissions are on.
+- Items: none
+- Seconds: 11
+- Cost: 0.0910 USD, estimated
+
+### 2026-11-28T03:30:55Z
+
+- Summary: Took no action on draft S-0052 or TH-0102: system-flow.yaml on main has no orchestration block, so finalize_drafts, plan_backlog_stories, and answer_threads are all off by default; the draft and the planner's plan thread are left to the operator.
+- Items: S-0052
+- Seconds: 25
+- Cost: 0.5998 USD, estimated
+
+### 2026-11-28T03:31:07Z
+
+- Summary: I didn't act on either reason, because none of my permissions are on. `system-flow.yaml` on main has no `orchestration` block, so every permission defaults to off.
+- Items: none
+- Seconds: 12
+- Cost: 0.0982 USD, estimated
+
+### 2026-11-28T03:31:59Z
+
+- Summary: No action on planned:S-0052 or TH-0102: system-flow.yaml has no orchestration block, so plan_backlog_stories, answer_threads, finalize_drafts, promote_to_ready and order_ready are all off; TH-0102 also already carries a pending recommendation awaiting the operator.
+- Items: S-0052
+- Seconds: 19
+- Cost: 0.4352 USD, estimated
+
+### 2026-11-28T03:32:11Z
+
+- Summary: I did nothing on either reason, because `system-flow.yaml` has no `orchestration` block, so every permission I have is off.
+- Items: none
+- Seconds: 12
+- Cost: 0.0997 USD, estimated
+
+### 2026-11-28T04:12:43Z
+
+- Summary: TH-0095 (S-0046 plan) left alone: system-flow.yaml has no orchestration block, so answer_threads and plan_backlog_stories are off; its last entry is agent-S-0046's progress note (T-0205 done at 5859ed95) and asks nothing.
+- Items: S-0046
+- Seconds: 19
+- Cost: 0.4901 USD, estimated
+
+### 2026-11-28T04:12:57Z
+
+- Summary: I didn't touch TH-0095, because none of my permissions are on. `system-flow.yaml` has no `orchestration` block, so every permission is off, including `answer_threads` and `plan_backlog_stories`.
+- Items: none
+- Seconds: 14
+- Cost: 0.1324 USD, estimated
+
+### 2026-11-28T04:18:50Z
+
+- Summary: review:S-0052: left in review, not verified or accepted. system-flow.yaml has no orchestration block, so accept_reviews is off. The queue also lists S-0052 ineligible: criterion 2 (golden-path step 4c on a kluster namespace) is unticked, and s-0052 has no deploy at head 547e1166. Acceptance is the operator's.
+- Items: S-0052
+- Seconds: 24
+- Cost: 0.5787 USD, estimated
+
+### 2026-11-28T04:19:11Z
+
+- Summary: I left S-0052 in review and did not verify or accept it. Accepting it is your call.
+- Items: none
+- Seconds: 21
+- Cost: 0.1967 USD, estimated
+
+### 2026-11-28T04:21:25Z
+
+- Summary: Left S-0046 in review for the operator: system-flow.yaml has no orchestration block, so accept_reviews (and every other permission) is off. Its close-out passed at the branch head c3a77f6d; the queue lists TH-0095 still open on it.
+- Items: S-0046
+- Seconds: 24
+- Cost: 0.6928 USD, estimated
+
+### 2026-11-28T04:21:37Z
+
+- Summary: I left S-0046 in review because it's yours to accept. `system-flow.yaml` has no `orchestration` block, so `accept_reviews` and every other orchestrator permission is off.
+- Items: none
+- Seconds: 12
+- Cost: 0.1035 USD, estimated
+
+### 2026-11-28T04:22:15Z
+
+- Summary: thread:TH-0090: left unanswered. system-flow.yaml has no orchestration block, so answer_threads is off and plan_backlog_stories is off. Last entry is agent-S-0033 saying it works the plan as written (503 for a degraded token under ADR-0003); the operator's to confirm or redirect.
+- Items: S-0033
+- Seconds: 34
+- Cost: 0.8680 USD, estimated
+
+### 2026-11-28T04:22:21Z
+
+- Summary: review:S-0048: left in review, not accepted. accept_reviews is off (no orchestration block in system-flow.yaml). Its last verify passed at the branch head ae2d68db, both criteria ticked, queue lists it eligible; s-0048 has no kluster deploy at head (D-0072: both agent namespaces held by S-0032 and S-0037). Acceptance is the operator's.
+- Items: S-0048
+- Seconds: 6
+- Cost: 0.0000 USD
+
+### 2026-11-28T04:22:34Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off.
+- Items: none
+- Seconds: 13
+- Cost: 0.1570 USD, estimated
+
+### 2026-11-28T04:29:41Z
+
+- Summary: Took no action on review:S-0033 or ready: system-flow.yaml has no orchestration block, so accept_reviews, promote_to_ready, and order_ready are all off. S-0033's close-out passed at its head 32664fd, but no kluster deploy of s-0033 is recorded there. Review is over its limit (4 of 3). S-0029 is the one promote candidate (fifo rank 1). Both are the operator's.
+- Items: S-0033, S-0029
+- Seconds: 20
+- Cost: 0.5596 USD, estimated
+
+### 2026-11-28T04:29:55Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so every permission is off, including accepting reviews, promoting stories to ready, and ordering the ready column.
+- Items: none
+- Seconds: 14
+- Cost: 0.1814 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -3552,4 +3685,24 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-11-28T02:25:14Z
 
 - Call: `flai config show`
+- Needs: none
+
+### 2026-11-28T04:12:36Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T04:18:46Z
+
+- Call: `flai config show`
+- Needs: none
+
+### 2026-11-28T04:21:58Z
+
+- Call: `flai config show`
+- Needs: none
+
+### 2026-11-28T04:29:34Z
+
+- Call: `flai config get orchestration`
 - Needs: none

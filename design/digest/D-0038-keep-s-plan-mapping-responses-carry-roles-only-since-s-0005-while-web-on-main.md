@@ -2,9 +2,9 @@
 id: D-0038
 title: Keep's plan-mapping responses carry roles only since S-0005, while web on main still reads grantedRoles from them
 kind: decision
-sources: [S-0005, T-0062, S-0008, T-0133]
+sources: [S-0005, T-0062, S-0008, T-0133, S-0007, T-0134]
 topics: [billing, keep, web, sveltekit]
-paths: [keep/src/routes/plan-mappings.ts, keep/src/actors/plan_mapping_actor.ts, web/src/lib/server/clients/keep.ts, web/src/routes/(admin)/billing/plan-mappings]
+paths: [keep/src/routes/plan-mappings.ts, keep/src/actors/plan_mapping_actor.ts, web/src/lib/server/clients/keep.ts, web/src/routes/(admin)/billing/plan-mappings, web/spec/fixtures/fake-tower-server.ts]
 date: 2026-11-13
 status: active
 absorbed_by: ""
@@ -26,4 +26,6 @@ Until S-0008, web read `grantedRoles` from keep's plan mappings, so its plan-map
 
 The form field and the server actions under `web/src/routes/(admin)/billing/plan-mappings` still use the name `grantedRoles`. That is the write side the follow-up changes.
 
-Source: S-0005 (narrative, Decisions), T-0062; S-0008 (`wip/archive/agents/S-0008.md` § Decisions), T-0133.
+S-0007, accepted 2026-11-28, kept clear of the rename from both sides. Its narrative's Decisions: "Added T-0134 ... once S-0008 reported on MS-0009 that its T-0133 renames web's `PlanMapping.grantedRoles` to `roles` (ADR-0108). The e2e fake's plan mapping no longer names either field, so the second story to land does not fail its type check with no textual conflict to warn of it." So a fake or fixture that does not need a plan mapping's roles leaves both names out while the follow-up stands.
+
+Source: S-0005 (narrative, Decisions), T-0062; S-0008 (`wip/archive/agents/S-0008.md` § Decisions), T-0133; S-0007 (`wip/archive/agents/S-0007.md` § Decisions), T-0134.
