@@ -3,16 +3,37 @@ id: T-0210
 type: task
 nature: remediation
 title: "The harness tier reproduces I-0032: a curl that cannot connect inside a step ends in a FAIL line"
-status: backlog
+status: done
 parent: S-0043
 owner: bytepunx
 created: 2026-11-27T23:54:26Z
-updated: 2026-11-27T23:54:26Z
-transitions: []
+updated: 2026-11-28T04:41:30Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:40:20Z
+    by: agent-S-0043
+  - to: in-progress
+    at: 2026-11-28T04:40:20Z
+    by: agent-S-0043
+  - to: done
+    at: 2026-11-28T04:41:30Z
+    by: agent-S-0043
 stream: S-0043
 tags: [integration, testing]
 touches: [scripts/harness-config.test.mjs, scripts/README.md]
 after: [T-0208]
+usage:
+  source: log
+  seconds: 70
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 16
+      output: 110
+      cache_read: 1031335
+      cache_write: 17514
+      cost: 0.4041
 ---
 # T-0210 The harness tier reproduces I-0032: a curl that cannot connect inside a step ends in a FAIL line
 

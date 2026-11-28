@@ -3,14 +3,17 @@ id: S-0043
 type: story
 nature: remediation
 title: The golden path exits without a FAIL line when a curl to tower cannot connect, so its log stops mid-step
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-11-21T17:33:04Z
-updated: 2026-11-28T04:31:02Z
+updated: 2026-11-28T04:35:13Z
 transitions:
   - to: ready
     at: 2026-11-28T04:10:08Z
     by: alex
+  - to: in-progress
+    at: 2026-11-28T04:35:13Z
+    by: agent-S-0043
 tags: [integration, harness]
 topics: [testing]
 touches: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, scripts/harness-config.test.mjs, scripts/README.md, integration/README.md, design/issues/I-0032-the-golden-path-exits-without-a-fail-line-when-a-curl-to-tower-cannot-connect.md, design/issues/summary.md]
@@ -20,9 +23,21 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 380
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-11-28
+      ceremony: 1
+      work: 20
+  models:
+    - model: claude-opus-5-5
+      input: 82
+      output: 546
+      cache_read: 4453597
+      cache_write: 160318
+      cost: 1.7779
   strategic:
     - kind: planner
       seconds: 56

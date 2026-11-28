@@ -3,10 +3,10 @@ id: S-0048
 type: story
 nature: improvement
 title: "integration/.sops.yaml and integration/secrets/authstar/** are committed but nothing reads them since provision.sh pushes from the checkout"
-status: review
+status: in-progress
 owner: bytepunx
 created: 2026-11-27T23:29:07Z
-updated: 2026-11-28T04:21:22Z
+updated: 2026-11-28T04:41:09Z
 transitions:
   - to: ready
     at: 2026-11-28T04:10:02Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-11-28T04:21:22Z
     by: agent-S-0048
+  - to: in-progress
+    at: 2026-11-28T04:41:09Z
+    by: flai
 tags: [integration, signet]
 topics: [integration, signet]
 touches: [integration/.sops.yaml, integration/secrets/authstar/chronicle/clickhousePassword.yaml, integration/secrets/authstar/chronicle/rabbitmqUrl.yaml, integration/secrets/authstar/herald/dbConnectionString.yaml, integration/secrets/authstar/herald/operatorToken.yaml, integration/secrets/authstar/herald/rabbitmqUrl.yaml, integration/secrets/authstar/keep/credentialSalt.yaml, integration/secrets/authstar/keep/dbConnectionString.yaml, integration/secrets/authstar/keep/rabbitmqUrl.yaml, integration/secrets/authstar/keep/stripe-secret-key-acme.yaml, integration/secrets/authstar/keep/stripe-webhook-secret-acme.yaml, integration/secrets/authstar/lookout/rabbitmqUrl.yaml, integration/secrets/authstar/portcullis/tenant-acme-identity-hash-key-1.yaml, integration/secrets/authstar/portcullis/tenant-acme-internal-key.yaml, integration/secrets/authstar/portcullis/tenant-acme-provider-dex-client-secret.yaml, integration/secrets/authstar/portcullis/tenant-acme-session-key.yaml, integration/secrets/authstar/tower/contactHashPepper.yaml, integration/secrets/authstar/tower/dbConnectionString.yaml, integration/secrets/authstar/tower/default-provider-client-secret.yaml, integration/secrets/authstar/tower/operatorToken.yaml, integration/secrets/authstar/tower/rabbitmqUrl.yaml, integration/secrets/authstar/tower/tenant-acme-contact-hash-pepper.yaml, integration/.gitignore, scripts/harness-config.test.mjs, integration/README.md, docs/contributors/index.md, integration/scripts/lib-secrets.sh, integration/config/authstar/chronicle.yaml, integration/config/authstar/herald.yaml, integration/config/authstar/keep.yaml, integration/config/authstar/lookout.yaml, integration/config/authstar/portcullis.yaml, integration/config/authstar/tower.yaml, integration/manifests/01-db-init-job.yaml, integration/manifests/13-lookout.yaml, integration/manifests/14-chronicle.yaml, design/issues/I-0042-integration-sops-yaml-and-integration-secrets-authstar-are-committed-but.md, design/issues/summary.md]
@@ -130,3 +133,4 @@ Figures:
 
 - Forecast: `flai forecast` gave 1h17m from size 40. Set to 45m, because 21 of the 38 touches are files one `git rm` deletes, so the size overstates the work. Delivery kept at flai's 2026-11-29T21:30:00Z, which the 17th place in the pull order sets.
 - Cost of delay: 10 USD a week, as `flai cod` works it from flai's input of 4m lost per 168h cycle at 150 USD an hour. It stands: the issue's 5m cost per occurrence is small, and nothing else waits on it.
+- 2026-11-28T04:41:09Z: moved to in-progress: flai serve's checks of S-0048 against its kluster namespace ended failed, at the check golden-path, at commit ae2d68dbfe45

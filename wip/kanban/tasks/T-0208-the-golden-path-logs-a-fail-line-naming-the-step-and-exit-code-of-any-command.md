@@ -3,15 +3,36 @@ id: T-0208
 type: task
 nature: remediation
 title: The golden path logs a FAIL line naming the step and exit code of any command that stops it
-status: backlog
+status: done
 parent: S-0043
 owner: bytepunx
 created: 2026-11-27T23:54:17Z
-updated: 2026-11-27T23:54:17Z
-transitions: []
+updated: 2026-11-28T04:40:16Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:38:20Z
+    by: agent-S-0043
+  - to: in-progress
+    at: 2026-11-28T04:38:20Z
+    by: agent-S-0043
+  - to: done
+    at: 2026-11-28T04:40:16Z
+    by: agent-S-0043
 stream: S-0043
 tags: [integration]
 touches: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh]
+usage:
+  source: log
+  seconds: 116
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 32
+      output: 221
+      cache_read: 1964392
+      cache_write: 20854
+      cost: 0.765
 ---
 # T-0208 The golden path logs a FAIL line naming the step and exit code of any command that stops it
 

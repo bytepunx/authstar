@@ -9,7 +9,7 @@ date: 2026-11-14
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0032]
 ---
 
 # D-0045 The first-admin invite fails at herald in the golden path, so a step reading a herald outcome matches its own invite's communication, not the newest

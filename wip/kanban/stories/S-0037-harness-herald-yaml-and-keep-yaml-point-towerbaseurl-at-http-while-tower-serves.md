@@ -3,16 +3,19 @@ id: S-0037
 type: story
 nature: remediation
 title: "Harness herald.yaml and keep.yaml point towerBaseUrl at http:// while tower serves only https"
-status: in-progress
+status: review
 owner: bytepunx
 created: 2026-11-15T07:27:57Z
-updated: 2026-11-28T04:23:14Z
+updated: 2026-11-28T04:41:29Z
 transitions:
   - to: ready
     at: 2026-11-28T04:09:56Z
     by: alex
   - to: in-progress
     at: 2026-11-28T04:10:12Z
+    by: agent-S-0037
+  - to: review
+    at: 2026-11-28T04:41:29Z
     by: agent-S-0037
 tags: [integration, harness, tls]
 topics: [integration, tls]
@@ -125,3 +128,8 @@ Figures:
 
 - Forecast 1h30m, raised from `flai forecast`'s 53m: the last task deploys to the story's kluster namespace and runs its checks, which take minutes each, and the check script needs a test of its own.
 - Cost of delay 32.50 USD a week, as `flai cod` gives it from the operator's input `time_lost_per_cycle` 13m at 150 USD an hour: it stands, since the input reflects one instance in about a cycle and nothing since.
+
+### Verification
+
+- Both criteria were verified at 43f0372. On s-0037, the deploy's new preflight (`scripts/check-harness-tower-urls.sh`) and the golden-path check passed. herald's, web's, and steward's logs held no tower or TLS error. From herald's pod, `GET /tenants/acme` through its `tower-tls.js` answered 200 over https and failed with `UND_ERR_SOCKET` over http. On main's harness files the check names all five http URLs; on the branch it passes.
+- After S-0052's acceptance, the branch was rebased cleanly onto main, and the close-out passed at 7c2f038. A redeploy at head (job S-0037-deploy-20261128T043328Z) was still queued behind other namespaces' jobs at the move to review. The review deploy checks the namespace at head (D-0072).

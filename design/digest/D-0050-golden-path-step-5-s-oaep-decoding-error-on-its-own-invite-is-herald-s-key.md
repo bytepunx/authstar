@@ -9,7 +9,7 @@ date: 2026-11-14
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0032]
 ---
 
 # D-0050 Golden-path step 5's OAEP decoding error on its own invite is herald's key-rotation race (I-0027), outside the story: record an instance and rerun the checks rather than change the branch

@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 40.9760
-accrued_seconds: 4304
-tasks_completed: 28
-last_run: 2026-11-28T03:30:00Z
+accrued_cost: 42.9081
+accrued_seconds: 4466
+tasks_completed: 29
+last_run: 2026-11-28T04:33:48Z
 ---
 
 # Curator activity
@@ -235,3 +235,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0019, D-0031, D-0038, D-0074, D-0076, D-0080, D-0081, D-0082, D-0083
 - Seconds: 230
 - Cost: 1.9745 USD, estimated
+
+### 2026-11-28T04:33:48Z
+
+- Summary: I wrote one new digest entry, D-0084, and merged S-0052's findings into D-0060, D-0072 and D-0076. Nothing was absorbed and nothing was compacted.
+- Trigger: accepted S-0052
+- Items: D-0045, D-0050, D-0055, D-0060, D-0067, D-0072, D-0076, D-0084
+- Seconds: 162
+- Cost: 1.9321 USD, estimated

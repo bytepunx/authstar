@@ -2,14 +2,14 @@
 id: D-0072
 title: "With both kluster agent namespaces held by other stories, a story's deploy waits without bound, since review frees none: close a fix on its dry-run test and leave the live report to the review deploy and the acceptance teardown"
 kind: decision
-sources: [S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043]
+sources: [S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228]
 topics: [kluster, integration, testing, workflow]
 paths: [scripts/kluster-teardown.sh, scripts/kluster-teardown.test.sh, integration/README.md, integration/scripts/scenario-golden-path.sh]
 date: 2026-11-27
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0012, T-0081]
+cited: [S-0012, S-0048, S-0052, T-0081, T-0228]
 ---
 
 # D-0072 With both kluster agent namespaces held by other stories, a story's deploy waits without bound, since review frees none: close a fix on its dry-run test and leave the live report to the review deploy and the acceptance teardown
@@ -24,4 +24,6 @@ S-0031 did the same. Its narrative records: "No kluster deploy before review: kl
 
 S-0010 did the same for a live criterion, not only an issue's fix. On TH-0043 the operator told it to tick criterion 3 "once the golden path passes on s-0010". `kluster_deploy` then refused s-0010 a namespace, and S-0010's narrative records: "Moved to review with criterion 3 unticked, as kluster_deploy's refusal directs: S-0007 and S-0030 held both agent namespaces, and the review's deploy checks it." Its agent said so on TH-0043, with the reason in the story's Notes. The operator accepted S-0010 on 2026-11-28. This differs from D-0049, where the criterion waited on another story's fix rather than on a free namespace.
 
-Source: S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043.
+S-0052 did the same for its live criterion. Its narrative records: "T-0228 closed without the live kluster run, and criterion 2 is left unticked with the reason in S-0052's Notes. kluster_deploy refused a namespace because S-0032 and S-0037 hold both agent namespaces, and review frees neither. This follows D-0072 (S-0028, S-0031, S-0010)." Its keep fix was proven by `keep/spec/behavior/signet-stripe-config-store.spec.ts`, which pins the path, without a cluster (D-0084). The operator accepted S-0052 on 2026-11-28.
+
+Source: S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228.

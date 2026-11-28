@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 150.9955
-accrued_seconds: 9054
-tasks_completed: 479
-last_run: 2026-11-28T04:29:55Z
+accrued_cost: 152.4891
+accrued_seconds: 9140
+tasks_completed: 485
+last_run: 2026-11-28T04:37:29Z
 ---
 
 # Orchestrator activity
@@ -3365,6 +3365,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 14
 - Cost: 0.1814 USD, estimated
 
+### 2026-11-28T04:32:02Z
+
+- Summary: release-due S-0052: took no action. system-flow.yaml has no orchestration block, so publish is off (the default). I neither evaluated nor published. 7 accepted stories are still unreleased; releasing them is the operator's call.
+- Items: S-0052
+- Seconds: 26
+- Cost: 0.5051 USD, estimated
+
+### 2026-11-28T04:32:16Z
+
+- Summary: I didn't publish anything for S-0052. The `publish` permission is off, and this run's only reason was the release.
+- Items: none
+- Seconds: 14
+- Cost: 0.1499 USD, estimated
+
+### 2026-11-28T04:35:46Z
+
+- Summary: TH-0103 (S-0046 golden-path check failed): left alone; its only entry is flai serve's notice, which answer_threads excludes, and agent-S-0046 was restarted on it to fix the change or say the cause is outside the story.
+- Items: S-0046, TH-0103
+- Seconds: 5
+- Cost: 0.1620 USD, estimated
+
+### 2026-11-28T04:35:57Z
+
+- Summary: I didn't act on TH-0103, because there is nothing on it for me to answer.
+- Items: none
+- Seconds: 11
+- Cost: 0.1047 USD, estimated
+
+### 2026-11-28T04:37:16Z
+
+- Summary: Left TH-0103 (S-0046 kluster checks failed; agent-S-0046 says cause is outside the story, I-0051/S-0053, redeploy requested per D-0073) for the operator: system-flow.yaml has no orchestration block, so answer_threads is off and every other permission is off.
+- Items: S-0046
+- Seconds: 17
+- Cost: 0.4440 USD, estimated
+
+### 2026-11-28T04:37:29Z
+
+- Summary: I took no action on TH-0103. `system-flow.yaml` has no `orchestration` block, so every permission is off, including `answer_threads`. That leaves the thread with you.
+- Items: none
+- Seconds: 13
+- Cost: 0.1279 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -3705,4 +3747,9 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-11-28T04:29:34Z
 
 - Call: `flai config get orchestration`
+- Needs: none
+
+### 2026-11-28T04:37:10Z
+
+- Call: `flai config show`
 - Needs: none

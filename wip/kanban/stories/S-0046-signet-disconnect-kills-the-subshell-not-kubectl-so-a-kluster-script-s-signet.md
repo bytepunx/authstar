@@ -3,10 +3,10 @@ id: S-0046
 type: story
 nature: remediation
 title: signet_disconnect kills the subshell, not kubectl, so a kluster script's signet port-forward outlives it
-status: review
+status: in-progress
 owner: bytepunx
 created: 2026-11-27T23:23:53Z
-updated: 2026-11-28T04:20:27Z
+updated: 2026-11-28T04:36:05Z
 transitions:
   - to: ready
     at: 2026-11-28T04:09:59Z
@@ -17,9 +17,12 @@ transitions:
   - to: review
     at: 2026-11-28T04:20:27Z
     by: agent-S-0046
+  - to: in-progress
+    at: 2026-11-28T04:35:06Z
+    by: flai
 tags: [scripts, kluster, signet]
 topics: [kluster, testing]
-touches: [scripts/lib-kluster.sh, scripts/kluster-signet-forward.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/issues/I-0043-signet-disconnect-kills-the-subshell-not-kubectl-so-a-kluster-script-s-signet.md, design/issues/summary.md]
+touches: [scripts/lib-kluster.sh, scripts/kluster-signet-forward.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/issues/I-0043-signet-disconnect-kills-the-subshell-not-kubectl-so-a-kluster-script-s-signet.md, design/issues/summary.md, design/issues/I-0051-tower-stalls-on-post-identities-resolve-after-its-post-provisioning-restart-so.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -52,15 +55,15 @@ usage:
           cache_write: 224636
           cost: 2.1529
     - kind: orchestrator
-      seconds: 77
+      seconds: 99
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 50
-          output: 380
-          cache_read: 1649258
-          cache_write: 207596
-          cost: 2.0416
+          input: 68
+          output: 525
+          cache_read: 2126439
+          cache_write: 284704
+          cost: 2.6476
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 4m
@@ -129,3 +132,4 @@ Touches. The story declared none, so `flai touches suggest S-0046 scripts/lib-kl
 Forecast. `flai forecast` gave 52m (345 s per unit of size over 3 done remediation stories in the medium band, times size 9). It stands. A one-function fix and one fake-kubectl test is the size of S-0028's teardown fix and test.
 
 Cost of delay. `flai cod` gave 10.00 USD a week, from flai's input of 4m lost per 168h cycle at 150 USD an hour. It stands. Each deploy and teardown leaks one process, and nothing fails yet.
+- 2026-11-28T04:35:06Z: moved to in-progress: flai serve's checks of S-0046 against its kluster namespace ended failed, at the check golden-path, at commit c3a77f6de8e5
