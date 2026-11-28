@@ -2,9 +2,9 @@
 id: D-0048
 title: "A story namespace deployed before S-0017's portcullis fix must be torn down and redeployed: its first-admin invite was never redeemed, so golden-path step 6 answers 403 missing analytics:read"
 kind: decision
-sources: [S-0006, S-0017, S-0022, TH-0064]
-topics: [kluster, integration, portcullis, all]
-paths: [integration/scripts/scenario-golden-path.sh, integration/README.md]
+sources: [S-0006, S-0017, S-0022, TH-0064, S-0048, I-0054]
+topics: [kluster, integration, portcullis, tower, all]
+paths: [integration/scripts/scenario-golden-path.sh, integration/README.md, tower/src/routes/identities.ts]
 date: 2026-11-14
 status: active
 absorbed_by: ""
@@ -22,4 +22,6 @@ S-0022 met it on `s-0022` on 2026-11-18. That namespace's admin account was made
 
 So when golden-path step 6 answers 403 for a missing `analytics:read`, ask flai serve for a teardown and then a deploy (`kluster_teardown`, `kluster_deploy`, D-0026), not a redeploy alone. That holds for a namespace first deployed before S-0017's acceptance (2026-11-14), and for any namespace whose first login failed before the invite was redeemed. The stories in progress across that date, S-0007, S-0008, and S-0010 among them, may have such a namespace.
 
-Source: S-0006, S-0017, S-0022, TH-0064.
+A first login that fails partway leaves the same state by another road (I-0054, open). Tower's `redeemInvite` in `tower/src/routes/identities.ts` accepts the invite first, then grants its roles and permissions in a separate step. It returns early for any invite no longer pending. So when the grants fail, as on s-0048 when the shared Postgres refused tower (I-0046, D-0073), the invite is spent with no grants, and no later login redeems it. The next run in that namespace logged in and then got 403 at web's billing settings, at the plan-mapping form, and at chronicle's report ("missing required permission: analytics:read"). S-0048's narrative records under Decisions: "Tore s-0048 down rather than redeploy in place: run 1 left its first-admin invite spent with no grants (I-0054), so no in-place run can pass the golden path's billing and analytics steps." So a namespace whose first login hit a 500 in `POST /identities/resolve` needs a teardown and a fresh deploy too, until I-0054 is fixed.
+
+Source: S-0006, S-0017, S-0022, TH-0064, S-0048, I-0054.

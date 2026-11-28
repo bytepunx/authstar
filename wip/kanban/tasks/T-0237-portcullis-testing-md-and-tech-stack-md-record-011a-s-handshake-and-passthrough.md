@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 21
-      output: 8853
-      cache_read: 1709996
-      cache_write: 33178
-      cost: 0.7469
+      input: 19
+      output: 7322
+      cache_read: 1681221
+      cache_write: 43733
+      cost: 0.8036
 ---
 # T-0237 portcullis/TESTING.md and tech-stack.md record 011a's handshake and passthrough and the crates they add
 

@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 47.2186
-accrued_seconds: 5431
-tasks_completed: 33
-last_run: 2026-11-28T05:52:23Z
+accrued_cost: 49.7267
+accrued_seconds: 5718
+tasks_completed: 35
+last_run: 2026-11-28T21:50:29Z
 ---
 
 # Curator activity
@@ -275,3 +275,19 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0086, D-0087
 - Seconds: 708
 - Cost: 1.2632 USD, estimated
+
+### 2026-11-28T21:49:44Z
+
+- Summary: I took in 7 of the 18 candidates from S-0032 and S-0048: I wrote 2 new entries and merged the rest into 5 existing ones. Nothing was absorbed, and compact emptied no entry.
+- Trigger: accepted S-0032
+- Items: D-0048, D-0050, D-0060, D-0072, D-0073, D-0088, D-0089
+- Seconds: 254
+- Cost: 1.9912 USD, estimated
+
+### 2026-11-28T21:50:29Z
+
+- Summary: I found nothing to take in: the harvest since 2026-11-28T21:49:44Z had no candidates, so I wrote and merged no entries, I absorbed none of the 74 active entries, and `flai digest compact` compacted none.
+- Trigger: accepted S-0048
+- Items: none
+- Seconds: 33
+- Cost: 0.5169 USD, estimated

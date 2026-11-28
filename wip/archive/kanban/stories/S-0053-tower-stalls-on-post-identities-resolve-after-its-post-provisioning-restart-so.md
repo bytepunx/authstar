@@ -3,10 +3,10 @@ id: S-0053
 type: story
 nature: remediation
 title: Tower stalls on POST /identities/resolve after its post-provisioning restart, so portcullis's callback gives up after 5s and the golden-path login gets 500
-status: review
+status: done
 owner: alex
 created: 2026-11-28T04:36:13Z
-updated: 2026-11-28T06:37:24Z
+updated: 2026-11-28T21:51:57Z
 transitions:
   - to: ready
     at: 2026-11-28T04:53:00Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-11-28T06:37:24Z
     by: agent-S-0053
+  - to: done
+    at: 2026-11-28T21:51:57Z
+    by: alex
 tags: [tower, kluster]
 topics: [telemetry, testing, kluster]
 touches: [tower/src/lib/readiness.ts, tower/src/routes/health.ts, tower/src/lib/build-app.ts, tower/src/server.ts, tower/spec/behavior/health.spec.ts, tower/src/lib/slow-request-log.ts, tower/spec/behavior/slow-request-log.spec.ts, tower/spec/integration/readiness.integration.spec.ts, tower/TESTING.md, integration/manifests/10-tower.yaml, chart/templates/tower/deployment.yaml, design/issues/I-0051-tower-stalls-on-post-identities-resolve-after-its-post-provisioning-restart-so.md, design/issues/summary.md, design/issues/I-0055-tower-s-testcontainers-integration-specs-run-in-no-test-tier-so-flai-test-and.md]

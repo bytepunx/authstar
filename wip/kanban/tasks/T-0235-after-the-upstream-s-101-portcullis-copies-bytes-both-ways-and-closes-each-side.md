@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 32
-      output: 13634
-      cache_read: 2633565
-      cache_write: 51097
-      cost: 1.1503
+      input: 30
+      output: 11276
+      cache_read: 2589249
+      cache_write: 67353
+      cost: 1.2376
 ---
 # T-0235 After the upstream's 101, portcullis copies bytes both ways and closes each side when the other closes
 

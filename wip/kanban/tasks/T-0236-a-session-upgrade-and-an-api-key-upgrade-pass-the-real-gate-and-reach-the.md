@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 58
-      output: 24348
-      cache_read: 4703091
-      cache_write: 91251
-      cost: 2.0543
+      input: 53
+      output: 20138
+      cache_read: 4623949
+      cache_write: 120280
+      cost: 2.2102
 ---
 # T-0236 A session upgrade and an API-key upgrade pass the real gate and reach the upstream with a verifiable internal JWT
 

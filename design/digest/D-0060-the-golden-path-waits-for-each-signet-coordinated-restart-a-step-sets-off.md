@@ -2,7 +2,7 @@
 id: D-0060
 title: The golden path waits for each signet-coordinated restart a step sets off, through lib.sh's wait_for_signet_restart, before its next step (I-0035, fixed by S-0039)
 kind: cause
-sources: [I-0035, S-0039, I-0030, S-0052]
+sources: [I-0035, S-0039, I-0030, S-0052, S-0032]
 topics: [integration, kluster, testing, signet, tower, herald, keep, shell]
 paths: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, integration/README.md, design/issues/I-0035-golden-path-s-login-races-tower-s-restart-after-tenant-provisioning-changes-its.md, design/issues/I-0030-the-golden-path-logs-in-while-tower-s-signet-coordinated-restart-after.md]
 date: 2026-11-18
@@ -33,4 +33,6 @@ A step that newly changes a service's signet bundle should call the same helper 
 
 S-0052 added a third caller, step 4c, which waits for keep after it posts keep's Stripe key through web's billing-settings form. Its narrative records under Decisions: "Step 4c's keep restart wait uses the settle window (four arguments), not S-0032's new required wait. A rerun with the same key may push no change that makes keep restart, so the restart is not certain." So a step whose push may change nothing on a rerun calls the helper with its four arguments and lets the settle window pass; the required form S-0032 brings is for a restart the step is certain to set off.
 
-Source: I-0035, S-0039, I-0030, S-0052.
+S-0032 gave the helper that required mode and made step 5 use it (T-0197, I-0027's fix, D-0050). With the settle window alone, step 5 went on when tower's restart began after the 45s window, so tower sealed the invite with its boot-time key. Step 5 now requires herald's and tower's restarts, since herald's key rotation always pushes to both. On a fresh s-0032 deploy and two reruns, step 5 waited 23s, 36s, and 22s for herald and 10s, 18s, and 0s for tower, and the invite decrypted each time after tower was Ready again.
+
+Source: I-0035, S-0039, I-0030, S-0052, S-0032.

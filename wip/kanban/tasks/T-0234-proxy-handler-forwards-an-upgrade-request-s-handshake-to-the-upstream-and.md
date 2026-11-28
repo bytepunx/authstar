@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 36
-      output: 15157
-      cache_read: 2927832
-      cache_write: 56807
-      cost: 1.2789
+      input: 33
+      output: 12536
+      cache_read: 2878564
+      cache_write: 74878
+      cost: 1.3759
 ---
 # T-0234 proxy_handler forwards an upgrade request's handshake to the upstream and relays a non-101 answer unchanged
 

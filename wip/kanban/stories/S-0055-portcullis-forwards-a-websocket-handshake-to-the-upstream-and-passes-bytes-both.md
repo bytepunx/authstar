@@ -3,11 +3,11 @@ id: S-0055
 type: story
 nature: feature
 title: portcullis forwards a WebSocket handshake to the upstream and passes bytes both ways after its 101
-status: in-progress
+status: review
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:44:15Z
-updated: 2026-11-28T21:45:25Z
+updated: 2026-11-28T21:47:52Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:11Z
@@ -21,6 +21,9 @@ transitions:
   - to: in-progress
     at: 2026-11-28T21:45:25Z
     by: flai
+  - to: review
+    at: 2026-11-28T21:47:52Z
+    by: agent-S-0055
 tags: [portcullis]
 topics: [portcullis, rust, websocket]
 touches: [portcullis/crates/authstar-proxy/src/proxy/mod.rs, portcullis/crates/authstar-proxy/src/proxy/websocket.rs, portcullis/crates/authstar-proxy/Cargo.toml, portcullis/Cargo.lock, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/TESTING.md, design/tech/tech-stack.md, portcullis/crates/authstar-proxy/src/lib.rs, portcullis/crates/authstar-proxy/src/main.rs]
@@ -31,31 +34,31 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1545
+  seconds: 1691
   priced_by: harness
   turns:
     - day: 2026-11-28
-      ceremony: 1
+      ceremony: 3
       hand_edits: 1
-      work: 47
+      work: 65
   models:
     - model: claude-opus-5-5
-      input: 218
-      output: 91961
-      cache_read: 17763319
-      cache_write: 344651
-      cost: 7.7589
+      input: 262
+      output: 98709
+      cache_read: 22665365
+      cache_write: 589581
+      cost: 10.8339
   strategic:
     - kind: orchestrator
-      seconds: 30
+      seconds: 59
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 18
-          output: 106
-          cache_read: 568197
-          cache_write: 69247
-          cost: 0.6922
+          input: 36
+          output: 234
+          cache_read: 1115530
+          cache_write: 154960
+          cost: 1.3759
 cost_of_delay:
   value: 504.2
   by: planner-E-0006
