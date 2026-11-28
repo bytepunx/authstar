@@ -232,7 +232,7 @@ the other 6 is extrapolated from ADR 0004's generic pattern plus tower/keep/hera
 | chronicle | `clickhousePassword`, `rabbitmqUrl` | `clickhouseUrl`, `clickhouseUsername`, `clickhouseDatabase`, `towerBaseUrl`, `retentionMonths`, `maxDateRangeDays`, `queryTimeoutMs`, `rateLimitMax`, `rateLimitWindowMs` | Yes — `SIGNET_*` set in `manifests/14-chronicle.yaml` selects Signet-Configured Mode; no shared JWT secret since S-0009 (see `docs/operators/chronicle-configuration.md`) |
 | portcullis | `tenant-acme-session-key`, `tenant-acme-internal-key`, `tenant-acme-identity-hash-key-1`, `tenant-acme-provider-dex-client-secret` | `webUpstream`, `towerUpstream`, `tenants.acme.*` (full `Bundle` struct shape) | Yes (Rust, `authstar-config` crate) |
 | steward | *(none)* | `towerUrl`, `heraldUrl` | **No** `@bytepunx/signet-client` dependency at all; reads plain env vars |
-| web | *(none)* | `towerBaseUrl`, `keepBaseUrl`, `publicTowerBaseUrl`, `internalJwtJwksUrl` | **No** `@bytepunx/signet-client` dependency at all; reads plain env vars |
+| web | *(none)* | `towerBaseUrl`, `keepBaseUrl`, `chronicleBaseUrl`, `publicTowerBaseUrl`, `internalJwtJwksUrl` | Yes — `SIGNET_*` set in `manifests/16-web.yaml` selects Signet-Configured Mode (`web/src/lib/server/config.ts`); without `SIGNET_ADDR` web reads plain env vars |
 
 All secrets use tenant slug `acme` for consistency with portcullis's own
 `examples/signet_smoke.rs` live smoke test, which already asserts against
@@ -695,7 +695,9 @@ update this note.
   in-cluster"); keep's, in `manifests/11-keep.yaml`, runs the script from chronicle's ConfigMap
   `chronicle-tls-front`, and its `towerBaseUrl` is `https://` (S-0006). Each of the other two
   needs the same `hostAliases`, `tls-front` sidecar, and `NODE_EXTRA_CA_CERTS` in its own
-  manifest, and herald's `towerBaseUrl` still says `http://` (I-0006).
+  manifest, and herald's `towerBaseUrl` still says `http://` (I-0006). Web's Overview and
+  Analytics read chronicle with that forwarded token (S-0012), so the golden path does not
+  fetch them until web can verify it.
 - Web's own JWKS wiring — `INTERNAL_JWT_JWKS_URL` is now set, in both
   `config/authstar/web.yaml` (`internalJwtJwksUrl`, signet-sourced once web's own
   companion PR lands) and `manifests/16-web.yaml` (`INTERNAL_JWT_JWKS_URL` env var, for
