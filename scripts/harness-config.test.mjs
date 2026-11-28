@@ -16,16 +16,20 @@
 // FAIL line naming the step and curl's exit code, where the scenario used to
 // exit with no FAIL line at all. It runs curl against a closed port on the
 // loopback, and checks that scenario-golden-path.sh installs the trap.
+//
+// It also tests the harness's WebSocket echo upstream (S-0058): its token checks
+// against a JWKS, its frame codec, and one real handshake on the loopback.
 // Run: node --test scripts/harness-config.test.mjs
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
-import { createServer } from 'node:net'
+import { generateKeyPairSync, randomBytes, sign as cryptoSign } from 'node:crypto'
+import { get as httpGet } from 'node:http'
+import { connect, createServer } from 'node:net'
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { after, before, test } from 'node:test'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const self = fileURLToPath(import.meta.url)
@@ -220,4 +224,112 @@ test('scenario-golden-path.sh installs the step trap and names every step throug
   const headings = lines.flatMap((l, i) => (code(l) && /^\s*log\s+"step /.test(l) ? [`line ${i + 1}`] : []))
   assert.deepEqual(headings, [], 'a step heading is logged with log rather than step, so a failure in it names the step before')
   assert.ok(lines.some((l) => /^step "1\/6: /.test(l)), 'scenario-golden-path.sh names no step 1/6 through step')
+})
+
+// The harness's WebSocket echo upstream (S-0058, integration/scripts/ws-echo-upstream.mjs):
+// it accepts a handshake only with an internal JWT that verifies against the tenant's JWKS,
+// as portcullis's sign_internal mints it, and echoes frames after it.
+const wsEcho = await import(pathToFileURL(join(root, 'integration/scripts/ws-echo-upstream.mjs')).href)
+
+const wsKeys = generateKeyPairSync('ec', { namedCurve: 'P-256' })
+const wsJwks = [{ ...wsKeys.publicKey.export({ format: 'jwk' }), kid: 'acme-internal-1', use: 'sig', alg: 'ES256' }]
+
+// internalToken signs a token shaped as jwt/internal.rs's sign_internal makes it.
+function internalToken({ kid = 'acme-internal-1', tenant = 'acme', exp = Math.floor(Date.now() / 1000) + 60, key = wsKeys.privateKey } = {}) {
+  const enc = (v) => Buffer.from(JSON.stringify(v)).toString('base64url')
+  const signed = `${enc({ typ: 'JWT', alg: 'ES256', kid, tenant })}.${enc({ sub: 'admin@example.com', enrichmentStatus: 'ok', iat: exp - 60, exp })}`
+  const sig = cryptoSign('sha256', Buffer.from(signed), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')
+  return `${signed}.${sig}`
+}
+
+test('ws-echo accepts an internal JWT that verifies against the tenant JWKS', () => {
+  const result = wsEcho.verifyToken(internalToken(), wsJwks, { tenant: 'acme' })
+  assert.equal(result.ok, true)
+  assert.equal(result.claims.sub, 'admin@example.com')
+  assert.equal(result.header.tenant, 'acme')
+})
+
+test('ws-echo refuses a bad signature, an unknown kid, a wrong tenant, an expired token, and no token', () => {
+  const other = generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey
+  const cases = [
+    [internalToken({ key: other }), 'signature'],
+    [internalToken({ kid: 'nobody' }), 'unknown-kid'],
+    [internalToken({ tenant: 'globex' }), 'tenant'],
+    [internalToken({ exp: Math.floor(Date.now() / 1000) - 1 }), 'expired'],
+    [wsEcho.bearerToken(undefined), 'no-token'],
+    [wsEcho.bearerToken('Basic abc'), 'no-token'],
+    ['not.a-token', 'malformed'],
+  ]
+  for (const [token, reason] of cases) {
+    assert.deepEqual(wsEcho.verifyToken(token, wsJwks, { tenant: 'acme' }), { ok: false, reason })
+  }
+})
+
+test('ws-echo decodes a masked client frame of each length form and encodes one back', () => {
+  for (const size of [5, 300, 70000]) {
+    const payload = randomBytes(size)
+    const frame = wsEcho.encodeFrame(wsEcho.OP.binary, payload, randomBytes(4))
+    assert.equal(wsEcho.decodeFrame(frame.subarray(0, frame.length - 1)), null)
+    const decoded = wsEcho.decodeFrame(frame)
+    assert.equal(decoded.masked, true)
+    assert.equal(decoded.opcode, wsEcho.OP.binary)
+    assert.equal(decoded.length, frame.length)
+    assert.deepEqual(decoded.payload, payload)
+  }
+  assert.deepEqual(wsEcho.decodeFrame(wsEcho.encodeFrame(wsEcho.OP.text, 'hi')).payload, Buffer.from('hi'))
+})
+
+test('ws-echo completes a real handshake, says hello with the sub, echoes, and counts a refused one', async () => {
+  const server = wsEcho.createEchoServer({ tenant: 'acme', loadKeys: async () => wsJwks, logger: () => {} })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const { port } = server.address()
+  try {
+    // handshake opens a raw connection and resolves the status line and the frames that follow.
+    const handshake = (authorization, send) => new Promise((resolve, reject) => {
+      const socket = connect(port, '127.0.0.1')
+      let buf = Buffer.alloc(0)
+      let status = null
+      const frames = []
+      socket.on('error', reject)
+      socket.on('close', () => resolve({ status, frames }))
+      socket.on('data', (chunk) => {
+        buf = Buffer.concat([buf, chunk])
+        if (status === null) {
+          const end = buf.indexOf('\r\n\r\n')
+          if (end < 0) return
+          status = buf.subarray(0, buf.indexOf('\r\n')).toString()
+          buf = buf.subarray(end + 4)
+          if (status.includes(' 101 ')) socket.write(wsEcho.encodeFrame(wsEcho.OP.text, send, randomBytes(4)))
+        }
+        for (let f = wsEcho.decodeFrame(buf); f; f = wsEcho.decodeFrame(buf)) {
+          buf = buf.subarray(f.length)
+          frames.push(f.payload.toString())
+          if (frames.length === 2) socket.end(wsEcho.encodeFrame(wsEcho.OP.close, '', randomBytes(4)))
+        }
+      })
+      socket.write(`GET / HTTP/1.1\r\nHost: ws.acme.authstar.app\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n` +
+        `Sec-WebSocket-Version: 13\r\nSec-WebSocket-Key: ${randomBytes(16).toString('base64')}\r\n` +
+        (authorization ? `Authorization: ${authorization}\r\n` : '') + '\r\n')
+    })
+
+    const good = await handshake(`Bearer ${internalToken()}`, 'ping-from-test')
+    assert.match(good.status, / 101 /)
+    assert.deepEqual(JSON.parse(good.frames[0]), { type: 'hello', sub: 'admin@example.com', tenant: 'acme' })
+    assert.equal(good.frames[1], 'ping-from-test')
+
+    const refused = await handshake(undefined, '')
+    assert.match(refused.status, / 401 /)
+    assert.deepEqual(refused.frames, [])
+
+    const stats = await new Promise((resolve, reject) => {
+      httpGet(`http://127.0.0.1:${port}/stats`, (res) => {
+        let body = ''
+        res.on('data', (c) => { body += c })
+        res.on('end', () => resolve(JSON.parse(body)))
+      }).on('error', reject)
+    })
+    assert.deepEqual(stats, { accepted: 1, refused: 1 })
+  } finally {
+    server.close()
+  }
 })

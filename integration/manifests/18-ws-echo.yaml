@@ -1,0 +1,81 @@
+# WebSocket echo upstream (S-0058): tenant acme's `wsecho` application
+# (config/authstar/portcullis.yaml), which golden-path step 2b reaches through
+# portcullis with the login's session. It verifies the internal JWT portcullis
+# forwards on each handshake against acme's JWKS, read over plain HTTP from
+# portcullis's Service with a tenant Host, so the pod needs no TLS front, no
+# hostAliases, and no harness CA.
+#
+# The script is integration/scripts/ws-echo-upstream.mjs, its one source:
+# this manifest only mounts ConfigMap ws-echo, which the deploys make from that
+# file before they apply the manifests. It runs on the chronicle image, as the
+# tls-front sidecars do (D-0019: no new image), and needs neither signet nor
+# SPIFFE.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ws-echo
+  namespace: authstar
+  labels:
+    app: ws-echo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ws-echo
+  template:
+    metadata:
+      labels:
+        app: ws-echo
+    spec:
+      imagePullSecrets:
+        - name: dockerhub-pull
+      containers:
+        - name: ws-echo
+          image: bytepunx/authstar-chronicle:latest
+          imagePullPolicy: Always
+          command: ["node", "/etc/ws-echo/ws-echo-upstream.mjs"]
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: TENANT
+              value: acme
+            # The short Service name resolves in the pod's own namespace, so a
+            # story namespace needs no rewrite.
+            - name: JWKS_URL
+              value: http://portcullis:3710/.well-known/jwks.json
+            - name: JWKS_HOST
+              value: authstar.acme.authstar.app
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          volumeMounts:
+            - name: ws-echo
+              mountPath: /etc/ws-echo
+              readOnly: true
+      volumes:
+        - name: ws-echo
+          configMap:
+            name: ws-echo
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ws-echo
+  namespace: authstar
+spec:
+  selector:
+    app: ws-echo
+  ports:
+    - port: 8080
+      targetPort: 8080
