@@ -7,8 +7,10 @@
 # removal of the Deployments and CronJobs kluster's profile made; the
 # namespace's RabbitMQ vhost and user; its prefixed Postgres and ClickHouse
 # databases; its signet bundles and policies (scripts/kluster-signet.sh); and
-# the manifests, waiting for each of the eight rollouts and then for the
-# signet-coordinated restarts the signet step set off (I-0040). Each step is
+# the manifests, with ConfigMap ws-echo made from
+# integration/scripts/ws-echo-upstream.mjs, waiting for the eight services'
+# rollouts and ws-echo's, and then for the signet-coordinated restarts the
+# signet step set off (I-0040). Each step is
 # idempotent, so a deploy at a new commit updates the namespace in place. In the
 # default namespace the prefix is empty, so main keeps the profile's names.
 # It first runs scripts/check-harness-tower-urls.sh, and stops when a harness
@@ -154,13 +156,32 @@ tls_secret="$FLAI_KLUSTER_STATE/authstar-tls.yaml"
   --dry-run=client -o yaml > "$tls_secret")
 kc apply -f "$tls_secret"
 
-kluster_step "deploy: apply the manifests and wait for eight rollouts"
+kluster_step "ws-echo: ConfigMap ws-echo in $ns from integration/scripts/ws-echo-upstream.mjs"
+# The WebSocket echo upstream (manifests/18-ws-echo.yaml) runs this script from
+# the ConfigMap, so the script file is its one source. Rendered to a file, as
+# the Secret above is, so a failed render stops the deploy.
+ws_echo_script=integration/scripts/ws-echo-upstream.mjs
+[ -f "$ws_echo_script" ] || kluster_die "$ws_echo_script not found; run from the checkout's root"
+ws_echo_configmap="$rendered/ws-echo-configmap.yaml"
+kc -n "$ns" create configmap ws-echo \
+  --from-file=ws-echo-upstream.mjs="$ws_echo_script" \
+  --dry-run=client -o yaml > "$ws_echo_configmap"
+kc apply -f "$ws_echo_configmap"
+ws_echo_sha="$(openssl dgst -sha256 < "$ws_echo_script" | sed 's/^.* //')"
+
+kluster_step "deploy: apply the manifests and wait for the eight services' rollouts and ws-echo's"
 # 01-db-init-job.yaml is left out: it creates the fixed database names, and the
 # databases step above makes the namespace's prefixed ones.
-for f in integration/manifests/1[0-7]-*.yaml; do
+for f in integration/manifests/1[0-8]-*.yaml; do
   apply_rendered "$f"
 done
-for svc in $KLUSTER_SERVICES; do
+# A pod reads its ConfigMap only when it starts: the script's hash on the pod
+# template rolls ws-echo out again when the script changes, and is a no-op
+# when it does not.
+kc -n "$ns" patch deployment ws-echo --type merge \
+  -p "{\"spec\":{\"template\":{\"metadata\":{\"annotations\":{\"authstar.dev/ws-echo-script-sha256\":\"$ws_echo_sha\"}}}}}"
+# ws-echo is not in KLUSTER_SERVICES: it has no image build and no signet bundle.
+for svc in $KLUSTER_SERVICES ws-echo; do
   if ! kc rollout status "deployment/$svc" -n "$ns" --timeout="$rollout_timeout"; then
     kc -n "$ns" get pods >&2 || true
     kc -n "$ns" logs "deployment/$svc" --tail=50 >&2 || true

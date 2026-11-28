@@ -64,18 +64,34 @@ log "running db-init Job (per-service Postgres databases + chronicle's ClickHous
 kubectl apply -f "$REPO_ROOT/manifests/01-db-init-job.yaml"
 kubectl wait --for=condition=complete job/authstar-db-init -n "$AUTHSTAR_NAMESPACE" --timeout=120s
 
-log "applying the 8 service Deployments/Services + CronJobs (imagePullPolicy: Always -> IfNotPresent)"
+# The WebSocket echo upstream (manifests/18-ws-echo.yaml) runs this script from
+# ConfigMap ws-echo, on the chronicle image built above, so the script file is
+# its one source.
+require_cmd openssl
+ws_echo_script="$REPO_ROOT/scripts/ws-echo-upstream.mjs"
+log "applying ws-echo ConfigMap from scripts/ws-echo-upstream.mjs"
+kubectl create configmap ws-echo -n "$AUTHSTAR_NAMESPACE" \
+  --from-file=ws-echo-upstream.mjs="$ws_echo_script" \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+log "applying the 8 service Deployments/Services + CronJobs and ws-echo's (imagePullPolicy: Always -> IfNotPresent)"
 TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR"' EXIT
-for f in "$REPO_ROOT"/manifests/1[0-7]-*.yaml; do
+for f in "$REPO_ROOT"/manifests/1[0-8]-*.yaml; do
   out="$TMPDIR/$(basename "$f")"
   sed 's/imagePullPolicy: Always/imagePullPolicy: IfNotPresent/' "$f" > "$out"
   kubectl apply -f "$out"
 done
+# A pod reads its ConfigMap only when it starts: the script's hash on the pod
+# template rolls ws-echo out again when the script changes.
+ws_echo_sha="$(openssl dgst -sha256 < "$ws_echo_script" | sed 's/^.* //')"
+kubectl patch deployment ws-echo -n "$AUTHSTAR_NAMESPACE" --type merge \
+  -p "{\"spec\":{\"template\":{\"metadata\":{\"annotations\":{\"authstar.dev/ws-echo-script-sha256\":\"$ws_echo_sha\"}}}}}"
 
 log "waiting for rollouts"
-for svc in "${SERVICES[@]}"; do
+# ws-echo is not in SERVICES: it has no image or signet bundle of its own.
+for svc in "${SERVICES[@]}" ws-echo; do
   kubectl rollout status deployment/"$svc" -n "$AUTHSTAR_NAMESPACE" --timeout=180s
 done
 
-log "all 8 services built, imported, and deployed (locally-built images, no DockerHub needed)."
+log "all 8 services and ws-echo built, imported, and deployed (locally-built images, no DockerHub needed)."
