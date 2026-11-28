@@ -3,12 +3,15 @@ id: S-0059
 type: story
 nature: feature
 title: The application-developer guide says what an upstream receives on a WebSocket upgrade through portcullis and what it must do itself
-status: backlog
+status: ready
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:45:11Z
-updated: 2026-11-28T04:54:12Z
-transitions: []
+updated: 2026-11-28T04:54:16Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:54:12Z
+    by: alex
 tags: [portcullis, docs]
 topics: [portcullis, websocket, documentation]
 touches: [docs/developers/index.md, docs/README.md, clients/README.md, portcullis/TESTING.md, design/stories/proxy/011a-websocket-upgrade-and-passthrough.md]
@@ -39,10 +42,10 @@ cost_of_delay:
   at: 2026-11-28T04:54:07Z
 forecast:
   duration: 26m
-  delivery: 2026-12-21T19:03:00Z
-  basis: "Its own forecast of 26m; 20th in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048, S-0029, S-0034, S-0035, S-0036, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050, S-0051, S-0053, S-0054, S-0055, S-0056, S-0057 and S-0058."
+  delivery: 2026-12-21T16:02:00Z
+  basis: "Its own forecast of 26m; 5th in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048, S-0055, S-0056, S-0057 and S-0058."
   by: flai
-  at: 2026-11-28T04:49:21Z
+  at: 2026-11-28T04:54:16Z
 finalized:
   by: alex
   at: 2026-11-28T04:54:12Z

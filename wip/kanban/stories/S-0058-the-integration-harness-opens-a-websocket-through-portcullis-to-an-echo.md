@@ -3,12 +3,15 @@ id: S-0058
 type: story
 nature: feature
 title: The integration harness opens a WebSocket through portcullis to an echo upstream that verifies the internal JWT
-status: backlog
+status: ready
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:45:02Z
-updated: 2026-11-28T04:54:12Z
-transitions: []
+updated: 2026-11-28T04:54:16Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:54:12Z
+    by: alex
 tags: [portcullis, integration]
 topics: [portcullis, websocket, integration, kluster, shell]
 touches: [integration/manifests/18-ws-echo.yaml, integration/scripts/ws-echo-upstream.mjs, scripts/kluster-deploy.sh, integration/scripts/deploy.sh, integration/scripts/deploy-local.sh, integration/config/authstar/portcullis.yaml, integration/scripts/scenario-golden-path.sh, integration/scripts/ws-client.mjs, integration/README.md]
@@ -39,10 +42,10 @@ cost_of_delay:
   at: 2026-11-28T04:54:07Z
 forecast:
   duration: 3h
-  delivery: 2026-12-28T23:38:00Z
-  basis: "Its own forecast of 3h; 19th in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048, S-0029, S-0034, S-0035, S-0036, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050, S-0051, S-0053, S-0054, S-0055, S-0056 and S-0057."
+  delivery: 2026-12-28T20:37:00Z
+  basis: "Its own forecast of 3h; 4th in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048, S-0055, S-0056 and S-0057."
   by: flai
-  at: 2026-11-28T04:49:21Z
+  at: 2026-11-28T04:54:16Z
 finalized:
   by: alex
   at: 2026-11-28T04:54:12Z

@@ -3,12 +3,15 @@ id: S-0055
 type: story
 nature: feature
 title: portcullis forwards a WebSocket handshake to the upstream and passes bytes both ways after its 101
-status: backlog
+status: ready
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:44:15Z
-updated: 2026-11-28T04:54:11Z
-transitions: []
+updated: 2026-11-28T04:54:16Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:54:11Z
+    by: alex
 tags: [portcullis]
 topics: [portcullis, rust, websocket]
 touches: [portcullis/crates/authstar-proxy/src/proxy/mod.rs, portcullis/crates/authstar-proxy/src/proxy/websocket.rs, portcullis/crates/authstar-proxy/Cargo.toml, portcullis/Cargo.lock, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/TESTING.md, design/tech/tech-stack.md]
@@ -38,10 +41,10 @@ cost_of_delay:
   at: 2026-11-28T04:54:06Z
 forecast:
   duration: 2h
-  delivery: 2026-12-10T14:12:00Z
-  basis: "Its own forecast of 2h; 16th in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048, S-0029, S-0034, S-0035, S-0036, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050, S-0051, S-0053 and S-0054."
+  delivery: 2026-12-10T11:12:00Z
+  basis: "Its own forecast of 2h; 1st in the pull order with an in-progress limit of 4, behind S-0032, S-0046 and S-0048."
   by: flai
-  at: 2026-11-28T04:49:21Z
+  at: 2026-11-28T04:54:16Z
 finalized:
   by: alex
   at: 2026-11-28T04:54:11Z

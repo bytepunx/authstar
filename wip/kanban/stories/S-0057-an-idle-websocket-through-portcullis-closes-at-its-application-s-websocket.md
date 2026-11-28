@@ -3,12 +3,15 @@ id: S-0057
 type: story
 nature: feature
 title: An idle WebSocket through portcullis closes at its application's websocket.idleTimeout, and an active one outlives its session
-status: backlog
+status: ready
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:44:53Z
-updated: 2026-11-28T04:54:12Z
-transitions: []
+updated: 2026-11-28T04:54:16Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:54:12Z
+    by: alex
 tags: [portcullis]
 topics: [portcullis, rust, websocket, configuration]
 touches: [portcullis/crates/authstar-config/src/bundle.rs, portcullis/crates/authstar-config/src/validate.rs, portcullis/crates/authstar-middleware/src/state.rs, portcullis/crates/authstar-proxy/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/me_tests.rs, portcullis/crates/authstar-proxy/tests/webhook_tests.rs, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/crates/authstar-proxy/src/proxy/websocket.rs, design/adrs/0115-an-open-websocket-outlives-its-session-and-its-upstream-renews-over-http.md, design/adrs/README.md, docs/operators/portcullis-configuration.md, docs/operators/index.md, design/stories/proxy/011a-websocket-upgrade-and-passthrough.md, portcullis/TESTING.md]
@@ -39,10 +42,10 @@ cost_of_delay:
   at: 2026-11-28T04:54:07Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-19T18:55:00Z
-  basis: "Its own forecast of 1h30m; 18th in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048, S-0029, S-0034, S-0035, S-0036, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050, S-0051, S-0053, S-0054, S-0055 and S-0056."
+  delivery: 2026-12-19T15:54:00Z
+  basis: "Its own forecast of 1h30m; 3rd in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048, S-0055 and S-0056."
   by: flai
-  at: 2026-11-28T04:49:21Z
+  at: 2026-11-28T04:54:16Z
 finalized:
   by: alex
   at: 2026-11-28T04:54:12Z

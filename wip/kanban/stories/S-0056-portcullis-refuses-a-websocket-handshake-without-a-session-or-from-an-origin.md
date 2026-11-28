@@ -3,12 +3,15 @@ id: S-0056
 type: story
 nature: feature
 title: portcullis refuses a WebSocket handshake without a session or from an origin outside cors.origin, before the upstream
-status: backlog
+status: ready
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:44:26Z
-updated: 2026-11-28T04:54:11Z
-transitions: []
+updated: 2026-11-28T04:54:16Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:54:12Z
+    by: alex
 tags: [portcullis]
 topics: [portcullis, rust, websocket, security]
 touches: [portcullis/crates/authstar-middleware/src/cors.rs, portcullis/crates/authstar-middleware/tests/integration_tests.rs, design/stories/proxy/011a-websocket-upgrade-and-passthrough.md, design/stories/proxy/019-cors.md, portcullis/TESTING.md]
@@ -38,10 +41,10 @@ cost_of_delay:
   at: 2026-11-28T04:54:06Z
 forecast:
   duration: 1h
-  delivery: 2026-12-03T00:09:00Z
-  basis: "Its own forecast of 1h; 17th in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048, S-0029, S-0034, S-0035, S-0036, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050, S-0051, S-0053, S-0054 and S-0055."
+  delivery: 2026-12-02T20:07:00Z
+  basis: "Its own forecast of 1h; 2nd in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048 and S-0055."
   by: flai
-  at: 2026-11-28T04:49:21Z
+  at: 2026-11-28T04:54:16Z
 finalized:
   by: alex
   at: 2026-11-28T04:54:11Z

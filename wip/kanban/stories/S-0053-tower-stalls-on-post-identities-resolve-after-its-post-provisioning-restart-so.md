@@ -3,11 +3,14 @@ id: S-0053
 type: story
 nature: remediation
 title: Tower stalls on POST /identities/resolve after its post-provisioning restart, so portcullis's callback gives up after 5s and the golden-path login gets 500
-status: backlog
+status: ready
 owner: alex
 created: 2026-11-28T04:36:13Z
-updated: 2026-11-28T04:53:00Z
-transitions: []
+updated: 2026-11-28T04:54:16Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:53:00Z
+    by: alex
 tags: [tower, kluster]
 topics: [telemetry, testing, kluster]
 touches: [tower/src/lib/readiness.ts, tower/src/routes/health.ts, tower/src/lib/build-app.ts, tower/src/server.ts, tower/spec/behavior/health.spec.ts, tower/src/lib/slow-request-log.ts, tower/spec/behavior/slow-request-log.spec.ts, tower/spec/integration/readiness.integration.spec.ts, tower/TESTING.md, integration/manifests/10-tower.yaml, chart/templates/tower/deployment.yaml, design/issues/I-0051-tower-stalls-on-post-identities-resolve-after-its-post-provisioning-restart-so.md, design/issues/summary.md]
@@ -58,10 +61,10 @@ cost_of_delay:
   at: 2026-11-28T04:46:27Z
 forecast:
   duration: 2h
-  delivery: 2026-12-02T14:53:00Z
-  basis: "Its own forecast of 2h; 14th in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048, S-0029, S-0034, S-0035, S-0036, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050 and S-0051."
+  delivery: 2026-12-04T19:26:00Z
+  basis: "Its own forecast of 2h; 6th in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048, S-0055, S-0056, S-0057, S-0058 and S-0059."
   by: flai
-  at: 2026-11-28T04:49:21Z
+  at: 2026-11-28T04:54:16Z
 finalized:
   by: alex
   at: 2026-11-28T04:53:00Z
