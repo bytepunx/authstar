@@ -239,6 +239,10 @@ export function createEchoServer({ tenant, loadKeys, logger = log }) {
       }
     }
     socket.on('data', onData)
+    // The http server keeps a socket half open once the client ends its side
+    // (allowHalfOpen): end ours too, so a client that leaves without a close
+    // frame does not hold the socket open.
+    socket.on('end', () => socket.end())
     if (pending.length > 0) onData(Buffer.alloc(0))
   })
 

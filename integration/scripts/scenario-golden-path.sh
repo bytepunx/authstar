@@ -23,6 +23,12 @@
 #     connector serves a plain HTML form), started with that invite
 #     (?invite=, ADR 0092) so the account gets the tenant's permissions,
 #     analytics:read among them
+#   - the WebSocket (step 2b, S-0058): step 2's session cookie and the
+#     tenant's Origin on a raw handshake (ws-client.mjs) to tenant acme's
+#     wsecho application, so portcullis forwards the internal JWT that ws-echo
+#     (manifests/18-ws-echo.yaml) verifies against acme's JWKS; a handshake
+#     with no session and one with a foreign Origin must be refused by
+#     portcullis, and ws-echo's /stats must show that neither reached it
 #   - tower verification: tower's operator routes (bypass JWT/JWKS --
 #     see the "Known gap" note below for why the JWT-verified path isn't
 #     used here)
@@ -89,6 +95,8 @@ require_cmd curl
 require_cmd openssl
 require_cmd python3
 require_cmd kubectl
+# Step 2b's WebSocket client (ws-client.mjs).
+require_cmd node
 
 # A story's namespace from flai's kluster: block (README.md, "Story namespaces
 # through flai's kluster: block"): KLUSTER_NAMESPACE=s-0006 runs the scenario
@@ -121,6 +129,7 @@ DEX_LOCAL_PORT="${DEX_LOCAL_PORT:-19081}"
 KEEP_LOCAL_PORT="${KEEP_LOCAL_PORT:-19091}"
 CHRONICLE_LOCAL_PORT="${CHRONICLE_LOCAL_PORT:-19093}"
 HERALD_LOCAL_PORT="${HERALD_LOCAL_PORT:-19090}"
+WS_ECHO_LOCAL_PORT="${WS_ECHO_LOCAL_PORT:-19094}"
 
 WORKDIR="$(mktemp -d)"
 # port_forward disowns each kubectl, so `jobs -p` no longer lists them: keep
@@ -184,12 +193,14 @@ port_forward portcullis "$PORTCULLIS_LOCAL_PORT" 3710
 port_forward dex "$DEX_LOCAL_PORT" 5556 dex
 port_forward keep "$KEEP_LOCAL_PORT" 8080
 port_forward chronicle "$CHRONICLE_LOCAL_PORT" 3000
+port_forward ws-echo "$WS_ECHO_LOCAL_PORT" 8080
 
 TOWER_URL="https://localhost:${TOWER_LOCAL_PORT}"
 PORTCULLIS_URL="http://localhost:${PORTCULLIS_LOCAL_PORT}"
 DEX_URL="http://localhost:${DEX_LOCAL_PORT}"
 KEEP_URL="http://localhost:${KEEP_LOCAL_PORT}"
 CHRONICLE_URL="http://localhost:${CHRONICLE_LOCAL_PORT}"
+WS_ECHO_URL="http://localhost:${WS_ECHO_LOCAL_PORT}"
 
 TOWER_OPERATOR_TOKEN="${TOWER_OPERATOR_TOKEN:-dev-placeholder-nWvzdBisvYWVX4ZqZ4iE3k7jC-dmh5nbrU_9DcI536A}"
 
@@ -319,6 +330,91 @@ else
       callback_status="$(grep -i '^HTTP/' "$callback_headers" | tail -1)"
       fail "login step 6 (portcullis callback, $callback_status) -- no jwt cookie in response"
     fi
+  fi
+fi
+
+##############################################################################
+step "2b: WebSocket through portcullis -> ws-echo, which verifies the internal JWT (S-0058)"
+##############################################################################
+# Tenant acme's wsecho application (config/authstar/portcullis.yaml) on its own
+# host routes to ws-echo (manifests/18-ws-echo.yaml), which verifies the ES256
+# internal JWT portcullis forwards on the handshake against acme's JWKS and
+# answers 401 to one that does not verify. With step 2's session cookie and
+# the application's cors.origin as Origin, the handshake gets its 101, ws-echo
+# sends its hello frame unprompted with the token's sub, and echoes a message.
+# The session's sub is the login's email, and so is the internal JWT's
+# (portcullis's jwt/session.rs and jwt/internal.rs), so the hello's sub must be
+# the session's. Two handshakes portcullis must refuse itself follow: no
+# session (the gate redirects to the application's loginUrl) and a foreign
+# Origin (403 from cors.rs, before the gate). ws-echo's /stats counts every
+# handshake it saw, so unchanged counts show neither reached it.
+WS_CLIENT="$(dirname "${BASH_SOURCE[0]}")/ws-client.mjs"
+WS_HOST="ws.${TENANT_DOMAIN}"
+WS_ORIGIN="https://${TENANT_DOMAIN}"
+WS_FOREIGN_ORIGIN="https://evil.example"
+
+# ws_client runs ws-client.mjs in mode $1 against portcullis on the wsecho host,
+# with the session JWT $2 (empty for none) in its environment, never argv.
+ws_client() {
+  local mode="$1" jwt="$2"
+  shift 2
+  WS_SESSION_JWT="$jwt" node "$WS_CLIENT" "$mode" --port "$PORTCULLIS_LOCAL_PORT" --host "$WS_HOST" "$@"
+}
+# ws_stats prints ws-echo's /stats answer, empty when it gives none.
+ws_stats() { curl -s --max-time 5 "${WS_ECHO_URL}/stats" || true; }
+# json_field prints field $2 of the JSON object $1, empty when it has none.
+json_field() { printf '%s' "$1" | python3 -c "import json,sys; print(json.load(sys.stdin).get('$2', ''))" 2>/dev/null || true; }
+
+if [[ -z "${session_jwt:-}" ]]; then
+  fail "WebSocket through portcullis -- no session cookie from the login step to open it with"
+else
+  session_sub="$(printf '%s' "$session_jwt" | python3 -c 'import base64,json,sys; p=sys.stdin.read().split(".")[1]; p+="="*(-len(p)%4); print(json.loads(base64.urlsafe_b64decode(p))["sub"])' 2>/dev/null || true)"
+  ws_err="$WORKDIR/ws-client.err"
+
+  stats_before_open="$(ws_stats)"
+  if ws_open="$(ws_client open "$session_jwt" --origin "$WS_ORIGIN" 2>"$ws_err")"; then
+    pass "WebSocket through portcullis with the session and Origin ${WS_ORIGIN}: 101, and the echo of a message came back"
+    ws_sub="$(json_field "$ws_open" sub)"
+    if [[ -n "$ws_sub" && "$ws_sub" == "$session_sub" ]]; then
+      pass "ws-echo sent its hello unprompted, with the sub of the internal JWT it verified (${ws_sub}), the session's"
+    else
+      fail "ws-echo's hello carries sub '${ws_sub}', expected the session's '${session_sub}': $ws_open"
+    fi
+  else
+    fail "WebSocket through portcullis with the session and Origin ${WS_ORIGIN}: expected a 101, the hello, and the echo: $(cat "$ws_err")"
+  fi
+
+  stats_before="$(ws_stats)"
+  accepted_before="$(json_field "$stats_before_open" accepted)"
+  accepted_after="$(json_field "$stats_before" accepted)"
+  if [[ -n "$accepted_before" && -n "$accepted_after" ]] && (( accepted_after == accepted_before + 1 )); then
+    pass "ws-echo counts the session's handshake as accepted (${accepted_before} -> ${accepted_after})"
+  else
+    fail "ws-echo's accepted handshakes went '${accepted_before}' -> '${accepted_after}', expected one more (/stats: '${stats_before_open}' -> '${stats_before}')"
+  fi
+
+  if ws_refused="$(ws_client refuse "" --origin "$WS_ORIGIN" 2>"$ws_err")"; then
+    pass "portcullis refuses a WebSocket handshake with no session (HTTP $(json_field "$ws_refused" status), Location '$(json_field "$ws_refused" location)')"
+  else
+    fail "WebSocket handshake with no session: expected portcullis to refuse it with no 101: $(cat "$ws_err")"
+  fi
+
+  if ws_refused="$(ws_client refuse "$session_jwt" --origin "$WS_FOREIGN_ORIGIN" 2>"$ws_err")"; then
+    ws_refused_status="$(json_field "$ws_refused" status)"
+    if [[ "$ws_refused_status" == "403" ]]; then
+      pass "portcullis refuses a WebSocket handshake from Origin ${WS_FOREIGN_ORIGIN}, outside cors.origin (HTTP 403)"
+    else
+      fail "WebSocket handshake from Origin ${WS_FOREIGN_ORIGIN}: refused with HTTP ${ws_refused_status}, expected 403 from cors.origin"
+    fi
+  else
+    fail "WebSocket handshake from Origin ${WS_FOREIGN_ORIGIN}: expected portcullis to refuse it with 403: $(cat "$ws_err")"
+  fi
+
+  stats_after="$(ws_stats)"
+  if [[ -n "$stats_before" && "$stats_before" == "$stats_after" ]]; then
+    pass "ws-echo saw neither refused handshake (/stats ${stats_after})"
+  else
+    fail "ws-echo's /stats went '${stats_before}' -> '${stats_after}', expected no change: a refused handshake reached the upstream"
   fi
 fi
 

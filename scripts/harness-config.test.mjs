@@ -21,7 +21,7 @@
 // against a JWKS, its frame codec, and one real handshake on the loopback.
 // Run: node --test scripts/harness-config.test.mjs
 import assert from 'node:assert/strict'
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFile, execFileSync, spawnSync } from 'node:child_process'
 import { generateKeyPairSync, randomBytes, sign as cryptoSign } from 'node:crypto'
 import { get as httpGet } from 'node:http'
 import { connect, createServer } from 'node:net'
@@ -331,5 +331,89 @@ test('ws-echo completes a real handshake, says hello with the sub, echoes, and c
     assert.deepEqual(stats, { accepted: 1, refused: 1 })
   } finally {
     server.close()
+  }
+})
+
+// Golden-path step 2b's client (S-0058, integration/scripts/ws-client.mjs), against ws-echo
+// behind a stand-in for portcullis that, as the gate does for a good session, swaps the
+// session cookie for the internal JWT as Authorization: Bearer and relays the bytes.
+const wsClient = await import(pathToFileURL(join(root, 'integration/scripts/ws-client.mjs')).href)
+
+async function echoBehindStandIn() {
+  const echo = wsEcho.createEchoServer({ tenant: 'acme', loadKeys: async () => wsJwks, logger: () => {} })
+  await new Promise((resolve) => echo.listen(0, '127.0.0.1', resolve))
+  // Every socket either side holds, destroyed by close, so no half-open pair keeps the run alive.
+  const sockets = new Set()
+  const track = (s) => { sockets.add(s); s.on('close', () => sockets.delete(s)); return s }
+  echo.on('upgrade', (_req, socket) => track(socket))
+  const front = createServer((client) => {
+    track(client)
+    let head = Buffer.alloc(0)
+    const onData = (chunk) => {
+      head = Buffer.concat([head, chunk])
+      const end = head.indexOf('\r\n\r\n')
+      if (end < 0) return
+      client.off('data', onData)
+      const lines = head.subarray(0, end).toString('latin1').split('\r\n')
+        .map((l) => l.replace(/^Cookie: jwt=(.*)$/i, 'Authorization: Bearer $1'))
+      const upstream = track(connect(echo.address().port, '127.0.0.1'))
+      upstream.on('error', () => client.destroy())
+      client.on('error', () => upstream.destroy())
+      upstream.write(Buffer.concat([Buffer.from(`${lines.join('\r\n')}\r\n\r\n`, 'latin1'), head.subarray(end + 4)]))
+      client.pipe(upstream)
+      upstream.pipe(client)
+    }
+    client.on('data', onData)
+  })
+  await new Promise((resolve) => front.listen(0, '127.0.0.1', resolve))
+  return {
+    echo,
+    port: front.address().port,
+    close: () => {
+      for (const s of sockets) s.destroy()
+      front.close()
+      echo.close()
+    },
+  }
+}
+
+test('ws-client opens a WebSocket with the session, reads the hello with its sub, and checks the echo', async () => {
+  const stand = await echoBehindStandIn()
+  try {
+    const opts = { port: stand.port, host: 'ws.acme.authstar.app', origin: 'https://acme.authstar.app', timeoutMs: 5000 }
+    const opened = await wsClient.openAndEcho({ ...opts, sessionJwt: internalToken() })
+    assert.deepEqual(opened, { status: 101, sub: 'admin@example.com', tenant: 'acme', echoed: true })
+    await assert.rejects(wsClient.openAndEcho(opts), /expected 101 Switching Protocols, got "HTTP\/1\.1 401/)
+    assert.deepEqual(await wsClient.expectRefused(opts), { status: 401, location: '' })
+    await assert.rejects(wsClient.expectRefused({ ...opts, sessionJwt: internalToken() }), /expected the handshake refused, got 101/)
+    assert.deepEqual(stand.echo.stats, { accepted: 2, refused: 2 })
+  } finally {
+    stand.close()
+  }
+})
+
+test('ws-client as a command prints one JSON line and exits 0 when its expectation holds, 1 otherwise', async () => {
+  const stand = await echoBehindStandIn()
+  const client = join(root, 'integration/scripts/ws-client.mjs')
+  // run is asynchronous, so this process's servers answer while the command runs.
+  const run = (args, env = {}) => new Promise((resolve) => {
+    execFile(process.execPath, [client, ...args], { env: { ...process.env, ...env }, timeout: 10000 }, (err, stdout, stderr) =>
+      resolve({ code: err ? err.code : 0, stdout, stderr }))
+  })
+  try {
+    const common = ['--port', String(stand.port), '--host', 'ws.acme.authstar.app', '--timeout-ms', '5000']
+    const token = internalToken()
+    const opened = await run(['open', ...common], { WS_SESSION_JWT: token })
+    assert.equal(opened.code, 0, opened.stderr)
+    assert.equal(JSON.parse(opened.stdout).sub, 'admin@example.com')
+    assert.ok(!opened.stdout.includes(token) && !opened.stderr.includes(token), 'the client printed the session JWT')
+    const refused = await run(['refuse', ...common])
+    assert.equal(refused.code, 0, refused.stderr)
+    assert.deepEqual(JSON.parse(refused.stdout), { status: 401, location: '' })
+    const wrong = await run(['refuse', ...common], { WS_SESSION_JWT: token })
+    assert.equal(wrong.code, 1)
+    assert.match(wrong.stderr, /^ws-client: expected the handshake refused, got 101/)
+  } finally {
+    stand.close()
   }
 })
