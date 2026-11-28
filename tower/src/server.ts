@@ -13,7 +13,7 @@ import { createAmqpPublisher } from './lib/publisher.js'
 import { createIdGenerator } from './lib/ids.js'
 import { startEntitlementConsumer } from './lib/entitlement-consumer.js'
 import { startErasureAckConsumer } from './lib/erasure-ack-consumer.js'
-import { createEphemeralHeraldKey, heraldKeyFromPem, type HeraldPayloadKey } from './lib/herald-payload-crypto.js'
+import { EPHEMERAL_HERALD_KEY_VERSION, createEphemeralHeraldKey, heraldKeyFromPem, type HeraldPayloadKey } from './lib/herald-payload-crypto.js'
 import { fetchServerCredentials, watchSVIDRotation, type SecureContextTarget } from './lib/spiffe-mtls.js'
 import { resolveProvisioningConfig } from './lib/signet-bundle-config.js'
 import { shutDownForRestart } from './lib/restart-on-bundle-change.js'
@@ -68,14 +68,14 @@ function decodeBundleSecrets(bundle: Record<string, unknown> | undefined): Recor
 function loadHeraldPayloadKey(secrets: Record<string, string>, log: (msg: string) => void): HeraldPayloadKey {
   const raw = secrets.heraldPayloadPublicKey
   if (!raw) {
-    log('no signet-sourced herald payload-encryption public key configured yet -- using an ephemeral throwaway key; comms.* events published from this process are not decryptable by a real herald instance until herald\'s POST /operator/rotate-keys has been called at least once (ADR 0025/0081)')
+    log(`no signet-sourced herald payload-encryption public key configured yet -- using an ephemeral throwaway key at version ${EPHEMERAL_HERALD_KEY_VERSION}; comms.* events published from this process are not decryptable by a real herald instance, which fails them as "no payload key generation ${EPHEMERAL_HERALD_KEY_VERSION}", until herald's POST /operator/rotate-keys has been called at least once and tower has restarted on the key it pushes (ADR 0025/0081, I-0027)`)
     return createEphemeralHeraldKey()
   }
   try {
     const { version, publicKeyPem } = JSON.parse(raw) as { version: number, publicKeyPem: string }
     return heraldKeyFromPem(version, publicKeyPem)
   } catch (err) {
-    log(`heraldPayloadPublicKey in signet bundle was unusable (${(err as Error).message}) -- falling back to an ephemeral throwaway key`)
+    log(`heraldPayloadPublicKey in signet bundle was unusable (${(err as Error).message}) -- falling back to an ephemeral throwaway key at version ${EPHEMERAL_HERALD_KEY_VERSION}`)
     return createEphemeralHeraldKey()
   }
 }

@@ -34,7 +34,16 @@ export interface HeraldPayloadKey {
 // a throwaway keypair and discards the private half immediately, since
 // tower never needs it. Only useful for tests/dev; a real deployment must
 // inject a real `HeraldPayloadKey` sourced from signet instead.
-export function createEphemeralHeraldKey(version = 1): HeraldPayloadKey {
+//
+// Its version is 0 because herald numbers its own generations from 1 and so
+// never holds a version 0. An envelope sealed with this key, as before tower
+// has restarted on the key herald's rotation pushed, then fails at herald as
+// `no payload key generation 0`. At version 1 it named herald's first real
+// generation, and herald failed with an `oaep decoding error` that hid the
+// cause (I-0027).
+export const EPHEMERAL_HERALD_KEY_VERSION = 0
+
+export function createEphemeralHeraldKey(version = EPHEMERAL_HERALD_KEY_VERSION): HeraldPayloadKey {
   const { publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
   return { version, publicKey }
 }

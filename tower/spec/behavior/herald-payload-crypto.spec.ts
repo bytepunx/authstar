@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { constants, generateKeyPairSync, privateDecrypt, createDecipheriv } from 'node:crypto'
-import { encryptForHerald, serializeEnvelope, type EncryptedEnvelope, type HeraldPayloadKey } from '../../src/lib/herald-payload-crypto.js'
+import { createEphemeralHeraldKey, encryptForHerald, serializeEnvelope, type EncryptedEnvelope, type HeraldPayloadKey } from '../../src/lib/herald-payload-crypto.js'
 
 // Proves `encryptForHerald`'s envelope is genuinely decryptable by
 // herald's own algorithm (RSA-OAEP-SHA256-wrapped AES-256-GCM, per ADR
@@ -51,5 +51,28 @@ describe('encryptForHerald', () => {
     const attacker = generateKeyPairSync('rsa', { modulusLength: 2048 })
     const envelope = encryptForHerald({ version: 1, publicKey: recipient.publicKey }, { secret: true })
     expect(() => decryptLikeHerald(attacker.privateKey, envelope)).toThrow()
+  })
+})
+
+// I-0027: until tower restarts on the key herald's rotation pushes, it seals
+// invites with its ephemeral key. Herald looks the private key up by the
+// envelope's keyVersion alone, so when the two share a version it decrypts
+// with the wrong key.
+describe('createEphemeralHeraldKey', () => {
+  it('reproduces I-0027: an envelope sealed for one key pair at version 1 fails with an OAEP error under another pair\'s version-1 key', () => {
+    const towerEphemeral = generateKeyPairSync('rsa', { modulusLength: 2048 })
+    const heraldGeneration1 = generateKeyPairSync('rsa', { modulusLength: 2048 })
+    const envelope = encryptForHerald({ version: 1, publicKey: towerEphemeral.publicKey }, { to: 'admin@acme.test' })
+
+    expect(envelope.keyVersion).toBe(1)
+    expect(() => decryptLikeHerald(heraldGeneration1.privateKey, envelope)).toThrow(/oaep decoding error/i)
+  })
+
+  it('takes version 0, which no herald generation holds, so a stale envelope names a missing generation instead', () => {
+    const key = createEphemeralHeraldKey()
+    expect(key.version).toBe(0)
+
+    const envelope = encryptForHerald(key, { to: 'admin@acme.test' })
+    expect(envelope.keyVersion).toBe(0)
   })
 })
