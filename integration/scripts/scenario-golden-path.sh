@@ -656,10 +656,12 @@ print(json.dumps({"name": os.environ["ROLE"], "scope": {"application": os.enviro
     fi
 
     # Choosing the plan: a plain form POST, so web answers the 303 a browser
-    # follows to Stripe's hosted Checkout.
+    # follows to Stripe's hosted Checkout. It accepts text/html as a browser
+    # does: with curl's */* SvelteKit answers the action as JSON (200).
     choose_headers="$WORKDIR/upgrade-choose-headers.txt"
     choose_status="$(curl -s -D "$choose_headers" -o /dev/null -w '%{http_code}' -X POST "${PORTCULLIS_URL}/_authstar/upgrade" \
       -H "Host: ${UPGRADE_HOST}" -H "Cookie: jwt=${session_jwt}" -H "Origin: ${UPGRADE_ORIGIN}" \
+      -H "Accept: text/html,application/xhtml+xml" \
       --data-urlencode "planMappingId=${plan_id}" || true)"
     # No Location header must fail the check below, not stop the script.
     checkout_url="$({ grep -i '^location:' "$choose_headers" || true; } | sed 's/^[Ll]ocation: //' | tr -d '\r')"
