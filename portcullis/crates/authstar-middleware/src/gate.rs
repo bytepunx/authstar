@@ -400,7 +400,8 @@ fn unauthorized_api_response() -> Response {
         .into_response()
 }
 
-fn deny_response(status: u16) -> Response {
+/// The gate's refusal with `status` and its generic JSON body, never a reason.
+pub(crate) fn deny_response(status: u16) -> Response {
     let status_code = StatusCode::from_u16(status).unwrap_or(StatusCode::FORBIDDEN);
     let body = generic_body_for_status(status_code);
     (
