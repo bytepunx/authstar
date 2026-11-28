@@ -1,13 +1,13 @@
 ---
 title: Story 011a — WebSocket Upgrade and Passthrough
 updated: 2026-11-28
-status: draft
+status: implemented
 ---
 # Story 011a — WebSocket Upgrade and Passthrough
 
 **Epic:** Reverse Proxy
 **Repo:** portcullis
-**Status:** Draft
+**Status:** Implemented (S-0055, S-0056, S-0057); tests listed in [portcullis/TESTING.md](../../../portcullis/TESTING.md)
 **New — not present in `ref-design`**, which explicitly scoped WebSocket support out of its
 Story 011. Portcullis is authstar's ingress edge for adopting applications, and real-time
 features are common enough that this needs to be in scope, not deferred indefinitely.
@@ -26,17 +26,17 @@ forwarding between client and upstream for the life of the connection.
 
 ### Handshake
 
-- [ ] A request carrying `Connection: Upgrade` and `Upgrade: websocket` is routed through the
+- [x] A request carrying `Connection: Upgrade` and `Upgrade: websocket` is routed through the
       normal auth gate (Story 013) — tenant resolution, session JWT verification, exempt-route
       check, and the enrichment `Allow`/`Deny`/`Unreachable` outcome (ADR 0001/0003) all apply
       to the handshake request exactly as they would to any other HTTP request.
-- [ ] On a successful, authenticated handshake, portcullis signs one internal token (Story 010)
+- [x] On a successful, authenticated handshake, portcullis signs one internal token (Story 010)
       and attaches it as `Authorization: Bearer` on the upgrade request forwarded to the
       upstream — the same one-shot pattern as a normal proxied request, not something
       refreshed for the life of the connection.
 - [ ] Prefix-based upstream routing (Story 012) applies to the handshake request's path the
       same way it does for any other request.
-- [ ] `X-Forwarded-For`/`X-Forwarded-Proto`/`X-Forwarded-Host` are set on the forwarded
+- [x] `X-Forwarded-For`/`X-Forwarded-Proto`/`X-Forwarded-Host` are set on the forwarded
       handshake request, matching Story 011's behavior for regular requests.
 - [x] The `Origin` header on the handshake request is checked in the CORS layer (Story 019),
       before the auth gate and the upstream. A browser sends its cookies on a cross-site
@@ -53,16 +53,16 @@ forwarding between client and upstream for the life of the connection.
         to the gate, which answers it as any request (Story 013, Story 014).
 
       This is defence at the edge: an application may keep its own origin check as well.
-- [ ] If the upstream's response to the handshake is not a successful protocol switch (`101
+- [x] If the upstream's response to the handshake is not a successful protocol switch (`101
       Switching Protocols`), portcullis forwards the upstream's actual response and status code
       to the client unchanged — it does not synthesize its own error.
 
 ### Passthrough
 
-- [ ] Once the upstream returns `101 Switching Protocols`, portcullis stops applying HTTP
+- [x] Once the upstream returns `101 Switching Protocols`, portcullis stops applying HTTP
       request/response semantics to the connection and forwards raw bytes bidirectionally
       between client and upstream until either side closes.
-- [ ] No further authentication or authorization check is performed for the life of the
+- [x] No further authentication or authorization check is performed for the life of the
       connection — auth applies once, at handshake time, the same as the internal token's
       one-shot design intent (Story 010).
 - [x] Portcullis enforces a configurable **idle timeout**: if no bytes are forwarded in either
@@ -72,7 +72,7 @@ forwarding between client and upstream for the life of the connection.
       `websocket.idleTimeout`, in whole seconds, default `300`; `0` is refused at startup
       ([Portcullis configuration](../../../docs/operators/portcullis-configuration.md#websocketidletimeout)).
       WebSocket pings and pongs are bytes, so they keep a connection open.
-- [ ] Either side closing its end of the connection propagates: portcullis closes the
+- [x] Either side closing its end of the connection propagates: portcullis closes the
       corresponding end of the other connection rather than leaving a half-open pair.
 
 ---
