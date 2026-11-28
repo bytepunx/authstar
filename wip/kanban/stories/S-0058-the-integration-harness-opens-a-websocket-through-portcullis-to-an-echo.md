@@ -7,7 +7,7 @@ status: backlog
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:45:02Z
-updated: 2026-11-28T04:49:21Z
+updated: 2026-11-28T04:54:07Z
 transitions: []
 tags: [portcullis, integration]
 topics: [portcullis, websocket, integration, kluster, shell]
@@ -18,7 +18,26 @@ agent:
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 18
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 10
+          output: 66
+          cache_read: 354390
+          cache_write: 46446
+          cost: 0.4361
 draft: true
+cost_of_delay:
+  value: 756.3
+  by: alex
+  at: 2026-11-28T04:54:07Z
 forecast:
   duration: 3h
   delivery: 2026-12-28T23:38:00Z
@@ -50,3 +69,27 @@ A deployed portcullis passes a WebSocket through to an upstream with a real sess
 ## Notes
 
 The echo upstream needs no image of its own if it is a short Node script in a ConfigMap, run by a stock `node` image: Node's `http` server's `upgrade` event and `crypto` are enough for the handshake and an ES256 verify, and Node 22's built-in `WebSocket` can be the scenario's client. The story's agent chooses; an image built by `scripts/kluster-build.sh` is the other way.
+
+### Planning
+
+`after`: S-0055, whose handshake forwarding and byte passthrough in `portcullis/crates/authstar-proxy/src/proxy/websocket.rs` the deployed portcullis must run for the step's messages to cross; and S-0056, whose `403` for a foreign `Origin` in `cors.rs` criterion 3 checks. Without either on main, the step fails against the image the harness builds.
+
+Tasks and layers: layer 1 holds T-0245 (the upstream and its manifest), T-0246 (the deploy scripts), and T-0247 (the portcullis application), which share no path; the plan fixes the names they share, `18-ws-echo.yaml` and `ws-echo`. Layer 2 is T-0248 (the scenario step), which needs all three. Layer 3 is T-0249 (README and the kluster run).
+
+Touches, and where each came from:
+
+| Touch | Source |
+|-------|--------|
+| `integration/config/authstar/portcullis.yaml` | declared; design: tenant `acme`'s applications |
+| `integration/manifests/18-ws-echo.yaml` | layout: the manifests are numbered `1n-<service>.yaml` |
+| `integration/scripts/ws-echo-upstream.mjs`, `integration/scripts/ws-client.mjs` | layout: the harness's Node scripts live in `integration/scripts/`, in the harness tier's paths |
+| `scripts/kluster-deploy.sh`, `integration/scripts/deploy.sh`, `integration/scripts/deploy-local.sh` | layout: each applies `manifests/1[0-7]-*.yaml`, which leaves `18-` out; criterion 4 |
+| `integration/scripts/scenario-golden-path.sh` | design: the golden path the kluster checks run (`scripts/smoke.sh`); criteria 2 and 3 |
+| `integration/README.md` | co-change 43%; criterion 5 |
+
+`flai touches suggest` also listed every other service's harness config at 29%: they changed with `portcullis.yaml` for signet layout work, and no other service's config changes here, so they are left out. No folder touch is kept.
+
+Figures:
+
+- Forecast: `flai forecast` gave 36m, 154 s per unit of size over 7 done large feature stories, times size 14. It is raised to 3h: the upstream hand-rolls the WebSocket handshake and an ES256 check against the JWKS, and each kluster deploy and checks run takes minutes, with the harness's record of live-only failures (the TH-0047 domain patch among them). flai plays the delivery out from the pull order.
+- Cost of delay: no value yet. E-0006 has no cost of delay inputs, so `flai cod` cannot work one out; they are asked on TH-0105.
