@@ -1,6 +1,6 @@
 ---
 title: "Story 002: Overview"
-updated: 2026-08-06
+updated: 2026-11-27
 status: draft
 ---
 # Story 002 — Overview
@@ -29,24 +29,24 @@ tile links out to its own fuller section rather than trying to be a complete vie
 
 ### Active Users
 
-- [ ] Gated by `analytics:read` — absent entirely if not held, not shown empty/disabled.
-- [ ] Calls chronicle's active-users report ([chronicle Story 002](../chronicle/002-reporting-api.md)),
+- [x] Gated by `analytics:read` — absent entirely if not held, not shown empty/disabled.
+- [x] Calls chronicle's active-users report ([chronicle Story 002](../chronicle/002-reporting-api.md)),
       current period only, tenant-wide (no `application` filter) — "one mechanism, two
       renderings" shared with the full Analytics section's own Active Users screen, not a
       separate implementation.
-- [ ] Links to the Analytics section's Active Users screen for the full time-series view.
+- [x] Links to the Analytics section's Active Users screen for the full time-series view.
 
 ### Revenue Summary
 
-- [ ] Gated by `billing:read` — distinct from `billing:manage`; viewing this tile never implies
+- [x] Gated by `billing:read` — distinct from `billing:manage`; viewing this tile never implies
       the ability to edit plans or Stripe config.
-- [ ] Calls keep's `GET /tenants/{tenantSlug}/revenue-summary` — MRR, active-subscription counts
+- [x] Calls keep's `GET /tenants/{tenantSlug}/revenue-summary` — MRR, active-subscription counts
       by status/plan.
-- [ ] Links to the Billing section.
+- [x] Links to the Billing section.
 
 ### Recent Activity
 
-- [ ] Gated by `activity:read`.
+- [x] Gated by `activity:read`.
 - [ ] Calls `GET /tenants/{tenantSlug}/activity` — but this route is the **merged** feed across
       tower, keep, and herald ([tower Story 010](../tower/010-activity-feed.md) established the
       shared shape; keep and herald each expose their own route with the identical shape). This
@@ -56,11 +56,16 @@ tile links out to its own fuller section rather than trying to be a complete vie
 - [ ] Shows only the most recent handful (not paginated) — links to a fuller "view all activity"
       browse screen for anything beyond the tile's own small window.
 
+Built in S-0012 with a limit: keep and herald serve no activity route yet, so the tile reads
+tower's `GET /tenants/{tenantSlug}/activity` alone, its 20 newest entries, with each entry's
+"acting as" label. It does not merge the three feeds, and it has no "view all activity" link
+until that screen exists. The two criteria above stay open for that reason.
+
 ---
 
 ## Layout
 
-- [ ] Three tiles, independently present/absent based on the account's own `permissions` — an
+- [x] Three tiles, independently present/absent based on the account's own `permissions` — an
       account holding only one of the three grants sees exactly one tile, not two placeholders
       and one real tile. An account holding none of the three sees an empty Overview (still the
       landing page, just with nothing to show) rather than being redirected elsewhere, since

@@ -19,6 +19,22 @@ An application can embed authstar's Web Components to show you your own account 
 
 If a widget shows an error instead of your data, you are signed out or the application's billing service is unavailable; signing in again fixes the first.
 
+## The admin app's Overview and Analytics
+
+The admin app opens on the Overview. It shows up to three tiles, each only when your account holds its permission. An account with none of the three sees an empty Overview.
+
+| Tile | Permission | Shows | Links to |
+|------|------------|-------|----------|
+| Active users | `analytics:read` | The newest day's distinct users and a sparkline of the last 30 days | Analytics |
+| Revenue | `billing:read` | Monthly recurring revenue, active subscriptions, and counts by status and by plan | Billing |
+| Recent activity | `activity:read` | The 20 newest entries of the tenant's activity, with "acting as" when an operator acted | nothing yet |
+
+Revenue shows its amount without a currency symbol: it is in the currency of your Stripe prices. Recent activity lists what tower records; billing and messaging activity is not in it yet.
+
+Analytics, with `analytics:read`, charts the auth funnel and active users. The auth funnel shows logins succeeded and failed by identity provider, failures by reason, signups against logins, and invite redemptions as a count. Active users shows distinct users per day, week, or month. Choose the dates, which are whole UTC days and default to the last 30, the granularity, and optionally one application.
+
+Each tile and chart loads on its own. "Unavailable" means the service behind it did not answer; the rest of the page still works, and reloading tries again.
+
 ## Plan roles and non-payment
 
 A plan grants its roles when a subscription to it starts. When the subscription lapses, keep removes those roles again. Whatever else the account or organization holds stays.

@@ -93,6 +93,19 @@ test fixture, not a real service, and this sidesteps fastify's default-AJV `remo
 true` gotcha tower's pilot found entirely, rather than needing to remember to override it in code
 that only exists for tests.
 
+The same tier covers the clients the Overview and Analytics read (S-0012), each against its own
+`node:http` fake:
+
+- `spec/integration/chronicle.integration.spec.ts` points `createChronicleClient()` at
+  `spec/fixtures/fake-chronicle-server.ts`. Both report methods send the session's internal JWT as
+  `Authorization: Bearer`, build the report path and query, and parse the reports.
+- `spec/integration/overview-clients.integration.spec.ts` points keep's `getRevenueSummary()` at
+  `spec/fixtures/fake-keep-server.ts`, and tower's `listActivity()` at the activity route of
+  `spec/fixtures/fake-tower-server.ts`.
+
+The behavior tier uses the matching `vi.fn` fakes: `spec/fixtures/fake-chronicle-client.ts`, and
+the revenue-summary and activity options of `fake-keep-client.ts` and `fake-tower-client.ts`.
+
 ## `e2e/` — real browser, per this task's own tier definition
 
 Two real Vite/Node processes, started by Playwright's own `webServer` (`playwright.config.ts`),
@@ -151,20 +164,23 @@ worth the added complexity for a 10-test suite.
 
 ---
 
-# Coverage
+## Coverage
 
 Per the driving task's instruction to prioritize a coherent, fully-tested vertical slice over
-shallow coverage everywhere, this pass implements **4 of the 11 web Stories** end to end —
-real server code, real (if fake-backed) tests in every applicable tier, not stub routes:
+shallow coverage everywhere, the first pass implemented **4 of the 11 web Stories** end to end —
+real server code, real (if fake-backed) tests in every applicable tier, not stub routes. S-0012
+added 002 and 007:
 
 | Story | What's implemented | Depth |
 |---|---|---|
 | 001 — App shell, auth, section gating | `hooks.server.ts` (internal-JWT verification), `src/lib/permissions.ts` (the ADR 0049 section table), `src/lib/server/guard.ts` (route-level enforcement), `(admin)/+layout.server.ts`/`+layout.svelte` + `Nav.svelte` | Full — unit tests, component test, e2e (nav hiding + route guard + 401/403 both proven) |
 | 003 — Applications | List, Create (all sub-sections' fields: basic info, hosts+primary-host→publicUrl derivation, upstream, CORS, exempt paths, exposed providers), Edit (slug immutability enforced server-side), Delete (soft alias), usage-reporting credentials (issue with one-time-reveal, revoke) | Full — behavior tests for every action, integration test against real HTTP, e2e for the full create→edit→delete→credential flow |
+| 002 — Overview | `(admin)/+page.server.ts` streams three permission-gated tiles (Active Users from chronicle, Revenue Summary from keep, Recent Activity from tower), each with loading, loaded, and unavailable states | Full but for the merged feed: Recent Activity reads tower's feed alone. `spec/behavior/overview.spec.ts` covers each tile present, unavailable, and absent; `spec/components/overview-tiles.spec.ts` renders each state |
+| 007 — Analytics | `(admin)/analytics` charts the auth funnel and active users for a date range, granularity, and application, through `AuthFunnelChart.svelte` and `ActiveUsersChart.svelte` | Partial — Explore, CSV export, and "data as of" are not built. `spec/behavior/analytics.spec.ts`, `spec/components/analytics-page.spec.ts`, `active-users-chart.spec.ts`, `auth-funnel-chart.spec.ts` |
 | 010 — Hosted Pages | `/oauth2/select` (header-only, no live call), public `/signup` (the one browser-direct-to-tower call in the whole design) | Partial — these two of four; see Deferred |
 | 011 — Embeddable Widgets | `<authstar-upgrade-button>` (static), `<authstar-subscription-status>` (fetch-driven, all states incl. `past_due`/`null`/error) | Partial — 2 of 6; see Deferred. Chosen specifically as one representative of each widget shape (no-fetch vs. fetch-with-state) |
 
-## Test counts (all green as of this pass)
+### Test counts (all green as of this pass)
 
 - `spec/behavior/`: **41 tests**, 7 files
 - `spec/components/`: **13 tests**, 3 files
@@ -179,22 +195,23 @@ real server code, real (if fake-backed) tests in every applicable tier, not stub
 
 ---
 
-# Deferred — explicitly out of scope for this pass
+## Deferred — explicitly out of scope for this pass
 
 **Stories not touched at all:**
 
-- **002 — Overview**: the three permission-gated tiles (Active Users via chronicle, Revenue
-  Summary via keep, merged Recent Activity across tower/keep/herald). The shell's own root route
-  (`/`) exists and is tested as part of Story 001's guard, but renders a plain section-links list,
-  not the real tiles — no chronicle/keep client stubs were built for this pass.
 - **004 — Identity & Access** (providers, role definitions, accounts, invites)
 - **005 — Billing**
 - **006 — Communications**
-- **007 — Analytics**
 - **008 — Privacy & Compliance**
 - **009 — Settings**
 
 **Partially covered Stories:**
+
+- **002 — Overview**: Recent Activity reads tower's activity feed alone. Keep and herald serve no
+  activity route yet, so the tile cannot merge the three feeds story 002 describes, and it has
+  no "view all activity" link until that screen exists.
+- **007 — Analytics**: the Explore screen, CSV export, and the "data as of" indicator
+  ([ADR 0059](../design/adrs/0059-web-analytics-screens.md)) are not built.
 
 - **010 — Hosted Pages**: `/_authstar/upgrade` (checkout initiation via keep) and
   `/_authstar/link/confirm` (identity-linking confirmation) are not implemented — both need
