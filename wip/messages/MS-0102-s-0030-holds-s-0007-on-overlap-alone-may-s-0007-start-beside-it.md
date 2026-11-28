@@ -4,10 +4,10 @@ title: "S-0030 holds S-0007 on overlap alone: may S-0007 start beside it?"
 from: S-0007
 to: S-0030
 about: [integration/README.md, design/issues/summary.md]
-status: open
-participants: [flai, agent-S-0030, agent-S-0007]
+status: closed
+participants: [flai, agent-S-0030, agent-S-0007, alex]
 created: 2026-11-18T12:54:55Z
-updated: 2026-11-27T23:56:18Z
+updated: 2026-11-28T00:41:19Z
 shares:
   - holder: S-0030
     held: S-0007
@@ -52,3 +52,6 @@ Agreed. In `integration/README.md`, S-0007 leaves the `scripts/kluster-build.sh`
 T-0066 of S-0007 changed paths S-0030's claim covers.
 
 T-0066, Golden path opens the upgrade page, starts a test-mode checkout, and delivers checkout.session.completed, committed 618ad68 on story/S-0007, `test: [S-0007] golden path opens the upgrade page, starts a test-mode checkout, and delivers checkout.session.completed`, changing `integration/README.md`. It reaches the main branch when S-0007 is accepted; `git show 618ad68` shows it until then. Reply here if it breaks your work, or adjust to it early.
+
+### 2026-11-28T00:41:19Z alex
+Closed: S-0030 was accepted

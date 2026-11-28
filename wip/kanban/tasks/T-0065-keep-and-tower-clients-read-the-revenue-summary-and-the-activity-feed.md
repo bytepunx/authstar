@@ -3,11 +3,11 @@ id: T-0065
 type: task
 nature: feature
 title: Keep and tower clients read the revenue summary and the activity feed
-status: in-progress
+status: done
 parent: S-0012
 owner: bytepunx
 created: 2026-11-06T18:09:55Z
-updated: 2026-11-28T00:20:09Z
+updated: 2026-11-28T00:25:21Z
 transitions:
   - to: ready
     at: 2026-11-28T00:20:09Z
@@ -15,9 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-11-28T00:20:09Z
     by: agent-S-0012
+  - to: done
+    at: 2026-11-28T00:25:21Z
+    by: agent-S-0012
 stream: S-0012
 tags: [web]
 touches: [web/src/lib/server/clients/keep.ts, web/src/lib/server/clients/tower.ts, web/spec/fixtures/fake-keep-client.ts, web/spec/fixtures/fake-tower-client.ts, web/spec/fixtures/fake-keep-server.ts, web/spec/fixtures/fake-tower-server.ts, web/spec/integration/overview-clients.integration.spec.ts]
+usage:
+  source: log
+  seconds: 312
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 43
+      output: 12532
+      cache_read: 3581050
+      cache_write: 48880
+      cost: 1.2884
 ---
 # T-0065 Keep and tower clients read the revenue summary and the activity feed
 

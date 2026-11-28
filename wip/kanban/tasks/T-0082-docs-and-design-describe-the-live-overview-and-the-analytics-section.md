@@ -3,16 +3,37 @@ id: T-0082
 type: task
 nature: feature
 title: Docs and design describe the live Overview and the Analytics section
-status: backlog
+status: done
 parent: S-0012
 owner: bytepunx
 created: 2026-11-06T18:10:44Z
-updated: 2026-11-06T18:10:44Z
-transitions: []
+updated: 2026-11-28T00:37:29Z
+transitions:
+  - to: ready
+    at: 2026-11-28T00:34:52Z
+    by: agent-S-0012
+  - to: in-progress
+    at: 2026-11-28T00:34:52Z
+    by: agent-S-0012
+  - to: done
+    at: 2026-11-28T00:37:29Z
+    by: agent-S-0012
 stream: S-0012
 tags: [web]
 touches: [web/TESTING.md, design/system/overview.md, design/stories/web/002-overview.md, docs/users/index.md]
 after: [T-0074, T-0078]
+usage:
+  source: log
+  seconds: 157
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 36
+      output: 10688
+      cache_read: 3054174
+      cache_write: 41689
+      cost: 1.0988
 ---
 # T-0082 Docs and design describe the live Overview and the Analytics section
 

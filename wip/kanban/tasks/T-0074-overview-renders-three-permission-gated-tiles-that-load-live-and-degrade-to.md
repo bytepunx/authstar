@@ -3,16 +3,37 @@ id: T-0074
 type: task
 nature: feature
 title: Overview renders three permission-gated tiles that load live and degrade to unavailable
-status: backlog
+status: done
 parent: S-0012
 owner: bytepunx
 created: 2026-11-06T18:10:14Z
-updated: 2026-11-06T18:10:14Z
-transitions: []
+updated: 2026-11-28T00:34:00Z
+transitions:
+  - to: ready
+    at: 2026-11-28T00:25:59Z
+    by: agent-S-0012
+  - to: in-progress
+    at: 2026-11-28T00:25:59Z
+    by: agent-S-0012
+  - to: done
+    at: 2026-11-28T00:34:00Z
+    by: agent-S-0012
 stream: S-0012
 tags: [web]
 touches: [web/src/routes/(admin)/+page.server.ts, web/src/routes/(admin)/+page.svelte, web/src/lib/components/ActiveUsersTile.svelte, web/src/lib/components/RevenueSummaryTile.svelte, web/src/lib/components/RecentActivityTile.svelte, web/spec/behavior/overview.spec.ts, web/spec/components/overview-tiles.spec.ts]
 after: [T-0059, T-0065, T-0067]
+usage:
+  source: log
+  seconds: 481
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 64
+      output: 18842
+      cache_read: 5384207
+      cache_write: 73493
+      cost: 1.9371
 ---
 # T-0074 Overview renders three permission-gated tiles that load live and degrade to unavailable
 

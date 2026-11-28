@@ -3,11 +3,11 @@ id: T-0067
 type: task
 nature: feature
 title: Web has a charting library and chart components for active users and the auth funnel
-status: in-progress
+status: done
 parent: S-0012
 owner: bytepunx
 created: 2026-11-06T18:10:03Z
-updated: 2026-11-28T00:20:09Z
+updated: 2026-11-28T00:25:01Z
 transitions:
   - to: ready
     at: 2026-11-28T00:20:09Z
@@ -15,9 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-11-28T00:20:09Z
     by: agent-S-0012
+  - to: done
+    at: 2026-11-28T00:25:01Z
+    by: agent-S-0012
 stream: S-0012
 tags: [web]
 touches: [design/tech/tech-stack.md, web/src/lib/components/ActiveUsersChart.svelte, web/src/lib/components/AuthFunnelChart.svelte, web/spec/components/active-users-chart.spec.ts, web/spec/components/auth-funnel-chart.spec.ts]
+usage:
+  source: log
+  seconds: 292
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 33
+      output: 9764
+      cache_read: 2789954
+      cache_write: 38082
+      cost: 1.0038
 ---
 # T-0067 Web has a charting library and chart components for active users and the auth funnel
 

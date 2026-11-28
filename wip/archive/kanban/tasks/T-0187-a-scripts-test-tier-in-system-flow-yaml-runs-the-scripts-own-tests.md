@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 2
-      output: 299
-      cache_read: 210356
-      cache_write: 5371
-      cost: 0.091
+      output: 285
+      cache_read: 210920
+      cache_write: 4807
+      cost: 0.0863
 ---
 
 # T-0187 A scripts test tier in system-flow.yaml runs the scripts' own tests

@@ -3,16 +3,37 @@ id: T-0078
 type: task
 nature: feature
 title: Analytics section charts chronicle's auth funnel and active users
-status: backlog
+status: done
 parent: S-0012
 owner: bytepunx
 created: 2026-11-06T18:10:29Z
-updated: 2026-11-06T18:10:29Z
-transitions: []
+updated: 2026-11-28T00:33:56Z
+transitions:
+  - to: ready
+    at: 2026-11-28T00:25:59Z
+    by: agent-S-0012
+  - to: in-progress
+    at: 2026-11-28T00:25:59Z
+    by: agent-S-0012
+  - to: done
+    at: 2026-11-28T00:33:56Z
+    by: agent-S-0012
 stream: S-0012
 tags: [web]
-touches: [web/src/routes/(admin)/analytics/+page.server.ts, web/src/routes/(admin)/analytics/+page.svelte, web/src/lib/permissions.ts, web/spec/behavior/analytics.spec.ts, web/spec/components/analytics-page.spec.ts, web/spec/behavior/permissions.spec.ts]
+touches: [web/src/routes/(admin)/analytics/+page.server.ts, web/src/routes/(admin)/analytics/+page.svelte, web/src/lib/permissions.ts, web/spec/behavior/analytics.spec.ts, web/spec/components/analytics-page.spec.ts, web/spec/behavior/permissions.spec.ts, web/spec/behavior/admin-layout.spec.ts, web/spec/components/nav.spec.ts, web/e2e/admin-nav-and-errors.spec.ts]
 after: [T-0059, T-0067]
+usage:
+  source: log
+  seconds: 477
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 64
+      output: 18775
+      cache_read: 5364996
+      cache_write: 73231
+      cost: 1.9302
 ---
 # T-0078 Analytics section charts chronicle's auth funnel and active users
 

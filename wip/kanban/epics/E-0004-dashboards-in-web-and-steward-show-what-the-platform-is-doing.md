@@ -3,10 +3,10 @@ id: E-0004
 type: epic
 nature: feature
 title: Dashboards in web and steward show what the platform is doing
-status: in-progress
+status: review
 owner: alex
 created: 2026-10-21T05:12:30Z
-updated: 2026-11-09T07:03:32Z
+updated: 2026-11-28T00:39:23Z
 transitions:
   - to: ready
     at: 2026-10-21T05:13:56Z
@@ -14,10 +14,13 @@ transitions:
   - to: in-progress
     at: 2026-11-09T07:03:32Z
     by: agent-S-0011
+  - to: review
+    at: 2026-11-28T00:39:23Z
+    by: agent-S-0012
 tags: []
 usage:
   source: sum
-  seconds: 9503
+  seconds: 10716
   priced_by: harness
   turns:
     - day: 2026-11-09
@@ -30,13 +33,18 @@ usage:
     - day: 2026-11-14
       ceremony: 6
       work: 168
+    - day: 2026-11-28
+      ceremony: 3
+      test_runs: 2
+      hand_edits: 1
+      work: 67
   models:
     - model: claude-opus-5-5
-      input: 978
-      output: 212775
-      cache_read: 79251100
-      cache_write: 1587908
-      cost: 31.366
+      input: 1386
+      output: 332575
+      cache_read: 113484068
+      cache_write: 2055178
+      cost: 43.6821
   strategic:
     - kind: planner
       seconds: 940
@@ -49,15 +57,15 @@ usage:
           cache_write: 728897
           cost: 20.7006
     - kind: orchestrator
-      seconds: 307
+      seconds: 355
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 187
-          output: 1341
-          cache_read: 5240394
-          cache_write: 791320
-          cost: 7.0632
+          input: 217
+          output: 1583
+          cache_read: 6246258
+          cache_write: 920473
+          cost: 8.3109
 cost_of_delay:
   inputs:
     revenue_per_week: 0
@@ -81,3 +89,4 @@ Web's navigation only names sections that exist, its Overview shows the tenant's
 Depends on E-0003 for any real analytics number. From the 2026-10-20 audit: web's nav declares eight sections and two have routes, there is no error page, no pending state on any form, no chart library, and no call to chronicle in either app; steward has client methods for activity and stuck erasures with no screens.
 - 2026-10-21T05:13:56Z: moved to ready: follows S-0011, which moved to ready
 - 2026-11-09T07:03:32Z: moved to in-progress: follows S-0011, which moved to in-progress
+- 2026-11-28T00:39:23Z: moved to review: follows S-0012, which moved to review

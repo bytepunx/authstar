@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 6
-      output: 945
-      cache_read: 666036
-      cache_write: 17007
-      cost: 0.2882
+      input: 5
+      output: 903
+      cache_read: 667824
+      cache_write: 15220
+      cost: 0.2734
 ---
 
 # T-0190 scripts/README.md's test.sh row names every script test the scripts name runs

@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 138.1915
-accrued_seconds: 8406
-tasks_completed: 443
-last_run: 2026-11-28T00:20:30Z
+accrued_cost: 140.4427
+accrued_seconds: 8528
+tasks_completed: 450
+last_run: 2026-11-28T00:40:36Z
 ---
 
 # Orchestrator activity
@@ -3113,6 +3113,55 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 15
 - Cost: 0.1032 USD, estimated
 
+### 2026-11-28T00:21:22Z
+
+- Summary: Left TH-0024 (S-0012 plan, last entry by agent-S-0012) to the operator: system-flow.yaml has no orchestration block, so answer_threads and plan_backlog_stories are off.
+- Items: S-0012
+- Seconds: 25
+- Cost: 0.5695 USD, estimated
+
+### 2026-11-28T00:21:28Z
+
+- Summary: Did not evaluate or publish after S-0008's acceptance: publish is off (no orchestration block in system-flow.yaml). Pending per prime: S-0008, S-0010, S-0031, 227.5 USD/week, policy judgement.
+- Items: S-0008
+- Seconds: 6
+- Cost: 0.0000 USD
+
+### 2026-11-28T00:21:43Z
+
+- Summary: I took no action on either reason, because every orchestrator permission is off. `system-flow.yaml` has no `orchestration` block, so each permission stays at its default, which is off.
+- Items: none
+- Seconds: 15
+- Cost: 0.1591 USD, estimated
+
+### 2026-11-28T00:36:43Z
+
+- Summary: review:S-0030: took no action. system-flow.yaml has no orchestration block, so accept_reviews and every other permission is off; S-0030 stays in review for the operator. The queue lists two blockers for the operator: verify_stale (last pass at 68752906f83b, head d22870bd9775) and undone_main on system-flow.yaml.
+- Items: S-0030
+- Seconds: 24
+- Cost: 0.6211 USD, estimated
+
+### 2026-11-28T00:36:56Z
+
+- Summary: I left S-0030 in review without acting, because I'm not permitted to accept it. `system-flow.yaml` has no `orchestration` block, so `accept_reviews` and every other permission is off. I logged that decision in the orchestrator's activity log.
+- Items: none
+- Seconds: 13
+- Cost: 0.1241 USD, estimated
+
+### 2026-11-28T00:40:20Z
+
+- Summary: Left S-0012 in review for the operator: system-flow.yaml has no orchestration block, so accept_reviews (and every other permission) is off. For the operator: criterion 4 is unticked (the harness half could not run, I-0049), TH-0024 is still open, and the close-out passed at head a480a56b6978 with S-0012's namespace not yet deployed.
+- Items: S-0012
+- Seconds: 23
+- Cost: 0.6782 USD, estimated
+
+### 2026-11-28T00:40:36Z
+
+- Summary: I did not accept S-0012; it is still in review and waits for you. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off, `accept_reviews` included.
+- Items: none
+- Seconds: 16
+- Cost: 0.0992 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -3416,6 +3465,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Needs: none
 
 ### 2026-11-28T00:05:42Z
+
+- Call: `flai config get orchestration`
+- Needs: none
+
+### 2026-11-28T00:40:10Z
 
 - Call: `flai config get orchestration`
 - Needs: none

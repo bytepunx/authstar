@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 8
-      output: 1307
-      cache_read: 920933
-      cache_write: 23516
-      cost: 0.3985
+      input: 7
+      output: 1248
+      cache_read: 923404
+      cache_write: 21045
+      cost: 0.378
 ---
 # T-0152 A test with a fake docker reproduces the dropped token call and runs in the test tier
 

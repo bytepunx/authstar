@@ -17,7 +17,7 @@ transitions:
 tags: []
 usage:
   source: sum
-  seconds: 23789
+  seconds: 25416
   estimated: true
   priced_by: estimate
   turns:
@@ -48,14 +48,17 @@ usage:
     - day: 2026-11-27
       ceremony: 5
       hand_edits: 1
-      work: 61
+      work: 72
+    - day: 2026-11-28
+      ceremony: 4
+      work: 48
   models:
     - model: claude-opus-5-5
-      input: 2746
-      output: 640768
-      cache_read: 320122349
-      cache_write: 8730733
-      cost: 137.6717
+      input: 2888
+      output: 752671
+      cache_read: 338967228
+      cache_write: 8871805
+      cost: 142.3062
   strategic:
     - kind: orchestrator
       seconds: 826
