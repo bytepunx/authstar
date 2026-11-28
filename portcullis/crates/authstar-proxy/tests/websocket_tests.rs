@@ -1,24 +1,34 @@
 //! WebSocket upgrade passthrough (Story 011a): the handshake is forwarded to the upstream and its
 //! answer relayed, and after a `101` messages cross both ways until either side closes. The app
 //! and the upstream each run on a real loopback listener, since an upgrade needs a real
-//! connection; the gate is stood in for by a layer that inserts the `ForwardContext` it would
-//! have. The message tests drive both ends with tungstenite's blocking API on threads of their
-//! own, which reads and sends messages without a futures crate.
+//! connection. Most tests stand in for the gate with a layer that inserts the `ForwardContext` it
+//! would have; the last ones serve the whole app, real gate included. The message tests drive
+//! both ends with tungstenite's blocking API on threads of their own, which reads and sends
+//! messages without a futures crate.
 
 use std::net::SocketAddr;
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use authstar_config::bundle::{CookieConfig, TenantJwtConfig, TenantStatus, UpstreamConfig};
+use authstar_config::bundle::{
+    Bundle, CookieConfig, TenantJwtConfig, TenantStatus, UpstreamConfig,
+};
+use authstar_config::RawSecrets;
 use authstar_middleware::analytics::AnalyticsEmitter;
-use authstar_middleware::api_key_verifier::UnreachableApiKeyVerifier;
+use authstar_middleware::api_key_verifier::{TowerApiKeyVerifier, UnreachableApiKeyVerifier};
 use authstar_middleware::context::ForwardContext;
-use authstar_middleware::enricher::{ClaimsEnricher, EnrichmentContext, EnrichmentOutcome};
+use authstar_middleware::enricher::{
+    ClaimsEnricher, EnrichmentContext, EnrichmentOutcome, TowerClaimsEnricher,
+};
 use authstar_middleware::identity_hash::IdentityHashKeys;
-use authstar_middleware::keys::EcKeyGenerations;
+use authstar_middleware::jwt::session::{sign_session, SignSessionParams};
+use authstar_middleware::keys::{EcKeyGenerations, EcKeyPair};
 use authstar_middleware::rate_limit::ApiKeyRateLimiter;
-use authstar_middleware::state::{ApplicationRuntime, PortcullisState, TenantRuntime};
+use authstar_middleware::state::{
+    build_state, ApplicationRuntime, HttpClients, PortcullisState, TenantRuntime,
+};
+use authstar_proxy::build_app;
 use authstar_proxy::proxy::proxy_handler;
 use axum::async_trait;
 use axum::extract::Request;
@@ -27,6 +37,8 @@ use axum::middleware::Next;
 use axum::response::Response;
 use axum::Router;
 use indexmap::IndexMap;
+use jsonwebtoken::{Algorithm, DecodingKey, Validation};
+use serde_json::json;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
@@ -36,6 +48,8 @@ use tokio_tungstenite::tungstenite::handshake::server::{
 use tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode;
 use tokio_tungstenite::tungstenite::protocol::CloseFrame;
 use tokio_tungstenite::tungstenite::{self, Message, WebSocket};
+use wiremock::matchers::{method, path};
+use wiremock::{Mock, MockServer, ResponseTemplate};
 
 /// How long a blocking test socket waits on a read before the test fails rather than hangs.
 const READ_TIMEOUT: Duration = Duration::from_secs(5);
@@ -546,4 +560,368 @@ async fn a_close_from_the_upstream_reaches_the_client_and_ends_both_connections(
     })
     .await
     .unwrap();
+}
+
+// ---------------------------------------------------------------------------------------------
+// Through the real gate: the whole app (`build_app`) authenticates the handshake, by session
+// cookie or by API key, and mints the internal JWT; tower's `/enrich` and `/verify-api-key` are
+// faked with wiremock. The upstream checks the token it receives with the tenant's internal
+// public key, as an upstream verifying independently (ADR 0030, ADR 0089) does.
+// ---------------------------------------------------------------------------------------------
+
+const GATED_HOST: &str = "app.acme.test";
+const GATED_TENANT: &str = "acme";
+const API_KEY_ID: &str = "apikey-1";
+
+struct OsRngAdapter;
+
+impl p256::elliptic_curve::rand_core::RngCore for OsRngAdapter {
+    fn next_u32(&mut self) -> u32 {
+        rand::RngCore::next_u32(&mut rand::rngs::OsRng)
+    }
+    fn next_u64(&mut self) -> u64 {
+        rand::RngCore::next_u64(&mut rand::rngs::OsRng)
+    }
+    fn fill_bytes(&mut self, dest: &mut [u8]) {
+        rand::RngCore::fill_bytes(&mut rand::rngs::OsRng, dest)
+    }
+    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), rand::Error> {
+        rand::RngCore::fill_bytes(&mut rand::rngs::OsRng, dest);
+        Ok(())
+    }
+}
+impl p256::elliptic_curve::rand_core::CryptoRng for OsRngAdapter {}
+
+fn generate_pem_key() -> String {
+    use p256::pkcs8::{EncodePrivateKey, LineEnding};
+    p256::SecretKey::random(&mut OsRngAdapter)
+        .to_pkcs8_pem(LineEnding::LF)
+        .unwrap()
+        .to_string()
+}
+
+fn b64(s: &str) -> String {
+    use base64::Engine;
+    base64::engine::general_purpose::STANDARD.encode(s)
+}
+
+/// portcullis serving the whole app for tenant `acme` on a loopback listener, with the keys it
+/// was provisioned with.
+struct GatedPortcullis {
+    addr: SocketAddr,
+    session_key: EcKeyPair,
+    internal_key: EcKeyPair,
+    tower: MockServer,
+}
+
+async fn serve_gated_portcullis(upstream_base: String) -> GatedPortcullis {
+    let tower = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/enrich"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "accountId": "acct-1",
+            "grantedRoles": ["member"],
+            "trialRoles": [],
+            "trialExpiresAt": null,
+            "usage": {},
+        })))
+        .mount(&tower)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/verify-api-key"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "outcome": "allow",
+            "apiKeyId": API_KEY_ID,
+            "sub": "robot@example.com",
+            "accountId": "acct-2",
+            "grantedRoles": ["read"],
+            "permissions": [],
+            "usage": [],
+            "rateLimit": null,
+        })))
+        .mount(&tower)
+        .await;
+
+    let session_pem = generate_pem_key();
+    let internal_pem = generate_pem_key();
+    let bundle_json = json!({
+        "tenants": {
+            GATED_TENANT: {
+                "status": "active",
+                "cookie": {
+                    "domain": GATED_HOST,
+                    "path": "/",
+                    "maxAge": 604800,
+                    "httpOnly": true,
+                    "secure": false,
+                },
+                "jwt": {
+                    "issuer": "authstar",
+                    "audience": GATED_TENANT,
+                    "expiresIn": "168h",
+                },
+                "identityHashKeyGenerations": [{ "version": 1 }],
+                "applications": {
+                    "app": {
+                        "hosts": [GATED_HOST],
+                        "server": { "publicUrl": format!("http://{GATED_HOST}") },
+                        "upstream": {
+                            "base": upstream_base,
+                            "routes": {},
+                            "timeout": 2,
+                        },
+                    }
+                }
+            }
+        },
+        "secrets": {
+            "tenant-acme-session-key": b64(&session_pem),
+            "tenant-acme-internal-key": b64(&internal_pem),
+            "tenant-acme-identity-hash-key-1": b64("identity-hash-key-material"),
+        }
+    });
+    let config: Bundle = serde_json::from_value(bundle_json.clone()).unwrap();
+    let secrets = RawSecrets::from_bundle_json(&bundle_json).unwrap();
+    let http_client = reqwest::Client::new();
+    let proxy_http_client = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap();
+    let (state, warnings) = build_state(
+        config,
+        secrets,
+        HttpClients {
+            http_client: http_client.clone(),
+            proxy_http_client,
+            tower_http_client: http_client.clone(),
+        },
+        Arc::new(TowerClaimsEnricher::new(http_client.clone(), tower.uri())),
+        Arc::new(TowerApiKeyVerifier::new(http_client, tower.uri())),
+        tower.uri(),
+        String::new(),
+    )
+    .await;
+    assert!(
+        warnings.is_empty(),
+        "expected no startup warnings, got: {:?}",
+        warnings.iter().map(|w| w.to_string()).collect::<Vec<_>>()
+    );
+
+    let app = build_app(Arc::new(state));
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        axum::serve(
+            listener,
+            app.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .await
+        .unwrap();
+    });
+    GatedPortcullis {
+        addr,
+        session_key: EcKeyPair::from_pem_bytes(session_pem.as_bytes()).unwrap(),
+        internal_key: EcKeyPair::from_pem_bytes(internal_pem.as_bytes()).unwrap(),
+        tower,
+    }
+}
+
+/// A session cookie for `acme`, signed with its session key as a login would sign it.
+fn session_cookie(portcullis: &GatedPortcullis) -> String {
+    let token = sign_session(
+        &portcullis.session_key,
+        SignSessionParams {
+            email: "admin@example.com",
+            idp: "dex",
+            identity_hash: "abc123",
+            issuer: "authstar",
+            audience: GATED_TENANT,
+            expires_in: "168h",
+        },
+    )
+    .unwrap();
+    format!("jwt={token}")
+}
+
+/// A WebSocket upstream on a loopback listener that accepts one connection, reports every
+/// `Authorization` value of its handshake, and echoes every text and binary message back.
+fn authorization_recording_echo_upstream() -> (String, mpsc::Receiver<Vec<String>>) {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let (seen, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        stream.set_read_timeout(Some(READ_TIMEOUT)).unwrap();
+        let callback = move |req: &WsRequest, resp: WsResponse| {
+            let authorization = req
+                .headers()
+                .get_all("authorization")
+                .iter()
+                .map(|v| v.to_str().unwrap().to_string())
+                .collect();
+            let _ = seen.send(authorization);
+            Ok(resp)
+        };
+        let mut ws = match tungstenite::accept_hdr(stream, callback) {
+            Ok(ws) => ws,
+            Err(e) => panic!("the upstream's handshake failed: {e}"),
+        };
+        while let Ok(message) = ws.read() {
+            if matches!(message, Message::Text(_) | Message::Binary(_)) && ws.send(message).is_err()
+            {
+                break;
+            }
+        }
+    });
+    (format!("http://{addr}"), rx)
+}
+
+/// Opens a WebSocket to the gated portcullis, blocking, with `headers` on the handshake, and
+/// checks that it ends in `101`.
+fn connect_gated(
+    addr: SocketAddr,
+    headers: &[(&'static str, String)],
+) -> WebSocket<std::net::TcpStream> {
+    let stream = std::net::TcpStream::connect(addr).unwrap();
+    stream.set_read_timeout(Some(READ_TIMEOUT)).unwrap();
+    let mut request = format!("ws://{GATED_HOST}/socket")
+        .into_client_request()
+        .unwrap();
+    for (name, value) in headers {
+        request
+            .headers_mut()
+            .insert(*name, HeaderValue::from_str(value).unwrap());
+    }
+    match tungstenite::client(request, stream) {
+        Ok((ws, response)) => {
+            assert_eq!(response.status(), 101);
+            ws
+        }
+        Err(e) => panic!("the handshake through the gate failed: {e}"),
+    }
+}
+
+/// Sends a text and a binary message and reads each back from the echo upstream.
+fn exchange_messages(ws: &mut WebSocket<std::net::TcpStream>) {
+    for message in [
+        Message::Text("ping".to_string()),
+        Message::Binary(vec![0, 1, 2, 254, 255]),
+    ] {
+        ws.send(message.clone()).unwrap();
+        assert_eq!(ws.read().unwrap(), message);
+    }
+}
+
+/// Verifies the internal JWT in `authorization` as an upstream would: ES256 against `key`'s
+/// public half, selected by `kid`, for the tenant named in the protected header. Answers its
+/// claims.
+fn verify_internal_token(authorization: &str, key: &EcKeyPair) -> serde_json::Value {
+    use base64::Engine;
+    let token = authorization
+        .strip_prefix("Bearer ")
+        .expect("the upstream got a Bearer token");
+
+    let header_json = base64::engine::general_purpose::URL_SAFE_NO_PAD
+        .decode(token.split('.').next().unwrap())
+        .unwrap();
+    let header: serde_json::Value = serde_json::from_slice(&header_json).unwrap();
+    assert_eq!(header["alg"], "ES256");
+    assert_eq!(header["kid"], key.kid.as_str());
+    assert_eq!(header["tenant"], GATED_TENANT);
+
+    let mut validation = Validation::new(Algorithm::ES256);
+    validation.validate_aud = false;
+    validation.set_required_spec_claims(&["exp"]);
+    let public_key = DecodingKey::from_ec_pem(key.public_key_pem.as_bytes()).unwrap();
+    jsonwebtoken::decode::<serde_json::Value>(token, &public_key, &validation)
+        .expect("the internal JWT verifies against the tenant's internal public key")
+        .claims
+}
+
+#[tokio::test]
+async fn a_session_upgrade_reaches_the_upstream_with_a_verifiable_internal_jwt() {
+    let (upstream, seen) = authorization_recording_echo_upstream();
+    let portcullis = serve_gated_portcullis(upstream).await;
+    let cookie = session_cookie(&portcullis);
+    let addr = portcullis.addr;
+
+    let authorization = tokio::task::spawn_blocking(move || {
+        let mut ws = connect_gated(addr, &[("cookie", cookie)]);
+        exchange_messages(&mut ws);
+        seen.recv_timeout(READ_TIMEOUT).unwrap()
+    })
+    .await
+    .unwrap();
+
+    assert_eq!(authorization.len(), 1, "got {authorization:?}");
+    let claims = verify_internal_token(&authorization[0], &portcullis.internal_key);
+    assert_eq!(claims["sub"], "admin@example.com");
+    assert_eq!(claims["accountId"], "acct-1");
+    assert_eq!(claims["enrichmentStatus"], "ok");
+    assert!(claims.get("apiKeyId").is_none());
+}
+
+#[tokio::test]
+async fn an_api_key_upgrade_reaches_the_upstream_with_a_verifiable_internal_jwt() {
+    let (upstream, seen) = authorization_recording_echo_upstream();
+    let portcullis = serve_gated_portcullis(upstream).await;
+    let addr = portcullis.addr;
+
+    let authorization = tokio::task::spawn_blocking(move || {
+        let mut ws = connect_gated(
+            addr,
+            &[(
+                "authorization",
+                format!("Bearer authstar_{API_KEY_ID}_c2VjcmV0"),
+            )],
+        );
+        exchange_messages(&mut ws);
+        seen.recv_timeout(READ_TIMEOUT).unwrap()
+    })
+    .await
+    .unwrap();
+
+    assert_eq!(authorization.len(), 1, "got {authorization:?}");
+    assert!(!authorization[0].contains("authstar_"));
+    let claims = verify_internal_token(&authorization[0], &portcullis.internal_key);
+    assert_eq!(claims["apiKeyId"], API_KEY_ID);
+    assert_eq!(claims["sub"], "robot@example.com");
+    assert_eq!(claims["enrichmentStatus"], "ok");
+
+    let verified = portcullis
+        .tower
+        .received_requests()
+        .await
+        .unwrap()
+        .into_iter()
+        .filter(|r| r.url.path() == "/verify-api-key")
+        .count();
+    assert_eq!(verified, 1);
+}
+
+#[tokio::test]
+async fn a_session_upgrade_with_the_clients_own_authorization_forwards_only_the_internal_jwt() {
+    let (upstream, seen) = authorization_recording_echo_upstream();
+    let portcullis = serve_gated_portcullis(upstream).await;
+    let cookie = session_cookie(&portcullis);
+    let addr = portcullis.addr;
+
+    let authorization = tokio::task::spawn_blocking(move || {
+        let mut ws = connect_gated(
+            addr,
+            &[
+                ("cookie", cookie),
+                ("authorization", "Bearer client-token".to_string()),
+            ],
+        );
+        exchange_messages(&mut ws);
+        seen.recv_timeout(READ_TIMEOUT).unwrap()
+    })
+    .await
+    .unwrap();
+
+    assert_eq!(authorization.len(), 1, "got {authorization:?}");
+    assert_ne!(authorization[0], "Bearer client-token");
+    let claims = verify_internal_token(&authorization[0], &portcullis.internal_key);
+    assert_eq!(claims["sub"], "admin@example.com");
 }
