@@ -6,7 +6,7 @@ title: The golden path exits without a FAIL line when a curl to tower cannot con
 status: ready
 owner: bytepunx
 created: 2026-11-21T17:33:04Z
-updated: 2026-11-28T04:10:08Z
+updated: 2026-11-28T04:31:02Z
 transitions:
   - to: ready
     at: 2026-11-28T04:10:08Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-11-27T23:55:09Z
 forecast:
   duration: 1h15m
-  delivery: 2026-12-03T07:48:00Z
-  basis: "Its own forecast of 1h15m; 11th in the pull order with an in-progress limit of 4, behind S-0029, S-0032, S-0033, S-0034, S-0035, S-0036, S-0037, S-0040, S-0041 and S-0042."
+  delivery: 2026-12-03T06:23:00Z
+  basis: "Its own forecast of 1h15m; 1st in the pull order with an in-progress limit of 4, behind S-0032 and S-0037."
   by: flai
-  at: 2026-11-28T03:26:06Z
+  at: 2026-11-28T04:31:02Z
 finalized:
   by: alex
   at: 2026-11-28T04:09:43Z
