@@ -5,6 +5,10 @@ Client SDKs for validating the JWTs [authstar](https://github.com/bytepunx/auths
 [signet-clients](https://github.com/bytepunx/signet-clients)' own one-repo-per-ecosystem,
 one-top-level-directory-per-language layout.
 
+What an application behind portcullis receives on each request, and what it must do
+itself, such as on a WebSocket upgrade, is in the
+[application developers guide](../docs/developers/index.md).
+
 ## What this validates
 
 portcullis mints two distinct JWTs, both ES256, both carrying a `kid` (a stable

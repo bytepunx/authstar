@@ -7,3 +7,4 @@ Outward-facing documentation for authstar, one folder per audience.
 | Users | [users/](users/index.md) |
 | Operators | [operators/](operators/index.md) |
 | Contributors | [contributors/](contributors/index.md) |
+| Application developers | [developers/](developers/index.md) |
