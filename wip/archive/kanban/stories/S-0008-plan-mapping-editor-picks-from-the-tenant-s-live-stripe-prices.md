@@ -3,11 +3,11 @@ id: S-0008
 type: story
 nature: feature
 title: Plan-mapping editor picks from the tenant's live Stripe prices
-status: review
+status: done
 parent: E-0002
 owner: alex
 created: 2026-10-21T05:13:12Z
-updated: 2026-11-27T23:40:57Z
+updated: 2026-11-28T00:20:39Z
 transitions:
   - to: ready
     at: 2026-10-21T05:29:49Z
@@ -24,6 +24,9 @@ transitions:
   - to: review
     at: 2026-11-27T23:40:57Z
     by: agent-S-0008
+  - to: done
+    at: 2026-11-28T00:20:39Z
+    by: alex
 blocked:
   - from: 2026-11-06T17:54:45Z
     until: 2026-11-06T17:56:15Z
@@ -220,3 +223,7 @@ Forecast. 5h, adjusted from `flai forecast`'s 1h. That figure is `planning.defau
 Cost of delay. Not yet set. The operator gave the inputs on TH-0003: revenue 0, penalty 0, and 15m lost per cycle. `flai cod S-0008` still refuses, because `planning.hour_rate` is unset and the 15m cannot be priced without it. TH-0003 asks the operator for the rate.
 
 Tasks. T-0020 and T-0022 duplicated T-0026, which the story's agent wrote while planning ran. The story's agent cancelled them, as TH-0008 proposed. The plan is T-0016 and T-0017, then T-0018 and T-0026, then T-0019.
+
+### Removals kept
+
+- `design/issues/I-0019-flai-check-finds-roles-definition-outside-the-story-at-close-out.md`, kept by alex at 2026-11-28T00:20:39Z: count and first_reported now include S-0008's folded instance (I-0037); the branch adds an instance and removes nothing main recorded

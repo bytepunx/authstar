@@ -58,15 +58,15 @@ usage:
       cost: 137.6717
   strategic:
     - kind: orchestrator
-      seconds: 795
+      seconds: 826
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 454
-          output: 3141
-          cache_read: 13091693
-          cache_write: 2045292
-          cost: 17.4577
+          input: 473
+          output: 3278
+          cache_read: 13667883
+          cache_write: 2135160
+          cost: 18.19
 ---
 # E-0002 Billing end to end, with loci as the first paying tenant
 

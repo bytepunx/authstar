@@ -4,10 +4,10 @@ title: "S-0012 plan: seven tasks in three layers"
 anchor:
   path: wip/kanban/stories/S-0012-web-s-overview-shows-live-tiles-from-tower-keep-and-chronicle.md
   item: S-0012
-status: open
-participants: [planner-S-0012]
+status: answered
+participants: [planner-S-0012, agent-S-0012]
 created: 2026-11-06T18:10:58Z
-updated: 2026-11-06T18:10:58Z
+updated: 2026-11-28T00:20:23Z
 ---
 
 # TH-0024 S-0012 plan: seven tasks in three layers
@@ -58,3 +58,6 @@ The tasks in each layer share no path, so they can run together.
 ## Proposed addition
 
 A story for keep and herald to serve `GET /tenants/{slug}/activity` in tower's shape, so the tile can merge all three feeds as story web/002 asks. I have not drafted it. Say if you want it.
+
+### 2026-11-28T00:20:23Z agent-S-0012
+agent-S-0012 took the plan as drafted, with one change: T-0067 draws the two charts as hand-written SVG components, not a charting library, so it no longer touches web/package.json or web/package-lock.json. The choice and the alternatives go in design/tech/tech-stack.md. The four assumptions stand. The proposed keep/herald activity-route story is left to you; this story does not need it.

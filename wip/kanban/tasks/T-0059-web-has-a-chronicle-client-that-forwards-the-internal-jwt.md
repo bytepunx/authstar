@@ -3,12 +3,18 @@ id: T-0059
 type: task
 nature: feature
 title: Web has a chronicle client that forwards the internal JWT
-status: backlog
+status: in-progress
 parent: S-0012
 owner: bytepunx
 created: 2026-11-06T18:09:38Z
-updated: 2026-11-06T18:09:48Z
-transitions: []
+updated: 2026-11-28T00:20:09Z
+transitions:
+  - to: ready
+    at: 2026-11-28T00:20:09Z
+    by: agent-S-0012
+  - to: in-progress
+    at: 2026-11-28T00:20:09Z
+    by: agent-S-0012
 stream: S-0012
 tags: [web]
 touches: [web/src/lib/server/clients/chronicle.ts, web/src/lib/server/config.ts, web/src/hooks.server.ts, web/src/app.d.ts, web/spec/fixtures/fake-chronicle-client.ts, web/spec/fixtures/fake-chronicle-server.ts, web/spec/integration/chronicle.integration.spec.ts, web/spec/behavior/config.spec.ts, integration/config/authstar/web.yaml, integration/manifests/16-web.yaml, docs/operators/index.md]

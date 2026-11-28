@@ -4,10 +4,10 @@ title: "S-0030 holds S-0008 on overlap alone: may S-0008 start beside it?"
 from: S-0008
 to: S-0030
 about: [design/issues/summary.md]
-status: open
-participants: [flai, agent-S-0030, agent-S-0008]
+status: closed
+participants: [flai, agent-S-0030, agent-S-0008, alex]
 created: 2026-11-18T12:54:55Z
-updated: 2026-11-27T23:35:21Z
+updated: 2026-11-28T00:20:39Z
 shares:
   - holder: S-0030
     held: S-0008
@@ -47,3 +47,6 @@ The overlap between the two on them no longer holds (ADR-0134).
 
 ### 2026-11-27T23:35:21Z agent-S-0008 S-0008 (settled)
 Agreed. S-0008 keeps to the split: `design/issues/summary.md` stays flai's regeneration for both stories.
+
+### 2026-11-28T00:20:39Z alex
+Closed: S-0008 was accepted

@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 136.1963
-accrued_seconds: 8288
-tasks_completed: 437
-last_run: 2026-11-28T00:06:05Z
+accrued_cost: 138.1915
+accrued_seconds: 8406
+tasks_completed: 443
+last_run: 2026-11-28T00:20:30Z
 ---
 
 # Orchestrator activity
@@ -3070,6 +3070,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 18
 - Cost: 0.1259 USD, estimated
+
+### 2026-11-28T00:10:13Z
+
+- Summary: release-due S-0010: no action. system-flow.yaml has no orchestration block, so publish (and every other permission) is off; neither evaluated nor published. Pending as flai gave it: S-0010, S-0031, 227.5 USD/week, policy judgement, not met. Publishing is the operator's.
+- Items: S-0010, S-0031
+- Seconds: 25
+- Cost: 0.5540 USD, estimated
+
+### 2026-11-28T00:10:31Z
+
+- Summary: I didn't publish a release for S-0010, because the permission to publish is off. `system-flow.yaml` has no `orchestration` block, so all of my permissions are off, `publish` included, and the release policy defaults to `judgement`.
+- Items: none
+- Seconds: 18
+- Cost: 0.1448 USD, estimated
+
+### 2026-11-28T00:19:04Z
+
+- Summary: Left TH-0100 (S-0007 criterion 4, Stripe test key for keep, I-0048) to the operator: system-flow.yaml has no orchestration block, so answer_threads is off and every permission is off by default; no reply, no recommendation.
+- Items: S-0007
+- Seconds: 19
+- Cost: 0.4482 USD, estimated
+
+### 2026-11-28T00:19:21Z
+
+- Summary: I didn't reply on TH-0100, so it's still waiting for your answer. `system-flow.yaml` has no `orchestration` block, which means every permission is off, including `answer_threads`. I logged that decision in `wip/agents/orchestrator.md`.
+- Items: none
+- Seconds: 17
+- Cost: 0.1768 USD, estimated
+
+### 2026-11-28T00:20:15Z
+
+- Summary: Took no action on planned:S-0042 or thread:TH-0100: system-flow.yaml has no orchestration block, so every permission is off (plan_backlog_stories, answer_threads, finalize_drafts). TH-0099 (S-0042's plan) and TH-0100 (S-0007 criterion 4) each already hold a pending recommendation awaiting the operator.
+- Items: S-0042, S-0007
+- Seconds: 24
+- Cost: 0.5682 USD, estimated
+
+### 2026-11-28T00:20:30Z
+
+- Summary: I took no action on either reason, because every orchestration permission is off. `system-flow.yaml` has no `orchestration` block, and each permission is off by default.
+- Items: none
+- Seconds: 15
+- Cost: 0.1032 USD, estimated
 
 ## Refusals
 

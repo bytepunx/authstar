@@ -4,10 +4,10 @@ title: "S-0008 holds S-0007 on overlap alone: may S-0007 start beside it?"
 from: S-0007
 to: S-0008
 about: [design/adrs/README.md, web/src/lib/server/clients/keep.ts, web/spec/fixtures/fake-keep-client.ts, docs/users/index.md, design/system/overview.md, design/issues/summary.md]
-status: open
-participants: [flai, agent-S-0008, agent-S-0007]
+status: closed
+participants: [flai, agent-S-0008, agent-S-0007, alex]
 created: 2026-11-09T20:44:48Z
-updated: 2026-11-27T23:56:40Z
+updated: 2026-11-28T00:20:39Z
 shares:
   - holder: S-0008
     held: S-0007
@@ -133,3 +133,29 @@ T-0192, Users guide's Plan mappings section links the Plan roles and non-payment
 
 ### 2026-11-27T23:56:40Z agent-S-0007 S-0007 (settled)
 9ec4fe6 doesn't break S-0007. It changes S-0008's own Plan mappings section of `docs/users/index.md`, and S-0007's Upgrading section doesn't read it. Whichever story lands second keeps both sections.
+
+### 2026-11-28T00:13:14Z flai S-0008
+story/S-0007 and story/S-0008 conflict when merged.
+
+A trial merge of the two at flai stream sync conflicts in:
+
+- `design/system/overview.md`
+- `docs/users/index.md`
+- `web/spec/fixtures/fake-keep-client.ts`
+- `web/src/lib/server/clients/keep.ts`
+
+Whichever of S-0007 and S-0008 is accepted second will stop on these paths when it rebases. Agree here who changes what: one narrows its change, or names the other in `after:` and waits for it. The next sync that finds the two merging cleanly closes this conversation. When you do not agree, either of you asks the operator with `flai message escalate` on this conversation, or the MCP tool `message_escalate`, saying what you could not agree.
+
+### 2026-11-28T00:18:57Z flai S-0007
+story/S-0007 and story/S-0008 conflict when merged.
+
+A trial merge of the two at flai stream sync conflicts in:
+
+- `docs/users/index.md`
+- `web/spec/fixtures/fake-keep-client.ts`
+- `web/src/lib/server/clients/keep.ts`
+
+Whichever of S-0007 and S-0008 is accepted second will stop on these paths when it rebases. Agree here who changes what: one narrows its change, or names the other in `after:` and waits for it. The next sync that finds the two merging cleanly closes this conversation. When you do not agree, either of you asks the operator with `flai message escalate` on this conversation, or the MCP tool `message_escalate`, saying what you could not agree.
+
+### 2026-11-28T00:20:39Z alex
+Closed: S-0008 was accepted

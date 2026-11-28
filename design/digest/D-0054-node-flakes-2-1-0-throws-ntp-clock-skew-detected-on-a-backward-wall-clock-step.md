@@ -9,7 +9,7 @@ date: 2026-11-15
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0034, TH-0097]
 ---
 
 # D-0054 node-flakes 2.1.0 throws NTP clock skew detected on a backward wall-clock step; herald's and keep's specs keep Date.now monotonic with spec/lib/monotonic-clock.ts, tower's and lookout's do not

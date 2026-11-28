@@ -2,9 +2,9 @@
 id: D-0072
 title: "With both kluster agent namespaces held by other stories, a story's deploy waits without bound, since review frees none: close a fix on its dry-run test and leave the live report to the review deploy and the acceptance teardown"
 kind: decision
-sources: [S-0028, T-0167, I-0024, S-0031]
+sources: [S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043]
 topics: [kluster, integration, testing, workflow]
-paths: [scripts/kluster-teardown.sh, scripts/kluster-teardown.test.sh, integration/README.md]
+paths: [scripts/kluster-teardown.sh, scripts/kluster-teardown.test.sh, integration/README.md, integration/scripts/scenario-golden-path.sh]
 date: 2026-11-27
 status: active
 absorbed_by: ""
@@ -22,4 +22,6 @@ So a story whose fix needs a namespace for live proof, while two other stories h
 
 S-0031 did the same. Its narrative records: "No kluster deploy before review: kluster_deploy refused because the two agent namespaces are held by S-0027 and S-0030. Both criteria were verified without a cluster, and the story-namespace push was shown byte-identical in dry run before and after T-0155; the review's deploy can check it live." The operator accepted S-0031 on 2026-11-27.
 
-Source: S-0028, T-0167, I-0024, S-0031.
+S-0010 did the same for a live criterion, not only an issue's fix. On TH-0043 the operator told it to tick criterion 3 "once the golden path passes on s-0010". `kluster_deploy` then refused s-0010 a namespace, and S-0010's narrative records: "Moved to review with criterion 3 unticked, as kluster_deploy's refusal directs: S-0007 and S-0030 held both agent namespaces, and the review's deploy checks it." Its agent said so on TH-0043, with the reason in the story's Notes. The operator accepted S-0010 on 2026-11-28. This differs from D-0049, where the criterion waited on another story's fix rather than on a free namespace.
+
+Source: S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043.
