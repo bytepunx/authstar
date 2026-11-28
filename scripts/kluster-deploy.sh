@@ -11,6 +11,8 @@
 # signet-coordinated restarts the signet step set off (I-0040). Each step is
 # idempotent, so a deploy at a new commit updates the namespace in place. In the
 # default namespace the prefix is empty, so main keeps the profile's names.
+# It first runs scripts/check-harness-tower-urls.sh, and stops when a harness
+# file calls tower over http (I-0006).
 # KLUSTER_DRY_RUN=1 prints each cluster command instead of running it.
 # KLUSTER_ROLLOUT_TIMEOUT (default 300s) bounds each rollout's wait;
 # SIGNET_RESTART_SETTLE_SECONDS and SIGNET_RESTART_TIMEOUT_SECONDS bound each
@@ -18,6 +20,10 @@
 set -eu
 cd "$(dirname "$0")/.."
 . scripts/lib-kluster.sh
+
+# Before anything is deployed: no harness file may call tower over http (I-0006).
+kluster_step "harness: every in-cluster tower URL is https"
+sh scripts/check-harness-tower-urls.sh
 
 kluster_require
 kluster_need openssl

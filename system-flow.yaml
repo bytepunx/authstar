@@ -91,7 +91,7 @@ kluster:
 tests:
   - name: scripts
     command: [scripts/test.sh, scripts]
-    paths: [scripts/test-kluster-kubeconfig.sh, scripts/kluster-teardown.sh, scripts/kluster-teardown.test.sh, scripts/lib-kluster.sh, scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/test.sh, scripts/lib-projects.sh]
+    paths: [scripts/test-kluster-kubeconfig.sh, scripts/kluster-teardown.sh, scripts/kluster-teardown.test.sh, scripts/lib-kluster.sh, scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/test.sh, scripts/lib-projects.sh, scripts/check-harness-tower-urls.sh, scripts/check-harness-tower-urls.test.sh, "integration/config/authstar/**", "integration/manifests/**"]
     format: plain
   - name: harness
     command: [scripts/test.sh, harness]

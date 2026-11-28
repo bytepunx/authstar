@@ -33,6 +33,8 @@ for p in "$@"; do
     scripts/kluster-teardown.test.sh
     echo "test.sh: scripts/test-kluster-build.sh" >&2
     scripts/test-kluster-build.sh
+    echo "test.sh: scripts/check-harness-tower-urls.test.sh" >&2
+    sh scripts/check-harness-tower-urls.test.sh
   elif [ "$p" = harness ]; then
     echo "test.sh: scripts/harness-config.test.mjs" >&2
     node --test scripts/harness-config.test.mjs
