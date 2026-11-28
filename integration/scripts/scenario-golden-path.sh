@@ -660,8 +660,9 @@ print(json.dumps({"name": os.environ["ROLE"], "scope": {"application": os.enviro
     choose_headers="$WORKDIR/upgrade-choose-headers.txt"
     choose_status="$(curl -s -D "$choose_headers" -o /dev/null -w '%{http_code}' -X POST "${PORTCULLIS_URL}/_authstar/upgrade" \
       -H "Host: ${UPGRADE_HOST}" -H "Cookie: jwt=${session_jwt}" -H "Origin: ${UPGRADE_ORIGIN}" \
-      --data-urlencode "planMappingId=${plan_id}")"
-    checkout_url="$(grep -i '^location:' "$choose_headers" | sed 's/^[Ll]ocation: //' | tr -d '\r')"
+      --data-urlencode "planMappingId=${plan_id}" || true)"
+    # No Location header must fail the check below, not stop the script.
+    checkout_url="$({ grep -i '^location:' "$choose_headers" || true; } | sed 's/^[Ll]ocation: //' | tr -d '\r')"
     checkout_session="$(grep -oE 'cs_test_[A-Za-z0-9]+' <<<"$checkout_url" | head -1 || true)"
     if [[ "$choose_status" == "303" && "$checkout_url" == https://checkout.stripe.com/* && -n "$checkout_session" ]]; then
       pass "choosing the plan redirects (303) to Stripe test-mode Checkout session ${checkout_session}"
