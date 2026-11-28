@@ -7,7 +7,7 @@ status: backlog
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:45:11Z
-updated: 2026-11-28T04:49:21Z
+updated: 2026-11-28T04:54:07Z
 transitions: []
 tags: [portcullis, docs]
 topics: [portcullis, websocket, documentation]
@@ -18,7 +18,26 @@ agent:
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 22
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 13
+          output: 94
+          cache_read: 488711
+          cache_write: 57027
+          cost: 0.5935
 draft: true
+cost_of_delay:
+  value: 109.24
+  by: alex
+  at: 2026-11-28T04:54:07Z
 forecast:
   duration: 26m
   delivery: 2026-12-21T19:03:00Z
@@ -49,3 +68,25 @@ A developer putting an application behind portcullis learns, in one place, what 
 The guide is a new audience folder because none of the three fits: users sign in to applications, operators run authstar, and contributors change it. If the story's agent finds an existing home that fits better, it records why in the narrative.
 
 S-0054, outside this epic, adds a Rust crate for verifying the internal JWT and also writes to the application-developer documentation. The two may touch the guide in either order.
+
+### Planning
+
+`after`: S-0056, whose origin rule (in `cors.rs` and Story 011a) the guide states; and S-0057, whose `websocket.idleTimeout` key and default and whose ADR on the TH-0105 decision the guide names and links. S-0057 waits for S-0055 in turn, so the handshake headers the guide lists are on main by then too.
+
+Tasks and layers: one layer, T-0250 (the guide and its two indexes) beside T-0251 (TESTING.md and 011a marked implemented). They share no path.
+
+Touches, and where each came from:
+
+| Touch | Source |
+|-------|--------|
+| `portcullis/TESTING.md` | declared; criterion 4 |
+| `docs/developers/index.md`, `docs/README.md` | layout: `docs/<audience>/index.md`, indexed in `docs/README.md`; criterion 1 |
+| `clients/README.md` | design: the JWT verification the guide links; criterion 4 |
+| `design/stories/proxy/011a-websocket-upgrade-and-passthrough.md` | criterion 5 |
+
+`flai touches suggest` listed portcullis source files and tests that changed with `TESTING.md` (50% to 75%): this story changes no code, so they are left out. No folder touch is kept: the new folder holds the one file the task names.
+
+Figures:
+
+- Forecast: `flai forecast` gave 26m, 154 s per unit of size over 8 done feature stories, times size 10. It stands: the story is documentation of behaviour the stories before it built and tested.
+- Cost of delay: no value yet. E-0006 has no cost of delay inputs, so `flai cod` cannot work one out; they are asked on TH-0105.
