@@ -88,7 +88,7 @@ async function main(): Promise<void> {
   // directly -- no admin bearer token, no `CreatePolicy` grant. Same
   // `trustDomain` already verified above for the ordinary `dialWorkload`
   // bundle fetch.
-  const stripeConfig = await createSignetStripeConfigStore({ address: adminAddress, trustDomain, initialSecrets: secrets })
+  const stripeConfig = await createSignetStripeConfigStore({ address: adminAddress, trustDomain, namespace, service, initialSecrets: secrets })
 
   // eslint-disable-next-line no-console
   const log = (message: string) => console.log(message)

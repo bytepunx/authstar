@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Behavior tier for `createSignetStripeConfigStore` (ADR 0103 / Story 009):
@@ -48,6 +49,16 @@ function resolveSyncBundleSuccess(): void {
   syncBundleCallback?.(null, { errors: [] })
 }
 
+// The tar entry names of every archive the store wrote to syncBundle, in
+// order: each `data` chunk is a gzipped USTAR archive whose first header's
+// name field is bytes 0..100, NUL-padded.
+function pushedPaths(): string[] {
+  return syncBundleWrite.mock.calls
+    .map((call) => call[0] as { data?: Buffer })
+    .filter((chunk) => chunk.data !== undefined)
+    .map((chunk) => gunzipSync(chunk.data as Buffer).subarray(0, 100).toString('utf8').replace(/\0+$/, ''))
+}
+
 describe('createSignetStripeConfigStore', () => {
   beforeEach(() => {
     getSopsPublicKey.mockReset()
@@ -71,6 +82,8 @@ describe('createSignetStripeConfigStore', () => {
     await createSignetStripeConfigStore({
       address: 'signet.internal:8443',
       trustDomain: 'authstar.example',
+      namespace: 'authstar',
+      service: 'keep',
       initialSecrets: {},
     })
 
@@ -86,6 +99,8 @@ describe('createSignetStripeConfigStore', () => {
     const legacyOpts = {
       address: 'signet.internal:8443',
       trustDomain: 'authstar.example',
+      namespace: 'authstar',
+      service: 'keep',
       token: 'stale-admin-token-should-be-ignored',
       initialSecrets: {},
     } as unknown as Parameters<typeof createSignetStripeConfigStore>[0]
@@ -101,6 +116,8 @@ describe('createSignetStripeConfigStore', () => {
     const store = await createSignetStripeConfigStore({
       address: 'signet.internal:8443',
       trustDomain: 'authstar.example',
+      namespace: 'authstar',
+      service: 'keep',
       initialSecrets: {
         'stripe-secret-key-acme': 'sk_live_existing',
         'stripe-webhook-secret-acme': 'whsec_existing',
@@ -114,6 +131,8 @@ describe('createSignetStripeConfigStore', () => {
     const store = await createSignetStripeConfigStore({
       address: 'signet.internal:8443',
       trustDomain: 'authstar.example',
+      namespace: 'authstar',
+      service: 'keep',
       initialSecrets: {},
     })
 
@@ -138,16 +157,60 @@ describe('createSignetStripeConfigStore', () => {
     await expect(store.get('acme')).resolves.toEqual({ secretKey: 'sk_live_new', webhookSecret: 'whsec_new' })
   })
 
+  // I-0048: signetd refuses a secret path without the
+  // <namespace>/<service>/ depth, so keep must write into its own bundle's
+  // full path, built from its bootstrap coordinates.
+  it('set() pushes each secret to secrets/<namespace>/<service>/<key>.yaml, keep\'s own bundle, I-0048', async () => {
+    const store = await createSignetStripeConfigStore({
+      address: 'signet.internal:8443',
+      trustDomain: 'authstar.example',
+      namespace: 's-0052',
+      service: 'keep',
+      initialSecrets: {},
+    })
+
+    const setPromise = store.set('acme', { secretKey: 'sk_test_new', webhookSecret: 'whsec_new' })
+    await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(1))
+    resolveSyncBundleSuccess()
+    await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(2))
+    resolveSyncBundleSuccess()
+    await setPromise
+
+    expect(pushedPaths()).toEqual([
+      'secrets/s-0052/keep/stripe-secret-key-acme.yaml',
+      'secrets/s-0052/keep/stripe-webhook-secret-acme.yaml',
+    ])
+  })
+
+  it('setPaymentFailureAttempts() pushes to secrets/<namespace>/<service>/<key>.yaml too, I-0048', async () => {
+    const store = await createSignetStripeConfigStore({
+      address: 'signet.internal:8443',
+      trustDomain: 'authstar.example',
+      namespace: 's-0052',
+      service: 'keep-blue',
+      initialSecrets: {},
+    })
+
+    const setPromise = store.setPaymentFailureAttempts('acme', 3)
+    await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(1))
+    resolveSyncBundleSuccess()
+    await setPromise
+
+    expect(pushedPaths()).toEqual(['secrets/s-0052/keep-blue/stripe-payment-failure-attempts-acme.yaml'])
+  })
+
   it('set() rejects when signetd reports rejected paths via response.errors, even though the RPC itself succeeded', async () => {
     const store = await createSignetStripeConfigStore({
       address: 'signet.internal:8443',
       trustDomain: 'authstar.example',
+      namespace: 'authstar',
+      service: 'keep',
       initialSecrets: {},
     })
 
     const setPromise = store.set('acme', { secretKey: 'sk_live_new', webhookSecret: 'whsec_new' })
     await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(1))
-    syncBundleCallback?.(null, { errors: ['path rejected: secrets/stripe-secret-key-acme.yaml'] })
+    syncBundleCallback?.(null, { errors: ['path rejected: secrets/authstar/keep/stripe-secret-key-acme.yaml'] })
 
     await expect(setPromise).rejects.toThrow(/signet rejected stripe-config push/)
   })
@@ -157,6 +220,8 @@ describe('createSignetStripeConfigStore', () => {
       const store = await createSignetStripeConfigStore({
         address: 'signet.internal:8443',
         trustDomain: 'authstar.example',
+        namespace: 'authstar',
+        service: 'keep',
         initialSecrets: {},
       })
 
@@ -167,6 +232,8 @@ describe('createSignetStripeConfigStore', () => {
       const store = await createSignetStripeConfigStore({
         address: 'signet.internal:8443',
         trustDomain: 'authstar.example',
+        namespace: 'authstar',
+        service: 'keep',
         initialSecrets: {},
       })
 
@@ -176,16 +243,15 @@ describe('createSignetStripeConfigStore', () => {
       await setPromise
 
       expect(encryptForSecret).toHaveBeenCalledWith('age1testkey', '1')
-      const dataChunk = syncBundleWrite.mock.calls[1]?.[0] as { data: Buffer }
-      const { gunzipSync } = await import('node:zlib')
-      const tar = gunzipSync(dataChunk.data)
-      expect(tar.subarray(0, 100).toString('utf8').replace(/\0+$/, '')).toBe('secrets/stripe-payment-failure-attempts-acme.yaml')
+      expect(pushedPaths()).toEqual(['secrets/authstar/keep/stripe-payment-failure-attempts-acme.yaml'])
       await expect(store.getPaymentFailureAttempts('acme')).resolves.toBe(1)
 
       // A reload: the next process takes the same entry back off keep's bundle at startup.
       const reloaded = await createSignetStripeConfigStore({
         address: 'signet.internal:8443',
         trustDomain: 'authstar.example',
+        namespace: 'authstar',
+        service: 'keep',
         initialSecrets: { 'stripe-payment-failure-attempts-acme': '1' },
       })
       await expect(reloaded.getPaymentFailureAttempts('acme')).resolves.toBe(1)
@@ -196,6 +262,8 @@ describe('createSignetStripeConfigStore', () => {
       const store = await createSignetStripeConfigStore({
         address: 'signet.internal:8443',
         trustDomain: 'authstar.example',
+        namespace: 'authstar',
+        service: 'keep',
         initialSecrets: { 'stripe-payment-failure-attempts-acme': '0', 'stripe-payment-failure-attempts-demo': 'lots' },
       })
 
@@ -207,6 +275,8 @@ describe('createSignetStripeConfigStore', () => {
       const store = await createSignetStripeConfigStore({
         address: 'signet.internal:8443',
         trustDomain: 'authstar.example',
+        namespace: 'authstar',
+        service: 'keep',
         initialSecrets: {},
       })
 

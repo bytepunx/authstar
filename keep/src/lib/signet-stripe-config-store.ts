@@ -17,8 +17,26 @@ import { parsePaymentFailureAttempts, type StripeConfigStore, type TenantStripeC
 // Unlike tower's `signet-admin.ts` (ADR 0011: a cross-service admin token
 // that can push into *other* services' bundles), keep's identity is
 // narrowly scoped to its **own** bundle only -- so there is no
-// `targetService` parameter here, and the archive path is always
-// `secrets/<key>.yaml`, never `secrets/<service>/<key>.yaml`.
+// `targetService` parameter here: the namespace and service are keep's own
+// bootstrap coordinates (`SIGNET_NAMESPACE`, `SIGNET_SERVICE`), which
+// src/server.ts passes in. The archive path is still the full
+// `secrets/<namespace>/<service>/<key>.yaml`, as tower's `buildSecretArchive`
+// and `scripts/kluster-signet-push.mjs` write it: signetd's `ParseSecretPath`
+// takes the bundle a secret belongs to from the path, not from the caller's
+// identity, and refuses any other depth ("does not match the required
+// <namespace>/<service>[/<name>].yaml path depth"), reporting it only in
+// `response.errors`. This store used to write `secrets/<key>.yaml`, so every
+// PATCH of a tenant's Stripe config answered 500 (I-0048, S-0052).
+//
+// One push per secret: a SyncBundle carrying one secret file adds or
+// updates that file and leaves the bundle's other secrets as they are. The
+// evidence: tower's provisioning (tower/src/routes/provisioning.ts) pushes
+// portcullis's session key, internal key, and identity-hash key as three
+// separate one-file SyncBundles, and portcullis keeps all three and the
+// secrets its deploy pushed, which the golden path's login needs; and
+// `setPaymentFailureAttempts` below has pushed its one entry alone beside
+// the two Stripe secrets since ADR 0107. signet-client's own docs call only
+// the *config* path of SyncBundle a full-document replace.
 //
 // `get()` reads from an in-memory snapshot taken once at process startup
 // (the secrets already decoded off the `GetServiceBundle` response
@@ -75,8 +93,8 @@ function paymentFailureAttemptsKeyName(tenantSlug: string): string {
 // cross-service dependency for it. `content` is `encryptForSecret`'s own
 // output (real SOPS ciphertext) -- never a raw plaintext value, same as
 // tower's own `buildSecretArchive`.
-function buildSecretArchive(key: string, content: Uint8Array): Buffer {
-  const path = `secrets/${key}.yaml`
+function buildSecretArchive(namespace: string, service: string, key: string, content: Uint8Array): Buffer {
+  const path = `secrets/${namespace}/${service}/${key}.yaml`
 
   const header = Buffer.alloc(512)
   header.write(path, 0, 'utf8')
@@ -107,6 +125,10 @@ export interface SignetStripeConfigStoreOptions {
   // belong to -- same value keep's own `dialWorkload` bundle-fetch bootstrap
   // in src/server.ts already requires and verifies against.
   trustDomain: string
+  // Keep's own signet namespace and service, the bundle every push writes
+  // into: the first two segments of `secrets/<namespace>/<service>/<key>.yaml`.
+  namespace: string
+  service: string
   // Decoded secrets off keep's own `GetServiceBundle` response, fetched
   // once at startup by src/server.ts -- see the file comment above for why
   // this is a one-time snapshot, not a live lookup.
@@ -148,7 +170,7 @@ export async function createSignetStripeConfigStore(opts: SignetStripeConfigStor
       call.write({
         header: { secretsPath: 'secrets/', headSha: '', configPath: '' },
       } as never)
-      call.write({ data: buildSecretArchive(key, encrypted) } as never)
+      call.write({ data: buildSecretArchive(opts.namespace, opts.service, key, encrypted) } as never)
       call.end()
     })
   }

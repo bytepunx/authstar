@@ -251,9 +251,13 @@ brings behavior to 71, for 80 total (see its own section below).
   out of scope. `get()` reads from a startup snapshot of keep's own decoded bundle secrets;
   `set()` pushes both secrets via `GitOpsService.syncBundle`, using the same minimal
   tar.gz-archive-then-gzip approach as tower's `signet-admin.ts` (`pushSecret`), adapted to
-  ADR 0052's narrower "own bundle only" token scope (no `targetService` parameter, no
-  `secrets/<service>/` prefix). Carries the identical plaintext-not-SOPS-encrypted caveat
-  tower's own file documents — not resolved here either.
+  keep's narrower "own bundle only" scope: no `targetService` parameter, but the same full
+  `secrets/<namespace>/<service>/<key>.yaml` path, built from keep's own `SIGNET_NAMESPACE`
+  and `SIGNET_SERVICE`, which signetd requires (I-0048, S-0052). Each secret goes in its own
+  one-file SyncBundle, which leaves the bundle's other secrets alone; the store's header
+  comment gives the evidence. `spec/behavior/signet-stripe-config-store.spec.ts` reads the
+  tar entry names off the faked `syncBundle` writes and pins the path for `set()` and
+  `setPaymentFailureAttempts()`. Secrets are SOPS-encrypted with `encryptForSecret`.
 - **`spec/integration/entitlement-publishing.integration.spec.ts`** — the new real-RabbitMQ
   integration coverage (`@testcontainers/rabbitmq`, matching the exact devDependency version
   chronicle's own RabbitMQ integration tier pins). `consequent` stays in-memory and Stripe

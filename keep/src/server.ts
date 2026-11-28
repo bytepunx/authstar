@@ -141,7 +141,7 @@ async function main(): Promise<void> {
   // directly -- no admin bearer token, no `CreatePolicy` grant, since keep
   // only ever writes its own bundle. Same `trustDomain` already verified
   // above for the ordinary `dialWorkload` bundle fetch.
-  const stripeConfig = await createSignetStripeConfigStore({ address: adminAddress, trustDomain, initialSecrets: secrets })
+  const stripeConfig = await createSignetStripeConfigStore({ address: adminAddress, trustDomain, namespace, service, initialSecrets: secrets })
 
   // ADR 0047's role reference cache -- now real, not the always-empty
   // stub this used to boot with. Kept current two ways: a live RabbitMQ
