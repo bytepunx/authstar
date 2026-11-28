@@ -34,7 +34,7 @@ forwarding between client and upstream for the life of the connection.
       and attaches it as `Authorization: Bearer` on the upgrade request forwarded to the
       upstream — the same one-shot pattern as a normal proxied request, not something
       refreshed for the life of the connection.
-- [ ] Prefix-based upstream routing (Story 012) applies to the handshake request's path the
+- [x] Prefix-based upstream routing (Story 012) applies to the handshake request's path the
       same way it does for any other request.
 - [x] `X-Forwarded-For`/`X-Forwarded-Proto`/`X-Forwarded-Host` are set on the forwarded
       handshake request, matching Story 011's behavior for regular requests.

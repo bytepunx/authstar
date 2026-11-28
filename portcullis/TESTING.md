@@ -36,9 +36,9 @@ cargo clippy --workspace --all-targets -- -D warnings
 
 **Test counts, all green** (as `cargo test --workspace -- --list` lists them):
 `authstar-config` 27 unit + 3 real-transport mTLS integration tests; `authstar-middleware` 88
-unit + 78 integration tests; `authstar-proxy` 11 unit + 36 integration tests
-(`integration_tests.rs` 9, `me_tests.rs` 6, `webhook_tests.rs` 6, `websocket_tests.rs` 15).
-**243 tests total.** Clean `cargo build --workspace` and clean `cargo clippy --workspace
+unit + 78 integration tests; `authstar-proxy` 11 unit + 37 integration tests
+(`integration_tests.rs` 9, `me_tests.rs` 6, `webhook_tests.rs` 6, `websocket_tests.rs` 16).
+**244 tests total.** Clean `cargo build --workspace` and clean `cargo clippy --workspace
 --all-targets -- -D warnings` (zero warnings, not just zero errors).
 
 ---
@@ -126,6 +126,7 @@ against a tungstenite upstream on another:
 | Case | Test |
 |---|---|
 | Handshake reaches the upstream with `Connection`, `Upgrade`, `Sec-WebSocket-*`, `X-Forwarded-*`, the upstream's `Host`, and only the internal JWT; the client gets `101` with the upstream's headers | `forwards_the_handshake_with_its_upgrade_headers_and_the_internal_token` |
+| A handshake under a prefix route (Story 012) reaches that route's upstream with the prefix stripped, and the default upstream gets nothing | `a_handshake_under_a_prefix_route_reaches_that_routes_upstream_with_the_prefix_stripped` |
 | Upstream `400`, `403` relayed with status, headers, and body | `relays_an_upstream_400_unchanged`, `relays_an_upstream_403_unchanged` |
 | Unreachable upstream `502`, handshake past `upstream.timeout` `504` | `answers_502_when_the_upstream_is_unreachable`, `answers_504_when_the_handshake_outlasts_the_upstream_timeout` |
 | Text, binary, and a 64 KiB message both ways, and one the upstream sends first | `text_and_binary_messages_cross_both_ways` |

@@ -70,6 +70,7 @@ impl ClaimsEnricher for NeverEnricher {
 
 fn test_state(
     upstream_base: String,
+    routes: IndexMap<String, String>,
     timeout: u64,
     websocket_idle_timeout: Duration,
 ) -> Arc<PortcullisState> {
@@ -79,7 +80,7 @@ fn test_state(
         public_url: format!("https://{HOST}"),
         upstream: UpstreamConfig {
             base: upstream_base,
-            routes: IndexMap::new(),
+            routes,
             timeout,
         },
         cors: None,
@@ -163,10 +164,34 @@ async fn serve_portcullis_idle(
     timeout: u64,
     websocket_idle_timeout: Duration,
 ) -> SocketAddr {
+    serve_state(test_state(
+        upstream_base,
+        IndexMap::new(),
+        timeout,
+        websocket_idle_timeout,
+    ))
+    .await
+}
+
+/// [`serve_portcullis`] with the application's prefix routes (Story 012) given.
+async fn serve_portcullis_routed(
+    upstream_base: String,
+    routes: IndexMap<String, String>,
+) -> SocketAddr {
+    serve_state(test_state(
+        upstream_base,
+        routes,
+        2,
+        Duration::from_secs(300),
+    ))
+    .await
+}
+
+async fn serve_state(state: Arc<PortcullisState>) -> SocketAddr {
     let app = Router::new()
         .fallback(proxy_handler)
         .layer(axum::middleware::from_fn(insert_forward_context))
-        .with_state(test_state(upstream_base, timeout, websocket_idle_timeout));
+        .with_state(state);
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     tokio::spawn(async move {
@@ -333,6 +358,38 @@ async fn forwards_the_handshake_with_its_upgrade_headers_and_the_internal_token(
         .map(|v| v.to_str().unwrap().to_string())
         .collect();
     assert_eq!(authorization, vec![format!("Bearer {INTERNAL_TOKEN}")]);
+}
+
+#[tokio::test]
+async fn a_handshake_under_a_prefix_route_reaches_that_routes_upstream_with_the_prefix_stripped() {
+    let (default_upstream, default_seen) = websocket_upstream().await;
+    let (live_upstream, live_seen) = websocket_upstream().await;
+    let mut routes = IndexMap::new();
+    routes.insert("/live".to_string(), live_upstream);
+    let addr = serve_portcullis_routed(default_upstream, routes).await;
+
+    let mut request = format!("ws://{HOST}/live/socket?room=1")
+        .into_client_request()
+        .unwrap();
+    request
+        .headers_mut()
+        .insert("sec-websocket-protocol", HeaderValue::from_static("chat"));
+    let stream = TcpStream::connect(addr).await.unwrap();
+    let (_ws, response) = tokio_tungstenite::client_async(request, stream)
+        .await
+        .expect("the handshake through portcullis completes");
+
+    assert_eq!(response.status(), 101);
+    let handshake = live_seen
+        .lock()
+        .unwrap()
+        .clone()
+        .expect("the prefix route's upstream saw the handshake");
+    assert_eq!(handshake.uri, "/socket?room=1");
+    assert!(
+        default_seen.lock().unwrap().is_none(),
+        "the default upstream saw no handshake"
+    );
 }
 
 #[tokio::test]
