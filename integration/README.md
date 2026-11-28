@@ -231,8 +231,10 @@ the other 6 is extrapolated from ADR 0004's generic pattern plus tower/keep/hera
 | lookout | `rabbitmqUrl` | `rabbitmqUrl` | **No** — reads `LOOKOUT_RABBITMQ_URL` env var directly; scope provisioned ahead of the wiring landing (bootstrap `SIGNET_*` env vars now set in `manifests/13-lookout.yaml`, but only take effect once lookout's own companion PR merges) |
 | chronicle | `clickhousePassword`, `rabbitmqUrl` | `clickhouseUrl`, `clickhouseUsername`, `clickhouseDatabase`, `towerBaseUrl`, `retentionMonths`, `maxDateRangeDays`, `queryTimeoutMs`, `rateLimitMax`, `rateLimitWindowMs` | Yes — `SIGNET_*` set in `manifests/14-chronicle.yaml` selects Signet-Configured Mode; no shared JWT secret since S-0009 (see `docs/operators/chronicle-configuration.md`) |
 | portcullis | `tenant-acme-session-key`, `tenant-acme-internal-key`, `tenant-acme-identity-hash-key-1`, `tenant-acme-provider-dex-client-secret` | `webUpstream`, `towerUpstream`, `tenants.acme.*` (full `Bundle` struct shape) | Yes (Rust, `authstar-config` crate) |
-| steward | *(none)* | `towerUrl`, `heraldUrl` | **No** `@bytepunx/signet-client` dependency at all; reads plain env vars |
+| steward | *(none)* | `towerUrl`, `heraldUrl` | Yes — `SIGNET_*` set in `manifests/15-steward.yaml` selects Signet-Configured Mode, whose `towerUrl` overrides `TOWER_URL` (`steward/src/lib/server/env.ts`); `heraldUrl` is no longer read |
 | web | *(none)* | `towerBaseUrl`, `keepBaseUrl`, `chronicleBaseUrl`, `publicTowerBaseUrl`, `internalJwtJwksUrl` | Yes — `SIGNET_*` set in `manifests/16-web.yaml` selects Signet-Configured Mode (`web/src/lib/server/config.ts`); without `SIGNET_ADDR` web reads plain env vars |
+
+Tower answers TLS only, with its SPIFFE SVID. Every in-cluster tower URL the harness gives, each `towerBaseUrl`, `towerUrl`, and `towerUpstream.address` in `config/authstar/` and each `TOWER_*_URL` in `manifests/`, is `https://`. herald, keep, chronicle, steward, and web verify tower's SVID against the SPIRE trust bundle through their `tower-tls.ts`, for tower's origin alone ([ADR 0113](../design/adrs/0113-node-services-verify-tower-s-certificate-against-the-spire-trust-bundle-and-its.md)). [`scripts/check-harness-tower-urls.sh`](../scripts/check-harness-tower-urls.sh) fails on any that is `http://`, naming the file and line. `scripts/kluster-deploy.sh` runs it before it deploys anything, and the `scripts` test tier tests it ([I-0006](../design/issues/I-0006-harness-herald-yaml-and-keep-yaml-point-towerbaseurl-at-http-while-tower-serves.md)). The browser's `publicTowerBaseUrl` and `PUBLIC_TOWER_BASE_URL` are its port-forward to `localhost`, not the in-cluster Service, so they stay `http://`.
 
 All secrets use tenant slug `acme` for consistency with portcullis's own
 `examples/signet_smoke.rs` live smoke test, which already asserts against
@@ -378,6 +380,9 @@ databases, not asserted:
   regardless of how the client's own TLS connector is set up. Every east-west call from
   portcullis to tower (`/identities/resolve` at login, `/enrich` per-request) was silently
   broken until this was fixed (`config/authstar/portcullis.yaml`, one-word change).
+  herald, web, and steward carried the same `http://` until S-0037 (I-0006). Every
+  in-cluster tower URL is `https://` now, and `scripts/check-harness-tower-urls.sh`
+  keeps it so.
 - **portcullis never registered `admin.acme.authstar.app` as a host** — the per-tenant
   JWKS convention (`perTenantJwksKeyProvider`) every JWT-consuming service resolves
   against needs it. Fixed then by adding the host to the existing `web` application's
