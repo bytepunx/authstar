@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 5
-      output: 626
-      cache_read: 279964
-      cache_write: 5850
-      cost: 0.1133
+      input: 4
+      output: 397
+      cache_read: 279698
+      cache_write: 3032
+      cost: 0.0874
 ---
 # T-0262 I-0054 is closed, naming the reorder in redeemInvite that fixed it
 

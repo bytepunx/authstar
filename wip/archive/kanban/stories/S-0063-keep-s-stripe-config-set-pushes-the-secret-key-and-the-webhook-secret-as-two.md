@@ -3,10 +3,10 @@ id: S-0063
 type: story
 nature: remediation
 title: Keep's stripe-config set() pushes the secret key and the webhook secret as two separate signet syncs, so one PATCH can change keep's bundle twice
-status: in-progress
+status: done
 owner: alex
 created: 2026-11-28T22:01:16Z
-updated: 2026-11-28T22:31:09Z
+updated: 2026-11-28T23:13:29Z
 transitions:
   - to: ready
     at: 2026-11-28T22:24:40Z
@@ -14,6 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-11-28T22:31:09Z
     by: agent-S-0063
+  - to: review
+    at: 2026-11-28T22:56:32Z
+    by: agent-S-0063
+  - to: done
+    at: 2026-11-28T23:13:29Z
+    by: alex
 tags: [keep]
 topics: [keep, integration]
 touches: [keep/src/lib/signet-stripe-config-store.ts, keep/spec/behavior/signet-stripe-config-store.spec.ts, keep/TESTING.md, design/stories/keep/006-self-service-config-and-activity.md, design/issues/I-0050-keep-s-stripe-config-set-pushes-the-secret-key-and-the-webhook-secret-as-two.md, design/issues/summary.md]
@@ -24,19 +30,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 237
-  estimated: true
-  priced_by: estimate
+  seconds: 1532
+  priced_by: harness
   turns:
     - day: 2026-11-28
-      work: 21
+      ceremony: 1
+      hand_edits: 1
+      work: 82
   models:
     - model: claude-opus-5-5
-      input: 48
-      output: 305
-      cache_read: 2330949
-      cache_write: 127835
-      cost: 0.9482
+      input: 178
+      output: 20999
+      cache_read: 12566646
+      cache_write: 164834
+      cost: 4.2527
   strategic:
     - kind: planner
       seconds: 155
@@ -49,15 +56,15 @@ usage:
           cache_write: 193488
           cost: 2.2044
     - kind: orchestrator
-      seconds: 68
+      seconds: 94
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 34
-          output: 253
-          cache_read: 1066302
-          cache_write: 111118
-          cost: 1.2669
+          input: 50
+          output: 339
+          cache_read: 1594634
+          cache_write: 175534
+          cost: 1.9013
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -83,8 +90,8 @@ finalized:
 This story remediates [I-0050](../../../design/issues/I-0050-keep-s-stripe-config-set-pushes-the-secret-key-and-the-webhook-secret-as-two.md), "Keep's stripe-config set() pushes the secret key and the webhook secret as two separate signet syncs, so one PATCH can change keep's bundle twice". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0050 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0050 is closed with `flai issue close I-0050 --reason` saying what fixed it
+- [x] The cause I-0050 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0050 is closed with `flai issue close I-0050 --reason` saying what fixed it
 
 ## Tasks
 - T-0267 Keep's stripe-config store pushes both Stripe secrets in one SyncBundle

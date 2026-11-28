@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 16
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 8
-      output: 40
-      cache_read: 417109
-      cache_write: 6228
-      cost: 0.1632
+      input: 6
+      output: 698
+      cache_read: 417858
+      cache_write: 5481
+      cost: 0.1414
 ---
 # T-0268 keep/TESTING.md and keep's Story 006 say set() pushes both Stripe secrets in one SyncBundle
 

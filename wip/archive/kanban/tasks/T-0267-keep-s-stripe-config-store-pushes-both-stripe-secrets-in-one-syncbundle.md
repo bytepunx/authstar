@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 184
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 18
-      output: 124
-      cache_read: 1164639
-      cache_write: 10701
-      cost: 0.4532
+      input: 16
+      output: 1939
+      cache_read: 1160124
+      cache_write: 15217
+      cost: 0.3926
 ---
 # T-0267 Keep's stripe-config store pushes both Stripe secrets in one SyncBundle
 

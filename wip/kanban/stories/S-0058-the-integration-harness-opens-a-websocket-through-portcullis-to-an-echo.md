@@ -7,7 +7,7 @@ status: in-progress
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:45:02Z
-updated: 2026-11-28T22:53:19Z
+updated: 2026-11-28T23:09:03Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:12Z
@@ -26,20 +26,21 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 2719
+  seconds: 3685
   estimated: true
   priced_by: estimate
   turns:
     - day: 2026-11-28
       test_runs: 2
-      work: 44
+      hand_edits: 1
+      work: 103
   models:
     - model: claude-opus-5-5
-      input: 178
-      output: 1078
-      cache_read: 13219397
-      cache_write: 485176
-      cost: 5.2857
+      input: 298
+      output: 2525
+      cache_read: 27345644
+      cache_write: 523327
+      cost: 10.7482
   strategic:
     - kind: orchestrator
       seconds: 23
@@ -86,6 +87,7 @@ A deployed portcullis passes a WebSocket through to an upstream with a real sess
 - T-0248 A golden-path step opens a WebSocket through portcullis with the session, and shows the refused handshakes
 - T-0249 integration/README.md describes the ws-echo upstream and the WebSocket step
 - T-0275 The golden path, with step 2b, passes in S-0058's kluster namespace
+- T-0277 ws-echo and ws-client resolve real paths in their main-module check, so ws-echo listens from its ConfigMap mount
 
 ## Notes
 

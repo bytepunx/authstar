@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 2
-      output: 310
-      cache_read: 138555
-      cache_write: 2895
-      cost: 0.0561
+      output: 196
+      cache_read: 138423
+      cache_write: 1501
+      cost: 0.0432
 ---
 # T-0261 Tower's invite story says an invite is accepted only after its grants are written, so a failed grant can be redeemed again
 

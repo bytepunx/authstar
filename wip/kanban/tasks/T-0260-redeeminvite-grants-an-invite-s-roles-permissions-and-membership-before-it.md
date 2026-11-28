@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 43
-      output: 5963
-      cache_read: 2668069
-      cache_write: 55755
-      cost: 1.08
+      input: 34
+      output: 3780
+      cache_read: 2665535
+      cache_write: 28897
+      cost: 0.8327
 ---
 # T-0260 redeemInvite grants an invite's roles, permissions, and membership before it accepts the invite, so a failed grant leaves it pending for the next login
 

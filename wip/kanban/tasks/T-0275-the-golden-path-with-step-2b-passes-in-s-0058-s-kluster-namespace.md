@@ -7,7 +7,7 @@ status: in-progress
 parent: S-0058
 owner: alex
 created: 2026-11-28T22:52:52Z
-updated: 2026-11-28T22:53:07Z
+updated: 2026-11-28T23:09:03Z
 transitions:
   - to: ready
     at: 2026-11-28T22:53:07Z
@@ -17,7 +17,19 @@ transitions:
     by: agent-S-0058
 stream: S-0058
 tags: []
-after: [T-0249]
+after: [T-0249, T-0277]
+usage:
+  source: log
+  seconds: 961
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 117
+      output: 1442
+      cache_read: 13782969
+      cache_write: 35673
+      cost: 5.3295
 ---
 # T-0275 The golden path, with step 2b, passes in S-0058's kluster namespace
 

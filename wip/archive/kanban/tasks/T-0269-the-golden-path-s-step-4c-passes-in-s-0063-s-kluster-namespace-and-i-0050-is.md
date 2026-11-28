@@ -22,6 +22,18 @@ stream: S-0063
 tags: [keep, integration]
 touches: [design/issues/I-0050-keep-s-stripe-config-set-pushes-the-secret-key-and-the-webhook-secret-as-two.md, design/issues/summary.md]
 after: [T-0267, T-0268]
+usage:
+  source: log
+  seconds: 1236
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 112
+      output: 13222
+      cache_read: 7912744
+      cache_write: 103790
+      cost: 2.6778
 ---
 # T-0269 The golden path's step 4c passes in S-0063's kluster namespace, and I-0050 is closed
 

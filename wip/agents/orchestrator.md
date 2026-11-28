@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 191.4493
-accrued_seconds: 11217
-tasks_completed: 598
-last_run: 2026-11-28T22:53:01Z
+accrued_cost: 193.4633
+accrued_seconds: 11334
+tasks_completed: 604
+last_run: 2026-11-28T22:58:33Z
 ---
 
 # Orchestrator activity
@@ -4198,6 +4198,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 13
 - Cost: 0.1125 USD, estimated
 
+### 2026-11-28T22:55:57Z
+
+- Summary: Left TH-0119 (S-0061, T-0265 options) to the operator: system-flow.yaml has no orchestration block, so answer_threads is off by default and no other permission covers the thread.
+- Items: S-0061
+- Seconds: 26
+- Cost: 0.5370 USD, estimated
+
+### 2026-11-28T22:56:11Z
+
+- Summary: I didn't reply on TH-0119. It's still yours to answer.
+- Items: none
+- Seconds: 14
+- Cost: 0.0629 USD, estimated
+
+### 2026-11-28T22:57:32Z
+
+- Summary: review:S-0063: left in review for the operator; system-flow.yaml has no orchestration block, so accept_reviews (and every other permission) is off. Noted for the operator: last verify passed at the branch head f6f09cc, but its kluster namespace s-0063 is not deployed at the head and TH-0117 is still unresolved.
+- Items: S-0063
+- Seconds: 26
+- Cost: 0.6344 USD, estimated
+
+### 2026-11-28T22:57:44Z
+
+- Summary: I didn't accept S-0063, and it stays in review for you. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off, including `accept_reviews`.
+- Items: none
+- Seconds: 12
+- Cost: 0.0907 USD, estimated
+
+### 2026-11-28T22:58:14Z
+
+- Summary: Took no action on review:S-0060 or ready-empty: system-flow.yaml has no orchestration block, so accept_reviews, promote_to_ready, order_ready, finalize_drafts, and answer_threads are all off. S-0060 stays in review for the operator (last verify passed at branch head 62f2f4ee, but its kluster deploy at the head has not passed). The ready column is empty; promote_candidates lists S-0029 as the only candidate (fifo rank 1).
+- Items: S-0060, S-0029
+- Seconds: 20
+- Cost: 0.5226 USD, estimated
+
+### 2026-11-28T22:58:33Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off.
+- Items: none
+- Seconds: 19
+- Cost: 0.1664 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -4698,4 +4740,9 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-11-28T22:55:51Z
 
 - Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T22:57:25Z
+
+- Call: `flai manifest get orchestration --json`
 - Needs: none

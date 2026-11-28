@@ -3,18 +3,21 @@ id: S-0059
 type: story
 nature: feature
 title: The application-developer guide says what an upstream receives on a WebSocket upgrade through portcullis and what it must do itself
-status: ready
+status: in-progress
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:45:11Z
-updated: 2026-11-28T22:51:46Z
+updated: 2026-11-28T23:10:55Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:12Z
     by: alex
+  - to: in-progress
+    at: 2026-11-28T22:56:38Z
+    by: agent-S-0059
 tags: [portcullis, docs]
 topics: [portcullis, websocket, documentation]
-touches: [docs/developers/index.md, docs/README.md, clients/README.md, portcullis/TESTING.md, design/stories/proxy/011a-websocket-upgrade-and-passthrough.md]
+touches: [docs/developers/index.md, docs/README.md, clients/README.md, design/stories/proxy/011a-websocket-upgrade-and-passthrough.md, portcullis/TESTING.md, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, design/issues/I-0060-portcullis-s-answers-502-when-the-upstream-is-unreachable-reuses-a-freed-port.md, design/issues/summary.md]
 after: [S-0056, S-0057]
 agent:
   harness: claude-code
@@ -22,9 +25,22 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 741
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-11-28
+      ceremony: 1
+      hand_edits: 1
+      work: 15
+  models:
+    - model: claude-opus-5-5
+      input: 118
+      output: 739
+      cache_read: 6285621
+      cache_write: 211487
+      cost: 2.5058
   strategic:
     - kind: orchestrator
       seconds: 26
@@ -58,15 +74,16 @@ A developer putting an application behind portcullis learns, in one place, what 
 
 ## Acceptance criteria
 
-- [ ] A guide for application developers, `docs/developers/index.md`, indexed in `docs/README.md`, says what the upstream receives on an upgrade: the forwarded headers, the one internal JWT as `Authorization: Bearer` with its 60-second life, the `X-Forwarded-*` headers, and raw bytes after its `101`
-- [ ] It says what portcullis refuses before the upstream (no session, an origin outside `cors.origin`), what it closes (an idle connection after `websocket.idleTimeout`, default 300 seconds), and what it does not do, as decided on TH-0105, linking the ADR S-0057 writes
-- [ ] It says what the upstream must do itself: verify the token at the handshake against the tenant's JWKS, check roles, keep the connection busy within the idle timeout, and renew over HTTP at an interval and close a connection whose renewal fails, if the TH-0105 answer leaves that to the upstream
-- [ ] `clients/README.md` links the guide, and `portcullis/TESTING.md`'s 011a row and its deferred paragraph say what is implemented and where it is tested, with no part of 011a still listed as deferred
-- [ ] Story 011a's design document is marked implemented
+- [x] A guide for application developers, `docs/developers/index.md`, indexed in `docs/README.md`, says what the upstream receives on an upgrade: the forwarded headers, the one internal JWT as `Authorization: Bearer` with its 60-second life, the `X-Forwarded-*` headers, and raw bytes after its `101`
+- [x] It says what portcullis refuses before the upstream (no session, an origin outside `cors.origin`), what it closes (an idle connection after `websocket.idleTimeout`, default 300 seconds), and what it does not do, as decided on TH-0105, linking the ADR S-0057 writes
+- [x] It says what the upstream must do itself: verify the token at the handshake against the tenant's JWKS, check roles, keep the connection busy within the idle timeout, and renew over HTTP at an interval and close a connection whose renewal fails, if the TH-0105 answer leaves that to the upstream
+- [x] `clients/README.md` links the guide, and `portcullis/TESTING.md`'s 011a row and its deferred paragraph say what is implemented and where it is tested, with no part of 011a still listed as deferred
+- [x] Story 011a's design document is marked implemented
 
 ## Tasks
 - T-0250 docs/developers/index.md says what an upstream receives on a WebSocket upgrade and what it must do, linked from docs/README.md and clients/README.md
 - T-0251 portcullis/TESTING.md lists 011a as implemented with no part deferred, and Story 011a is marked implemented
+- T-0276 A WebSocket handshake test routes by prefix, so Story 011a's prefix-routing criterion is tested and ticked
 
 ## Notes
 

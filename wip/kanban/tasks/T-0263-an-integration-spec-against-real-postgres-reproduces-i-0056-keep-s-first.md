@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 123
-      output: 30791
-      cache_read: 10581936
-      cache_write: 132289
-      cost: 3.6517
+      output: 30353
+      cache_read: 10580194
+      cache_write: 130119
+      cost: 3.6288
 ---
 # T-0263 An integration spec against real Postgres reproduces I-0056: keep's first checkout.session.completed after a fresh start on an existing database stalls after its write
 

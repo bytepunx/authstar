@@ -3,15 +3,36 @@ id: T-0250
 type: task
 nature: feature
 title: docs/developers/index.md says what an upstream receives on a WebSocket upgrade and what it must do, linked from docs/README.md and clients/README.md
-status: backlog
+status: done
 parent: S-0059
 owner: bytepunx
 created: 2026-11-28T04:48:08Z
-updated: 2026-11-28T04:48:08Z
-transitions: []
+updated: 2026-11-28T23:02:01Z
+transitions:
+  - to: ready
+    at: 2026-11-28T22:56:58Z
+    by: agent-S-0059
+  - to: in-progress
+    at: 2026-11-28T22:56:58Z
+    by: agent-S-0059
+  - to: done
+    at: 2026-11-28T23:02:01Z
+    by: agent-S-0059
 stream: S-0059
 tags: [docs]
 touches: [docs/developers/index.md, docs/README.md, clients/README.md]
+usage:
+  source: log
+  seconds: 303
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 38
+      output: 206
+      cache_read: 2263163
+      cache_write: 52508
+      cost: 0.8931
 ---
 # T-0250 docs/developers/index.md says what an upstream receives on a WebSocket upgrade and what it must do, linked from docs/README.md and clients/README.md
 

@@ -6,7 +6,7 @@ title: Keep's Stripe webhook handler never answers checkout.session.completed ri
 status: in-progress
 owner: alex
 created: 2026-11-28T22:01:16Z
-updated: 2026-11-28T22:55:07Z
+updated: 2026-11-28T23:09:23Z
 transitions:
   - to: ready
     at: 2026-11-28T22:08:16Z
@@ -22,6 +22,9 @@ blocked:
     until: 2026-11-28T22:54:38Z
     reason: awaiting the operator on TH-0119
   - from: 2026-11-28T22:55:07Z
+    until: 2026-11-28T23:09:06Z
+    reason: awaiting the operator on TH-0119
+  - from: 2026-11-28T23:09:23Z
     reason: awaiting the operator on TH-0119
 tags: [keep]
 topics: [keep, billing, node, testing, kluster]
@@ -33,19 +36,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1474
+  seconds: 1487
   priced_by: harness
   turns:
     - day: 2026-11-28
       ceremony: 2
-      work: 92
+      work: 94
   models:
     - model: claude-opus-5-5
-      input: 316
-      output: 79029
-      cache_read: 27159766
-      cache_write: 339536
-      cost: 9.3726
+      input: 324
+      output: 79956
+      cache_read: 27870361
+      cache_write: 342760
+      cost: 9.5591
   strategic:
     - kind: planner
       seconds: 127
@@ -58,15 +61,15 @@ usage:
           cache_write: 65292
           cost: 1.1566
     - kind: orchestrator
-      seconds: 147
+      seconds: 173
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 95
-          output: 720
-          cache_read: 3012481
-          cache_write: 360130
-          cost: 3.628
+          input: 111
+          output: 823
+          cache_read: 3475835
+          cache_write: 398010
+          cost: 4.165
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m

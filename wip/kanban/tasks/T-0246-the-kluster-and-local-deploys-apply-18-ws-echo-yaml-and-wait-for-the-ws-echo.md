@@ -32,7 +32,7 @@ usage:
       output: 184
       cache_read: 1855042
       cache_write: 28471
-      cost: 0.7265
+      cost: 0.7264
 ---
 # T-0246 The kluster and local deploys apply 18-ws-echo.yaml and wait for the ws-echo rollout
 

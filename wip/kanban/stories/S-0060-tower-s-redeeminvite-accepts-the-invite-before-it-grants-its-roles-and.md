@@ -3,10 +3,10 @@ id: S-0060
 type: story
 nature: remediation
 title: Tower's redeemInvite accepts the invite before it grants its roles and permissions, so a failed grant loses the first admin's permissions for good
-status: in-progress
+status: review
 owner: alex
 created: 2026-11-28T22:01:16Z
-updated: 2026-11-28T22:51:10Z
+updated: 2026-11-28T22:57:03Z
 transitions:
   - to: ready
     at: 2026-11-28T22:08:15Z
@@ -20,6 +20,9 @@ transitions:
   - to: in-progress
     at: 2026-11-28T22:50:10Z
     by: flai
+  - to: review
+    at: 2026-11-28T22:57:03Z
+    by: agent-S-0060
 blocked:
   - from: 2026-11-28T22:18:22Z
     until: 2026-11-28T22:29:10Z
@@ -33,18 +36,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 602
+  seconds: 1015
   priced_by: harness
   turns:
     - day: 2026-11-28
-      work: 41
+      ceremony: 2
+      work: 102
   models:
     - model: claude-opus-5-5
-      input: 128
-      output: 17678
-      cache_read: 7910111
-      cache_write: 165299
-      cost: 3.202
+      input: 260
+      output: 29160
+      cache_read: 20564357
+      cache_write: 222937
+      cost: 6.4242
   strategic:
     - kind: planner
       seconds: 63
@@ -63,15 +67,15 @@ usage:
           cache_write: 72534
           cost: 1.0544
     - kind: orchestrator
-      seconds: 90
+      seconds: 100
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 56
-          output: 402
-          cache_read: 1758724
-          cache_write: 272108
-          cost: 2.1832
+          input: 63
+          output: 449
+          cache_read: 1972997
+          cache_write: 302034
+          cost: 2.4445
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m

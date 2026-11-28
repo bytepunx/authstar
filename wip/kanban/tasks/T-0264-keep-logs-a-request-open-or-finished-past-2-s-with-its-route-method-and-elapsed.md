@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 10
-      output: 2609
-      cache_read: 896610
-      cache_write: 11209
-      cost: 0.3094
+      output: 2572
+      cache_read: 896462
+      cache_write: 11025
+      cost: 0.3075
 ---
 # T-0264 Keep logs a request open or finished past 2 s with its route, method, and elapsed time, so the next stall names where it waits
 
