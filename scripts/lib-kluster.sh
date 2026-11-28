@@ -265,7 +265,10 @@ signet_connect() {
   mkdir -p "$FLAI_KLUSTER_STATE"
   (umask 077 && kc -n signet create token signet-admin --audience signet --duration=1h > "$KLUSTER_SIGNET_TOKEN_FILE") \
     || kluster_die "could not make a signet-admin token in namespace signet; is the kluster up with signet?"
-  kc -n signet port-forward deploy/signet "${KLUSTER_SIGNET_LOCAL_PORT:-18444}:8444" >/dev/null 2>&1 &
+  # Background kubectl itself, not kc: a backgrounded function runs in a forked
+  # subshell, so $! would be the subshell's PID and killing it would leave
+  # kubectl's port-forward running (I-0043).
+  kubectl --context "$FLAI_KLUSTER_CONTEXT" -n signet port-forward deploy/signet "${KLUSTER_SIGNET_LOCAL_PORT:-18444}:8444" >/dev/null 2>&1 &
   KLUSTER_SIGNET_PF_PID=$!
   _sc_try=0
   until signet --server "$KLUSTER_SIGNET_SERVER" --token-file "$KLUSTER_SIGNET_TOKEN_FILE" status >/dev/null 2>&1; do
@@ -275,10 +278,12 @@ signet_connect() {
   done
 }
 
-# signet_disconnect stops signet_connect's port-forward, by its PID, and removes the token file.
+# signet_disconnect stops signet_connect's kubectl port-forward, by kubectl's own
+# PID, waits for it to exit so none outlives the script, and removes the token file.
 signet_disconnect() {
   if [ -n "${KLUSTER_SIGNET_PF_PID:-}" ]; then
     kill "$KLUSTER_SIGNET_PF_PID" 2>/dev/null || true
+    wait "$KLUSTER_SIGNET_PF_PID" 2>/dev/null || true
     KLUSTER_SIGNET_PF_PID=""
   fi
   [ -z "${KLUSTER_SIGNET_TOKEN_FILE:-}" ] || rm -f "$KLUSTER_SIGNET_TOKEN_FILE"
