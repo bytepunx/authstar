@@ -28,15 +28,17 @@ import { parsePaymentFailureAttempts, type StripeConfigStore, type TenantStripeC
 // `response.errors`. This store used to write `secrets/<key>.yaml`, so every
 // PATCH of a tenant's Stripe config answered 500 (I-0048, S-0052).
 //
-// One push per secret: a SyncBundle carrying one secret file adds or
-// updates that file and leaves the bundle's other secrets as they are. The
-// evidence: tower's provisioning (tower/src/routes/provisioning.ts) pushes
-// portcullis's session key, internal key, and identity-hash key as three
-// separate one-file SyncBundles, and portcullis keeps all three and the
-// secrets its deploy pushed, which the golden path's login needs; and
-// `setPaymentFailureAttempts` below has pushed its one entry alone beside
-// the two Stripe secrets since ADR 0107. signet-client's own docs call only
-// the *config* path of SyncBundle a full-document replace.
+// One push per request: `set()` sends the secret key and the webhook secret
+// as two entries of one archive in one SyncBundle, so one PATCH changes
+// keep's bundle once and keep's restart-on-bundle-change restarts it once.
+// Two pushes changed the bundle twice: a restart on the first could cut the
+// request with only the secret key stored, and a second restart minutes
+// after the first is one Kubernetes backs off (I-0050). A SyncBundle's
+// secret files are added or updated, and the bundle's other secrets stay as
+// they are: `integration/README.md` says SyncBundle adds or updates and
+// never deletes, and `scripts/kluster-signet-push.mjs` pushes each bundle's
+// secrets as one multi-file archive the same way. signet-client's own docs
+// call only the *config* path of SyncBundle a full-document replace.
 //
 // `get()` reads from an in-memory snapshot taken once at process startup
 // (the secrets already decoded off the `GetServiceBundle` response
@@ -85,38 +87,43 @@ function paymentFailureAttemptsKeyName(tenantSlug: string): string {
   return `stripe-payment-failure-attempts-${tenantSlug}`
 }
 
-// Same minimal single-file USTAR-archive-then-gzip approach as tower's
-// `signet-admin.ts` `buildSecretArchive` -- duplicated rather than shared
-// across services since these are two separate packages with no shared
-// internal library between them in this pilot slice, and the function is
-// small enough that the duplication cost is low compared to introducing a
-// cross-service dependency for it. `content` is `encryptForSecret`'s own
-// output (real SOPS ciphertext) -- never a raw plaintext value, same as
-// tower's own `buildSecretArchive`.
-function buildSecretArchive(namespace: string, service: string, key: string, content: Uint8Array): Buffer {
-  const path = `secrets/${namespace}/${service}/${key}.yaml`
+// Same minimal USTAR-archive-then-gzip approach as tower's `signet-admin.ts`
+// `buildSecretArchive` and `scripts/kluster-signet-push.mjs`'s `tarGz`, one
+// header and padded body per entry -- duplicated rather than shared across
+// services since these are separate packages with no shared internal
+// library between them, and the function is small enough that the
+// duplication cost is low compared to introducing a cross-service
+// dependency for it. Each entry's content is `encryptForSecret`'s own output
+// (real SOPS ciphertext) -- never a raw plaintext value.
+function buildSecretArchive(namespace: string, service: string, entries: Array<[string, Uint8Array]>): Buffer {
+  const blocks: Buffer[] = []
+  for (const [key, content] of entries) {
+    const path = `secrets/${namespace}/${service}/${key}.yaml`
+    if (Buffer.byteLength(path) > 99) {
+      throw new Error(`stripe-config archive path ${path} is longer than USTAR's 99 bytes; shorten the tenant slug or keep's signet namespace`)
+    }
 
-  const header = Buffer.alloc(512)
-  header.write(path, 0, 'utf8')
-  header.write('0000644', 100, 'utf8') // mode
-  header.write('0000000', 108, 'utf8') // uid
-  header.write('0000000', 116, 'utf8') // gid
-  header.write(content.length.toString(8).padStart(11, '0'), 124, 'utf8') // size (octal)
-  header.write(Math.floor(Date.now() / 1000).toString(8).padStart(11, '0'), 136, 'utf8') // mtime
-  header.write('        ', 148, 'utf8') // checksum placeholder (8 spaces)
-  header.write('0', 156, 'utf8') // typeflag: regular file
-  header.write('ustar', 257, 'utf8')
-  header.write('00', 263, 'utf8')
+    const header = Buffer.alloc(512)
+    header.write(path, 0, 'utf8')
+    header.write('0000644', 100, 'utf8') // mode
+    header.write('0000000', 108, 'utf8') // uid
+    header.write('0000000', 116, 'utf8') // gid
+    header.write(content.length.toString(8).padStart(11, '0'), 124, 'utf8') // size (octal)
+    header.write(Math.floor(Date.now() / 1000).toString(8).padStart(11, '0'), 136, 'utf8') // mtime
+    header.write('        ', 148, 'utf8') // checksum placeholder (8 spaces)
+    header.write('0', 156, 'utf8') // typeflag: regular file
+    header.write('ustar', 257, 'utf8')
+    header.write('00', 263, 'utf8')
 
-  let checksum = 0
-  for (let i = 0; i < 512; i++) checksum += header[i]
-  header.write(checksum.toString(8).padStart(6, '0') + '\0 ', 148, 'utf8')
+    let checksum = 0
+    for (let i = 0; i < 512; i++) checksum += header[i]
+    header.write(checksum.toString(8).padStart(6, '0') + '\0 ', 148, 'utf8')
 
-  const contentPadding = Buffer.alloc((512 - (content.length % 512)) % 512)
-  const endBlocks = Buffer.alloc(1024) // two zero-filled 512-byte end-of-archive blocks
+    blocks.push(header, Buffer.from(content), Buffer.alloc((512 - (content.length % 512)) % 512))
+  }
+  blocks.push(Buffer.alloc(1024)) // two zero-filled 512-byte end-of-archive blocks
 
-  const tar = Buffer.concat([header, content, contentPadding, endBlocks])
-  return gzipSync(tar)
+  return gzipSync(Buffer.concat(blocks))
 }
 
 export interface SignetStripeConfigStoreOptions {
@@ -145,7 +152,8 @@ export async function createSignetStripeConfigStore(opts: SignetStripeConfigStor
   const { client } = await dialWorkloadGitOps({ address: opts.address, trustDomain: opts.trustDomain })
   const secrets = new Map<string, string>(Object.entries(opts.initialSecrets))
 
-  async function pushSecret(key: string, value: string): Promise<void> {
+  // Pushes every entry in one SyncBundle, so keep's bundle changes once.
+  async function pushSecrets(entries: Array<[string, string]>): Promise<void> {
     // Fetched fresh on every call rather than cached -- infrequent calls
     // (an operator setting Stripe config), and a stale cached key would
     // encrypt to a recipient signetd's already rotated away from, same
@@ -153,7 +161,10 @@ export async function createSignetStripeConfigStore(opts: SignetStripeConfigStor
     const sopsKey = await new Promise<string>((resolve, reject) => {
       client.getSopsPublicKey({}, (err, response) => (err ? reject(err) : resolve(response.publicKey)))
     })
-    const encrypted = await encryptForSecret(sopsKey, value)
+    const encrypted: Array<[string, Uint8Array]> = []
+    for (const [key, value] of entries) encrypted.push([key, await encryptForSecret(sopsKey, value)])
+    const archive = buildSecretArchive(opts.namespace, opts.service, encrypted)
+    const keys = entries.map(([key]) => key).join(', ')
 
     await new Promise<void>((resolve, reject) => {
       const call = client.syncBundle((err, response) => {
@@ -162,7 +173,7 @@ export async function createSignetStripeConfigStore(opts: SignetStripeConfigStor
           return
         }
         if (response.errors.length > 0) {
-          reject(new Error(`signet rejected stripe-config push for ${key}: ${response.errors.join('; ')}`))
+          reject(new Error(`signet rejected stripe-config push for ${keys}: ${response.errors.join('; ')}`))
         } else {
           resolve()
         }
@@ -170,7 +181,7 @@ export async function createSignetStripeConfigStore(opts: SignetStripeConfigStor
       call.write({
         header: { secretsPath: 'secrets/', headSha: '', configPath: '' },
       } as never)
-      call.write({ data: buildSecretArchive(opts.namespace, opts.service, key, encrypted) } as never)
+      call.write({ data: archive } as never)
       call.end()
     })
   }
@@ -183,8 +194,10 @@ export async function createSignetStripeConfigStore(opts: SignetStripeConfigStor
       return { secretKey, webhookSecret }
     },
     async set(tenantSlug: string, config: TenantStripeConfig): Promise<void> {
-      await pushSecret(secretKeyName(tenantSlug), config.secretKey)
-      await pushSecret(webhookSecretKeyName(tenantSlug), config.webhookSecret)
+      await pushSecrets([
+        [secretKeyName(tenantSlug), config.secretKey],
+        [webhookSecretKeyName(tenantSlug), config.webhookSecret],
+      ])
       secrets.set(secretKeyName(tenantSlug), config.secretKey)
       secrets.set(webhookSecretKeyName(tenantSlug), config.webhookSecret)
     },
@@ -196,7 +209,7 @@ export async function createSignetStripeConfigStore(opts: SignetStripeConfigStor
         throw new Error(`paymentFailureAttempts for tenant ${tenantSlug} must be an integer of 1 or more, got ${attempts}`)
       }
       const key = paymentFailureAttemptsKeyName(tenantSlug)
-      await pushSecret(key, String(attempts))
+      await pushSecrets([[key, String(attempts)]])
       secrets.set(key, String(attempts))
     },
   }

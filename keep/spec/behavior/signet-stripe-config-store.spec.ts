@@ -49,14 +49,32 @@ function resolveSyncBundleSuccess(): void {
   syncBundleCallback?.(null, { errors: [] })
 }
 
-// The tar entry names of every archive the store wrote to syncBundle, in
-// order: each `data` chunk is a gzipped USTAR archive whose first header's
-// name field is bytes 0..100, NUL-padded.
-function pushedPaths(): string[] {
+// The tar entry names of every archive the store wrote to syncBundle, one
+// list per push, in order: each `data` chunk is a gzipped USTAR archive of
+// 512-byte headers, each followed by its padded body, then two zero blocks.
+// A header's name is bytes 0..100, NUL-padded; its size is octal at 124..136.
+function tarEntryNames(archive: Buffer): string[] {
+  const tar = gunzipSync(archive)
+  const names: string[] = []
+  let offset = 0
+  while (offset + 512 <= tar.length && tar[offset] !== 0) {
+    const header = tar.subarray(offset, offset + 512)
+    names.push(header.subarray(0, 100).toString('utf8').replace(/\0+$/, ''))
+    const size = parseInt(header.subarray(124, 136).toString('utf8').replace(/\0.*$/, '').trim(), 8)
+    offset += 512 + Math.ceil(size / 512) * 512
+  }
+  return names
+}
+
+function pushedArchives(): string[][] {
   return syncBundleWrite.mock.calls
     .map((call) => call[0] as { data?: Buffer })
     .filter((chunk) => chunk.data !== undefined)
-    .map((chunk) => gunzipSync(chunk.data as Buffer).subarray(0, 100).toString('utf8').replace(/\0+$/, ''))
+    .map((chunk) => tarEntryNames(chunk.data as Buffer))
+}
+
+function pushedPaths(): string[] {
+  return pushedArchives().flat()
 }
 
 describe('createSignetStripeConfigStore', () => {
@@ -137,22 +155,16 @@ describe('createSignetStripeConfigStore', () => {
     })
 
     const setPromise = store.set('acme', { secretKey: 'sk_live_new', webhookSecret: 'whsec_new' })
-
-    // Two pushSecret calls (secret key, then webhook secret), each awaiting
-    // its own syncBundle round trip -- resolve them in turn.
     await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(1))
     resolveSyncBundleSuccess()
-    await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(2))
-    resolveSyncBundleSuccess()
-
     await setPromise
 
-    expect(getSopsPublicKey).toHaveBeenCalledTimes(2)
+    expect(getSopsPublicKey).toHaveBeenCalledTimes(1)
     expect(encryptForSecret).toHaveBeenCalledWith('age1testkey', 'sk_live_new')
     expect(encryptForSecret).toHaveBeenCalledWith('age1testkey', 'whsec_new')
-    // Each push writes a header chunk then a data chunk before ending the stream.
-    expect(syncBundleWrite).toHaveBeenCalledTimes(4)
-    expect(syncBundleEnd).toHaveBeenCalledTimes(2)
+    // One push: a header chunk then a data chunk before ending the stream.
+    expect(syncBundleWrite).toHaveBeenCalledTimes(2)
+    expect(syncBundleEnd).toHaveBeenCalledTimes(1)
 
     await expect(store.get('acme')).resolves.toEqual({ secretKey: 'sk_live_new', webhookSecret: 'whsec_new' })
   })
@@ -172,13 +184,34 @@ describe('createSignetStripeConfigStore', () => {
     const setPromise = store.set('acme', { secretKey: 'sk_test_new', webhookSecret: 'whsec_new' })
     await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(1))
     resolveSyncBundleSuccess()
-    await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(2))
-    resolveSyncBundleSuccess()
     await setPromise
 
     expect(pushedPaths()).toEqual([
       'secrets/s-0052/keep/stripe-secret-key-acme.yaml',
       'secrets/s-0052/keep/stripe-webhook-secret-acme.yaml',
+    ])
+  })
+
+  // I-0050: two pushes changed keep's bundle twice for one PATCH, so a
+  // restart on the first could cut the request with only the secret key
+  // stored. Both secrets go in one archive in one SyncBundle.
+  it('set() sends both secrets in one archive in one syncBundle, so keep\'s bundle changes once, I-0050', async () => {
+    const store = await createSignetStripeConfigStore({
+      address: 'signet.internal:8443',
+      trustDomain: 'authstar.example',
+      namespace: 's-0063',
+      service: 'keep',
+      initialSecrets: {},
+    })
+
+    const setPromise = store.set('acme', { secretKey: 'sk_test_new', webhookSecret: 'whsec_new' })
+    await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(1))
+    resolveSyncBundleSuccess()
+    await setPromise
+
+    expect(syncBundle).toHaveBeenCalledTimes(1)
+    expect(pushedArchives()).toEqual([
+      ['secrets/s-0063/keep/stripe-secret-key-acme.yaml', 'secrets/s-0063/keep/stripe-webhook-secret-acme.yaml'],
     ])
   })
 
@@ -212,7 +245,27 @@ describe('createSignetStripeConfigStore', () => {
     await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(1))
     syncBundleCallback?.(null, { errors: ['path rejected: secrets/authstar/keep/stripe-secret-key-acme.yaml'] })
 
+    await expect(setPromise).rejects.toThrow(/signet rejected stripe-config push for stripe-secret-key-acme, stripe-webhook-secret-acme/)
+  })
+
+  it('a rejected set() leaves get() answering the config keep already had', async () => {
+    const store = await createSignetStripeConfigStore({
+      address: 'signet.internal:8443',
+      trustDomain: 'authstar.example',
+      namespace: 'authstar',
+      service: 'keep',
+      initialSecrets: {
+        'stripe-secret-key-acme': 'sk_live_existing',
+        'stripe-webhook-secret-acme': 'whsec_existing',
+      },
+    })
+
+    const setPromise = store.set('acme', { secretKey: 'sk_live_new', webhookSecret: 'whsec_new' })
+    await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(1))
+    syncBundleCallback?.(null, { errors: ['path rejected: secrets/authstar/keep/stripe-webhook-secret-acme.yaml'] })
     await expect(setPromise).rejects.toThrow(/signet rejected stripe-config push/)
+
+    await expect(store.get('acme')).resolves.toEqual({ secretKey: 'sk_live_existing', webhookSecret: 'whsec_existing' })
   })
 
   describe('paymentFailureAttempts (ADR 0107)', () => {
