@@ -3,16 +3,37 @@ id: T-0240
 type: task
 nature: feature
 title: Story 011a and portcullis/TESTING.md state the handshake's origin rule and its refusals
-status: backlog
+status: done
 parent: S-0056
 owner: bytepunx
 created: 2026-11-28T04:46:53Z
-updated: 2026-11-28T04:46:53Z
-transitions: []
+updated: 2026-11-28T05:13:29Z
+transitions:
+  - to: ready
+    at: 2026-11-28T05:10:55Z
+    by: agent-S-0056
+  - to: in-progress
+    at: 2026-11-28T05:10:55Z
+    by: agent-S-0056
+  - to: done
+    at: 2026-11-28T05:13:29Z
+    by: agent-S-0056
 stream: S-0056
 tags: [portcullis, docs]
 touches: [design/stories/proxy/011a-websocket-upgrade-and-passthrough.md, design/stories/proxy/019-cors.md, portcullis/TESTING.md]
 after: [T-0239]
+usage:
+  source: log
+  seconds: 154
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 16
+      output: 47
+      cache_read: 1315712
+      cache_write: 13963
+      cost: 0.5124
 ---
 # T-0240 Story 011a and portcullis/TESTING.md state the handshake's origin rule and its refusals
 

@@ -9,7 +9,7 @@ date: 2026-11-27
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0046, TH-0103]
+cited: [S-0043, S-0046, TH-0103]
 ---
 
 # D-0074 An open issue with no story makes flai check warn issues.no-story, which stops a story's close-out: answer it with flai issue story, which makes a draft remediation story the operator finalizes

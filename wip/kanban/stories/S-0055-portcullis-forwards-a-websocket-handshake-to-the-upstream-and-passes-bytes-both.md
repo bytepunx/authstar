@@ -7,7 +7,7 @@ status: in-progress
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:44:15Z
-updated: 2026-11-28T04:55:19Z
+updated: 2026-11-28T05:10:17Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:11Z
@@ -24,9 +24,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 953
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-11-28
+      work: 25
+  models:
+    - model: claude-opus-5-5
+      input: 104
+      output: 558
+      cache_read: 6979331
+      cache_write: 224432
+      cost: 2.7759
   strategic:
     - kind: orchestrator
       seconds: 15
@@ -61,8 +72,8 @@ A browser or an API client opens a WebSocket to an application through portculli
 ## Acceptance criteria
 
 - [ ] A request with `Connection: Upgrade` and `Upgrade: websocket` that the auth gate lets through is forwarded to the upstream that prefix routing (Story 012) picks for its path, keeping `Connection`, `Upgrade`, and the `Sec-WebSocket-*` headers, setting `X-Forwarded-For`, `X-Forwarded-Proto`, and `X-Forwarded-Host` as for a plain request, and carrying the gate's internal JWT as `Authorization: Bearer` in place of any `Authorization` the client sent
-- [ ] When the upstream answers `101 Switching Protocols`, portcullis answers the client `101` with the upstream's handshake headers, then copies bytes both ways without buffering a message until either side closes; a close or error on one side closes the other, leaving no half-open pair
-- [ ] An upstream answer other than `101` reaches the client with its status, headers, and body unchanged; an unreachable upstream answers `502` and a handshake that outlasts the application's `upstream.timeout` answers `504`, as a plain request does
+- [x] When the upstream answers `101 Switching Protocols`, portcullis answers the client `101` with the upstream's handshake headers, then copies bytes both ways without buffering a message until either side closes; a close or error on one side closes the other, leaving no half-open pair
+- [x] An upstream answer other than `101` reaches the client with its status, headers, and body unchanged; an unreachable upstream answers `502` and a handshake that outlasts the application's `upstream.timeout` answers `504`, as a plain request does
 - [ ] A session-authenticated upgrade and an API-key-authenticated upgrade (`Authorization: Bearer authstar_<id>_<secret>`) each reach the upstream with an internal JWT that the test verifies against the tenant's internal public key, the API-key one carrying `apiKeyId`
 - [ ] Tests in `authstar-proxy` run the real app on a loopback listener against a real WebSocket upstream and exchange messages in both directions, text and binary; the existing plain-request tests still pass unchanged
 - [ ] `portcullis/TESTING.md` lists 011a's handshake and passthrough as implemented, with the tests that cover them, and `design/tech/tech-stack.md` records each dependency the story adds

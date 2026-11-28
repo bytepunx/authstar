@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 117
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 28
-      output: 300
-      cache_read: 1667303
-      cache_write: 27679
-      cost: 0.6531
+      input: 23
+      output: 3987
+      cache_read: 1703437
+      cache_write: 31051
+      cost: 0.6594
 ---
 # T-0199 Tower's ephemeral herald payload key takes version 0, which no herald generation holds
 

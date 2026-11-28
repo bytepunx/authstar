@@ -3,16 +3,37 @@ id: T-0239
 type: task
 nature: feature
 title: Integration tests show each refused handshake never reaching the upstream
-status: backlog
+status: done
 parent: S-0056
 owner: bytepunx
 created: 2026-11-28T04:46:46Z
-updated: 2026-11-28T04:46:46Z
-transitions: []
+updated: 2026-11-28T05:10:48Z
+transitions:
+  - to: ready
+    at: 2026-11-28T05:06:28Z
+    by: agent-S-0056
+  - to: in-progress
+    at: 2026-11-28T05:06:28Z
+    by: agent-S-0056
+  - to: done
+    at: 2026-11-28T05:10:48Z
+    by: agent-S-0056
 stream: S-0056
 tags: [portcullis, security]
 touches: [portcullis/crates/authstar-middleware/tests/integration_tests.rs]
 after: [T-0238]
+usage:
+  source: log
+  seconds: 260
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 40
+      output: 291
+      cache_read: 2948922
+      cache_write: 50979
+      cost: 1.156
 ---
 # T-0239 Integration tests show each refused handshake never reaching the upstream
 

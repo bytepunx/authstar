@@ -3,15 +3,36 @@ id: T-0238
 type: task
 nature: feature
 title: cors_layer answers 403 to an upgrade request whose Origin is neither in cors.origin nor the application's own
-status: backlog
+status: done
 parent: S-0056
 owner: bytepunx
 created: 2026-11-28T04:46:42Z
-updated: 2026-11-28T04:46:42Z
-transitions: []
+updated: 2026-11-28T05:06:18Z
+transitions:
+  - to: ready
+    at: 2026-11-28T05:03:38Z
+    by: agent-S-0056
+  - to: in-progress
+    at: 2026-11-28T05:03:38Z
+    by: agent-S-0056
+  - to: done
+    at: 2026-11-28T05:06:18Z
+    by: agent-S-0056
 stream: S-0056
 tags: [portcullis, security]
-touches: [portcullis/crates/authstar-middleware/src/cors.rs]
+touches: [portcullis/crates/authstar-middleware/src/cors.rs, portcullis/crates/authstar-middleware/src/gate.rs]
+usage:
+  source: log
+  seconds: 160
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 8
+      output: 87
+      cache_read: 509932
+      cache_write: 7118
+      cost: 0.1993
 ---
 # T-0238 cors_layer answers 403 to an upgrade request whose Origin is neither in cors.origin nor the application's own
 

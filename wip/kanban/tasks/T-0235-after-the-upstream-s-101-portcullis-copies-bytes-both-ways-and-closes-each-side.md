@@ -3,16 +3,37 @@ id: T-0235
 type: task
 nature: feature
 title: After the upstream's 101, portcullis copies bytes both ways and closes each side when the other closes
-status: backlog
+status: done
 parent: S-0055
 owner: bytepunx
 created: 2026-11-28T04:46:18Z
-updated: 2026-11-28T04:46:18Z
-transitions: []
+updated: 2026-11-28T05:10:08Z
+transitions:
+  - to: ready
+    at: 2026-11-28T05:03:48Z
+    by: agent-S-0055
+  - to: in-progress
+    at: 2026-11-28T05:03:48Z
+    by: agent-S-0055
+  - to: done
+    at: 2026-11-28T05:10:08Z
+    by: agent-S-0055
 stream: S-0055
 tags: [portcullis]
 touches: [portcullis/crates/authstar-proxy/src/proxy/websocket.rs, portcullis/crates/authstar-proxy/tests/websocket_tests.rs]
 after: [T-0234]
+usage:
+  source: log
+  seconds: 380
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 30
+      output: 148
+      cache_read: 2521852
+      cache_write: 40514
+      cost: 0.9874
 ---
 # T-0235 After the upstream's 101, portcullis copies bytes both ways and closes each side when the other closes
 

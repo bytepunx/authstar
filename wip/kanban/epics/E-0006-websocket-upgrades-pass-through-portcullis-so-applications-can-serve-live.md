@@ -18,8 +18,21 @@ tags: []
 touches: [portcullis]
 usage:
   source: sum
-  seconds: 0
-  models: []
+  seconds: 1605
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-11-28
+      ceremony: 1
+      test_runs: 1
+      work: 54
+  models:
+    - model: claude-opus-5-5
+      input: 198
+      output: 1108
+      cache_read: 13071260
+      cache_write: 417298
+      cost: 5.1978
   strategic:
     - kind: planner
       seconds: 533

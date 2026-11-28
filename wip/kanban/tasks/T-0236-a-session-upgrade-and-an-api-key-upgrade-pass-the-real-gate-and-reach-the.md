@@ -3,15 +3,21 @@ id: T-0236
 type: task
 nature: feature
 title: A session upgrade and an API-key upgrade pass the real gate and reach the upstream with a verifiable internal JWT
-status: backlog
+status: in-progress
 parent: S-0055
 owner: bytepunx
 created: 2026-11-28T04:46:29Z
-updated: 2026-11-28T04:46:29Z
-transitions: []
+updated: 2026-11-28T05:10:20Z
+transitions:
+  - to: ready
+    at: 2026-11-28T05:10:20Z
+    by: agent-S-0055
+  - to: in-progress
+    at: 2026-11-28T05:10:20Z
+    by: agent-S-0055
 stream: S-0055
 tags: [portcullis]
-touches: [portcullis/crates/authstar-proxy/tests/websocket_tests.rs]
+touches: [portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/crates/authstar-proxy/Cargo.toml, portcullis/Cargo.lock, portcullis/crates/authstar-proxy/src/lib.rs, portcullis/crates/authstar-proxy/src/main.rs]
 after: [T-0235]
 ---
 # T-0236 A session upgrade and an API-key upgrade pass the real gate and reach the upstream with a verifiable internal JWT

@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 1795
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 44
-      output: 483
-      cache_read: 3767745
-      cache_write: 11203
-      cost: 1.4561
+      input: 52
+      output: 8889
+      cache_read: 3797786
+      cache_write: 69228
+      cost: 1.4702
 ---
 # T-0200 Verify step 5 on a fresh s-0032 deploy and reruns, then close I-0027
 

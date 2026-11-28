@@ -3,11 +3,11 @@ id: T-0234
 type: task
 nature: feature
 title: proxy_handler forwards an upgrade request's handshake to the upstream and relays a non-101 answer unchanged
-status: in-progress
+status: done
 parent: S-0055
 owner: bytepunx
 created: 2026-11-28T04:46:10Z
-updated: 2026-11-28T04:55:26Z
+updated: 2026-11-28T05:03:43Z
 transitions:
   - to: ready
     at: 2026-11-28T04:55:26Z
@@ -15,9 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-11-28T04:55:26Z
     by: agent-S-0055
+  - to: done
+    at: 2026-11-28T05:03:43Z
+    by: agent-S-0055
 stream: S-0055
 tags: [portcullis]
 touches: [portcullis/crates/authstar-proxy/src/proxy/mod.rs, portcullis/crates/authstar-proxy/src/proxy/websocket.rs, portcullis/crates/authstar-proxy/Cargo.toml, portcullis/Cargo.lock, portcullis/crates/authstar-proxy/tests/websocket_tests.rs]
+usage:
+  source: log
+  seconds: 497
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 38
+      output: 149
+      cache_read: 2803629
+      cache_write: 45044
+      cost: 1.0977
 ---
 # T-0234 proxy_handler forwards an upgrade request's handshake to the upstream and relays a non-101 answer unchanged
 

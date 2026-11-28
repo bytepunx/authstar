@@ -3,16 +3,19 @@ id: S-0032
 type: story
 nature: remediation
 title: "Golden path step 5: herald cannot decrypt its own invite after the key rotation (OAEP decoding error), intermittently"
-status: in-progress
+status: review
 owner: bytepunx
 created: 2026-11-14T17:29:38Z
-updated: 2026-11-28T04:44:04Z
+updated: 2026-11-28T05:09:18Z
 transitions:
   - to: ready
     at: 2026-11-28T04:09:52Z
     by: alex
   - to: in-progress
     at: 2026-11-28T04:10:06Z
+    by: agent-S-0032
+  - to: review
+    at: 2026-11-28T05:09:18Z
     by: agent-S-0032
 tags: [integration, tower]
 topics: [integration, kluster, signet, herald, tower, testing]
@@ -24,19 +27,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 2021
-  estimated: true
-  priced_by: estimate
+  seconds: 3564
+  priced_by: harness
   turns:
     - day: 2026-11-28
-      work: 42
+      ceremony: 2
+      work: 59
   models:
     - model: claude-opus-5-5
-      input: 124
-      output: 1178
-      cache_read: 8031618
-      cache_write: 184864
-      cost: 3.166
+      input: 168
+      output: 28906
+      cache_read: 12349373
+      cache_write: 225110
+      cost: 4.7808
   strategic:
     - kind: planner
       seconds: 43
@@ -49,15 +52,15 @@ usage:
           cache_write: 32578
           cost: 0.7987
     - kind: orchestrator
-      seconds: 45
+      seconds: 69
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 27
-          output: 196
-          cache_read: 794102
-          cache_write: 113297
-          cost: 1.0053
+          input: 41
+          output: 299
+          cache_read: 1249791
+          cache_write: 181913
+          cost: 1.5741
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m

@@ -3,27 +3,43 @@ id: S-0056
 type: story
 nature: feature
 title: portcullis refuses a WebSocket handshake without a session or from an origin outside cors.origin, before the upstream
-status: ready
+status: in-progress
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:44:26Z
-updated: 2026-11-28T05:02:34Z
+updated: 2026-11-28T05:13:35Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:12Z
     by: alex
+  - to: in-progress
+    at: 2026-11-28T05:02:40Z
+    by: agent-S-0056
 tags: [portcullis]
 topics: [portcullis, rust, websocket, security]
-touches: [portcullis/crates/authstar-middleware/src/cors.rs, portcullis/crates/authstar-middleware/tests/integration_tests.rs, design/stories/proxy/011a-websocket-upgrade-and-passthrough.md, design/stories/proxy/019-cors.md, portcullis/TESTING.md]
+touches: [portcullis/crates/authstar-middleware/src/cors.rs, portcullis/crates/authstar-middleware/tests/integration_tests.rs, design/stories/proxy/011a-websocket-upgrade-and-passthrough.md, design/stories/proxy/019-cors.md, portcullis/TESTING.md, portcullis/crates/authstar-middleware/src/gate.rs]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 652
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-11-28
+      ceremony: 1
+      test_runs: 1
+      work: 29
+  models:
+    - model: claude-opus-5-5
+      input: 94
+      output: 550
+      cache_read: 6091929
+      cache_write: 192866
+      cost: 2.4219
   strategic:
     - kind: orchestrator
       seconds: 24
@@ -57,12 +73,12 @@ A WebSocket handshake that portcullis would not let through as a plain request, 
 
 ## Acceptance criteria
 
-- [ ] An upgrade request (`Connection: Upgrade`, `Upgrade: websocket`) whose `Origin` header names an origin that is neither in the application's `cors.origin` nor the application's own origin (its `server.publicUrl`, or a host in `hosts` on the request's scheme) is answered `403` with the gate's generic body, and the upstream receives nothing
-- [ ] An upgrade whose `Origin` matches, and an upgrade with no `Origin` header, such as a non-browser client's with an API key, go on through the gate as any request does
-- [ ] An upgrade with no session and no API key, with an expired or invalid session, or with an enrichment `Deny`, is answered as the gate answers any request (`401` for a client that is not a browser by Story 014, or the `Deny` status), and the upstream receives nothing
-- [ ] The origin check applies to upgrade requests only: a plain request's CORS handling is unchanged, and the existing CORS tests pass unchanged
-- [ ] Tests in `authstar-middleware` drive each case through the real gate and CORS layer against a `wiremock` upstream that asserts it received no request for each refused case
-- [ ] Story 011a's design document states the origin rule, and `portcullis/TESTING.md` lists the refusals with their tests
+- [x] An upgrade request (`Connection: Upgrade`, `Upgrade: websocket`) whose `Origin` header names an origin that is neither in the application's `cors.origin` nor the application's own origin (its `server.publicUrl`, or a host in `hosts` on the request's scheme) is answered `403` with the gate's generic body, and the upstream receives nothing
+- [x] An upgrade whose `Origin` matches, and an upgrade with no `Origin` header, such as a non-browser client's with an API key, go on through the gate as any request does
+- [x] An upgrade with no session and no API key, with an expired or invalid session, or with an enrichment `Deny`, is answered as the gate answers any request (`401` for a client that is not a browser by Story 014, or the `Deny` status), and the upstream receives nothing
+- [x] The origin check applies to upgrade requests only: a plain request's CORS handling is unchanged, and the existing CORS tests pass unchanged
+- [x] Tests in `authstar-middleware` drive each case through the real gate and CORS layer against a `wiremock` upstream that asserts it received no request for each refused case
+- [x] Story 011a's design document states the origin rule, and `portcullis/TESTING.md` lists the refusals with their tests
 
 ## Tasks
 - T-0238 cors_layer answers 403 to an upgrade request whose Origin is neither in cors.origin nor the application's own

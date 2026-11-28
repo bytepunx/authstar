@@ -3,10 +3,10 @@ id: S-0043
 type: story
 nature: remediation
 title: The golden path exits without a FAIL line when a curl to tower cannot connect, so its log stops mid-step
-status: review
+status: in-progress
 owner: bytepunx
 created: 2026-11-21T17:33:04Z
-updated: 2026-11-28T04:43:26Z
+updated: 2026-11-28T05:03:12Z
 transitions:
   - to: ready
     at: 2026-11-28T04:10:08Z
@@ -17,9 +17,12 @@ transitions:
   - to: review
     at: 2026-11-28T04:43:26Z
     by: agent-S-0043
+  - to: in-progress
+    at: 2026-11-28T05:02:36Z
+    by: flai
 tags: [integration, harness]
 topics: [testing]
-touches: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, scripts/harness-config.test.mjs, scripts/README.md, integration/README.md, design/issues/I-0032-the-golden-path-exits-without-a-fail-line-when-a-curl-to-tower-cannot-connect.md, design/issues/summary.md]
+touches: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, scripts/harness-config.test.mjs, scripts/README.md, integration/README.md, design/issues/I-0032-the-golden-path-exits-without-a-fail-line-when-a-curl-to-tower-cannot-connect.md, design/issues/summary.md, design/issues/I-0053-kluster-build-sh-does-not-retry-a-base-image-pull-that-fails-on-a-dns-lookup-no.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -53,15 +56,15 @@ usage:
           cache_write: 56988
           cost: 0.8611
     - kind: orchestrator
-      seconds: 56
+      seconds: 90
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 35
-          output: 314
-          cache_read: 1142344
-          cache_write: 150426
-          cost: 1.4223
+          input: 57
+          output: 487
+          cache_read: 1766544
+          cache_write: 246695
+          cost: 2.2039
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -125,3 +128,4 @@ Cost of delay: 37.50 USD a week, as `flai cod` works it out from the operator's 
 ### Verification
 
 No live kluster run before review. `kluster_deploy` refused s-0043 a namespace because S-0032, S-0046, and S-0048 hold the agent namespaces, and review frees none (D-0072). Criterion 1 was verified without a cluster. `scripts/harness-config.test.mjs` runs step 1's curl to tower against a closed loopback port. It ends in one `FAIL: 1/6: tenant provisioning ...: ... exited 7 (line n)` line. Against main's `lib.sh`, the same step exits 7 with no FAIL line, which is I-0032 as reported. The review's deploy and checks run will show that a passing golden path is unchanged with the trap in place.
+- 2026-11-28T05:02:36Z: moved to in-progress: flai serve's kluster deploy of S-0043 failed at the build-portcullis step, at commit 997fddc77c09

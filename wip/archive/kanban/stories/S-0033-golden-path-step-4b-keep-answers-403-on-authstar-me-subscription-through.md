@@ -3,10 +3,10 @@ id: S-0033
 type: story
 nature: remediation
 title: "Golden path step 4b: keep answers 403 on /_authstar/me/subscription through portcullis, intermittently, on a namespace's first checks run"
-status: review
+status: done
 owner: bytepunx
 created: 2026-11-15T07:19:35Z
-updated: 2026-11-28T04:28:48Z
+updated: 2026-11-28T05:14:08Z
 transitions:
   - to: ready
     at: 2026-11-28T04:10:05Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-11-28T04:28:48Z
     by: agent-S-0033
+  - to: done
+    at: 2026-11-28T05:14:08Z
+    by: alex
 tags: [keep, portcullis, integration]
 topics: [keep, portcullis, integration, kluster, testing]
 touches: [keep/src/routes/me.ts, keep/spec/behavior/me.spec.ts, keep/TESTING.md, design/stories/keep/006-self-service-config-and-activity.md, docs/users/index.md, portcullis/crates/authstar-middleware/src/gate.rs, portcullis/crates/authstar-proxy/tests/me_tests.rs, integration/scripts/scenario-golden-path.sh, design/issues/I-0038-golden-path-step-4b-keep-answers-403-on-authstar-me-subscription-through.md, design/issues/summary.md, portcullis/crates/authstar-middleware/src/me.rs]

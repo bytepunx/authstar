@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 163.8481
-accrued_seconds: 9717
-tasks_completed: 515
-last_run: 2026-11-28T04:58:40Z
+accrued_cost: 166.3808
+accrued_seconds: 9863
+tasks_completed: 523
+last_run: 2026-11-28T05:10:29Z
 ---
 
 # Orchestrator activity
@@ -3617,6 +3617,62 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 14
 - Cost: 0.1578 USD, estimated
 
+### 2026-11-28T05:03:23Z
+
+- Summary: TH-0110 (S-0043 deploy failed at build-portcullis): no action. Its only entry is flai serve's notice, which answer_threads leaves out, and system-flow.yaml sets no orchestration permissions. flai serve has already restarted agent-S-0043 on the thread.
+- Items: S-0043
+- Seconds: 14
+- Cost: 0.3525 USD, estimated
+
+### 2026-11-28T05:03:36Z
+
+- Summary: I took no action on TH-0110, because `system-flow.yaml` has no `orchestration` block, so all my permissions are off.
+- Items: none
+- Seconds: 13
+- Cost: 0.1856 USD, estimated
+
+### 2026-11-28T05:04:13Z
+
+- Summary: TH-0110 (S-0043 kluster deploy failed at build-portcullis): no action. system-flow.yaml has no orchestration block, so answer_threads and every other permission is off. agent-S-0043 has already traced the failure to a transient gcr.io DNS failure, recorded it as I-0053, and asked for a redeploy. flai serve resolves the thread once a deploy passes.
+- Items: S-0043
+- Seconds: 20
+- Cost: 0.4291 USD, estimated
+
+### 2026-11-28T05:04:33Z
+
+- Summary: I took no action on TH-0110, and none is needed from you.
+- Items: none
+- Seconds: 20
+- Cost: 0.0755 USD, estimated
+
+### 2026-11-28T05:05:43Z
+
+- Summary: planned:S-0054: took no action. system-flow.yaml has no orchestration block, so every permission is off. With plan_backlog_stories and answer_threads off, the planner's TH-0109 (the plan) and TH-0108 (cost of delay inputs and crate choices, with a recommendation already pending) wait for the operator. S-0054 stays a draft with no cost of delay value.
+- Items: S-0054
+- Seconds: 23
+- Cost: 0.6083 USD, estimated
+
+### 2026-11-28T05:06:01Z
+
+- Summary: I took no action on S-0054. `system-flow.yaml` has no `orchestration` block, so every permission I would need is off.
+- Items: none
+- Seconds: 18
+- Cost: 0.1188 USD, estimated
+
+### 2026-11-28T05:10:15Z
+
+- Summary: review:S-0032: left S-0032 in review untouched; system-flow.yaml has no orchestration block, so accept_reviews and answer_threads are off. Verify passed at the branch head 4f4067b; TH-0091 (plan approval, pending recommendation) is still open and stops the queue; the kluster deploy is at 8ea5469, not the head. Acceptance is the operator's.
+- Items: S-0032
+- Seconds: 24
+- Cost: 0.5688 USD, estimated
+
+### 2026-11-28T05:10:29Z
+
+- Summary: I did not accept S-0032. It is still in review and waits on you.
+- Items: none
+- Seconds: 14
+- Cost: 0.1941 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -4007,4 +4063,9 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-11-28T04:58:16Z
 
 - Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T05:04:08Z
+
+- Call: `flai config get orchestration`
 - Needs: none

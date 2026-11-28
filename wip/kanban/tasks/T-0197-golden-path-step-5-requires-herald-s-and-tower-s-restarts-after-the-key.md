@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 113
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 18
-      output: 158
-      cache_read: 949362
-      cache_write: 14471
-      cost: 0.3714
+      input: 13
+      output: 2267
+      cache_read: 968642
+      cache_write: 17657
+      cost: 0.375
 ---
 # T-0197 Golden path step 5 requires herald's and tower's restarts after the key rotation instead of going on without them
 
