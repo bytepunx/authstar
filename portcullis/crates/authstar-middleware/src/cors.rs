@@ -172,6 +172,7 @@ mod tests {
             exempt: Vec::new(),
             login_url: None,
             exposed_providers: Vec::new(),
+            websocket_idle_timeout: std::time::Duration::from_secs(300),
         }
     }
 

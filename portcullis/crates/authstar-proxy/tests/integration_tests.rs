@@ -48,6 +48,7 @@ fn test_application(base: String, routes: IndexMap<String, String>) -> Applicati
         exempt: vec![],
         login_url: None,
         exposed_providers: vec![],
+        websocket_idle_timeout: Duration::from_secs(300),
     }
 }
 

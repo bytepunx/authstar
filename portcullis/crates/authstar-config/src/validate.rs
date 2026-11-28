@@ -32,6 +32,11 @@ pub enum ValidationError {
     #[error("tenant {tenant:?} application {application:?} has no hosts configured")]
     NoHosts { tenant: String, application: String },
     #[error(
+        "tenant {tenant:?} application {application:?}: websocket.idleTimeout is 0 — it must be \
+         a whole number of seconds above zero, or left out for the default of 300"
+    )]
+    ZeroWebsocketIdleTimeout { tenant: String, application: String },
+    #[error(
         "host {host:?} is claimed by both tenant {first_tenant:?}/{first_app:?} and \
          {second_tenant:?}/{second_app:?} — hosts must resolve to exactly one application"
     )]
@@ -110,6 +115,12 @@ pub fn validate_bundle(bundle: &Bundle) -> Vec<ValidationError> {
         for (app_slug, app) in &tenant.applications {
             if app.hosts.is_empty() {
                 errors.push(ValidationError::NoHosts {
+                    tenant: tenant_slug.clone(),
+                    application: app_slug.clone(),
+                });
+            }
+            if app.websocket_idle_timeout_secs() == 0 {
+                errors.push(ValidationError::ZeroWebsocketIdleTimeout {
                     tenant: tenant_slug.clone(),
                     application: app_slug.clone(),
                 });
@@ -254,5 +265,57 @@ mod tests {
             lookout.address,
             "http://lookout.authstar.svc.cluster.local:3000"
         );
+    }
+
+    fn bundle_with_websocket(websocket: serde_json::Value) -> Bundle {
+        serde_json::from_value(serde_json::json!({
+            "tenants": { "acme": {
+                "cookie": { "domain": "acme.test", "maxAge": 604800 },
+                "jwt": { "issuer": "authstar", "audience": "acme", "expiresIn": "168h" },
+                "identityHashKeyGenerations": [{ "version": 1 }],
+                "applications": { "chat": {
+                    "hosts": ["chat.acme.test"],
+                    "server": { "publicUrl": "http://chat.acme.test" },
+                    "upstream": { "base": "http://upstream.invalid" },
+                    "websocket": websocket,
+                } }
+            } }
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn websocket_idle_timeout_of_zero_is_refused_naming_tenant_and_application() {
+        let errors = validate_bundle(&bundle_with_websocket(
+            serde_json::json!({ "idleTimeout": 0 }),
+        ));
+        let expected = ValidationError::ZeroWebsocketIdleTimeout {
+            tenant: "acme".to_string(),
+            application: "chat".to_string(),
+        };
+        assert!(errors.contains(&expected), "got: {errors:?}");
+        let message = expected.to_string();
+        assert!(message.contains("\"acme\""), "{message}");
+        assert!(message.contains("\"chat\""), "{message}");
+        assert!(message.contains("websocket.idleTimeout"), "{message}");
+    }
+
+    #[test]
+    fn websocket_idle_timeout_above_zero_or_absent_is_not_an_error() {
+        for websocket in [
+            serde_json::json!({ "idleTimeout": 1 }),
+            serde_json::json!({}),
+        ] {
+            let errors = validate_bundle(&bundle_with_websocket(websocket));
+            assert!(
+                !errors
+                    .iter()
+                    .any(|e| matches!(e, ValidationError::ZeroWebsocketIdleTimeout { .. })),
+                "got: {errors:?}"
+            );
+        }
+        assert!(!validate_bundle(&minimal_bundle(serde_json::json!({})))
+            .iter()
+            .any(|e| matches!(e, ValidationError::ZeroWebsocketIdleTimeout { .. })));
     }
 }

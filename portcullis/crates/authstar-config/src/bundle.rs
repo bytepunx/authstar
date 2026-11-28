@@ -181,6 +181,32 @@ pub struct ApplicationConfig {
     /// means "no provider-driven login for this application" (e.g. webhook-only apps).
     #[serde(default)]
     pub providers: Vec<ExposedProvider>,
+    /// WebSocket passthrough settings (Story 011a). Absent means every default.
+    #[serde(default)]
+    pub websocket: Option<WebsocketConfig>,
+}
+
+impl ApplicationConfig {
+    /// The application's WebSocket idle timeout in seconds, the default when unset.
+    pub fn websocket_idle_timeout_secs(&self) -> u64 {
+        self.websocket
+            .as_ref()
+            .map_or_else(default_websocket_idle_timeout, |w| w.idle_timeout)
+    }
+}
+
+/// An application's WebSocket settings (Story 011a, S-0057).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WebsocketConfig {
+    /// Seconds a passthrough may forward no byte in either direction before portcullis
+    /// closes both sides. `0` is refused at startup by [`crate::validate::validate_bundle`].
+    #[serde(default = "default_websocket_idle_timeout")]
+    pub idle_timeout: u64,
+}
+
+fn default_websocket_idle_timeout() -> u64 {
+    300
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -277,5 +303,59 @@ impl ExposedProvider {
                 .clone()
                 .unwrap_or_else(|| format!("/oauth2/{name}/callback")),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use prost_types::{value::Kind, Struct, Value};
+    use std::collections::BTreeMap;
+
+    fn application(extra: serde_json::Value) -> ApplicationConfig {
+        let mut app = serde_json::json!({
+            "hosts": ["app.acme.test"],
+            "server": { "publicUrl": "http://app.acme.test" },
+            "upstream": { "base": "http://upstream.invalid" },
+        });
+        for (key, value) in extra.as_object().unwrap() {
+            app[key] = value.clone();
+        }
+        serde_json::from_value(app).unwrap()
+    }
+
+    #[test]
+    fn websocket_idle_timeout_defaults_to_300_without_the_object() {
+        let app = application(serde_json::json!({}));
+        assert!(app.websocket.is_none());
+        assert_eq!(app.websocket_idle_timeout_secs(), 300);
+    }
+
+    #[test]
+    fn websocket_idle_timeout_defaults_to_300_without_the_key() {
+        let app = application(serde_json::json!({ "websocket": {} }));
+        assert_eq!(app.websocket.as_ref().unwrap().idle_timeout, 300);
+        assert_eq!(app.websocket_idle_timeout_secs(), 300);
+    }
+
+    #[test]
+    fn websocket_idle_timeout_takes_the_given_value() {
+        let app = application(serde_json::json!({ "websocket": { "idleTimeout": 45 } }));
+        assert_eq!(app.websocket_idle_timeout_secs(), 45);
+    }
+
+    #[test]
+    fn websocket_idle_timeout_parses_signets_whole_number_float() {
+        // Signet's Struct has no integer variant: `idleTimeout: 120` arrives as 120.0.
+        let mut fields = BTreeMap::new();
+        fields.insert(
+            "idleTimeout".to_string(),
+            Value {
+                kind: Some(Kind::NumberValue(120.0)),
+            },
+        );
+        let websocket = crate::struct_json::struct_to_json(&Struct { fields });
+        let app = application(serde_json::json!({ "websocket": websocket }));
+        assert_eq!(app.websocket_idle_timeout_secs(), 120);
     }
 }

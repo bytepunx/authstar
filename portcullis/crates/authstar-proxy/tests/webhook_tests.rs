@@ -44,6 +44,7 @@ fn test_state(keep_base_url: String) -> Arc<PortcullisState> {
         exempt: vec![],
         login_url: None,
         exposed_providers: vec![],
+        websocket_idle_timeout: std::time::Duration::from_secs(300),
     };
     let mut applications = IndexMap::new();
     applications.insert("loci".to_string(), application);

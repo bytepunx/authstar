@@ -82,6 +82,7 @@ fn test_state(upstream_base: String, timeout: u64) -> Arc<PortcullisState> {
         exempt: vec![],
         login_url: None,
         exposed_providers: vec![],
+        websocket_idle_timeout: Duration::from_secs(300),
     };
     let mut applications = IndexMap::new();
     applications.insert("loci".to_string(), application);

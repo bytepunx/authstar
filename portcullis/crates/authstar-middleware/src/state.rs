@@ -3,6 +3,7 @@
 //! handlers need per-request, with no I/O on the request path.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use authstar_config::bundle::{
     Bundle, CookieConfig, CorsConfig, KeyGeneration, ProviderConfig, TenantJwtConfig, TenantStatus,
@@ -41,6 +42,9 @@ pub struct ApplicationRuntime {
     pub exempt: Vec<String>,
     pub login_url: Option<String>,
     pub exposed_providers: Vec<ResolvedExposedProvider>,
+    /// How long a WebSocket passthrough may forward no byte either way before it is closed
+    /// (`websocket.idleTimeout`, Story 011a, S-0057).
+    pub websocket_idle_timeout: Duration,
 }
 
 impl ApplicationRuntime {
@@ -432,6 +436,9 @@ pub async fn build_state(
                     _ => Some("/oauth2/select".to_string()),
                 });
 
+            let websocket_idle_timeout =
+                Duration::from_secs(app_config.websocket_idle_timeout_secs());
+
             for host in &app_config.hosts {
                 host_index.insert(host.clone(), (tenant_slug.clone(), app_slug.clone()));
             }
@@ -447,6 +454,7 @@ pub async fn build_state(
                     exempt: app_config.exempt,
                     login_url,
                     exposed_providers,
+                    websocket_idle_timeout,
                 },
             );
         }
