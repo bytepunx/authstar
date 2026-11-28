@@ -417,6 +417,25 @@ Step 5 calls the wait with a fifth argument, `required`. Every key rotation make
 | `SIGNET_RESTART_SETTLE_SECONDS` | 45 | How long to watch for a restart to begin before going on without one |
 | `SIGNET_RESTART_TIMEOUT_SECONDS` | 120 | How long a begun restart may take to finish before the scenario dies naming the workload; for a required wait, also how long to watch for the restart to begin |
 
+### When a command stops a step
+
+The scenario runs under `set -euo pipefail`. A command it does not guard with `if`, `||`, or `&&` stops the run when it fails. One example is a `curl` to tower that cannot connect, inside a `$(...)`. Such a run used to end with no PASS or FAIL line, so its log stopped mid-step ([I-0032](../design/issues/I-0032-the-golden-path-exits-without-a-fail-line-when-a-curl-to-tower-cannot-connect.md)).
+
+Each step heading now goes through `step` in [`scripts/lib.sh`](scripts/lib.sh), which records the step. The scenario installs `trap_step_failure`, an `ERR` trap under `set -E`, so a failure inside a function reaches it too. Before the run exits with the command's own code, it logs one line:
+
+```text
+FAIL: 1/6: tenant provisioning (tower, real, idempotent): provision_response="$(curl -sk -X POST "${TOWER_URL}/tenants" -H "Authorization: Bearer ${TOWER_OPERATOR_TOKEN}" -H "Content-Type: application/json" -d "{\"slug\":\"${TENANT_SLUG}\",\"name\":\"Acme Co... exited 7 (line 210)
+```
+
+- The command is printed as written, before expansion, so a token held in a variable is never printed.
+- A command continued over several lines is printed joined, cut to 200 characters. The line is the command's last.
+- For a failed pipeline, bash names only the pipeline's last command.
+- A failure inside `$(...)` is logged once, for the command that holds it.
+- curl's exit code says why it failed: 7 means it could not connect, 28 that it timed out, and 35 or 60 that TLS failed.
+- A run that passes logs the same lines as before.
+
+`scripts/harness-config.test.mjs`, in the `harness` tier, reproduces I-0032 against a closed loopback port.
+
 ### The tenant's JWKS host in-cluster
 
 Chronicle, keep, and web verify the ES256 internal JWT portcullis forwards against
