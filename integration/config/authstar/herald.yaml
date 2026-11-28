@@ -27,4 +27,8 @@
 # signetd log a parse error on every sync cycle regardless (see this
 # repo's README "Not yet done" section) -- fixed as a side effect of this
 # field actually existing now.
-towerBaseUrl: http://tower.authstar.svc.cluster.local:8080
+#
+# Tower answers TLS only, so this is https, and herald verifies tower's SVID
+# against the SPIRE trust bundle through src/lib/tower-tls.ts (ADR 0113,
+# I-0006). scripts/check-harness-tower-urls.sh refuses an http tower URL.
+towerBaseUrl: https://tower.authstar.svc.cluster.local:8080
