@@ -6,7 +6,7 @@ title: WebSocket upgrades pass through portcullis so applications can serve live
 status: backlog
 owner: alex
 created: 2026-11-28T03:47:49Z
-updated: 2026-11-28T04:45:11Z
+updated: 2026-11-28T04:53:56Z
 transitions: []
 tags: []
 touches: [portcullis]
@@ -16,15 +16,21 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 18
+      seconds: 117
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 14
-          output: 111
-          cache_read: 360036
-          cache_write: 40279
-          cost: 0.4362
+          input: 74
+          output: 502
+          cache_read: 2400632
+          cache_write: 293672
+          cost: 2.9315
+cost_of_delay:
+  inputs:
+    revenue_per_week: 0
+    penalty_per_week: 2000
+    by: alex
+    at: 2026-11-28T04:53:56Z
 ---
 # E-0006 WebSocket upgrades pass through portcullis so applications can serve live connections
 
