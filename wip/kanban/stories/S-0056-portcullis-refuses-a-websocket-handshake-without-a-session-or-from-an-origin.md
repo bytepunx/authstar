@@ -7,7 +7,7 @@ status: backlog
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:44:26Z
-updated: 2026-11-28T04:49:21Z
+updated: 2026-11-28T04:54:06Z
 transitions: []
 tags: [portcullis]
 topics: [portcullis, rust, websocket, security]
@@ -17,7 +17,26 @@ agent:
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 19
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 11
+          output: 69
+          cache_read: 354392
+          cache_write: 46446
+          cost: 0.4361
 draft: true
+cost_of_delay:
+  value: 252.1
+  by: alex
+  at: 2026-11-28T04:54:06Z
 forecast:
   duration: 1h
   delivery: 2026-12-03T00:09:00Z
@@ -50,3 +69,27 @@ A WebSocket handshake that portcullis would not let through as a plain request, 
 Story 019 (CORS) already parses `cors.origin`; this story reuses its matcher. Spotter, the first application to use WebSockets, keeps its own origin check as well (`../spotter/design/system/identity.md`), so this check is defence at the edge, not the only one.
 
 The handshake and passthrough are S-0055; this story does not need them, because each case it tests is refused before the proxy handler runs.
+
+### Planning
+
+`after`: none. The check sits in the CORS layer, which runs before the gate and the proxy handler, so it reads nothing S-0055 writes; the two run together.
+
+Assumptions: an upgrade with no `Origin` passes to the gate, since browsers always send one and API-key clients often do not; and the application's own origin always passes, so a same-origin page needs no `cors` entry. Both are stated on the plan thread.
+
+Tasks and layers: T-0238 (the check and its unit tests), then T-0239 (integration tests through the gate), then T-0240 (011a, 019, and TESTING.md). T-0239 tests T-0238's `403`, and T-0240 names T-0239's tests.
+
+Touches, and where each came from:
+
+| Touch | Source |
+|-------|--------|
+| `portcullis/crates/authstar-middleware/src/cors.rs` | declared; design: Story 019's layer, which reads `Host` and `Origin` already |
+| `portcullis/crates/authstar-middleware/tests/integration_tests.rs` | layout: the gate's behaviour tests; criterion 5 |
+| `design/stories/proxy/011a-websocket-upgrade-and-passthrough.md`, `design/stories/proxy/019-cors.md` | design: the rule's two stories; criterion 6 |
+| `portcullis/TESTING.md` | criterion 6 |
+
+`flai touches suggest` found no file changed often with `cors.rs`. `gate.rs` is left out unless T-0238 must expose its generic body. No folder touch is kept.
+
+Figures:
+
+- Forecast: `flai forecast` gave 29m, 154 s per unit of size over 8 done feature stories, times size 11. It is raised to 1h: the code is small, but T-0239 drives eight cases through the gate with zero-request expectations. flai plays the delivery out from the pull order.
+- Cost of delay: no value yet. E-0006 has no cost of delay inputs, so `flai cod` cannot work one out; they are asked on TH-0105.
