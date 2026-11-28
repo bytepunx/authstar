@@ -6,7 +6,7 @@ title: "Golden path step 5: herald cannot decrypt its own invite after the key r
 status: backlog
 owner: bytepunx
 created: 2026-11-14T17:29:38Z
-updated: 2026-11-28T03:26:06Z
+updated: 2026-11-28T04:09:42Z
 transitions: []
 tags: [integration, tower]
 topics: [integration, kluster, signet, herald, tower, testing]
@@ -41,7 +41,6 @@ usage:
           cache_read: 794102
           cache_write: 113297
           cost: 1.0053
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -56,6 +55,9 @@ forecast:
   basis: "Its own forecast of 1h30m; 2nd in the pull order with an in-progress limit of 4, behind S-0029."
   by: flai
   at: 2026-11-28T03:26:06Z
+finalized:
+  by: alex
+  at: 2026-11-28T04:09:42Z
 ---
 # S-0032 Golden path step 5: herald cannot decrypt its own invite after the key rotation (OAEP decoding error), intermittently
 
