@@ -7,7 +7,7 @@ count: 1
 cost: 15m
 first_reported: 2026-11-28T04:36:05Z
 last_reported: 2026-11-28T04:36:05Z
-updated: 2026-11-28T04:36:05Z
+updated: 2026-11-28T04:36:13Z
 ---
 
 # I-0051 Tower stalls on POST /identities/resolve after its post-provisioning restart, so portcullis's callback gives up after 5s and the golden-path login gets 500
@@ -34,3 +34,5 @@ No pg 'error' event, crash, or bundle change came between them, unlike I-0046. T
 S-0046 changes only `scripts/lib-kluster.sh`'s signet port-forward on the host, so the branch is not the cause. S-0046 asked for the deploy and checks again at the same head.
 
 ## Remediation
+
+Story S-0053 remediates this issue, created from it at 2026-11-28T04:36:13Z.
