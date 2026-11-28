@@ -26,6 +26,42 @@ SERVICES=(tower keep herald lookout chronicle steward web portcullis)
 log() { echo "[$(date +%H:%M:%S)] $*" >&2; }
 die() { echo "[$(date +%H:%M:%S)] ERROR: $*" >&2; exit 1; }
 
+# step <name> logs a scenario step's heading, "step <name>", and records it as
+# the step _step_failed names.
+CURRENT_STEP=""
+step() {
+  CURRENT_STEP="$1"
+  log "step $1"
+}
+
+# trap_step_failure makes any command a script does not guard log the step,
+# the command, and its exit code before the script exits (I-0032). Nothing in
+# this file calls it, so the other scripts that source it are unchanged.
+# set -E carries the trap into functions, command substitutions, and
+# subshells; a command guarded by if, while, ||, or && never fires it.
+STEP_TRAP_SUBSHELL=""
+trap_step_failure() {
+  set -E
+  STEP_TRAP_SUBSHELL="$BASH_SUBSHELL"
+  trap '_step_failed "$?" "$LINENO" "$BASH_COMMAND"' ERR
+}
+
+# _step_failed <code> <line> <command> logs "FAIL: <step>: <command> exited
+# <code> (line <n>)" and exits with <code>. It acts only in the shell the trap
+# was installed in. In a subshell, such as $(...), it does nothing, so the
+# subshell goes on or stops as bash's own errexit has it, and the outer command
+# that its failure fails is the one reported: each failure logs once.
+# <command> is $BASH_COMMAND, the command as written, before expansion, so a
+# token held in a variable is never printed; it is cut to its first line. For
+# a pipeline, bash names its last command.
+_step_failed() {
+  local code="$1" line="$2" command="${3%%$'\n'*}"
+  [[ "$BASH_SUBSHELL" == "$STEP_TRAP_SUBSHELL" ]] || return 0
+  (( ${#command} <= 200 )) || command="${command:0:200}..."
+  log "FAIL: ${CURRENT_STEP:-before the first step}: ${command} exited ${code} (line ${line})"
+  exit "$code"
+}
+
 require_cmd() {
   command -v "$1" >/dev/null 2>&1 || die "required command '$1' not found on PATH"
 }

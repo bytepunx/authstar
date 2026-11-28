@@ -130,6 +130,9 @@ WORKDIR="$(mktemp -d)"
 PF_PIDS=()
 PF_NAMES=()
 trap 'kill "${PF_PIDS[@]}" 2>/dev/null || true; rm -rf "$WORKDIR"' EXIT
+# Any command this script does not guard that fails logs a FAIL line naming
+# the step, the command, and its exit code before the script exits (I-0032).
+trap_step_failure
 
 PASS=0
 FAIL=0
@@ -191,7 +194,7 @@ CHRONICLE_URL="http://localhost:${CHRONICLE_LOCAL_PORT}"
 TOWER_OPERATOR_TOKEN="${TOWER_OPERATOR_TOKEN:-dev-placeholder-nWvzdBisvYWVX4ZqZ4iE3k7jC-dmh5nbrU_9DcI536A}"
 
 ##############################################################################
-log "step 1/6: tenant provisioning (tower, real, idempotent)"
+step "1/6: tenant provisioning (tower, real, idempotent)"
 ##############################################################################
 # Provisioning pushes the tenant's keys to portcullis's signet bundle and its
 # contact-hash pepper to tower's (tower/src/routes/provisioning.ts). Each then
@@ -247,7 +250,7 @@ refresh_port_forward tower "$TOWER_LOCAL_PORT" 8080
 refresh_port_forward portcullis "$PORTCULLIS_LOCAL_PORT" 3710
 
 ##############################################################################
-log "step 2/6: portcullis + Dex login (real OAuth2/PKCE, no browser)"
+step "2/6: portcullis + Dex login (real OAuth2/PKCE, no browser)"
 ##############################################################################
 # The first-admin invite tower issued when step 1 set the domain carries the
 # tenant's permissions (analytics:read among them, which step 6 needs).
@@ -320,7 +323,7 @@ else
 fi
 
 ##############################################################################
-log "step 3/6: verify tower actually resolved/created the account"
+step "3/6: verify tower actually resolved/created the account"
 ##############################################################################
 accounts_response="$(curl -sk "${TOWER_URL}/operator/tenants/${TENANT_SLUG}/accounts" \
   -H "Authorization: Bearer ${TOWER_OPERATOR_TOKEN}" \
@@ -335,7 +338,7 @@ else
 fi
 
 ##############################################################################
-log "step 4/6: keep billing -- real Stripe-signature-verified webhook"
+step "4/6: keep billing -- real Stripe-signature-verified webhook"
 ##############################################################################
 KEEP_WEBHOOK_SECRET="${KEEP_WEBHOOK_SECRET:-whsec_PlaceholderAcmeDevWebhookSigningSecret0000}"
 payload='{"id":"evt_scenario","type":"customer.subscription.created","data":{"object":{"id":"sub_scenario","customer":"cus_scenario","status":"active","current_period_end":1999999999,"items":{"data":[{"price":{"id":"price_scenario"}}]}}}}'
@@ -355,7 +358,7 @@ else
 fi
 
 ##############################################################################
-log "step 4b: self-service widget route -- portcullis /_authstar/me/subscription -> keep (S-0006, ADR 0071)"
+step "4b: self-service widget route -- portcullis /_authstar/me/subscription -> keep (S-0006, ADR 0071)"
 ##############################################################################
 # Through portcullis with the real session cookie from step 2, so the gate mints the
 # internal JWT keep verifies. The account from step 3 has no subscription (step 4's
@@ -382,7 +385,7 @@ else
 fi
 
 ##############################################################################
-log "step 4c: hosted upgrade page -- portcullis /_authstar/upgrade -> web -> keep -> Stripe test mode (S-0007, ADR 0065)"
+step "4c: hosted upgrade page -- portcullis /_authstar/upgrade -> web -> keep -> Stripe test mode (S-0007, ADR 0065)"
 ##############################################################################
 # Through portcullis on the tenant's host with step 2's session cookie, so the
 # gate mints the internal JWT web verifies at the tenant's JWKS host
@@ -795,7 +798,7 @@ print(json.dumps({"id": "evt_" + hashlib.sha256(("deleted:" + os.environ["SUB"])
 fi
 
 ##############################################################################
-log "step 5/6: herald -- full send-and-verify (real rotation, real invite, real decrypt)"
+step "5/6: herald -- full send-and-verify (real rotation, real invite, real decrypt)"
 ##############################################################################
 HERALD_OPERATOR_TOKEN="${HERALD_OPERATOR_TOKEN:-dev-placeholder-LKL0D3M7tKg2ZpRXgB3c29lviezj-cRFBUTSYEWJV7w}"
 port_forward herald "$HERALD_LOCAL_PORT" 8080
@@ -897,7 +900,7 @@ else
 fi
 
 ##############################################################################
-log "step 6/6: chronicle analytics -- portcullis's own auth events -> lookout -> ClickHouse -> report"
+step "6/6: chronicle analytics -- portcullis's own auth events -> lookout -> ClickHouse -> report"
 ##############################################################################
 # Chronicle accepts only the ES256 internal JWT portcullis mints. Without
 # one it must refuse the report: a 401 proves chronicle is up and enforces
