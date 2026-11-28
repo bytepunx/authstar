@@ -6,7 +6,7 @@ title: Keep's Stripe webhook handler never answers checkout.session.completed ri
 status: backlog
 owner: alex
 created: 2026-11-28T22:01:16Z
-updated: 2026-11-28T22:07:40Z
+updated: 2026-11-28T22:08:15Z
 transitions: []
 tags: [keep]
 topics: [keep, billing, node, testing, kluster]
@@ -41,7 +41,6 @@ usage:
           cache_read: 1179661
           cache_write: 127030
           cost: 1.4082
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -56,6 +55,9 @@ forecast:
   basis: "Its own forecast of 1h30m; 19th in the pull order with an in-progress limit of 4, behind S-0057, S-0058, S-0059, S-0029, S-0034, S-0035, S-0036, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050, S-0051, S-0054 and S-0060."
   by: flai
   at: 2026-11-28T22:07:40Z
+finalized:
+  by: alex
+  at: 2026-11-28T22:08:15Z
 ---
 # S-0061 Keep's Stripe webhook handler never answers checkout.session.completed right after keep's signet-coordinated restart, so portcullis answers 502 and golden-path step 4c fails
 
