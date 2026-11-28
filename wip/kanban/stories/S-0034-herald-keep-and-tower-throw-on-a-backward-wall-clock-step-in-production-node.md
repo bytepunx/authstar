@@ -6,7 +6,7 @@ title: "herald, keep, and tower throw on a backward wall-clock step in productio
 status: backlog
 owner: bytepunx
 created: 2026-11-15T07:27:56Z
-updated: 2026-11-28T22:07:40Z
+updated: 2026-11-28T22:51:46Z
 transitions: []
 tags: [herald, keep, tower, lookout]
 topics: [dependencies, testing, node, herald, keep, tower, lookout]
@@ -44,10 +44,10 @@ usage:
 draft: true
 forecast:
   duration: 2h30m
-  delivery: 2026-11-30T23:50:00Z
-  basis: "Its own forecast of 2h30m; 5th in the pull order with an in-progress limit of 4, behind S-0057, S-0058, S-0059 and S-0029."
+  delivery: 2026-11-30T22:28:00Z
+  basis: "Its own forecast of 2h30m; 3rd in the pull order with an in-progress limit of 4, behind S-0058, S-0060, S-0061, S-0063, S-0059 and S-0029."
   by: flai
-  at: 2026-11-28T22:07:40Z
+  at: 2026-11-28T22:51:46Z
 ---
 # S-0034 herald, keep, and tower throw on a backward wall-clock step in production: node-flakes 2.1.0 refuses clock skew
 
