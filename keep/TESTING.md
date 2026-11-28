@@ -194,7 +194,9 @@ pass added on top:**
 - Story 006 — `stripe-config` GET/PATCH with set-time validation (write-only, never returns the
   secret). `GET /me/subscription` (S-0006, `routes/me.ts`, `spec/behavior/me.spec.ts`): tenant
   and account from the forwarded internal JWT, plan name joined from the plan mapping, nulls
-  when the account has no subscription, 403 for a missing, degraded, or account-less token.
+  when the account has no subscription, 403 for a missing or account-less token, 503 with
+  `Retry-After` for a degraded token (ADR 0003, I-0038), and one info log per refusal naming its
+  `case` (`no_token`, `degraded`, `no_account`) and the tenant.
   `GET /tenants/{tenantSlug}/activity` is **not** implemented (see below).
 
 **Deliberately left uncovered (explicit follow-up, not partial/broken work):**

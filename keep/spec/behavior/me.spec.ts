@@ -1,6 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { FastifyRequest } from 'fastify'
 import buildTestApp, { type TestApp } from '../lib/test-app.js'
-import { pickSubscription } from '../../src/routes/me.js'
+import { pickSubscription, refusalOf, RETRY_AFTER_SECONDS } from '../../src/routes/me.js'
 import type { SubscriptionState } from '../../src/actors/subscription_actor.js'
 
 // Behavior tier: design/stories/keep/006 ("GET /me/subscription") and ADR 0071.
@@ -32,6 +33,7 @@ describe('GET /me/subscription', () => {
   })
 
   afterEach(async () => {
+    vi.restoreAllMocks()
     await t.app.close()
   })
 
@@ -77,15 +79,53 @@ describe('GET /me/subscription', () => {
     expect(response.json()).toMatchObject({ status: 'past_due', planName: 'New' })
   })
 
-  it('is 403 without a token, with a degraded token, and with a token that has no account', async () => {
+  it('is 403 without a token and with a token that has no account', async () => {
     const none = await t.app.inject({ method: 'GET', url: '/me/subscription' })
     expect(none.statusCode).toBe(403)
-
-    const degraded = await t.app.inject({ method: 'GET', url: '/me/subscription', headers: await t.headers({ accountId: 'acct_1', enrichmentStatus: 'degraded' }) })
-    expect(degraded.statusCode).toBe(403)
+    expect(none.json()).toEqual({ error: 'forbidden' })
 
     const noAccount = await t.app.inject({ method: 'GET', url: '/me/subscription', headers: await t.headers({}) })
     expect(noAccount.statusCode).toBe(403)
+    expect(noAccount.json()).toEqual({ error: 'forbidden' })
+  })
+
+  // I-0038: while tower restarted, portcullis failed open and forwarded a
+  // degraded token, which keep answered with the same 403 as "not you".
+  it('is 503 with Retry-After for a degraded token, which says tower was unreachable, not who the caller is', async () => {
+    await seedSubscription(t, 'sub_1')
+    const headers = await t.headers({ enrichmentStatus: 'degraded' })
+    const response = await t.app.inject({ method: 'GET', url: '/me/subscription', headers })
+    expect(response.statusCode).toBe(503)
+    expect(response.headers['retry-after']).toBe(String(RETRY_AFTER_SECONDS))
+    expect(response.json()).toEqual({ error: 'unavailable' })
+  })
+
+  it('logs each refusal once, naming its case and the tenant only', async () => {
+    const info = vi.spyOn(t.app.log, 'info')
+    await t.app.inject({ method: 'GET', url: '/me/subscription' })
+    await t.app.inject({ method: 'GET', url: '/me/subscription', headers: await t.headers({ enrichmentStatus: 'degraded' }) })
+    await t.app.inject({ method: 'GET', url: '/me/subscription', headers: await t.headers({}) })
+
+    // Fastify's own request logging goes through the same logger, so keep
+    // only the events that carry a refusal case (field names, not text).
+    const refusals = info.mock.calls
+      .map((call) => call[0] as unknown)
+      .filter((obj): obj is Record<string, unknown> => typeof obj === 'object' && obj !== null && 'case' in obj)
+    expect(refusals).toEqual([
+      { case: 'no_token', tenant: undefined },
+      { case: 'degraded', tenant: 'acme' },
+      { case: 'no_account', tenant: 'acme' },
+    ])
+  })
+})
+
+describe('refusalOf', () => {
+  const ok = { enrichmentStatus: 'ok', accountId: 'acct_1', tenant: 'acme' } as NonNullable<FastifyRequest['authstar']>
+  it('names each case, checking a degraded token before its missing account', () => {
+    expect(refusalOf(undefined)).toBe('no_token')
+    expect(refusalOf({ ...ok, enrichmentStatus: 'degraded', accountId: undefined })).toBe('degraded')
+    expect(refusalOf({ ...ok, accountId: undefined })).toBe('no_account')
+    expect(refusalOf(ok)).toBeUndefined()
   })
 })
 

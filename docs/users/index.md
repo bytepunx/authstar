@@ -1,6 +1,6 @@
 ---
 title: Users guide
-updated: 2026-11-27
+updated: 2026-11-28
 status: draft
 ---
 
@@ -17,7 +17,7 @@ An application can embed authstar's Web Components to show you your own account 
 | `<authstar-subscription-status>` | Your current plan and its status (`active`, `trialing`, `past_due`, `canceled`, and the other states Stripe reports), and when the current period ends; "No active subscription" when you have none | `/_authstar/me/subscription` |
 | `<authstar-upgrade-button>` | A link to the application's upgrade page | nothing |
 
-If a widget shows an error instead of your data, you are signed out or the application's billing service is unavailable; signing in again fixes the first.
+If a widget shows an error instead of your data, you are signed out, or authstar or the application's billing service is briefly unavailable; signing in again fixes the first, and trying again in a few seconds the second.
 
 ## The admin app's Overview and Analytics
 

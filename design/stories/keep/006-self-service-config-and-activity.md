@@ -1,6 +1,6 @@
 ---
 title: "Story 006: Self-Service Subscription, Stripe Config, and Activity"
-updated: 2026-08-05
+updated: 2026-11-28
 status: draft
 ---
 # Story 006 — Self-Service Subscription, Stripe Config, and Activity
@@ -35,6 +35,17 @@ here, not re-derived).
 - [ ] No subscription found for this account → `{ status: null, planName: null,
       currentPeriodEnd: null }`, not a `404` — "no active subscription" is a normal, expected
       state for the account-summary widget to render around, not an error condition.
+- [ ] Refusals, each logged once at `info` with its `case` and the tenant, no other claim:
+
+      | Token | Status | Body | `case` |
+      |-------|--------|------|--------|
+      | none, or one that fails verification | `403` | `{"error":"forbidden"}` | `no_token` |
+      | `enrichmentStatus: "degraded"` | `503`, `Retry-After: 5` | `{"error":"unavailable"}` | `degraded` |
+      | `ok` with no `accountId` | `403` | `{"error":"forbidden"}` | `no_account` |
+
+      A degraded token means portcullis could not reach tower and failed open, so the caller is
+      unknown, not denied ([ADR 0003](../../adrs/0003-enrichment-outcome-response-contract.md)):
+      the widget is told to try again rather than shown a refusal.
 
 ---
 
