@@ -167,7 +167,7 @@ second on real time, since real sockets and a paused clock do not mix:
 
 | Case | Test |
 |---|---|
-| A silent connection is closed on both sides at the timeout | `a_silent_connection_is_closed_on_both_sides_at_the_idle_timeout` |
+| A silent connection is closed on both sides at the timeout, with no close frame: the client's read fails rather than returning a message, as a browser's 1006 | `a_silent_connection_is_closed_on_both_sides_at_the_idle_timeout` |
 | Traffic client to upstream only, then upstream to client only, keeps it open past the timeout; silence then closes it | `traffic_one_way_then_the_other_keeps_a_connection_open` |
 | Pings and their pongs alone keep it open | `pings_and_pongs_alone_keep_a_connection_open` |
 | Through the real gate, a connection that carries traffic stays open past its session JWT's expiry (the gate then refuses the cookie with 401) and past its internal JWT's 60-second `exp`. The upstream got one internal JWT, and tower's `/enrich` was called once | `a_busy_connection_outlives_its_session_jwt_and_its_internal_jwt` |

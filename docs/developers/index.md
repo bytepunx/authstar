@@ -63,6 +63,10 @@ Portcullis closes both sides when one of these happens.
 | A read or write fails on either side | It closes both at once |
 | No byte crosses in either direction for the application's `websocket.idleTimeout` | It closes both. The default is 300 seconds ([Portcullis configuration](../operators/portcullis-configuration.md#websocketidletimeout)). |
 
+Portcullis never writes a WebSocket frame of its own. When it closes, it drops the two TCP connections and sends no close frame. A browser client then sees an abnormal closure: `CloseEvent.code` 1006, `wasClean` false, and no reason. An upstream's WebSocket library reports a reset or an unexpected end of stream. So a 1006 after a quiet `websocket.idleTimeout` is the idle timeout doing its job, not a fault: have your client reconnect.
+
+The one case that differs is a close frame one side sends itself. Portcullis relays it like any bytes, so the other side sees a normal close with the sender's code and reason, and its reply crosses back within the 5 seconds before portcullis ends both connections.
+
 ### What portcullis does not do
 
 Portcullis keeps an open connection open after the handshake's internal JWT expires, after the session that authenticated it expires, and after the user logs out ([ADR 0115](../../design/adrs/0115-an-open-websocket-through-portcullis-outlives-its-session-and-its-upstream.md)). It does not see a role change on an open connection. It checks nothing after the `101`.
