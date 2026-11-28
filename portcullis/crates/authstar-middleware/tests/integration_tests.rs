@@ -1775,6 +1775,453 @@ async fn cors_non_matching_origin_gets_no_headers() {
 }
 
 // ---------------------------------------------------------------------------------------------
+// WebSocket handshake refusals (Story 011a, S-0056)
+//
+// Each case drives a handshake through the real CORS layer and gate, wired as `build_app` wires
+// them, to a fallback that forwards whatever passes to a wiremock upstream. A refused case
+// asserts the upstream received nothing; a passing case, that it received exactly one request.
+// Sessions are signed directly with the tenant's session key, so no OIDC login is needed.
+// ---------------------------------------------------------------------------------------------
+
+struct WsHarness {
+    app: Router,
+    upstream: MockServer,
+    tower_server: MockServer,
+    session_key: authstar_middleware::keys::EcKeyPair,
+}
+
+/// A harness whose tower answers `/enrich` with `enrich_status` (200 an allow, otherwise a
+/// `Deny` with that status) and `/verify-api-key` with an allow, and whose application
+/// `app.acme.test` (also reached as `alt.acme.test`) trusts `https://allowed.example.com` and
+/// sends a browser with no session to its `auth.loginUrl`.
+async fn build_ws_harness(enrich_status: u16) -> WsHarness {
+    let upstream = MockServer::start().await;
+    let tower_server = MockServer::start().await;
+    let enrich_response = if enrich_status == 200 {
+        ResponseTemplate::new(200).set_body_json(json!({
+            "accountId": "acct-1",
+            "grantedRoles": ["member"],
+            "trialRoles": [],
+            "trialExpiresAt": null,
+            "usage": {},
+        }))
+    } else {
+        ResponseTemplate::new(enrich_status).set_body_json(json!({"reason": "no active subscription"}))
+    };
+    Mock::given(method("POST"))
+        .and(path("/enrich"))
+        .respond_with(enrich_response)
+        .mount(&tower_server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/verify-api-key"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "outcome": "allow",
+            "apiKeyId": "apikey-1",
+            "sub": "admin@example.com",
+            "accountId": "acct-1",
+            "grantedRoles": ["read"],
+            "permissions": [],
+            "usage": [],
+            "rateLimit": null,
+        })))
+        .mount(&tower_server)
+        .await;
+
+    let session_key_pem = generate_pem_key();
+    let internal_key_pem = generate_pem_key();
+    let bundle_json = json!({
+        "tenants": {
+            "acme": {
+                "status": "active",
+                "cookie": {
+                    "domain": "app.acme.test",
+                    "path": "/",
+                    "maxAge": 604800,
+                    "httpOnly": true,
+                    "secure": false,
+                },
+                "jwt": {
+                    "issuer": "authstar",
+                    "audience": "acme",
+                    "expiresIn": "168h",
+                },
+                "identityHashKeyGenerations": [{ "version": 1 }],
+                "applications": {
+                    "app": {
+                        "hosts": ["app.acme.test", "alt.acme.test"],
+                        "server": { "publicUrl": "http://app.acme.test" },
+                        "upstream": { "base": "http://upstream.invalid", "routes": {}, "timeout": 30 },
+                        "cors": { "origin": "https://allowed.example.com" },
+                        "exempt": [],
+                        "auth": { "loginUrl": "https://app.acme.test/login" },
+                    }
+                }
+            }
+        },
+        "secrets": {
+            "tenant-acme-session-key": b64(&session_key_pem),
+            "tenant-acme-internal-key": b64(&internal_key_pem),
+            "tenant-acme-identity-hash-key-1": b64("identity-hash-key-material"),
+        }
+    });
+
+    let config: Bundle = serde_json::from_value(bundle_json.clone()).unwrap();
+    let secrets = RawSecrets::from_bundle_json(&bundle_json).unwrap();
+    let http_client = reqwest::Client::new();
+    let (state, warnings) = build_state(
+        config,
+        secrets,
+        HttpClients {
+            http_client: http_client.clone(),
+            proxy_http_client: http_client.clone(),
+            tower_http_client: http_client.clone(),
+        },
+        Arc::new(TowerClaimsEnricher::new(
+            http_client.clone(),
+            tower_server.uri(),
+        )),
+        Arc::new(TowerApiKeyVerifier::new(http_client, tower_server.uri())),
+        tower_server.uri(),
+        String::new(),
+    )
+    .await;
+    assert!(
+        warnings.is_empty(),
+        "expected no startup warnings, got: {:?}",
+        warnings.iter().map(|w| w.to_string()).collect::<Vec<_>>()
+    );
+    let state = Arc::new(state);
+
+    let upstream_base = upstream.uri();
+    let proxy_router: Router<Arc<PortcullisState>> =
+        Router::new().fallback(move |req: Request<Body>| {
+            let base = upstream_base.clone();
+            async move { forward_to_upstream(&base, req).await }
+        });
+    let proxy_router = apply_auth_gate(proxy_router, state.clone());
+    let app: Router<Arc<PortcullisState>> = Router::new().merge(proxy_router);
+    let app = apply_cors(app, state.clone()).with_state(state);
+
+    WsHarness {
+        app,
+        upstream,
+        tower_server,
+        session_key: authstar_middleware::keys::EcKeyPair::from_pem_bytes(
+            session_key_pem.as_bytes(),
+        )
+        .unwrap(),
+    }
+}
+
+/// Stands in for the proxy handler: sends the request's method and path to the wiremock
+/// upstream, so the upstream records every request the gate let through, and answers its status.
+async fn forward_to_upstream(base: &str, req: Request<Body>) -> axum::response::Response {
+    let path_and_query = req
+        .uri()
+        .path_and_query()
+        .map(|p| p.as_str().to_string())
+        .unwrap_or_else(|| "/".to_string());
+    match reqwest::Client::new()
+        .request(req.method().clone(), format!("{base}{path_and_query}"))
+        .send()
+        .await
+    {
+        Ok(response) => StatusCode::from_u16(response.status().as_u16())
+            .unwrap()
+            .into_response(),
+        Err(_) => StatusCode::BAD_GATEWAY.into_response(),
+    }
+}
+
+/// Mounts an upstream mock for any request that must be received exactly `times` times.
+async fn expect_upstream_requests(upstream: &MockServer, times: u64) {
+    Mock::given(wiremock::matchers::any())
+        .respond_with(ResponseTemplate::new(200))
+        .expect(times)
+        .mount(upstream)
+        .await;
+}
+
+fn valid_session(key: &authstar_middleware::keys::EcKeyPair) -> String {
+    authstar_middleware::jwt::session::sign_session(
+        key,
+        authstar_middleware::jwt::session::SignSessionParams {
+            email: "user@example.com",
+            idp: "testidp",
+            identity_hash: "abc123",
+            issuer: "authstar",
+            audience: "acme",
+            expires_in: "168h",
+        },
+    )
+    .unwrap()
+}
+
+/// A session signed with the tenant's own key whose `exp` passed an hour ago, beyond the
+/// verifier's 30-second leeway.
+fn expired_session(key: &authstar_middleware::keys::EcKeyPair) -> String {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let claims = authstar_middleware::jwt::session::SessionClaims {
+        sub: "user@example.com".to_string(),
+        idp: "testidp".to_string(),
+        identity_hash: "abc123".to_string(),
+        iss: "authstar".to_string(),
+        aud: "acme".to_string(),
+        iat: now - 7200,
+        exp: now - 3600,
+    };
+    let mut jwt_header = jsonwebtoken::Header::new(jsonwebtoken::Algorithm::ES256);
+    jwt_header.kid = Some(key.kid.clone());
+    jsonwebtoken::encode(&jwt_header, &claims, &key.encoding).unwrap()
+}
+
+/// A WebSocket handshake for `/ws` on `app.acme.test`, with each of `headers` added.
+fn ws_handshake(headers: &[(header::HeaderName, &str)]) -> Request<Body> {
+    let mut builder = Request::builder()
+        .method("GET")
+        .uri("/ws")
+        .header(header::HOST, "app.acme.test")
+        .header(header::CONNECTION, "Upgrade")
+        .header(header::UPGRADE, "websocket")
+        .header(header::SEC_WEBSOCKET_KEY, "dGhlIHNhbXBsZSBub25jZQ==")
+        .header(header::SEC_WEBSOCKET_VERSION, "13");
+    for (name, value) in headers {
+        builder = builder.header(name, *value);
+    }
+    builder.body(Body::empty()).unwrap()
+}
+
+async fn assert_upstream_received_nothing(upstream: &MockServer) {
+    assert!(
+        upstream.received_requests().await.unwrap().is_empty(),
+        "a refused handshake must never reach the upstream"
+    );
+    upstream.verify().await;
+}
+
+#[tokio::test]
+async fn ws_handshake_from_a_foreign_origin_is_403_before_the_gate_and_the_upstream() {
+    let harness = build_ws_harness(200).await;
+    expect_upstream_requests(&harness.upstream, 0).await;
+    let jwt = valid_session(&harness.session_key);
+
+    let req = ws_handshake(&[
+        (header::ORIGIN, "https://evil.example.com"),
+        (header::COOKIE, &format!("jwt={jwt}")),
+    ]);
+    let response = harness.app.oneshot(req).await.unwrap();
+
+    assert_eq!(response.status(), StatusCode::FORBIDDEN);
+    assert!(response
+        .headers()
+        .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
+        .is_none());
+    assert_eq!(body_string(response).await, r#"{"error":"Forbidden"}"#);
+    assert_upstream_received_nothing(&harness.upstream).await;
+    // Refused in the CORS layer, so the gate never asked tower to enrich the session.
+    assert!(harness
+        .tower_server
+        .received_requests()
+        .await
+        .unwrap()
+        .is_empty());
+}
+
+#[tokio::test]
+async fn ws_handshake_from_a_host_origin_on_another_scheme_is_403() {
+    let harness = build_ws_harness(200).await;
+    expect_upstream_requests(&harness.upstream, 0).await;
+    let jwt = valid_session(&harness.session_key);
+
+    // `alt.acme.test` is one of the application's hosts, but the request came over https
+    // (the default with no X-Forwarded-Proto) and the page's origin is http.
+    let req = ws_handshake(&[
+        (header::ORIGIN, "http://alt.acme.test"),
+        (header::COOKIE, &format!("jwt={jwt}")),
+    ]);
+    let response = harness.app.oneshot(req).await.unwrap();
+
+    assert_eq!(response.status(), StatusCode::FORBIDDEN);
+    assert_upstream_received_nothing(&harness.upstream).await;
+}
+
+#[tokio::test]
+async fn ws_handshake_without_session_or_api_key_from_a_non_browser_is_401() {
+    let harness = build_ws_harness(200).await;
+    expect_upstream_requests(&harness.upstream, 0).await;
+
+    let req = ws_handshake(&[(header::ACCEPT, "application/json")]);
+    let response = harness.app.oneshot(req).await.unwrap();
+
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    assert_upstream_received_nothing(&harness.upstream).await;
+}
+
+#[tokio::test]
+async fn ws_handshake_without_session_or_accept_is_redirected_as_a_browser_and_never_forwarded() {
+    // Story 014 counts a request with no `Accept` as a browser's, so the gate answers the login
+    // redirect rather than 401; either way the handshake never reaches the upstream.
+    let harness = build_ws_harness(200).await;
+    expect_upstream_requests(&harness.upstream, 0).await;
+
+    let req = ws_handshake(&[(header::ORIGIN, "https://allowed.example.com")]);
+    let response = harness.app.oneshot(req).await.unwrap();
+
+    assert_eq!(response.status(), StatusCode::FOUND);
+    assert_eq!(
+        response.headers().get(header::LOCATION).unwrap(),
+        "https://app.acme.test/login"
+    );
+    assert_upstream_received_nothing(&harness.upstream).await;
+}
+
+#[tokio::test]
+async fn ws_handshake_with_an_expired_session_is_401() {
+    let harness = build_ws_harness(200).await;
+    expect_upstream_requests(&harness.upstream, 0).await;
+    let jwt = expired_session(&harness.session_key);
+
+    let req = ws_handshake(&[
+        (header::ACCEPT, "application/json"),
+        (header::COOKIE, &format!("jwt={jwt}")),
+    ]);
+    let response = harness.app.oneshot(req).await.unwrap();
+
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    assert_upstream_received_nothing(&harness.upstream).await;
+}
+
+#[tokio::test]
+async fn ws_handshake_with_an_invalid_session_is_401() {
+    let harness = build_ws_harness(200).await;
+    expect_upstream_requests(&harness.upstream, 0).await;
+
+    let req = ws_handshake(&[
+        (header::ACCEPT, "application/json"),
+        (header::COOKIE, "jwt=not-a-real-token"),
+    ]);
+    let response = harness.app.oneshot(req).await.unwrap();
+
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    assert_upstream_received_nothing(&harness.upstream).await;
+}
+
+#[tokio::test]
+async fn ws_handshake_with_an_enrichment_deny_gets_its_status() {
+    let harness = build_ws_harness(403).await;
+    expect_upstream_requests(&harness.upstream, 0).await;
+    let jwt = valid_session(&harness.session_key);
+
+    let req = ws_handshake(&[
+        (header::ORIGIN, "https://allowed.example.com"),
+        (header::COOKIE, &format!("jwt={jwt}")),
+    ]);
+    let response = harness.app.oneshot(req).await.unwrap();
+
+    assert_eq!(response.status(), StatusCode::FORBIDDEN);
+    assert_eq!(body_string(response).await, r#"{"error":"Forbidden"}"#);
+    assert_upstream_received_nothing(&harness.upstream).await;
+}
+
+#[tokio::test]
+async fn ws_handshake_from_a_cors_origin_with_a_session_reaches_the_upstream() {
+    let harness = build_ws_harness(200).await;
+    expect_upstream_requests(&harness.upstream, 1).await;
+    let jwt = valid_session(&harness.session_key);
+
+    let req = ws_handshake(&[
+        (header::ORIGIN, "https://allowed.example.com"),
+        (header::COOKIE, &format!("jwt={jwt}")),
+    ]);
+    let response = harness.app.oneshot(req).await.unwrap();
+
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(
+        response
+            .headers()
+            .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
+            .unwrap(),
+        "https://allowed.example.com"
+    );
+    harness.upstream.verify().await;
+}
+
+#[tokio::test]
+async fn ws_handshake_from_the_public_url_origin_reaches_the_upstream() {
+    let harness = build_ws_harness(200).await;
+    expect_upstream_requests(&harness.upstream, 1).await;
+    let jwt = valid_session(&harness.session_key);
+
+    let req = ws_handshake(&[
+        (header::ORIGIN, "http://app.acme.test"),
+        (header::COOKIE, &format!("jwt={jwt}")),
+    ]);
+    let response = harness.app.oneshot(req).await.unwrap();
+
+    assert_eq!(response.status(), StatusCode::OK);
+    harness.upstream.verify().await;
+}
+
+#[tokio::test]
+async fn ws_handshake_from_a_host_origin_on_the_request_scheme_reaches_the_upstream() {
+    let harness = build_ws_harness(200).await;
+    expect_upstream_requests(&harness.upstream, 1).await;
+    let jwt = valid_session(&harness.session_key);
+
+    let req = ws_handshake(&[
+        (header::ORIGIN, "http://alt.acme.test"),
+        (header::HeaderName::from_static("x-forwarded-proto"), "http"),
+        (header::COOKIE, &format!("jwt={jwt}")),
+    ]);
+    let response = harness.app.oneshot(req).await.unwrap();
+
+    assert_eq!(response.status(), StatusCode::OK);
+    harness.upstream.verify().await;
+}
+
+#[tokio::test]
+async fn ws_handshake_without_origin_with_an_api_key_reaches_the_upstream() {
+    let harness = build_ws_harness(200).await;
+    expect_upstream_requests(&harness.upstream, 1).await;
+
+    let req = ws_handshake(&[(header::AUTHORIZATION, "Bearer authstar_apikey-1_c2VjcmV0")]);
+    let response = harness.app.oneshot(req).await.unwrap();
+
+    assert_eq!(response.status(), StatusCode::OK);
+    harness.upstream.verify().await;
+}
+
+#[tokio::test]
+async fn plain_request_from_a_foreign_origin_still_reaches_the_upstream() {
+    // The origin check is for upgrades only: a plain request's CORS handling is unchanged, so a
+    // foreign origin gets no CORS headers but is still forwarded.
+    let harness = build_ws_harness(200).await;
+    expect_upstream_requests(&harness.upstream, 1).await;
+    let jwt = valid_session(&harness.session_key);
+
+    let req = Request::builder()
+        .method("GET")
+        .uri("/ws")
+        .header(header::HOST, "app.acme.test")
+        .header(header::ORIGIN, "https://evil.example.com")
+        .header(header::COOKIE, format!("jwt={jwt}"))
+        .body(Body::empty())
+        .unwrap();
+    let response = harness.app.oneshot(req).await.unwrap();
+
+    assert_eq!(response.status(), StatusCode::OK);
+    assert!(response
+        .headers()
+        .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
+        .is_none());
+    harness.upstream.verify().await;
+}
+
+// ---------------------------------------------------------------------------------------------
 // Sanity check that the harness itself doesn't silently no-op (mirrors ref-proxy's own
 // "does the state builder actually reach the mock servers" concern).
 // ---------------------------------------------------------------------------------------------
