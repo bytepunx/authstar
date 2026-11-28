@@ -1,12 +1,12 @@
 ---
 title: Portcullis configuration
-updated: 2026-11-10
+updated: 2026-11-28
 status: draft
 ---
 
 # Portcullis configuration
 
-The installation-wide upstreams portcullis reads from its signet bundle. Portcullis has no other configuration source: it holds one signet scope, `ns/authstar/sa/portcullis`, and reads every setting from that one bundle ([ADR 0014](../../design/adrs/0014-single-bundle-prefixed-tenant-keys.md)). The per-tenant keys (`tenants`, providers, cookies, JWT settings, and signing keys) are described in [Story 001](../../design/stories/proxy/001-configuration-and-secrets.md). This page lists the upstreams.
+The installation-wide upstreams portcullis reads from its signet bundle. Portcullis has no other configuration source: it holds one signet scope, `ns/authstar/sa/portcullis`, and reads every setting from that one bundle ([ADR 0014](../../design/adrs/0014-single-bundle-prefixed-tenant-keys.md)). The per-tenant keys (`tenants`, providers, cookies, JWT settings, and signing keys) are described in [Story 001](../../design/stories/proxy/001-configuration-and-secrets.md). This page lists the upstreams and the application settings it documents.
 
 ## Upstreams
 
@@ -38,3 +38,33 @@ lookoutUpstream:
 ```
 
 Without the key, portcullis logs `no lookoutUpstream configured in bundle — portcullis emits no analytics events` at `warn` when it starts, and chronicle's auth-funnel report stays empty.
+
+## Application settings
+
+These keys sit under one application, at `tenants.<tenant>.applications.<application>` in the bundle. The rest of an application's keys are in [Story 001](../../design/stories/proxy/001-configuration-and-secrets.md).
+
+### `websocket.idleTimeout`
+
+How long a WebSocket connection through portcullis may stay silent before portcullis closes it ([Story 011a](../../design/stories/proxy/011a-websocket-upgrade-and-passthrough.md)). Silent means no byte crossed in either direction. When the time passes, portcullis closes the client's connection and the upstream's together.
+
+| Property | Value |
+|----------|-------|
+| Type | Whole seconds, above zero |
+| Default | `300`, when `websocket` or `idleTimeout` is absent |
+| Scope | One application |
+| Validation | `0` is refused at startup, with an error naming the tenant and the application |
+
+```yaml
+tenants:
+  acme:
+    applications:
+      chat:
+        websocket:
+          idleTimeout: 600
+```
+
+Any byte resets the count, so WebSocket pings and pongs keep a connection open. Raise the value for an application whose clients stay silent longer than 300 seconds and send no pings. A load balancer in front of portcullis usually closes a silent connection sooner, often after 60 to 100 seconds. A client that pings within that limit also stays within portcullis's default.
+
+Each close is logged at `debug` as `websocket relay ended`, with `ended` set to `idle_timeout` and with `idle_timeout_secs`.
+
+The idle timeout is the only thing that closes an open connection that neither side closed. Portcullis checks auth once, at the handshake, so a connection stays open after its session expires or its user logs out ([ADR 0115](../../design/adrs/0115-an-open-websocket-through-portcullis-outlives-its-session-and-its-upstream.md)). An upstream that must stop serving a user who lost access has its client renew over HTTP. When a renewal fails, the upstream closes the connection.

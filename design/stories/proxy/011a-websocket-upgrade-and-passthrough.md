@@ -65,10 +65,13 @@ forwarding between client and upstream for the life of the connection.
 - [ ] No further authentication or authorization check is performed for the life of the
       connection — auth applies once, at handshake time, the same as the internal token's
       one-shot design intent (Story 010).
-- [ ] Portcullis enforces a configurable **idle timeout**: if no bytes are forwarded in either
+- [x] Portcullis enforces a configurable **idle timeout**: if no bytes are forwarded in either
       direction for the configured duration, portcullis closes the connection. This is a
       resource-protection measure at the proxy layer, independent of whatever timeout behavior
-      (if any) the upstream itself implements.
+      (if any) the upstream itself implements. The setting is the application's
+      `websocket.idleTimeout`, in whole seconds, default `300`; `0` is refused at startup
+      ([Portcullis configuration](../../../docs/operators/portcullis-configuration.md#websocketidletimeout)).
+      WebSocket pings and pongs are bytes, so they keep a connection open.
 - [ ] Either side closing its end of the connection propagates: portcullis closes the
       corresponding end of the other connection rather than leaving a half-open pair.
 
@@ -83,12 +86,20 @@ Story 016 already accepts for logout not retroactively invalidating an issued se
 an oversight. An application with a hard requirement to disconnect a session immediately on
 expiry or revocation would need its own active-connection tracking; that's out of scope here.
 
+[ADR 0115](../../adrs/0115-an-open-websocket-through-portcullis-outlives-its-session-and-its-upstream.md)
+records this as decided on TH-0105. A connection outlives the internal JWT of its handshake, the
+session JWT that authenticated it, and the user's logout. Portcullis closes it only when one side
+closes it or when it has been silent for `websocket.idleTimeout`. An upstream that must stop
+serving a user who lost access has its client renew over HTTP through portcullis at an interval.
+When a renewal fails, the upstream closes the connection.
+
 ---
 
 ## Notes
 
-- Idle timeout default and configurability live in the tenant's config section (Story 001) —
-  exact key name and default value not decided in this story.
+- The idle timeout is `websocket.idleTimeout`, default `300` seconds, set per application rather
+  than per tenant (S-0057). Applications behind one tenant differ in how long their clients stay
+  silent.
 - Sticky routing / connection affinity across portcullis replicas is not addressed here; each
   WebSocket connection is a single long-lived TCP connection to one portcullis instance for its
   duration, which needs no special handling as long as the upstream connection is also

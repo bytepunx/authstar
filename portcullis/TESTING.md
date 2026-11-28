@@ -35,10 +35,10 @@ cargo clippy --workspace --all-targets -- -D warnings
 ```
 
 **Test counts, all green** (as `cargo test --workspace -- --list` lists them):
-`authstar-config` 21 unit + 3 real-transport mTLS integration tests; `authstar-middleware` 88
-unit + 78 integration tests; `authstar-proxy` 9 unit + 32 integration tests
-(`integration_tests.rs` 9, `me_tests.rs` 6, `webhook_tests.rs` 6, `websocket_tests.rs` 11).
-**231 tests total.** Clean `cargo build --workspace` and clean `cargo clippy --workspace
+`authstar-config` 27 unit + 3 real-transport mTLS integration tests; `authstar-middleware` 88
+unit + 78 integration tests; `authstar-proxy` 11 unit + 36 integration tests
+(`integration_tests.rs` 9, `me_tests.rs` 6, `webhook_tests.rs` 6, `websocket_tests.rs` 15).
+**243 tests total.** Clean `cargo build --workspace` and clean `cargo clippy --workspace
 --all-targets -- -D warnings` (zero warnings, not just zero errors).
 
 ---
@@ -61,7 +61,7 @@ each made), this pass implements the full critical-path list end to end:
 | 009 — JWT verification | `kid`-selected key, issuer/audience/expiry checks, 30s leeway | Full — no rotation-overlap (see Judgment calls) |
 | 010 — Internal JWT generation | Allow/Deny/Unreachable three-way outcome, role merge, `enrichment_status`, 60s TTL | Full, with one documented policy simplification (fail-open only, see Judgment calls) |
 | 011 — HTTP reverse proxy | Method/header/body forwarding, hop-by-hop stripping, `X-Forwarded-*`, 502/504 mapping | Full, minus true streaming (buffers request/response bodies, matching ref-proxy's own behavior — see Judgment calls) |
-| 011a — WebSocket upgrade | The handshake's origin check and the gate's refusals of a handshake (S-0056); handshake forwarding with the internal JWT, non-101 relay, 502/504, byte passthrough both ways after the `101`, close of both sides together (S-0055). See "WebSocket handshake refusals" and "WebSocket handshake and passthrough" below | Partial — the idle timeout (S-0057) is still to come |
+| 011a — WebSocket upgrade | The handshake's origin check and the gate's refusals of a handshake (S-0056); handshake forwarding with the internal JWT, non-101 relay, 502/504, byte passthrough both ways after the `101`, close of both sides together (S-0055); the application's `websocket.idleTimeout`, and a busy connection outliving its tokens (S-0057). See "WebSocket handshake refusals", "WebSocket handshake and passthrough", and "WebSocket idle timeout and session end" below | Full |
 | 012 — Prefix route matching | Longest-prefix-wins, stable tie-break, path stripping | Full — story's own example table covered exactly |
 | 013 — Authentication gate | Tenant status check before application resolution, JWT verify, exempt check, enrichment branching | Full |
 | 014 — Browser/API detection | `Accept` header heuristic | Full — story's own test table covered exactly |
@@ -79,7 +79,7 @@ each made), this pass implements the full critical-path list end to end:
 | 026 — SES webhook passthrough | — | **Deferred** |
 | 027 — Batched usage reporting | — | **Deferred** |
 
-### Why the rest of 020, 021–027 (and 011a) are deferred
+### Why the rest of 020 and 021–027 are deferred
 
 Per the driving task's own priority list, these were explicitly lower priority than the critical
 path above, and every one of them is additive — a new reserved route proxied to a specific
@@ -101,9 +101,9 @@ machinery needs in place first. Concretely, what's missing to implement them:
   cookie flow and (025) prefix-based multi-backend routing analogous to what
   `authstar-proxy::proxy::routing` already does for tenant upstreams — architecturally
   straightforward given the existing `RouteResolver`, just not built.
-- **011a** (WebSocket): the handshake, the byte passthrough (S-0055), and the handshake's
-  refusals (S-0056) are built, see below. What is left is closing an idle connection at the
-  application's `websocket.idleTimeout` (S-0057), which wraps `relay`.
+
+011a is no longer deferred: the handshake, the byte passthrough (S-0055), the handshake's
+refusals (S-0056), and the idle timeout (S-0057) are built, see below.
 
 ### WebSocket handshake and passthrough (Story 011a, S-0055)
 
@@ -136,6 +136,43 @@ against a tungstenite upstream on another:
 Unit tests in `websocket.rs` run `relay` on `tokio::io::duplex` streams with a short grace: the
 reply to a close crosses before both end, a side that never ends is cut off after the grace, and
 an error on one side drops the other at once.
+
+### WebSocket idle timeout and session end (Story 011a, S-0057)
+
+`relay` notes when it last read a byte from either side. When the application's
+`websocket.idleTimeout` passes with no byte read, it drops both connections and logs
+`websocket relay ended` at `debug`, with `ended="idle_timeout"` and `idle_timeout_secs`. It reads
+no frame, so pings and pongs count as bytes. Auth is checked once, at the handshake: a busy
+connection outlives its tokens ([ADR 0115](../design/adrs/0115-an-open-websocket-through-portcullis-outlives-its-session-and-its-upstream.md)).
+
+The setting's tests are unit tests in `authstar-config`:
+
+| Case | Test |
+|---|---|
+| Default `300` with no `websocket` object, and with no `idleTimeout` key | `websocket_idle_timeout_defaults_to_300_without_the_object`, `websocket_idle_timeout_defaults_to_300_without_the_key` |
+| A given value, and signet's whole-number float (`120.0`) | `websocket_idle_timeout_takes_the_given_value`, `websocket_idle_timeout_parses_signets_whole_number_float` |
+| `0` refused at startup, naming the tenant and the application; `1` and absent pass | `websocket_idle_timeout_of_zero_is_refused_naming_tenant_and_application`, `websocket_idle_timeout_above_zero_or_absent_is_not_an_error` |
+
+Unit tests in `websocket.rs` run `relay` on `tokio::io::duplex` streams on tokio's paused clock
+(`test-util`), so they wait no real time:
+
+| Case | Test |
+|---|---|
+| A pair that sends nothing is dropped after the idle timeout, and both sides are released | `a_pair_that_sends_nothing_is_dropped_after_the_idle_timeout` |
+| Bytes one way, then the other, push the deadline back past several timeouts | `bytes_either_way_push_the_idle_timeout_back` |
+
+The tests in `tests/websocket_tests.rs` use real loopback sockets with an `idleTimeout` of 1
+second on real time, since real sockets and a paused clock do not mix:
+
+| Case | Test |
+|---|---|
+| A silent connection is closed on both sides at the timeout | `a_silent_connection_is_closed_on_both_sides_at_the_idle_timeout` |
+| Traffic client to upstream only, then upstream to client only, keeps it open past the timeout; silence then closes it | `traffic_one_way_then_the_other_keeps_a_connection_open` |
+| Pings and their pongs alone keep it open | `pings_and_pongs_alone_keep_a_connection_open` |
+| Through the real gate, a connection that carries traffic stays open past its session JWT's expiry (the gate then refuses the cookie with 401) and past its internal JWT's 60-second `exp`. The upstream got one internal JWT, and tower's `/enrich` was called once | `a_busy_connection_outlives_its_session_jwt_and_its_internal_jwt` |
+
+The last test waits about 62 seconds of real time, because the internal JWT's `exp` is wall-clock
+time. It is the longest test in the portcullis tier.
 
 ### Hosted upgrade page (ADR 0065, ADR 0066)
 

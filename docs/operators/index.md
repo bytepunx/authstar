@@ -22,6 +22,7 @@ One page per service lists every setting it reads, where it comes from, and its 
 | Stored configuration (signet) | chronicle | `clickhouseUrl`, `clickhouseUsername`, `clickhouseDatabase`, `towerBaseUrl`, `retentionMonths`, `maxDateRangeDays`, `queryTimeoutMs`, `rateLimitMax`, `rateLimitWindowMs` | [Settings](chronicle-configuration.md#settings) |
 | Stored secret (signet) | chronicle | `clickhousePassword`, `rabbitmqUrl` | [Settings](chronicle-configuration.md#settings) |
 | Stored configuration (signet) | portcullis | `webUpstream`, `towerUpstream`, `keepUpstream`, `lookoutUpstream` | [Upstreams](portcullis-configuration.md#upstreams) |
+| Stored configuration (signet), per application | portcullis | `websocket.idleTimeout` | [`websocket.idleTimeout`](portcullis-configuration.md#websocketidletimeout) |
 | Environment variable | web | `SIGNET_ADDR`, `SIGNET_NAMESPACE`, `SIGNET_TRUST_DOMAIN`, `SIGNET_SERVICE`; with no `SIGNET_ADDR`, `TOWER_BASE_URL`, `KEEP_BASE_URL`, `CHRONICLE_BASE_URL`, `INTERNAL_JWT_JWKS_URL` | [Web's backend URLs](#webs-backend-urls) |
 | Stored configuration (signet) | web | `towerBaseUrl`, `keepBaseUrl`, `chronicleBaseUrl`, `internalJwtJwksUrl` | [Web's backend URLs](#webs-backend-urls) |
 | Tenant setting (keep API) | keep | `paymentFailureAttempts` | [Keep's tenant billing settings](#keeps-tenant-billing-settings) |
