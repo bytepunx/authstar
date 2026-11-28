@@ -3,15 +3,18 @@ id: S-0057
 type: story
 nature: feature
 title: An idle WebSocket through portcullis closes at its application's websocket.idleTimeout, and an active one outlives its session
-status: ready
+status: in-progress
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:44:53Z
-updated: 2026-11-28T22:07:40Z
+updated: 2026-11-28T22:07:47Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:12Z
     by: alex
+  - to: in-progress
+    at: 2026-11-28T22:07:47Z
+    by: agent-S-0057
 tags: [portcullis]
 topics: [portcullis, rust, websocket, configuration]
 touches: [portcullis/crates/authstar-config/src/bundle.rs, portcullis/crates/authstar-config/src/validate.rs, portcullis/crates/authstar-middleware/src/state.rs, portcullis/crates/authstar-proxy/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/me_tests.rs, portcullis/crates/authstar-proxy/tests/webhook_tests.rs, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/crates/authstar-proxy/src/proxy/websocket.rs, design/adrs/0115-an-open-websocket-outlives-its-session-and-its-upstream-renews-over-http.md, design/adrs/README.md, docs/operators/portcullis-configuration.md, docs/operators/index.md, design/stories/proxy/011a-websocket-upgrade-and-passthrough.md, portcullis/TESTING.md]

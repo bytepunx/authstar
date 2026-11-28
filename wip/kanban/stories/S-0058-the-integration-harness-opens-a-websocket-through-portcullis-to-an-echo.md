@@ -3,15 +3,18 @@ id: S-0058
 type: story
 nature: feature
 title: The integration harness opens a WebSocket through portcullis to an echo upstream that verifies the internal JWT
-status: ready
+status: in-progress
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:45:02Z
-updated: 2026-11-28T22:07:40Z
+updated: 2026-11-28T22:07:47Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:12Z
     by: alex
+  - to: in-progress
+    at: 2026-11-28T22:07:47Z
+    by: agent-S-0058
 tags: [portcullis, integration]
 topics: [portcullis, websocket, integration, kluster, shell]
 touches: [integration/manifests/18-ws-echo.yaml, integration/scripts/ws-echo-upstream.mjs, scripts/kluster-deploy.sh, integration/scripts/deploy.sh, integration/scripts/deploy-local.sh, integration/config/authstar/portcullis.yaml, integration/scripts/scenario-golden-path.sh, integration/scripts/ws-client.mjs, integration/README.md]

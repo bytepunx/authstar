@@ -7,16 +7,8 @@ wip_limits:
   in-progress: 4
   review: 3
 order:
-  - S-0057
-  - S-0058
   - S-0059
 placed:
-  S-0057:
-    by: alex
-    at: 2026-11-28T04:54:16Z
-  S-0058:
-    by: alex
-    at: 2026-11-28T04:54:16Z
   S-0059:
     by: alex
     at: 2026-11-28T04:54:16Z
