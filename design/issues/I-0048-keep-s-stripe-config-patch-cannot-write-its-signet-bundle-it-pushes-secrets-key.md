@@ -2,12 +2,12 @@
 id: I-0048
 title: "Keep's stripe-config PATCH cannot write its signet bundle: it pushes secrets/<key>.yaml, which signet refuses for want of <namespace>/<service>/"
 class: defect
-status: open
+status: closed
 count: 1
 cost: 30m
 first_reported: 2026-11-28T00:17:57Z
 last_reported: 2026-11-28T00:17:57Z
-updated: 2026-11-28T01:23:13Z
+updated: 2026-11-28T04:16:47Z
 ---
 
 # I-0048 Keep's stripe-config PATCH cannot write its signet bundle: it pushes secrets/<key>.yaml, which signet refuses for want of <namespace>/<service>/
@@ -24,3 +24,4 @@ S-0007's golden-path step 4c, on kluster namespace s-0007 at 8c4c211, posted a S
 ## Remediation
 
 Story S-0052 remediates this issue, created from it at 2026-11-28T01:23:13Z.
+Closed 2026-11-28T04:16:47Z: Fixed by S-0052: keep's signet stripe-config store now writes secrets/<namespace>/<service>/<key>.yaml from keep's own SIGNET_NAMESPACE and SIGNET_SERVICE, the depth signetd requires, so the PATCH no longer answers 500. keep/spec/behavior/signet-stripe-config-store.spec.ts pins the path for set() and setPaymentFailureAttempts(). Golden-path step 4c sets the key through web's billing settings form again, and lib-secrets.sh no longer seeds it.
