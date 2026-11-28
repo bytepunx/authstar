@@ -2,12 +2,12 @@
 id: I-0053
 title: kluster-build.sh does not retry a base-image pull that fails on a DNS lookup (no such host), so a passing resolver outage fails a kluster deploy
 class: defect
-status: open
+status: closed
 count: 1
 cost: 20m
 first_reported: 2026-11-28T05:03:12Z
 last_reported: 2026-11-28T05:03:12Z
-updated: 2026-11-28T22:01:16Z
+updated: 2026-11-28T22:30:16Z
 ---
 
 # I-0053 kluster-build.sh does not retry a base-image pull that fails on a DNS lookup (no such host), so a passing resolver outage fails a kluster deploy
@@ -24,3 +24,4 @@ S-0043's review deploy into s-0043, at 997fddc, failed at build-portcullis with 
 ## Remediation
 
 Story S-0062 remediates this issue, created from it at 2026-11-28T22:01:16Z.
+Closed 2026-11-28T22:30:16Z: S-0062 (T-0258, 4a7ed87) added the resolver's failure lines (no such host, Temporary failure in name resolution, server misbehaving) to the transient pattern in scripts/kluster-build.sh, so a base-image pull that fails on a DNS lookup is retried within KLUSTER_BUILD_ATTEMPTS. The case 'DNS lookup fails (no such host), then a pass' in scripts/test-kluster-build.sh reproduces the instance: it failed against the old script and passes now.
