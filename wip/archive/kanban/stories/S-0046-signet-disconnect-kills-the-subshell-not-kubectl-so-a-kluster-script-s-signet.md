@@ -3,10 +3,10 @@ id: S-0046
 type: story
 nature: remediation
 title: signet_disconnect kills the subshell, not kubectl, so a kluster script's signet port-forward outlives it
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-11-27T23:23:53Z
-updated: 2026-11-28T04:36:05Z
+updated: 2026-11-28T05:02:33Z
 transitions:
   - to: ready
     at: 2026-11-28T04:09:59Z
@@ -20,6 +20,12 @@ transitions:
   - to: in-progress
     at: 2026-11-28T04:35:06Z
     by: flai
+  - to: review
+    at: 2026-11-28T04:54:54Z
+    by: agent-S-0046
+  - to: done
+    at: 2026-11-28T05:02:33Z
+    by: alex
 tags: [scripts, kluster, signet]
 topics: [kluster, testing]
 touches: [scripts/lib-kluster.sh, scripts/kluster-signet-forward.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/issues/I-0043-signet-disconnect-kills-the-subshell-not-kubectl-so-a-kluster-script-s-signet.md, design/issues/summary.md, design/issues/I-0051-tower-stalls-on-post-identities-resolve-after-its-post-provisioning-restart-so.md]
@@ -30,19 +36,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 619
+  seconds: 1809
   priced_by: harness
   turns:
     - day: 2026-11-28
-      ceremony: 1
-      work: 64
+      ceremony: 5
+      work: 224
   models:
     - model: claude-opus-5-5
-      input: 172
-      output: 27367
-      cache_read: 12271092
-      cache_write: 193352
-      cost: 4.4976
+      input: 504
+      output: 49765
+      cache_read: 51923667
+      cache_write: 283212
+      cost: 13.5963
   strategic:
     - kind: planner
       seconds: 111
@@ -55,15 +61,15 @@ usage:
           cache_write: 224636
           cost: 2.1529
     - kind: orchestrator
-      seconds: 99
+      seconds: 114
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 68
-          output: 525
-          cache_read: 2126439
-          cache_write: 284704
-          cost: 2.6476
+          input: 76
+          output: 578
+          cache_read: 2428176
+          cache_write: 325535
+          cost: 3.0194
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 4m
@@ -133,3 +139,7 @@ Forecast. `flai forecast` gave 52m (345 s per unit of size over 3 done remediati
 
 Cost of delay. `flai cod` gave 10.00 USD a week, from flai's input of 4m lost per 168h cycle at 150 USD an hour. It stands. Each deploy and teardown leaks one process, and nothing fails yet.
 - 2026-11-28T04:35:06Z: moved to in-progress: flai serve's checks of S-0046 against its kluster namespace ended failed, at the check golden-path, at commit c3a77f6de8e5
+
+### Removals kept
+
+- `system-flow.yaml`, kept by alex at 2026-11-28T05:02:33Z: the scripts tier's paths line is replaced by a superset: every path main lists plus scripts/kluster-signet-forward.test.sh

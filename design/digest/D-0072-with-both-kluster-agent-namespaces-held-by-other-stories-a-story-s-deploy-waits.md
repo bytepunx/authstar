@@ -2,14 +2,14 @@
 id: D-0072
 title: "With both kluster agent namespaces held by other stories, a story's deploy waits without bound, since review frees none: close a fix on its dry-run test and leave the live report to the review deploy and the acceptance teardown"
 kind: decision
-sources: [S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228]
+sources: [S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228, S-0037, T-0204]
 topics: [kluster, integration, testing, workflow]
 paths: [scripts/kluster-teardown.sh, scripts/kluster-teardown.test.sh, integration/README.md, integration/scripts/scenario-golden-path.sh]
 date: 2026-11-27
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0012, S-0048, S-0052, T-0081, T-0228]
+cited: [S-0012, S-0037, S-0043, S-0048, S-0052, T-0081, T-0228]
 ---
 
 # D-0072 With both kluster agent namespaces held by other stories, a story's deploy waits without bound, since review frees none: close a fix on its dry-run test and leave the live report to the review deploy and the acceptance teardown
@@ -26,4 +26,6 @@ S-0010 did the same for a live criterion, not only an issue's fix. On TH-0043 th
 
 S-0052 did the same for its live criterion. Its narrative records: "T-0228 closed without the live kluster run, and criterion 2 is left unticked with the reason in S-0052's Notes. kluster_deploy refused a namespace because S-0032 and S-0037 hold both agent namespaces, and review frees neither. This follows D-0072 (S-0028, S-0031, S-0010)." Its keep fix was proven by `keep/spec/behavior/signet-stripe-config-store.spec.ts`, which pins the path, without a cluster (D-0084). The operator accepted S-0052 on 2026-11-28.
 
-Source: S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228.
+S-0037 had a namespace, and its T-0204 passed the deploy and golden path live on s-0037 at 43f0372. Its redeploy at the branch's head then queued behind other jobs. Its narrative records: "Moved to review without the head redeploy. Job S-0037-deploy-20261128T043328Z sat two jobs back in the kluster queue for over ten minutes. The head differs from the verified 43f0372 only by a clean rebase onto other stories' accepted work, and the close-out passed at head. The review deploy gives the live check at head (D-0072)." The review deploy passed at head, and the operator accepted S-0037 on 2026-11-28. So a live proof at an earlier commit, with only a clean rebase since, lets the story go to review without waiting on a queued redeploy. Acceptance still needs the checks passed at head (D-0057).
+
+Source: S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228, S-0037, T-0204.

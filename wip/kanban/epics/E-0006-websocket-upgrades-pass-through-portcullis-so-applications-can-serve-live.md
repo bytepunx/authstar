@@ -3,11 +3,17 @@ id: E-0006
 type: epic
 nature: feature
 title: WebSocket upgrades pass through portcullis so applications can serve live connections
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-11-28T03:47:49Z
-updated: 2026-11-28T04:53:56Z
-transitions: []
+updated: 2026-11-28T04:54:19Z
+transitions:
+  - to: ready
+    at: 2026-11-28T04:54:11Z
+    by: alex
+  - to: in-progress
+    at: 2026-11-28T04:54:19Z
+    by: agent-S-0055
 tags: []
 touches: [portcullis]
 usage:
@@ -15,16 +21,26 @@ usage:
   seconds: 0
   models: []
   strategic:
-    - kind: orchestrator
-      seconds: 117
+    - kind: planner
+      seconds: 533
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 74
-          output: 502
-          cache_read: 2400632
-          cache_write: 293672
-          cost: 2.9315
+          input: 169
+          output: 53389
+          cache_read: 13531397
+          cache_write: 301479
+          cost: 5.737
+    - kind: orchestrator
+      seconds: 162
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 102
+          output: 709
+          cache_read: 3412977
+          cache_write: 457962
+          cost: 4.2086
 cost_of_delay:
   inputs:
     revenue_per_week: 0
@@ -70,3 +86,5 @@ A decision spotter needs: story 011a says a connection is not closed when the se
 Spotter's working assumption is the second.
 
 Out of scope, though spotter noticed each as a gap: a Rust client library for verifying the internal JWT (spotter verifies it with its own code), an `aud` claim on the internal JWT, and the `/_authstar/me/account` endpoint.
+- 2026-11-28T04:54:11Z: moved to ready: follows S-0055, which moved to ready
+- 2026-11-28T04:54:19Z: moved to in-progress: follows S-0055, which moved to in-progress

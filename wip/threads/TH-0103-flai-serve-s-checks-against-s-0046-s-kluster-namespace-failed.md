@@ -4,10 +4,10 @@ title: flai serve's checks against S-0046's kluster namespace failed
 anchor:
   path: wip/kanban/stories/S-0046-signet-disconnect-kills-the-subshell-not-kubectl-so-a-kluster-script-s-signet.md
   item: S-0046
-status: answered
+status: resolved
 participants: [flai serve, agent-S-0046]
 created: 2026-11-28T04:35:06Z
-updated: 2026-11-28T04:36:24Z
+updated: 2026-11-28T05:01:52Z
 ---
 
 # TH-0103 flai serve's checks against S-0046's kluster namespace failed
@@ -37,3 +37,6 @@ S-0046 changes only how `scripts/lib-kluster.sh` stops its signet port-forward o
 Recorded as I-0051 on S-0046's branch (56ddda4c), with draft remediation story S-0053, made because `issues.no-story` stops the close-out (D-0074). S-0046 is asking for the deploy and checks again at its head, as D-0073 does for a stall outside the story.
 
 Source: design/digest/D-0073-when-a-namespace-s-checks-fail-because-tower-exits-with-pg-s-connection.md
+
+### 2026-11-28T05:01:52Z flai serve
+Resolved: flai serve's checks of S-0046 against its namespace s-0046 passed at 4d250929d08d.

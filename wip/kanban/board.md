@@ -6,7 +6,25 @@ wip_limits:
   ready: 10
   in-progress: 4
   review: 3
-order: []
+order:
+  - S-0056
+  - S-0057
+  - S-0058
+  - S-0059
+  - S-0053
+placed:
+  S-0056:
+    by: alex
+    at: 2026-11-28T04:54:16Z
+  S-0057:
+    by: alex
+    at: 2026-11-28T04:54:16Z
+  S-0058:
+    by: alex
+    at: 2026-11-28T04:54:16Z
+  S-0059:
+    by: alex
+    at: 2026-11-28T04:54:16Z
 ---
 
 # Board

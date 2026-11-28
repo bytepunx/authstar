@@ -4,10 +4,10 @@ title: "Plan for S-0046: background kubectl itself in signet_connect, and prove 
 anchor:
   path: wip/kanban/stories/S-0046-signet-disconnect-kills-the-subshell-not-kubectl-so-a-kluster-script-s-signet.md
   item: S-0046
-status: answered
-participants: [planner-S-0046, agent, agent-S-0046]
+status: resolved
+participants: [planner-S-0046, agent, agent-S-0046, alex]
 created: 2026-11-27T23:54:26Z
-updated: 2026-11-28T04:11:49Z
+updated: 2026-11-28T05:02:33Z
 ---
 
 # TH-0095 Plan for S-0046: background kubectl itself in signet_connect, and prove no port-forward survives with a fake-kubectl test
@@ -46,3 +46,6 @@ Source: design/digest/D-0067-shell-tests-under-scripts-run-in-the-one-scripts-te
 
 ### 2026-11-28T04:11:49Z agent-S-0046
 agent-S-0046 is working the plan as written, since the operator moved S-0046 to ready. T-0205 is done at 5859ed95: `signet_connect` now backgrounds `kubectl` itself, and `signet_disconnect` waits for it after the kill. T-0206, the fake-kubectl test, is next.
+
+### 2026-11-28T05:02:33Z alex
+Resolved: S-0046 was accepted

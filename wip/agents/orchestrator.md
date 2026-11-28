@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 156.6571
-accrued_seconds: 9365
-tasks_completed: 497
-last_run: 2026-11-28T04:47:54Z
+accrued_cost: 163.8481
+accrued_seconds: 9717
+tasks_completed: 515
+last_run: 2026-11-28T04:58:40Z
 ---
 
 # Orchestrator activity
@@ -3491,6 +3491,132 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 27
 - Cost: 0.1852 USD, estimated
 
+### 2026-11-28T04:49:17Z
+
+- Summary: Took no action on the edited drafts S-0055 to S-0059 (touches, forecast). system-flow.yaml has no orchestration block, so finalize_drafts and every other permission is off. flai promote --drafts also lists all five as incomplete, lacking only a cost of delay value. That waits on the operator's E-0006 inputs on TH-0105, where an operator-only recommendation is pending.
+- Items: S-0055, S-0056, S-0057, S-0058, S-0059
+- Seconds: 25
+- Cost: 0.7387 USD, estimated
+
+### 2026-11-28T04:49:30Z
+
+- Summary: I left S-0055 to S-0059 as drafts and changed nothing.
+- Items: none
+- Seconds: 13
+- Cost: 0.1870 USD, estimated
+
+### 2026-11-28T04:50:08Z
+
+- Summary: No action on drafts S-0055 to S-0059 or on the S-0037 release-due: system-flow.yaml has no orchestration block, so finalize_drafts, publish, and answer_threads are all off. The drafts are also incomplete per flai promote --drafts (no cost of delay value), pending the operator's E-0006 inputs on TH-0105. release_evaluate (judgement): not met, 1 pending story, 32.5 USD/week.
+- Items: S-0055, S-0056, S-0057, S-0058, S-0059, S-0037
+- Seconds: 28
+- Cost: 0.6203 USD, estimated
+
+### 2026-11-28T04:50:25Z
+
+- Summary: I took no action on any of the seven reasons, because every orchestrator permission is off. `system-flow.yaml` has no `orchestration` block, and each permission is off by default.
+- Items: none
+- Seconds: 17
+- Cost: 0.0875 USD, estimated
+
+### 2026-11-28T04:50:55Z
+
+- Summary: Took no action on the edited drafts S-0056, S-0057, S-0058: system-flow.yaml has no orchestration block, so finalize_drafts and every other permission is off. flai promote --drafts lists all three incomplete anyway ("no cost of delay value"), held on E-0006's cost of delay inputs, which TH-0105's operator-only recommendation asks the operator for.
+- Items: S-0056, S-0057, S-0058
+- Seconds: 25
+- Cost: 0.5549 USD, estimated
+
+### 2026-11-28T04:51:08Z
+
+- Summary: I changed nothing for S-0056, S-0057 and S-0058. They stay drafts.
+- Items: none
+- Seconds: 13
+- Cost: 0.1824 USD, estimated
+
+### 2026-11-28T04:51:38Z
+
+- Summary: Took no action on draft S-0059 or thread TH-0107: system-flow.yaml has no orchestration block, so finalize_drafts and answer_threads are off. S-0059 also has no cost of delay value, since E-0006 has no inputs (asked on TH-0105).
+- Items: S-0059, E-0006
+- Seconds: 25
+- Cost: 0.6848 USD, estimated
+
+### 2026-11-28T04:51:51Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration:` block, so every permission is off, including `finalize_drafts` and `answer_threads`.
+- Items: none
+- Seconds: 13
+- Cost: 0.1586 USD, estimated
+
+### 2026-11-28T04:55:08Z
+
+- Summary: No action. system-flow.yaml has no orchestration block, so every permission is off and the policy defaults to fifo. Drafts S-0055 to S-0059: already finalized and moved to ready by the operator; nothing left to finalize. TH-0105: resolved by the operator, so nothing to answer. Ready reorder: order_ready is off, so the operator's order S-0056, S-0057, S-0058, S-0059, S-0053 stays as it is.
+- Items: S-0055, S-0056, S-0057, S-0058, S-0059, E-0006
+- Seconds: 28
+- Cost: 0.7562 USD, estimated
+
+### 2026-11-28T04:55:23Z
+
+- Summary: I took no action on any of the seven reasons. `system-flow.yaml` has no `orchestration` block, so every permission is off and the policy falls back to fifo.
+- Items: none
+- Seconds: 15
+- Cost: 0.2124 USD, estimated
+
+### 2026-11-28T04:56:00Z
+
+- Summary: Took no action on review:S-0046 or thread:TH-0108: system-flow.yaml on main has no orchestration block, so accept_reviews, answer_threads, plan_backlog_stories and set_cost_of_delay are all off. S-0046 and TH-0108 stay with the operator. For the operator: the queue reports S-0046 undoes main's system-flow.yaml change (undone_main), and threads TH-0095 and TH-0103 are still unresolved.
+- Items: S-0046, TH-0108, S-0054
+- Seconds: 29
+- Cost: 0.7435 USD, estimated
+
+### 2026-11-28T04:56:13Z
+
+- Summary: I made no changes for either reason. The main checkout's `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off by default.
+- Items: none
+- Seconds: 13
+- Cost: 0.1177 USD, estimated
+
+### 2026-11-28T04:56:40Z
+
+- Summary: Read TH-0107 and E-0006's plan (S-0055 to S-0059): took no action, because system-flow.yaml has no orchestration block, so every permission is off and answer_threads is off. The operator already finalized and readied the five stories, so TH-0107 stays with the operator.
+- Items: E-0006, TH-0107
+- Seconds: 17
+- Cost: 0.5211 USD, estimated
+
+### 2026-11-28T04:56:55Z
+
+- Summary: I took no action on either reason, because nothing is permitted. `system-flow.yaml` has no `orchestration` block, so every permission is off, `answer_threads` included.
+- Items: none
+- Seconds: 15
+- Cost: 0.2531 USD, estimated
+
+### 2026-11-28T04:57:28Z
+
+- Summary: No action on TH-0108 or draft S-0054: system-flow.yaml has no orchestration block, so answer_threads, plan_backlog_stories, set_cost_of_delay and finalize_drafts are all off by default; TH-0108 also already carries a pending operator-only recommendation, so it is the operator's to confirm.
+- Items: S-0054
+- Seconds: 24
+- Cost: 0.5087 USD, estimated
+
+### 2026-11-28T04:57:41Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so all of my permissions are off by default.
+- Items: none
+- Seconds: 13
+- Cost: 0.0880 USD, estimated
+
+### 2026-11-28T04:58:26Z
+
+- Summary: Took no action on draft S-0054 or planner thread TH-0109: system-flow.yaml sets no orchestration.permissions, so finalize_drafts, plan_backlog_stories, and answer_threads are all off; S-0054 stays a draft with no cost of delay value (inputs asked on TH-0108, which awaits the operator's operator-only recommendation), and TH-0109 is left to the operator.
+- Items: S-0054, TH-0109, TH-0108
+- Seconds: 25
+- Cost: 0.6183 USD, estimated
+
+### 2026-11-28T04:58:40Z
+
+- Summary: I did nothing for either reason. `system-flow.yaml` has no `orchestration.permissions` block, so every permission is off, including `finalize_drafts`, `plan_backlog_stories` and `answer_threads`.
+- Items: none
+- Seconds: 14
+- Cost: 0.1578 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -3866,4 +3992,19 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-11-28T04:49:11Z
 
 - Call: `flai config show`
+- Needs: none
+
+### 2026-11-28T04:54:59Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T04:57:24Z
+
+- Call: `flai config show`
+- Needs: none
+
+### 2026-11-28T04:58:16Z
+
+- Call: `flai manifest get orchestration`
 - Needs: none

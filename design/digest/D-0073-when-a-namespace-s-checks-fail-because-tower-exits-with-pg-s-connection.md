@@ -9,7 +9,7 @@ date: 2026-11-27
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0046, TH-0103]
 ---
 
 # D-0073 When a namespace's checks fail because tower exits with pg's 'Connection terminated unexpectedly', the cause is tower's unhandled pg 'error' event (I-0046), outside the story: record an instance and redeploy at the same head

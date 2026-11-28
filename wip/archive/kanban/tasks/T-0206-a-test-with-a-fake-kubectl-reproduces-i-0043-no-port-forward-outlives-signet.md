@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 30
-      output: 4795
-      cache_read: 2149950
-      cache_write: 33876
-      cost: 0.788
+      input: 21
+      output: 2044
+      cache_read: 2133121
+      cache_write: 11635
+      cost: 0.5586
 ---
 # T-0206 A test with a fake kubectl reproduces I-0043: no port-forward outlives signet_disconnect
 

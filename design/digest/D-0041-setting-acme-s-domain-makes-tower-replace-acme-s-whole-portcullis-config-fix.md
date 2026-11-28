@@ -9,7 +9,7 @@ date: 2026-11-13
 status: absorbed
 absorbed_by: "design/stories/tower/012-tenant-creation-and-provisioning.md#provisioning-sequence"
 asked_again: []
-cited: []
+cited: [T-0247]
 ---
 
 # D-0041 Setting acme's domain makes tower replace acme's whole portcullis config: fix tower, or work around it in the harness: 1

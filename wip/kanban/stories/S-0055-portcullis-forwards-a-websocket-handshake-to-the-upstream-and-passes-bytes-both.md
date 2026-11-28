@@ -3,15 +3,18 @@ id: S-0055
 type: story
 nature: feature
 title: portcullis forwards a WebSocket handshake to the upstream and passes bytes both ways after its 101
-status: ready
+status: in-progress
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:44:15Z
-updated: 2026-11-28T04:54:16Z
+updated: 2026-11-28T04:55:19Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:11Z
     by: alex
+  - to: in-progress
+    at: 2026-11-28T04:54:19Z
+    by: agent-S-0055
 tags: [portcullis]
 topics: [portcullis, rust, websocket]
 touches: [portcullis/crates/authstar-proxy/src/proxy/mod.rs, portcullis/crates/authstar-proxy/src/proxy/websocket.rs, portcullis/crates/authstar-proxy/Cargo.toml, portcullis/Cargo.lock, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/TESTING.md, design/tech/tech-stack.md]
@@ -26,19 +29,19 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 10
+      seconds: 15
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 7
-          output: 39
-          cache_read: 206056
-          cache_write: 24685
-          cost: 0.2511
+          input: 10
+          output: 57
+          cache_read: 308340
+          cache_write: 38474
+          cost: 0.3771
 cost_of_delay:
   value: 504.2
-  by: alex
-  at: 2026-11-28T04:54:06Z
+  by: planner-E-0006
+  at: 2026-11-28T04:55:09Z
 forecast:
   duration: 2h
   delivery: 2026-12-10T11:12:00Z
@@ -96,5 +99,5 @@ Touches, and where each came from:
 
 Figures:
 
-- Forecast: `flai forecast` gave 34m, 154 s per unit of size over 7 done large feature stories, times size 13. It is raised to 2h: the upgrade path is new code beside the buffered proxy, on hyper's upgrade API, and each of four tasks runs real-socket tests. Delivery moved by the same 1h26m.
-- Cost of delay: no value yet. E-0006 has no cost of delay inputs, so `flai cod` cannot work one out; they are asked on TH-0105.
+- Forecast: `flai forecast` gave 34m, 154 s per unit of size over 7 done large feature stories, times size 13. It is raised to 2h: the upgrade path is new code beside the buffered proxy, on hyper's upgrade API, and each of four tasks runs real-socket tests. flai plays the delivery out from the pull order.
+- Cost of delay: 504.20 USD a week, as the operator set it on TH-0105: `flai cod`'s share of E-0006's 2000 USD-a-week penalty by forecast (2h of 7h56m). It stands.

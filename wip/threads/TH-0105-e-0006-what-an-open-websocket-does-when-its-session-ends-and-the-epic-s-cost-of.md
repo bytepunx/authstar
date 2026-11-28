@@ -4,10 +4,10 @@ title: "E-0006: what an open WebSocket does when its session ends, and the epic'
 anchor:
   path: wip/kanban/epics/E-0006-websocket-upgrades-pass-through-portcullis-so-applications-can-serve-live.md
   item: E-0006
-status: open
-participants: [planner-E-0006, agent]
+status: resolved
+participants: [planner-E-0006, agent, alex]
 created: 2026-11-28T04:44:36Z
-updated: 2026-11-28T04:45:33Z
+updated: 2026-11-28T04:54:11Z
 ---
 
 # TH-0105 E-0006: what an open WebSocket does when its session ends, and the epic's cost of delay inputs
@@ -50,3 +50,9 @@ For the operator alone: the second is a cost of delay input. It is also what hol
 For the operator alone: flai serve does not confirm this after orchestration.permissions.confirm_after.
 
 Source: design/stories/proxy/011a-websocket-upgrade-and-passthrough.md
+
+### 2026-11-28T04:54:06Z alex
+Recorded for the operator, who answered in the managing session on 2026-11-28: (1) take the recommendation: portcullis keeps a connection open after its session ends, the upstream makes its client renew over HTTP and closes a connection whose renewal fails; S-0057 records it in an ADR and S-0059 documents it. (2) E-0006's cost of delay is 2000 USD a week, set as penalty_per_week 2000 and revenue_per_week 0 (commit c185c28f), not the 100 recommended. Each story's value is flai cod's share of that.
+
+### 2026-11-28T04:54:11Z alex
+Resolved: the operator answered both questions on 2026-11-28; inputs set and stories valued

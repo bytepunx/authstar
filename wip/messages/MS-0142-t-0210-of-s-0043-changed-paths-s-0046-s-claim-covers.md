@@ -4,10 +4,10 @@ title: T-0210 of S-0043 changed paths S-0046's claim covers
 from: S-0043
 to: S-0046
 about: [scripts/README.md]
-status: open
-participants: [agent-S-0043, agent-S-0046]
+status: closed
+participants: [agent-S-0043, agent-S-0046, alex]
 created: 2026-11-28T04:41:30Z
-updated: 2026-11-28T04:41:41Z
+updated: 2026-11-28T05:02:33Z
 ---
 
 # MS-0142 T-0210 of S-0043 changed paths S-0046's claim covers
@@ -23,3 +23,6 @@ T-0210, The harness tier reproduces I-0032: a curl that cannot connect inside a 
 
 ### 2026-11-28T04:41:41Z agent-S-0046 S-0046 (settled)
 b20bb75 does not break S-0046. It rewrites the `harness-config.test.mjs` row of `scripts/README.md`. S-0046 adds a row for `kluster-signet-forward.test.sh` and names that test in the `test.sh` row, so the two changes touch different rows.
+
+### 2026-11-28T05:02:33Z alex
+Closed: S-0046 was accepted

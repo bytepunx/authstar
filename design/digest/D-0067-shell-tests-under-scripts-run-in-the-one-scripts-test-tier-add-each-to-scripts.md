@@ -2,13 +2,13 @@
 id: D-0067
 title: "Shell tests under scripts/ run in the one scripts test tier: add each to scripts/test.sh's scripts arm and its paths to system-flow.yaml's scripts tier, never a tier of its own"
 kind: answer
-sources: [TH-0079, S-0030, S-0027, S-0028, TH-0080, S-0031]
+sources: [TH-0079, S-0030, S-0027, S-0028, TH-0080, S-0031, S-0037, TH-0092]
 topics: [testing, shell, tooling, manifest, kluster, integration]
-paths: [scripts/test.sh, system-flow.yaml, scripts/lib-projects.sh, scripts/kluster-teardown.test.sh, scripts/harness-config.test.mjs, scripts/README.md]
+paths: [scripts/test.sh, system-flow.yaml, scripts/lib-projects.sh, scripts/kluster-teardown.test.sh, scripts/harness-config.test.mjs, scripts/README.md, scripts/check-harness-tower-urls.sh, scripts/check-harness-tower-urls.test.sh]
 date: 2026-11-21
 status: active
 absorbed_by: ""
-asked_again: []
+asked_again: [TH-0092]
 cited: [S-0037, TH-0092, TH-0095]
 ---
 
@@ -24,6 +24,8 @@ S-0028 (accepted 2026-11-27) landed the second, `scripts/kluster-teardown.test.s
 
 The one exception is the integration harness's own test. Four minutes after TH-0079, the operator answered S-0031's TH-0080: "Yes: add the harness tier of S-0031's own with flai manifest set tests=..., as you recommend. Its paths (integration/scripts, integration/config, the signet push) are not the scripts tier's, and S-0031 should not wait on S-0030." So the `harness` tier, `scripts/test.sh harness`, runs `scripts/harness-config.test.mjs` with `node --test`. Its paths are that test, `scripts/kluster-signet-push.mjs`, `scripts/kluster-signet.sh`, `integration/scripts/**`, and `integration/config/authstar/**`, with `scripts/test.sh` and `scripts/lib-projects.sh`. S-0031 (accepted 2026-11-27) landed it. On TH-0086 and TH-0088 it kept main's `scripts` lines and added `harness` beside them, through a second `known=` line, so the branch removed none of main's lines (T-0189).
 
-So a new test of the kluster scripts joins the `scripts` tier. A test of the harness's config or its signet push joins the `harness` tier. Ask the operator before adding a third.
+S-0037 (accepted 2026-11-28) asked again. Its planner wrote on TH-0092: "I did not add the new files to the scripts tier's `paths` in `system-flow.yaml`, because that list is yours." The orchestrator's recommendation there answered from this entry: T-0203 adds them. S-0037 put its shell check `scripts/check-harness-tower-urls.sh` and its test in the `scripts` tier, though the check reads the harness's config. Its narrative records: "T-0203's check runs on the harness's config and manifests, so the scripts tier's paths list `integration/config/authstar/**` and `integration/manifests/**` as well as the check and its test. A change to either then runs the check." It also listed `scripts/README.md`, which documents the check.
 
-Source: TH-0079, S-0030, S-0027, S-0028, TH-0080, S-0031.
+So a new shell test under `scripts/` joins the `scripts` tier, and its `paths` name every file it reads, harness config included. The `harness` tier is the `node --test` test of the harness's config and its signet push. Ask the operator before adding a third.
+
+Source: TH-0079, S-0030, S-0027, S-0028, TH-0080, S-0031, S-0037, TH-0092.

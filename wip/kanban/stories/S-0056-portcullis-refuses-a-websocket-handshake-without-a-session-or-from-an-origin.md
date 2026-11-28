@@ -7,7 +7,7 @@ status: ready
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:44:26Z
-updated: 2026-11-28T04:54:16Z
+updated: 2026-11-28T04:55:20Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:12Z
@@ -26,19 +26,19 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 19
+      seconds: 24
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 11
-          output: 69
-          cache_read: 354392
-          cache_write: 46446
-          cost: 0.4361
+          input: 14
+          output: 87
+          cache_read: 456676
+          cache_write: 60235
+          cost: 0.5621
 cost_of_delay:
   value: 252.1
-  by: alex
-  at: 2026-11-28T04:54:06Z
+  by: planner-E-0006
+  at: 2026-11-28T04:55:09Z
 forecast:
   duration: 1h
   delivery: 2026-12-02T20:07:00Z
@@ -97,4 +97,4 @@ Touches, and where each came from:
 Figures:
 
 - Forecast: `flai forecast` gave 29m, 154 s per unit of size over 8 done feature stories, times size 11. It is raised to 1h: the code is small, but T-0239 drives eight cases through the gate with zero-request expectations. flai plays the delivery out from the pull order.
-- Cost of delay: no value yet. E-0006 has no cost of delay inputs, so `flai cod` cannot work one out; they are asked on TH-0105.
+- Cost of delay: 252.10 USD a week, as the operator set it on TH-0105: `flai cod`'s share of E-0006's 2000 USD-a-week penalty by forecast (1h of 7h56m). It stands.

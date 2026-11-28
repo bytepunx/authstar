@@ -7,7 +7,7 @@ status: ready
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:45:02Z
-updated: 2026-11-28T04:54:16Z
+updated: 2026-11-28T04:55:20Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:12Z
@@ -27,19 +27,19 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 18
+      seconds: 23
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 10
-          output: 66
-          cache_read: 354390
-          cache_write: 46446
-          cost: 0.4361
+          input: 13
+          output: 84
+          cache_read: 456674
+          cache_write: 60235
+          cost: 0.5621
 cost_of_delay:
   value: 756.3
-  by: alex
-  at: 2026-11-28T04:54:07Z
+  by: planner-E-0006
+  at: 2026-11-28T04:55:10Z
 forecast:
   duration: 3h
   delivery: 2026-12-28T20:37:00Z
@@ -97,4 +97,4 @@ Touches, and where each came from:
 Figures:
 
 - Forecast: `flai forecast` gave 36m, 154 s per unit of size over 7 done large feature stories, times size 14. It is raised to 3h: the upstream hand-rolls the WebSocket handshake and an ES256 check against the JWKS, and each kluster deploy and checks run takes minutes, with the harness's record of live-only failures (the TH-0047 domain patch among them). flai plays the delivery out from the pull order.
-- Cost of delay: no value yet. E-0006 has no cost of delay inputs, so `flai cod` cannot work one out; they are asked on TH-0105.
+- Cost of delay: 756.30 USD a week, as the operator set it on TH-0105: `flai cod`'s share of E-0006's 2000 USD-a-week penalty by forecast (3h of 7h56m). It stands.

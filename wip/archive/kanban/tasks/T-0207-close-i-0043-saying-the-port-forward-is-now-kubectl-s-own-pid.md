@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 2
-      output: 366
-      cache_read: 164027
-      cache_write: 2585
-      cost: 0.0601
+      output: 156
+      cache_read: 162743
+      cache_write: 888
+      cost: 0.0426
 ---
 # T-0207 Close I-0043 saying the port-forward is now kubectl's own PID
 

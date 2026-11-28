@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 7
-      output: 1180
-      cache_read: 529144
-      cache_write: 8338
-      cost: 0.1939
+      input: 5
+      output: 503
+      cache_read: 525002
+      cache_write: 2864
+      cost: 0.1375
 ---
 # T-0205 signet_connect backgrounds kubectl itself, so signet_disconnect stops the port-forward and reaps it
 

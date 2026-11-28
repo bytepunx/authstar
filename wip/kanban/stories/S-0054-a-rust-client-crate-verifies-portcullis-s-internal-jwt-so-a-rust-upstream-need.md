@@ -6,15 +6,38 @@ title: A Rust client crate verifies portcullis's internal JWT, so a Rust upstrea
 status: backlog
 owner: alex
 created: 2026-11-28T04:41:26Z
-updated: 2026-11-28T04:41:26Z
+updated: 2026-11-28T04:57:26Z
 transitions: []
-tags: [clients]
+tags: [clients, rust]
+topics: [jwt, documentation]
+touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/claims.rs, clients/rust/src/error.rs, clients/rust/src/verify.rs, clients/rust/src/keys.rs, clients/rust/src/jwks.rs, clients/rust/src/axum.rs, clients/rust/tests/portcullis_tokens.rs, clients/rust/tests/axum_layer.rs, system-flow.yaml, scripts/test.sh, scripts/install.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/README.md, docs/developers/index.md, docs/README.md, design/tech/tech-stack.md, design/system/overview.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 63
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 38
+          output: 249
+          cache_read: 1222838
+          cache_write: 157832
+          cost: 1.4988
 draft: true
+forecast:
+  duration: 1h30m
+  delivery: 2026-12-12T02:53:00Z
+  basis: "flai forecast's 1h15m (154 s per unit of size over 7 done large feature stories, times size 29), raised 15m for the first cold build of portcullis's middleware as the crate's dev-dependency; delivery as flai played out the pull order, 19th behind 21 stories."
+  by: planner-S-0054
+  at: 2026-11-28T04:57:26Z
 ---
 # S-0054 A Rust client crate verifies portcullis's internal JWT, so a Rust upstream need not hand-roll it
 
@@ -35,6 +58,12 @@ The crate lives under `clients/rust/`, beside `clients/typescript/`, as `clients
 - [ ] `clients/README.md` and the application-developer documentation show a Rust upstream verifying the token with the crate
 
 ## Tasks
+- T-0252 clients/rust's crate verifies an internal JWT against keys the caller supplies and returns typed claims
+- T-0253 The Rust crate fetches a tenant's JWKS over HTTPS, caches it, and fetches again on an unknown kid
+- T-0254 The Rust crate's tests verify tokens minted by portcullis's own sign_internal, so the two cannot drift unnoticed
+- T-0255 The Rust crate's axum feature verifies the Bearer token in a tower layer and hands the claims to the handler, 401 otherwise
+- T-0256 clients/rust is a sub-project with a test tier flai test runs, and CI builds it on stable and its rust-version
+- T-0257 clients/README.md and the application-developer guide show a Rust upstream verifying the token, and tech-stack.md records the crate's dependencies
 
 ## Notes
 
@@ -43,3 +72,39 @@ Requested by the operator on 2026-11-28, with E-0006 (WebSocket upgrades) to be 
 For the planner and the operator to settle: the crate's name and whether it is published to crates.io, which the release tooling under `clients/` (`release-please-config.json`) would then need; whether the layer targets axum, tower, or both; and the minimum supported Rust version. Not in scope: an `aud` claim on the internal JWT and the `/_authstar/me/account` endpoint, which E-0006 also lists as gaps apart.
 
 No cost of delay inputs are set: they are the operator's.
+
+### Planning
+
+The open choices are asked on TH-0108: the cost of delay inputs, the crate's name, publishing, the framework, and the MSRV. The tasks follow its recommendations: `authstar-client`, not published in this story, an `axum` feature on axum 0.8 with a tower layer and an extractor, and `rust-version = "1.78"`. An answer that differs changes the tasks' words, not their layers. Publishing would add a release-please entry and a publish workflow.
+
+Tasks and layers:
+
+| Layer | Tasks | Why |
+|-------|-------|-----|
+| 1 | T-0252 | The crate, its claims, and verification against keys the caller supplies |
+| 2 | T-0253, T-0256 | The JWKS fetcher builds on T-0252; the sub-project and tier need the crate to exist; they share no path |
+| 3 | T-0254 | Drift tests against portcullis's `sign_internal`; after T-0253 for `Cargo.toml` |
+| 4 | T-0255 | The axum layer; after T-0254 for `Cargo.toml`, and it uses T-0253's key source |
+| 5 | T-0257 | The docs show T-0255's layer and record the dependencies `Cargo.lock` holds by then |
+
+`after`: none. This story reads no output of another open story. S-0059 creates `docs/developers/index.md`, and T-0257 adds to it or creates it, whichever lands first. A trial merge judges the overlap, as ADR-0230 says.
+
+Touches, and where each came from (no touch was declared before this plan):
+
+| Touch | Source |
+|-------|--------|
+| `clients/rust/Cargo.toml`, `Cargo.lock`, `src/lib.rs`, `src/claims.rs`, `src/error.rs`, `src/verify.rs`, `src/keys.rs`, `src/jwks.rs`, `src/axum.rs` | design: `clients/README.md`'s one directory per language and one crate with features for Rust; criteria 1 to 4 |
+| `clients/rust/tests/portcullis_tokens.rs`, `tests/axum_layer.rs` | criteria 4 and 5 |
+| `system-flow.yaml`, `scripts/test.sh`, `scripts/install.sh`, `scripts/README.md` | layout: how portcullis's tier and install run; criterion 6 |
+| `.github/workflows/ci.yml` | layout: portcullis's `rust` job; CI runs what the tier runs |
+| `docs/contributors/index.md` | co-change (14%); it lists what `make install` and `make test` cover |
+| `clients/README.md`, `docs/developers/index.md`, `docs/README.md` | criterion 7; the guide's path is S-0059's |
+| `design/tech/tech-stack.md` | criterion 6 |
+| `design/system/overview.md` | co-change (8%); its `clients` row names TypeScript only |
+
+`flai touches suggest` also listed the TypeScript core's files and `integration/README.md`. This story changes neither, so they are left out. No folder touch is kept: each task names its files.
+
+Figures:
+
+- Forecast: `flai forecast` gave 1h15m: 154 s per unit of size over 7 done large feature stories, times size 29. It is raised to 1h30m. The drift tests build portcullis's middleware, with `signet-client`, `tonic`, and `spiffe`, in a new cargo workspace. That cold build is not in the stories the median comes from. The delivery is flai's: the extra 15 minutes do not move it past what the pull order sets.
+- Cost of delay: no value yet. The story has no inputs and no epic, so `flai cod` cannot work one out. The inputs are asked on TH-0108.
