@@ -2,7 +2,7 @@
 id: D-0072
 title: "With both kluster agent namespaces held by other stories, a story's deploy waits without bound, since review frees none: close a fix on its dry-run test and leave the live report to the review deploy and the acceptance teardown"
 kind: decision
-sources: [S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228, S-0037, T-0204, S-0032, S-0048]
+sources: [S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228, S-0037, T-0204, S-0032, S-0048, S-0043]
 topics: [kluster, integration, testing, workflow]
 paths: [scripts/kluster-teardown.sh, scripts/kluster-teardown.test.sh, integration/README.md, integration/scripts/scenario-golden-path.sh]
 date: 2026-11-27
@@ -30,4 +30,6 @@ S-0037 had a namespace, and its T-0204 passed the deploy and golden path live on
 
 S-0032 did the same after a sync. Its narrative records: "Did not redeploy at 4f4067b: the sync after the head deploy at 8ea5469 brought in only S-0046's accepted changes, and S-0032's own code is unchanged; flai serve deploys and checks the namespace at the head on review." The operator accepted S-0032 on 2026-11-28. S-0048 also moved to review without a kluster deploy, "as D-0072 directs: kluster_deploy refused because S-0032 and S-0037 hold both agent namespaces; both criteria were verified without a cluster." Its review deploy then failed on I-0046, outside the story (D-0073).
 
-Source: S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228, S-0037, T-0204, S-0032, S-0048.
+S-0043 did the same for its golden-path trap fix (I-0032). Its narrative records: "Closed without a live kluster run, as D-0072 sets out: kluster_deploy refused s-0043 because S-0032, S-0046, and S-0048 hold the agent namespaces. The review's deploy checks the passing path." The trap was proven against a closed port without a cluster, by `scripts/harness-config.test.mjs`. The operator accepted S-0043 on 2026-11-28.
+
+Source: S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228, S-0037, T-0204, S-0032, S-0048, S-0043.

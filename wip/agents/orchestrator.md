@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 177.6501
-accrued_seconds: 10458
-tasks_completed: 558
-last_run: 2026-11-28T21:53:21Z
+accrued_cost: 181.9257
+accrued_seconds: 10693
+tasks_completed: 570
+last_run: 2026-11-28T22:07:12Z
 ---
 
 # Orchestrator activity
@@ -3918,6 +3918,90 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 12
 - Cost: 0.1302 USD, estimated
 
+### 2026-11-28T22:02:07Z
+
+- Summary: Release reason for S-0043 (accepted by alex): did not publish. system-flow.yaml has no orchestration block, so publish is off by default; the release is the operator's call. Policy judgement, flai figures: 7 accepted stories unreleased, 457.1 USD/week (S-0032, S-0033, S-0037, S-0043, S-0048, S-0053, S-0056).
+- Items: S-0043
+- Seconds: 28
+- Cost: 0.5680 USD, estimated
+
+### 2026-11-28T22:02:20Z
+
+- Summary: I didn't publish a release after S-0043 was accepted. The release decision stays with you.
+- Items: none
+- Seconds: 13
+- Cost: 0.0714 USD, estimated
+
+### 2026-11-28T22:03:04Z
+
+- Summary: Took no action on drafts S-0062 and S-0060: system-flow.yaml has no orchestration block, so finalize_drafts and every other permission is off. flai promote --drafts lists S-0062 as complete (value 50, forecast 25m). It lists S-0060 as lacking a forecast duration, a forecast delivery, and a cost of delay value. Both stay drafts for the operator.
+- Items: S-0062, S-0060
+- Seconds: 26
+- Cost: 0.6161 USD, estimated
+
+### 2026-11-28T22:03:21Z
+
+- Summary: I left both drafts as they are because every orchestration permission is off. `system-flow.yaml` has no `orchestration` block, and each permission defaults to off, so I can't finalize either one.
+- Items: none
+- Seconds: 17
+- Cost: 0.1635 USD, estimated
+
+### 2026-11-28T22:03:51Z
+
+- Summary: Took no action on TH-0114 or planned S-0062: system-flow.yaml has no orchestration block, so answer_threads, plan_backlog_stories, finalize_drafts, and every other permission is off. The plan thread and the draft S-0062 (T-0258, T-0259) stay with the operator.
+- Items: S-0062, TH-0114
+- Seconds: 20
+- Cost: 0.4955 USD, estimated
+
+### 2026-11-28T22:04:02Z
+
+- Summary: I took no action on TH-0114 or on S-0062. `system-flow.yaml` has no `orchestration` block, so every permission is off, including `answer_threads`, `plan_backlog_stories` and `finalize_drafts`.
+- Items: none
+- Seconds: 11
+- Cost: 0.0850 USD, estimated
+
+### 2026-11-28T22:04:31Z
+
+- Summary: Took no action on draft S-0060, its plan (T-0260, T-0261, T-0262), or TH-0115: system-flow.yaml has no orchestration block, so finalize_drafts, plan_backlog_stories, and answer_threads are all off; S-0060 stays a draft and TH-0115 stays with the operator.
+- Items: S-0060, TH-0115
+- Seconds: 21
+- Cost: 0.5079 USD, estimated
+
+### 2026-11-28T22:04:43Z
+
+- Summary: I took no action on any of the three reasons. `system-flow.yaml` has no `orchestration` block, so every permission I would need is off.
+- Items: none
+- Seconds: 12
+- Cost: 0.1156 USD, estimated
+
+### 2026-11-28T22:05:17Z
+
+- Summary: S-0061 draft edited: flai promote --drafts lists it complete (lacks nothing; forecast 1h30m, value 75 USD/week), but system-flow.yaml has no orchestration.permissions, so finalize_drafts is off; left as a draft for the operator to finalize. No other action taken.
+- Items: S-0061
+- Seconds: 22
+- Cost: 0.5216 USD, estimated
+
+### 2026-11-28T22:05:31Z
+
+- Summary: S-0061 is still a draft. I didn't finalize it because I don't have permission to.
+- Items: none
+- Seconds: 14
+- Cost: 0.1672 USD, estimated
+
+### 2026-11-28T22:06:58Z
+
+- Summary: No action on S-0061 or TH-0116: system-flow.yaml has no orchestration block, so every permission is off. finalize_drafts is off, so S-0061 stays a draft; it is complete, with forecast 1h30m and value 75 USD/week. plan_backlog_stories and answer_threads are off, so the planner's plan thread TH-0116 stays with the operator.
+- Items: S-0061
+- Seconds: 37
+- Cost: 0.8866 USD, estimated
+
+### 2026-11-28T22:07:12Z
+
+- Summary: I didn't act on either reason, because I have no permissions for them. `system-flow.yaml` has no `orchestration` block, so every permission is off by default.
+- Items: none
+- Seconds: 14
+- Cost: 0.0772 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -4348,4 +4432,19 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-11-28T21:52:53Z
 
 - Call: `flai config show --json`
+- Needs: none
+
+### 2026-11-28T22:04:23Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T22:05:10Z
+
+- Call: `flai config get orchestration`
+- Needs: none
+
+### 2026-11-28T22:06:40Z
+
+- Call: `flai config get`
 - Needs: none

@@ -6,20 +6,61 @@ title: Tower's redeemInvite accepts the invite before it grants its roles and pe
 status: backlog
 owner: alex
 created: 2026-11-28T22:01:16Z
-updated: 2026-11-28T22:01:16Z
+updated: 2026-11-28T22:03:35Z
 transitions: []
-tags: []
+tags: [tower, invites]
+touches: [tower/src/routes/identities.ts, tower/spec/behavior/identities.spec.ts, design/stories/tower/007-invites-and-invite-codes.md, design/issues/I-0054-tower-s-redeeminvite-accepts-the-invite-before-it-grants-its-roles-and.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 63
+      estimated: true
+      models:
+        - model: claude-haiku-5-5
+          input: 2
+          output: 3
+          cache_read: 87909
+          cache_write: 1346
+          cost: 0.005
+        - model: claude-opus-5-5
+          input: 35
+          output: 7496
+          cache_read: 1596567
+          cache_write: 72534
+          cost: 1.0544
+    - kind: orchestrator
+      seconds: 34
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 20
+          output: 147
+          cache_read: 657323
+          cache_write: 99756
+          cost: 0.816
 draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
     by: flai
     at: 2026-11-28T22:01:16Z
+  value: 75
+  by: planner-S-0060
+  at: 2026-11-28T22:03:35Z
+forecast:
+  duration: 40m
+  delivery: 2026-12-03T15:50:00Z
+  basis: "flai forecast: median 341s per unit of size over 6 done remediation stories on claude-opus-5-5, times size 7 (2 criteria, 5 touches), 18th in the pull order"
+  by: planner-S-0060
+  at: 2026-11-28T22:03:35Z
 ---
 # S-0060 Tower's redeemInvite accepts the invite before it grants its roles and permissions, so a failed grant loses the first admin's permissions for good
 
@@ -32,7 +73,32 @@ This story remediates [I-0054](../../../design/issues/I-0054-tower-s-redeeminvit
 - [ ] I-0054 is closed with `flai issue close I-0054 --reason` saying what fixed it
 
 ## Tasks
+- T-0260 redeemInvite grants an invite's roles, permissions, and membership before it accepts the invite, so a failed grant leaves it pending for the next login
+- T-0261 Tower's invite story says an invite is accepted only after its grants are written, so a failed grant can be redeemed again
+- T-0262 I-0054 is closed, naming the reorder in redeemInvite that fixed it
 
 ## Notes
 
 Cost of delay inputs set by flai from I-0054. time_lost_per_cycle 30m: 30m per occurrence × 1 occurrence ÷ 1 cycle of 168h (first reported 2026-11-28T05:20:22Z, 0.7 days before this story; under one cycle counts as one).
+
+### Planning
+
+Proposed fix, from I-0054's instance: `redeemInvite` in `tower/src/routes/identities.ts` writes the invite's role grants, permission grants, and organization membership first, and accepts the invite last. A failed grant then leaves the invite `pending`, so the next login redeems it again. A second redemption duplicates nothing: `roleGranted` and `permissionGranted` in `tower/src/actors/account_actor.ts` skip a grant the account already holds, and `findMembership` skips a membership that exists. `redeemInvite` checks expiry before it grants, as `isRedeemable` in `tower/src/actors/invite_actor.ts` does, so an expired invite grants nothing.
+
+Touches, all files, no folder:
+
+| Touch | Source | Why |
+|-------|--------|-----|
+| `tower/src/routes/identities.ts` | design | I-0054 names `redeemInvite` here; the fix is here (T-0260) |
+| `tower/spec/behavior/identities.spec.ts` | layout | tower's behavior tests for `POST /identities/resolve`; the reproducing test goes here (T-0260) |
+| `design/stories/tower/007-invites-and-invite-codes.md` | design | its "On success" item states the redemption order (T-0261) |
+| `design/issues/I-0054-tower-s-redeeminvite-accepts-the-invite-before-it-grants-its-roles-and.md` | design | criterion 2 closes it (T-0262) |
+| `design/issues/summary.md` | co-change | `flai issue close` rewrites it (T-0262) |
+
+`flai touches suggest` also lists `tower/src/actors/account_actor.ts` and `tower/src/actors/invite_actor.ts` as co-changing. They are left out: the fix reads their idempotent grant handlers and the accept guard and changes neither. The rest it lists are other issues' files.
+
+Forecast: 40m, delivery 2026-12-03T15:50:00Z, as `flai forecast` gives it after the touches were set. It stands: one reorder of a function and two behavior tests, plus a design line and an issue close.
+
+Cost of delay: 75 USD a week, as `flai cod` works it from flai's input of 30m lost per 168h cycle at 150 USD an hour. It stands: one occurrence so far. A failure leaves a namespace unusable for the golden path until teardown, but the input already prices that occurrence.
+
+No `after`: the story reads no other story's output. S-0049 handles tower's pg `error` event, the cause behind this instance, but this fix stands on its own.

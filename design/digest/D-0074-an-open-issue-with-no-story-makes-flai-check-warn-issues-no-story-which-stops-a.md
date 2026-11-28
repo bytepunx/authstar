@@ -2,7 +2,7 @@
 id: D-0074
 title: "An open issue with no story makes flai check warn issues.no-story, which stops a story's close-out: answer it with flai issue story, which makes a draft remediation story the operator finalizes"
 kind: decision
-sources: [S-0031, I-0042, I-0046, S-0048, S-0049, S-0007, I-0022, S-0051, I-0048, S-0052]
+sources: [S-0031, I-0042, I-0046, S-0048, S-0049, S-0007, I-0022, S-0051, I-0048, S-0052, S-0043, I-0053]
 topics: [workflow, tooling, issues, all]
 paths: [design/issues, design/issues/summary.md]
 date: 2026-11-27
@@ -22,4 +22,6 @@ So a story that records a new issue makes its remediation story before review wi
 
 S-0007 did the same twice. Its narrative's Decisions: "Made S-0051 (draft) for I-0022 with `flai issue story`, because `flai check` warned `issues.no-story`, the one case the convention allows it." It made S-0052 under E-0002 from I-0048 the same way, there because the operator's confirmed answer on TH-0100 asked for that story at once (D-0076).
 
-Source: S-0031, I-0042, I-0046, S-0048, S-0049, S-0007, I-0022, S-0051, I-0048, S-0052.
+The warning does not come on every new issue. `design/conventions/continuous-improvement.md` allows `flai issue story` only "when the operator asks, or when `flai check` warns `issues.no-story` about an issue open too long with no story"; otherwise the operator chooses at acceptance which issues become stories. S-0043 recorded I-0053 (kluster-build.sh does not retry a DNS failure on a base-image pull) and I-0056, and its narrative records: "flai check gives no issues.no-story on it, so no story is made (D-0074)." So check for the warning first, and make no story when it does not come.
+
+Source: S-0031, I-0042, I-0046, S-0048, S-0049, S-0007, I-0022, S-0051, I-0048, S-0052, S-0043, I-0053.
