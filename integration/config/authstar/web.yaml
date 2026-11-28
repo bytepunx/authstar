@@ -25,7 +25,10 @@ internalJwtJwksUrl: https://authstar.acme.authstar.app/.well-known/jwks.json
 # towerBaseUrl below.
 keepBaseUrl: http://keep.authstar.svc.cluster.local:8080
 
-towerBaseUrl: http://tower.authstar.svc.cluster.local:8080
+# towerBaseUrl: tower answers TLS only, so this is https, and web verifies
+# tower's SVID against the SPIRE trust bundle in hooks.server.ts's
+# handleFetch (ADR 0113, I-0006).
+towerBaseUrl: https://tower.authstar.svc.cluster.local:8080
 
 # chronicleBaseUrl: chronicle's reporting API, which the Overview's Active
 # Users tile and the Analytics section read with the forwarded internal JWT

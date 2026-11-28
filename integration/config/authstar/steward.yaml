@@ -1,16 +1,16 @@
 # Plain (non-secret) config for steward.
 #
-# NOTE: steward has NO signet-client dependency at all (confirmed: no
-# @bytepunx/signet-client in package.json, no "signet" references outside
-# comments flagging this as future work). It currently reads TOWER_URL/
-# HERALD_URL as plain process.env vars (src/lib/server/env.ts). This file is
-# provisioned ahead of that wiring landing, following the ns/authstar/sa/
-# convention, so the scope exists once steward adopts a signet client.
+# manifests/15-steward.yaml sets SIGNET_ADDR, so steward runs in
+# Signet-Configured Mode (ADR 0102, src/lib/server/env.ts): its towerUrl
+# comes from this bundle and overrides the TOWER_URL env var. Tower answers
+# TLS only, so towerUrl is https, and steward verifies tower's SVID against
+# the SPIRE trust bundle in hooks.server.ts's handleFetch (ADR 0113, I-0006).
+# heraldUrl is no longer read (env.ts).
 #
 # The operator bearer token is deliberately NEVER held by steward's own
 # process — per ADR 0045/0048 and design/stories/steward/001-connect-and-
 # session.md, a human operator types it in each session and steward only
 # forwards it per-request. No secret scope is provisioned for steward as a
 # result.
-towerUrl: http://tower.authstar.svc.cluster.local:8080
+towerUrl: https://tower.authstar.svc.cluster.local:8080
 heraldUrl: http://herald.authstar.svc.cluster.local:8080

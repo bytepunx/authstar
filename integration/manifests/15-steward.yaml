@@ -67,7 +67,7 @@ spec:
             - name: SPIFFE_ENDPOINT_SOCKET
               value: unix:///run/spire/sockets/spire-agent.sock
             - name: TOWER_URL
-              value: http://tower.authstar.svc.cluster.local:8080
+              value: https://tower.authstar.svc.cluster.local:8080
             - name: HERALD_URL
               value: http://herald.authstar.svc.cluster.local:8080
           volumeMounts:
