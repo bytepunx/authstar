@@ -1,6 +1,6 @@
 ---
 title: "Story 007: Invites and Invite Codes"
-updated: 2026-08-05
+updated: 2026-11-28
 status: draft
 ---
 # Story 007 — Invites and Invite Codes
@@ -92,9 +92,13 @@ POST /identities/resolve
       rather than a raw email (ADR 0023). A mismatch is not an error that blocks login — the
       person still logs in normally, they just don't get the invite's grants, since the invite
       wasn't for *them*.
-  - [ ] On success: append `roles` to `grantedRoles` (always permanent — `invite` has no
-        `trialDurationDays` field, unlike `inviteCode`), append `permissions` if present, set
-        `status: "accepted"`.
+  - [ ] On success, in this order: append `roles` to `grantedRoles` (always permanent —
+        `invite` has no `trialDurationDays` field, unlike `inviteCode`), append `permissions` if
+        present, and create the organization membership if the invite names an organization;
+        then, last, set `status: "accepted"`. Acceptance comes after the grants so that a grant
+        that fails leaves the invite `pending` and the next login redeems it again, while grants
+        already written are not duplicated
+        ([I-0054](../../issues/I-0054-tower-s-redeeminvite-accepts-the-invite-before-it-grants-its-roles-and.md)).
 - [ ] **`inviteCode` redemption**: look up by `{tenant}:{code}`. Reject (same
       resolution-proceeds-anyway posture) unless `status === "active"`, not expired, and
       `redemptionCount < maxRedemptions`. **No email/contact match check** — there's no target
