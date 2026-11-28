@@ -2,12 +2,12 @@
 id: I-0054
 title: Tower's redeemInvite accepts the invite before it grants its roles and permissions, so a failed grant loses the first admin's permissions for good
 class: defect
-status: open
+status: closed
 count: 1
 cost: 30m
 first_reported: 2026-11-28T05:20:22Z
 last_reported: 2026-11-28T05:20:22Z
-updated: 2026-11-28T22:01:16Z
+updated: 2026-11-28T22:12:55Z
 ---
 
 # I-0054 Tower's redeemInvite accepts the invite before it grants its roles and permissions, so a failed grant loses the first admin's permissions for good
@@ -24,3 +24,4 @@ In s-0048's first checks run (04:37Z, at ae2d68d), the golden-path login's POST 
 ## Remediation
 
 Story S-0060 remediates this issue, created from it at 2026-11-28T22:01:16Z.
+Closed 2026-11-28T22:12:55Z: S-0060: redeemInvite in tower/src/routes/identities.ts now checks status, expiry, and contact first, writes the invite's role and permission grants and organization membership, and accepts the invite last (commit 954768ca, T-0260), so a failed grant leaves the invite pending and the next login redeems it once. Reproduced in tower/spec/behavior/identities.spec.ts by 'leaves an invite pending when a grant fails, so the next login redeems it once', with 'does not redeem an expired invite and grants nothing' guarding the expiry check.
