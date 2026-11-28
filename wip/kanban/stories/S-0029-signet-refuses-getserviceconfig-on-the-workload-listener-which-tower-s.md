@@ -6,7 +6,7 @@ title: Signet refuses GetServiceConfig on the workload listener, which tower's s
 status: backlog
 owner: bytepunx
 created: 2026-11-14T09:30:30Z
-updated: 2026-11-28T00:09:14Z
+updated: 2026-11-28T00:20:44Z
 transitions: []
 tags: [tower, signet]
 topics: [signet, key-rotation]
@@ -51,10 +51,10 @@ cost_of_delay:
   at: 2026-11-14T10:11:22Z
 forecast:
   duration: 3h
-  delivery: 2026-11-30T01:14:00Z
-  basis: "Its own forecast of 3h; 2nd in the pull order with an in-progress limit of 4, behind S-0007, S-0030 and S-0012."
+  delivery: 2026-11-30T01:26:00Z
+  basis: "Its own forecast of 3h; 1st in the pull order with an in-progress limit of 4, behind S-0007, S-0012 and S-0030."
   by: flai
-  at: 2026-11-28T00:09:14Z
+  at: 2026-11-28T00:20:44Z
 finalized:
   by: bytepunx
   at: 2026-11-14T10:15:33Z

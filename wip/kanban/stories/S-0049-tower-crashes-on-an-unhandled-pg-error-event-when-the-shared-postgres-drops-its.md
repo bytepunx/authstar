@@ -6,7 +6,7 @@ title: Tower crashes on an unhandled pg 'error' event when the shared Postgres d
 status: backlog
 owner: bytepunx
 created: 2026-11-27T23:29:07Z
-updated: 2026-11-28T00:09:14Z
+updated: 2026-11-28T00:20:44Z
 transitions: []
 tags: []
 topics: [logging]
@@ -53,10 +53,10 @@ cost_of_delay:
   at: 2026-11-27T23:38:51Z
 forecast:
   duration: 2h
-  delivery: 2026-11-29T11:38:00Z
-  basis: "Its own forecast of 2h; 18th in the pull order with an in-progress limit of 4, behind S-0007, S-0030, S-0012, S-0029, S-0032, S-0033, S-0034, S-0035, S-0036, S-0037, S-0040, S-0041, S-0042, S-0043, S-0044, S-0045, S-0046, S-0047 and S-0048."
+  delivery: 2026-11-29T11:49:00Z
+  basis: "Its own forecast of 2h; 17th in the pull order with an in-progress limit of 4, behind S-0007, S-0012, S-0030, S-0029, S-0032, S-0033, S-0034, S-0035, S-0036, S-0037, S-0040, S-0041, S-0042, S-0043, S-0044, S-0045, S-0046, S-0047 and S-0048."
   by: flai
-  at: 2026-11-28T00:09:14Z
+  at: 2026-11-28T00:20:44Z
 ---
 # S-0049 Tower crashes on an unhandled pg 'error' event when the shared Postgres drops its connection, so a golden-path login gets 500
 

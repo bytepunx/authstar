@@ -6,7 +6,7 @@ title: "Harness herald.yaml and keep.yaml point towerBaseUrl at http:// while to
 status: backlog
 owner: bytepunx
 created: 2026-11-15T07:27:57Z
-updated: 2026-11-28T00:09:14Z
+updated: 2026-11-28T00:20:44Z
 transitions: []
 tags: [integration, harness, tls]
 topics: [integration, tls]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-11-27T23:42:13Z
 forecast:
   duration: 1h30m
-  delivery: 2026-11-29T06:52:00Z
-  basis: "Its own forecast of 1h30m; 8th in the pull order with an in-progress limit of 4, behind S-0007, S-0030, S-0012, S-0029, S-0032, S-0033, S-0034, S-0035 and S-0036."
+  delivery: 2026-11-29T07:03:00Z
+  basis: "Its own forecast of 1h30m; 7th in the pull order with an in-progress limit of 4, behind S-0007, S-0012, S-0030, S-0029, S-0032, S-0033, S-0034, S-0035 and S-0036."
   by: flai
-  at: 2026-11-28T00:09:14Z
+  at: 2026-11-28T00:20:44Z
 ---
 # S-0037 Harness herald.yaml and keep.yaml point towerBaseUrl at http:// while tower serves only https
 

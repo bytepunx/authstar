@@ -6,7 +6,7 @@ title: signet_disconnect kills the subshell, not kubectl, so a kluster script's 
 status: backlog
 owner: bytepunx
 created: 2026-11-27T23:23:53Z
-updated: 2026-11-28T00:09:14Z
+updated: 2026-11-28T00:20:44Z
 transitions: []
 tags: [scripts, kluster, signet]
 topics: [kluster, testing]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-11-27T23:54:16Z
 forecast:
   duration: 52m
-  delivery: 2026-11-28T20:56:00Z
-  basis: "Its own forecast of 52m; 15th in the pull order with an in-progress limit of 4, behind S-0007, S-0030, S-0012, S-0029, S-0032, S-0033, S-0034, S-0035, S-0036, S-0037, S-0040, S-0041, S-0042, S-0043, S-0044 and S-0045."
+  delivery: 2026-11-28T21:08:00Z
+  basis: "Its own forecast of 52m; 14th in the pull order with an in-progress limit of 4, behind S-0007, S-0012, S-0030, S-0029, S-0032, S-0033, S-0034, S-0035, S-0036, S-0037, S-0040, S-0041, S-0042, S-0043, S-0044 and S-0045."
   by: flai
-  at: 2026-11-28T00:09:14Z
+  at: 2026-11-28T00:20:44Z
 ---
 # S-0046 signet_disconnect kills the subshell, not kubectl, so a kluster script's signet port-forward outlives it
 
