@@ -7,7 +7,7 @@ status: backlog
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:45:02Z
-updated: 2026-11-28T04:54:07Z
+updated: 2026-11-28T04:54:12Z
 transitions: []
 tags: [portcullis, integration]
 topics: [portcullis, websocket, integration, kluster, shell]
@@ -33,7 +33,6 @@ usage:
           cache_read: 354390
           cache_write: 46446
           cost: 0.4361
-draft: true
 cost_of_delay:
   value: 756.3
   by: alex
@@ -44,6 +43,9 @@ forecast:
   basis: "Its own forecast of 3h; 19th in the pull order with an in-progress limit of 4, behind S-0032, S-0046, S-0048, S-0029, S-0034, S-0035, S-0036, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050, S-0051, S-0053, S-0054, S-0055, S-0056 and S-0057."
   by: flai
   at: 2026-11-28T04:49:21Z
+finalized:
+  by: alex
+  at: 2026-11-28T04:54:12Z
 ---
 # S-0058 The integration harness opens a WebSocket through portcullis to an echo upstream that verifies the internal JWT
 
