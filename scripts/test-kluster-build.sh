@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Behavior test for scripts/kluster-build.sh's retry (I-0026), against a fake
+# Behavior test for scripts/kluster-build.sh's retry (I-0026, I-0053), against a fake
 # `docker` first on PATH, so it needs neither Docker nor a registry.
 #   test-kluster-build.sh [script]
 # The script under test defaults to scripts/kluster-build.sh beside this one; give
@@ -17,6 +17,7 @@ mkdir "$work/bin"
 # The fake counts its calls in $FAKE_CALLS and answers `build` by $FAKE_MODE:
 #   flaky   fails the first call with I-0026's line, then passes
 #   always  fails every call with I-0026's line
+#   dns     fails the first call with I-0053's DNS lookup line, then passes
 #   compile fails with a compile error and exit 7
 cat > "$work/bin/docker" <<'EOF'
 #!/usr/bin/env sh
@@ -25,8 +26,10 @@ n=$(cat "$FAKE_CALLS" 2>/dev/null || echo 0)
 n=$((n + 1))
 echo "$n" > "$FAKE_CALLS"
 token='ERROR: failed to solve: node:22-slim: failed to resolve source metadata for docker.io/library/node:22-slim: failed to fetch oauth token: Post "https://auth.docker.io/token": unexpected EOF'
+dns='ERROR: failed to solve: gcr.io/distroless/cc-debian12:latest: failed to resolve source metadata for gcr.io/distroless/cc-debian12:latest: failed to do request: Head "https://gcr.io/v2/distroless/cc-debian12/manifests/latest": dial tcp: lookup gcr.io: no such host'
 case "$FAKE_MODE" in
   flaky) if [ "$n" -ge 2 ]; then echo "fake docker: built"; exit 0; fi; echo "$token"; exit 1 ;;
+  dns) if [ "$n" -ge 2 ]; then echo "fake docker: built"; exit 0; fi; echo "$dns"; exit 1 ;;
   always) echo "$token"; exit 1 ;;
   compile) echo 'src/main.ts(1,1): error TS2304: Cannot find name foo.'; exit 7 ;;
   *) echo "fake docker: unknown FAKE_MODE $FAKE_MODE" >&2; exit 99 ;;
@@ -67,6 +70,14 @@ run_case always
 [ "$code" -ne 0 ] || fail "exit 0, want non-zero"
 [ "$calls" -eq 3 ] || fail "docker build called $calls times, want 3"
 [ "$listed" -eq 0 ] || fail "images file lists $listed lines, want 0"
+[ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+[ "$failed" -eq 0 ] || { cat "$work/out"; exit 1; }
+case_name="DNS lookup fails (no such host), then a pass: retried and listed once (I-0053)"
+run_case dns
+[ "$code" -eq 0 ] || fail "exit $code, want 0"
+[ "$calls" -eq 2 ] || fail "docker build called $calls times, want 2"
+[ "$listed" -eq 1 ] || fail "images file lists $listed lines, want 1"
 [ "$failed" -eq 0 ] && echo "ok   $case_name"
 
 [ "$failed" -eq 0 ] || { cat "$work/out"; exit 1; }

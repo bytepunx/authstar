@@ -9,7 +9,8 @@
 #
 # A build whose output names a transient registry failure, such as Docker Hub's
 # token endpoint dropping the connection while a base image's metadata loads
-# (I-0026), runs again: at most KLUSTER_BUILD_ATTEMPTS attempts (default 3), with
+# (I-0026), or a DNS lookup of the registry failing while the resolver is out
+# (I-0053), runs again: at most KLUSTER_BUILD_ATTEMPTS attempts (default 3), with
 # KLUSTER_BUILD_RETRY_DELAY seconds before the second (default 5), doubling after
 # each. Any other failure fails at once with the build's exit code. The image is
 # listed only once a build passes.
@@ -36,8 +37,10 @@ case "$attempts" in ''|*[!0-9]*|0) die "KLUSTER_BUILD_ATTEMPTS is '$attempts': g
 case "$delay" in ''|*[!0-9]*) die "KLUSTER_BUILD_RETRY_DELAY is '$delay': give a whole number of seconds" ;; esac
 
 # Lines a registry or the network gives when a pull fails for a reason a later
-# attempt can pass: a dropped or timed-out connection, rate limiting, or a 5xx.
-transient='failed to fetch oauth token|unexpected EOF|connection reset by peer|TLS handshake timeout|i/o timeout|429 Too Many Requests|toomanyrequests|(status|status code|HTTP status):? 5[0-9][0-9]|50[0-9] (Internal Server Error|Bad Gateway|Service Unavailable|Gateway Timeout)'
+# attempt can pass: a dropped or timed-out connection, rate limiting, a 5xx, or a
+# DNS lookup of the registry that fails while the resolver is out (I-0053). A
+# mistyped registry fails the lookup too, and costs the remaining attempts.
+transient='failed to fetch oauth token|no such host|Temporary failure in name resolution|server misbehaving|unexpected EOF|connection reset by peer|TLS handshake timeout|i/o timeout|429 Too Many Requests|toomanyrequests|(status|status code|HTTP status):? 5[0-9][0-9]|50[0-9] (Internal Server Error|Bad Gateway|Service Unavailable|Gateway Timeout)'
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
