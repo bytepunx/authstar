@@ -707,10 +707,13 @@ print(json.dumps({"name": os.environ["ROLE"], "scope": {"application": os.enviro
         log "tower's account ${session_account} holds ${UPGRADE_ROLE} before this run's webhook (an earlier run's grant was not revoked)"
       fi
 
-      # checkout.session.completed, through portcullis's webhook route.
+      # checkout.session.completed, through portcullis's webhook route. The
+      # event id is Stripe-shaped (evt_ and 24 characters), derived from the
+      # session so a rerun is idempotent: keep keys events by id in a
+      # character(42) column, which a real session id (66 characters) overflows.
       completed_payload="$(CS="$checkout_session" CUS="$session_customer" SUB="$sub_id" SCOPE="$session_scope" python3 -c '
-import json, os
-print(json.dumps({"id": "evt_golden_" + os.environ["CS"], "object": "event", "type": "checkout.session.completed",
+import hashlib, json, os
+print(json.dumps({"id": "evt_" + hashlib.sha256(("completed:" + os.environ["CS"]).encode()).hexdigest()[:24], "object": "event", "type": "checkout.session.completed",
   "data": {"object": {"id": os.environ["CS"], "object": "checkout.session", "mode": "subscription",
     "customer": os.environ["CUS"], "subscription": os.environ["SUB"], "metadata": {"scope": os.environ["SCOPE"]}}}}, separators=(",", ":")))')"
       completed_response="$(deliver_stripe_event "$completed_payload")"
@@ -755,9 +758,9 @@ print(json.dumps({"id": "evt_golden_" + os.environ["CS"], "object": "event", "ty
         cancel_status="$(echo "$canceled_json" | json_field 'd.get("status")')"
         log "cancelled test-mode subscription ${sub_id} at Stripe (status ${cancel_status:-unknown})"
         deleted_payload="$(echo "$canceled_json" | SUB="$sub_id" python3 -c '
-import json, os, sys
+import hashlib, json, os, sys
 sub = json.load(sys.stdin)
-print(json.dumps({"id": "evt_golden_deleted_" + os.environ["SUB"], "object": "event", "type": "customer.subscription.deleted",
+print(json.dumps({"id": "evt_" + hashlib.sha256(("deleted:" + os.environ["SUB"]).encode()).hexdigest()[:24], "object": "event", "type": "customer.subscription.deleted",
   "data": {"object": sub}}, separators=(",", ":")))')"
         deleted_status="$(deliver_stripe_event "$deleted_payload" | tail -1)"
         if [[ "$deleted_status" == "200" && "$cancel_status" == "canceled" ]] \
