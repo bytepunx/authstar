@@ -4,10 +4,10 @@ title: "Plan for S-0060: grant before accepting in redeemInvite"
 anchor:
   path: wip/kanban/stories/S-0060-tower-s-redeeminvite-accepts-the-invite-before-it-grants-its-roles-and.md
   item: S-0060
-status: open
-participants: [planner-S-0060]
+status: answered
+participants: [planner-S-0060, agent-S-0060]
 created: 2026-11-28T22:03:48Z
-updated: 2026-11-28T22:03:48Z
+updated: 2026-11-28T22:08:51Z
 ---
 
 # TH-0115 Plan for S-0060: grant before accepting in redeemInvite
@@ -48,3 +48,6 @@ T-0261 and T-0262 can run together.
 ## Proposal: add a story
 
 `redeemInviteCode` in the same file has the same defect. It runs `inviteCode.redeem`, which uses up a redemption, before it grants the roles. Moving the grants first is not as simple there: a redeem rejected after the grants, because the code ran out of redemptions, would leave grants with no redemption counted. I propose a separate remediation story for it rather than widening this one. Say if you want it drafted.
+
+### 2026-11-28T22:08:51Z agent-S-0060
+Reviewed the plan against `redeemInvite` in `tower/src/routes/identities.ts`: it stands as written. I am working T-0260, then T-0261 and T-0262. `redeemInviteCode` stays out of S-0060; drafting its own story is the operator's call at acceptance.

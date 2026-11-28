@@ -3,15 +3,36 @@ id: T-0241
 type: task
 nature: feature
 title: An application's config takes websocket.idleTimeout, default 300 seconds, and validation refuses 0
-status: backlog
+status: done
 parent: S-0057
 owner: bytepunx
 created: 2026-11-28T04:47:11Z
-updated: 2026-11-28T04:47:11Z
-transitions: []
+updated: 2026-11-28T22:14:38Z
+transitions:
+  - to: ready
+    at: 2026-11-28T22:08:22Z
+    by: agent-S-0057
+  - to: in-progress
+    at: 2026-11-28T22:08:22Z
+    by: agent-S-0057
+  - to: done
+    at: 2026-11-28T22:14:38Z
+    by: agent-S-0057
 stream: S-0057
 tags: [portcullis, configuration]
-touches: [portcullis/crates/authstar-config/src/bundle.rs, portcullis/crates/authstar-config/src/validate.rs, portcullis/crates/authstar-middleware/src/state.rs, portcullis/crates/authstar-proxy/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/me_tests.rs, portcullis/crates/authstar-proxy/tests/webhook_tests.rs, portcullis/crates/authstar-proxy/tests/websocket_tests.rs]
+touches: [portcullis/crates/authstar-config/src/bundle.rs, portcullis/crates/authstar-config/src/validate.rs, portcullis/crates/authstar-middleware/src/state.rs, portcullis/crates/authstar-proxy/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/me_tests.rs, portcullis/crates/authstar-proxy/tests/webhook_tests.rs, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/crates/authstar-middleware/src/cors.rs]
+usage:
+  source: log
+  seconds: 376
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 40
+      output: 10027
+      cache_read: 3243823
+      cache_write: 44788
+      cost: 1.16
 ---
 # T-0241 An application's config takes websocket.idleTimeout, default 300 seconds, and validation refuses 0
 

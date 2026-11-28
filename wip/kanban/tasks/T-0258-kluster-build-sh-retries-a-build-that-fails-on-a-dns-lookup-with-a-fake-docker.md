@@ -3,15 +3,36 @@ id: T-0258
 type: task
 nature: remediation
 title: kluster-build.sh retries a build that fails on a DNS lookup, with a fake-docker case that reproduces I-0053
-status: backlog
+status: done
 parent: S-0062
 owner: bytepunx
 created: 2026-11-28T22:02:35Z
-updated: 2026-11-28T22:02:35Z
-transitions: []
+updated: 2026-11-28T22:30:06Z
+transitions:
+  - to: ready
+    at: 2026-11-28T22:29:34Z
+    by: agent-S-0062
+  - to: in-progress
+    at: 2026-11-28T22:29:34Z
+    by: agent-S-0062
+  - to: done
+    at: 2026-11-28T22:30:06Z
+    by: agent-S-0062
 stream: S-0062
 tags: [scripts, kluster]
 touches: [scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/README.md]
+usage:
+  source: log
+  seconds: 32
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 9
+      output: 1448
+      cache_read: 466289
+      cache_write: 21575
+      cost: 0.2949
 ---
 # T-0258 kluster-build.sh retries a build that fails on a DNS lookup, with a fake-docker case that reproduces I-0053
 

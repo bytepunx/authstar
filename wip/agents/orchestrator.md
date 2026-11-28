@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 181.9257
-accrued_seconds: 10693
-tasks_completed: 570
-last_run: 2026-11-28T22:07:12Z
+accrued_cost: 189.9009
+accrued_seconds: 11137
+tasks_completed: 594
+last_run: 2026-11-28T22:51:03Z
 ---
 
 # Orchestrator activity
@@ -4002,6 +4002,174 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 14
 - Cost: 0.0772 USD, estimated
 
+### 2026-11-28T22:08:12Z
+
+- Summary: Took no action on planned:S-0061 or release (S-0055). system-flow.yaml has no orchestration block, so every permission is off by default. With plan_backlog_stories and answer_threads off, TH-0116 (the plan for S-0061: T-0263 to T-0266) is left to the operator. With publish off, I neither evaluated nor published the 8 pending stories, which the pack puts at 961.3 USD/week under the judgement policy.
+- Items: S-0061, S-0055
+- Seconds: 26
+- Cost: 0.6779 USD, estimated
+
+### 2026-11-28T22:08:26Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off by default.
+- Items: none
+- Seconds: 14
+- Cost: 0.2339 USD, estimated
+
+### 2026-11-28T22:09:44Z
+
+- Summary: Took no action on TH-0115 or TH-0116. system-flow.yaml has no orchestration block, so every permission is off, answer_threads and plan_backlog_stories included. TH-0116 is already resolved by agent-S-0061. On TH-0115, agent-S-0060 adopted the plan and is working T-0260, so it is left to the operator.
+- Items: S-0060, S-0061
+- Seconds: 20
+- Cost: 0.4217 USD, estimated
+
+### 2026-11-28T22:09:57Z
+
+- Summary: I took no action on TH-0115 or TH-0116, because every orchestrator permission is off. `system-flow.yaml` has no `orchestration` block, so `answer_threads` and `plan_backlog_stories` both default to off.
+- Items: none
+- Seconds: 13
+- Cost: 0.0889 USD, estimated
+
+### 2026-11-28T22:10:43Z
+
+- Summary: Took no action on draft S-0063 (edited: tags, touches): system-flow.yaml has no orchestration block, so finalize_drafts and plan_backlog_stories are off. flai promote --drafts lists it incomplete: no forecast duration, no forecast delivery, no cost of delay value. Left as a draft for the operator.
+- Items: S-0063
+- Seconds: 36
+- Cost: 0.5798 USD, estimated
+
+### 2026-11-28T22:11:01Z
+
+- Summary: I took no action on draft S-0063, because none of my permissions are on.
+- Items: none
+- Seconds: 18
+- Cost: 0.0796 USD, estimated
+
+### 2026-11-28T22:11:55Z
+
+- Summary: Took no action on draft S-0064, draft S-0063, planned S-0063, or TH-0117: system-flow.yaml has no orchestration block, so finalize_drafts, plan_backlog_stories, and answer_threads are all off by default. The drafts and the planner's thread are left to the operator.
+- Items: S-0064, S-0063
+- Seconds: 43
+- Cost: 0.9237 USD, estimated
+
+### 2026-11-28T22:12:12Z
+
+- Summary: I took no action on any of the four reasons, because none of my permissions is on. `system-flow.yaml` has no `orchestration` block, so every permission is off by default.
+- Items: none
+- Seconds: 17
+- Cost: 0.1397 USD, estimated
+
+### 2026-11-28T22:13:15Z
+
+- Summary: Took no action on S-0064 (draft edited, planned with T-0270..T-0274) or TH-0118 (its plan thread): system-flow.yaml has no orchestration block, so finalize_drafts, plan_backlog_stories, and answer_threads are all off by default; the draft and the thread stay with the operator.
+- Items: S-0064
+- Seconds: 24
+- Cost: 0.6704 USD, estimated
+
+### 2026-11-28T22:13:29Z
+
+- Summary: I took no action on S-0064 or its plan thread TH-0118. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off, which is the default.
+- Items: none
+- Seconds: 14
+- Cost: 0.0998 USD, estimated
+
+### 2026-11-28T22:24:37Z
+
+- Summary: TH-0119 (S-0061, T-0265's rewrite) left for the operator: system-flow.yaml sets no orchestration block, so answer_threads is off by default and no other permission is on; no reply, no recommendation.
+- Items: S-0061
+- Seconds: 25
+- Cost: 0.6837 USD, estimated
+
+### 2026-11-28T22:24:52Z
+
+- Summary: I did not reply on TH-0119. It is waiting for you to decide what T-0265 should do in S-0061.
+- Items: none
+- Seconds: 15
+- Cost: 0.1286 USD, estimated
+
+### 2026-11-28T22:25:20Z
+
+- Summary: TH-0119 (S-0061, T-0265's rewrite) left alone: it already carries a pending recommendation (option 1, by agent at 2026-11-28T22:24:39Z) awaiting the operator's confirmation, so it is not mine to answer or confirm.
+- Items: S-0061
+- Seconds: 7
+- Cost: 0.1764 USD, estimated
+
+### 2026-11-28T22:25:33Z
+
+- Summary: I didn't reply on TH-0119. It already has a recommendation waiting for your confirmation, so it isn't mine to answer or confirm.
+- Items: none
+- Seconds: 13
+- Cost: 0.1250 USD, estimated
+
+### 2026-11-28T22:29:09Z
+
+- Summary: TH-0119 (S-0061): no action. My recommendation (option 1, drop the warm-up) is still pending the operator, and agent-S-0061's new kluster evidence does not change it. system-flow.yaml has no orchestration block, so answer_threads and every other permission are off.
+- Items: S-0061
+- Seconds: 22
+- Cost: 0.5846 USD, estimated
+
+### 2026-11-28T22:29:22Z
+
+- Summary: I took no action on TH-0119.
+- Items: none
+- Seconds: 13
+- Cost: 0.0620 USD, estimated
+
+### 2026-11-28T22:30:09Z
+
+- Summary: review:S-0060: took no action. system-flow.yaml has no orchestration block, so accept_reviews and every other permission are off and acceptance is the operator's. S-0060's last verify passed at 29c0d4ff4cf6, but the branch head is 694807ad12f1, where close-out job S-0060-20261128T222916Z is still running. TH-0115 is still unresolved on the story.
+- Items: S-0060
+- Seconds: 26
+- Cost: 0.6400 USD, estimated
+
+### 2026-11-28T22:30:20Z
+
+- Summary: I took no action on S-0060. Accepting it is your call, not mine. `system-flow.yaml` has no `orchestration` block, so every permission, `accept_reviews` included, is off.
+- Items: none
+- Seconds: 11
+- Cost: 0.0912 USD, estimated
+
+### 2026-11-28T22:31:59Z
+
+- Summary: review:S-0062: no action. system-flow.yaml sets no orchestration.permissions, so accept_reviews is off; S-0062 (close-out passed at branch head db0061c) stays in review for the operator to accept.
+- Items: S-0062
+- Seconds: 22
+- Cost: 0.6277 USD, estimated
+
+### 2026-11-28T22:32:11Z
+
+- Summary: I did not accept S-0062. It stays in review for you, because accepting stories isn't switched on for me in this project.
+- Items: none
+- Seconds: 12
+- Cost: 0.0899 USD, estimated
+
+### 2026-11-28T22:32:37Z
+
+- Summary: Took no action on TH-0117 or TH-0119: system-flow.yaml has no orchestration block, so answer_threads and plan_backlog_stories are off. TH-0117 (planner-S-0063's plan) was confirmed by agent-S-0063, and S-0063 is in progress. TH-0119 already carries a pending recommendation (option 1) for the operator to confirm.
+- Items: S-0063, S-0061
+- Seconds: 22
+- Cost: 0.4503 USD, estimated
+
+### 2026-11-28T22:32:48Z
+
+- Summary: I took no action on either thread. `system-flow.yaml` has no `orchestration` block, so every permission is off, including `answer_threads` and `plan_backlog_stories`.
+- Items: none
+- Seconds: 11
+- Cost: 0.0734 USD, estimated
+
+### 2026-11-28T22:50:51Z
+
+- Summary: TH-0120 (S-0060 golden-path check failed in s-0060): left alone. Its only entry is flai serve's notice, which the orchestrator does not answer. flai serve already sent S-0060 back to in-progress and restarted agent-S-0060, which owns the fix or the explanation. flai serve resolves the thread once a checks run passes.
+- Items: S-0060, TH-0120
+- Seconds: 8
+- Cost: 0.1937 USD, estimated
+
+### 2026-11-28T22:51:03Z
+
+- Summary: I left TH-0120 alone: its only entry is flai serve's own notice, and I don't answer those.
+- Items: none
+- Seconds: 12
+- Cost: 0.1333 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -4447,4 +4615,49 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-11-28T22:06:40Z
 
 - Call: `flai config get`
+- Needs: none
+
+### 2026-11-28T22:09:39Z
+
+- Call: `flai config show`
+- Needs: none
+
+### 2026-11-28T22:11:39Z
+
+- Call: `flai config show --json`
+- Needs: none
+
+### 2026-11-28T22:13:10Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T22:24:23Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T22:28:58Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T22:30:02Z
+
+- Call: `flai config get orchestration`
+- Needs: none
+
+### 2026-11-28T22:31:51Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T22:32:30Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T22:51:42Z
+
+- Call: `flai manifest get orchestration`
 - Needs: none

@@ -3,15 +3,36 @@ id: T-0264
 type: task
 nature: remediation
 title: Keep logs a request open or finished past 2 s with its route, method, and elapsed time, so the next stall names where it waits
-status: backlog
+status: done
 parent: S-0061
 owner: bytepunx
 created: 2026-11-28T22:04:44Z
-updated: 2026-11-28T22:04:44Z
-transitions: []
+updated: 2026-11-28T22:12:17Z
+transitions:
+  - to: ready
+    at: 2026-11-28T22:09:17Z
+    by: agent-S-0061
+  - to: in-progress
+    at: 2026-11-28T22:09:18Z
+    by: agent-S-0061
+  - to: done
+    at: 2026-11-28T22:12:17Z
+    by: agent-S-0061
 stream: S-0061
 tags: [keep]
 touches: [keep/src/lib/slow-request-log.ts, keep/spec/behavior/slow-request-log.spec.ts, keep/src/lib/build-app.ts]
+usage:
+  source: log
+  seconds: 179
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 11
+      output: 2690
+      cache_read: 897628
+      cache_write: 11496
+      cost: 0.3123
 ---
 # T-0264 Keep logs a request open or finished past 2 s with its route, method, and elapsed time, so the next stall names where it waits
 

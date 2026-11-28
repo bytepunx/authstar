@@ -3,16 +3,37 @@ id: T-0243
 type: task
 nature: feature
 title: The passthrough closes both sides after idleTimeout with no byte either way, and outlives its tokens while busy
-status: backlog
+status: done
 parent: S-0057
 owner: bytepunx
 created: 2026-11-28T04:47:23Z
-updated: 2026-11-28T04:47:23Z
-transitions: []
+updated: 2026-11-28T22:23:39Z
+transitions:
+  - to: ready
+    at: 2026-11-28T22:08:23Z
+    by: agent-S-0057
+  - to: in-progress
+    at: 2026-11-28T22:15:23Z
+    by: agent-S-0057
+  - to: done
+    at: 2026-11-28T22:23:39Z
+    by: agent-S-0057
 stream: S-0057
 tags: [portcullis]
-touches: [portcullis/crates/authstar-proxy/src/proxy/websocket.rs, portcullis/crates/authstar-proxy/tests/websocket_tests.rs]
+touches: [portcullis/crates/authstar-proxy/src/proxy/websocket.rs, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, design/tech/tech-stack.md, portcullis/crates/authstar-proxy/Cargo.toml, portcullis/crates/authstar-proxy/src/proxy/mod.rs]
 after: [T-0241]
+usage:
+  source: log
+  seconds: 496
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 53
+      output: 13214
+      cache_read: 4275024
+      cache_write: 59026
+      cost: 1.5287
 ---
 # T-0243 The passthrough closes both sides after idleTimeout with no byte either way, and outlives its tokens while busy
 

@@ -3,11 +3,11 @@ id: S-0057
 type: story
 nature: feature
 title: An idle WebSocket through portcullis closes at its application's websocket.idleTimeout, and an active one outlives its session
-status: in-progress
+status: done
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:44:53Z
-updated: 2026-11-28T22:07:47Z
+updated: 2026-11-28T22:51:45Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:12Z
@@ -15,9 +15,15 @@ transitions:
   - to: in-progress
     at: 2026-11-28T22:07:47Z
     by: agent-S-0057
+  - to: review
+    at: 2026-11-28T22:50:54Z
+    by: agent-S-0057
+  - to: done
+    at: 2026-11-28T22:51:45Z
+    by: alex
 tags: [portcullis]
 topics: [portcullis, rust, websocket, configuration]
-touches: [portcullis/crates/authstar-config/src/bundle.rs, portcullis/crates/authstar-config/src/validate.rs, portcullis/crates/authstar-middleware/src/state.rs, portcullis/crates/authstar-proxy/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/me_tests.rs, portcullis/crates/authstar-proxy/tests/webhook_tests.rs, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/crates/authstar-proxy/src/proxy/websocket.rs, design/adrs/0115-an-open-websocket-outlives-its-session-and-its-upstream-renews-over-http.md, design/adrs/README.md, docs/operators/portcullis-configuration.md, docs/operators/index.md, design/stories/proxy/011a-websocket-upgrade-and-passthrough.md, portcullis/TESTING.md]
+touches: [portcullis/crates/authstar-config/src/bundle.rs, portcullis/crates/authstar-config/src/validate.rs, portcullis/crates/authstar-middleware/src/state.rs, portcullis/crates/authstar-proxy/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/me_tests.rs, portcullis/crates/authstar-proxy/tests/webhook_tests.rs, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/crates/authstar-proxy/src/proxy/websocket.rs, design/adrs/README.md, docs/operators/portcullis-configuration.md, docs/operators/index.md, design/stories/proxy/011a-websocket-upgrade-and-passthrough.md, portcullis/TESTING.md, design/adrs/0115-an-open-websocket-through-portcullis-outlives-its-session-and-its-upstream.md, portcullis/crates/authstar-middleware/src/cors.rs, design/tech/tech-stack.md, portcullis/crates/authstar-proxy/Cargo.toml, portcullis/crates/authstar-proxy/src/proxy/mod.rs]
 after: [S-0055]
 agent:
   harness: claude-code
@@ -25,9 +31,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 2600
+  priced_by: harness
+  turns:
+    - day: 2026-11-28
+      ceremony: 4
+      work: 86
+  models:
+    - model: claude-opus-5-5
+      input: 276
+      output: 68738
+      cache_read: 22237808
+      cache_write: 307042
+      cost: 7.9521
   strategic:
     - kind: orchestrator
       seconds: 23
@@ -61,12 +78,12 @@ An abandoned WebSocket does not hold a portcullis connection and an upstream con
 
 ## Acceptance criteria
 
-- [ ] An application's config accepts an optional `websocket` object with `idleTimeout`, in whole seconds, defaulting to 300 when the object or the key is absent; the startup validation refuses `0`, naming the tenant and application
-- [ ] A passthrough that forwards no byte in either direction for the application's `idleTimeout` is closed on both sides; traffic in either direction, ping and pong frames included, restarts the count
-- [ ] A connection that carries traffic stays open past the expiry of the internal JWT of its handshake and of the session JWT that authenticated it: portcullis checks auth once, at the handshake, as decided on TH-0105
-- [ ] An ADR under `design/adrs/` records the TH-0105 decision: what portcullis does to an open connection when its session expires or the user logs out, and what an upstream must do instead
-- [ ] Tests cover the default, the validation, the close after a short `idleTimeout`, a connection kept open by traffic, and a connection that outlives its tokens, over a real loopback listener, with tokio's paused clock where it fits
-- [ ] `docs/operators/portcullis-configuration.md` documents `websocket.idleTimeout`, its default, and its validation, `docs/operators/index.md` lists the key, and Story 011a's design document names the key and default and points its session-expiry section at the ADR
+- [x] An application's config accepts an optional `websocket` object with `idleTimeout`, in whole seconds, defaulting to 300 when the object or the key is absent; the startup validation refuses `0`, naming the tenant and application
+- [x] A passthrough that forwards no byte in either direction for the application's `idleTimeout` is closed on both sides; traffic in either direction, ping and pong frames included, restarts the count
+- [x] A connection that carries traffic stays open past the expiry of the internal JWT of its handshake and of the session JWT that authenticated it: portcullis checks auth once, at the handshake, as decided on TH-0105
+- [x] An ADR under `design/adrs/` records the TH-0105 decision: what portcullis does to an open connection when its session expires or the user logs out, and what an upstream must do instead
+- [x] Tests cover the default, the validation, the close after a short `idleTimeout`, a connection kept open by traffic, and a connection that outlives its tokens, over a real loopback listener, with tokio's paused clock where it fits
+- [x] `docs/operators/portcullis-configuration.md` documents `websocket.idleTimeout`, its default, and its validation, `docs/operators/index.md` lists the key, and Story 011a's design document names the key and default and points its session-expiry section at the ADR
 
 ## Tasks
 - T-0241 An application's config takes websocket.idleTimeout, default 300 seconds, and validation refuses 0

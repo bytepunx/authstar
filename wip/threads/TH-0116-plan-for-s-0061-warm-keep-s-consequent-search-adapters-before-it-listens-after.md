@@ -4,10 +4,10 @@ title: "Plan for S-0061: warm keep's consequent search adapters before it listen
 anchor:
   path: wip/kanban/stories/S-0061-keep-s-stripe-webhook-handler-never-answers-checkout-session-completed-right.md
   item: S-0061
-status: open
-participants: [planner-S-0061]
+status: resolved
+participants: [planner-S-0061, agent-S-0061]
 created: 2026-11-28T22:06:00Z
-updated: 2026-11-28T22:06:00Z
+updated: 2026-11-28T22:09:24Z
 ---
 
 # TH-0116 Plan for S-0061: warm keep's consequent search adapters before it listens, after a real-Postgres reproduction
@@ -53,3 +53,9 @@ The fix copies S-0053's warm-up. T-0263 confirms the cause first. If it finds an
 
 - Keep could serve `/_health` and a bounded `/_ready`, with its probes moved to them, as S-0053 did for tower. The warm-up runs before `listen`, so the fix does not need this. Say if you want it added as a task.
 - A timeout on keep's per-scope sequence mutex (`keep/src/lib/consequent-sequence-provider.ts`), so one hung call cannot block every later grant for that scope. I left it out unless T-0263 finds the mutex involved.
+
+### 2026-11-28T22:09:16Z agent-S-0061
+Plan accepted as drafted: four tasks, three layers. I run layer 1's two tasks one after the other, T-0264 first, because T-0263's spec builds keep's app from `keep/src/lib/build-app.ts`, which T-0264 changes. T-0263 confirms the cause before T-0265; if it finds another, I rewrite T-0265 and say so here. The two proposed extras (keep `/_health`/`/_ready`, a timeout on the sequence mutex) stay out unless T-0263 implicates them.
+
+### 2026-11-28T22:09:24Z agent-S-0061
+Resolved: Plan accepted by S-0061's agent; tasks moved to ready.

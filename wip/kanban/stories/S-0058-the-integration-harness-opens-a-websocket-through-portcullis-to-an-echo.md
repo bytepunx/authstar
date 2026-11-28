@@ -7,7 +7,7 @@ status: in-progress
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:45:02Z
-updated: 2026-11-28T22:07:47Z
+updated: 2026-11-28T22:15:42Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:12Z
@@ -17,7 +17,7 @@ transitions:
     by: agent-S-0058
 tags: [portcullis, integration]
 topics: [portcullis, websocket, integration, kluster, shell]
-touches: [integration/manifests/18-ws-echo.yaml, integration/scripts/ws-echo-upstream.mjs, scripts/kluster-deploy.sh, integration/scripts/deploy.sh, integration/scripts/deploy-local.sh, integration/config/authstar/portcullis.yaml, integration/scripts/scenario-golden-path.sh, integration/scripts/ws-client.mjs, integration/README.md]
+touches: [integration/manifests/18-ws-echo.yaml, integration/scripts/ws-echo-upstream.mjs, scripts/kluster-deploy.sh, integration/scripts/deploy.sh, integration/scripts/deploy-local.sh, integration/config/authstar/portcullis.yaml, integration/scripts/scenario-golden-path.sh, integration/scripts/ws-client.mjs, integration/README.md, scripts/harness-config.test.mjs]
 after: [S-0055, S-0056]
 agent:
   harness: claude-code
@@ -25,9 +25,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 460
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-11-28
+      work: 26
+  models:
+    - model: claude-opus-5-5
+      input: 102
+      output: 569
+      cache_read: 6383415
+      cache_write: 190072
+      cost: 2.5344
   strategic:
     - kind: orchestrator
       seconds: 23
@@ -64,7 +75,7 @@ A deployed portcullis passes a WebSocket through to an upstream with a real sess
 - [ ] The harness deploys a WebSocket echo upstream in the namespace, registered in `integration/config/authstar/portcullis.yaml` as an application of tenant `acme` on a host of its own, with a `cors.origin`; it verifies the internal JWT on each handshake against the tenant's JWKS (`/.well-known/jwks.json` on a tenant host) and refuses one that does not verify
 - [ ] A scenario step opens a WebSocket through portcullis with the golden path's session cookie and an allowed `Origin`, sends a message and receives its echo, and receives a message the upstream sends unprompted, carrying the `sub` of the token it verified
 - [ ] The same step shows a handshake with no session and a handshake with an `Origin` outside `cors.origin` refused by portcullis, and the echo upstream reporting no handshake for either
-- [ ] `scripts/kluster-deploy.sh` and `integration/scripts/deploy.sh` apply and wait for the echo upstream's manifest with the others
+- [x] `scripts/kluster-deploy.sh` and `integration/scripts/deploy.sh` apply and wait for the echo upstream's manifest with the others
 - [ ] `integration/README.md` describes the echo upstream and the step, and the golden path, with the step, passes in a kluster namespace (`flai kluster deploy`, then `flai checks run`)
 
 ## Tasks

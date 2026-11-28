@@ -3,22 +3,48 @@ id: S-0060
 type: story
 nature: remediation
 title: Tower's redeemInvite accepts the invite before it grants its roles and permissions, so a failed grant loses the first admin's permissions for good
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-11-28T22:01:16Z
-updated: 2026-11-28T22:08:15Z
-transitions: []
+updated: 2026-11-28T22:51:10Z
+transitions:
+  - to: ready
+    at: 2026-11-28T22:08:15Z
+    by: alex
+  - to: in-progress
+    at: 2026-11-28T22:08:22Z
+    by: agent-S-0060
+  - to: review
+    at: 2026-11-28T22:29:09Z
+    by: alex
+  - to: in-progress
+    at: 2026-11-28T22:50:10Z
+    by: flai
+blocked:
+  - from: 2026-11-28T22:18:22Z
+    until: 2026-11-28T22:29:10Z
+    reason: awaiting the operator on TH-0115
 tags: [tower, invites]
-touches: [tower/src/routes/identities.ts, tower/spec/behavior/identities.spec.ts, design/stories/tower/007-invites-and-invite-codes.md, design/issues/I-0054-tower-s-redeeminvite-accepts-the-invite-before-it-grants-its-roles-and.md, design/issues/summary.md]
+touches: [tower/src/routes/identities.ts, tower/spec/behavior/identities.spec.ts, design/stories/tower/007-invites-and-invite-codes.md, design/issues/I-0054-tower-s-redeeminvite-accepts-the-invite-before-it-grants-its-roles-and.md, design/issues/summary.md, design/issues/I-0057-herald-crash-loops-at-boot-after-its-signet-coordinated-restart-consequent-s.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 602
+  priced_by: harness
+  turns:
+    - day: 2026-11-28
+      work: 41
+  models:
+    - model: claude-opus-5-5
+      input: 128
+      output: 17678
+      cache_read: 7910111
+      cache_write: 165299
+      cost: 3.202
   strategic:
     - kind: planner
       seconds: 63
@@ -37,15 +63,15 @@ usage:
           cache_write: 72534
           cost: 1.0544
     - kind: orchestrator
-      seconds: 34
+      seconds: 78
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 20
-          output: 147
-          cache_read: 657323
-          cache_write: 99756
-          cost: 0.816
+          input: 48
+          output: 353
+          cache_read: 1491424
+          cache_write: 238758
+          cost: 1.8606
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -71,8 +97,8 @@ finalized:
 This story remediates [I-0054](../../../design/issues/I-0054-tower-s-redeeminvite-accepts-the-invite-before-it-grants-its-roles-and.md), "Tower's redeemInvite accepts the invite before it grants its roles and permissions, so a failed grant loses the first admin's permissions for good". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0054 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0054 is closed with `flai issue close I-0054 --reason` saying what fixed it
+- [x] The cause I-0054 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0054 is closed with `flai issue close I-0054 --reason` saying what fixed it
 
 ## Tasks
 - T-0260 redeemInvite grants an invite's roles, permissions, and membership before it accepts the invite, so a failed grant leaves it pending for the next login
@@ -104,3 +130,4 @@ Forecast: 40m, delivery 2026-12-03T15:50:00Z, as `flai forecast` gives it after 
 Cost of delay: 75 USD a week, as `flai cod` works it from flai's input of 30m lost per 168h cycle at 150 USD an hour. It stands: one occurrence so far. A failure leaves a namespace unusable for the golden path until teardown, but the input already prices that occurrence.
 
 No `after`: the story reads no other story's output. S-0049 handles tower's pg `error` event, the cause behind this instance, but this fix stands on its own.
+- 2026-11-28T22:50:10Z: moved to in-progress: flai serve's checks of S-0060 against its kluster namespace ended failed, at the check golden-path, at commit 694807ad12f1

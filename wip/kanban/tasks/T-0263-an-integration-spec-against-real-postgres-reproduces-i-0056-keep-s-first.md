@@ -3,15 +3,36 @@ id: T-0263
 type: task
 nature: remediation
 title: "An integration spec against real Postgres reproduces I-0056: keep's first checkout.session.completed after a fresh start on an existing database stalls after its write"
-status: backlog
+status: done
 parent: S-0061
 owner: bytepunx
 created: 2026-11-28T22:04:38Z
-updated: 2026-11-28T22:04:38Z
-transitions: []
+updated: 2026-11-28T22:22:38Z
+transitions:
+  - to: ready
+    at: 2026-11-28T22:09:17Z
+    by: agent-S-0061
+  - to: in-progress
+    at: 2026-11-28T22:09:18Z
+    by: agent-S-0061
+  - to: done
+    at: 2026-11-28T22:22:38Z
+    by: agent-S-0061
 stream: S-0061
 tags: [keep, testing]
 touches: [keep/spec/integration/webhook-after-restart.integration.spec.ts, keep/TESTING.md]
+usage:
+  source: log
+  seconds: 800
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 125
+      output: 31747
+      cache_read: 10593953
+      cache_write: 135677
+      cost: 3.6863
 ---
 # T-0263 An integration spec against real Postgres reproduces I-0056: keep's first checkout.session.completed after a fresh start on an existing database stalls after its write
 

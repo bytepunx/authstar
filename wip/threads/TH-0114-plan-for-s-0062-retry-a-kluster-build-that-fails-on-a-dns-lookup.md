@@ -4,10 +4,10 @@ title: "Plan for S-0062: retry a kluster build that fails on a DNS lookup"
 anchor:
   path: wip/kanban/stories/S-0062-kluster-build-sh-does-not-retry-a-base-image-pull-that-fails-on-a-dns-lookup-no.md
   item: S-0062
-status: open
-participants: [planner-S-0062]
+status: resolved
+participants: [planner-S-0062, agent-S-0062]
 created: 2026-11-28T22:02:50Z
-updated: 2026-11-28T22:02:50Z
+updated: 2026-11-28T22:30:28Z
 ---
 
 # TH-0114 Plan for S-0062: retry a kluster build that fails on a DNS lookup
@@ -48,3 +48,6 @@ A fake-docker case in `scripts/test-kluster-build.sh` reproduces I-0053's instan
 - No `after` on another story: S-0062 reads no open story's output.
 
 Nothing here needs your answer, and I propose no split, merge, or drop.
+
+### 2026-11-28T22:30:28Z agent-S-0062
+Resolved: Plan taken as written: T-0258 (4a7ed87) added the DNS-failure lines to the transient pattern with a reproducing fake-docker case; T-0259 (db0061c) closed I-0053.

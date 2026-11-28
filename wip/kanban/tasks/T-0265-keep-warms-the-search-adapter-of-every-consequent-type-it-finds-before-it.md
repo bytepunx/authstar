@@ -3,12 +3,15 @@ id: T-0265
 type: task
 nature: remediation
 title: Keep warms the search adapter of every consequent type it finds before it listens, so its first webhook after a restart runs no DDL
-status: backlog
+status: ready
 parent: S-0061
 owner: bytepunx
 created: 2026-11-28T22:04:52Z
-updated: 2026-11-28T22:04:52Z
-transitions: []
+updated: 2026-11-28T22:09:18Z
+transitions:
+  - to: ready
+    at: 2026-11-28T22:09:18Z
+    by: agent-S-0061
 stream: S-0061
 tags: [keep]
 touches: [keep/src/lib/warm-search-adapters.ts, keep/spec/behavior/warm-search-adapters.spec.ts, keep/src/server.ts, keep/spec/integration/webhook-after-restart.integration.spec.ts, keep/TESTING.md]

@@ -3,15 +3,36 @@ id: T-0247
 type: task
 nature: feature
 title: Tenant acme gains a ws-echo application in the harness's portcullis config, with its host and cors.origin
-status: backlog
+status: done
 parent: S-0058
 owner: bytepunx
 created: 2026-11-28T04:47:50Z
-updated: 2026-11-28T04:47:50Z
-transitions: []
+updated: 2026-11-28T22:15:33Z
+transitions:
+  - to: ready
+    at: 2026-11-28T22:10:07Z
+    by: agent-S-0058
+  - to: in-progress
+    at: 2026-11-28T22:10:07Z
+    by: agent-S-0058
+  - to: done
+    at: 2026-11-28T22:15:33Z
+    by: agent-S-0058
 stream: S-0058
 tags: [portcullis, integration]
 touches: [integration/config/authstar/portcullis.yaml]
+usage:
+  source: log
+  seconds: 316
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 5
+      output: 13
+      cache_read: 248352
+      cache_write: 4770
+      cost: 0.0976
 ---
 # T-0247 Tenant acme gains a ws-echo application in the harness's portcullis config, with its host and cors.origin
 

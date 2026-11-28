@@ -3,16 +3,37 @@ id: T-0262
 type: task
 nature: remediation
 title: I-0054 is closed, naming the reorder in redeemInvite that fixed it
-status: backlog
+status: done
 parent: S-0060
 owner: bytepunx
 created: 2026-11-28T22:02:58Z
-updated: 2026-11-28T22:02:58Z
-transitions: []
+updated: 2026-11-28T22:13:01Z
+transitions:
+  - to: ready
+    at: 2026-11-28T22:12:43Z
+    by: agent-S-0060
+  - to: in-progress
+    at: 2026-11-28T22:12:43Z
+    by: agent-S-0060
+  - to: done
+    at: 2026-11-28T22:13:01Z
+    by: agent-S-0060
 stream: S-0060
 tags: [issues]
 touches: [design/issues/I-0054-tower-s-redeeminvite-accepts-the-invite-before-it-grants-its-roles-and.md, design/issues/summary.md]
 after: [T-0260]
+usage:
+  source: log
+  seconds: 18
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 5
+      output: 626
+      cache_read: 279964
+      cache_write: 5850
+      cost: 0.1133
 ---
 # T-0262 I-0054 is closed, naming the reorder in redeemInvite that fixed it
 

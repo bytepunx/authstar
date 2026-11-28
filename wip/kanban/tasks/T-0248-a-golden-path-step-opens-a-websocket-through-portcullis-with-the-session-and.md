@@ -3,12 +3,18 @@ id: T-0248
 type: task
 nature: feature
 title: A golden-path step opens a WebSocket through portcullis with the session, and shows the refused handshakes
-status: backlog
+status: in-progress
 parent: S-0058
 owner: bytepunx
 created: 2026-11-28T04:47:57Z
-updated: 2026-11-28T04:47:57Z
-transitions: []
+updated: 2026-11-28T22:15:42Z
+transitions:
+  - to: ready
+    at: 2026-11-28T22:15:42Z
+    by: agent-S-0058
+  - to: in-progress
+    at: 2026-11-28T22:15:42Z
+    by: agent-S-0058
 stream: S-0058
 tags: [portcullis, integration]
 touches: [integration/scripts/scenario-golden-path.sh, integration/scripts/ws-client.mjs]

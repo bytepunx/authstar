@@ -3,11 +3,20 @@ id: S-0061
 type: story
 nature: remediation
 title: Keep's Stripe webhook handler never answers checkout.session.completed right after keep's signet-coordinated restart, so portcullis answers 502 and golden-path step 4c fails
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-11-28T22:01:16Z
-updated: 2026-11-28T22:08:15Z
-transitions: []
+updated: 2026-11-28T22:32:06Z
+transitions:
+  - to: ready
+    at: 2026-11-28T22:08:16Z
+    by: alex
+  - to: in-progress
+    at: 2026-11-28T22:08:29Z
+    by: agent-S-0061
+blocked:
+  - from: 2026-11-28T22:32:06Z
+    reason: awaiting the operator on TH-0119
 tags: [keep]
 topics: [keep, billing, node, testing, kluster]
 touches: [keep/spec/integration/webhook-after-restart.integration.spec.ts, keep/TESTING.md, keep/src/lib/slow-request-log.ts, keep/spec/behavior/slow-request-log.spec.ts, keep/src/lib/build-app.ts, keep/src/server.ts, keep/src/lib/warm-search-adapters.ts, keep/spec/behavior/warm-search-adapters.spec.ts, design/issues/I-0056-keep-s-stripe-webhook-handler-never-answers-checkout-session-completed-right.md, design/issues/summary.md]
@@ -17,9 +26,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1411
+  priced_by: harness
+  turns:
+    - day: 2026-11-28
+      ceremony: 1
+      work: 84
+  models:
+    - model: claude-opus-5-5
+      input: 292
+      output: 74006
+      cache_read: 24696104
+      cache_write: 316283
+      cost: 8.5933
   strategic:
     - kind: planner
       seconds: 127
@@ -32,15 +52,15 @@ usage:
           cache_write: 65292
           cost: 1.1566
     - kind: orchestrator
-      seconds: 59
+      seconds: 147
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 34
-          output: 251
-          cache_read: 1179661
-          cache_write: 127030
-          cost: 1.4082
+          input: 95
+          output: 720
+          cache_read: 3012481
+          cache_write: 360130
+          cost: 3.628
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m

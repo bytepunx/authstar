@@ -3,11 +3,20 @@ id: S-0062
 type: story
 nature: remediation
 title: kluster-build.sh does not retry a base-image pull that fails on a DNS lookup (no such host), so a passing resolver outage fails a kluster deploy
-status: backlog
+status: review
 owner: alex
 created: 2026-11-28T22:01:16Z
-updated: 2026-11-28T22:08:16Z
-transitions: []
+updated: 2026-11-28T22:31:03Z
+transitions:
+  - to: ready
+    at: 2026-11-28T22:08:16Z
+    by: alex
+  - to: in-progress
+    at: 2026-11-28T22:29:16Z
+    by: agent-S-0062
+  - to: review
+    at: 2026-11-28T22:31:03Z
+    by: agent-S-0062
 tags: []
 topics: [kluster]
 touches: [scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/README.md, design/issues/I-0053-kluster-build-sh-does-not-retry-a-base-image-pull-that-fails-on-a-dns-lookup-no.md, design/issues/summary.md]
@@ -17,9 +26,21 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 115
+  priced_by: harness
+  turns:
+    - day: 2026-11-28
+      ceremony: 2
+      hand_edits: 1
+      work: 21
+  models:
+    - model: claude-opus-5-5
+      input: 56
+      output: 8929
+      cache_read: 2874551
+      cache_write: 133002
+      cost: 1.8177
   strategic:
     - kind: planner
       seconds: 89
@@ -38,15 +59,15 @@ usage:
           cache_write: 233992
           cost: 2.2951
     - kind: orchestrator
-      seconds: 33
+      seconds: 55
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 22
-          output: 152
-          cache_read: 659977
-          cache_write: 85570
-          cost: 0.8036
+          input: 38
+          output: 267
+          cache_read: 1180873
+          cache_write: 149929
+          cost: 1.4313
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m
@@ -72,8 +93,8 @@ finalized:
 This story remediates [I-0053](../../../design/issues/I-0053-kluster-build-sh-does-not-retry-a-base-image-pull-that-fails-on-a-dns-lookup-no.md), "kluster-build.sh does not retry a base-image pull that fails on a DNS lookup (no such host), so a passing resolver outage fails a kluster deploy". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0053 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0053 is closed with `flai issue close I-0053 --reason` saying what fixed it
+- [x] The cause I-0053 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0053 is closed with `flai issue close I-0053 --reason` saying what fixed it
 
 ## Tasks
 - T-0258 kluster-build.sh retries a build that fails on a DNS lookup, with a fake-docker case that reproduces I-0053
@@ -102,3 +123,7 @@ No folder touch and no `after`: the story reads no other open story's output. `i
 Forecast: `flai forecast` gave 40m (341 s per unit of size, size 7 from 2 criteria and 5 touches). Adjusted to 25m: the change is one alternation in a regex and one test case modelled on an existing one, and two of the five touches are written by `flai issue close` alone. Delivery stays flai's 2026-12-03T16:04:00Z, which the story's place in the pull order (20th) sets.
 
 Cost of delay: `flai cod` gives 50.00 USD a week from the input flai set from I-0053 (20m lost per 168h cycle at 150 USD an hour). It stands: one occurrence so far, and a failed deploy costs a rerun, not lost work.
+
+### Verification
+
+Both criteria were verified without a kluster deploy. `scripts/test-kluster-build.sh`'s new case, "DNS lookup fails (no such host), then a pass", fed I-0053's resolver line to a fake `docker`. It failed against the script as it was (one call, exit 1, "not a transient registry failure") and passes at 4a7ed87. The close-out passed at db0061c. `kluster_deploy` refused s-0062 a namespace: S-0057 and S-0061 hold the two that `kluster.agent_namespaces` allows. A real resolver outage cannot be staged on demand anyway, so the review's deploy will only show the build still passes.

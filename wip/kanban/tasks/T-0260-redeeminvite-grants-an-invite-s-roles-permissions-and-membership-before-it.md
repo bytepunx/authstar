@@ -3,15 +3,36 @@ id: T-0260
 type: task
 nature: remediation
 title: redeemInvite grants an invite's roles, permissions, and membership before it accepts the invite, so a failed grant leaves it pending for the next login
-status: backlog
+status: done
 parent: S-0060
 owner: bytepunx
 created: 2026-11-28T22:02:48Z
-updated: 2026-11-28T22:02:48Z
-transitions: []
+updated: 2026-11-28T22:12:13Z
+transitions:
+  - to: ready
+    at: 2026-11-28T22:08:55Z
+    by: agent-S-0060
+  - to: in-progress
+    at: 2026-11-28T22:08:55Z
+    by: agent-S-0060
+  - to: done
+    at: 2026-11-28T22:12:13Z
+    by: agent-S-0060
 stream: S-0060
 tags: [tower, invites]
 touches: [tower/src/routes/identities.ts, tower/spec/behavior/identities.spec.ts]
+usage:
+  source: log
+  seconds: 198
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 43
+      output: 5963
+      cache_read: 2668069
+      cache_write: 55755
+      cost: 1.08
 ---
 # T-0260 redeemInvite grants an invite's roles, permissions, and membership before it accepts the invite, so a failed grant leaves it pending for the next login
 
