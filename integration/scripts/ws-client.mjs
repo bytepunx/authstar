@@ -18,8 +18,7 @@
 // otherwise prints what it expected and what came on stderr and exits 1.
 import { randomBytes } from 'node:crypto'
 import { connect } from 'node:net'
-import { pathToFileURL } from 'node:url'
-import { OP, acceptKey, decodeFrame, encodeFrame } from './ws-echo-upstream.mjs'
+import { OP, acceptKey, decodeFrame, encodeFrame, isMain } from './ws-echo-upstream.mjs'
 
 /** Masks a client frame with a fresh key, as RFC 6455 §5.3 requires of every client frame. */
 const clientFrame = (opcode, payload) => encodeFrame(opcode, payload, randomBytes(4))
@@ -186,7 +185,7 @@ function parseArgs(argv) {
   return { mode, opts }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   try {
     const { mode, opts } = parseArgs(process.argv.slice(2))
     if (!opts.port || !opts.host) throw new Error('--port and --host are required')

@@ -22,10 +22,26 @@
 //   JWKS_URL   where the JWKS is read (default http://portcullis:3710/.well-known/jwks.json)
 //   JWKS_HOST  the Host sent with that read (default authstar.acme.authstar.app)
 import { createHash, createPublicKey, verify } from 'node:crypto'
+import { realpathSync } from 'node:fs'
 import http from 'node:http'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 
 const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
+
+/**
+ * Whether the module at `metaUrl` is the one node was started with. Node gives
+ * a module its real path, so argv[1] is resolved too: a ConfigMap mounts each
+ * key as a symlink into a ..data folder, and comparing the paths as given would
+ * never match there, so the script would exit without listening.
+ */
+export function isMain(metaUrl) {
+  if (!process.argv[1]) return false
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(metaUrl))
+  } catch {
+    return false
+  }
+}
 
 export const OP = Object.freeze({ continuation: 0x0, text: 0x1, binary: 0x2, close: 0x8, ping: 0x9, pong: 0xa })
 
@@ -250,7 +266,7 @@ export function createEchoServer({ tenant, loadKeys, logger = log }) {
   return server
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const port = Number(process.env.PORT ?? '8080')
   const tenant = process.env.TENANT ?? 'acme'
   const jwksUrl = process.env.JWKS_URL ?? 'http://portcullis:3710/.well-known/jwks.json'

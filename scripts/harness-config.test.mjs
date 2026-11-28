@@ -25,7 +25,7 @@ import { execFile, execFileSync, spawnSync } from 'node:child_process'
 import { generateKeyPairSync, randomBytes, sign as cryptoSign } from 'node:crypto'
 import { get as httpGet } from 'node:http'
 import { connect, createServer } from 'node:net'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { after, before, test } from 'node:test'
@@ -415,5 +415,27 @@ test('ws-client as a command prints one JSON line and exits 0 when its expectati
     assert.match(wrong.stderr, /^ws-client: expected the handshake refused, got 101/)
   } finally {
     stand.close()
+  }
+})
+
+test('ws-echo listens when run through a ConfigMap-style symlink, as manifests/18-ws-echo.yaml mounts it (S-0058)', () => {
+  // A ConfigMap mounts each key as a symlink into a ..data folder. Node gives
+  // the module its real path, so a main-module check on argv[1] as given never
+  // matched there, and the pod exited 0 at once, crash-looping with no log.
+  const dir = mkdtempSync(join(tmpdir(), 'ws-echo-cm-'))
+  try {
+    mkdirSync(join(dir, '..data'))
+    cpSync(join(root, 'integration/scripts/ws-echo-upstream.mjs'), join(dir, '..data/ws-echo-upstream.mjs'))
+    symlinkSync('..data/ws-echo-upstream.mjs', join(dir, 'ws-echo-upstream.mjs'))
+    const run = spawnSync(process.execPath, [join(dir, 'ws-echo-upstream.mjs')], {
+      env: { ...process.env, PORT: '0' },
+      timeout: 2000,
+      encoding: 'utf8',
+    })
+    // It is still listening when the timeout stops it; an exit of its own is the defect.
+    assert.equal(run.error?.code, 'ETIMEDOUT', `ws-echo exited ${run.status} instead of listening: ${run.stderr}`)
+    assert.match(run.stdout, /"msg":"ws echo listening"/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
 })
