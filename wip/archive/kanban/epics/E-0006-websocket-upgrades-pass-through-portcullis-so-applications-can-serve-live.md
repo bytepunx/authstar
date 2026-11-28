@@ -3,10 +3,10 @@ id: E-0006
 type: epic
 nature: feature
 title: WebSocket upgrades pass through portcullis so applications can serve live connections
-status: review
+status: done
 owner: alex
 created: 2026-11-28T03:47:49Z
-updated: 2026-11-28T23:40:18Z
+updated: 2026-11-28T23:47:44Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:11Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-11-28T23:40:18Z
     by: agent-S-0058
+  - to: done
+    at: 2026-11-28T23:47:44Z
+    by: alex
 tags: []
 touches: [portcullis]
 usage:
@@ -49,15 +52,15 @@ usage:
           cache_write: 301479
           cost: 5.737
     - kind: orchestrator
-      seconds: 408
+      seconds: 428
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 263
-          output: 1897
-          cache_read: 8487129
-          cache_write: 1027263
-          cost: 10.2687
+          input: 277
+          output: 2003
+          cache_read: 8929540
+          cache_write: 1092614
+          cost: 10.8093
 cost_of_delay:
   inputs:
     revenue_per_week: 0
@@ -106,3 +109,4 @@ Out of scope, though spotter noticed each as a gap: a Rust client library for ve
 - 2026-11-28T04:54:11Z: moved to ready: follows S-0055, which moved to ready
 - 2026-11-28T04:54:19Z: moved to in-progress: follows S-0055, which moved to in-progress
 - 2026-11-28T23:40:18Z: moved to review: follows S-0058, which moved to review
+- 2026-11-28T23:47:44Z: moved to done: follows S-0059, which moved to done

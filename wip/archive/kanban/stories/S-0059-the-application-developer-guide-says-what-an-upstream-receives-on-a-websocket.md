@@ -3,11 +3,11 @@ id: S-0059
 type: story
 nature: feature
 title: The application-developer guide says what an upstream receives on a WebSocket upgrade through portcullis and what it must do itself
-status: review
+status: done
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:45:11Z
-updated: 2026-11-28T23:39:23Z
+updated: 2026-11-28T23:47:44Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:12Z
@@ -24,6 +24,9 @@ transitions:
   - to: review
     at: 2026-11-28T23:39:23Z
     by: agent-S-0059
+  - to: done
+    at: 2026-11-28T23:47:44Z
+    by: alex
 tags: [portcullis, docs]
 topics: [portcullis, websocket, documentation]
 touches: [docs/developers/index.md, docs/README.md, clients/README.md, design/stories/proxy/011a-websocket-upgrade-and-passthrough.md, portcullis/TESTING.md, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, design/issues/I-0060-portcullis-s-answers-502-when-the-upstream-is-unreachable-reuses-a-freed-port.md, design/issues/summary.md]

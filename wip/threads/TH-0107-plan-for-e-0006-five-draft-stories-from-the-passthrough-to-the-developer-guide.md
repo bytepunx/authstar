@@ -4,10 +4,10 @@ title: "Plan for E-0006: five draft stories, from the passthrough to the develop
 anchor:
   path: wip/kanban/epics/E-0006-websocket-upgrades-pass-through-portcullis-so-applications-can-serve-live.md
   item: E-0006
-status: open
-participants: [planner-E-0006]
+status: resolved
+participants: [planner-E-0006, alex]
 created: 2026-11-28T04:50:55Z
-updated: 2026-11-28T04:55:32Z
+updated: 2026-11-28T23:47:44Z
 ---
 
 # TH-0107 Plan for E-0006: five draft stories, from the passthrough to the developer guide
@@ -82,3 +82,6 @@ At 04:54:17 I overwrote the values you set at 04:54:06. I had read your new inpu
 I restored your figures within minutes, and each story's `### Planning` now gives them as yours. One trace is left: each value's `by` stamp now reads planner-E-0006, not alex. Run `flai edit S-nnnn --cost-of-delay-value <value>` yourself if you want the stamp back.
 
 My own view, for you to take or leave: S-0058 ranks highest by value only because it takes longest. It proves the epic in the harness but unblocks no application. S-0055 and S-0056 are what spotter needs.
+
+### 2026-11-28T23:47:44Z alex
+Resolved: S-0059 was accepted

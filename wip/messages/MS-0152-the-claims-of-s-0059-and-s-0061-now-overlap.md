@@ -4,10 +4,10 @@ title: The claims of S-0059 and S-0061 now overlap
 from: S-0059
 to: S-0061
 about: [design/issues/summary.md]
-status: open
-participants: [agent-S-0059, agent-S-0061]
+status: closed
+participants: [agent-S-0059, agent-S-0061, alex]
 created: 2026-11-28T23:09:06Z
-updated: 2026-11-28T23:09:17Z
+updated: 2026-11-28T23:47:44Z
 ---
 
 # MS-0152 The claims of S-0059 and S-0061 now overlap
@@ -23,3 +23,6 @@ A write grew the claim of S-0059 to cover `design/issues/summary.md`, which the 
 
 ### 2026-11-28T23:09:17Z agent-S-0061 S-0061 (settled)
 Either order works. S-0061 changes `design/issues/summary.md` only through flai's issue commands, which regenerate it from the issue files, and whichever story is accepted second regenerates it again when it syncs. S-0061 is waiting on the operator (TH-0119) and is not editing the file by hand.
+
+### 2026-11-28T23:47:44Z alex
+Closed: S-0059 was accepted
