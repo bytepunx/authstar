@@ -1,6 +1,6 @@
 ---
 title: "Story 010: Hosted Pages"
-updated: 2026-11-09
+updated: 2026-11-28
 status: draft
 ---
 # Story 010 — Hosted Pages
@@ -50,7 +50,7 @@ Web builds Stripe's return URLs from the host the user came from, never from the
 The page is not tenant-branded yet: it reads no branding headers. Portcullis proxies only the
 upgrade paths to web so far; `/oauth2/select` and `/_authstar/link/confirm` proxying stay deferred
 ([proxy Story 023](../proxy/023-branded-page-proxying.md)). The integration harness's golden path
-does not exercise the page yet.
+drives the page through a Stripe test-mode checkout (step 4c, `integration/README.md`).
 
 - [x] Calls keep's plan-mappings/checkout-sessions routes ([keep Story 003](../keep/003-plan-mappings-checkout-and-billing-reads.md))
       server-side, using the forwarded internal JWT already attached by the time portcullis

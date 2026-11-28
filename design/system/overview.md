@@ -1,6 +1,6 @@
 ---
 title: System overview
-updated: 2026-11-27
+updated: 2026-11-28
 status: active
 topics: [all]
 ---
@@ -67,7 +67,7 @@ flowchart LR
 The components were imported into this repository on 2026-09-23. What is known to be missing or wrong, and the epics that carry it:
 
 - The repository move was unfinished: no remote, uncommitted scaffolding, per-component CI orphaned. Epic [E-0001](../../wip/kanban/epics/E-0001-complete-the-monorepo-move.md).
-- Billing has no full front door. The hosted upgrade page at `/_authstar/upgrade` now exists: portcullis proxies it to web behind the auth gate, web lists the tenant's active plan mappings and creates a Stripe Checkout session through keep, and any signed-in account of the tenant may list those mappings ([ADR-0112](../adrs/0112-any-signed-in-caller-of-a-tenant-may-list-its-active-plan-mappings-every-other.md)). The integration harness's golden path does not exercise it yet. Nothing calls portal sessions, `GET /me/subscription` does not exist, and webhooks have no event-id idempotency. Epic [E-0002](../../wip/kanban/epics/E-0002-billing-end-to-end-with-loci-as-the-first-paying-tenant.md); the semantics are decided in ADR-0107 to ADR-0109.
+- Billing has no full front door. The hosted upgrade page at `/_authstar/upgrade` now exists: portcullis proxies it to web behind the auth gate, web lists the tenant's active plan mappings and creates a Stripe Checkout session through keep, and any signed-in account of the tenant may list those mappings ([ADR-0112](../adrs/0112-any-signed-in-caller-of-a-tenant-may-list-its-active-plan-mappings-every-other.md)). The integration harness's golden path drives it through a Stripe test-mode checkout, `checkout.session.completed`, and tower's grant of the plan's role (step 4c, `integration/README.md`). Nothing calls portal sessions, and no tenant admin can set keep's Stripe key yet ([I-0048](../issues/I-0048-keep-s-stripe-config-patch-cannot-write-its-signet-bundle-it-pushes-secrets-key.md)). Epic [E-0002](../../wip/kanban/epics/E-0002-billing-end-to-end-with-loci-as-the-first-paying-tenant.md); the semantics are decided in ADR-0107 to ADR-0109.
 - The analytics pipeline carries portcullis's auth-funnel events: login succeeded, login failed with ADR-0058's reason, signup completed, and logout reach lookout and chronicle (S-0010). The golden path counts its own Dex login in the report it reads through portcullis. Chronicle now verifies the ES256 internal JWT portcullis mints, per tenant against the tenant's JWKS with the domain resolved through tower, as web and the SDKs do; its shared secret is gone (S-0009). Epic [E-0003](../../wip/kanban/epics/E-0003-analytics-pipeline-carries-real-events.md).
 - Web's navigation names eight sections and four have routes: Overview, Applications, Billing, and Analytics. The Overview shows three tiles, each only with its permission: Active Users from chronicle, Revenue Summary from keep, and Recent Activity from tower's feed alone, since keep and herald serve no activity route. Each tile shows unavailable on its own when its source fails. Analytics charts chronicle's auth funnel and active users; Explore, CSV export, and "data as of" are not built (S-0012). Steward has no dashboard or chart. Epic [E-0004](../../wip/kanban/epics/E-0004-dashboards-in-web-and-steward-show-what-the-platform-is-doing.md).
 
