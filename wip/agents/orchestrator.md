@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 176.9510
-accrued_seconds: 10407
-tasks_completed: 555
-last_run: 2026-11-28T21:49:08Z
+accrued_cost: 177.6501
+accrued_seconds: 10458
+tasks_completed: 558
+last_run: 2026-11-28T21:53:21Z
 ---
 
 # Orchestrator activity
@@ -3897,6 +3897,27 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 18
 - Cost: 0.1820 USD, estimated
 
+### 2026-11-28T21:53:00Z
+
+- Summary: Release-due on S-0053's acceptance: took no action. system-flow.yaml has no orchestration block, so publish (and every other permission) is off; neither evaluated nor published. 6 accepted stories stay unreleased for the operator (S-0032, S-0033, S-0037, S-0048, S-0053, S-0056).
+- Items: S-0053
+- Seconds: 30
+- Cost: 0.5689 USD, estimated
+
+### 2026-11-28T21:53:09Z
+
+- Summary: flai guard refused "flai config show --json" (orchestrator never runs it); not retried. Permissions were read from system-flow.yaml instead.
+- Items: none
+- Seconds: 9
+- Cost: 0.0000 USD
+
+### 2026-11-28T21:53:21Z
+
+- Summary: I took no action on S-0053's release-due event, because publishing is not switched on for me.
+- Items: none
+- Seconds: 12
+- Cost: 0.1302 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -4323,3 +4344,8 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 
 - Call: `flai accept S-0055 --by orchestrator --verified ddd7398b26357730c537ea2a2a3827aa7bdae2c2 --dry-run`
 - Needs: orchestration.permissions.accept_reviews
+
+### 2026-11-28T21:52:53Z
+
+- Call: `flai config show --json`
+- Needs: none

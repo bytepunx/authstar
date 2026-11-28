@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 49.7267
-accrued_seconds: 5718
-tasks_completed: 35
-last_run: 2026-11-28T21:50:29Z
+accrued_cost: 50.6159
+accrued_seconds: 5802
+tasks_completed: 36
+last_run: 2026-11-28T21:53:25Z
 ---
 
 # Curator activity
@@ -291,3 +291,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 33
 - Cost: 0.5169 USD, estimated
+
+### 2026-11-28T21:53:25Z
+
+- Summary: I took in S-0053's 5 candidates: I wrote D-0090 and D-0091 and merged S-0053's fix into D-0085. Nothing was absorbed, because no design document, convention, ADR, or doc has changed since the last pass, and `flai digest compact` compacted none.
+- Trigger: accepted S-0053
+- Items: D-0085, D-0090, D-0091
+- Seconds: 84
+- Cost: 0.8892 USD, estimated

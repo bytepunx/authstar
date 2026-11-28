@@ -3,10 +3,10 @@ id: S-0043
 type: story
 nature: remediation
 title: The golden path exits without a FAIL line when a curl to tower cannot connect, so its log stops mid-step
-status: review
+status: done
 owner: bytepunx
 created: 2026-11-21T17:33:04Z
-updated: 2026-11-28T21:46:48Z
+updated: 2026-11-28T22:01:04Z
 transitions:
   - to: ready
     at: 2026-11-28T04:10:08Z
@@ -35,6 +35,9 @@ transitions:
   - to: review
     at: 2026-11-28T21:46:48Z
     by: agent-S-0043
+  - to: done
+    at: 2026-11-28T22:01:04Z
+    by: alex
 tags: [integration, harness]
 topics: [testing]
 touches: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, scripts/harness-config.test.mjs, scripts/README.md, integration/README.md, design/issues/I-0032-the-golden-path-exits-without-a-fail-line-when-a-curl-to-tower-cannot-connect.md, design/issues/summary.md, design/issues/I-0053-kluster-build-sh-does-not-retry-a-base-image-pull-that-fails-on-a-dns-lookup-no.md, design/issues/I-0056-keep-s-stripe-webhook-handler-never-answers-checkout-session-completed-right.md]
