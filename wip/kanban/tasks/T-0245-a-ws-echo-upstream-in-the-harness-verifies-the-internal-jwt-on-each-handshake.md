@@ -32,7 +32,7 @@ usage:
       output: 152
       cache_read: 1990428
       cache_write: 28314
-      cost: 0.7783
+      cost: 0.7786
 ---
 # T-0245 A ws-echo upstream in the harness verifies the internal JWT on each handshake and echoes messages
 

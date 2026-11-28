@@ -7,7 +7,7 @@ status: in-progress
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:45:02Z
-updated: 2026-11-28T22:15:42Z
+updated: 2026-11-28T22:53:19Z
 transitions:
   - to: ready
     at: 2026-11-28T04:54:12Z
@@ -17,7 +17,7 @@ transitions:
     by: agent-S-0058
 tags: [portcullis, integration]
 topics: [portcullis, websocket, integration, kluster, shell]
-touches: [integration/manifests/18-ws-echo.yaml, integration/scripts/ws-echo-upstream.mjs, scripts/kluster-deploy.sh, integration/scripts/deploy.sh, integration/scripts/deploy-local.sh, integration/config/authstar/portcullis.yaml, integration/scripts/scenario-golden-path.sh, integration/scripts/ws-client.mjs, integration/README.md, scripts/harness-config.test.mjs]
+touches: [integration/manifests/18-ws-echo.yaml, integration/scripts/ws-echo-upstream.mjs, scripts/kluster-deploy.sh, integration/scripts/deploy.sh, integration/scripts/deploy-local.sh, integration/config/authstar/portcullis.yaml, integration/scripts/scenario-golden-path.sh, integration/scripts/ws-client.mjs, integration/README.md, scripts/harness-config.test.mjs, design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, design/issues/summary.md, design/issues/I-0058-flai-test-has-no-time-limit-so-a-harness-test-that-leaves-a-socket-open-holds.md]
 after: [S-0055, S-0056]
 agent:
   harness: claude-code
@@ -26,19 +26,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 460
+  seconds: 2719
   estimated: true
   priced_by: estimate
   turns:
     - day: 2026-11-28
-      work: 26
+      test_runs: 2
+      work: 44
   models:
     - model: claude-opus-5-5
-      input: 102
-      output: 569
-      cache_read: 6383415
-      cache_write: 190072
-      cost: 2.5344
+      input: 178
+      output: 1078
+      cache_read: 13219397
+      cache_write: 485176
+      cost: 5.2857
   strategic:
     - kind: orchestrator
       seconds: 23
@@ -83,7 +84,8 @@ A deployed portcullis passes a WebSocket through to an upstream with a real sess
 - T-0246 The kluster and local deploys apply 18-ws-echo.yaml and wait for the ws-echo rollout
 - T-0247 Tenant acme gains a ws-echo application in the harness's portcullis config, with its host and cors.origin
 - T-0248 A golden-path step opens a WebSocket through portcullis with the session, and shows the refused handshakes
-- T-0249 integration/README.md describes the ws-echo upstream and the WebSocket step, and the golden path passes in kluster
+- T-0249 integration/README.md describes the ws-echo upstream and the WebSocket step
+- T-0275 The golden path, with step 2b, passes in S-0058's kluster namespace
 
 ## Notes
 

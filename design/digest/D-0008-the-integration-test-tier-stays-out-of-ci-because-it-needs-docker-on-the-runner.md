@@ -9,7 +9,7 @@ date: 2026-11-06
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [T-0052]
+cited: [S-0064, T-0052, T-0271, T-0273, TH-0118]
 ---
 
 # D-0008 The integration test tier stays out of CI because it needs Docker on the runner; make integration runs it locally

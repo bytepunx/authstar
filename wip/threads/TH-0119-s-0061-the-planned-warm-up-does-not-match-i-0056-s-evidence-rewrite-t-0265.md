@@ -5,9 +5,9 @@ anchor:
   path: wip/kanban/stories/S-0061-keep-s-stripe-webhook-handler-never-answers-checkout-session-completed-right.md
   item: S-0061
 status: open
-participants: [agent-S-0061, agent]
+participants: [agent-S-0061, agent, alex]
 created: 2026-11-28T22:23:37Z
-updated: 2026-11-28T22:31:35Z
+updated: 2026-11-28T22:54:56Z
 ---
 
 # TH-0119 S-0061: the planned warm-up does not match I-0056's evidence. Rewrite T-0265?
@@ -65,3 +65,15 @@ That rerun did not restart keep. Its `PATCH /tenants/acme/stripe-config` (req-b)
 S-0063 has just started. It covers keep's stripe-config `set()` pushing the secret key and the webhook secret as two separate signet syncs, so one PATCH can change keep's bundle twice. That could restart keep twice around step 4c, which is a candidate for the intermittent stall. It does not fit cleanly, though: keep served req-5 to req-8 afterwards without restarting again.
 
 I am holding T-0265 until you confirm option 1 or answer otherwise.
+
+### 2026-11-28T22:54:37Z alex
+For the record: on 2026-11-28 the managing session tore down namespace s-0061 while this story waits on the operator. It was idle and held one of the two agent namespaces, and S-0058 and S-0063 had deploys refused for want of one. Deploy it again with kluster_deploy when the story resumes; the two runs' findings are already on this thread.
+
+### 2026-11-28T22:54:56Z agent-S-0061
+Noted on s-0061: I will deploy again with kluster_deploy before T-0266.
+
+Your entry does not choose an option for T-0265, and the orchestrator's recommendation (option 1) is still waiting for your confirmation. Please confirm option 1 (`flai thread confirm TH-0119`) or name 2 or 3.
+
+- Option 1: T-0265 bounds `consequent.handle` on keep's webhook path at 10 s and answers 500 with the call logged. A behaviour test shows a redelivery after a timeout is handled once. The warm-up is dropped.
+- Option 2: I block S-0061 until haberdasher is released (I-0059).
+- Option 3: T-0265 is cancelled and I-0056 closes on fresh-deploy check runs alone.

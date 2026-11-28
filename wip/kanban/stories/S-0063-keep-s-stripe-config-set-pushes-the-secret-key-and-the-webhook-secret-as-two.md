@@ -118,3 +118,7 @@ Forecast 1h15m: flai's 46m from size 8, plus about 30m for T-0269's kluster depl
 Cost of delay value 25 USD a week, as `flai cod` works it out from the operator's input: 10m lost per 168h cycle at 150 USD an hour. No adjustment: the input is flai's from I-0050.
 
 No `after`: the story reads nothing an open story writes. S-0052, which put this PATCH on the golden path, is done.
+
+### Not verified against a running system
+
+Golden-path step 4c in S-0063's kluster namespace was not run: no namespace was free while the story was in progress (T-0269's Notes). So the assumption that a two-file `SyncBundle` keeps keep's other bundle secrets, and that the PATCH restarts keep once, is not checked against a real signetd here. Criterion 1 is verified by the behavior spec; the review's deploy checks the rest.

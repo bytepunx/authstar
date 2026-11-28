@@ -23,16 +23,16 @@ tags: [portcullis, integration]
 touches: [integration/config/authstar/portcullis.yaml]
 usage:
   source: log
-  seconds: 316
+  seconds: 326
   estimated: true
   priced_by: estimate
   models:
     - model: claude-opus-5-5
-      input: 5
-      output: 13
-      cache_read: 248352
-      cache_write: 4770
-      cost: 0.0976
+      input: 9
+      output: 61
+      cache_read: 575875
+      cache_write: 18029
+      cost: 0.2291
 ---
 # T-0247 Tenant acme gains a ws-echo application in the harness's portcullis config, with its host and cors.origin
 

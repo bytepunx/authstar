@@ -18,22 +18,22 @@ tags: []
 touches: [portcullis]
 usage:
   source: sum
-  seconds: 5547
+  seconds: 7806
   estimated: true
   priced_by: estimate
   turns:
     - day: 2026-11-28
       ceremony: 10
-      test_runs: 1
+      test_runs: 3
       hand_edits: 3
-      work: 218
+      work: 236
   models:
     - model: claude-opus-5-5
-      input: 774
-      output: 208751
-      cache_read: 60644746
-      cache_write: 1303540
-      cost: 25.6238
+      input: 850
+      output: 209260
+      cache_read: 67480728
+      cache_write: 1598644
+      cost: 28.3751
   strategic:
     - kind: planner
       seconds: 533
@@ -46,15 +46,15 @@ usage:
           cache_write: 301479
           cost: 5.737
     - kind: orchestrator
-      seconds: 251
+      seconds: 292
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 158
-          output: 1091
-          cache_read: 5228681
-          cache_write: 707850
-          cost: 6.4425
+          input: 184
+          output: 1243
+          cache_read: 6023208
+          cache_write: 788146
+          cost: 7.3809
 cost_of_delay:
   inputs:
     revenue_per_week: 0

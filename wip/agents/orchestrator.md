@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 189.9009
-accrued_seconds: 11137
-tasks_completed: 594
-last_run: 2026-11-28T22:51:03Z
+accrued_cost: 191.4493
+accrued_seconds: 11217
+tasks_completed: 598
+last_run: 2026-11-28T22:53:01Z
 ---
 
 # Orchestrator activity
@@ -4170,6 +4170,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 12
 - Cost: 0.1333 USD, estimated
 
+### 2026-11-28T22:51:51Z
+
+- Summary: No action on review:S-0057 or thread:TH-0120: system-flow.yaml has no orchestration block, so accept_reviews and answer_threads are off. S-0057 stays in review for the operator (verify passed at branch head 97332fa); TH-0120 is left to the operator.
+- Items: S-0057, S-0060
+- Seconds: 24
+- Cost: 0.6452 USD, estimated
+
+### 2026-11-28T22:52:05Z
+
+- Summary: I took no action on either reason, because every orchestration permission is off. `system-flow.yaml` has no `orchestration` block, so `accept_reviews`, `answer_threads` and `publish` are all at their default of off.
+- Items: none
+- Seconds: 14
+- Cost: 0.1749 USD, estimated
+
+### 2026-11-28T22:52:48Z
+
+- Summary: release-due S-0057: not published. system-flow.yaml has no orchestration block, so orchestration.permissions.publish is off by default; nothing evaluated or released. Pending: S-0057, 378.15 USD/week, policy judgement (default). Publishing is the operator's.
+- Items: S-0057
+- Seconds: 29
+- Cost: 0.6158 USD, estimated
+
+### 2026-11-28T22:53:01Z
+
+- Summary: I did not publish S-0057, and I did not run a release evaluation.
+- Items: none
+- Seconds: 13
+- Cost: 0.1125 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -4658,6 +4686,16 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Needs: none
 
 ### 2026-11-28T22:51:42Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T22:52:32Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T22:55:51Z
 
 - Call: `flai manifest get orchestration`
 - Needs: none

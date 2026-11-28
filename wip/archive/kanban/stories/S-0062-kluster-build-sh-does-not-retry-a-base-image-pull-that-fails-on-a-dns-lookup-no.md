@@ -3,10 +3,10 @@ id: S-0062
 type: story
 nature: remediation
 title: kluster-build.sh does not retry a base-image pull that fails on a DNS lookup (no such host), so a passing resolver outage fails a kluster deploy
-status: review
+status: done
 owner: alex
 created: 2026-11-28T22:01:16Z
-updated: 2026-11-28T22:31:03Z
+updated: 2026-11-28T22:55:58Z
 transitions:
   - to: ready
     at: 2026-11-28T22:08:16Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-11-28T22:31:03Z
     by: agent-S-0062
+  - to: done
+    at: 2026-11-28T22:55:58Z
+    by: alex
 tags: []
 topics: [kluster]
 touches: [scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/README.md, design/issues/I-0053-kluster-build-sh-does-not-retry-a-base-image-pull-that-fails-on-a-dns-lookup-no.md, design/issues/summary.md]

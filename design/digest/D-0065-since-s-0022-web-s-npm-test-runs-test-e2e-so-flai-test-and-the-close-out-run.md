@@ -9,7 +9,7 @@ date: 2026-11-21
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0064, T-0271, TH-0118]
 ---
 
 # D-0065 Since S-0022, web's npm test runs test:e2e, so flai test and the close-out run web/e2e; scripts/check-e2e-tiers.sh fails the test tier when any project's npm test leaves its e2e out

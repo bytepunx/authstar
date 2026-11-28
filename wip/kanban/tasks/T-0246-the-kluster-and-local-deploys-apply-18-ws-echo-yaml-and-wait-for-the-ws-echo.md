@@ -23,7 +23,7 @@ tags: [integration, kluster]
 touches: [scripts/kluster-deploy.sh, integration/scripts/deploy.sh, integration/scripts/deploy-local.sh]
 usage:
   source: log
-  seconds: 316
+  seconds: 321
   estimated: true
   priced_by: estimate
   models:
@@ -32,7 +32,7 @@ usage:
       output: 184
       cache_read: 1855042
       cache_write: 28471
-      cost: 0.7262
+      cost: 0.7265
 ---
 # T-0246 The kluster and local deploys apply 18-ws-echo.yaml and wait for the ws-echo rollout
 

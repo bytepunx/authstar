@@ -6,7 +6,7 @@ title: Keep's Stripe webhook handler never answers checkout.session.completed ri
 status: in-progress
 owner: alex
 created: 2026-11-28T22:01:16Z
-updated: 2026-11-28T22:32:06Z
+updated: 2026-11-28T22:55:07Z
 transitions:
   - to: ready
     at: 2026-11-28T22:08:16Z
@@ -16,10 +16,16 @@ transitions:
     by: agent-S-0061
 blocked:
   - from: 2026-11-28T22:32:06Z
+    until: 2026-11-28T22:53:17Z
+    reason: awaiting the operator on TH-0119
+  - from: 2026-11-28T22:53:59Z
+    until: 2026-11-28T22:54:38Z
+    reason: awaiting the operator on TH-0119
+  - from: 2026-11-28T22:55:07Z
     reason: awaiting the operator on TH-0119
 tags: [keep]
 topics: [keep, billing, node, testing, kluster]
-touches: [keep/spec/integration/webhook-after-restart.integration.spec.ts, keep/TESTING.md, keep/src/lib/slow-request-log.ts, keep/spec/behavior/slow-request-log.spec.ts, keep/src/lib/build-app.ts, keep/src/server.ts, keep/src/lib/warm-search-adapters.ts, keep/spec/behavior/warm-search-adapters.spec.ts, design/issues/I-0056-keep-s-stripe-webhook-handler-never-answers-checkout-session-completed-right.md, design/issues/summary.md]
+touches: [keep/spec/integration/webhook-after-restart.integration.spec.ts, keep/TESTING.md, keep/src/lib/slow-request-log.ts, keep/spec/behavior/slow-request-log.spec.ts, keep/src/lib/build-app.ts, keep/src/server.ts, keep/src/lib/warm-search-adapters.ts, keep/spec/behavior/warm-search-adapters.spec.ts, design/issues/I-0056-keep-s-stripe-webhook-handler-never-answers-checkout-session-completed-right.md, design/issues/summary.md, design/issues/I-0059-haberdasher-2-0-0-s-hash-queue-never-settles-a-caller-s-promise-when-its-task.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -27,19 +33,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1411
+  seconds: 1474
   priced_by: harness
   turns:
     - day: 2026-11-28
-      ceremony: 1
-      work: 84
+      ceremony: 2
+      work: 92
   models:
     - model: claude-opus-5-5
-      input: 292
-      output: 74006
-      cache_read: 24696104
-      cache_write: 316283
-      cost: 8.5933
+      input: 316
+      output: 79029
+      cache_read: 27159766
+      cache_write: 339536
+      cost: 9.3726
   strategic:
     - kind: planner
       seconds: 127
