@@ -139,17 +139,23 @@ const identitiesRoutes: FastifyPluginAsync = async function (app: FastifyInstanc
 // Mismatch (expired, already-accepted, or contact doesn't match) is not an
 // error -- login proceeds without the grant, per Story 007/ADR 0067's own
 // "mismatch is not an error" rule.
+//
+// The invite is accepted last, after every grant and the membership are
+// written (I-0054): a grant that throws leaves it `pending`, so the next
+// login redeems it again. A second redemption duplicates nothing --
+// `roleGranted`/`permissionGranted` skip a grant the account already
+// holds, and `findMembership` skips a membership that exists.
 async function redeemInvite(app: FastifyInstance, token: string, accountId: string): Promise<boolean> {
   const inviteInstance = await app.consequent.fetch('invite', token)
   const invite = inviteInstance?.state as unknown as InviteState | undefined
   if (!invite || invite.status !== 'pending') return false
+  // Same expiry test as `invite.accept`'s `isRedeemable` guard, made
+  // before granting so an expired invite grants nothing.
+  if (invite.expiresAt && new Date(invite.expiresAt).getTime() < Date.now()) return false
 
   const accountInstance = await app.consequent.fetch('account', accountId)
   const account = accountInstance?.state as unknown as AccountState | undefined
   if (!account || account.contactId !== invite.contactId) return false
-
-  const results = await app.consequent.handle(token, 'invite.accept', { accountId })
-  if (results.some((r) => r.rejected)) return false
 
   await Promise.all([
     ...invite.roles.map((role) => app.consequent.handle(accountId, 'account.grant-role', { role })),
@@ -187,7 +193,9 @@ async function redeemInvite(app: FastifyInstance, token: string, accountId: stri
       }
     }
   }
-  return true
+
+  const results = await app.consequent.handle(token, 'invite.accept', { accountId })
+  return !results.some((r) => r.rejected)
 }
 
 // Same "mismatch/exhaustion is not an error, login proceeds anyway"

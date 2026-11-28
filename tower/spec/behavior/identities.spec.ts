@@ -151,6 +151,91 @@ describe('POST /identities/resolve', () => {
     expect(account!.state.permissions).toEqual([{ grant: 'tenant:manage', scope: 'tenant', maxOutstanding: null }])
   })
 
+  // I-0054: the invite was accepted before its grants were written, so a
+  // grant that failed left it spent with no grants, and no later login
+  // could redeem it again.
+  it('leaves an invite pending when a grant fails, so the next login redeems it once', async () => {
+    let failNextPermissionGrant = true
+    const failing = new Proxy(consequent, {
+      get(target, prop, receiver) {
+        if (prop !== 'handle') return Reflect.get(target, prop, receiver)
+        return (...args: Parameters<ConsequentApi['handle']>) => {
+          if (args[1] === 'account.grant-permission' && failNextPermissionGrant) {
+            failNextPermissionGrant = false
+            return Promise.reject(new Error('connection terminated unexpectedly'))
+          }
+          return target.handle(...args)
+        }
+      },
+    }) as ConsequentApi
+    await app.close()
+    app = await buildApp({ consequent: failing, ids: createDeterministicIds() })
+
+    const contact = await app.contactStore.upsert('acme', 'admin@acme.test')
+    await consequent.handle('invite-token', 'invite.create', {
+      tenant: 'acme',
+      application: null,
+      contactId: contact.id,
+      roles: [{ name: 'admin', scope: 'tenant' }],
+      permissions: [{ grant: 'tenant:manage', scope: 'tenant', maxOutstanding: null }],
+      expiresAt: null,
+    })
+    const login = {
+      method: 'POST' as const,
+      url: '/identities/resolve',
+      payload: {
+        tenant: 'acme', idp: 'dex', identityHashes: ['hash-1'], email: 'admin@acme.test',
+        redeem: { type: 'invite', token: 'invite-token' },
+      },
+    }
+
+    const first = await app.inject(login)
+    expect(first.statusCode).toBe(500)
+    const pending = await consequent.fetch('invite', 'invite-token')
+    expect(pending!.state.status).toBe('pending')
+
+    const second = await app.inject(login)
+    expect(second.statusCode).toBe(200)
+    const body = second.json()
+    expect(body.isNewAccount).toBe(false)
+    expect(body.redeemed).toBe(true)
+
+    const account = await consequent.fetch('account', body.accountId)
+    expect(account!.state.grantedRoles).toEqual([{ name: 'admin', scope: 'tenant' }])
+    expect(account!.state.permissions).toEqual([{ grant: 'tenant:manage', scope: 'tenant', maxOutstanding: null }])
+    const accepted = await consequent.fetch('invite', 'invite-token')
+    expect(accepted!.state.status).toBe('accepted')
+  })
+
+  it('does not redeem an expired invite and grants nothing -- login still succeeds', async () => {
+    const contact = await app.contactStore.upsert('acme', 'admin@acme.test')
+    await consequent.handle('invite-token', 'invite.create', {
+      tenant: 'acme',
+      application: null,
+      contactId: contact.id,
+      roles: [{ name: 'admin', scope: 'tenant' }],
+      permissions: [{ grant: 'tenant:manage', scope: 'tenant', maxOutstanding: null }],
+      expiresAt: '2020-01-01T00:00:00.000Z',
+    })
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/identities/resolve',
+      payload: {
+        tenant: 'acme', idp: 'dex', identityHashes: ['hash-1'], email: 'admin@acme.test',
+        redeem: { type: 'invite', token: 'invite-token' },
+      },
+    })
+
+    expect(response.statusCode).toBe(200)
+    expect(response.json().redeemed).toBe(false)
+    const account = await consequent.fetch('account', response.json().accountId)
+    expect(account!.state.grantedRoles).toEqual([])
+    expect(account!.state.permissions).toEqual([])
+    const invite = await consequent.fetch('invite', 'invite-token')
+    expect(invite!.state.status).toBe('pending')
+  })
+
   describe('inviteCode redemption', () => {
     it('grants roles permanently when trialDurationDays is unset', async () => {
       await consequent.handle('acme:LAUNCH50', 'inviteCode.create', {
