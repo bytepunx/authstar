@@ -30,9 +30,41 @@ spec:
           imagePullPolicy: {{ .Values.tower.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.tower.port }}
-          # TCP-only: no dedicated health route exists on any of these 8
-          # services yet.
-          {{- include "authstar.probes" .Values.tower.port | nindent 10 }}
+          # Tower's own probes, not the shared TCP ones (authstar.probes).
+          # Tower serves HTTPS and asks for, but does not require, a client
+          # certificate, so the kubelet's probes need none.
+          # - readiness: /_ready reads identity_search and runs SELECT 1 on
+          #   tower's pool, each bounded at 2 s. A TCP probe passed after a
+          #   restart while tower's queries stalled, and logins failed at
+          #   portcullis's 5 s resolve (I-0051).
+          # - liveness: /_health touches no data store. It catches a listener
+          #   that stopped serving while the pod stayed Running.
+          # - startup: up to 2 minutes before the port opens (signet fetch,
+          #   schema, identity-search warm-up), so liveness spares a slow start.
+          startupProbe:
+            httpGet:
+              path: /_health
+              port: {{ .Values.tower.port }}
+              scheme: HTTPS
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 24
+          livenessProbe:
+            httpGet:
+              path: /_health
+              port: {{ .Values.tower.port }}
+              scheme: HTTPS
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /_ready
+              port: {{ .Values.tower.port }}
+              scheme: HTTPS
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
           {{- include "authstar.resources" .Values.tower.resources | nindent 10 }}
           env:
             - name: SIGNET_NAMESPACE

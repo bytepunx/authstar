@@ -30,27 +30,49 @@ spec:
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
-          # TCP-only (no dedicated health route on any of these services yet):
-          # confirmed for real that a service can be "1/1 Running" in
-          # kubectl's eyes while its HTTP listener has actually stopped
-          # accepting connections (a self-restart-on-signet-bundle-change
-          # whose shutdown hung instead of exiting, observed live against
-          # this exact cluster) -- with no probe at all, Kubernetes has no
-          # way to detect or recover from that. A TCP probe at least catches
-          # "port stopped accepting connections", which is what actually
-          # happened.
-          livenessProbe:
-            tcpSocket:
+          # Tower serves HTTPS with its SVID. It asks for a client certificate
+          # but does not require one (requestCert true, rejectUnauthorized
+          # false), so the kubelet's probes need none.
+          #
+          # Readiness calls /_ready, which reads identity_search and runs
+          # SELECT 1 on tower's own pool, each bounded at 2 s. A TCP probe
+          # passed after a post-provisioning restart while tower's queries
+          # stalled for about 20 s, so the golden path logged in and
+          # portcullis's 5 s resolve gave up (I-0051).
+          #
+          # Liveness calls /_health, which touches no data store. A service
+          # can be "1/1 Running" while its HTTP listener has stopped
+          # accepting connections: a restart-on-bundle-change whose shutdown
+          # hung instead of exiting was seen live on this cluster. Without a
+          # liveness probe Kubernetes cannot recover from that.
+          #
+          # The startup probe gives tower up to 2 minutes before the port
+          # opens, covering the signet fetch, schema setup, and the
+          # identity-search warm-up, so liveness does not kill a slow start.
+          startupProbe:
+            httpGet:
+              path: /_health
               port: 8080
-            initialDelaySeconds: 5
+              scheme: HTTPS
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 24
+          livenessProbe:
+            httpGet:
+              path: /_health
+              port: 8080
+              scheme: HTTPS
             periodSeconds: 10
+            timeoutSeconds: 2
             failureThreshold: 3
           readinessProbe:
-            tcpSocket:
+            httpGet:
+              path: /_ready
               port: 8080
-            initialDelaySeconds: 5
+              scheme: HTTPS
             periodSeconds: 5
-            failureThreshold: 3
+            timeoutSeconds: 3
+            failureThreshold: 2
           env:
             - name: SIGNET_NAMESPACE
               value: authstar
