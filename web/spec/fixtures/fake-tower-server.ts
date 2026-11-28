@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse, type Server } 
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import { SignJWT, exportJWK, generateKeyPair } from 'jose'
-import type { ApplicationDetail, Organization, OrganizationInvite, OrganizationMembership, OrganizationRoleDefinition } from '../../src/lib/server/clients/tower'
+import type { ActivityEntry, ApplicationDetail, Organization, OrganizationInvite, OrganizationMembership, OrganizationRoleDefinition } from '../../src/lib/server/clients/tower'
 
 // A small, real HTTP stand-in for tower's application routes (tower Story
 // 004) plus tower's public pre-tenant `/tenants` ingress (Story 010's
@@ -53,6 +53,16 @@ export function createFakeTowerServer(options: FakeTowerServerOptions = {}): Ser
 	// `POST /__fail` so an e2e spec can make one tower route fail; `/__reset`
 	// clears it.
 	const failures = new Map<string, number>()
+
+	// The activity feed per tenant, newest first, seeded by
+	// `POST /__seed/activity` (tower derives it from its actors' events,
+	// which this fixture does not model).
+	const activity = new Map<string, ActivityEntry[]>()
+
+	// Test-only: the method, path, and Authorization header of the last
+	// request outside `/__*`, read back by `GET /__last-request` so a spec
+	// can show web forwarded the session's bearer token.
+	let lastRequest: { method: string; path: string; search: string; authorization: string | null } | null = null
 
 	// ADR 0100 -- a bare-bones stand-in for tower's organizations,
 	// organizationMembership records, and organization-invites surfaces.
@@ -151,6 +161,8 @@ export function createFakeTowerServer(options: FakeTowerServerOptions = {}): Ser
 		if (req.method === 'POST' && url.pathname === '/__reset') {
 			applications.clear()
 			failures.clear()
+			activity.clear()
+			lastRequest = null
 			nextCredentialId = 1
 			organizations.clear()
 			memberships.clear()
@@ -181,6 +193,27 @@ export function createFakeTowerServer(options: FakeTowerServerOptions = {}): Ser
 			}
 			send(res, 204)
 			return
+		}
+
+		if (req.method === 'POST' && url.pathname === '/__seed/activity') {
+			const body = (await readJsonBody(req)) as { tenant?: string; entries?: ActivityEntry[] }
+			activity.set(String(body.tenant ?? ''), body.entries ?? [])
+			send(res, 204)
+			return
+		}
+
+		if (req.method === 'GET' && url.pathname === '/__last-request') {
+			send(res, 200, lastRequest)
+			return
+		}
+
+		if (!url.pathname.startsWith('/__')) {
+			lastRequest = {
+				method: req.method ?? 'GET',
+				path: url.pathname,
+				search: url.search,
+				authorization: req.headers.authorization ?? null,
+			}
 		}
 
 		// Test-only: JWKS for the fixture's own internal-token stand-in key.
@@ -260,6 +293,17 @@ export function createFakeTowerServer(options: FakeTowerServerOptions = {}): Ser
 		// /tenants/:tenant/role-definitions
 		if (segments[0] === 'tenants' && segments[1]) {
 			const tenant = segments[1]
+
+			// Tower pages newest first by event id; the fixture's cursor is the
+			// index of the next entry.
+			if (segments[2] === 'activity' && segments.length === 3 && req.method === 'GET') {
+				const entries = activity.get(tenant) ?? []
+				const limit = Number(url.searchParams.get('limit') ?? 50)
+				const start = Number(url.searchParams.get('cursor') ?? 0)
+				const end = start + limit
+				send(res, 200, { data: entries.slice(start, end), nextCursor: end < entries.length ? String(end) : null })
+				return
+			}
 
 			if (segments[2] === 'providers' && segments.length === 3 && req.method === 'GET') {
 				send(res, 200, PROVIDERS)

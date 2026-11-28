@@ -6,6 +6,7 @@ import {
 	type PlanMapping,
 	type PlanMappingInput,
 	type PlanMappingUpdate,
+	type RevenueSummary,
 	type StripeConfigInput,
 	type StripePriceListing,
 } from '../../src/lib/server/clients/keep'
@@ -25,6 +26,10 @@ export interface FakeKeepClientOptions {
 	stripePrices?: StripePriceListing[]
 	/** Make listStripePrices fail as keep would, with this status (409 no config, 502 Stripe failed). */
 	stripePricesStatus?: number
+	/** What `getRevenueSummary` answers; `fakeRevenueSummary()` by default. */
+	revenueSummary?: RevenueSummary
+	/** Make `getRevenueSummary` alone throw this. */
+	revenueSummaryError?: Error
 }
 
 export function createFakeKeepClient(options: FakeKeepClientOptions = {}) {
@@ -95,6 +100,10 @@ export function createFakeKeepClient(options: FakeKeepClientOptions = {}) {
 			mappings.set(id, updated)
 			return updated
 		}),
+		getRevenueSummary: vi.fn(async (_tenantSlug: string) => {
+			if (options.revenueSummaryError) throw options.revenueSummaryError
+			return options.revenueSummary ?? fakeRevenueSummary()
+		}),
 	}
 
 	if (options.failWithStatus !== undefined) {
@@ -133,6 +142,16 @@ export function fakeStripePrice(overrides: Partial<StripePriceListing> = {}): St
 		unitAmount: 1200,
 		currency: 'usd',
 		interval: 'month',
+		...overrides,
+	}
+}
+
+export function fakeRevenueSummary(overrides: Partial<RevenueSummary> = {}): RevenueSummary {
+	return {
+		mrr: 12500,
+		activeCount: 3,
+		byStatus: { active: 3, trialing: 1, past_due: 1 },
+		byPlan: { Basic: 2, Growth: 3 },
 		...overrides,
 	}
 }

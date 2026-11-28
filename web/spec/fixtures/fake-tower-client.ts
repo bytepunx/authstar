@@ -3,6 +3,8 @@ import {
 	TowerNotFoundError,
 	TowerRequestError,
 	type AccountDetail,
+	type ActivityEntry,
+	type ListActivityOptions,
 	type ApiKeyCreateInput,
 	type ApiKeyCreated,
 	type ApiKeySummary,
@@ -36,6 +38,10 @@ export interface FakeTowerClientOptions {
 	rejectMutations?: boolean
 	/** Force every call to fail with this status, as tower does when it is down (500). */
 	failWithStatus?: number
+	/** The activity feed, newest first, that `listActivity` pages through. */
+	activity?: ActivityEntry[]
+	/** Make `listActivity` alone throw this. */
+	activityError?: Error
 }
 
 const DEFAULT_ORGANIZATION_ROLE_CATALOG: OrganizationRoleDefinition[] = [
@@ -243,6 +249,14 @@ export function createFakeTowerClient(options: FakeTowerClientOptions = {}) {
 			if (!existing) throw new TowerNotFoundError(`no such api key: ${apiKeyId}`)
 			apiKeys.set(apiKeyId, { ...existing, status: 'revoked' })
 		}),
+		listActivity: vi.fn(async (_tenantSlug: string, listOptions: ListActivityOptions = {}) => {
+			if (options.activityError) throw options.activityError
+			const entries = options.activity ?? []
+			const limit = listOptions.limit ?? 50
+			const start = listOptions.cursor ? Number(listOptions.cursor) : 0
+			const end = start + limit
+			return { data: entries.slice(start, end), nextCursor: end < entries.length ? String(end) : null }
+		}),
 	}
 
 	if (options.failWithStatus !== undefined) {
@@ -322,6 +336,18 @@ export function fakeApplication(overrides: Partial<ApplicationDetail> = {}): App
 		loginUrl: 'https://widgetco.acme.example.com/oauth2/select',
 		exposedProviders: ['google'],
 		usageCredentials: [],
+		...overrides,
+	}
+}
+
+export function fakeActivityEntry(overrides: Partial<ActivityEntry> = {}): ActivityEntry {
+	return {
+		timestamp: '2026-01-01T00:00:00.000Z',
+		actorType: 'application',
+		actorId: 'app-1',
+		eventType: 'application.created',
+		summary: "Application 'Widget Co' created",
+		actingAs: null,
 		...overrides,
 	}
 }

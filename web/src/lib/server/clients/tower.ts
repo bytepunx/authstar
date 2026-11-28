@@ -187,6 +187,30 @@ export interface ApiKeyCreateInput {
 	grantedRoles: string[]
 }
 
+// tower's `GET /tenants/{tenantSlug}/activity` (ADR 0060), newest first.
+// `actingAs` names the operator an operator-driven action was taken by,
+// and is null otherwise.
+export interface ActivityEntry {
+	timestamp: string
+	actorType: string
+	actorId: string
+	eventType: string
+	summary: string
+	actingAs: string | null
+}
+
+export interface ActivityPage {
+	data: ActivityEntry[]
+	/** Pass back as `cursor` for the next page; null on the last page. */
+	nextCursor: string | null
+}
+
+export interface ListActivityOptions {
+	/** Entries per page, 1 to 200; tower defaults to 50. */
+	limit?: number
+	cursor?: string
+}
+
 export class TowerRequestError extends Error {
 	constructor(
 		message: string,
@@ -229,6 +253,8 @@ export interface TowerClient {
 	createOrganizationApiKey(tenantSlug: string, organizationId: string, appSlug: string, input: ApiKeyCreateInput): Promise<ApiKeyCreated>
 	listOrganizationApiKeys(tenantSlug: string, organizationId: string, appSlug: string): Promise<ApiKeySummary[]>
 	revokeOrganizationApiKey(tenantSlug: string, organizationId: string, appSlug: string, apiKeyId: string): Promise<void>
+	/** One page of the tenant's activity feed, newest first; needs `activity:read`. */
+	listActivity(tenantSlug: string, options?: ListActivityOptions): Promise<ActivityPage>
 }
 
 export interface CreateTowerClientOptions {
@@ -343,6 +369,13 @@ export function createTowerClient(options: CreateTowerClientOptions): TowerClien
 		},
 		async revokeOrganizationApiKey(tenantSlug, organizationId, appSlug, apiKeyId) {
 			await request('DELETE', `/tenants/${tenantSlug}/organizations/${organizationId}/applications/${appSlug}/api-keys/${apiKeyId}`)
+		},
+		listActivity(tenantSlug, options = {}) {
+			const query = new URLSearchParams()
+			if (options.limit !== undefined) query.set('limit', String(options.limit))
+			if (options.cursor !== undefined) query.set('cursor', options.cursor)
+			const suffix = query.size > 0 ? `?${query}` : ''
+			return request('GET', `/tenants/${tenantSlug}/activity${suffix}`)
 		},
 	}
 }

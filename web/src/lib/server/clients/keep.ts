@@ -81,6 +81,18 @@ export interface StripeConfigInput {
 	webhookSecret: string
 }
 
+// keep's `GET /tenants/{tenantSlug}/revenue-summary` (ADR 0060), computed
+// from its subscriptions and the plan mappings' cached pricing.
+export interface RevenueSummary {
+	/** Monthly recurring revenue of active subscriptions, in the currency's minor unit; yearly plans count a twelfth. */
+	mrr: number
+	activeCount: number
+	/** Subscription count by Stripe status, such as active, trialing, or past_due. */
+	byStatus: Record<string, number>
+	/** Subscription count by plan mapping name. */
+	byPlan: Record<string, number>
+}
+
 export class KeepRequestError extends Error {
 	constructor(
 		message: string,
@@ -114,6 +126,8 @@ export interface KeepClient {
 	createPlanMapping(tenantSlug: string, input: PlanMappingInput): Promise<PlanMapping>
 	updatePlanMapping(tenantSlug: string, id: string, input: PlanMappingUpdate): Promise<PlanMapping>
 	retirePlanMapping(tenantSlug: string, id: string): Promise<PlanMapping>
+	/** The tenant's MRR and subscription counts; needs `billing:read`. */
+	getRevenueSummary(tenantSlug: string): Promise<RevenueSummary>
 }
 
 export interface CreateKeepClientOptions {
@@ -189,6 +203,9 @@ export function createKeepClient(options: CreateKeepClientOptions): KeepClient {
 		},
 		async retirePlanMapping(tenantSlug, id) {
 			return normalizePlanMapping(await request<RawPlanMapping>('DELETE', `/tenants/${tenantSlug}/plan-mappings/${id}`))
+		},
+		getRevenueSummary(tenantSlug) {
+			return request('GET', `/tenants/${tenantSlug}/revenue-summary`)
 		},
 	}
 }
