@@ -2,7 +2,7 @@
 id: D-0055
 title: "When a rebase merges two stories' bumps of one issue, set its count to the instances the file holds; flai stream sync then flags the replaced count line, which acceptance keeps with --keep-removal (I-0037)"
 kind: cause
-sources: [S-0023, I-0037, I-0010, S-0028, S-0008]
+sources: [S-0023, I-0037, I-0010, S-0028, S-0008, S-0030]
 topics: [workflow, tooling, all]
 paths: [design/issues, system-flow.yaml]
 date: 2026-11-15
@@ -25,4 +25,6 @@ S-0008 met it again on I-0019, with `first_reported` as well as `count`. Its nar
 
 The same warning comes with any one line that a rebase replaces with the union of both sides. S-0028 met it on `system-flow.yaml`, merging its paths with S-0027's into the `scripts` tier's one `paths` line (D-0067). Its narrative's Decisions: "flai stream sync flags the replaced paths line as a removal of main's line, though each of its entries is kept, so acceptance needs --keep-removal system-flow.yaml".
 
-Source: S-0023, I-0037, I-0010, S-0028, S-0008 (`wip/archive/agents/S-0008.md` § Decisions).
+S-0030 (accepted 2026-11-28) met it on the same line (TH-0084): "`flai stream sync` flags that S-0030 removes the line main added to `system-flow.yaml`: that is the `scripts` tier's `paths` line, replaced by one line holding the union of both stories' paths. No edit avoids the warning, since a YAML key cannot appear twice, so acceptance needs `--keep-removal system-flow.yaml`."
+
+Source: S-0023, I-0037, I-0010, S-0028, S-0008 (`wip/archive/agents/S-0008.md` § Decisions), S-0030 (`wip/archive/agents/S-0030.md` § Decisions).

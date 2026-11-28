@@ -3,11 +3,11 @@ id: S-0007
 type: story
 nature: feature
 title: Hosted upgrade page that starts a Stripe checkout
-status: in-progress
+status: done
 parent: E-0002
 owner: alex
 created: 2026-10-21T05:13:12Z
-updated: 2026-11-28T01:21:42Z
+updated: 2026-11-28T03:26:06Z
 transitions:
   - to: ready
     at: 2026-11-09T20:44:48Z
@@ -21,6 +21,12 @@ transitions:
   - to: in-progress
     at: 2026-11-27T23:35:08Z
     by: agent-S-0007
+  - to: review
+    at: 2026-11-28T02:24:27Z
+    by: agent-S-0007
+  - to: done
+    at: 2026-11-28T03:26:06Z
+    by: alex
 blocked:
   - from: 2026-11-09T21:40:14Z
     until: 2026-11-10T03:14:47Z
@@ -72,10 +78,10 @@ blocked:
     reason: awaiting the operator on TH-0100
 tags: [web, keep, portcullis]
 topics: [billing]
-touches: [keep/src/routes/plan-mappings.ts, keep/spec/behavior/plan-mappings.spec.ts, design/adrs/README.md, portcullis/crates/authstar-middleware/src/upgrade.rs, portcullis/crates/authstar-middleware/src/lib.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/crates/authstar-middleware/tests/integration_tests.rs, portcullis/TESTING.md, web/src/lib/server/clients/keep.ts, web/spec/fixtures/fake-keep-client.ts, web/src/routes/(hosted)/_authstar/upgrade/+page.server.ts, web/src/routes/(hosted)/_authstar/upgrade/+page.svelte, web/src/routes/(hosted)/_authstar/upgrade/success/+page.svelte, web/src/routes/(hosted)/_authstar/upgrade/cancelled/+page.svelte, web/spec/behavior/hosted-upgrade.spec.ts, web/e2e/hosted-upgrade.spec.ts, web/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/README.md, docs/users/index.md, design/system/overview.md, design/stories/web/010-hosted-pages.md, design/stories/web/005-billing.md, design/stories/keep/002-stripe-webhook-handling.md, design/adrs/0112-any-signed-in-caller-of-a-tenant-may-list-its-active-plan-mappings-every-other.md, design/issues/I-0010-the-test-tier-runs-every-project-s-suite-whatever-the-paths-and-steward-s-e2e.md, design/issues/summary.md, web/playwright.config.ts, web/spec/fixtures/fake-tower-server.ts, design/issues/I-0022-recording-an-issue-grows-a-story-s-claim-to-the-generated-design-issues-summary.md, integration/config/authstar/web.yaml, integration/manifests/16-web.yaml, design/issues/I-0048-keep-s-stripe-config-patch-cannot-write-its-signet-bundle-it-pushes-secrets-key.md]
+touches: [keep/src/routes/plan-mappings.ts, keep/spec/behavior/plan-mappings.spec.ts, design/adrs/README.md, portcullis/crates/authstar-middleware/src/upgrade.rs, portcullis/crates/authstar-middleware/src/lib.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/crates/authstar-middleware/tests/integration_tests.rs, portcullis/TESTING.md, web/src/lib/server/clients/keep.ts, web/spec/fixtures/fake-keep-client.ts, web/src/routes/(hosted)/_authstar/upgrade/+page.server.ts, web/src/routes/(hosted)/_authstar/upgrade/+page.svelte, web/src/routes/(hosted)/_authstar/upgrade/success/+page.svelte, web/src/routes/(hosted)/_authstar/upgrade/cancelled/+page.svelte, web/spec/behavior/hosted-upgrade.spec.ts, web/e2e/hosted-upgrade.spec.ts, web/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/README.md, docs/users/index.md, design/system/overview.md, design/stories/web/010-hosted-pages.md, design/stories/web/005-billing.md, design/stories/keep/002-stripe-webhook-handling.md, design/adrs/0112-any-signed-in-caller-of-a-tenant-may-list-its-active-plan-mappings-every-other.md, design/issues/I-0010-the-test-tier-runs-every-project-s-suite-whatever-the-paths-and-steward-s-e2e.md, design/issues/summary.md, web/playwright.config.ts, web/spec/fixtures/fake-tower-server.ts, design/issues/I-0022-recording-an-issue-grows-a-story-s-claim-to-the-generated-design-issues-summary.md, integration/config/authstar/web.yaml, integration/manifests/16-web.yaml, design/issues/I-0048-keep-s-stripe-config-patch-cannot-write-its-signet-bundle-it-pushes-secrets-key.md, integration/scripts/lib-secrets.sh]
 usage:
   source: log
-  seconds: 6968
+  seconds: 10733
   priced_by: harness
   turns:
     - day: 2026-11-09
@@ -92,25 +98,32 @@ usage:
       work: 49
     - day: 2026-11-28
       ceremony: 5
-      work: 51
+      hand_edits: 2
+      work: 129
   models:
     - model: claude-opus-5-5
-      input: 862
-      output: 242624
-      cache_read: 98576581
-      cache_write: 1971047
-      cost: 37.3466
+      input: 1026
+      output: 282478
+      cache_read: 131771592
+      cache_write: 2082026
+      cost: 45.6711
+    - model: claude-sonnet-5-5
+      input: 34
+      output: 6023
+      cache_read: 825874
+      cache_write: 75070
+      cost: 0.3306
   strategic:
     - kind: orchestrator
-      seconds: 88
+      seconds: 121
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 52
-          output: 347
-          cache_read: 1609686
-          cache_write: 252553
-          cost: 2.0824
+          input: 74
+          output: 527
+          cache_read: 2435218
+          cache_write: 350771
+          cost: 3.0956
 cost_of_delay:
   inputs:
     revenue_per_week: 0
@@ -134,7 +147,7 @@ A user who clicks `<authstar-upgrade-button>` lands on the hosted `/_authstar/up
 - [x] Web serves `/_authstar/upgrade` under `(hosted)` per ADR-0065, listing the tenant's active plan mappings with their price details
 - [x] Choosing a plan calls keep's checkout-sessions route with the caller's scope and redirects to Stripe
 - [x] Success and cancel return URLs land back on the application with a clear state
-- [ ] The integration harness's golden path exercises the page against Stripe test mode and the resulting `checkout.session.completed` webhook
+- [x] The integration harness's golden path exercises the page against Stripe test mode and the resulting `checkout.session.completed` webhook
 - [x] `docs/users/` describes the upgrade flow
 
 ## Tasks
@@ -174,3 +187,21 @@ After. None. The page reads `unitAmount`, `currency`, and `interval` from the pl
 Forecast. 8h, up from `flai forecast`'s 1h. That 1h is `planning.default_duration`, with one done story to learn from and no touches counted. The plan has six tasks in three layers across four components, including an ADR, a Rust route, and a golden-path step against Stripe test mode. S-0008 has five tasks over two components and was given 5h. Delivery is 8h from planning time, because the story is not yet started.
 
 Cost of delay. Not yet set. The story and E-0002 have no inputs, so `flai cod S-0007` refuses. TH-0014 asks the operator for them.
+
+### Acceptance
+
+Criterion 4 was verified on kluster namespace s-0007 at dcd6d6a: the golden path passed 24 checks and failed 0, with an exported `sk_test_` `STRIPE_LIVE_TEST_SECRET_KEY` (TH-0100, answer A). The deploy seeds keep's key from it until S-0052 fixes I-0048. A deploy without the key skips step 4c's Stripe checks.
+
+`flai stream sync` reports two removals of lines main added. Both are deliberate and agreed with S-0012 on MS-0128, so accept with:
+
+```sh
+flai accept S-0007 --keep-removal integration/README.md --keep-removal integration/manifests/16-web.yaml --reason "MS-0128: S-0012's lines superseded by S-0007's web JWKS wiring"
+```
+
+- `integration/README.md`: S-0012's sentence that the golden path cannot fetch web's chronicle pages until web verifies the forwarded token. Web now verifies it; a "Not yet done" item says no step reads those pages yet.
+- `integration/manifests/16-web.yaml`: the old comment's CHRONICLE_BASE_URL sentence, folded into S-0007's rewritten comment.
+
+### Removals kept
+
+- `integration/README.md`, kept by alex at 2026-11-28T03:26:06Z: MS-0128: S-0012's lines superseded by S-0007's web JWKS wiring
+- `integration/manifests/16-web.yaml`, kept by alex at 2026-11-28T03:26:06Z: MS-0128: S-0012's lines superseded by S-0007's web JWKS wiring

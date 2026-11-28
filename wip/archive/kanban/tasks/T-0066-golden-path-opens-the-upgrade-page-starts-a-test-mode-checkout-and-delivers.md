@@ -7,7 +7,7 @@ status: done
 parent: S-0007
 owner: bytepunx
 created: 2026-11-06T18:10:00Z
-updated: 2026-11-27T23:56:30Z
+updated: 2026-11-28T01:23:13Z
 transitions:
   - to: ready
     at: 2026-11-27T23:37:30Z
@@ -20,7 +20,7 @@ transitions:
     by: agent-S-0007
 stream: S-0007
 tags: [integration]
-touches: [integration/scripts/scenario-golden-path.sh, integration/README.md, integration/manifests/16-web.yaml, integration/config/authstar/web.yaml, design/issues/I-0022-recording-an-issue-grows-a-story-s-claim-to-the-generated-design-issues-summary.md]
+touches: [integration/scripts/scenario-golden-path.sh, integration/README.md, integration/manifests/16-web.yaml, integration/config/authstar/web.yaml, design/issues/I-0022-recording-an-issue-grows-a-story-s-claim-to-the-generated-design-issues-summary.md, integration/scripts/lib-secrets.sh, design/issues/I-0048-keep-s-stripe-config-patch-cannot-write-its-signet-bundle-it-pushes-secrets-key.md]
 after: [T-0051, T-0055, T-0061]
 usage:
   source: log
@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 186
-      output: 55996
-      cache_read: 21261013
-      cache_write: 238855
-      cost: 7.0633
+      input: 151
+      output: 42850
+      cache_read: 21271799
+      cache_write: 166433
+      cost: 6.3182
 ---
 # T-0066 Golden path opens the upgrade page, starts a test-mode checkout, and delivers checkout.session.completed
 

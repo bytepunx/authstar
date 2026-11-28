@@ -6,7 +6,7 @@ title: Billing end to end, with loci as the first paying tenant
 status: in-progress
 owner: alex
 created: 2026-10-21T05:12:30Z
-updated: 2026-10-21T05:29:21Z
+updated: 2026-11-28T01:23:13Z
 transitions:
   - to: ready
     at: 2026-10-21T05:13:56Z
@@ -17,7 +17,7 @@ transitions:
 tags: []
 usage:
   source: sum
-  seconds: 25439
+  seconds: 29204
   estimated: true
   priced_by: estimate
   turns:
@@ -51,25 +51,32 @@ usage:
       work: 72
     - day: 2026-11-28
       ceremony: 5
-      work: 51
+      hand_edits: 2
+      work: 129
   models:
     - model: claude-opus-5-5
-      input: 2898
-      output: 754426
-      cache_read: 340720457
-      cache_write: 8875506
-      cost: 142.7216
+      input: 3062
+      output: 794280
+      cache_read: 373915468
+      cache_write: 8986485
+      cost: 151.0461
+    - model: claude-sonnet-5-5
+      input: 34
+      output: 6023
+      cache_read: 825874
+      cache_write: 75070
+      cost: 0.3306
   strategic:
     - kind: orchestrator
-      seconds: 826
+      seconds: 859
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 473
-          output: 3278
-          cache_read: 13667883
-          cache_write: 2135160
-          cost: 18.19
+          input: 495
+          output: 3458
+          cache_read: 14493415
+          cache_write: 2233378
+          cost: 19.2032
 ---
 # E-0002 Billing end to end, with loci as the first paying tenant
 
@@ -84,6 +91,7 @@ A tenant can connect its Stripe account, map prices to roles, send a user throug
 - S-0007 Hosted upgrade page that starts a Stripe checkout
 - S-0008 Plan-mapping editor picks from the tenant's live Stripe prices
 - S-0014 Tower retires the tenant entitlement scope
+- S-0052 Keep's stripe-config PATCH cannot write its signet bundle: it pushes secrets/<key>.yaml, which signet refuses for want of <namespace>/<service>/
 
 ## Notes
 

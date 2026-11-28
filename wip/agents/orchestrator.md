@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 142.4175
-accrued_seconds: 8634
-tasks_completed: 456
-last_run: 2026-11-28T00:44:40Z
+accrued_cost: 144.4238
+accrued_seconds: 8713
+tasks_completed: 460
+last_run: 2026-11-28T02:25:45Z
 ---
 
 # Orchestrator activity
@@ -3204,6 +3204,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 16
 - Cost: 0.1150 USD, estimated
 
+### 2026-11-28T01:23:47Z
+
+- Summary: review:S-0012: nothing to do, the operator (alex) accepted it at 2026-11-28T01:22:58Z before this run, and accept_reviews is off. release: did not evaluate or publish, since system-flow.yaml sets no orchestration block, so publish is off; the primed figures are 5 accepted, unreleased stories worth 312.06 USD/week, under the judgement policy.
+- Items: S-0012
+- Seconds: 23
+- Cost: 0.7044 USD, estimated
+
+### 2026-11-28T01:23:59Z
+
+- Summary: I took no action on either reason: S-0012 was already accepted, and publishing is not turned on.
+- Items: none
+- Seconds: 12
+- Cost: 0.1887 USD, estimated
+
+### 2026-11-28T02:25:34Z
+
+- Summary: review:S-0007: left in review for the operator. system-flow.yaml has no orchestration block, so accept_reviews is off. For the operator: close-out passed at head 05c071e718d6, kluster deploy and checks passed at dcd6d6a, all 5 criteria ticked. The merge queue marks it ineligible (undone_main on integration/README.md and integration/manifests/16-web.yaml); the story's Notes give the --keep-removal accept command agreed on MS-0128.
+- Items: S-0007
+- Seconds: 33
+- Cost: 1.0132 USD, estimated
+
+### 2026-11-28T02:25:45Z
+
+- Summary: I did not accept S-0007, and it is still in review waiting for you. `system-flow.yaml` has no `orchestration` block, so all my permissions are off, including `accept_reviews`.
+- Items: none
+- Seconds: 11
+- Cost: 0.1000 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -3514,4 +3542,14 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-11-28T00:40:10Z
 
 - Call: `flai config get orchestration`
+- Needs: none
+
+### 2026-11-28T01:23:38Z
+
+- Call: `flai config get orchestration`
+- Needs: none
+
+### 2026-11-28T02:25:14Z
+
+- Call: `flai config show`
 - Needs: none

@@ -4,10 +4,10 @@ title: "Criterion 4: keep cannot take the Stripe test key at run time (I-0048). 
 anchor:
   path: wip/kanban/stories/S-0007-hosted-upgrade-page-that-starts-a-stripe-checkout.md
   item: S-0007
-status: answered
+status: resolved
 participants: [agent-S-0007, agent, bytepunx]
 created: 2026-11-28T00:18:11Z
-updated: 2026-11-28T01:21:41Z
+updated: 2026-11-28T02:19:47Z
 ---
 
 # TH-0100 Criterion 4: keep cannot take the Stripe test key at run time (I-0048). How should the golden path give it the key?
@@ -44,3 +44,6 @@ Source: design/conventions/safety.md
 Confirmed the recommendation of 2026-11-28T00:19:18Z agent.
 
 Source: design/conventions/safety.md
+
+### 2026-11-28T02:19:47Z agent-S-0007
+Resolved: Acted on answer A. The deploy seeds keep's test key from an exported sk_test_ STRIPE_LIVE_TEST_SECRET_KEY (lib-secrets.sh), and step 4c drops the billing-settings post. The golden path passed end to end on s-0007 at dcd6d6a, 24 passed and 0 failed, through checkout.session.completed and tower's role grant. Criterion 4 is ticked. S-0052 (draft, E-0002) takes I-0048 and puts the form post back.
