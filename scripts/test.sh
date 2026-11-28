@@ -31,6 +31,8 @@ for p in "$@"; do
     scripts/test-kluster-kubeconfig.sh
     echo "test.sh: scripts/kluster-teardown.test.sh" >&2
     scripts/kluster-teardown.test.sh
+    echo "test.sh: scripts/kluster-signet-forward.test.sh" >&2
+    scripts/kluster-signet-forward.test.sh
     echo "test.sh: scripts/test-kluster-build.sh" >&2
     scripts/test-kluster-build.sh
     echo "test.sh: scripts/check-harness-tower-urls.test.sh" >&2
