@@ -2,12 +2,12 @@
 id: I-0032
 title: The golden path exits without a FAIL line when a curl to tower cannot connect, so its log stops mid-step
 class: defect
-status: open
+status: closed
 count: 1
 cost: 15m
 first_reported: 2026-11-14T11:48:43Z
 last_reported: 2026-11-14T11:48:43Z
-updated: 2026-11-21T17:33:04Z
+updated: 2026-11-28T04:42:40Z
 ---
 
 # I-0032 The golden path exits without a FAIL line when a curl to tower cannot connect, so its log stops mid-step
@@ -24,3 +24,4 @@ S-0022's second kluster checks run (log S-0022-20261114T114748Z.log, at 49c2822)
 ## Remediation
 
 Story S-0043 remediates this issue, created from it at 2026-11-21T17:33:04Z.
+Closed 2026-11-28T04:42:40Z: Fixed by S-0043: integration/scripts/lib.sh's trap_step_failure, an ERR trap under set -E that scenario-golden-path.sh installs, logs 'FAIL: <step>: <command> exited <code> (line <n>)' for any unguarded command that stops the golden path, such as a curl to tower that cannot connect, before the run exits with that code. scripts/harness-config.test.mjs reproduces it in the harness tier against a closed loopback port.
