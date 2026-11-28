@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 64
-      output: 18775
-      cache_read: 5364996
-      cache_write: 73231
-      cost: 1.9302
+      input: 60
+      output: 16299
+      cache_read: 5335791
+      cache_write: 63463
+      cost: 1.8152
 ---
 # T-0078 Analytics section charts chronicle's auth funnel and active users
 

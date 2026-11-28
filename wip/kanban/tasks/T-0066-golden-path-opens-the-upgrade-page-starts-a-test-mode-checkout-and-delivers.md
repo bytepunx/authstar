@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 189
-      output: 57444
-      cache_read: 21258877
-      cache_write: 246954
-      cost: 7.1474
+      input: 186
+      output: 55996
+      cache_read: 21261013
+      cache_write: 238855
+      cost: 7.0633
 ---
 # T-0066 Golden path opens the upgrade page, starts a test-mode checkout, and delivers checkout.session.completed
 

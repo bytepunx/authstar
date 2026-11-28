@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 33
-      output: 9764
-      cache_read: 2789954
-      cache_write: 38082
-      cost: 1.0038
+      input: 31
+      output: 8476
+      cache_read: 2774767
+      cache_write: 33003
+      cost: 0.944
 ---
 # T-0067 Web has a charting library and chart components for active users and the auth funnel
 

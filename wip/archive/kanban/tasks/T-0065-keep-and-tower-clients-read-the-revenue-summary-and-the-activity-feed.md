@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 43
-      output: 12532
-      cache_read: 3581050
-      cache_write: 48880
-      cost: 1.2884
+      input: 40
+      output: 10880
+      cache_read: 3561556
+      cache_write: 42361
+      cost: 1.2116
 ---
 # T-0065 Keep and tower clients read the revenue summary and the activity feed
 

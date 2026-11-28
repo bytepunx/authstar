@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 59
-      output: 17343
-      cache_read: 4955884
-      cache_write: 67646
-      cost: 1.783
+      input: 55
+      output: 15056
+      cache_read: 4928906
+      cache_write: 58624
+      cost: 1.6768
 ---
 # T-0059 Web has a chronicle client that forwards the internal JWT
 

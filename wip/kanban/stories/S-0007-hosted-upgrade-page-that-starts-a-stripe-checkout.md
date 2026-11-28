@@ -7,7 +7,7 @@ status: in-progress
 parent: E-0002
 owner: alex
 created: 2026-10-21T05:13:12Z
-updated: 2026-11-28T00:38:18Z
+updated: 2026-11-28T01:21:42Z
 transitions:
   - to: ready
     at: 2026-11-09T20:44:48Z
@@ -65,13 +65,17 @@ blocked:
     until: 2026-11-28T00:37:34Z
     reason: awaiting the operator on TH-0100
   - from: 2026-11-28T00:38:18Z
+    until: 2026-11-28T00:41:19Z
+    reason: awaiting the operator on TH-0100
+  - from: 2026-11-28T00:41:56Z
+    until: 2026-11-28T01:21:42Z
     reason: awaiting the operator on TH-0100
 tags: [web, keep, portcullis]
 topics: [billing]
 touches: [keep/src/routes/plan-mappings.ts, keep/spec/behavior/plan-mappings.spec.ts, design/adrs/README.md, portcullis/crates/authstar-middleware/src/upgrade.rs, portcullis/crates/authstar-middleware/src/lib.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/crates/authstar-middleware/tests/integration_tests.rs, portcullis/TESTING.md, web/src/lib/server/clients/keep.ts, web/spec/fixtures/fake-keep-client.ts, web/src/routes/(hosted)/_authstar/upgrade/+page.server.ts, web/src/routes/(hosted)/_authstar/upgrade/+page.svelte, web/src/routes/(hosted)/_authstar/upgrade/success/+page.svelte, web/src/routes/(hosted)/_authstar/upgrade/cancelled/+page.svelte, web/spec/behavior/hosted-upgrade.spec.ts, web/e2e/hosted-upgrade.spec.ts, web/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/README.md, docs/users/index.md, design/system/overview.md, design/stories/web/010-hosted-pages.md, design/stories/web/005-billing.md, design/stories/keep/002-stripe-webhook-handling.md, design/adrs/0112-any-signed-in-caller-of-a-tenant-may-list-its-active-plan-mappings-every-other.md, design/issues/I-0010-the-test-tier-runs-every-project-s-suite-whatever-the-paths-and-steward-s-e2e.md, design/issues/summary.md, web/playwright.config.ts, web/spec/fixtures/fake-tower-server.ts, design/issues/I-0022-recording-an-issue-grows-a-story-s-claim-to-the-generated-design-issues-summary.md, integration/config/authstar/web.yaml, integration/manifests/16-web.yaml, design/issues/I-0048-keep-s-stripe-config-patch-cannot-write-its-signet-bundle-it-pushes-secrets-key.md]
 usage:
   source: log
-  seconds: 6945
+  seconds: 6968
   priced_by: harness
   turns:
     - day: 2026-11-09
@@ -87,15 +91,15 @@ usage:
       ceremony: 3
       work: 49
     - day: 2026-11-28
-      ceremony: 4
-      work: 48
+      ceremony: 5
+      work: 51
   models:
     - model: claude-opus-5-5
-      input: 852
-      output: 240869
-      cache_read: 96823352
-      cache_write: 1967346
-      cost: 36.9312
+      input: 862
+      output: 242624
+      cache_read: 98576581
+      cache_write: 1971047
+      cost: 37.3466
   strategic:
     - kind: orchestrator
       seconds: 88

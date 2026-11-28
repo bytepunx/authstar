@@ -9,7 +9,7 @@ date: 2026-11-27
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0012, T-0081]
 ---
 
 # D-0072 With both kluster agent namespaces held by other stories, a story's deploy waits without bound, since review frees none: close a fix on its dry-run test and leave the live report to the review deploy and the acceptance teardown

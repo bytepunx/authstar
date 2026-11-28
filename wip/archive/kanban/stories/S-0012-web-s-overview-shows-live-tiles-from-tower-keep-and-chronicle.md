@@ -3,11 +3,11 @@ id: S-0012
 type: story
 nature: feature
 title: Web's Overview shows live tiles from tower, keep, and chronicle
-status: review
+status: done
 parent: E-0004
 owner: alex
 created: 2026-10-21T05:13:43Z
-updated: 2026-11-28T00:39:23Z
+updated: 2026-11-28T01:22:58Z
 transitions:
   - to: ready
     at: 2026-11-09T20:44:57Z
@@ -18,37 +18,50 @@ transitions:
   - to: review
     at: 2026-11-28T00:39:23Z
     by: agent-S-0012
+  - to: in-progress
+    at: 2026-11-28T00:42:48Z
+    by: flai
+  - to: review
+    at: 2026-11-28T01:22:49Z
+    by: alex
+  - to: done
+    at: 2026-11-28T01:22:58Z
+    by: alex
+blocked:
+  - from: 2026-11-28T00:51:17Z
+    until: 2026-11-28T01:22:50Z
+    reason: awaiting the operator on TH-0024
 tags: [web]
 touches: [web/src/lib/server/clients/chronicle.ts, web/src/lib/server/config.ts, web/src/hooks.server.ts, web/src/app.d.ts, web/spec/fixtures/fake-chronicle-client.ts, web/spec/fixtures/fake-chronicle-server.ts, web/spec/integration/chronicle.integration.spec.ts, web/spec/behavior/config.spec.ts, integration/config/authstar/web.yaml, integration/manifests/16-web.yaml, docs/operators/index.md, web/src/lib/server/clients/keep.ts, web/src/lib/server/clients/tower.ts, web/spec/fixtures/fake-keep-client.ts, web/spec/fixtures/fake-tower-client.ts, web/spec/fixtures/fake-keep-server.ts, web/spec/fixtures/fake-tower-server.ts, web/spec/integration/overview-clients.integration.spec.ts, design/tech/tech-stack.md, web/src/lib/components/ActiveUsersChart.svelte, web/src/lib/components/AuthFunnelChart.svelte, web/spec/components/active-users-chart.spec.ts, web/spec/components/auth-funnel-chart.spec.ts, web/src/routes/(admin)/+page.server.ts, web/src/routes/(admin)/+page.svelte, web/src/lib/components/ActiveUsersTile.svelte, web/src/lib/components/RevenueSummaryTile.svelte, web/src/lib/components/RecentActivityTile.svelte, web/spec/behavior/overview.spec.ts, web/spec/components/overview-tiles.spec.ts, web/src/routes/(admin)/analytics/+page.server.ts, web/src/routes/(admin)/analytics/+page.svelte, web/spec/behavior/analytics.spec.ts, web/spec/components/analytics-page.spec.ts, web/src/lib/permissions.ts, web/spec/behavior/permissions.spec.ts, integration/README.md, web/TESTING.md, design/system/overview.md, design/stories/web/002-overview.md, docs/users/index.md, web/spec/behavior/admin-layout.spec.ts, web/spec/components/nav.spec.ts, web/e2e/admin-nav-and-errors.spec.ts, design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, design/issues/summary.md]
 after: [S-0009, S-0010, S-0011]
 usage:
   source: log
-  seconds: 1213
+  seconds: 1702
   priced_by: harness
   turns:
     - day: 2026-11-28
-      ceremony: 3
+      ceremony: 4
       test_runs: 2
-      hand_edits: 1
-      work: 67
+      hand_edits: 2
+      work: 90
   models:
     - model: claude-opus-5-5
-      input: 408
-      output: 119800
-      cache_read: 34232968
-      cache_write: 467270
-      cost: 12.3161
+      input: 462
+      output: 126437
+      cache_read: 41390737
+      cache_write: 492295
+      cost: 14.0809
   strategic:
     - kind: orchestrator
-      seconds: 57
+      seconds: 87
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 36
-          output: 279
-          cache_read: 1190319
-          cache_write: 166919
-          cost: 1.4973
+          input: 56
+          output: 427
+          cache_read: 1699297
+          cache_write: 281201
+          cost: 2.1822
 cost_of_delay:
   value: 47.06
   by: planner-S-0012
@@ -70,7 +83,7 @@ The Overview screen ADR-0061 and story web/002 describe shows the tenant's real 
 - [x] Web has a chronicle client authenticated with the forwarded internal JWT
 - [x] The Overview renders the tiles story web/002 lists, each from its live source, with loading and unavailable states
 - [x] The analytics section renders chronicle's auth funnel and active users as charts
-- [ ] Behavior tests against the fake backends cover every tile state; the integration harness shows non-zero funnel numbers after a scripted login
+- [x] Behavior tests against the fake backends cover every tile state; the integration harness shows non-zero funnel numbers after a scripted login
 
 ## Tasks
 - T-0059 Web has a chronicle client that forwards the internal JWT
@@ -114,10 +127,11 @@ Assumptions, open on the plan thread:
 - The Recent Activity tile reads tower's activity feed alone. Keep and herald have no activity route, and adding them is backend work outside this web story.
 - The goal's "accounts and applications from tower" is met by that tile. Tower has no counts route.
 
-### Criterion 4 left unticked
+### Criterion 4
 
 The behaviour half is met. The specs `web/spec/behavior/overview.spec.ts`, `analytics.spec.ts`, and `web/spec/components/overview-tiles.spec.ts` run against the fake clients. They cover each tile with data, unavailable, and absent, and each chart unavailable on its own.
 
-The harness half is golden-path step 6. S-0010 already made it count step 2's real login, and it fails unless `logins` and the dex successes are above zero. It could not be run at this branch's head. `kluster_deploy` refused a namespace because S-0007 and S-0030 hold both agent namespaces (I-0049, D-0072). The review deploy runs it.
+The harness half is golden-path step 6, which counts step 2's real login (S-0010). It passed on `s-0012` at 68a6d3c (checks job `S-0012-checks-20261128T004816Z`): "chronicle's auth funnel counts step 2's dex login, emitted by portcullis (logins=2 dex_succeeded=2 signups=1)". Before review the deploy was refused, because S-0007 and S-0030 held both agent namespaces (I-0049, D-0072). The first review checks run, at a480a56, was cancelled by flai serve before any step ran (TH-0101).
 
 The golden path does not fetch web's `/analytics`. Web cannot verify a forwarded token in-cluster until S-0007's harness wiring for web lands (`integration/README.md`, "Not yet done").
+- 2026-11-28T00:42:48Z: moved to in-progress: flai serve's checks of S-0012 against its kluster namespace ended cancelled, at the check golden-path, at commit a480a56b6978

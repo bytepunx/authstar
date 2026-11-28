@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 64
-      output: 18842
-      cache_read: 5384207
-      cache_write: 73493
-      cost: 1.9371
+      input: 60
+      output: 16358
+      cache_read: 5354898
+      cache_write: 63690
+      cost: 1.8217
 ---
 # T-0074 Overview renders three permission-gated tiles that load live and degrade to unavailable
 

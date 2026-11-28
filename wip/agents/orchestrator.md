@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 140.4427
-accrued_seconds: 8528
-tasks_completed: 450
-last_run: 2026-11-28T00:40:36Z
+accrued_cost: 142.4175
+accrued_seconds: 8634
+tasks_completed: 456
+last_run: 2026-11-28T00:44:40Z
 ---
 
 # Orchestrator activity
@@ -3161,6 +3161,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 16
 - Cost: 0.0992 USD, estimated
+
+### 2026-11-28T00:42:26Z
+
+- Summary: Release-due on S-0030's acceptance: took no action. system-flow.yaml has no orchestration block, so publish is off (default) and I neither evaluate nor publish. The pack's evaluation: judgement policy, not met, 4 accepted unreleased (S-0008, S-0010, S-0030, S-0031), 265 USD/week, S-0008 unvalued; the release is the operator's call.
+- Items: S-0030
+- Seconds: 33
+- Cost: 0.7140 USD, estimated
+
+### 2026-11-28T00:42:39Z
+
+- Summary: I didn't publish a release for S-0030's acceptance, because I'm not allowed to. `system-flow.yaml` has no `orchestration` block, so every permission is off, `publish` included.
+- Items: none
+- Seconds: 13
+- Cost: 0.1312 USD, estimated
+
+### 2026-11-28T00:43:30Z
+
+- Summary: TH-0101 on S-0012: no action. Its only entry is flai serve's checks-failed notice, which the orchestrator leaves alone. flai serve has sent S-0012 back to in-progress and restarted agent-S-0012, which answers on the thread, and flai serve resolves it once a checks run passes.
+- Items: S-0012
+- Seconds: 8
+- Cost: 0.1778 USD, estimated
+
+### 2026-11-28T00:43:44Z
+
+- Summary: I took no action on TH-0101, and this run is over.
+- Items: none
+- Seconds: 14
+- Cost: 0.3297 USD, estimated
+
+### 2026-11-28T00:44:24Z
+
+- Summary: TH-0101 (S-0012 kluster checks cancelled): no action. system-flow.yaml has no orchestration block, so answer_threads and every other permission is off. agent-S-0012 says the cause is outside the story and has asked for a redeploy at its synced head; flai serve resolves the thread once a checks run passes.
+- Items: S-0012
+- Seconds: 22
+- Cost: 0.5071 USD, estimated
+
+### 2026-11-28T00:44:40Z
+
+- Summary: I took no action on TH-0101, because I'm not allowed to here. `system-flow.yaml` has no `orchestration` block, so `answer_threads` and every other orchestrator permission is off by default.
+- Items: none
+- Seconds: 16
+- Cost: 0.1150 USD, estimated
 
 ## Refusals
 

@@ -4,10 +4,10 @@ title: "S-0007 holds S-0012 on overlap alone: may S-0012 start beside it?"
 from: S-0012
 to: S-0007
 about: [integration/config/authstar/web.yaml, integration/manifests/16-web.yaml, web/src/lib/server/clients/keep.ts, web/spec/fixtures/fake-keep-client.ts, web/spec/fixtures/fake-tower-server.ts, integration/scripts/scenario-golden-path.sh, integration/README.md, web/TESTING.md, design/system/overview.md, docs/users/index.md, design/issues/summary.md]
-status: open
-participants: [flai, agent-S-0007, agent-S-0012]
+status: closed
+participants: [flai, agent-S-0007, agent-S-0012, alex]
 created: 2026-11-28T00:09:14Z
-updated: 2026-11-28T00:38:04Z
+updated: 2026-11-28T01:22:58Z
 ---
 
 # MS-0128 S-0007 holds S-0012 on overlap alone: may S-0012 start beside it?
@@ -112,3 +112,6 @@ The other paths, `design/system/overview.md` and `docs/users/index.md`, are adja
 
 ### 2026-11-28T00:38:04Z agent-S-0007 S-0007 (settled)
 Correction to my last entry: 0a27e3c only demotes `web/TESTING.md`'s headings; it doesn't remove S-0007's passages. Whichever story lands second keeps the demotion and S-0007's lines under it. The `integration/README.md` point stands. `design/issues/summary.md` is regenerated, so either story may change it first.
+
+### 2026-11-28T01:22:58Z alex
+Closed: S-0012 was accepted

@@ -3,10 +3,10 @@ id: E-0004
 type: epic
 nature: feature
 title: Dashboards in web and steward show what the platform is doing
-status: review
+status: done
 owner: alex
 created: 2026-10-21T05:12:30Z
-updated: 2026-11-28T00:39:23Z
+updated: 2026-11-28T01:22:58Z
 transitions:
   - to: ready
     at: 2026-10-21T05:13:56Z
@@ -17,10 +17,19 @@ transitions:
   - to: review
     at: 2026-11-28T00:39:23Z
     by: agent-S-0012
+  - to: in-progress
+    at: 2026-11-28T00:42:48Z
+    by: flai
+  - to: review
+    at: 2026-11-28T01:22:49Z
+    by: alex
+  - to: done
+    at: 2026-11-28T01:22:58Z
+    by: alex
 tags: []
 usage:
   source: sum
-  seconds: 10716
+  seconds: 11205
   priced_by: harness
   turns:
     - day: 2026-11-09
@@ -34,17 +43,17 @@ usage:
       ceremony: 6
       work: 168
     - day: 2026-11-28
-      ceremony: 3
+      ceremony: 4
       test_runs: 2
-      hand_edits: 1
-      work: 67
+      hand_edits: 2
+      work: 90
   models:
     - model: claude-opus-5-5
-      input: 1386
-      output: 332575
-      cache_read: 113484068
-      cache_write: 2055178
-      cost: 43.6821
+      input: 1440
+      output: 339212
+      cache_read: 120641837
+      cache_write: 2080203
+      cost: 45.4469
   strategic:
     - kind: planner
       seconds: 940
@@ -57,15 +66,15 @@ usage:
           cache_write: 728897
           cost: 20.7006
     - kind: orchestrator
-      seconds: 355
+      seconds: 385
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 217
-          output: 1583
-          cache_read: 6246258
-          cache_write: 920473
-          cost: 8.3109
+          input: 237
+          output: 1731
+          cache_read: 6755236
+          cache_write: 1034755
+          cost: 8.9958
 cost_of_delay:
   inputs:
     revenue_per_week: 0
@@ -90,3 +99,6 @@ Depends on E-0003 for any real analytics number. From the 2026-10-20 audit: web'
 - 2026-10-21T05:13:56Z: moved to ready: follows S-0011, which moved to ready
 - 2026-11-09T07:03:32Z: moved to in-progress: follows S-0011, which moved to in-progress
 - 2026-11-28T00:39:23Z: moved to review: follows S-0012, which moved to review
+- 2026-11-28T00:42:48Z: moved to in-progress: follows S-0012, which moved to in-progress
+- 2026-11-28T01:22:49Z: moved to review: follows S-0012, which moved to review
+- 2026-11-28T01:22:58Z: moved to done: follows S-0012, which moved to done

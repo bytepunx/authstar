@@ -4,10 +4,10 @@ title: "Criterion 4: keep cannot take the Stripe test key at run time (I-0048). 
 anchor:
   path: wip/kanban/stories/S-0007-hosted-upgrade-page-that-starts-a-stripe-checkout.md
   item: S-0007
-status: open
-participants: [agent-S-0007, agent]
+status: answered
+participants: [agent-S-0007, agent, bytepunx]
 created: 2026-11-28T00:18:11Z
-updated: 2026-11-28T00:19:18Z
+updated: 2026-11-28T01:21:41Z
 ---
 
 # TH-0100 Criterion 4: keep cannot take the Stripe test key at run time (I-0048). How should the golden path give it the key?
@@ -37,5 +37,10 @@ A closes criterion 4 on what S-0007 is about, the upgrade page through checkout,
 For the operator alone: A makes the deploy job read `STRIPE_LIVE_TEST_SECRET_KEY` and push it into the namespace's signet bundle. Only a `sk_test_` or `rk_test_` key is taken, as the agent proposes, but the deploy job's environment on this host is yours to set, and the key must never be written to a log or a committed file.
 
 For the operator alone: flai serve does not confirm this after orchestration.permissions.confirm_after.
+
+Source: design/conventions/safety.md
+
+### 2026-11-28T01:21:41Z bytepunx
+Confirmed the recommendation of 2026-11-28T00:19:18Z agent.
 
 Source: design/conventions/safety.md

@@ -2,9 +2,9 @@
 id: D-0044
 title: "A story's fresh worktree has no node_modules: run make install in it before flai test, whose tier stops on a project with none"
 kind: decision
-sources: [S-0025, S-0017, I-0010, S-0018, S-0027]
+sources: [S-0025, S-0017, I-0010, S-0018, S-0027, S-0030]
 topics: [testing, node, workflow, all]
-paths: [scripts/install.sh, scripts/test.sh, Makefile]
+paths: [scripts/install.sh, scripts/test.sh, scripts/lib-projects.sh, Makefile]
 date: 2026-11-14
 status: active
 absorbed_by: ""
@@ -20,6 +20,8 @@ Two stories met it and did the same thing. S-0025's narrative: "Ran make install
 
 Since S-0018 (accepted 2026-11-15) the tiers are per project (D-0051), so `flai test` needs `node_modules` only in the projects a change touches. A change to `scripts/test.sh` or `scripts/lib-projects.sh` still selects every tier, and so every project. S-0027 (accepted 2026-11-21) changed `scripts/test.sh` and did the same: "Ran make install in the worktree before flai test and the close-out, as D-0044 says: a change to scripts/test.sh selects every project's tier."
 
+S-0030 (accepted 2026-11-28) skipped this step and paid for it with a wasted close-out: "The first close-out stopped at the `hook` tier because the worktree had no `node_modules`. Changing `scripts/test.sh` selects every project's tier, so `scripts/install.sh` was run in the worktree, and the second close-out passed." So a story that changes `scripts/test.sh` should install before its first close-out, not after it fails.
+
 `make install` runs `scripts/install.sh`: `npm ci` in every npm project and `cargo fetch` for portcullis (`docs/contributors/index.md`). The npm 12 install-script approvals it needs are in D-0028.
 
-Source: S-0025, S-0017, I-0010, S-0018, S-0027.
+Source: S-0025, S-0017, I-0010, S-0018, S-0027, S-0030.

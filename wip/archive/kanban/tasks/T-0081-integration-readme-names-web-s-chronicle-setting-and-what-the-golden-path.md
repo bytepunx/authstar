@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 21
-      output: 6188
-      cache_read: 1768192
-      cache_write: 24135
-      cost: 0.6361
+      input: 20
+      output: 5372
+      cache_read: 1758566
+      cache_write: 20916
+      cost: 0.5983
 ---
 # T-0081 Integration README names web's chronicle setting and what the golden path proves of the funnel
 
