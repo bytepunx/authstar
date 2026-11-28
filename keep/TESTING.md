@@ -59,6 +59,15 @@ entitlement-publishing dependencies.
 - **Close adapters before stopping the container**, not after — same ordering tower's own
   integration tier documents (`pgAdapters.close()` then `container.stop()`).
 - Needs Docker running locally / in CI.
+- `webhook-after-restart.integration.spec.ts` (I-0056) runs golden-path step 4c's restart
+  against real Postgres. One keep process makes a plan mapping and takes a
+  `checkout.session.completed` and its `customer.subscription.deleted`, then closes. A fresh
+  process on the same database serves the upgrade page's reads and a checkout session, then takes
+  the next checkout for the same account, which must answer 200 within 5 s. On a timeout it
+  reports `pg_stat_activity` and the ungranted `pg_locks`. It does not reproduce I-0056's stall:
+  it passes on the unfixed code, so it pins the scenario rather than the cause. No test tier runs
+  `npm run test:integration` yet (S-0064), so run it with
+  `npx vitest run spec/integration/webhook-after-restart.integration.spec.ts`.
 
 ## `spec/live/*.spec.ts` — real Stripe test-mode API, opt-in only
 
