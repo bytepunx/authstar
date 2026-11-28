@@ -2,7 +2,9 @@
 // config reaches its bundle, both as a story namespace's deploy pushes it
 // (scripts/kluster-signet.sh) and as integration/scripts/provision.sh pushes
 // the default namespace (push_bundles in integration/scripts/lib.sh), and no
-// harness script registers a git repository with signet again.
+// harness script registers a git repository with signet again. Also guards
+// I-0042: no SOPS file is committed under integration/, and no harness script
+// reads one.
 //
 // It copies what the push reads into a temporary tree laid out like the
 // repository, adds a field the checkout's portcullis.yaml lacks, and runs the
@@ -111,4 +113,31 @@ test('no harness script registers a git repository with signet', () => {
     }
   }
   assert.deepEqual(found, [], 'a script registers or syncs a git repository with signet (I-0014)')
+})
+
+// I-0042: the push takes every secret from lib-secrets.sh, so a committed SOPS
+// file under integration/ is one nothing reads, and its value drifts from the
+// one that reaches the cluster.
+test('no SOPS file is committed under integration/', () => {
+  const found = filesUnder(join(root, 'integration'))
+    .filter((file) => /(^|\/)\.sops\.yaml$/.test(file) || /^sops:\s*$/m.test(readFileSync(file, 'utf8')))
+    .map((file) => relative(root, file))
+  assert.deepEqual(found, [], 'a SOPS file is committed under integration/, which no harness script reads (I-0042)')
+})
+
+test('no harness script reads a SOPS file from the checkout', () => {
+  const pattern = /\.sops\.yaml|secrets\/authstar\//
+  const found = []
+  for (const dir of ['integration/scripts', 'scripts']) {
+    for (const file of filesUnder(join(root, dir))) {
+      if (file === self || file.endsWith('.md')) continue
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .forEach((line, i) => {
+          if (/^\s*(#|\/\/)/.test(line)) return
+          if (pattern.test(line)) found.push(`${relative(root, file)}:${i + 1}`)
+        })
+    }
+  }
+  assert.deepEqual(found, [], 'a script reads .sops.yaml or secrets/authstar/ from the checkout (I-0042)')
 })
