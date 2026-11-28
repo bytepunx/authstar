@@ -7,7 +7,7 @@ status: backlog
 parent: E-0006
 owner: bytepunx
 created: 2026-11-28T04:44:15Z
-updated: 2026-11-28T04:49:21Z
+updated: 2026-11-28T04:54:06Z
 transitions: []
 tags: [portcullis]
 topics: [portcullis, rust, websocket]
@@ -17,7 +17,26 @@ agent:
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 10
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 7
+          output: 39
+          cache_read: 206056
+          cache_write: 24685
+          cost: 0.2511
 draft: true
+cost_of_delay:
+  value: 504.2
+  by: alex
+  at: 2026-11-28T04:54:06Z
 forecast:
   duration: 2h
   delivery: 2026-12-10T14:12:00Z
@@ -48,6 +67,29 @@ A browser or an API client opens a WebSocket to an application through portculli
 
 ## Notes
 
-The gate (`gate.rs`) already authenticates any request, session or API key, and mints the internal JWT into the `ForwardContext`; this story adds no auth logic. The refusal of a handshake from an origin outside `cors.origin` is S-story "portcullis refuses a WebSocket handshake…", planned beside this one, and the idle timeout is a later story that wraps the copy loop this one writes.
+The gate (`gate.rs`) already authenticates any request, session or API key, and mints the internal JWT into the `ForwardContext`; this story adds no auth logic. The refusal of a handshake from an origin outside `cors.origin` is S-0056, planned beside this one, and the idle timeout is S-0057, which wraps the copy loop this story writes.
 
 `axum` already carries its `ws` feature in `authstar-proxy/Cargo.toml`, but `axum::extract::ws` terminates the protocol, and portcullis must not: it relays bytes. Hyper's upgrade (`hyper::upgrade::on` on both the inbound request and the upstream response) with `tokio::io::copy_bidirectional` is the likely shape; the story's agent chooses and records it in the narrative.
+
+### Planning
+
+`after`: none. The story builds on the gate and proxy already on main.
+
+Tasks and layers: T-0234 (handshake forward, non-101 relay), then T-0235 (byte copy and close), then T-0236 (session and API-key upgrades through the real gate), then T-0237 (TESTING.md, tech-stack.md, and the handler's doc comment). One task per layer: each extends `tests/websocket_tests.rs`, which the one before writes.
+
+Touches, and where each came from:
+
+| Touch | Source |
+|-------|--------|
+| `portcullis/crates/authstar-proxy/src/proxy/mod.rs` | declared; design: `proxy_handler` and `HOP_BY_HOP` |
+| `portcullis/crates/authstar-proxy/src/proxy/websocket.rs` | layout: new module beside `routing.rs` for the upgrade path |
+| `portcullis/crates/authstar-proxy/Cargo.toml`, `portcullis/Cargo.lock` | layout: hyper client and WebSocket test crates |
+| `portcullis/crates/authstar-proxy/tests/websocket_tests.rs` | layout: new test file beside `me_tests.rs` and `webhook_tests.rs`; criterion 5 |
+| `portcullis/TESTING.md`, `design/tech/tech-stack.md` | criterion 6 |
+
+`flai touches suggest` also listed `tests/integration_tests.rs` (100%), `state.rs`, `main.rs`, and the middleware's tests (50%). The new tests go in their own file, and the upgrade needs no new state, so they are left out; T-0236 adds `main.rs` and `lib.rs` if serving the gate with the handler needs `build_app` moved. No folder touch is kept.
+
+Figures:
+
+- Forecast: `flai forecast` gave 34m, 154 s per unit of size over 7 done large feature stories, times size 13. It is raised to 2h: the upgrade path is new code beside the buffered proxy, on hyper's upgrade API, and each of four tasks runs real-socket tests. Delivery moved by the same 1h26m.
+- Cost of delay: no value yet. E-0006 has no cost of delay inputs, so `flai cod` cannot work one out; they are asked on TH-0105.
