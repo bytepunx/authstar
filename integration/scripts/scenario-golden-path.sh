@@ -372,6 +372,10 @@ else
   me_body="$(echo "$me_response" | head -1)"
   if [[ "$me_status" == "200" ]] && echo "$me_body" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if set(d)=={"status","planName","currentPeriodEnd"} else 1)' 2>/dev/null; then
     pass "me/subscription through portcullis (gate -> internal JWT -> keep): $me_body"
+  elif [[ "$me_status" == "503" ]]; then
+    # Keep answers 503 only for a degraded internal JWT: portcullis could not reach
+    # tower and failed open (ADR 0003, I-0038). That is tower's fault, not authorization's.
+    fail "me/subscription through portcullis (HTTP 503): keep saw a degraded token, so portcullis could not reach tower -- read tower's pod restarts and portcullis's 'enrichment unreachable, failing open' warning: $me_body"
   else
     fail "me/subscription through portcullis (HTTP $me_status): $me_body"
   fi
