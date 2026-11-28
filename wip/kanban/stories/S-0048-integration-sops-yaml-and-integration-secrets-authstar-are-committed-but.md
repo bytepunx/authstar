@@ -6,7 +6,7 @@ title: "integration/.sops.yaml and integration/secrets/authstar/** are committed
 status: backlog
 owner: bytepunx
 created: 2026-11-27T23:29:07Z
-updated: 2026-11-28T00:41:19Z
+updated: 2026-11-28T01:22:59Z
 transitions: []
 tags: [integration, signet]
 topics: [integration, signet]
@@ -58,10 +58,10 @@ cost_of_delay:
   at: 2026-11-28T00:01:16Z
 forecast:
   duration: 45m
-  delivery: 2026-11-29T04:25:00Z
+  delivery: 2026-11-29T05:07:00Z
   basis: "Its own forecast of 45m; 16th in the pull order with an in-progress limit of 4, behind S-0007, S-0029, S-0032, S-0033, S-0034, S-0035, S-0036, S-0037, S-0040, S-0041, S-0042, S-0043, S-0044, S-0045, S-0046 and S-0047."
   by: flai
-  at: 2026-11-28T00:41:19Z
+  at: 2026-11-28T01:22:59Z
 ---
 # S-0048 integration/.sops.yaml and integration/secrets/authstar/** are committed but nothing reads them since provision.sh pushes from the checkout
 
