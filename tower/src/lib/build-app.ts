@@ -34,6 +34,7 @@ import registerApiKeyRoutes from '../routes/api-keys.js'
 import registerVerifyApiKeyRoutes from '../routes/verify-api-key.js'
 import registerHealthRoutes from '../routes/health.js'
 import { alwaysReady, type ReadinessCheck } from './readiness.js'
+import { registerSlowRequestLog } from './slow-request-log.js'
 
 const defaultProvisioningConfig: ProvisioningConfig = {
   selfServiceEnabled: true,
@@ -82,6 +83,9 @@ export interface BuildAppOptions {
   // Defaults to one that always passes, for callers with no real
   // dependencies; `src/server.ts` supplies the Postgres checks.
   readinessCheck?: ReadinessCheck
+  // How long a request runs before it logs as slow (`lib/slow-request-log.ts`);
+  // defaults to `SLOW_REQUEST_THRESHOLD_MS`. Tests shorten it.
+  slowRequestThresholdMs?: number
 }
 
 // A single place to assemble the fastify instance so behavior/e2e/integration
@@ -119,6 +123,10 @@ export default async function buildApp(options: BuildAppOptions): Promise<Fastif
   app.decorate('provisioningConfig', provisioningConfig)
   app.decorate('heraldPayloadKey', options.heraldPayloadKey ?? createEphemeralHeraldKey())
   app.decorate('spiffeTrustDomain', options.spiffeTrustDomain)
+  // On the root instance, before any route plugin, so its hooks reach every
+  // route (I-0051).
+  const readiness = options.readinessCheck ?? alwaysReady
+  registerSlowRequestLog(app, { readiness, thresholdMs: options.slowRequestThresholdMs })
 
   const domainCache = new Map<string, string>()
   const resolveTenantDomain = async (slug: string): Promise<string | undefined> => {
@@ -157,6 +165,6 @@ export default async function buildApp(options: BuildAppOptions): Promise<Fastif
   await app.register(registerOperatorRoutes)
   await app.register(registerApiKeyRoutes)
   await app.register(registerVerifyApiKeyRoutes)
-  await app.register(registerHealthRoutes, { readiness: options.readinessCheck ?? alwaysReady })
+  await app.register(registerHealthRoutes, { readiness })
   return app
 }
