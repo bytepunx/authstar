@@ -415,10 +415,12 @@ Three steps change signet bundles, and each workload whose bundle changes restar
 
 Before the step it takes each workload's restart mark (`restart_mark` in [`scripts/lib.sh`](scripts/lib.sh)): its pod's name and restart count. After it, `wait_for_signet_restart` counts the restart as begun when the mark changes, a container stops being Ready, or the workload logs its restart-lock line. It then waits until the mark has changed and the pod is Ready, and starts the step's port-forwards again where they died. When no restart begins within the settle window, as on a rerun that changes no bundle, it goes on. Each wait logs a `restart wait:` line with its outcome and duration.
 
+Step 5 calls the wait with a fifth argument, `required`. Every key rotation makes new keys, so it always changes herald's and tower's bundles, and both restarts are certain. A required wait watches for the restart to begin for the timeout, not the settle window, and dies naming the workload and its mark when none begins. Before, the wait went on when tower's restart began late, behind herald's under the fleet-wide lock. The invite then went out encrypted with tower's boot-time key, and herald failed with an OAEP decoding error ([I-0027](../design/issues/I-0027-golden-path-step-5-herald-cannot-decrypt-its-own-invite-after-the-key-rotation.md)). Step 1's waits and `scripts/kluster-deploy.sh`'s keep the settle window.
+
 | Variable | Default | What it bounds |
 |----------|---------|----------------|
 | `SIGNET_RESTART_SETTLE_SECONDS` | 45 | How long to watch for a restart to begin before going on without one |
-| `SIGNET_RESTART_TIMEOUT_SECONDS` | 120 | How long a begun restart may take to finish before the scenario dies naming the workload |
+| `SIGNET_RESTART_TIMEOUT_SECONDS` | 120 | How long a begun restart may take to finish before the scenario dies naming the workload; for a required wait, also how long to watch for the restart to begin |
 
 ### The tenant's JWKS host in-cluster
 

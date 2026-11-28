@@ -819,8 +819,12 @@ if [[ "$rotate_status" == "200" ]]; then
   # Wait for both restarts before the invite: tower then encrypts it with
   # the rotated key it reloads, not the one it booted with, and step 6's
   # report, which chronicle resolves at tower, starts once tower is back.
-  wait_for_signet_restart "$AUTHSTAR_NAMESPACE" herald "$herald_mark" "$rotate_since"
-  wait_for_signet_restart "$AUTHSTAR_NAMESPACE" tower "$tower_mark" "$rotate_since"
+  # Every rotation makes new keys, so both bundles change and both restarts
+  # are certain: require them. Going on when tower's restart had not begun
+  # within the settle window let the invite be encrypted with tower's
+  # boot-time key, which herald could not decrypt (I-0027).
+  wait_for_signet_restart "$AUTHSTAR_NAMESPACE" herald "$herald_mark" "$rotate_since" required
+  wait_for_signet_restart "$AUTHSTAR_NAMESPACE" tower "$tower_mark" "$rotate_since" required
   refresh_port_forward herald "$HERALD_LOCAL_PORT" 8080
   refresh_port_forward tower "$TOWER_LOCAL_PORT" 8080
 else

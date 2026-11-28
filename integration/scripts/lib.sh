@@ -83,10 +83,18 @@ restart_lock_logged() {
 #      and dies naming the deployment and its last marker if that never comes.
 #   3. When no restart begins within the window, the step set none off, as on
 #      a rerun that changes no bundle, and it returns 0.
+# A fifth argument, required, is for a step certain to change the bundle, such
+# as step 5's key rotation (I-0027): item 1 then watches for the restart to
+# begin for SIGNET_RESTART_TIMEOUT_SECONDS rather than the settle window, and
+# dies naming the deployment and its marker when none begins, rather than
+# going on without it.
 wait_for_signet_restart() {
-  local namespace="$1" deploy="$2" marker="$3" since="$4"
+  local namespace="$1" deploy="$2" marker="$3" since="$4" mode="${5:-}"
   local settle="${SIGNET_RESTART_SETTLE_SECONDS:-45}" timeout="${SIGNET_RESTART_TIMEOUT_SECONDS:-120}"
   local start="$SECONDS" begun="" current
+  if [[ "$mode" == "required" ]]; then
+    settle="$timeout"
+  fi
   while :; do
     current="$(restart_mark "$namespace" "$deploy")"
     if [[ "$current" != "$marker" ]] || ! pods_ready "$namespace" "$deploy" \
@@ -95,6 +103,9 @@ wait_for_signet_restart() {
       break
     fi
     if (( SECONDS - start >= settle )); then
+      if [[ "$mode" == "required" ]]; then
+        die "restart wait: ${deploy} began no signet-coordinated restart within ${settle}s, though the step changed its bundle (marker ${marker}); see kubectl logs -n ${namespace} deploy/${deploy}"
+      fi
       log "restart wait: ${deploy} began no signet-coordinated restart within ${settle}s; going on"
       return 0
     fi
