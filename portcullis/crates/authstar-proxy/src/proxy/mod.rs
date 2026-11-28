@@ -1,4 +1,5 @@
 pub mod routing;
+pub mod websocket;
 
 use std::time::Duration;
 
@@ -35,7 +36,7 @@ const HOP_BY_HOP: &[&str] = &[
 pub async fn proxy_handler(
     State(state): State<Arc<PortcullisState>>,
     ConnectInfo(client_addr): ConnectInfo<SocketAddr>,
-    req: Request,
+    mut req: Request,
 ) -> Response {
     let Some(ctx) = req.extensions().get::<ForwardContext>().cloned() else {
         return internal_error();
@@ -73,18 +74,12 @@ pub async fn proxy_handler(
     );
 
     let method = req.method().clone();
-    let mut headers = build_forwarded_headers(
-        req.headers(),
-        &ctx,
-        &upstream_url,
-        &inbound_host,
-        client_addr,
-    );
-
-    let body_bytes = match axum::body::to_bytes(req.into_body(), usize::MAX).await {
-        Ok(b) => b,
-        Err(_) => return internal_error(),
-    };
+    // RFC 6455 §4.1: a WebSocket handshake is a GET. Any other method with these headers takes
+    // the plain path, which strips `Connection` and `Upgrade`.
+    let upgrade =
+        method == axum::http::Method::GET && websocket::is_websocket_upgrade(req.headers());
+    let mut headers =
+        build_forwarded_headers(req.headers(), &ctx, &inbound_host, client_addr, upgrade);
 
     let upstream_uri: Uri = match upstream_url.parse() {
         Ok(u) => u,
@@ -95,6 +90,24 @@ pub async fn proxy_handler(
             headers.insert(header::HOST, value);
         }
     }
+
+    let timeout = Duration::from_secs(application.upstream.timeout);
+    if upgrade {
+        let client_upgrade = hyper::upgrade::on(&mut req);
+        return websocket::forward_upgrade(
+            &state.proxy_http_client,
+            client_upgrade,
+            &upstream_url,
+            headers,
+            timeout,
+        )
+        .await;
+    }
+
+    let body_bytes = match axum::body::to_bytes(req.into_body(), usize::MAX).await {
+        Ok(b) => b,
+        Err(_) => return internal_error(),
+    };
 
     let reqwest_method = match reqwest::Method::from_bytes(method.as_str().as_bytes()) {
         Ok(m) => m,
@@ -110,7 +123,6 @@ pub async fn proxy_handler(
         }
     }
 
-    let timeout = Duration::from_secs(application.upstream.timeout);
     let result = state
         .proxy_http_client
         .request(reqwest_method, &upstream_url)
@@ -122,27 +134,38 @@ pub async fn proxy_handler(
 
     match result {
         Ok(resp) => build_response(resp).await,
-        Err(e) if e.is_timeout() => (
-            StatusCode::GATEWAY_TIMEOUT,
-            [(header::CONTENT_TYPE, "application/json")],
-            r#"{"error":"upstream timeout"}"#,
-        )
-            .into_response(),
-        Err(_) => (
-            StatusCode::BAD_GATEWAY,
-            [(header::CONTENT_TYPE, "application/json")],
-            r#"{"error":"upstream unavailable"}"#,
-        )
-            .into_response(),
+        Err(e) if e.is_timeout() => upstream_timeout(),
+        Err(_) => upstream_unavailable(),
     }
 }
 
+fn upstream_timeout() -> Response {
+    (
+        StatusCode::GATEWAY_TIMEOUT,
+        [(header::CONTENT_TYPE, "application/json")],
+        r#"{"error":"upstream timeout"}"#,
+    )
+        .into_response()
+}
+
+fn upstream_unavailable() -> Response {
+    (
+        StatusCode::BAD_GATEWAY,
+        [(header::CONTENT_TYPE, "application/json")],
+        r#"{"error":"upstream unavailable"}"#,
+    )
+        .into_response()
+}
+
+/// The headers forwarded to the upstream: the inbound ones less the hop-by-hop headers, the
+/// client's `Authorization`, and `Host`, plus the gate's internal JWT and `X-Forwarded-*`. With
+/// `keep_upgrade`, a WebSocket handshake's `Upgrade` is kept and `Connection` is `upgrade`.
 fn build_forwarded_headers(
     inbound: &HeaderMap,
     ctx: &ForwardContext,
-    _upstream_url: &str,
     inbound_host: &str,
     client_addr: SocketAddr,
+    keep_upgrade: bool,
 ) -> HeaderMap {
     let mut headers = HeaderMap::new();
     for (name, value) in inbound.iter() {
@@ -150,7 +173,13 @@ fn build_forwarded_headers(
         if HOP_BY_HOP.contains(&lower.as_str()) || lower == "authorization" || lower == "host" {
             continue;
         }
-        headers.insert(name.clone(), value.clone());
+        headers.append(name.clone(), value.clone());
+    }
+    if keep_upgrade {
+        headers.insert(header::CONNECTION, HeaderValue::from_static("upgrade"));
+        for value in inbound.get_all(header::UPGRADE) {
+            headers.append(header::UPGRADE, value.clone());
+        }
     }
 
     match &ctx.internal_token {
