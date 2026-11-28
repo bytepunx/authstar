@@ -27,7 +27,8 @@ describe('Nav.svelte', () => {
 		expect(screen.getByTestId('nav-overview')).toBeInTheDocument()
 		expect(screen.getByTestId('nav-applications')).toBeInTheDocument()
 		expect(screen.getByTestId('nav-billing')).toBeInTheDocument()
-		for (const id of ['identity', 'communications', 'analytics', 'privacy', 'settings']) {
+		expect(screen.getByTestId('nav-analytics')).toBeInTheDocument()
+		for (const id of ['identity', 'communications', 'privacy', 'settings']) {
 			expect(screen.queryByTestId(`nav-${id}`)).not.toBeInTheDocument()
 		}
 	})

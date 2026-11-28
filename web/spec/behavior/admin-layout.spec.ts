@@ -20,7 +20,7 @@ async function sectionIds(permissions: string[]): Promise<string[]> {
 describe('(admin) layout load -- sections', () => {
 	it('returns only built sections to an account holding every permission', async () => {
 		const every = ADMIN_SECTIONS.flatMap((s) => s.permissions)
-		expect(await sectionIds(every)).toEqual(['overview', 'applications', 'billing'])
+		expect(await sectionIds(every)).toEqual(['overview', 'applications', 'billing', 'analytics'])
 	})
 
 	it('returns no unbuilt section, whatever the account holds', async () => {

@@ -64,7 +64,7 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
 		label: 'Analytics',
 		href: '/analytics',
 		permissions: ['analytics:read'],
-		built: false,
+		built: true,
 	},
 	{
 		id: 'privacy',

@@ -34,7 +34,13 @@ describe('visibleSections', () => {
 
 	it('shows only the built sections to an account holding every permission', () => {
 		const every = ADMIN_SECTIONS.flatMap((s) => s.permissions)
-		expect(visibleSections(every).map((s) => s.id)).toEqual(['overview', 'applications', 'billing'])
+		expect(visibleSections(every).map((s) => s.id)).toEqual(['overview', 'applications', 'billing', 'analytics'])
+	})
+
+	it('shows the Analytics section to an account holding analytics:read (S-0012)', () => {
+		expect(visibleSections(['analytics:read']).map((s) => s.id)).toEqual(['overview', 'analytics'])
+		expect(canAccessSection(['analytics:read'], 'analytics')).toBe(true)
+		expect(canAccessSection(['billing:read'], 'analytics')).toBe(false)
 	})
 
 	it('hides an unbuilt section even from an account holding its permission', () => {

@@ -20,7 +20,7 @@ const EVERY_PERMISSION = [
 	'settings:manage',
 ]
 
-const UNBUILT_SECTIONS = ['identity', 'communications', 'analytics', 'privacy', 'settings']
+const UNBUILT_SECTIONS = ['identity', 'communications', 'privacy', 'settings']
 
 test.beforeEach(async ({ context, request }) => {
 	await request.post(`${FAKE_BACKEND_URL}/__reset`)
@@ -34,6 +34,7 @@ test('the nav lists only the sections that have a route', async ({ page }) => {
 	await expect(page.getByTestId('nav-overview')).toBeVisible()
 	await expect(page.getByTestId('nav-applications')).toBeVisible()
 	await expect(page.getByTestId('nav-billing')).toBeVisible()
+	await expect(page.getByTestId('nav-analytics')).toBeVisible()
 	for (const id of UNBUILT_SECTIONS) {
 		await expect(page.getByTestId(`nav-${id}`)).toHaveCount(0)
 	}
