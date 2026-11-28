@@ -34,9 +34,9 @@ cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
-**Test counts, all green**: `authstar-config` 12 unit + 3 real-transport mTLS integration tests;
-`authstar-middleware` 46 unit + 23 integration tests; `authstar-proxy` 6 unit + 6 integration
-tests. **96 tests total.** Clean `cargo build --workspace` and clean `cargo clippy --workspace
+**Test counts, all green**: `authstar-config` 21 unit + 3 real-transport mTLS integration tests;
+`authstar-middleware` 88 unit + 78 integration tests; `authstar-proxy` 6 unit + 20 integration
+tests (`integration_tests.rs` 9, `me_tests.rs` 5, `webhook_tests.rs` 6). **216 tests total.** Clean `cargo build --workspace` and clean `cargo clippy --workspace
 --all-targets -- -D warnings` (zero warnings, not just zero errors).
 
 ---
@@ -59,7 +59,7 @@ each made), this pass implements the full critical-path list end to end:
 | 009 — JWT verification | `kid`-selected key, issuer/audience/expiry checks, 30s leeway | Full — no rotation-overlap (see Judgment calls) |
 | 010 — Internal JWT generation | Allow/Deny/Unreachable three-way outcome, role merge, `enrichment_status`, 60s TTL | Full, with one documented policy simplification (fail-open only, see Judgment calls) |
 | 011 — HTTP reverse proxy | Method/header/body forwarding, hop-by-hop stripping, `X-Forwarded-*`, 502/504 mapping | Full, minus true streaming (buffers request/response bodies, matching ref-proxy's own behavior — see Judgment calls) |
-| 011a — WebSocket upgrade | — | **Deferred**, see below |
+| 011a — WebSocket upgrade | The handshake's origin check and the gate's refusals of a handshake (S-0056) | **Partial** — the passthrough is deferred, see below |
 | 012 — Prefix route matching | Longest-prefix-wins, stable tie-break, path stripping | Full — story's own example table covered exactly |
 | 013 — Authentication gate | Tenant status check before application resolution, JWT verify, exempt check, enrichment branching | Full |
 | 014 — Browser/API detection | `Accept` header heuristic | Full — story's own test table covered exactly |
@@ -125,6 +125,39 @@ Redirects are never followed (`proxy_http_client`). An unreachable web answers 5
 `crates/authstar-middleware/tests/integration_tests.rs`: the forward with the JWT and host, the
 form post's unfollowed 303, the return pages with their query, the redirect to sign-in without a
 session, 503, 502, and 504.
+
+### WebSocket handshake refusals (Story 011a, S-0056)
+
+`authstar-middleware::cors::cors_layer` refuses a WebSocket handshake (`Connection: upgrade`,
+`Upgrade: websocket`) whose `Origin` is neither in the application's `cors.origin` nor its own
+origin (`server.publicUrl`, or a host in `hosts` on the request's scheme, `X-Forwarded-Proto`
+else `https`). It answers `403` with the gate's generic body before the gate runs, so a
+cross-site page cannot open a connection with the user's cookies. A handshake with no `Origin`
+goes on to the gate, which refuses it as it refuses any request. Unit tests in `cors.rs` cover
+the matching rule: upgrade detection, the scheme, the public URL, a host with and without a port,
+a host on the other scheme, and a foreign or `null` origin.
+
+The integration tests are the `ws_handshake_*` cases in
+`crates/authstar-middleware/tests/integration_tests.rs`. Each drives a handshake through the real
+CORS layer and gate to a fallback that forwards what passes to a `wiremock` upstream, which
+expects zero requests for a refusal and one for a pass:
+
+| Case | Answer | Upstream | Test |
+|---|---|---|---|
+| Foreign `Origin`, valid session | `403`, generic body, no CORS headers, tower not called | none | `ws_handshake_from_a_foreign_origin_is_403_before_the_gate_and_the_upstream` |
+| A host's origin on the other scheme | `403` | none | `ws_handshake_from_a_host_origin_on_another_scheme_is_403` |
+| No session, no API key, non-browser `Accept` | `401` | none | `ws_handshake_without_session_or_api_key_from_a_non_browser_is_401` |
+| No session, no `Accept` (a browser by Story 014) | `302` to the login URL | none | `ws_handshake_without_session_or_accept_is_redirected_as_a_browser_and_never_forwarded` |
+| Expired session | `401` | none | `ws_handshake_with_an_expired_session_is_401` |
+| Invalid session | `401` | none | `ws_handshake_with_an_invalid_session_is_401` |
+| Enrichment `Deny` (403) | `403`, generic body | none | `ws_handshake_with_an_enrichment_deny_gets_its_status` |
+| `Origin` in `cors.origin` | forwarded, `Access-Control-Allow-Origin` echoed | one | `ws_handshake_from_a_cors_origin_with_a_session_reaches_the_upstream` |
+| `Origin` is `server.publicUrl` | forwarded | one | `ws_handshake_from_the_public_url_origin_reaches_the_upstream` |
+| A host's origin on the request's scheme | forwarded | one | `ws_handshake_from_a_host_origin_on_the_request_scheme_reaches_the_upstream` |
+| No `Origin`, API key | forwarded | one | `ws_handshake_without_origin_with_an_api_key_reaches_the_upstream` |
+| Plain request, foreign `Origin` | forwarded, no CORS headers | one | `plain_request_from_a_foreign_origin_still_reaches_the_upstream` |
+
+The two `403` cases fail against `cors.rs` as it was before S-0056, which forwarded them.
 
 ---
 

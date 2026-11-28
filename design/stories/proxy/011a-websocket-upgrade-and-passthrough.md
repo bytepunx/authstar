@@ -1,6 +1,6 @@
 ---
 title: Story 011a — WebSocket Upgrade and Passthrough
-updated: 2026-07-22
+updated: 2026-11-28
 status: draft
 ---
 # Story 011a — WebSocket Upgrade and Passthrough
@@ -38,10 +38,21 @@ forwarding between client and upstream for the life of the connection.
       same way it does for any other request.
 - [ ] `X-Forwarded-For`/`X-Forwarded-Proto`/`X-Forwarded-Host` are set on the forwarded
       handshake request, matching Story 011's behavior for regular requests.
-- [ ] The `Origin` header on the handshake request is checked against the tenant's configured
-      CORS origin(s) (Story 019) — browsers still send `Origin` on a WebSocket handshake even
-      though the WebSocket protocol itself doesn't use `Access-Control-*` response headers the
-      way a normal cross-origin HTTP response does.
+- [x] The `Origin` header on the handshake request is checked in the CORS layer (Story 019),
+      before the auth gate and the upstream. A browser sends its cookies on a cross-site
+      WebSocket handshake and the protocol has no preflight, so without this check any page
+      could open a connection with the user's session (cross-site WebSocket hijacking). The
+      rule, for a request with `Connection: upgrade` and `Upgrade: websocket`:
+      - an `Origin` in the application's `cors.origin` passes;
+      - the application's own origin passes without a `cors` entry: its `server.publicUrl`, or
+        `<scheme>://<host>[:<port>]` for a host in its `hosts`, where `<scheme>` is the
+        request's `X-Forwarded-Proto`, else `https` (TLS terminates at the edge);
+      - any other `Origin`, `null` included, is answered `403` with the gate's generic body
+        (`{"error":"Forbidden"}`), no `Access-Control-*` headers, and nothing forwarded;
+      - a handshake with no `Origin`, such as a non-browser client's with an API key, goes on
+        to the gate, which answers it as any request (Story 013, Story 014).
+
+      This is defence at the edge: an application may keep its own origin check as well.
 - [ ] If the upstream's response to the handshake is not a successful protocol switch (`101
       Switching Protocols`), portcullis forwards the upstream's actual response and status code
       to the client unchanged — it does not synthesize its own error.

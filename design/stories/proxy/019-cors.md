@@ -1,6 +1,6 @@
 ---
 title: "Story 019: CORS Handling"
-updated: 2026-07-22
+updated: 2026-11-28
 status: draft
 ---
 # Story 019 — CORS Handling
@@ -42,6 +42,10 @@ using the resolved application's allowed origin configuration.
 - [ ] CORS headers are added to all responses (not just `OPTIONS`), including the WebSocket
       handshake request (Story 011a) — a browser still evaluates `Origin` on that request even
       though the WebSocket protocol itself doesn't consume `Access-Control-*` response headers.
+- [x] A WebSocket handshake is the one request this layer refuses rather than only adds
+      headers to: an upgrade whose `Origin` is neither in `cors.origin` nor the application's
+      own origin is answered `403` before the gate and the upstream, as Story 011a states. A
+      plain request from such an origin is still forwarded, with no CORS headers.
 
 ---
 
