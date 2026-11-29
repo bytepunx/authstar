@@ -1,0 +1,327 @@
+use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
+use jsonwebtoken::errors::ErrorKind;
+use jsonwebtoken::{Algorithm, Validation};
+use serde::Deserialize;
+
+use crate::claims::{InternalClaims, Payload};
+use crate::error::{Error, ErrorReason};
+use crate::keys::KeySource;
+
+/// The clock skew `exp` is allowed, in seconds, as the TypeScript core allows. Kept small: the
+/// token lives 60 seconds.
+pub const CLOCK_LEEWAY_SECS: u64 = 5;
+
+/// The internal JWT's protected header, read before the signature is checked: `alg`, `kid`, and
+/// the `tenant` portcullis sets beside them (ADR-0089), which `jsonwebtoken::Header` does not
+/// hold.
+///
+/// Unverified: use it only to choose which tenant's keys to try, as `kid` chooses the key.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct UnverifiedHeader {
+    /// The signing algorithm the token names.
+    pub alg: String,
+    /// The signing key's fingerprint.
+    #[serde(default)]
+    pub kid: Option<String>,
+    /// The tenant slug portcullis resolved from `Host` when it minted the token.
+    #[serde(default)]
+    pub tenant: Option<String>,
+}
+
+/// Reads a token's protected header without verifying anything.
+pub fn decode_header(token: &str) -> Result<UnverifiedHeader, Error> {
+    let mut segments = token.split('.');
+    let (header, _, _) = match (segments.next(), segments.next(), segments.next()) {
+        (Some(h), Some(p), Some(s)) if segments.next().is_none() => (h, p, s),
+        _ => {
+            return Err(Error::new(
+                ErrorReason::Malformed,
+                "the token is not three dot-separated segments",
+            ))
+        }
+    };
+    let bytes = URL_SAFE_NO_PAD.decode(header).map_err(|e| {
+        Error::with_source(
+            ErrorReason::Malformed,
+            "the token's header is not base64url",
+            e,
+        )
+    })?;
+    serde_json::from_slice(&bytes).map_err(|e| {
+        Error::with_source(
+            ErrorReason::Malformed,
+            "the token's header is not a JSON object with an alg",
+            e,
+        )
+    })
+}
+
+/// Verifies an internal JWT for `expected_tenant` against `keys`, and returns its claims.
+///
+/// The token must be ES256, name a `kid` that `keys` holds, verify under that key, not be past
+/// its `exp` beyond [`CLOCK_LEEWAY_SECS`], and carry `expected_tenant` as its header's
+/// `tenant`. The tenant is checked before any key is looked up, so a token for another tenant
+/// never makes a fetching source fetch; the signature covers the header, so the `tenant` of a
+/// token that verifies is a verified one. A `degraded` token verifies and returns its claims.
+pub async fn verify_internal_jwt<K: KeySource + ?Sized>(
+    token: &str,
+    keys: &K,
+    expected_tenant: &str,
+) -> Result<InternalClaims, Error> {
+    let header = decode_header(token)?;
+    if header.alg != "ES256" {
+        return Err(Error::new(
+            ErrorReason::WrongAlgorithm,
+            format!(
+                "the token is signed with {:?}; only ES256 is accepted",
+                header.alg
+            ),
+        ));
+    }
+    let tenant = match header.tenant {
+        Some(tenant) if !tenant.is_empty() => tenant,
+        _ => {
+            return Err(Error::new(
+                ErrorReason::MissingClaim,
+                "the token's header has no tenant",
+            ))
+        }
+    };
+    if tenant != expected_tenant {
+        return Err(Error::new(
+            ErrorReason::WrongTenant,
+            format!("the token is for tenant {tenant:?}, not {expected_tenant:?}"),
+        ));
+    }
+    let kid = match header.kid {
+        Some(kid) if !kid.is_empty() => kid,
+        _ => {
+            return Err(Error::new(
+                ErrorReason::Malformed,
+                "the token's header has no kid",
+            ))
+        }
+    };
+    let key = keys.key(&kid).await?;
+
+    let mut validation = Validation::new(Algorithm::ES256);
+    validation.leeway = CLOCK_LEEWAY_SECS;
+    validation.validate_exp = true;
+    validation.set_required_spec_claims(&["exp"]);
+    let payload = jsonwebtoken::decode::<Payload>(token, &key, &validation)
+        .map_err(map_jsonwebtoken_error)?
+        .claims;
+    Ok(payload.into_claims(tenant))
+}
+
+fn map_jsonwebtoken_error(err: jsonwebtoken::errors::Error) -> Error {
+    let (reason, message) = match err.kind() {
+        ErrorKind::ExpiredSignature => (ErrorReason::Expired, "the token has expired"),
+        ErrorKind::InvalidSignature => (
+            ErrorReason::SignatureInvalid,
+            "the signature does not verify under the key its kid names",
+        ),
+        ErrorKind::InvalidAlgorithm => (
+            ErrorReason::WrongAlgorithm,
+            "the token is not signed with ES256",
+        ),
+        ErrorKind::MissingRequiredClaim(_) => {
+            (ErrorReason::MissingClaim, "the token has no exp claim")
+        }
+        ErrorKind::Json(e) if e.classify() == serde_json::error::Category::Data => (
+            ErrorReason::MissingClaim,
+            "a required claim is missing or of the wrong type",
+        ),
+        _ => (ErrorReason::Malformed, "the token could not be decoded"),
+    };
+    Error::with_source(reason, message, err)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::claims::EnrichmentStatus;
+    use crate::keys::StaticKeys;
+    use crate::test_support::{
+        block_on, degraded_payload, generate_key, header, now, ok_payload, sign, TestKey,
+    };
+
+    fn keys_of(key: &TestKey) -> StaticKeys {
+        let jwks = serde_json::json!({ "keys": [key.jwk()] });
+        StaticKeys::from_jwks_json(&serde_json::to_vec(&jwks).unwrap()).unwrap()
+    }
+
+    fn verify(token: &str, keys: &StaticKeys, tenant: &str) -> Result<InternalClaims, Error> {
+        block_on(verify_internal_jwt(token, keys, tenant))
+    }
+
+    fn reason(result: Result<InternalClaims, Error>) -> ErrorReason {
+        result.expect_err("the token verified").reason()
+    }
+
+    #[test]
+    fn a_valid_token_verifies_with_its_tenant_from_the_header() {
+        let key = generate_key("k1");
+        let token = sign(&key, &header(&key, "acme"), &ok_payload());
+        let claims = verify(&token, &keys_of(&key), "acme").unwrap();
+        assert_eq!(claims.tenant, "acme");
+        assert_eq!(claims.email(), "admin@example.com");
+        assert_eq!(claims.enrichment_status, EnrichmentStatus::Ok);
+        assert_eq!(claims.roles, vec!["member"]);
+        assert_eq!(claims.permissions, vec!["tenant:manage"]);
+    }
+
+    #[test]
+    fn a_degraded_token_verifies_and_returns_its_claims() {
+        let key = generate_key("k1");
+        let token = sign(&key, &header(&key, "acme"), &degraded_payload());
+        let claims = verify(&token, &keys_of(&key), "acme").unwrap();
+        assert_eq!(claims.enrichment_status, EnrichmentStatus::Degraded);
+        assert!(claims.roles.is_empty() && claims.permissions.is_empty());
+    }
+
+    #[test]
+    fn an_expired_token_is_expired() {
+        let key = generate_key("k1");
+        let mut payload = ok_payload();
+        payload["exp"] = (now() - 60).into();
+        let token = sign(&key, &header(&key, "acme"), &payload);
+        assert_eq!(
+            reason(verify(&token, &keys_of(&key), "acme")),
+            ErrorReason::Expired
+        );
+    }
+
+    #[test]
+    fn a_token_just_past_exp_is_inside_the_leeway() {
+        let key = generate_key("k1");
+        let mut payload = ok_payload();
+        payload["exp"] = (now() - 2).into();
+        let token = sign(&key, &header(&key, "acme"), &payload);
+        assert!(verify(&token, &keys_of(&key), "acme").is_ok());
+    }
+
+    #[test]
+    fn a_token_for_another_tenant_is_wrong_tenant() {
+        let key = generate_key("k1");
+        let token = sign(&key, &header(&key, "globex"), &ok_payload());
+        assert_eq!(
+            reason(verify(&token, &keys_of(&key), "acme")),
+            ErrorReason::WrongTenant
+        );
+    }
+
+    #[test]
+    fn a_token_without_a_tenant_is_missing_claim() {
+        let key = generate_key("k1");
+        let mut h = header(&key, "acme");
+        h.as_object_mut().unwrap().remove("tenant");
+        let token = sign(&key, &h, &ok_payload());
+        assert_eq!(
+            reason(verify(&token, &keys_of(&key), "acme")),
+            ErrorReason::MissingClaim
+        );
+    }
+
+    #[test]
+    fn an_unknown_kid_is_unknown_kid() {
+        let (known, other) = (generate_key("k1"), generate_key("k2"));
+        let token = sign(&other, &header(&other, "acme"), &ok_payload());
+        assert_eq!(
+            reason(verify(&token, &keys_of(&known), "acme")),
+            ErrorReason::UnknownKid
+        );
+    }
+
+    #[test]
+    fn a_token_signed_by_another_key_under_a_known_kid_is_signature_invalid() {
+        let (known, forger) = (generate_key("k1"), generate_key("k1"));
+        let token = sign(&forger, &header(&forger, "acme"), &ok_payload());
+        assert_eq!(
+            reason(verify(&token, &keys_of(&known), "acme")),
+            ErrorReason::SignatureInvalid
+        );
+    }
+
+    #[test]
+    fn a_non_es256_token_is_wrong_algorithm() {
+        let key = generate_key("k1");
+        let hs256 = jsonwebtoken::encode(
+            &jsonwebtoken::Header {
+                alg: Algorithm::HS256,
+                kid: Some("k1".to_string()),
+                ..Default::default()
+            },
+            &ok_payload(),
+            &jsonwebtoken::EncodingKey::from_secret(b"shared"),
+        )
+        .unwrap();
+        assert_eq!(
+            reason(verify(&hs256, &keys_of(&key), "acme")),
+            ErrorReason::WrongAlgorithm
+        );
+        let none = format!(
+            "{}.{}.",
+            URL_SAFE_NO_PAD.encode(
+                serde_json::to_vec(
+                    &serde_json::json!({"alg": "none", "kid": "k1", "tenant": "acme"})
+                )
+                .unwrap()
+            ),
+            URL_SAFE_NO_PAD.encode(serde_json::to_vec(&ok_payload()).unwrap()),
+        );
+        assert_eq!(
+            reason(verify(&none, &keys_of(&key), "acme")),
+            ErrorReason::WrongAlgorithm
+        );
+    }
+
+    #[test]
+    fn a_malformed_token_is_malformed() {
+        let keys = keys_of(&generate_key("k1"));
+        for token in ["", "abc", "a.b", "a.b.c.d", "!!.e30.sig"] {
+            assert_eq!(
+                reason(verify(token, &keys, "acme")),
+                ErrorReason::Malformed,
+                "{token}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_token_without_a_kid_is_malformed() {
+        let key = generate_key("k1");
+        let mut h = header(&key, "acme");
+        h.as_object_mut().unwrap().remove("kid");
+        let token = sign(&key, &h, &ok_payload());
+        assert_eq!(
+            reason(verify(&token, &keys_of(&key), "acme")),
+            ErrorReason::Malformed
+        );
+    }
+
+    #[test]
+    fn a_token_missing_a_required_claim_is_missing_claim() {
+        let key = generate_key("k1");
+        for claim in ["sub", "identityHash", "enrichmentStatus", "exp"] {
+            let mut payload = ok_payload();
+            payload.as_object_mut().unwrap().remove(claim);
+            let token = sign(&key, &header(&key, "acme"), &payload);
+            assert_eq!(
+                reason(verify(&token, &keys_of(&key), "acme")),
+                ErrorReason::MissingClaim,
+                "{claim}"
+            );
+        }
+    }
+
+    #[test]
+    fn decode_header_reads_tenant_and_kid() {
+        let key = generate_key("k1");
+        let token = sign(&key, &header(&key, "acme"), &ok_payload());
+        let h = decode_header(&token).unwrap();
+        assert_eq!(h.alg, "ES256");
+        assert_eq!(h.kid.as_deref(), Some("k1"));
+        assert_eq!(h.tenant.as_deref(), Some("acme"));
+    }
+}

@@ -1,0 +1,20 @@
+[package]
+name = "authstar-client"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.78"
+description = "Verifies the internal JWT authstar's portcullis forwards to its upstreams"
+license = "Apache-2.0"
+publish = false
+
+# Its own workspace root, apart from portcullis's, so cargo never folds it into another.
+[workspace]
+
+[dependencies]
+base64 = "0.22"
+jsonwebtoken = "9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+ring = "0.17"

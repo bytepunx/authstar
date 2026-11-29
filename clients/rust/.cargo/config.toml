@@ -1,0 +1,4 @@
+# Resolve dependencies to versions whose rust-version the crate's own floor, 1.78, meets,
+# so a cargo update keeps Cargo.lock buildable on it. Cargo older than 1.84 ignores this key.
+[resolver]
+incompatible-rust-versions = "fallback"
