@@ -2,12 +2,12 @@
 id: I-0020
 title: Overlap messages fire for design/issues/summary.md, a generated file flai regenerates at every rebase
 class: efficiency
-status: open
+status: closed
 count: 4
 cost: 5m
 first_reported: 2026-11-09T21:21:20Z
 last_reported: 2026-11-27T23:36:44Z
-updated: 2026-11-27T23:36:46Z
+updated: 2026-11-29T08:09:27Z
 ---
 
 # I-0020 Overlap messages fire for design/issues/summary.md, a generated file flai regenerates at every rebase
@@ -36,3 +36,4 @@ On 2026-11-27, S-0007 and S-0010 were held on overlap partly on `design/issues/s
 ## Remediation
 
 Story S-0050 remediates this issue, created from it at 2026-11-27T23:36:46Z.
+Closed 2026-11-29T08:09:27Z: Transferred to the system-flow project on 2026-11-29 as its I-0432, with draft story S-0863, carrying this issue's instances. The defect is in flai, so it is fixed there, not here. Until then, flai shared add design/issues stops the overlap in this project.
