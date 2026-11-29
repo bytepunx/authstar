@@ -1,6 +1,6 @@
 ---
 title: "Story 011: Tenant Management and Key Rotation"
-updated: 2026-11-14
+updated: 2026-11-29
 status: draft
 ---
 # Story 011 — Tenant Management and Key Rotation
@@ -77,14 +77,23 @@ Per [ADR 0002](../../adrs/0002-multi-tenant-architecture-and-key-management.md),
       alongside every generation still within its own retention window (`>=` the tenant's
       `cookie.maxAge`, ADR 0028) — Story 003's login-time reconciliation already knows how to
       walk multiple generations; this route is purely the missing *producer* ADR 0028 never had.
-- [ ] **Pruning happens at rotation time, not a separate job**: when building the outgoing
-      signet push, drop any generation/prior key already past its own retention window — a
-      tenant that never rotates never accumulates anything to prune, so there's nothing to miss
-      by not running a standing sweep.
-- [ ] Triggers the same async `SyncBundle` mechanism (Story 001) implicitly, since the rotated
-      material goes straight to signet — no `tenant` actor state changes as a result of this
-      route at all (Story 001: rotation "goes straight to signet, never through this actor's own
-      state").
+- [ ] **Pruning happens at rotation time, not a separate job**: drop any generation/prior key
+      already past its own retention window — a tenant that never rotates never accumulates
+      anything to prune, so there's nothing to miss by not running a standing sweep. Tower never
+      reads portcullis's config to decide this ([ADR 0116](../../adrs/0116-tower-prunes-portcullis-s-key-generations-from-its-own-record-and-never-reads.md)):
+      it prunes from its own record (below), judging a generation past retention by when the
+      generation after it took effect (`effectiveFrom`), never by its `version`, and guards each
+      removal with an RFC 6902 `test`, so a document that differs from the record fails the patch
+      whole and nothing is removed. A generation tower did not write is never pruned.
+- [ ] **The `tenant` actor records the generations tower writes** ([ADR 0116](../../adrs/0116-tower-prunes-portcullis-s-key-generations-from-its-own-record-and-never-reads.md)):
+      per generations field (`sessionKeyGenerations`, `internalKeyGenerations`,
+      `identityHashKeyGenerations`), the `version` and `effectiveFrom` of each generation tower
+      appended to portcullis's config, in order. A rotation appends the new generation once its
+      patch succeeds, and a prune signet accepts removes what it took out. Provisioning records
+      identity-hash generation 1. The record holds versions and timestamps only; the key
+      material itself still goes straight to signet, never through the actor's state (ADR 0020).
+      The rotated material reaches portcullis through the same async `SyncBundle` mechanism
+      (Story 001).
 
 ---
 
