@@ -9,7 +9,7 @@ date: 2026-11-28
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0029]
 ---
 
 # D-0102 kluster_deploy refuses a story worktree with uncommitted changes: commit the task's work and close it before the deploy, so a live run is a task of its own after the tasks it deploys

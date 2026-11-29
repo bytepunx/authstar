@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 179
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 41
-      output: 308
-      cache_read: 2928827
-      cache_write: 45316
-      cost: 1.1547
+      input: 37
+      output: 8586
+      cache_read: 3019817
+      cache_write: 39454
+      cost: 1.0441
 ---
 # T-0157 Tower's tenant actor records the key generations tower writes to portcullis's config
 

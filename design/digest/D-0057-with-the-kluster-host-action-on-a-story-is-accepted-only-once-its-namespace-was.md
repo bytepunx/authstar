@@ -2,7 +2,7 @@
 id: D-0057
 title: With the kluster host action on, a story is accepted only once its namespace was deployed and its checks passed at its branch head, even when it changes no service code
 kind: decision
-sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059]
+sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059, S-0061]
 topics: [kluster, workflow, review, all]
 paths: [system-flow.yaml, integration/scripts/scenario-golden-path.sh]
 date: 2026-11-15
@@ -34,4 +34,6 @@ The answer:
 1
 ```
 
-Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions).
+S-0061 (accepted 2026-11-29) met the rule at the close-out: its sync rebased the branch onto main, so the head moved past the commit its namespace was checked at. Its narrative's Decisions: "Redeployed at the head 3e43283 after the close-out's sync rebased the branch, so the namespace's deploy and checks are at the commit under review." So redeploy after any close-out that moves the head, before review.
+
+Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions), S-0061.

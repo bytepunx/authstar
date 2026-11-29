@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 57.6266
-accrued_seconds: 6523
-tasks_completed: 42
-last_run: 2026-11-28T23:51:16Z
+accrued_cost: 59.2333
+accrued_seconds: 6693
+tasks_completed: 43
+last_run: 2026-11-29T07:38:47Z
 ---
 
 # Curator activity
@@ -347,3 +347,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0057, D-0067, D-0086, D-0092, D-0093, D-0100, D-0101, D-0102
 - Seconds: 208
 - Cost: 1.7817 USD, estimated
+
+### 2026-11-29T07:38:47Z
+
+- Summary: I wrote D-0104, D-0105 and D-0106, merged S-0061 into D-0103, D-0057, D-0008 and D-0074, absorbed D-0103 into `design/stories/keep/002-stripe-webhook-handling.md` § Each Stripe event is handled once, and `flai digest compact` compacted none.
+- Trigger: accepted S-0061
+- Items: D-0008, D-0057, D-0074, D-0102, D-0103, D-0104, D-0105, D-0106
+- Seconds: 170
+- Cost: 1.6067 USD, estimated

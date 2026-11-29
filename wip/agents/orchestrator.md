@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 200.0659
-accrued_seconds: 11687
-tasks_completed: 624
-last_run: 2026-11-29T07:30:48Z
+accrued_cost: 201.9351
+accrued_seconds: 11804
+tasks_completed: 630
+last_run: 2026-11-29T07:47:21Z
 ---
 
 # Orchestrator activity
@@ -4380,6 +4380,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 13
 - Cost: 0.1529 USD, estimated
 
+### 2026-11-29T07:36:51Z
+
+- Summary: release-due S-0061: no action. system-flow.yaml has no orchestration block, so publish is off (the default); no evaluation or publish made. Pending as primed: 1 accepted story unreleased (S-0061), 75 USD/week, policy judgement, not met.
+- Items: S-0061
+- Seconds: 24
+- Cost: 0.5185 USD, estimated
+
+### 2026-11-29T07:37:10Z
+
+- Summary: I didn't publish S-0061, because publishing is turned off for this project.
+- Items: none
+- Seconds: 19
+- Cost: 0.1106 USD, estimated
+
+### 2026-11-29T07:46:29Z
+
+- Summary: No action on review:S-0029 or ready-empty: system-flow.yaml has no orchestration block, so accept_reviews, promote_to_ready, order_ready, finalize_drafts, and publish are all off. S-0029 stays in review for the operator (close-out passed at branch head 9f1c05f7); promote_candidates lists no candidates (13 backlog stories, all drafts or held).
+- Items: S-0029
+- Seconds: 25
+- Cost: 0.6132 USD, estimated
+
+### 2026-11-29T07:46:47Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so every permission I would need is off: accepting, promoting, ordering, finalizing drafts, answering threads and publishing. I logged this in `wip/agents/orchestrator.md`.
+- Items: none
+- Seconds: 18
+- Cost: 0.1087 USD, estimated
+
+### 2026-11-29T07:47:07Z
+
+- Summary: Left TH-0122 (S-0034, node-flakes 2.1.1 npm publish) to the operator: system-flow.yaml sets no orchestration.permissions, so answer_threads is off; publishing to npm is the operator's alone in any case.
+- Items: S-0034
+- Seconds: 17
+- Cost: 0.3856 USD, estimated
+
+### 2026-11-29T07:47:21Z
+
+- Summary: I didn't reply on TH-0122, because `answer_threads` is off. `system-flow.yaml` has no `orchestration` block, so every permission is off by default.
+- Items: none
+- Seconds: 14
+- Cost: 0.1326 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -4933,6 +4975,21 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Needs: none
 
 ### 2026-11-29T07:30:24Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-29T07:36:44Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-29T07:46:19Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-29T07:47:04Z
 
 - Call: `flai manifest get orchestration`
 - Needs: none

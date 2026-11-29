@@ -6,7 +6,7 @@ title: "herald, keep, and tower throw on a backward wall-clock step in productio
 status: in-progress
 owner: bytepunx
 created: 2026-11-15T07:27:56Z
-updated: 2026-11-29T07:25:37Z
+updated: 2026-11-29T07:46:39Z
 transitions:
   - to: ready
     at: 2026-11-29T07:23:25Z
@@ -16,6 +16,9 @@ transitions:
     by: agent-S-0034
 blocked:
   - from: 2026-11-29T07:25:37Z
+    until: 2026-11-29T07:46:05Z
+    reason: awaiting the operator on TH-0122
+  - from: 2026-11-29T07:46:39Z
     reason: awaiting the operator on TH-0122
 tags: [herald, keep, tower, lookout]
 topics: [dependencies, testing, node, herald, keep, tower, lookout]
@@ -27,19 +30,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 128
+  seconds: 157
   priced_by: harness
   turns:
     - day: 2026-11-29
+      ceremony: 1
       test_runs: 2
-      work: 15
+      work: 19
   models:
     - model: claude-opus-5-5
-      input: 40
-      output: 8922
-      cache_read: 1798103
-      cache_write: 117005
-      cost: 1.4743
+      input: 52
+      output: 11131
+      cache_read: 2640567
+      cache_write: 131618
+      cost: 1.8039
   strategic:
     - kind: planner
       seconds: 194
@@ -52,15 +56,15 @@ usage:
           cache_write: 63489
           cost: 1.3546
     - kind: orchestrator
-      seconds: 80
+      seconds: 97
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 50
-          output: 357
-          cache_read: 1472922
-          cache_write: 236569
-          cost: 1.867
+          input: 62
+          output: 451
+          cache_read: 1791465
+          cache_write: 280220
+          cost: 2.2526
 forecast:
   duration: 2h30m
   delivery: 2026-11-30T22:30:00Z

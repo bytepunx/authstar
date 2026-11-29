@@ -3,16 +3,31 @@ id: T-0170
 type: task
 nature: remediation
 title: Close I-0025 with what fixed it
-status: backlog
+status: done
 parent: S-0029
 owner: bytepunx
 created: 2026-11-14T10:10:52Z
-updated: 2026-11-14T10:10:52Z
-transitions: []
+updated: 2026-11-29T07:44:41Z
+transitions:
+  - to: ready
+    at: 2026-11-29T07:44:37Z
+    by: agent-S-0029
+  - to: in-progress
+    at: 2026-11-29T07:44:38Z
+    by: agent-S-0029
+  - to: done
+    at: 2026-11-29T07:44:41Z
+    by: agent-S-0029
 stream: S-0029
 tags: [tower]
 touches: [design/issues/I-0025-signet-refuses-getserviceconfig-on-the-workload-listener-which-tower-s.md, design/issues/summary.md]
 after: [T-0151, T-0169]
+usage:
+  source: log
+  seconds: 3
+  estimated: true
+  priced_by: harness
+  models: []
 ---
 # T-0170 Close I-0025 with what fixed it
 

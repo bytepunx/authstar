@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 277
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 50
-      output: 269
-      cache_read: 4225393
-      cache_write: 69912
-      cost: 1.6676
+      input: 53
+      output: 12401
+      cache_read: 4361263
+      cache_write: 56980
+      cost: 1.5078
 ---
 # T-0166 Rotate-keys prunes from tower's record, and tower's signet client drops getConfig
 

@@ -3,10 +3,10 @@ id: S-0029
 type: story
 nature: remediation
 title: Signet refuses GetServiceConfig on the workload listener, which tower's signetAdmin.getConfig dials
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-11-14T09:30:30Z
-updated: 2026-11-29T07:18:02Z
+updated: 2026-11-29T07:47:52Z
 transitions:
   - to: ready
     at: 2026-11-29T07:14:10Z
@@ -14,9 +14,15 @@ transitions:
   - to: in-progress
     at: 2026-11-29T07:14:18Z
     by: agent-S-0029
+  - to: review
+    at: 2026-11-29T07:45:26Z
+    by: agent-S-0029
+  - to: done
+    at: 2026-11-29T07:47:52Z
+    by: alex
 tags: [tower, signet]
 topics: [signet, key-rotation]
-touches: [tower/src/routes/rotate-keys.ts, tower/src/lib/signet-admin.ts, tower/src/actors/tenant_actor.ts, tower/src/routes/provisioning.ts, tower/spec/lib/fakes.ts, tower/spec/behavior/rotate-keys.spec.ts, tower/spec/behavior/signet-admin.spec.ts, tower/spec/behavior/provisioning.spec.ts, tower/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/README.md, design/adrs/README.md, design/stories/tower/011-tenant-management-and-key-rotation.md, design/issues/I-0025-signet-refuses-getserviceconfig-on-the-workload-listener-which-tower-s.md, design/issues/summary.md, design/adrs/0116-tower-prunes-portcullis-s-key-generations-from-its-own-record-and-never-reads.md]
+touches: [tower/src/routes/rotate-keys.ts, tower/src/lib/signet-admin.ts, tower/src/actors/tenant_actor.ts, tower/src/routes/provisioning.ts, tower/spec/lib/fakes.ts, tower/spec/behavior/rotate-keys.spec.ts, tower/spec/behavior/signet-admin.spec.ts, tower/spec/behavior/provisioning.spec.ts, tower/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/README.md, design/adrs/README.md, design/stories/tower/011-tenant-management-and-key-rotation.md, design/issues/I-0025-signet-refuses-getserviceconfig-on-the-workload-listener-which-tower-s.md, design/issues/summary.md, design/adrs/0116-tower-prunes-portcullis-s-key-generations-from-its-own-record-and-never-reads.md, design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -24,20 +30,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 516
-  estimated: true
-  priced_by: estimate
+  seconds: 1878
+  priced_by: harness
   turns:
     - day: 2026-11-29
-      ceremony: 2
-      work: 23
+      ceremony: 5
+      hand_edits: 1
+      work: 89
   models:
     - model: claude-opus-5-5
-      input: 140
-      output: 1089
-      cache_read: 9525871
-      cache_write: 253504
-      cost: 3.7969
+      input: 314
+      output: 73775
+      cache_read: 25946416
+      cache_write: 338993
+      cost: 8.9706
   strategic:
     - kind: planner
       seconds: 98
@@ -50,15 +56,15 @@ usage:
           cache_write: 50281
           cost: 0.8722
     - kind: orchestrator
-      seconds: 175
+      seconds: 200
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 78
-          output: 538
-          cache_read: 2530669
-          cache_write: 333627
-          cost: 3.1748
+          input: 94
+          output: 686
+          cache_read: 3022895
+          cache_write: 417722
+          cost: 3.788
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -84,8 +90,8 @@ finalized:
 This story remediates [I-0025](../../../design/issues/I-0025-signet-refuses-getserviceconfig-on-the-workload-listener-which-tower-s.md), "Signet refuses GetServiceConfig on the workload listener, which tower's signetAdmin.getConfig dials". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0025 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0025 is closed with `flai issue close I-0025 --reason` saying what fixed it
+- [x] The cause I-0025 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0025 is closed with `flai issue close I-0025 --reason` saying what fixed it
 
 ## Tasks
 - T-0151 An ADR records that tower prunes portcullis's key generations from its own record and never reads portcullis's config

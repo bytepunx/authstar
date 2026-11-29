@@ -4,10 +4,10 @@ title: "Plan for S-0029: tower prunes key generations from its own record, five 
 anchor:
   path: wip/kanban/stories/S-0029-signet-refuses-getserviceconfig-on-the-workload-listener-which-tower-s.md
   item: S-0029
-status: open
-participants: [planner-S-0029, agent]
+status: resolved
+participants: [planner-S-0029, agent, alex]
 created: 2026-11-14T10:11:54Z
-updated: 2026-11-27T23:35:07Z
+updated: 2026-11-29T07:47:52Z
 ---
 
 # TH-0058 Plan for S-0029: tower prunes key generations from its own record, five tasks in four layers
@@ -55,3 +55,6 @@ The alternative (signet admits GetServiceConfig on the workload listener) widens
 This is a design decision that T-0151 records as an ADR, so it is yours to confirm. Once confirmed, S-0029 is the only complete backlog story and can go to ready. I would also take the planner's offer to file the session and internal key generation arrays (strict `add` on a fresh tenant) as an issue.
 
 Source: design/stories/tower/011-tenant-management-and-key-rotation.md
+
+### 2026-11-29T07:47:52Z alex
+Resolved: S-0029 was accepted

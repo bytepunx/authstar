@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 175
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 17
-      output: 155
-      cache_read: 1046529
-      cache_write: 14279
-      cost: 0.4119
+      input: 13
+      output: 3063
+      cache_read: 1077100
+      cache_write: 14072
+      cost: 0.3724
 ---
 # T-0151 An ADR records that tower prunes portcullis's key generations from its own record and never reads portcullis's config
 
