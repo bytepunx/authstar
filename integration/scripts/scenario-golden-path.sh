@@ -63,6 +63,9 @@
 #     from "decrypted fine but no send adapter configured" from "never
 #     decrypted at all", and the last of those is exactly the bug class
 #     this step exists to catch)
+#   - tower's tenant key rotation (step 6b, S-0029): tower's operator bearer
+#     token on rotate-keys for the tenant's identity-hash key, then tower's
+#     own log, read with kubectl, for a prune failure (I-0025)
 #
 # Previously blocked on two real bugs, both fixed and live-verified (full
 # writeup in README.md's "A critical, unresolved bug" / "A second, deeper,
@@ -1088,6 +1091,50 @@ else
       fail "chronicle's auth funnel counts no dex login after 30s (${funnel_counts}): is lookoutUpstream in portcullis's bundle, and does lookout accept its auth.* events?"
     fi
   fi
+fi
+
+##############################################################################
+step "6b: tower rotates the tenant's identity-hash key and prunes with no config read (S-0029, I-0025)"
+##############################################################################
+# Tower's rotate-keys used to read portcullis's config with GetServiceConfig
+# to decide what to prune. Signet refuses that RPC on the workload listener
+# tower dials, so every prune failed and was logged and swallowed (I-0025).
+# Tower now prunes from the record its tenant actor keeps (ADR 0116). The
+# first rotation after provisioning prunes nothing, since generation 1 is
+# inside its retention window, so the 200 alone proves little: tower's log
+# since the call is the regression guard. Identity-hash only: it is the one
+# generations array provisioning writes. The rotation pushes a new secret and
+# generation to portcullis's bundle, so portcullis restarts under signet's
+# restart lock; it is the last step, and it waits for that restart so a rerun
+# starts on a settled portcullis.
+rotate_hash_since="$(restart_since)"
+portcullis_mark="$(restart_mark "$AUTHSTAR_NAMESPACE" portcullis)"
+refresh_port_forward tower "$TOWER_LOCAL_PORT" 8080
+rotate_hash_response="$(curl -sk -X POST "${TOWER_URL}/operator/tenants/${TENANT_SLUG}/rotate-keys" \
+  -H "Authorization: Bearer ${TOWER_OPERATOR_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -d '{"keys":["identity-hash"]}' \
+  -w '\n%{http_code}')" || true
+rotate_hash_status="$(echo "$rotate_hash_response" | tail -1)"
+rotate_hash_body="$(echo "$rotate_hash_response" | sed '$d')"
+# tower's routes/rotate-keys.ts answers { rotated: [{ key, version,
+# effectiveFrom }], failed: [{ key, error }] }.
+rotated_keys="$(echo "$rotate_hash_body" \
+  | python3 -c 'import json,sys; print(" ".join(r.get("key","") for r in json.load(sys.stdin).get("rotated",[])))' 2>/dev/null || true)"
+if [[ "$rotate_hash_status" == "200" && " ${rotated_keys} " == *" identity-hash "* ]]; then
+  pass "tower rotated ${TENANT_SLUG}'s identity-hash key (200, rotated: ${rotated_keys})"
+  tower_rotate_log="$(kube logs -n "$AUTHSTAR_NAMESPACE" -l app=tower --all-containers=true --tail=-1 \
+    --since-time="$rotate_hash_since" 2>/dev/null || true)"
+  if echo "$tower_rotate_log" | grep -qF 'pruning past-retention key generations failed'; then
+    fail "tower's log since the rotation holds 'pruning past-retention key generations failed' (I-0025): $(echo "$tower_rotate_log" | grep -F 'pruning past-retention' | head -1)"
+  elif echo "$tower_rotate_log" | grep -qF 'GetServiceConfig'; then
+    fail "tower's log since the rotation names GetServiceConfig (I-0025): $(echo "$tower_rotate_log" | grep -F 'GetServiceConfig' | head -1)"
+  else
+    pass "tower's log since the rotation holds no prune failure and no GetServiceConfig"
+  fi
+  wait_for_signet_restart "$AUTHSTAR_NAMESPACE" portcullis "$portcullis_mark" "$rotate_hash_since" required
+else
+  fail "tower identity-hash rotation (HTTP ${rotate_hash_status}, rotated: '${rotated_keys}'): $(echo "$rotate_hash_body" | head -c 300)"
 fi
 
 ##############################################################################
