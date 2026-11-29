@@ -137,3 +137,7 @@ tests:
     command: [scripts/test.sh, portcullis]
     paths: ["portcullis/**", scripts/test.sh, scripts/lib-projects.sh]
     format: plain
+claims:
+  shared:
+    - design/issues
+    - design/adrs
