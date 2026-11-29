@@ -2,12 +2,12 @@
 id: I-0047
 title: flai serve sends a story back from review when its own restart cancels the story's kluster checks
 class: defect
-status: open
+status: closed
 count: 2
 cost: 10m
 first_reported: 2026-11-21T17:37:11Z
 last_reported: 2026-11-21T18:05:33Z
-updated: 2026-11-21T18:05:33Z
+updated: 2026-11-29T08:09:26Z
 ---
 
 # I-0047 flai serve sends a story back from review when its own restart cancels the story's kluster checks
@@ -28,3 +28,4 @@ flai serve's restart at 2026-11-21T18:05:19Z killed S-0030's kluster deploy job 
 ## Remediation
 
 Story S-0045 remediates this issue, created from it at 2026-11-21T17:43:52Z.
+Closed 2026-11-29T08:09:26Z: Transferred to the system-flow project on 2026-11-29 as its I-0431, with draft story S-0862, carrying this issue's instances. The defect is in flai, so it is fixed there, not here.
