@@ -1,12 +1,13 @@
 ---
 title: Active streams
-updated: 2026-11-29T12:11:10Z
+updated: 2026-11-29T12:11:33Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
+| [S-0042](S-0042.md) | Kubernetes backs off a second clean restart-lock exit within minutes, so tower stays down about 10s longer | in-progress | agent-S-0042 | 2026-11-29T12:11:20Z |
 
 ## Strategic agents
 
