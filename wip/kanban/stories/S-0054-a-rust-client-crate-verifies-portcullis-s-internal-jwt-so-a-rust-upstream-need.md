@@ -44,8 +44,8 @@ usage:
 draft: true
 forecast:
   duration: 1h30m
-  delivery: 2026-11-29T12:18:00Z
-  basis: "Its own forecast of 1h30m; 7th in the pull order with an in-progress limit of 2, behind S-0034, S-0040, S-0041, S-0042, S-0049, S-0050 and S-0051."
+  delivery: 2026-11-29T12:14:00Z
+  basis: "Its own forecast of 1h30m; 5th in the pull order with an in-progress limit of 2, behind S-0034, S-0040, S-0042, S-0049 and S-0051."
   by: flai
   at: 2026-11-29T08:09:27Z
 ---

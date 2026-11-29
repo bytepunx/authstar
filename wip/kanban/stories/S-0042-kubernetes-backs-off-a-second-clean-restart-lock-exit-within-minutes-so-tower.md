@@ -52,8 +52,8 @@ cost_of_delay:
   at: 2026-11-28T00:02:40Z
 forecast:
   duration: 1h30m
-  delivery: 2026-11-30T12:21:00Z
-  basis: "Its own forecast of 1h30m; 3rd in the pull order with an in-progress limit of 2, behind S-0034, S-0040 and S-0041."
+  delivery: 2026-11-30T12:17:00Z
+  basis: "Its own forecast of 1h30m; 2nd in the pull order with an in-progress limit of 2, behind S-0034 and S-0040."
   by: flai
   at: 2026-11-29T08:09:27Z
 ---
