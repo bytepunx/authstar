@@ -1,19 +1,20 @@
 #!/usr/bin/env sh
 # Behavior tests: fast, no external dependencies. Run on every iteration (`make test`).
-# Each npm project's own `npm test` is its behavior and e2e tiers; portcullis runs cargo test;
+# Each npm project's own `npm test` is its behavior and e2e tiers; portcullis and clients/rust
+# run cargo test and clippy;
 # `scripts` runs the shell scripts' own tests, which need no node_modules and no Docker.
 # `harness` runs the integration harness's own test, which needs neither either.
 # Usage: scripts/test.sh [project...]
 #   With no argument, every project, `scripts` first. With arguments, only those: each
-#   a path in NODE_PROJECTS (scripts/lib-projects.sh), `portcullis`, or `scripts`, as
-#   the manifest's per-project test tiers call it.
+#   a path in NODE_PROJECTS (scripts/lib-projects.sh), `portcullis`, `clients/rust`, or
+#   `scripts`, as the manifest's per-project test tiers call it.
 #   `harness` is a known name too, and runs first.
 set -eu
 cd "$(dirname "$0")/.."
 . scripts/lib-projects.sh
 sh scripts/check-e2e-tiers.sh
 
-known="scripts $NODE_PROJECTS portcullis"
+known="scripts $NODE_PROJECTS portcullis clients/rust"
 known="harness $known"
 # The project list is space-separated paths with no spaces or globs, so splitting it is intended.
 # shellcheck disable=SC2086
@@ -43,6 +44,9 @@ for p in "$@"; do
   elif [ "$p" = portcullis ]; then
     run_in portcullis cargo test --workspace
     run_in portcullis cargo clippy --workspace --all-targets -- -D warnings
+  elif [ "$p" = clients/rust ]; then
+    run_in clients/rust cargo test --all-features
+    run_in clients/rust cargo clippy --all-targets --all-features -- -D warnings
   else
     [ -d "$p/node_modules" ] || { echo "test.sh: $p has no node_modules; run make install" >&2; exit 2; }
     run_in "$p" npm test

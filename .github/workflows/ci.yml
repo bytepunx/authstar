@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       services: ${{ steps.filter.outputs.changes }}
+      rust_client: ${{ steps.clients.outputs.rust }}
     steps:
       - uses: actions/checkout@v5
       - id: filter
@@ -25,6 +26,16 @@ jobs:
             steward: [steward/**]
             tower: [tower/**]
             web: [web/**]
+      # Kept out of `filter`, whose list of changes is publish's matrix of images.
+      # The crate's drift tests verify tokens minted by portcullis's signing code.
+      - id: clients
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            rust:
+              - clients/rust/**
+              - portcullis/crates/authstar-middleware/src/jwt/internal.rs
+              - portcullis/crates/authstar-middleware/src/keys.rs
 
   node:
     # Behavior and e2e tiers, exactly what each project's own `npm test` runs.
@@ -75,6 +86,30 @@ jobs:
       - run: cargo build --workspace
       - run: cargo test --workspace
       - run: cargo clippy --workspace --all-targets -- -D warnings
+
+  rust-client:
+    # The authstar-client crate: tests, lint, and format on stable, as scripts/test.sh
+    # runs it, and the library checked on its declared rust-version, 1.78.
+    needs: changes
+    if: needs.changes.outputs.rust_client == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clients/rust
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: clients/rust
+      - run: cargo test --all-features --locked
+      - run: cargo clippy --all-targets --all-features --locked -- -D warnings
+      - run: cargo fmt --check
+      # The library alone: dev-dependencies, such as portcullis's middleware, may need a newer Rust.
+      - uses: dtolnay/rust-toolchain@1.78
+      - run: cargo +1.78 check --all-features --locked
 
   publish:
     # Builds and pushes an image for each service whose directory changed on main.

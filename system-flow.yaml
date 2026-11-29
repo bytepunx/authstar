@@ -53,6 +53,9 @@ projects:
   - name: web
     path: web
     kind: sveltekit
+  - name: authstar-client
+    path: clients/rust
+    kind: rust
 dashboard:
   image: ghcr.io/bytepunx/flaiover
   tag: latest
@@ -131,6 +134,10 @@ tests:
   - name: portcullis
     command: [scripts/test.sh, portcullis]
     paths: ["portcullis/**", scripts/test.sh, scripts/lib-projects.sh]
+    format: plain
+  - name: authstar-client
+    command: [scripts/test.sh, clients/rust]
+    paths: ["clients/rust/**", portcullis/crates/authstar-middleware/src/jwt/internal.rs, portcullis/crates/authstar-middleware/src/keys.rs, scripts/test.sh, scripts/lib-projects.sh]
     format: plain
 claims:
   shared:
