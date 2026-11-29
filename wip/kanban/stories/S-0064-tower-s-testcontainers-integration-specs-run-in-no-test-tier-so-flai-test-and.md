@@ -6,7 +6,7 @@ title: Tower's testcontainers integration specs run in no test tier, so flai tes
 status: backlog
 owner: alex
 created: 2026-11-28T22:01:16Z
-updated: 2026-11-29T07:47:52Z
+updated: 2026-11-29T07:53:32Z
 transitions: []
 tags: [tower]
 topics: [testing, tooling, manifest, integration, node]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-11-28T22:11:46Z
 forecast:
   duration: 1h
-  delivery: 2026-11-30T06:17:00Z
-  basis: "Its own forecast of 1h; 13th in the pull order with an in-progress limit of 2, behind S-0034, S-0035, S-0036, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050, S-0051 and S-0054."
+  delivery: 2026-11-30T06:19:00Z
+  basis: "Its own forecast of 1h; 12th in the pull order with an in-progress limit of 2, behind S-0034, S-0035, S-0040, S-0041, S-0042, S-0044, S-0045, S-0047, S-0049, S-0050, S-0051 and S-0054."
   by: flai
-  at: 2026-11-29T07:47:52Z
+  at: 2026-11-29T07:53:32Z
 ---
 # S-0064 Tower's testcontainers integration specs run in no test tier, so flai test and the close-out never run them
 
