@@ -575,14 +575,18 @@ actor pilot slice did.
 
 ## The spec clock is kept monotonic (I-0018)
 
-`node-flakes` throws `NTP clock skew detected` when `Date.now()` reads earlier than the last id
-its provider made. Keep makes ids with it in `src/lib/ids.ts` and through consequent, and
+`node-flakes` 2.1.0 threw `NTP clock skew detected` when `Date.now()` read earlier than the last
+id its provider made. Keep makes ids with it in `src/lib/ids.ts` and through consequent, and
 neither takes an injected clock, so a backward step of the host's wall clock failed unrelated
-specs at random. `spec/lib/monotonic-clock.ts`, a vitest setup file named in
-`vitest.config.ts`, keeps `Date.now()` from ever stepping back in every test run.
-`spec/behavior/clock-skew.spec.ts` reproduces the throw with a raw clock stepped back and shows
-the guarded clock does not throw. The service itself is still exposed in production
+specs at random, and failed every command in production
 ([I-0033](../design/issues/I-0033-herald-keep-and-tower-throw-on-a-backward-wall-clock-step-in-production-node.md)).
+node-flakes 2.1.1 fixes it: on a backward step it holds its last time and keeps counting, so ids
+stay unique and k-ordered. Keep asks for `^2.1.1`, and consequent's own `^2.1.0` range resolves
+the same copy. `spec/behavior/clock-skew.spec.ts` steps a raw clock back 5 s and asserts that a
+provider built as `src/lib/ids.ts` builds it, and a command handled through the in-memory
+consequent, both make a second id that sorts after the first; both cases fail on 2.1.0.
+`spec/lib/monotonic-clock.ts`, a vitest setup file named in `vitest.config.ts`, stays only to keep
+ids ordered by wall time in specs that compare them; it no longer guards against a throw.
 
 ## A related, non-bug design quirk worth knowing
 
