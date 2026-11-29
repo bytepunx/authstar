@@ -717,3 +717,14 @@ check whether this is still an open issue.
   reproduction), `shutDownForRestart` returns within its bound and warns, a stream that ends on
   release logs `info` only, a failed release warns without throwing, and the app closes before the
   release.
+
+## Restart supervisor
+
+- The image's `CMD` is `dist/restart-supervisor.js` (`src/restart-supervisor.ts`), which runs
+  `dist/server.js` as a child. The restart branch of `server.ts` exits with `RESTART_EXIT_CODE` (75),
+  and the supervisor starts the server again at once, so a signet restart never ends the container
+  and the kubelet never backs off a second one within minutes (I-0041). Any other exit ends the
+  container with the server's code, and SIGTERM and SIGINT go on to the server.
+- `spec/behavior/restart-supervisor.spec.ts` (10) drives `superviseServer`
+  (`src/lib/restart-supervisor.ts`) over fake children. The module and spec are copied from
+  tower's, which [tower's TESTING.md](../tower/TESTING.md) describes under "Restart supervisor".

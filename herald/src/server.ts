@@ -14,7 +14,7 @@ import { createSignetAdmin } from './lib/signet-admin.js'
 import { requireBundleSecret } from './lib/bundle-secrets.js'
 import { seedBuiltInTemplates } from './lib/seed-templates.js'
 import { towerFetchFor } from './lib/tower-tls.js'
-import { shutDownForRestart } from './lib/restart-on-bundle-change.js'
+import { RESTART_EXIT_CODE, shutDownForRestart } from './lib/restart-on-bundle-change.js'
 
 // Production entrypoint. Follows the exact fetch-once/watch/restart-lock
 // pattern tower's own `src/server.ts` established for this stack (signet
@@ -253,12 +253,14 @@ async function main(): Promise<void> {
   let closePromise: Promise<void> | undefined
   const closeOnce = (): Promise<void> => (closePromise ??= app.close())
 
+  let exitCode = 0
   await Promise.race([
     waitForRestart(workload.client, namespace, service, 30, 10_000, { signal: controller.signal })
       .then(async (lock) => {
-        app.log.info('signet bundle changed -- acquired restart lock, shutting down for Kubernetes to restart')
+        app.log.info('signet bundle changed -- acquired restart lock, shutting down for the restart supervisor to start herald again')
         // Bounded: signet never ends a half-closed lock stream (I-0039).
         await shutDownForRestart({ close: closeOnce, lock, log: app.log })
+        exitCode = RESTART_EXIT_CODE
       })
       .catch((err) => {
         if (controller.signal.aborted) return // expected: our own shutdown aborted the wait
@@ -276,7 +278,7 @@ async function main(): Promise<void> {
   await publisherConnection.close()
   await pgAdapters.close()
   workload.close()
-  process.exit(0)
+  process.exit(exitCode)
 }
 
 main().catch((err) => {
