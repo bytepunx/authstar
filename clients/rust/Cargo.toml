@@ -19,6 +19,9 @@ serde_json = "1"
 tokio = { version = "1", default-features = false, features = ["sync"], optional = true }
 
 [dev-dependencies]
+# portcullis's own signing code, so tests/portcullis_tokens.rs verifies the tokens it mints and
+# the two cannot drift unnoticed. Path only, no version: cargo drops it when it packages the crate.
+authstar-middleware = { path = "../../portcullis/crates/authstar-middleware" }
 ring = "0.17"
 tokio = { version = "1", features = ["macros", "net", "rt"] }
 wiremock = "0.6"
