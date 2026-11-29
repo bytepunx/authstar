@@ -2,12 +2,12 @@
 id: I-0025
 title: Signet refuses GetServiceConfig on the workload listener, which tower's signetAdmin.getConfig dials
 class: defect
-status: open
+status: closed
 count: 1
 cost: 30m
 first_reported: 2026-11-13T22:23:24Z
 last_reported: 2026-11-13T22:23:24Z
-updated: 2026-11-14T09:30:30Z
+updated: 2026-11-29T07:44:38Z
 ---
 
 # I-0025 Signet refuses GetServiceConfig on the workload listener, which tower's signetAdmin.getConfig dials
@@ -24,3 +24,4 @@ Live on S-0017's kluster namespace s-0017 (deploy at c4b9e1e), tower's `signetAd
 ## Remediation
 
 Story S-0029 remediates this issue, created from it at 2026-11-14T09:30:30Z.
+Closed 2026-11-29T07:44:38Z: Tower no longer calls GetServiceConfig: S-0029 removed getConfig from its signet client, and rotate-keys prunes key generations from the record its tenant actor keeps, judged by the next generation's effectiveFrom, with test-guarded removals (ADR-0116). rotate-keys.spec.ts reproduces I-0025 with a fake that offers no read. Golden-path step 6b rotated acme's identity-hash key on a real signet on s-0029 at b0699ca9: 200, and tower's log held no prune failure and no GetServiceConfig.
