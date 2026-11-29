@@ -2,12 +2,12 @@
 id: I-0056
 title: Keep's Stripe webhook handler never answers checkout.session.completed right after keep's signet-coordinated restart, so portcullis answers 502 and golden-path step 4c fails
 class: defect
-status: open
+status: closed
 count: 1
 cost: 30m
 first_reported: 2026-11-28T06:11:04Z
 last_reported: 2026-11-28T06:11:04Z
-updated: 2026-11-28T22:01:16Z
+updated: 2026-11-29T07:24:19Z
 ---
 
 # I-0056 Keep's Stripe webhook handler never answers checkout.session.completed right after keep's signet-coordinated restart, so portcullis answers 502 and golden-path step 4c fails
@@ -24,3 +24,4 @@ S-0043's review checks run on s-0043, at f41842e (log ~/.flai/serve/checks/S-004
 ## Remediation
 
 Story S-0061 remediates this issue, created from it at 2026-11-28T22:01:16Z.
+Closed 2026-11-29T07:24:19Z: S-0061, as the operator chose on TH-0119: every consequent.handle on keep's webhook path, the entitlement sequence's increment included, now waits at most 10 s (keep/src/lib/bounded-handle.ts). A call that does not settle by then answers 500 and keep logs its actor type and command, so Stripe redelivers instead of portcullis giving up with a 502 and nothing in keep's log. keep/spec/behavior/webhook-hung-call.spec.ts pins it: a never-settling stripeEvent.record answers 500 within the bound, and the redelivery answers 200 and publishes converted-to-paid once. keep/src/lib/slow-request-log.ts names the route of any request past 2 s. The hang did not reproduce against real Postgres (keep/spec/integration/webhook-after-restart.integration.spec.ts) or in four kluster runs. Two of those ran at 5aad2ab and passed step 4c: keep restarted at 07:19:35Z and its next webhook answered 200 in 497 ms, and the rerun's answered in 177 ms, with no slow-request or timeout line. The leading hypothesis for the root cause is I-0059, haberdasher's hash queue never settling its caller, whose fix is outside this repository.
