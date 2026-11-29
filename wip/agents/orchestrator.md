@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 198.1770
-accrued_seconds: 11585
-tasks_completed: 618
-last_run: 2026-11-28T23:41:25Z
+accrued_cost: 200.0659
+accrued_seconds: 11687
+tasks_completed: 624
+last_run: 2026-11-29T07:30:48Z
 ---
 
 # Orchestrator activity
@@ -4338,6 +4338,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 13
 - Cost: 0.1026 USD, estimated
 
+### 2026-11-28T23:48:36Z
+
+- Summary: release-due after S-0059's acceptance: no release. system-flow.yaml sets no orchestration.permissions, so publish is off. release_evaluate gives policy judgement, met false, count 0, value 0 USD/week, nothing pending.
+- Items: S-0059
+- Seconds: 18
+- Cost: 0.3898 USD, estimated
+
+### 2026-11-28T23:48:51Z
+
+- Summary: I published nothing for S-0059's release-due event, because there is nothing to release.
+- Items: none
+- Seconds: 15
+- Cost: 0.1264 USD, estimated
+
+### 2026-11-29T07:26:16Z
+
+- Summary: Left TH-0122 (S-0034 needs node-flakes 2.1.1 on npm) unanswered: system-flow.yaml has no orchestration block, so answer_threads is off; the question (publish to the operator's npm account) is the operator's alone in any case.
+- Items: S-0034
+- Seconds: 21
+- Cost: 0.4957 USD, estimated
+
+### 2026-11-29T07:26:28Z
+
+- Summary: I didn't reply on TH-0122, and S-0034 stays blocked until you answer it.
+- Items: none
+- Seconds: 12
+- Cost: 0.1094 USD, estimated
+
+### 2026-11-29T07:30:35Z
+
+- Summary: S-0061 in review: took no action. system-flow.yaml has no orchestration block, so accept_reviews and every other permission is off and acceptance is the operator's. Last verify passed at the branch head 3e43283b; kluster deploy passed at the head at 07:29:14Z.
+- Items: S-0061
+- Seconds: 23
+- Cost: 0.6147 USD, estimated
+
+### 2026-11-29T07:30:48Z
+
+- Summary: I left S-0061 in review without acting on it. `system-flow.yaml` has no `orchestration` block, so `accept_reviews` and every other orchestrator permission is off. Accepting it is yours.
+- Items: none
+- Seconds: 13
+- Cost: 0.1529 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -4876,6 +4918,21 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Needs: none
 
 ### 2026-11-28T23:41:06Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-28T23:48:21Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-29T07:26:10Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-29T07:30:24Z
 
 - Call: `flai manifest get orchestration`
 - Needs: none

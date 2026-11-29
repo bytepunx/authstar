@@ -3,15 +3,36 @@ id: T-0157
 type: task
 nature: remediation
 title: Tower's tenant actor records the key generations tower writes to portcullis's config
-status: backlog
+status: done
 parent: S-0029
 owner: bytepunx
 created: 2026-11-14T10:09:57Z
-updated: 2026-11-14T10:09:57Z
-transitions: []
+updated: 2026-11-29T07:18:10Z
+transitions:
+  - to: ready
+    at: 2026-11-29T07:15:11Z
+    by: agent-S-0029
+  - to: in-progress
+    at: 2026-11-29T07:15:11Z
+    by: agent-S-0029
+  - to: done
+    at: 2026-11-29T07:18:10Z
+    by: agent-S-0029
 stream: S-0029
 tags: [tower]
 touches: [tower/src/actors/tenant_actor.ts, tower/src/routes/provisioning.ts, tower/spec/behavior/provisioning.spec.ts]
+usage:
+  source: log
+  seconds: 179
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 41
+      output: 308
+      cache_read: 2928827
+      cache_write: 45316
+      cost: 1.1547
 ---
 # T-0157 Tower's tenant actor records the key generations tower writes to portcullis's config
 

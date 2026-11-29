@@ -3,16 +3,37 @@ id: T-0166
 type: task
 nature: remediation
 title: Rotate-keys prunes from tower's record, and tower's signet client drops getConfig
-status: backlog
+status: done
 parent: S-0029
 owner: bytepunx
 created: 2026-11-14T10:10:15Z
-updated: 2026-11-14T10:10:33Z
-transitions: []
+updated: 2026-11-29T07:22:52Z
+transitions:
+  - to: ready
+    at: 2026-11-29T07:18:15Z
+    by: agent-S-0029
+  - to: in-progress
+    at: 2026-11-29T07:18:15Z
+    by: agent-S-0029
+  - to: done
+    at: 2026-11-29T07:22:52Z
+    by: agent-S-0029
 stream: S-0029
 tags: [tower, signet]
 touches: [tower/src/routes/rotate-keys.ts, tower/src/lib/signet-admin.ts, tower/spec/lib/fakes.ts, tower/spec/behavior/rotate-keys.spec.ts, tower/spec/behavior/signet-admin.spec.ts, tower/spec/behavior/provisioning.spec.ts, tower/TESTING.md]
 after: [T-0157]
+usage:
+  source: log
+  seconds: 277
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 50
+      output: 269
+      cache_read: 4225393
+      cache_write: 69912
+      cost: 1.6676
 ---
 # T-0166 Rotate-keys prunes from tower's record, and tower's signet client drops getConfig
 

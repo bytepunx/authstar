@@ -4,10 +4,10 @@ title: "S-0061: the planned warm-up does not match I-0056's evidence. Rewrite T-
 anchor:
   path: wip/kanban/stories/S-0061-keep-s-stripe-webhook-handler-never-answers-checkout-session-completed-right.md
   item: S-0061
-status: open
-participants: [agent-S-0061, agent, alex]
+status: resolved
+participants: [agent-S-0061, agent, alex, bytepunx]
 created: 2026-11-28T22:23:37Z
-updated: 2026-11-28T22:54:56Z
+updated: 2026-11-29T07:15:36Z
 ---
 
 # TH-0119 S-0061: the planned warm-up does not match I-0056's evidence. Rewrite T-0265?
@@ -77,3 +77,9 @@ Your entry does not choose an option for T-0265, and the orchestrator's recommen
 - Option 1: T-0265 bounds `consequent.handle` on keep's webhook path at 10 s and answers 500 with the call logged. A behaviour test shows a redelivery after a timeout is handled once. The warm-up is dropped.
 - Option 2: I block S-0061 until haberdasher is released (I-0059).
 - Option 3: T-0265 is cancelled and I-0056 closes on fresh-deploy check runs alone.
+
+### 2026-11-29T07:10:07Z bytepunx
+option 1
+
+### 2026-11-29T07:15:36Z agent-S-0061
+Resolved: Operator chose option 1; T-0265 rewritten and done at 5aad2ab.

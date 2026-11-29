@@ -3,11 +3,20 @@ id: S-0034
 type: story
 nature: improvement
 title: "herald, keep, and tower throw on a backward wall-clock step in production: node-flakes 2.1.0 refuses clock skew"
-status: backlog
+status: in-progress
 owner: bytepunx
 created: 2026-11-15T07:27:56Z
-updated: 2026-11-29T07:23:23Z
-transitions: []
+updated: 2026-11-29T07:25:37Z
+transitions:
+  - to: ready
+    at: 2026-11-29T07:23:25Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-11-29T07:23:32Z
+    by: agent-S-0034
+blocked:
+  - from: 2026-11-29T07:25:37Z
+    reason: awaiting the operator on TH-0122
 tags: [herald, keep, tower, lookout]
 topics: [dependencies, testing, node, herald, keep, tower, lookout]
 touches: [herald/package.json, herald/package-lock.json, herald/spec/behavior/clock-skew.spec.ts, herald/TESTING.md, keep/package.json, keep/package-lock.json, keep/spec/behavior/clock-skew.spec.ts, keep/TESTING.md, tower/package.json, tower/package-lock.json, tower/spec/behavior/clock-skew.spec.ts, lookout/package.json, lookout/package-lock.json, lookout/spec/unit/clock-skew.spec.ts, design/tech/tech-stack.md, design/issues/I-0033-herald-keep-and-tower-throw-on-a-backward-wall-clock-step-in-production-node.md, design/issues/summary.md]
@@ -17,9 +26,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 128
+  priced_by: harness
+  turns:
+    - day: 2026-11-29
+      test_runs: 2
+      work: 15
+  models:
+    - model: claude-opus-5-5
+      input: 40
+      output: 8922
+      cache_read: 1798103
+      cache_write: 117005
+      cost: 1.4743
   strategic:
     - kind: planner
       seconds: 194
@@ -32,15 +52,15 @@ usage:
           cache_write: 63489
           cost: 1.3546
     - kind: orchestrator
-      seconds: 59
+      seconds: 80
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 36
-          output: 265
-          cache_read: 1085196
-          cache_write: 158682
-          cost: 1.3713
+          input: 50
+          output: 357
+          cache_read: 1472922
+          cache_write: 236569
+          cost: 1.867
 forecast:
   duration: 2h30m
   delivery: 2026-11-30T22:30:00Z

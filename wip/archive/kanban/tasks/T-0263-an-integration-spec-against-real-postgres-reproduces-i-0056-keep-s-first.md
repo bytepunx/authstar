@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 123
-      output: 30353
-      cache_read: 10580194
-      cache_write: 130119
-      cost: 3.6288
+      input: 102
+      output: 23592
+      cache_read: 10562045
+      cache_write: 136560
+      cost: 3.5827
 ---
 # T-0263 An integration spec against real Postgres reproduces I-0056: keep's first checkout.session.completed after a fresh start on an existing database stalls after its write
 

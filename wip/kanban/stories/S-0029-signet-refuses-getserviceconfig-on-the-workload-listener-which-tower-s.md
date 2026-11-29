@@ -3,23 +3,41 @@ id: S-0029
 type: story
 nature: remediation
 title: Signet refuses GetServiceConfig on the workload listener, which tower's signetAdmin.getConfig dials
-status: backlog
+status: in-progress
 owner: bytepunx
 created: 2026-11-14T09:30:30Z
-updated: 2026-11-28T23:47:45Z
-transitions: []
+updated: 2026-11-29T07:18:02Z
+transitions:
+  - to: ready
+    at: 2026-11-29T07:14:10Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-11-29T07:14:18Z
+    by: agent-S-0029
 tags: [tower, signet]
 topics: [signet, key-rotation]
-touches: [tower/src/routes/rotate-keys.ts, tower/src/lib/signet-admin.ts, tower/src/actors/tenant_actor.ts, tower/src/routes/provisioning.ts, tower/spec/lib/fakes.ts, tower/spec/behavior/rotate-keys.spec.ts, tower/spec/behavior/signet-admin.spec.ts, tower/spec/behavior/provisioning.spec.ts, tower/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/README.md, design/adrs/0113-tower-prunes-portcullis-key-generations-from-its-own-record.md, design/adrs/README.md, design/stories/tower/011-tenant-management-and-key-rotation.md, design/issues/I-0025-signet-refuses-getserviceconfig-on-the-workload-listener-which-tower-s.md, design/issues/summary.md]
+touches: [tower/src/routes/rotate-keys.ts, tower/src/lib/signet-admin.ts, tower/src/actors/tenant_actor.ts, tower/src/routes/provisioning.ts, tower/spec/lib/fakes.ts, tower/spec/behavior/rotate-keys.spec.ts, tower/spec/behavior/signet-admin.spec.ts, tower/spec/behavior/provisioning.spec.ts, tower/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/README.md, design/adrs/README.md, design/stories/tower/011-tenant-management-and-key-rotation.md, design/issues/I-0025-signet-refuses-getserviceconfig-on-the-workload-listener-which-tower-s.md, design/issues/summary.md, design/adrs/0116-tower-prunes-portcullis-s-key-generations-from-its-own-record-and-never-reads.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 516
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-11-29
+      ceremony: 2
+      work: 23
+  models:
+    - model: claude-opus-5-5
+      input: 140
+      output: 1089
+      cache_read: 9525871
+      cache_write: 253504
+      cost: 3.7969
   strategic:
     - kind: planner
       seconds: 98

@@ -6,8 +6,8 @@ sources: [S-0055]
 topics: [portcullis, websocket, rust]
 paths: [portcullis/crates/authstar-proxy/src/proxy/websocket.rs, portcullis/crates/authstar-proxy/src/proxy/mod.rs, design/stories/proxy/011a-websocket-upgrade-and-passthrough.md]
 date: 2026-11-28
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "docs/developers/index.md#what-your-upstream-receives"
 asked_again: []
 cited: []
 ---

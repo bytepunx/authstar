@@ -3,15 +3,36 @@ id: T-0151
 type: task
 nature: remediation
 title: An ADR records that tower prunes portcullis's key generations from its own record and never reads portcullis's config
-status: backlog
+status: done
 parent: S-0029
 owner: bytepunx
 created: 2026-11-14T10:09:45Z
-updated: 2026-11-14T10:10:48Z
-transitions: []
+updated: 2026-11-29T07:18:06Z
+transitions:
+  - to: ready
+    at: 2026-11-29T07:15:11Z
+    by: agent-S-0029
+  - to: in-progress
+    at: 2026-11-29T07:15:11Z
+    by: agent-S-0029
+  - to: done
+    at: 2026-11-29T07:18:06Z
+    by: agent-S-0029
 stream: S-0029
 tags: [tower, signet, design]
-touches: [design/adrs/0113-tower-prunes-portcullis-key-generations-from-its-own-record.md, design/adrs/README.md, design/stories/tower/011-tenant-management-and-key-rotation.md]
+touches: [design/adrs/README.md, design/stories/tower/011-tenant-management-and-key-rotation.md, design/adrs/0116-tower-prunes-portcullis-s-key-generations-from-its-own-record-and-never-reads.md]
+usage:
+  source: log
+  seconds: 175
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 17
+      output: 155
+      cache_read: 1046529
+      cache_write: 14279
+      cost: 0.4119
 ---
 # T-0151 An ADR records that tower prunes portcullis's key generations from its own record and never reads portcullis's config
 

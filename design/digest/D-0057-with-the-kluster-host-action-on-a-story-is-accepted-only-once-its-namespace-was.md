@@ -2,7 +2,7 @@
 id: D-0057
 title: With the kluster host action on, a story is accepted only once its namespace was deployed and its checks passed at its branch head, even when it changes no service code
 kind: decision
-sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064]
+sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059]
 topics: [kluster, workflow, review, all]
 paths: [system-flow.yaml, integration/scripts/scenario-golden-path.sh]
 date: 2026-11-15
@@ -22,7 +22,9 @@ S-0024's agent redeployed rather than ask for `--without-kluster`. Its first dep
 
 S-0022, which changed only the test tier, CI, and web's Playwright config, met the same rule. Its narrative's Decisions: "Did not deploy namespace s-0022: S-0022 changes the test tier, CI and web's Playwright config, none of which the cluster runs". flai serve deployed and checked it in review all the same, and its failing checks sent it back each time (TH-0064). It reached acceptance only after a fresh deploy passed its checks on 2026-11-18 (D-0056).
 
-So a story whose change cannot show in its namespace still needs a passing deploy and checks at its head before review, or the operator's explicit `--without-kluster`. The operator gave that for S-0014 on TH-0063, whose golden path failed every run in tower's restart window (D-0056).
+S-0059 (accepted 2026-11-28) went the same way. Its narrative's Decisions: "No kluster deploy for S-0059: its criteria are documentation, verified by reading, and its one code change is a portcullis integration test the close-out's portcullis tier ran; the deployed system is unchanged." flai serve deployed namespace `s-0059` in review and its checks passed at the branch head, b082457, at 2026-11-28T23:46:45Z, a minute before the operator accepted it.
+
+So a story whose change cannot show in its namespace still needs a passing deploy and checks at its head before acceptance, or the operator's explicit `--without-kluster`. An agent may leave the deploy to flai serve's review deploy, at the cost of a send-back when those checks fail. The operator gave `--without-kluster` for S-0014 on TH-0063, whose golden path failed every run in tower's restart window (D-0056).
 
 The operator, bytepunx, answered TH-0063 again at 2026-11-15T19:50:38Z.
 
@@ -32,4 +34,4 @@ The answer:
 1
 ```
 
-Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064.
+Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions).

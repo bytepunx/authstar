@@ -1,11 +1,11 @@
 ---
 title: Board
-updated: 2026-11-28
+updated: 2026-11-29
 status: active
 wip_limits:
   ready: 10
-  in-progress: 4
-  review: 3
+  in-progress: 2
+  review: 2
 order: []
 ---
 

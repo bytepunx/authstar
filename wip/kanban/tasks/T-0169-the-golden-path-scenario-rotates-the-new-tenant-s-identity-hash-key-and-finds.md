@@ -3,12 +3,18 @@ id: T-0169
 type: task
 nature: remediation
 title: The golden-path scenario rotates the new tenant's identity-hash key and finds no prune failure in tower's log
-status: backlog
+status: in-progress
 parent: S-0029
 owner: bytepunx
 created: 2026-11-14T10:10:39Z
-updated: 2026-11-14T10:10:39Z
-transitions: []
+updated: 2026-11-29T07:23:17Z
+transitions:
+  - to: ready
+    at: 2026-11-29T07:23:17Z
+    by: agent-S-0029
+  - to: in-progress
+    at: 2026-11-29T07:23:17Z
+    by: agent-S-0029
 stream: S-0029
 tags: [tower, integration]
 touches: [integration/scripts/scenario-golden-path.sh, integration/README.md]

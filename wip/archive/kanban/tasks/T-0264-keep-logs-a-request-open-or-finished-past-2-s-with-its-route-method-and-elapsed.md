@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 10
-      output: 2572
-      cache_read: 896462
-      cache_write: 11025
-      cost: 0.3075
+      input: 9
+      output: 1999
+      cache_read: 894925
+      cache_write: 11571
+      cost: 0.3036
 ---
 # T-0264 Keep logs a request open or finished past 2 s with its route, method, and elapsed time, so the next stall names where it waits
 
