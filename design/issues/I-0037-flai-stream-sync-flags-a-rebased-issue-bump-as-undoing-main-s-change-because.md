@@ -2,12 +2,12 @@
 id: I-0037
 title: flai stream sync flags a rebased issue bump as undoing main's change, because the issue's count line changes on both sides
 class: efficiency
-status: open
+status: closed
 count: 2
 cost: 8m
 first_reported: 2026-11-15T05:54:56Z
 last_reported: 2026-11-15T07:12:19Z
-updated: 2026-11-15T07:27:57Z
+updated: 2026-11-29T07:53:31Z
 ---
 
 # I-0037 flai stream sync flags a rebased issue bump as undoing main's change, because the issue's count line changes on both sides
@@ -28,3 +28,4 @@ S-0023's second rebase for TH-0072 hit the other side of the same defect. On I-0
 ## Remediation
 
 Story S-0036 remediates this issue, created from it at 2026-11-15T07:27:57Z.
+Closed 2026-11-29T07:53:31Z: Transferred to the system-flow project on 2026-11-29 as its I-0428, with draft story S-0860, carrying this issue's instances and the 2026-11-28 one on S-0008. The defect is in flai, so it is fixed there, not here; until it is, accept a rebased issue bump with flai accept --keep-removal <issue file> --reason (D-0055).
