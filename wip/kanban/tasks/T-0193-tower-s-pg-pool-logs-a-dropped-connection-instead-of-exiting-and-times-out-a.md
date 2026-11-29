@@ -3,15 +3,36 @@ id: T-0193
 type: task
 nature: remediation
 title: Tower's pg pool logs a dropped connection instead of exiting, and times out a dead one
-status: backlog
+status: done
 parent: S-0049
 owner: bytepunx
 created: 2026-11-27T23:38:02Z
-updated: 2026-11-27T23:38:02Z
-transitions: []
+updated: 2026-11-29T12:15:11Z
+transitions:
+  - to: ready
+    at: 2026-11-29T12:13:13Z
+    by: agent-S-0049
+  - to: in-progress
+    at: 2026-11-29T12:13:13Z
+    by: agent-S-0049
+  - to: done
+    at: 2026-11-29T12:15:11Z
+    by: agent-S-0049
 stream: S-0049
 tags: [tower]
 touches: [tower/src/lib/pg-pool.ts, tower/spec/behavior/pg-pool.spec.ts]
+usage:
+  source: log
+  seconds: 118
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 28
+      output: 6954
+      cache_read: 1785034
+      cache_write: 41685
+      cost: 0.8132
 ---
 # T-0193 Tower's pg pool logs a dropped connection instead of exiting, and times out a dead one
 

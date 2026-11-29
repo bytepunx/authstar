@@ -3,16 +3,37 @@ id: T-0222
 type: task
 nature: improvement
 title: Give herald tower's restart supervisor, so its container never exits for a restart
-status: backlog
+status: done
 parent: S-0042
 owner: bytepunx
 created: 2026-11-28T00:03:24Z
-updated: 2026-11-28T00:03:24Z
-transitions: []
+updated: 2026-11-29T12:17:47Z
+transitions:
+  - to: ready
+    at: 2026-11-29T12:13:09Z
+    by: agent-S-0042
+  - to: in-progress
+    at: 2026-11-29T12:13:09Z
+    by: agent-S-0042
+  - to: done
+    at: 2026-11-29T12:17:47Z
+    by: agent-S-0042
 stream: S-0042
 tags: [herald]
-touches: [herald/src/restart-supervisor.ts, herald/src/lib/restart-on-bundle-change.ts, herald/src/server.ts, herald/Dockerfile, herald/spec/behavior/restart-supervisor.spec.ts, herald/spec/behavior/restart-on-bundle-change.spec.ts, herald/TESTING.md]
+touches: [herald/src/restart-supervisor.ts, herald/src/lib/restart-on-bundle-change.ts, herald/src/server.ts, herald/Dockerfile, herald/spec/behavior/restart-supervisor.spec.ts, herald/TESTING.md, herald/src/lib/restart-supervisor.ts]
 after: [T-0220]
+usage:
+  source: log
+  seconds: 278
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 10
+      output: 2471
+      cache_read: 895488
+      cache_write: 11873
+      cost: 0.3235
 ---
 # T-0222 Give herald tower's restart supervisor, so its container never exits for a restart
 

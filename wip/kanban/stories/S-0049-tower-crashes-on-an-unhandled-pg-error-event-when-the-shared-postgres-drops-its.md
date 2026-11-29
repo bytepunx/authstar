@@ -3,11 +3,20 @@ id: S-0049
 type: story
 nature: remediation
 title: Tower crashes on an unhandled pg 'error' event when the shared Postgres drops its connection, so a golden-path login gets 500
-status: backlog
+status: in-progress
 owner: bytepunx
 created: 2026-11-27T23:29:07Z
-updated: 2026-11-29T12:11:33Z
-transitions: []
+updated: 2026-11-29T12:20:00Z
+transitions:
+  - to: ready
+    at: 2026-11-29T12:11:35Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-11-29T12:11:42Z
+    by: agent-S-0049
+blocked:
+  - from: 2026-11-29T12:20:00Z
+    reason: awaiting the operator on TH-0089
 tags: []
 topics: [logging]
 touches: [tower/src/lib/pg-pool.ts, tower/spec/behavior/pg-pool.spec.ts, tower/src/server.ts, tower/package.json, tower/package-lock.json, tower/spec/integration/pg-connection-loss.integration.spec.ts, tower/TESTING.md, design/tech/tech-stack.md, design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md, design/issues/summary.md]
@@ -18,9 +27,21 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 501
+  priced_by: harness
+  turns:
+    - day: 2026-11-29
+      ceremony: 1
+      test_runs: 6
+      work: 30
+  models:
+    - model: claude-opus-5-5
+      input: 134
+      output: 32877
+      cache_read: 8439550
+      cache_write: 197086
+      cost: 3.8446
   strategic:
     - kind: planner
       seconds: 12
@@ -33,15 +54,15 @@ usage:
           cache_write: 4401
           cost: 0.1065
     - kind: orchestrator
-      seconds: 44
+      seconds: 71
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 25
-          output: 208
-          cache_read: 769472
-          cache_write: 107970
-          cost: 0.9673
+          input: 43
+          output: 341
+          cache_read: 1213791
+          cache_write: 183523
+          cost: 1.5204
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 19m
@@ -72,6 +93,8 @@ This story remediates [I-0046](../../../design/issues/I-0046-tower-crashes-on-an
 
 ## Tasks
 - T-0193 Tower's pg pool logs a dropped connection instead of exiting, and times out a dead one
+- T-0282 Tower's server builds its contacts pool with createPgPool
+- T-0283 An integration spec reproduces a dropped Postgres connection against tower's pool
 
 ## Notes
 

@@ -3,15 +3,36 @@ id: T-0221
 type: task
 nature: improvement
 title: Record in ADR 0115 that tower, herald, and keep run a restart supervisor that starts the server again on a restart-lock exit
-status: backlog
+status: done
 parent: S-0042
 owner: bytepunx
 created: 2026-11-28T00:03:16Z
-updated: 2026-11-28T00:03:16Z
-transitions: []
+updated: 2026-11-29T12:19:36Z
+transitions:
+  - to: ready
+    at: 2026-11-29T12:13:09Z
+    by: agent-S-0042
+  - to: in-progress
+    at: 2026-11-29T12:13:09Z
+    by: agent-S-0042
+  - to: done
+    at: 2026-11-29T12:19:36Z
+    by: agent-S-0042
 stream: S-0042
 tags: [tower, herald, keep]
-touches: [design/adrs/0115-node-services-run-a-restart-supervisor-that-starts-the-server-again-on-a-restart.md, design/adrs/README.md]
+touches: [design/adrs/README.md, design/system/overview.md, design/adrs/0117-tower-herald-and-keep-run-a-restart-supervisor-as-pid-1-that-starts-the-server.md]
+usage:
+  source: log
+  seconds: 387
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 39
+      output: 9658
+      cache_read: 3499821
+      cache_write: 46405
+      cost: 1.2645
 ---
 # T-0221 Record in ADR 0115 that tower, herald, and keep run a restart supervisor that starts the server again on a restart-lock exit
 

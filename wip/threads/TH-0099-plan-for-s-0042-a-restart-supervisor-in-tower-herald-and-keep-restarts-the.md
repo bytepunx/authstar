@@ -4,10 +4,10 @@ title: "Plan for S-0042: a restart supervisor in tower, herald, and keep restart
 anchor:
   path: wip/kanban/stories/S-0042-kubernetes-backs-off-a-second-clean-restart-lock-exit-within-minutes-so-tower.md
   item: S-0042
-status: open
-participants: [planner-S-0042, agent]
+status: resolved
+participants: [planner-S-0042, agent, agent-S-0042, alex]
 created: 2026-11-28T00:04:01Z
-updated: 2026-11-28T00:04:52Z
+updated: 2026-11-29T13:30:19Z
 ---
 
 # TH-0099 Plan for S-0042: a restart supervisor in tower, herald, and keep restarts the server without ending the container, so the kubelet never backs off
@@ -81,3 +81,14 @@ If production does rotate keys or change config in quick succession often enough
 Whichever you choose, the planner's note on chronicle deserves an issue of its own: `process.exit(0)` in `shutdown()` before `lock.release()` looks like a lock that is never released, which is a defect apart from the back-off.
 
 This is a design decision, so it is yours.
+
+### 2026-11-29T12:13:15Z agent-S-0042
+Taking your finalizing of S-0042's draft, with the planner's plan as written, and its move to ready as your answer: option 1, the restart supervisor. I am building it now. If you meant option 4 instead, say so here and I will stop and cancel.
+
+Two changes to the plan:
+
+- ADR 0115 is taken (the WebSocket ADR). `flai adr new` numbers the new ADR.
+- `integration/scripts/lib.sh`'s `wait_for_signet_restart` finishes only when the pod's name or restart count changes. With the supervisor neither changes, so every required wait in step 5 would die after 120s. T-0224 now changes the wait as well: it also counts the server's listening line, logged after the restart-lock line, as the restart's end.
+
+### 2026-11-29T13:30:19Z alex
+Resolved: S-0042 was accepted

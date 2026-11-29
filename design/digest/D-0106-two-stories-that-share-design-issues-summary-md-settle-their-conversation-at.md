@@ -2,9 +2,9 @@
 id: D-0106
 title: "Two stories that share design/issues/summary.md settle their conversation at once: flai's issue commands regenerate the file, so either story may change it first"
 kind: decision
-sources: [S-0061, S-0007, S-0052, S-0027, S-0026, S-0025, S-0016, S-0003, S-0021, S-0030, S-0038, I-0020, I-0022]
+sources: [S-0061, S-0007, S-0052, S-0027, S-0026, S-0025, S-0016, S-0003, S-0021, S-0030, S-0038, I-0020, I-0022, I-0034, S-0041, S-0050, S-0051]
 topics: [workflow, issues, all]
-paths: [design/issues/summary.md]
+paths: [design/issues/summary.md, system-flow.yaml]
 date: 2026-11-29
 status: active
 absorbed_by: ""
@@ -20,4 +20,6 @@ S-0007's narrative: "Answered MS-0021 (settled): either story may change design/
 
 So answer a conversation that is about `summary.md` alone settled at once, and never hand-edit the file to resolve a conflict on it: the issue command or `flai stream sync` writes it again from the issue files.
 
-Source: S-0061, S-0007, S-0052, S-0027, S-0026, S-0025, S-0016, S-0003, S-0021, S-0030, S-0038 (each narrative under `wip/archive/agents/`).
+The overlap messages are flai's defect: I-0020 for `summary.md`, I-0022 for the claim an issue record grows, and I-0034 for additive bumps to one shared issue file. On 2026-11-29 the operator closed all three and cancelled S-0041, S-0050, and S-0051: "Transferred to the system-flow project on 2026-11-29 as its I-0432, with draft story S-0863 ... Until then, flai shared add design/issues stops the overlap in this project" (D-0107). `design/issues` is now in `system-flow.yaml`'s `claims.shared`, beside `design/adrs`, so a conversation on these files should no longer start; settle any that does as above.
+
+Source: S-0061, S-0007, S-0052, S-0027, S-0026, S-0025, S-0016, S-0003, S-0021, S-0030, S-0038 (each narrative under `wip/archive/agents/`), I-0020, I-0022, and I-0034 (their closing reasons).

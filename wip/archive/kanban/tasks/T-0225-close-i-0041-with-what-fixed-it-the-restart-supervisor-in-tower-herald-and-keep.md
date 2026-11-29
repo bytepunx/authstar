@@ -3,16 +3,37 @@ id: T-0225
 type: task
 nature: improvement
 title: "Close I-0041 with what fixed it: the restart supervisor in tower, herald, and keep"
-status: backlog
+status: done
 parent: S-0042
 owner: bytepunx
 created: 2026-11-28T00:03:45Z
-updated: 2026-11-28T00:03:45Z
-transitions: []
+updated: 2026-11-29T12:58:42Z
+transitions:
+  - to: ready
+    at: 2026-11-29T12:58:30Z
+    by: agent-S-0042
+  - to: in-progress
+    at: 2026-11-29T12:58:30Z
+    by: agent-S-0042
+  - to: done
+    at: 2026-11-29T12:58:42Z
+    by: agent-S-0042
 stream: S-0042
 tags: [tower]
 touches: [design/issues/I-0041-kubernetes-backs-off-a-second-clean-restart-lock-exit-within-minutes-so-tower.md, design/issues/summary.md]
 after: [T-0221, T-0224]
+usage:
+  source: log
+  seconds: 12
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 3
+      output: 644
+      cache_read: 233325
+      cache_write: 3094
+      cost: 0.0843
 ---
 # T-0225 Close I-0041 with what fixed it: the restart supervisor in tower, herald, and keep
 

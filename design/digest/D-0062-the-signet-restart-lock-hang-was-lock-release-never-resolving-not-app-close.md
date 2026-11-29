@@ -2,7 +2,7 @@
 id: D-0062
 title: "The signet restart-lock hang was Lock.release() never resolving, not app.close(): tower, herald, and keep bound the release at 2s and exit, which frees the lock (I-0029, fixed by S-0038)"
 kind: cause
-sources: [I-0029, S-0038, TH-0076, I-0039, I-0041, T-0179, I-0031]
+sources: [I-0029, S-0038, TH-0076, I-0039, I-0041, T-0179, I-0031, S-0040]
 topics: [signet, tower, herald, keep, chronicle, portcullis, node, kluster, testing]
 paths: [tower/src/lib/restart-on-bundle-change.ts, herald/src/lib/restart-on-bundle-change.ts, keep/src/lib/restart-on-bundle-change.ts, tower/src/server.ts, tower/TESTING.md, design/issues/I-0029-services-hang-25s-after-taking-signet-s-restart-lock-so-the-golden-path-fails.md, design/issues/I-0039-signet-never-ends-a-restart-lock-stream-the-client-half-closes-so-the-node.md, design/issues/I-0031-tower-stays-down-for-about-27-seconds-after-taking-its-signet-restart-lock-app.md]
 date: 2026-11-18
@@ -22,6 +22,8 @@ Chronicle and portcullis were left alone (T-0179 cancelled). Chronicle calls `pr
 
 I-0031, recorded on `story/S-0014`, is the same defect, about 27 seconds in tower. Its recorded fix: "Duplicate of I-0029, which S-0038 fixed and closed: tower's restart path no longer hangs after its signet restart lock (operator on TH-0063, 2026-11-18)."
 
-Live on s-0038, tower and herald exited 0 2s after taking the lock, with no liveness kill. A second clean restart within minutes leaves tower down about 10s longer, from the kubelet's restart back-off (I-0041). A new Node service that takes signet's restart lock should copy this module, or exit before releasing. Until I-0039 is fixed upstream, it should not await `lock.release()` unbounded.
+Live on s-0038, tower and herald exited 0 2s after taking the lock, with no liveness kill. A second clean restart within minutes leaves tower down about 10s longer, from the kubelet's restart back-off (I-0041). A new Node service that takes signet's restart lock should copy this module, or exit before releasing. Until signet fixes the half-close, it should not await `lock.release()` unbounded.
 
-Source: I-0029, S-0038, TH-0076, I-0039, I-0041, T-0179, I-0031.
+On 2026-11-29 I-0039 was closed and its remediation story here, S-0040, cancelled: "Transferred to the signet project on 2026-11-29 as its I-0018, with draft story S-0036 there ... The defect is in signet, so it is fixed there, not here; authstar's services bound the release at 2s meanwhile (S-0038)" (D-0107).
+
+Source: I-0029, S-0038, TH-0076, I-0039 (its closing reason), I-0041, T-0179, I-0031, S-0040.

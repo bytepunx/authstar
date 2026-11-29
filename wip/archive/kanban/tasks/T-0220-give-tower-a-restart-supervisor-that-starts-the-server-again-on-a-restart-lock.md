@@ -3,15 +3,36 @@ id: T-0220
 type: task
 nature: improvement
 title: Give tower a restart supervisor that starts the server again on a restart-lock exit, so the container never exits for a restart
-status: backlog
+status: done
 parent: S-0042
 owner: bytepunx
 created: 2026-11-28T00:03:07Z
-updated: 2026-11-28T00:03:07Z
-transitions: []
+updated: 2026-11-29T12:16:36Z
+transitions:
+  - to: ready
+    at: 2026-11-29T12:13:09Z
+    by: agent-S-0042
+  - to: in-progress
+    at: 2026-11-29T12:13:09Z
+    by: agent-S-0042
+  - to: done
+    at: 2026-11-29T12:16:36Z
+    by: agent-S-0042
 stream: S-0042
 tags: [tower]
-touches: [tower/src/restart-supervisor.ts, tower/src/lib/restart-on-bundle-change.ts, tower/src/server.ts, tower/Dockerfile, tower/spec/behavior/restart-supervisor.spec.ts, tower/spec/behavior/restart-on-bundle-change.spec.ts, tower/TESTING.md]
+touches: [tower/src/restart-supervisor.ts, tower/src/lib/restart-on-bundle-change.ts, tower/src/server.ts, tower/Dockerfile, tower/spec/behavior/restart-supervisor.spec.ts, tower/TESTING.md, tower/src/lib/restart-supervisor.ts]
+usage:
+  source: log
+  seconds: 207
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 5
+      output: 1342
+      cache_read: 486290
+      cache_write: 6448
+      cost: 0.1757
 ---
 # T-0220 Give tower a restart supervisor that starts the server again on a restart-lock exit, so the container never exits for a restart
 

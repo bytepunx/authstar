@@ -3,23 +3,49 @@ id: S-0042
 type: story
 nature: improvement
 title: Kubernetes backs off a second clean restart-lock exit within minutes, so tower stays down about 10s longer
-status: backlog
+status: done
 owner: bytepunx
 created: 2026-11-21T17:32:44Z
-updated: 2026-11-29T12:11:10Z
-transitions: []
+updated: 2026-11-29T13:30:19Z
+transitions:
+  - to: ready
+    at: 2026-11-29T12:11:12Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-11-29T12:11:20Z
+    by: agent-S-0042
+  - to: review
+    at: 2026-11-29T13:04:41Z
+    by: agent-S-0042
+  - to: done
+    at: 2026-11-29T13:30:19Z
+    by: alex
 tags: [tower, herald, keep]
 topics: [signet, kluster, testing]
-touches: [tower/src/restart-supervisor.ts, tower/src/lib/restart-on-bundle-change.ts, tower/src/server.ts, tower/Dockerfile, tower/spec/behavior/restart-supervisor.spec.ts, tower/spec/behavior/restart-on-bundle-change.spec.ts, tower/TESTING.md, herald/src/restart-supervisor.ts, herald/src/lib/restart-on-bundle-change.ts, herald/src/server.ts, herald/Dockerfile, herald/spec/behavior/restart-supervisor.spec.ts, herald/spec/behavior/restart-on-bundle-change.spec.ts, herald/TESTING.md, keep/src/restart-supervisor.ts, keep/src/lib/restart-on-bundle-change.ts, keep/src/server.ts, keep/Dockerfile, keep/spec/behavior/restart-supervisor.spec.ts, keep/spec/behavior/restart-on-bundle-change.spec.ts, keep/TESTING.md, design/adrs/0115-node-services-run-a-restart-supervisor-that-starts-the-server-again-on-a-restart.md, design/adrs/README.md, integration/README.md, design/issues/I-0041-kubernetes-backs-off-a-second-clean-restart-lock-exit-within-minutes-so-tower.md, design/issues/summary.md]
+touches: [tower/src/restart-supervisor.ts, tower/src/lib/restart-on-bundle-change.ts, tower/src/server.ts, tower/Dockerfile, tower/spec/behavior/restart-supervisor.spec.ts, tower/TESTING.md, herald/src/restart-supervisor.ts, herald/src/lib/restart-on-bundle-change.ts, herald/src/server.ts, herald/Dockerfile, herald/spec/behavior/restart-supervisor.spec.ts, herald/TESTING.md, keep/src/restart-supervisor.ts, keep/src/lib/restart-on-bundle-change.ts, keep/src/server.ts, keep/Dockerfile, keep/spec/behavior/restart-supervisor.spec.ts, keep/TESTING.md, design/adrs/README.md, integration/README.md, design/issues/I-0041-kubernetes-backs-off-a-second-clean-restart-lock-exit-within-minutes-so-tower.md, design/issues/summary.md, integration/scripts/lib.sh, tower/src/lib/restart-supervisor.ts, herald/src/lib/restart-supervisor.ts, keep/src/lib/restart-supervisor.ts, design/adrs/0117-tower-herald-and-keep-run-a-restart-supervisor-as-pid-1-that-starts-the-server.md, design/system/overview.md, design/issues/I-0062-chronicle-and-portcullis-still-exit-their-containers-on-a-signet-restart-so-the.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 3216
+  priced_by: harness
+  empty_wakes: 1
+  turns:
+    - day: 2026-11-29
+      ceremony: 2
+      empty_wakes: 1
+      hand_edits: 3
+      work: 87
+  models:
+    - model: claude-opus-5-5
+      input: 196
+      output: 48678
+      cache_read: 17639530
+      cache_write: 233885
+      cost: 6.3733
   strategic:
     - kind: planner
       seconds: 963
@@ -32,15 +58,15 @@ usage:
           cache_write: 88496
           cost: 2.0895
     - kind: orchestrator
-      seconds: 62
+      seconds: 99
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 39
-          output: 321
-          cache_read: 1100845
-          cache_write: 147862
-          cost: 1.3713
+          input: 63
+          output: 527
+          cache_read: 1722145
+          cache_write: 245269
+          cost: 2.136
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -66,8 +92,8 @@ finalized:
 This story remediates [I-0041](../../../design/issues/I-0041-kubernetes-backs-off-a-second-clean-restart-lock-exit-within-minutes-so-tower.md), "Kubernetes backs off a second clean restart-lock exit within minutes, so tower stays down about 10s longer". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0041 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0041 is closed with `flai issue close I-0041 --reason` saying what fixed it
+- [x] The cause I-0041 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0041 is closed with `flai issue close I-0041 --reason` saying what fixed it
 
 ## Tasks
 - T-0220 Give tower a restart supervisor that starts the server again on a restart-lock exit, so the container never exits for a restart
@@ -76,6 +102,7 @@ This story remediates [I-0041](../../../design/issues/I-0041-kubernetes-backs-of
 - T-0223 Give keep tower's restart supervisor, so its container never exits for a restart
 - T-0224 Show on s-0042 that tower restarts twice for the golden path's signet changes with no container restart and no back-off
 - T-0225 Close I-0041 with what fixed it: the restart supervisor in tower, herald, and keep
+- T-0284 The golden path's restart wait counts a server listening again after its restart-lock line as the end of a restart, since the supervisor keeps the pod and its restart count
 
 ## Notes
 

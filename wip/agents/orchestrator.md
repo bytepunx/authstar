@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 205.5799
-accrued_seconds: 12033
-tasks_completed: 644
-last_run: 2026-11-29T08:17:34Z
+accrued_cost: 208.5230
+accrued_seconds: 12246
+tasks_completed: 656
+last_run: 2026-11-29T13:21:21Z
 ---
 
 # Orchestrator activity
@@ -4520,6 +4520,90 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 15
 - Cost: 0.1056 USD, estimated
 
+### 2026-11-29T08:22:03Z
+
+- Summary: release-due S-0034: did not publish. system-flow.yaml has no orchestration block, so publish is off. release_evaluate (read before I checked) answers judgement, not met, 0 pending, 0 USD: the 3 accepted stories the event named are already released.
+- Items: S-0034
+- Seconds: 21
+- Cost: 0.3553 USD, estimated
+
+### 2026-11-29T08:22:19Z
+
+- Summary: I didn't publish a release for S-0034. Publishing isn't allowed right now, and there was nothing left to release anyway.
+- Items: none
+- Seconds: 16
+- Cost: 0.1164 USD, estimated
+
+### 2026-11-29T12:12:11Z
+
+- Summary: TH-0124 (board starved): no action. system-flow.yaml has no orchestration block, so every permission is off; the thread's last entry is flai serve's notice, which is not mine to answer; the operator has since moved S-0042 and S-0049 to in-progress (limit 2 of 2 full), so the starvation is cleared.
+- Items: TH-0124, S-0042, S-0049
+- Seconds: 17
+- Cost: 0.3728 USD, estimated
+
+### 2026-11-29T12:12:26Z
+
+- Summary: I took no action on TH-0124, and the board is no longer starved.
+- Items: none
+- Seconds: 15
+- Cost: 0.1798 USD, estimated
+
+### 2026-11-29T12:14:08Z
+
+- Summary: TH-0099 (S-0042): left for the operator. system-flow.yaml has no orchestration block, so answer_threads is off and every other permission is off by default; agent-S-0042's entry asks the operator to confirm option 1 (restart supervisor) over option 4, which is the operator's design decision.
+- Items: S-0042
+- Seconds: 18
+- Cost: 0.4391 USD, estimated
+
+### 2026-11-29T12:14:20Z
+
+- Summary: I didn't reply on TH-0099. It's a design decision that needs your answer.
+- Items: none
+- Seconds: 12
+- Cost: 0.0703 USD, estimated
+
+### 2026-11-29T12:20:32Z
+
+- Summary: TH-0089 (S-0049) left to the operator: it holds a pending recommendation by agent-S-0049 (option 1, release consequent-postgres 2.1.0, per D-0108), and system-flow.yaml sets no orchestration.permissions, so answer_threads is off.
+- Items: S-0049
+- Seconds: 19
+- Cost: 0.3667 USD, estimated
+
+### 2026-11-29T12:20:46Z
+
+- Summary: I didn't reply on TH-0089, and S-0049 stays blocked until you answer it.
+- Items: none
+- Seconds: 14
+- Cost: 0.0753 USD, estimated
+
+### 2026-11-29T13:05:44Z
+
+- Summary: Took no action on review:S-0042 or ready: system-flow.yaml has no orchestration block, so accept_reviews, promote_to_ready, order_ready, finalize_drafts and the rest are off by default. S-0042 stays in review for the operator (last close-out passed at 9795b1c13232, kluster deploy passed at head). Ready column is empty: promote_candidates lists none; S-0054 and S-0064 are drafts awaiting the operator's finalize, and S-0054 also lacks a cost of delay value.
+- Items: S-0042, S-0054, S-0064
+- Seconds: 28
+- Cost: 0.4175 USD, estimated
+
+### 2026-11-29T13:06:00Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off by default. I logged this decision in `wip/agents/orchestrator.md`.
+- Items: none
+- Seconds: 16
+- Cost: 0.1102 USD, estimated
+
+### 2026-11-29T13:21:02Z
+
+- Summary: TH-0125 (board starved): no action. system-flow.yaml has no orchestration block, so every permission is off, finalize_drafts and answer_threads among them. The thread's last entry is flai serve's notice, which is not mine to answer. S-0054 and S-0064 stay drafts awaiting the operator's finalize (TH-0108, TH-0109, TH-0118).
+- Items: TH-0125, S-0054, S-0064
+- Seconds: 18
+- Cost: 0.2990 USD, estimated
+
+### 2026-11-29T13:21:21Z
+
+- Summary: I took no action on TH-0125. `system-flow.yaml` has no `orchestration` block, so every permission I would need is off, including `finalize_drafts`, `promote_to_ready` and `answer_threads`. The thread's only entry is a flai serve notice, and those aren't mine to answer.
+- Items: none
+- Seconds: 19
+- Cost: 0.1407 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -5108,6 +5192,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Needs: none
 
 ### 2026-11-29T08:17:13Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-29T12:14:02Z
 
 - Call: `flai manifest get orchestration`
 - Needs: none

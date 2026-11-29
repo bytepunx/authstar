@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 60.3267
-accrued_seconds: 6861
-tasks_completed: 44
-last_run: 2026-11-29T07:50:45Z
+accrued_cost: 62.1446
+accrued_seconds: 7931
+tasks_completed: 45
+last_run: 2026-11-29T08:39:02Z
 ---
 
 # Curator activity
@@ -363,3 +363,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0060, D-0071, D-0102
 - Seconds: 168
 - Cost: 1.0934 USD, estimated
+
+### 2026-11-29T08:39:02Z
+
+- Summary: Curated 15 candidates: wrote D-0107 and D-0108, merged into D-0054, D-0055, D-0062, D-0068 and D-0106, absorbed none (D-0040 and D-0051 are only partly stated in the design), and `flai digest compact` compacted none; D-0068's title still says to record an instance of I-0047, now closed, which `flai digest edit` cannot change, but its body is current.
+- Trigger: accepted S-0034
+- Items: D-0054, D-0055, D-0062, D-0068, D-0106, D-0107, D-0108
+- Seconds: 1070
+- Cost: 1.8179 USD, estimated

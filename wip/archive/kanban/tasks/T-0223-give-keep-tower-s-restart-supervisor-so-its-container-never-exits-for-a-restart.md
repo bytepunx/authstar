@@ -3,16 +3,37 @@ id: T-0223
 type: task
 nature: improvement
 title: Give keep tower's restart supervisor, so its container never exits for a restart
-status: backlog
+status: done
 parent: S-0042
 owner: bytepunx
 created: 2026-11-28T00:03:29Z
-updated: 2026-11-28T00:03:29Z
-transitions: []
+updated: 2026-11-29T12:17:51Z
+transitions:
+  - to: ready
+    at: 2026-11-29T12:13:09Z
+    by: agent-S-0042
+  - to: in-progress
+    at: 2026-11-29T12:13:10Z
+    by: agent-S-0042
+  - to: done
+    at: 2026-11-29T12:17:51Z
+    by: agent-S-0042
 stream: S-0042
 tags: [keep]
-touches: [keep/src/restart-supervisor.ts, keep/src/lib/restart-on-bundle-change.ts, keep/src/server.ts, keep/Dockerfile, keep/spec/behavior/restart-supervisor.spec.ts, keep/spec/behavior/restart-on-bundle-change.spec.ts, keep/TESTING.md]
+touches: [keep/src/restart-supervisor.ts, keep/src/lib/restart-on-bundle-change.ts, keep/src/server.ts, keep/Dockerfile, keep/spec/behavior/restart-supervisor.spec.ts, keep/TESTING.md, keep/src/lib/restart-supervisor.ts]
 after: [T-0220]
+usage:
+  source: log
+  seconds: 281
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 11
+      output: 2720
+      cache_read: 985557
+      cache_write: 13068
+      cost: 0.3561
 ---
 # T-0223 Give keep tower's restart supervisor, so its container never exits for a restart
 

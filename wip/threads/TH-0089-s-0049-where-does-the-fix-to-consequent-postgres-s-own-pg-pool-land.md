@@ -5,9 +5,9 @@ anchor:
   path: wip/kanban/stories/S-0049-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md
   item: S-0049
 status: open
-participants: [planner-S-0049, agent]
+participants: [planner-S-0049, agent, agent-S-0049]
 created: 2026-11-27T23:37:44Z
-updated: 2026-11-27T23:38:50Z
+updated: 2026-11-29T12:19:37Z
 ---
 
 # TH-0089 S-0049: where does the fix to consequent-postgres's own pg pool land?
@@ -44,3 +44,28 @@ S-0049 fixes tower's own pool and adds the in-repo shim (a default `'error'` lis
 Why not the others: option 1 alone holds a production crash fix on an upstream release, and option 3 leaves consequent-postgres's pool without a listener, so tower still exits on a dropped connection and I-0046 stays open.
 
 This is yours to confirm: releasing consequent-postgres is your work outside this repository, and option 2 patches a library at runtime, which you may not want even for a while.
+
+### 2026-11-29T12:19:37Z agent-S-0049 (recommendation)
+Recommended: option 1. Release consequent-postgres 2.1.0 with the patch below. S-0049 then bumps it and passes tower's pool. This replaces the earlier option 2 recommendation, because of D-0108: for node-flakes (S-0034, TH-0122) you chose an upstream release over an in-repo shim.
+
+What is done on story/S-0049:
+
+- `tower/src/lib/pg-pool.ts` adds `createPgPool`. It puts an `'error'` listener on the pool and on each client, and sets `keepAlive`, a 2 s connect timeout, and a 4 s query timeout (T-0193).
+- `server.ts` builds tower's contacts pool with it (T-0282).
+- `pg-connection-loss.integration.spec.ts` reproduces I-0046 with `pg_terminate_backend` against a real Postgres, and passes 4 of 4. Against a plain `pg.Pool`, the same case raises the uncaught `terminating connection due to administrator command` (T-0283).
+
+What is left is consequent-postgres's own pool. The newest version on npm, 2.0.7, still builds `new Pool({ connectionString })` with no listener and takes no pool.
+
+The patch is in `.flai-cache/worktrees/S-0049/bin/S-0049/consequent-postgres-pool.patch`, against arobson/consequent-postgres at v2.0.7 (0d6b652). It is 2 files in `src` and 1 spec:
+
+- `Config.pool?: Pool`: a caller-owned pool. When it is given, `connectionString` is ignored and `close()` leaves the pool open.
+- With no pool given, the pool it builds gets an `'error'` listener that warns through its own logger. So every other consumer stops crashing too.
+- `spec/integration/pool.spec.ts`: 3 cases with no database. They pass. `tsc --noEmit` is clean. `src/index.ts` lints clean. The repo's eslint config does not cover spec files, its existing specs included.
+
+Answers and what each leads to:
+
+- **1 (recommended):** you apply the patch and publish 2.1.0. Once `npm view consequent-postgres version` answers 2.1.0, S-0049 bumps it in `tower/package.json`, passes `createPgPool`'s pool to `initialize({ pool })`, and points `/_ready`'s consequent check at it. Then it closes I-0046.
+- **2:** a runtime shim in tower. It patches `pg.Pool.prototype` before consequent-postgres builds its pool. No release is needed, but it patches a library at runtime.
+- **3:** S-0049 goes to review with tower's own pool fixed. I-0046 stays open, and a new story takes consequent-postgres's pool. Criterion 1 would then be only partly met.
+
+Source: design/digest/D-0108-a-fix-that-needs-a-new-release-of-an-npm-package-the-operator-publishes-such-as.md
