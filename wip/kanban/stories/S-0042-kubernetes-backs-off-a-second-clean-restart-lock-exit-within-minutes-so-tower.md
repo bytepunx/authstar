@@ -6,7 +6,7 @@ title: Kubernetes backs off a second clean restart-lock exit within minutes, so 
 status: backlog
 owner: bytepunx
 created: 2026-11-21T17:32:44Z
-updated: 2026-11-29T08:09:27Z
+updated: 2026-11-29T08:13:04Z
 transitions: []
 tags: [tower, herald, keep]
 topics: [signet, kluster, testing]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-11-28T00:02:40Z
 forecast:
   duration: 1h30m
-  delivery: 2026-11-30T12:17:00Z
-  basis: "Its own forecast of 1h30m; 2nd in the pull order with an in-progress limit of 2, behind S-0034 and S-0040."
+  delivery: 2026-11-30T12:15:00Z
+  basis: "Its own forecast of 1h30m; 1st in the pull order with an in-progress limit of 2, behind S-0034."
   by: flai
-  at: 2026-11-29T08:09:27Z
+  at: 2026-11-29T08:13:04Z
 ---
 # S-0042 Kubernetes backs off a second clean restart-lock exit within minutes, so tower stays down about 10s longer
 
