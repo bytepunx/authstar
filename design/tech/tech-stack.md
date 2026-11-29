@@ -1,6 +1,6 @@
 ---
 title: Tech Stack Reference
-updated: 2026-11-28
+updated: 2026-11-29
 status: active
 topics: [all]
 ---
@@ -102,6 +102,12 @@ What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this 
   auto-created per-type tables) + `fount` (DI, consequent's own dependency injection) +
   `node-flakes` (flake-based ID generation — this is what "business key: a generated id
   (flake-based)" throughout the ADRs, e.g. ADR 0067, has actually meant all along).
+  herald, keep, and tower ask for `node-flakes` `^2.1.1`, and so does lookout, which makes event
+  ids with it directly. 2.1.0 threw `NTP clock skew detected` when the wall clock stepped back, and
+  consequent calls it on every dispatch, so every command failed until the clock caught up
+  (I-0033). 2.1.1 holds its last time and keeps counting instead, so ids stay unique and
+  k-ordered. consequent's own `^2.1.0` range resolves the same 2.1.1, so no lockfile may keep a
+  nested 2.1.0.
   **No separate ORM or query builder** — `consequent-postgres` owns all Postgres access for
   every event-sourced actor in this design; nothing here needs raw SQL.
 - **JWT** (internal-JWT verification where a Node service independently re-verifies the
