@@ -2,12 +2,12 @@
 id: I-0041
 title: Kubernetes backs off a second clean restart-lock exit within minutes, so tower stays down about 10s longer
 class: impression
-status: open
+status: closed
 count: 1
 cost: 5m
 first_reported: 2026-11-18T08:51:25Z
 last_reported: 2026-11-18T08:51:25Z
-updated: 2026-11-21T17:32:44Z
+updated: 2026-11-29T12:58:35Z
 ---
 
 # I-0041 Kubernetes backs off a second clean restart-lock exit within minutes, so tower stays down about 10s longer
@@ -30,3 +30,4 @@ The hang S-0038 fixed (I-0029) is gone. Kubernetes' CrashLoop back-off (10s, the
 ## Remediation
 
 Story S-0042 remediates this issue, created from it at 2026-11-21T17:32:44Z.
+Closed 2026-11-29T12:58:35Z: Fixed by S-0042 (ADR-0117). tower, herald, and keep run a restart supervisor as PID 1, `dist/restart-supervisor.js`, which starts `dist/server.js` again when it exits with RESTART_EXIT_CODE (75) after the restart lock, so a signet restart never ends the container and the kubelet never backs off. `spec/behavior/restart-supervisor.spec.ts` in each service reproduces two restart exits in a row with the container still running. On s-0042 at 5671aec, tower restarted for golden-path steps 1 and 5, 94s apart, with restartCount 0, no BackOff event, and about 3.3s down each time. chronicle and portcullis still exit their containers on a restart, and that is recorded apart.
