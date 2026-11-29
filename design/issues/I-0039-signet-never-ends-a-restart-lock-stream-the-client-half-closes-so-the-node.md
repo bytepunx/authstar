@@ -2,12 +2,12 @@
 id: I-0039
 title: Signet never ends a restart-lock stream the client half-closes, so the Node client's lock.release() never resolves
 class: defect
-status: open
+status: closed
 count: 1
 cost: 30m
 first_reported: 2026-11-18T07:44:49Z
 last_reported: 2026-11-18T07:44:49Z
-updated: 2026-11-18T12:44:30Z
+updated: 2026-11-29T08:13:07Z
 ---
 
 # I-0039 Signet never ends a restart-lock stream the client half-closes, so the Node client's lock.release() never resolves
@@ -32,3 +32,4 @@ Upstream fixes, for the signet repository: `holdLock` returns when the client's 
 ## Remediation
 
 Story S-0040 remediates this issue, created from it at 2026-11-18T12:44:30Z.
+Closed 2026-11-29T08:13:07Z: Transferred to the signet project on 2026-11-29 as its I-0018, with draft story S-0036 there, carrying this issue's findings. The defect is in signet, so it is fixed there, not here; authstar's services bound the release at 2s meanwhile (S-0038).
