@@ -672,16 +672,20 @@ clock, so a real backward step of the host's wall clock (WSL2's time sync does t
 `spec/behavior/retention-purge.spec.ts` once, in a run that changed nothing in herald
 ([I-0018](../design/issues/I-0018-herald-s-retention-purge-spec-fails-intermittently-with-ntp-clock-skew-detected.md)).
 
-- `spec/lib/monotonic-clock.ts`, a vitest setup file named in `vitest.config.ts`, keeps
-  `Date.now()` from ever stepping back in every behavior, e2e, and integration run. Vitest's fake
-  timers replace the global `Date` outright, so a spec that uses them bypasses it.
-- `spec/behavior/clock-skew.spec.ts` reproduces the throw: with a raw clock stepped back 5 s
-  between two `communicationType.create` commands, the second rejects with
-  `NTP clock skew detected`; with the guarded clock, both succeed.
-- Keep's suite carries the same guard (`keep/TESTING.md`).
-- The service itself is still exposed: a backward step in production fails every command herald
-  handles until the clock catches up
-  ([I-0033](../design/issues/I-0033-herald-keep-and-tower-throw-on-a-backward-wall-clock-step-in-production-node.md)).
+- **Fixed in `node-flakes` 2.1.1** (S-0034,
+  [I-0033](../design/issues/I-0033-herald-keep-and-tower-throw-on-a-backward-wall-clock-step-in-production-node.md)):
+  on a backward step the generator now holds its last time and keeps counting its sequence,
+  moving to the next millisecond if the sequence runs out, so it no longer throws and its ids stay
+  unique and k-ordered. herald asks for `^2.1.1`, and consequent's `^2.1.0` range resolves the
+  same hoisted 2.1.1, so a backward step in production no longer fails herald's commands.
+- `spec/behavior/clock-skew.spec.ts` reproduces I-0033: with a raw clock stepped back 5 s between
+  two `communicationType.create` commands, both succeed and the second event's id sorts after the
+  first. On 2.1.0 the second command rejected with `NTP clock skew detected`.
+- `spec/lib/monotonic-clock.ts`, a vitest setup file named in `vitest.config.ts`, stays: it no
+  longer guards against a throw, but keeps `Date.now()` from stepping back so that specs that
+  compare ids or timestamps see them in order. Vitest's fake timers replace the global `Date`
+  outright, so a spec that uses them bypasses it.
+- Keep's suite carries the same setup file (`keep/TESTING.md`).
 
 ## Practical implication for the routes/worker as shipped
 

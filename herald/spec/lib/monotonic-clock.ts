@@ -1,12 +1,13 @@
 // Keeps `Date.now()` monotonic for the whole test process (vitest
-// `setupFiles`, see vitest.config.ts). `node-flakes` 2.1.0 throws
-// `NTP clock skew detected` whenever `Date.now()` reads earlier than the
-// last id it made (its `now < lastTime` branch), and consequent 2.0.1 calls
-// it on every `handle` with no way to inject a clock or an id generator. A
-// real backward step of the host's wall clock (WSL2's time sync does this)
-// therefore failed an unrelated spec at random (I-0018). Vitest's fake
-// timers replace the global `Date` outright, so a spec that uses them
-// bypasses this guard, as it should.
+// `setupFiles`, see vitest.config.ts), so that specs which compare ids or
+// timestamps see them in wall-time order. `node-flakes` 2.1.0 threw
+// `NTP clock skew detected` whenever `Date.now()` read earlier than the last
+// id it made, and consequent calls it on every `handle`, so a real backward
+// step of the host's wall clock (WSL2's time sync does this) failed an
+// unrelated spec at random (I-0018). 2.1.1 holds its last time instead
+// (I-0033), so this guard no longer prevents a throw. Vitest's fake timers
+// replace the global `Date` outright, so a spec that uses them bypasses this
+// guard, as it should.
 
 /** The process's real `Date.now`, captured before the guard is installed. */
 export const realNow: () => number = Date.now.bind(Date)
