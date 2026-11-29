@@ -2,12 +2,12 @@
 id: I-0045
 title: A flai serve self-upgrade restarts it mid-checks, and the cancelled run sends a passing story back from review as failed
 class: defect
-status: open
+status: closed
 count: 1
 cost: 15m
 first_reported: 2026-11-18T13:22:52Z
 last_reported: 2026-11-18T13:22:52Z
-updated: 2026-11-27T23:23:54Z
+updated: 2026-11-29T08:09:27Z
 ---
 
 # I-0045 A flai serve self-upgrade restarts it mid-checks, and the cancelled run sends a passing story back from review as failed
@@ -24,3 +24,4 @@ S-0028: at 2026-11-18T13:22:22Z flai serve asked flai host to upgrade 1.107.2 to
 ## Remediation
 
 Story S-0047 remediates this issue, created from it at 2026-11-27T23:23:54Z.
+Closed 2026-11-29T08:09:27Z: Transferred to the system-flow project on 2026-11-29 as its I-0431, with draft story S-0862, carrying this issue's instances. The defect is in flai, so it is fixed there, not here. It is the same defect as I-0047.
