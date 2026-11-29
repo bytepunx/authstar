@@ -2,9 +2,9 @@
 id: D-0060
 title: The golden path waits for each signet-coordinated restart a step sets off, through lib.sh's wait_for_signet_restart, before its next step (I-0035, fixed by S-0039)
 kind: cause
-sources: [I-0035, S-0039, I-0030, S-0052, S-0032]
-topics: [integration, kluster, testing, signet, tower, herald, keep, shell]
-paths: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, integration/README.md, design/issues/I-0035-golden-path-s-login-races-tower-s-restart-after-tenant-provisioning-changes-its.md, design/issues/I-0030-the-golden-path-logs-in-while-tower-s-signet-coordinated-restart-after.md]
+sources: [I-0035, S-0039, I-0030, S-0052, S-0032, S-0029, I-0061]
+topics: [integration, kluster, testing, signet, tower, herald, keep, shell, portcullis, key-rotation]
+paths: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, integration/README.md, design/issues/I-0035-golden-path-s-login-races-tower-s-restart-after-tenant-provisioning-changes-its.md, design/issues/I-0030-the-golden-path-logs-in-while-tower-s-signet-coordinated-restart-after.md, design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md]
 date: 2026-11-18
 status: active
 absorbed_by: ""
@@ -35,4 +35,6 @@ S-0052 added a third caller, step 4c, which waits for keep after it posts keep's
 
 S-0032 gave the helper that required mode and made step 5 use it (T-0197, I-0027's fix, D-0050). With the settle window alone, step 5 went on when tower's restart began after the 45s window, so tower sealed the invite with its boot-time key. Step 5 now requires herald's and tower's restarts, since herald's key rotation always pushes to both. On a fresh s-0032 deploy and two reruns, step 5 waited 23s, 36s, and 22s for herald and 10s, 18s, and 0s for tower, and the invite decrypted each time after tower was Ready again.
 
-Source: I-0035, S-0039, I-0030, S-0052, S-0032.
+S-0029 added step 6b, tower's identity-hash rotation for the tenant, which waits for portcullis at the end of the run with the settle window, not the required form, though a rotation always changes portcullis's bundle. Its narrative records under Decisions: "Step 6b's portcullis restart wait keeps the settle window instead of required: live, portcullis began no restart after the rotation though tower logged no error (I-0061). That is about the rotated key reaching portcullis, not I-0025, so S-0029 records it and does not fix it." So step 6b's wait stays in the settle form while I-0061 is open; the story that fixes I-0061 can make it required.
+
+Source: I-0035, S-0039, I-0030, S-0052, S-0032, S-0029 (`wip/archive/agents/S-0029.md` § Decisions), I-0061.

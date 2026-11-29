@@ -3,15 +3,36 @@ id: T-0213
 type: task
 nature: remediation
 title: tower takes node-flakes 2.1.1 and makes ids across a backward clock step
-status: backlog
+status: done
 parent: S-0034
 owner: bytepunx
 created: 2026-11-27T23:54:54Z
-updated: 2026-11-27T23:54:54Z
-transitions: []
+updated: 2026-11-29T07:57:46Z
+transitions:
+  - to: ready
+    at: 2026-11-29T07:54:06Z
+    by: agent-S-0034
+  - to: in-progress
+    at: 2026-11-29T07:54:06Z
+    by: agent-S-0034
+  - to: done
+    at: 2026-11-29T07:57:46Z
+    by: agent-S-0034
 stream: S-0034
 tags: [tower]
 touches: [tower/package.json, tower/package-lock.json, tower/spec/behavior/clock-skew.spec.ts]
+usage:
+  source: log
+  seconds: 220
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 18
+      output: 3463
+      cache_read: 1348486
+      cache_write: 18535
+      cost: 0.4761
 ---
 # T-0213 tower takes node-flakes 2.1.1 and makes ids across a backward clock step
 
@@ -30,3 +51,5 @@ This task waits for no other task. It waits on the operator's release, which is 
 - `tower/spec/behavior/clock-skew.spec.ts` passes under `flai test tower/spec/behavior/clock-skew.spec.ts`, and failed on 2.1.0.
 
 ## Notes
+
+Run on node-flakes 2.1.0, `flai test tower/spec/behavior/clock-skew.spec.ts` failed, 1 failed and 397 passed: `NTP clock skew detected` from `node_modules/node-flakes/dist/index.js:54`, through `src/lib/ids.ts:23`. On 2.1.1 it passes. This reproduces I-0033 in tower.

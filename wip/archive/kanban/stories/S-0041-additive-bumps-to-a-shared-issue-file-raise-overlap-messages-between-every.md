@@ -3,11 +3,14 @@ id: S-0041
 type: story
 nature: improvement
 title: Additive bumps to a shared issue file raise overlap messages between every story that bumped it, each waking the other story's agent
-status: backlog
+status: cancelled
 owner: bytepunx
 created: 2026-11-21T17:32:44Z
-updated: 2026-11-21T17:32:44Z
-transitions: []
+updated: 2026-11-29T08:09:27Z
+transitions:
+  - to: cancelled
+    at: 2026-11-29T08:09:27Z
+    by: alex
 tags: []
 agent:
   harness: claude-code
@@ -36,3 +39,4 @@ This story remediates [I-0034](../../../design/issues/I-0034-additive-bumps-to-a
 ## Notes
 
 Cost of delay inputs set by flai from I-0034. time_lost_per_cycle 21m: 7m per occurrence × 3 occurrences ÷ 1 cycle of 168h (first reported 2026-11-14T18:00:38Z, 7 days before this story; under one cycle counts as one).
+- 2026-11-29T08:09:27Z: moved to cancelled: Transferred to the system-flow project at the operator's request on 2026-11-29: the defect is flai's. It is system-flow's I-0432 and draft story S-0863. Until then, flai shared add design/issues stops the overlap in this project.

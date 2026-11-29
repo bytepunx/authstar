@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 201.9351
-accrued_seconds: 11804
-tasks_completed: 630
-last_run: 2026-11-29T07:47:21Z
+accrued_cost: 205.5799
+accrued_seconds: 12033
+tasks_completed: 644
+last_run: 2026-11-29T08:17:34Z
 ---
 
 # Orchestrator activity
@@ -4422,6 +4422,104 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 14
 - Cost: 0.1326 USD, estimated
 
+### 2026-11-29T07:48:45Z
+
+- Summary: Release-due on S-0029: no action. system-flow.yaml has no orchestration block, so publish is off; no evaluation or publish. Pending per prime: S-0029, S-0061 (2 stories, 150 USD/week, policy judgement, not met).
+- Items: S-0029, S-0061
+- Seconds: 19
+- Cost: 0.3722 USD, estimated
+
+### 2026-11-29T07:49:00Z
+
+- Summary: I didn't publish a release. `system-flow.yaml` has no `orchestration` block, so every permission is off, including `publish`. I also skipped `release_evaluate`, because the rules say not to evaluate while `publish` is off.
+- Items: none
+- Seconds: 15
+- Cost: 0.1300 USD, estimated
+
+### 2026-11-29T07:54:26Z
+
+- Summary: TH-0122 needs nothing from the orchestrator. Its last entry is the operator's managing session ("agent") confirming node-flakes 2.1.1 is on npm, which is neither a story's agent nor a planner, so answer_threads leaves it out. agent-S-0034 has already resumed and moved T-0209, T-0212, T-0213, and T-0214 to in-progress.
+- Items: S-0034
+- Seconds: 6
+- Cost: 0.1685 USD, estimated
+
+### 2026-11-29T07:54:36Z
+
+- Summary: I took no action on TH-0122, because the thread no longer needs anything from me.
+- Items: none
+- Seconds: 10
+- Cost: 0.1004 USD, estimated
+
+### 2026-11-29T07:56:31Z
+
+- Summary: No action on draft S-0035 or thread TH-0123: system-flow.yaml has no orchestration block, so finalize_drafts, answer_threads, and plan_backlog_stories are all off by default. S-0035 stays a draft and TH-0123 stays with the operator.
+- Items: S-0035, TH-0123
+- Seconds: 19
+- Cost: 0.5018 USD, estimated
+
+### 2026-11-29T07:56:46Z
+
+- Summary: I took no action on S-0035 or TH-0123. `system-flow.yaml` has no `orchestration` block, so every permission is off, including the three these reasons would need: `finalize_drafts`, `answer_threads` and `plan_backlog_stories`.
+- Items: none
+- Seconds: 15
+- Cost: 0.0899 USD, estimated
+
+### 2026-11-29T07:57:36Z
+
+- Summary: Reason planned:S-0035 (planner wrote T-0279, T-0280, T-0281; plan on TH-0123): no action. system-flow.yaml has no orchestration block, so every permission is off, plan_backlog_stories and answer_threads included; TH-0123, which proposes folding S-0044 into S-0035 and an upstream flai patch, stays with the operator.
+- Items: S-0035, T-0279, T-0280, T-0281, S-0044
+- Seconds: 20
+- Cost: 0.5276 USD, estimated
+
+### 2026-11-29T07:57:50Z
+
+- Summary: I took no action on S-0035, because `system-flow.yaml` has no `orchestration` block. That means every permission is off, including `plan_backlog_stories` and `answer_threads`.
+- Items: none
+- Seconds: 14
+- Cost: 0.1742 USD, estimated
+
+### 2026-11-29T08:01:49Z
+
+- Summary: TH-0124 (board starved): took no action. system-flow.yaml has no orchestration block, so every permission is off, finalize_drafts and promote_to_ready included. TH-0124 is a flai serve notice, which I leave alone under any answer_threads setting. All 12 backlog stories are drafts, and finalizing them is the operator's.
+- Items: TH-0124
+- Seconds: 16
+- Cost: 0.3197 USD, estimated
+
+### 2026-11-29T08:02:09Z
+
+- Summary: I did nothing about TH-0124, because none of my permissions allow it.
+- Items: none
+- Seconds: 20
+- Cost: 0.0903 USD, estimated
+
+### 2026-11-29T08:14:49Z
+
+- Summary: Left S-0034 in review untouched: system-flow.yaml has no orchestration block, so accept_reviews (and every other permission) is off; acceptance is the operator's. Noted for them: close-out job S-0034-20261129T081356Z runs at the branch head 2ce4e671 (last pass was at 5c00b520), and TH-0097 and TH-0122 on S-0034 are still unresolved, which the queue lists as blocking.
+- Items: S-0034
+- Seconds: 21
+- Cost: 0.4365 USD, estimated
+
+### 2026-11-29T08:15:05Z
+
+- Summary: I left S-0034 in review and did nothing to it: accepting it is your call.
+- Items: none
+- Seconds: 16
+- Cost: 0.1878 USD, estimated
+
+### 2026-11-29T08:17:19Z
+
+- Summary: TH-0124 (board starved): took no action. system-flow.yaml has no orchestration block, so every permission is off (finalize_drafts, promote_to_ready, answer_threads among them). TH-0124 is a flai serve notice, which I leave alone. The four backlog drafts (S-0042, S-0049, S-0054, S-0064) wait on the operator: finalizing them, and the open threads TH-0089, TH-0099, TH-0108, TH-0109, TH-0118.
+- Items: S-0042, S-0049, S-0054, S-0064
+- Seconds: 23
+- Cost: 0.4403 USD, estimated
+
+### 2026-11-29T08:17:34Z
+
+- Summary: I took no action on TH-0124, the "board starved" notice. `system-flow.yaml` has no `orchestration` block, so every permission I would need is off: finalizing drafts, promoting stories to ready, and answering threads. TH-0124 is also a notice from flai serve, which I leave for you either way.
+- Items: none
+- Seconds: 15
+- Cost: 0.1056 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -4990,6 +5088,26 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Needs: none
 
 ### 2026-11-29T07:47:04Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-29T07:48:37Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-29T07:56:24Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-29T07:57:30Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-29T08:17:13Z
 
 - Call: `flai manifest get orchestration`
 - Needs: none

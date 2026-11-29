@@ -3,11 +3,14 @@ id: S-0050
 type: story
 nature: improvement
 title: Overlap messages fire for design/issues/summary.md, a generated file flai regenerates at every rebase
-status: backlog
+status: cancelled
 owner: bytepunx
 created: 2026-11-27T23:36:46Z
-updated: 2026-11-27T23:36:46Z
-transitions: []
+updated: 2026-11-29T08:09:27Z
+transitions:
+  - to: cancelled
+    at: 2026-11-29T08:09:27Z
+    by: alex
 tags: []
 agent:
   harness: claude-code
@@ -36,3 +39,4 @@ This story remediates [I-0020](../../../design/issues/I-0020-overlap-messages-fi
 ## Notes
 
 Cost of delay inputs set by flai from I-0020. time_lost_per_cycle 8m: 5m per occurrence × 4 occurrences ÷ 2.6 cycles of 168h (first reported 2026-11-09T21:21:20Z, 18.1 days before this story).
+- 2026-11-29T08:09:27Z: moved to cancelled: Transferred to the system-flow project at the operator's request on 2026-11-29: the defect is flai's. It is system-flow's I-0432 and draft story S-0863. Until then, flai shared add design/issues stops the overlap in this project.

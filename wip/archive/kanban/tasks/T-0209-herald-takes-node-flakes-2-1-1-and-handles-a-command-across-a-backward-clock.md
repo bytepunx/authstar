@@ -3,15 +3,36 @@ id: T-0209
 type: task
 nature: remediation
 title: herald takes node-flakes 2.1.1 and handles a command across a backward clock step
-status: backlog
+status: done
 parent: S-0034
 owner: bytepunx
 created: 2026-11-27T23:54:18Z
-updated: 2026-11-27T23:54:18Z
-transitions: []
+updated: 2026-11-29T07:57:40Z
+transitions:
+  - to: ready
+    at: 2026-11-29T07:54:05Z
+    by: agent-S-0034
+  - to: in-progress
+    at: 2026-11-29T07:54:05Z
+    by: agent-S-0034
+  - to: done
+    at: 2026-11-29T07:57:40Z
+    by: agent-S-0034
 stream: S-0034
 tags: [herald]
-touches: [herald/package.json, herald/package-lock.json, herald/spec/behavior/clock-skew.spec.ts, herald/TESTING.md]
+touches: [herald/package.json, herald/package-lock.json, herald/spec/behavior/clock-skew.spec.ts, herald/TESTING.md, herald/spec/lib/monotonic-clock.ts, herald/vitest.config.ts]
+usage:
+  source: log
+  seconds: 215
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 33
+      output: 6400
+      cache_read: 2492209
+      cache_write: 34255
+      cost: 0.8799
 ---
 # T-0209 herald takes node-flakes 2.1.1 and handles a command across a backward clock step
 
@@ -32,3 +53,5 @@ This task waits for no other task. It waits on the operator's release, which is 
 - `herald/TESTING.md` says what fixed the throw.
 
 ## Notes
+
+Run on node-flakes 2.1.0 (installed with `npm install node-flakes@2.1.0 --no-save`), `flai test herald/spec/behavior/clock-skew.spec.ts` failed, 1 failed and 136 passed: the second command rejected with `NTP clock skew detected` from `node_modules/node-flakes/dist/index.js:54`, reached through consequent's dispatch. On 2.1.1 it passes. This reproduces I-0033. The comments in `spec/lib/monotonic-clock.ts` and `vitest.config.ts` were stale too, so they were rewritten, and the task's touches were widened to cover them.

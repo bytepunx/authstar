@@ -3,11 +3,14 @@ id: S-0036
 type: story
 nature: improvement
 title: flai stream sync flags a rebased issue bump as undoing main's change, because the issue's count line changes on both sides
-status: backlog
+status: cancelled
 owner: bytepunx
 created: 2026-11-15T07:27:57Z
-updated: 2026-11-15T07:27:57Z
-transitions: []
+updated: 2026-11-29T07:53:31Z
+transitions:
+  - to: cancelled
+    at: 2026-11-29T07:53:31Z
+    by: alex
 tags: []
 agent:
   harness: claude-code
@@ -36,3 +39,4 @@ This story remediates [I-0037](../../../design/issues/I-0037-flai-stream-sync-fl
 ## Notes
 
 Cost of delay inputs set by flai from I-0037. time_lost_per_cycle 16m: 8m per occurrence × 2 occurrences ÷ 1 cycle of 168h (first reported 2026-11-15T05:54:56Z, 0.1 days before this story; under one cycle counts as one).
+- 2026-11-29T07:53:31Z: moved to cancelled: Transferred to the system-flow project at the operator's request on 2026-11-29: the defect is flai's. It is system-flow's I-0428 and draft story S-0860.

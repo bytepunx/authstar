@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 109.2353
-accrued_seconds: 19283
-tasks_completed: 40
-last_run: 2026-11-28T22:12:08Z
+accrued_cost: 111.3485
+accrued_seconds: 19560
+tasks_completed: 41
+last_run: 2026-11-29T07:55:56Z
 ---
 
 # Planner activity
@@ -330,3 +330,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0064, T-0270, T-0271, T-0272, T-0273, T-0274
 - Seconds: 71
 - Cost: 0.7743 USD, estimated
+
+### 2026-11-29T07:55:56Z
+
+- Summary: Planned S-0035 (the flai fix goes upstream as a patch; S-0044 is a duplicate to fold in): created T-0279, T-0280 and T-0281 in three layers, set touches to I-0036, I-0044 and `design/issues/summary.md`, set the forecast to 1h15m (delivery 2026-11-30T12:00Z) and the cost of delay value to 20 USD/week, added the tooling topic, wrote `### Planning`, and opened TH-0123; I revisited no tasks, since S-0035 had none.
+- Trigger: asked
+- Items: S-0035, T-0279, T-0280, T-0281
+- Seconds: 277
+- Cost: 2.1132 USD, estimated

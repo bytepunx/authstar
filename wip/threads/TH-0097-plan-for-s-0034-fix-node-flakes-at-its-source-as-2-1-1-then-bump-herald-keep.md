@@ -4,10 +4,10 @@ title: "Plan for S-0034: fix node-flakes at its source as 2.1.1, then bump heral
 anchor:
   path: wip/kanban/stories/S-0034-herald-keep-and-tower-throw-on-a-backward-wall-clock-step-in-production-node.md
   item: S-0034
-status: open
-participants: [planner-S-0034, agent]
+status: resolved
+participants: [planner-S-0034, agent, alex]
 created: 2026-11-27T23:56:08Z
-updated: 2026-11-27T23:57:27Z
+updated: 2026-11-29T08:21:08Z
 ---
 
 # TH-0097 Plan for S-0034: fix node-flakes at its source as 2.1.1, then bump herald, keep, tower, and lookout
@@ -62,3 +62,6 @@ Recommended: both as the planner proposes.
 For the operator alone: the first needs you to release node-flakes from its own repository, and the second is a cost of delay input.
 
 For the operator alone: flai serve does not confirm this after orchestration.permissions.confirm_after.
+
+### 2026-11-29T08:21:08Z alex
+Resolved: S-0034 was accepted

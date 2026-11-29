@@ -3,10 +3,10 @@ id: S-0034
 type: story
 nature: improvement
 title: "herald, keep, and tower throw on a backward wall-clock step in production: node-flakes 2.1.0 refuses clock skew"
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-11-15T07:27:56Z
-updated: 2026-11-29T07:46:39Z
+updated: 2026-11-29T08:21:08Z
 transitions:
   - to: ready
     at: 2026-11-29T07:23:25Z
@@ -14,15 +14,22 @@ transitions:
   - to: in-progress
     at: 2026-11-29T07:23:32Z
     by: agent-S-0034
+  - to: review
+    at: 2026-11-29T08:13:53Z
+    by: agent-S-0034
+  - to: done
+    at: 2026-11-29T08:21:08Z
+    by: alex
 blocked:
   - from: 2026-11-29T07:25:37Z
     until: 2026-11-29T07:46:05Z
     reason: awaiting the operator on TH-0122
   - from: 2026-11-29T07:46:39Z
+    until: 2026-11-29T07:53:46Z
     reason: awaiting the operator on TH-0122
 tags: [herald, keep, tower, lookout]
 topics: [dependencies, testing, node, herald, keep, tower, lookout]
-touches: [herald/package.json, herald/package-lock.json, herald/spec/behavior/clock-skew.spec.ts, herald/TESTING.md, keep/package.json, keep/package-lock.json, keep/spec/behavior/clock-skew.spec.ts, keep/TESTING.md, tower/package.json, tower/package-lock.json, tower/spec/behavior/clock-skew.spec.ts, lookout/package.json, lookout/package-lock.json, lookout/spec/unit/clock-skew.spec.ts, design/tech/tech-stack.md, design/issues/I-0033-herald-keep-and-tower-throw-on-a-backward-wall-clock-step-in-production-node.md, design/issues/summary.md]
+touches: [herald/package.json, herald/package-lock.json, herald/spec/behavior/clock-skew.spec.ts, herald/TESTING.md, keep/package.json, keep/package-lock.json, keep/spec/behavior/clock-skew.spec.ts, keep/TESTING.md, tower/package.json, tower/package-lock.json, tower/spec/behavior/clock-skew.spec.ts, lookout/package.json, lookout/package-lock.json, lookout/spec/unit/clock-skew.spec.ts, design/tech/tech-stack.md, design/issues/I-0033-herald-keep-and-tower-throw-on-a-backward-wall-clock-step-in-production-node.md, design/issues/summary.md, herald/spec/lib/monotonic-clock.ts, herald/vitest.config.ts, keep/spec/lib/monotonic-clock.ts, keep/vitest.config.ts]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -30,20 +37,21 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 157
+  seconds: 1440
   priced_by: harness
   turns:
     - day: 2026-11-29
       ceremony: 1
-      test_runs: 2
-      work: 19
+      test_runs: 5
+      hand_edits: 1
+      work: 54
   models:
     - model: claude-opus-5-5
-      input: 52
-      output: 11131
-      cache_read: 2640567
-      cache_write: 131618
-      cost: 1.8039
+      input: 238
+      output: 46790
+      cache_read: 18220305
+      cache_write: 250434
+      cost: 6.433
   strategic:
     - kind: planner
       seconds: 194
@@ -56,15 +64,15 @@ usage:
           cache_write: 63489
           cost: 1.3546
     - kind: orchestrator
-      seconds: 97
+      seconds: 124
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 62
-          output: 451
-          cache_read: 1791465
-          cache_write: 280220
-          cost: 2.2526
+          input: 80
+          output: 599
+          cache_read: 2266869
+          cache_write: 373127
+          cost: 2.8576
 forecast:
   duration: 2h30m
   delivery: 2026-11-30T22:30:00Z
@@ -82,8 +90,8 @@ finalized:
 This story remediates [I-0033](../../../design/issues/I-0033-herald-keep-and-tower-throw-on-a-backward-wall-clock-step-in-production-node.md), "herald, keep, and tower throw on a backward wall-clock step in production: node-flakes 2.1.0 refuses clock skew". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0033 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0033 is closed with `flai issue close I-0033 --reason` saying what fixed it
+- [x] The cause I-0033 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0033 is closed with `flai issue close I-0033 --reason` saying what fixed it
 
 ## Tasks
 - T-0209 herald takes node-flakes 2.1.1 and handles a command across a backward clock step
