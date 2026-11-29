@@ -5,14 +5,21 @@
 //! keys with [`verify_internal_jwt`], and read the typed [`InternalClaims`] it returns. A
 //! `degraded` token verifies like any other; what a degraded identity may do is the caller's
 //! choice.
+//!
+//! Keys come from a [`KeySource`]: [`JwksKeys`] fetches the tenant's JWKS over HTTPS and
+//! caches it (the default `jwks` feature), and [`StaticKeys`] holds keys the caller supplies.
 
 mod claims;
 mod error;
+#[cfg(feature = "jwks")]
+mod jwks;
 mod keys;
 mod verify;
 
 pub use claims::{EnrichmentStatus, InternalClaims, OrganizationMembership};
 pub use error::{Error, ErrorReason};
+#[cfg(feature = "jwks")]
+pub use jwks::{JwksKeys, DEFAULT_COOLDOWN, DEFAULT_MAX_AGE, DEFAULT_TIMEOUT};
 pub use keys::{KeySource, StaticKeys};
 pub use verify::{decode_header, verify_internal_jwt, UnverifiedHeader, CLOCK_LEEWAY_SECS};
 
