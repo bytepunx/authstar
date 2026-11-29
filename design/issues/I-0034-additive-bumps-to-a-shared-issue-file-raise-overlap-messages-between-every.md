@@ -2,12 +2,12 @@
 id: I-0034
 title: Additive bumps to a shared issue file raise overlap messages between every story that bumped it, each waking the other story's agent
 class: efficiency
-status: open
+status: closed
 count: 3
 cost: 7m
 first_reported: 2026-11-14T18:00:38Z
 last_reported: 2026-11-15T07:19:02Z
-updated: 2026-11-21T17:32:44Z
+updated: 2026-11-29T08:09:27Z
 ---
 
 # I-0034 Additive bumps to a shared issue file raise overlap messages between every story that bumped it, each waking the other story's agent
@@ -32,3 +32,4 @@ S-0024's claim grew to I-0010, and flai woke S-0014's agent on MS-0086 to agree 
 ## Remediation
 
 Story S-0041 remediates this issue, created from it at 2026-11-21T17:32:44Z.
+Closed 2026-11-29T08:09:27Z: Transferred to the system-flow project on 2026-11-29 as its I-0432, with draft story S-0863, carrying this issue's instances. The defect is in flai, so it is fixed there, not here. Until then, flai shared add design/issues stops the overlap in this project.
