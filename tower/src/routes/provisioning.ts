@@ -196,6 +196,7 @@ async function completeDomainDependentProvisioning(
       // Only a rejected patch means the tenant is not there; signet being
       // unreachable or refusing tower is a failure of its own.
       if (isTransportOrAuthError(err)) throw err
+      const identityHashGeneration = { version: 1, effectiveFrom: new Date().toISOString() }
       await app.signetAdmin.patchConfig('portcullis', [jsonPatchAdd(`/tenants/${slug}`, {
         status: 'active',
         cookie: {
@@ -210,7 +211,7 @@ async function completeDomainDependentProvisioning(
           audience: slug,
           expiresIn: '168h',
         },
-        identityHashKeyGenerations: [{ version: 1, effectiveFrom: new Date().toISOString() }],
+        identityHashKeyGenerations: [identityHashGeneration],
         providers: {
           [config.defaultProvider.name]: {
             clientId: config.defaultProvider.clientId,
@@ -220,6 +221,13 @@ async function completeDomainDependentProvisioning(
         },
         applications: { [RESERVED_ADMIN_APPLICATION_SLUG]: adminApplication },
       })])
+      // Rotation prunes from this record, never from portcullis's config,
+      // which tower cannot read. The narrow `_admin` patch above writes no
+      // generation, so a tenant configured some other way records none.
+      await app.consequent.handle(slug, 'tenant.record-key-generation', {
+        field: 'identityHashKeyGenerations',
+        ...identityHashGeneration,
+      })
     }
     await app.consequent.handle(slug, 'tenant.mark-portcullis-registered', {})
   }

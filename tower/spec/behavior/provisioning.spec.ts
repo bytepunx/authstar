@@ -184,6 +184,17 @@ describe('POST /tenants -- provisioning', () => {
       _admin: { hosts: ['authstar.acme.io'], upstream: { base: expect.any(String) } },
     })
 
+    // The identity-hash generation the patch wrote is in the tenant's own
+    // record, which rotation prunes from (tower cannot read the config).
+    const written = op.value.identityHashKeyGenerations as Array<{ version: number, effectiveFrom: string }>
+    expect(written).toHaveLength(1)
+    const registered = (await consequent.fetch('tenant', 'acme'))!.state as unknown as TenantState
+    expect(registered.keyGenerations).toEqual({
+      sessionKeyGenerations: [],
+      internalKeyGenerations: [],
+      identityHashKeyGenerations: [{ version: 1, effectiveFrom: written[0].effectiveFrom }],
+    })
+
     // four provisioning secrets + one provider secret pushed
     expect(signetAdmin.calls).toHaveLength(5)
     expect(signetAdmin.calls.map((c) => c.key)).toEqual(
@@ -524,6 +535,11 @@ describe('domain-pending provisioning (ADR 0093)', () => {
 
       expect(response.statusCode).toBe(201)
       expectOnlyAdminAdded(await portcullisTenant())
+      // The narrow patch writes no generation, so tower records none.
+      const tenant = (await consequent.fetch('tenant', 'pending-co'))!.state as unknown as TenantState
+      expect(tenant.keyGenerations).toEqual({
+        sessionKeyGenerations: [], internalKeyGenerations: [], identityHashKeyGenerations: [],
+      })
     })
   })
 
@@ -568,5 +584,57 @@ describe('domain-pending provisioning (ADR 0093)', () => {
 
     expect(signetAdmin.patchCalls).toHaveLength(1)
     expect(publisher.calls).toHaveLength(1)
+  })
+})
+
+// I-0025: tower never reads portcullis's config, so the tenant actor keeps
+// the key generations tower wrote there, and rotation prunes from it.
+describe('the tenant key-generation record', () => {
+  let consequent: ConsequentApi
+
+  beforeEach(async () => {
+    consequent = await buildInMemoryConsequent()
+    await consequent.handle('acme', 'tenant.create', {
+      slug: 'acme', name: 'Acme', domain: 'acme.io', cookieDomain: 'acme.io', adminContactId: 'c-1', createdBy: 'operator',
+    })
+  })
+
+  async function record(): Promise<TenantState['keyGenerations']> {
+    return ((await consequent.fetch('tenant', 'acme'))!.state as unknown as TenantState).keyGenerations
+  }
+
+  it('is empty for a tenant with no key-generation events', async () => {
+    expect(await record()).toEqual({
+      sessionKeyGenerations: [], internalKeyGenerations: [], identityHashKeyGenerations: [],
+    })
+  })
+
+  it('replays recorded generations per field, in the order recorded, once each', async () => {
+    const at = (s: number) => new Date(s * 1000).toISOString()
+    await consequent.handle('acme', 'tenant.record-key-generation', { field: 'sessionKeyGenerations', version: 2, effectiveFrom: at(10) })
+    await consequent.handle('acme', 'tenant.record-key-generation', { field: 'sessionKeyGenerations', version: 3, effectiveFrom: at(20) })
+    await consequent.handle('acme', 'tenant.record-key-generation', { field: 'sessionKeyGenerations', version: 3, effectiveFrom: at(20) })
+    await consequent.handle('acme', 'tenant.record-key-generation', { field: 'internalKeyGenerations', version: 2, effectiveFrom: at(30) })
+
+    expect(await record()).toEqual({
+      sessionKeyGenerations: [{ version: 2, effectiveFrom: at(10) }, { version: 3, effectiveFrom: at(20) }],
+      internalKeyGenerations: [{ version: 2, effectiveFrom: at(30) }],
+      identityHashKeyGenerations: [],
+    })
+  })
+
+  it('replays a prune by removing only the named versions of that field', async () => {
+    const at = (s: number) => new Date(s * 1000).toISOString()
+    for (const version of [1, 2, 3]) {
+      await consequent.handle('acme', 'tenant.record-key-generation', { field: 'identityHashKeyGenerations', version, effectiveFrom: at(version) })
+    }
+    await consequent.handle('acme', 'tenant.record-key-generation', { field: 'sessionKeyGenerations', version: 2, effectiveFrom: at(5) })
+    await consequent.handle('acme', 'tenant.prune-key-generations', { field: 'identityHashKeyGenerations', versions: [1, 2] })
+
+    expect(await record()).toEqual({
+      sessionKeyGenerations: [{ version: 2, effectiveFrom: at(5) }],
+      internalKeyGenerations: [],
+      identityHashKeyGenerations: [{ version: 3, effectiveFrom: at(3) }],
+    })
   })
 })

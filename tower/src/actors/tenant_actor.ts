@@ -40,6 +40,32 @@ export interface TenantProviderRef {
   name: string
 }
 
+// The generations arrays tower writes into portcullis's config for a tenant
+// (ADR 0028/0088), one per key purpose.
+export type KeyGenerationsField = 'sessionKeyGenerations' | 'internalKeyGenerations' | 'identityHashKeyGenerations'
+
+export const KEY_GENERATIONS_FIELDS: readonly KeyGenerationsField[] = [
+  'sessionKeyGenerations', 'internalKeyGenerations', 'identityHashKeyGenerations',
+]
+
+// One generation as tower wrote it to portcullis's config.
+export interface KeyGeneration {
+  version: number
+  effectiveFrom: string
+}
+
+export type TenantKeyGenerations = Record<KeyGenerationsField, KeyGeneration[]>
+
+// The generations tower recorded for `field`, in the order it appended them;
+// empty for a tenant whose state predates the record.
+export function recordedKeyGenerations(tenant: Pick<TenantState, 'keyGenerations'>, field: KeyGenerationsField): KeyGeneration[] {
+  return tenant.keyGenerations?.[field] ?? []
+}
+
+function emptyKeyGenerations(): TenantKeyGenerations {
+  return { sessionKeyGenerations: [], internalKeyGenerations: [], identityHashKeyGenerations: [] }
+}
+
 export interface TenantState {
   slug: string
   name: string
@@ -75,6 +101,24 @@ export interface TenantState {
   // portcullis's bundle via signetAdmin.patchConfig -- same
   // retry-skips-redundant-work reasoning as secretsProvisioned above.
   portcullisRegistered: boolean
+  // The key generations tower has written to portcullis's config for this
+  // tenant, per generations field, in the order tower appended them. Tower
+  // never reads portcullis's config (signet refuses GetServiceConfig on the
+  // workload listener, I-0025), so rotation prunes from this record. A
+  // generation tower did not write, such as one from the integration
+  // harness's GitOps file, is not here.
+  keyGenerations: TenantKeyGenerations
+}
+
+interface RecordKeyGenerationCommand {
+  field: KeyGenerationsField
+  version: number
+  effectiveFrom: string
+}
+
+interface PruneKeyGenerationsCommand {
+  field: KeyGenerationsField
+  versions: number[]
 }
 
 interface CreateCommand {
@@ -232,6 +276,23 @@ function markPortcullisRegistered(_tenant: TenantState, _command: MarkPortcullis
   return { type: 'tenant.portcullis-registered' }
 }
 
+// Called after the patch that wrote the generation to portcullis's config
+// succeeded, never before.
+function recordKeyGeneration(_tenant: TenantState, command: RecordKeyGenerationCommand) {
+  return {
+    type: 'tenant.key-generation-recorded',
+    field: command.field,
+    version: command.version,
+    effectiveFrom: command.effectiveFrom,
+  }
+}
+
+// Called after the patch that removed the generations from portcullis's
+// config succeeded, never before.
+function pruneKeyGenerations(_tenant: TenantState, command: PruneKeyGenerationsCommand) {
+  return { type: 'tenant.key-generations-pruned', field: command.field, versions: command.versions }
+}
+
 function created(tenant: TenantState, event: { slug: string, name: string, domain: string | null, cookieDomain: string, adminContactId: string, createdBy: string }) {
   tenant.slug = event.slug
   tenant.name = event.name
@@ -290,6 +351,25 @@ function domainSet(tenant: TenantState, event: { domain: string }) {
   tenant.domain = event.domain
 }
 
+function keyGenerationRecorded(tenant: TenantState, event: { field: KeyGenerationsField, version: number, effectiveFrom: string }) {
+  const current = recordedKeyGenerations(tenant, event.field)
+  if (current.some((g) => g.version === event.version)) return
+  tenant.keyGenerations = {
+    ...emptyKeyGenerations(),
+    ...tenant.keyGenerations,
+    [event.field]: [...current, { version: event.version, effectiveFrom: event.effectiveFrom }],
+  }
+}
+
+function keyGenerationsPruned(tenant: TenantState, event: { field: KeyGenerationsField, versions: number[] }) {
+  const pruned = new Set(event.versions)
+  tenant.keyGenerations = {
+    ...emptyKeyGenerations(),
+    ...tenant.keyGenerations,
+    [event.field]: recordedKeyGenerations(tenant, event.field).filter((g) => !pruned.has(g.version)),
+  }
+}
+
 export default function tenantActor() {
   return {
     actor: {
@@ -313,6 +393,7 @@ export default function tenantActor() {
       createdBy: '',
       secretsProvisioned: false,
       portcullisRegistered: false,
+      keyGenerations: emptyKeyGenerations(),
     },
     commands: {
       create,
@@ -335,6 +416,8 @@ export default function tenantActor() {
         { when: domainNotYetSet, then: setDomain },
         rejectDomainAlreadySet,
       ],
+      'record-key-generation': recordKeyGeneration,
+      'prune-key-generations': pruneKeyGenerations,
     },
     events: {
       created,
@@ -345,6 +428,8 @@ export default function tenantActor() {
       'secrets-provisioned': secretsProvisioned,
       'portcullis-registered': portcullisRegistered,
       'domain-set': domainSet,
+      'key-generation-recorded': keyGenerationRecorded,
+      'key-generations-pruned': keyGenerationsPruned,
     },
   }
 }
