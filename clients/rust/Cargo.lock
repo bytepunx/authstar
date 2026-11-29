@@ -175,13 +175,16 @@ name = "authstar-client"
 version = "0.1.0"
 dependencies = [
  "authstar-middleware",
+ "axum 0.8.8",
  "base64 0.22.1",
+ "http",
  "jsonwebtoken",
  "reqwest",
  "ring",
  "serde",
  "serde_json",
  "tokio",
+ "tower",
  "wiremock",
 ]
 
@@ -309,6 +312,8 @@ dependencies = [
  "http",
  "http-body",
  "http-body-util",
+ "hyper",
+ "hyper-util",
  "itoa",
  "matchit 0.8.4",
  "memchr",
@@ -317,6 +322,7 @@ dependencies = [
  "pin-project-lite",
  "serde_core",
  "sync_wrapper",
+ "tokio",
  "tower",
  "tower-layer",
  "tower-service",

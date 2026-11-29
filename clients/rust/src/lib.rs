@@ -8,7 +8,12 @@
 //!
 //! Keys come from a [`KeySource`]: [`JwksKeys`] fetches the tenant's JWKS over HTTPS and
 //! caches it (the default `jwks` feature), and [`StaticKeys`] holds keys the caller supplies.
+//!
+//! With the `axum` feature, the `axum` module verifies the `Authorization: Bearer` token on
+//! every request in a tower layer and hands its claims to an axum handler.
 
+#[cfg(feature = "axum")]
+pub mod axum;
 mod claims;
 mod error;
 #[cfg(feature = "jwks")]
