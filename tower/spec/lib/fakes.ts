@@ -12,7 +12,7 @@ export interface SpySignetAdmin extends SignetAdmin {
   // The patches that applied; a rejected patch is not recorded.
   patchCalls: Array<{ targetService: 'tower' | 'portcullis', operations: adminv1.JsonPatchOperation[] }>
   // A copy of targetService's config document as the fake holds it, for
-  // assertions that must not go through getConfig.
+  // assertions. Tower itself has no read (I-0025, ADR 0116).
   peekConfig(targetService: 'tower' | 'portcullis'): Record<string, unknown> | undefined
 }
 
@@ -21,11 +21,15 @@ export interface SpySignetAdminOptions {
   // missing one rejects the whole patch with gRPC INVALID_ARGUMENT. Off by
   // default, where "add" creates missing parents.
   strictAdd?: boolean
-  // getConfig rejects with gRPC PERMISSION_DENIED, as signet does on the
-  // workload listener tower dials (seen live on S-0017's namespace).
-  refuseGetConfig?: boolean
   // Config documents to start from, e.g. { portcullis: { tenants: {} } }.
   documents?: Partial<Record<'tower' | 'portcullis', Record<string, unknown>>>
+}
+
+function canonicalJson(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)))
+      : v)
 }
 
 function grpcError(code: number, message: string): Error {
@@ -36,8 +40,7 @@ function grpcError(code: number, message: string): Error {
 // actually emits -- "add" with a trailing "/-" path segment (append), plain
 // "test", and "remove" -- against a plain object tree keyed by JSON Pointer
 // segments. Not a general RFC 6902 implementation (no "replace"/"move"/
-// "copy"); this fake exists to let getConfig/patchConfig round-trip
-// realistically in tests, not to validate the patch format itself (signet's
+// "copy"); this fake exists to let patchConfig apply realistically in tests, not to validate the patch format itself (signet's
 // own server-side tests cover that).
 function applyOp(root: Record<string, unknown>, op: adminv1.JsonPatchOperation): void {
   const segments = op.path.split('/').filter((s) => s.length > 0)
@@ -53,8 +56,10 @@ function applyOp(root: Record<string, unknown>, op: adminv1.JsonPatchOperation):
     return
   }
   if (op.op === 'test') {
-    const current = JSON.stringify(parent[last])
-    const expected = JSON.stringify(op.value)
+    // RFC 6902 section 4.6: equal values, whatever the order of an object's
+    // members. A mismatch fails the whole patch, as signet's does.
+    const current = canonicalJson(parent?.[last])
+    const expected = canonicalJson(op.value)
     if (current !== expected) {
       throw new Error(`fake patch: test failed at ${op.path} -- expected ${expected}, got ${current}`)
     }
@@ -76,7 +81,6 @@ export function createSpySignetAdmin(options: SpySignetAdminOptions = {}): SpySi
   const patchCalls: SpySignetAdmin['patchCalls'] = []
   const documents: Partial<Record<'tower' | 'portcullis', Record<string, unknown>>> =
     JSON.parse(JSON.stringify(options.documents ?? {}))
-  let version = 0
 
   return {
     calls,
@@ -112,15 +116,6 @@ export function createSpySignetAdmin(options: SpySignetAdminOptions = {}): SpySi
       }
       documents[targetService] = draft
       patchCalls.push({ targetService, operations })
-      version += 1
-    },
-    async getConfig(targetService) {
-      if (options.refuseGetConfig) {
-        throw grpcError(7, 'PERMISSION_DENIED: /admin.v1.GitOpsService/GetServiceConfig is only reachable via the admin listener, not the workload listener')
-      }
-      const content = documents[targetService]
-      if (content === undefined) return null
-      return { content: JSON.parse(JSON.stringify(content)), version }
     },
   }
 }

@@ -17,20 +17,11 @@ export interface SignetAdmin {
    * -- unlike pushSecret/SyncBundle, this never reads or replaces the whole
    * document, only the paths the caller names. Fails if no config document
    * exists yet for targetService (signet's own PatchServiceConfig contract).
+   * There is no read: signet refuses GetServiceConfig on the workload
+   * listener tower dials (I-0025), so tower decides what to write from its
+   * own state (ADR 0116).
    */
   patchConfig(targetService: 'tower' | 'portcullis', operations: adminv1.JsonPatchOperation[]): Promise<void>
-  /**
-   * Reads targetService's current plain config document and version
-   * (bytepunx/signet#38's "worth a real answer" open question, answered by
-   * a dedicated admin-side read RPC -- see signet's own GetServiceConfig
-   * doc comment). Returns null if no config document exists yet, rather
-   * than throwing -- "nothing to read yet" is a normal state for a
-   * domain-pending tenant (ADR 0093), not an error condition callers need
-   * to handle specially. Used by rotate-keys.ts to prune past-retention
-   * generations, which -- unlike patchConfig's append case -- needs to know
-   * current array contents first (bytepunx/authstar-tower#2).
-   */
-  getConfig(targetService: 'tower' | 'portcullis'): Promise<{ content: unknown, version: number } | null>
 }
 
 export interface SignetAdminOptions {
@@ -117,7 +108,7 @@ export function syncBundleFailure(response: { errors: string[] }): string | null
 
 export async function createSignetAdmin(opts: SignetAdminOptions): Promise<SignetAdmin> {
   // ADR 0103: signet's server already authorizes SyncBundle/
-  // PatchServiceConfig/GetServiceConfig/GetSOPSPublicKey via the caller's
+  // PatchServiceConfig/GetSOPSPublicKey via the caller's
   // verified SPIFFE identity, scoped to that identity's own namespace/
   // service (with tower's cross-service portcullis-authoring role covered
   // by a one-time CreatePolicy grant provisioned separately in
@@ -126,7 +117,8 @@ export async function createSignetAdmin(opts: SignetAdminOptions): Promise<Signe
   // uses for tower's ordinary bundle fetch (server.ts) and binds them to a
   // GitOpsServiceClient instead, so this always does real mTLS -- unlike the
   // retired admin-token dial path, there's no plaintext/TLS heuristic to get
-  // wrong here.
+  // wrong here. The workload listener admits no GetServiceConfig, so this
+  // client offers no read (I-0025, ADR 0116).
   const { client } = await dialWorkloadGitOps({ address: opts.address, trustDomain: opts.trustDomain })
 
   return {
@@ -178,30 +170,6 @@ export async function createSignetAdmin(opts: SignetAdminOptions): Promise<Signe
         )
       })
     },
-    getConfig(targetService) {
-      return new Promise((resolve, reject) => {
-        client.getServiceConfig(
-          { namespace: opts.namespace, service: targetService },
-          (err, response) => {
-            // gRPC's NotFound (code 5) is signet's documented "no config
-            // document exists yet" outcome, not a transport/programming
-            // error -- resolve to null so callers (rotate-keys.ts's
-            // pruning step) treat a domain-pending tenant the same
-            // ordinary way patchConfig's own doc comment already frames
-            // it, rather than needing their own NotFound-detection logic.
-            if (err) {
-              if ((err as { code?: number }).code === 5) {
-                resolve(null)
-              } else {
-                reject(err)
-              }
-              return
-            }
-            resolve({ content: response.content, version: response.version })
-          },
-        )
-      })
-    },
   }
 }
 
@@ -211,6 +179,5 @@ export function createNoopSignetAdmin(): SignetAdmin {
   return {
     async pushSecret() {},
     async patchConfig() {},
-    async getConfig() { return null },
   }
 }

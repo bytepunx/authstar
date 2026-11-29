@@ -169,33 +169,32 @@ describe('createSignetAdmin', () => {
     expect(client.syncBundle).toHaveBeenCalledTimes(1)
   })
 
-  it('patchConfig and getConfig reuse the same dialed client as pushSecret -- one dial, not one per method', async () => {
+  it('patchConfig reuses the same dialed client as pushSecret -- one dial, not one per method', async () => {
     const client = fakeGitOpsClient()
     vi.mocked(dialWorkloadGitOps).mockResolvedValue({ client: client as never, close: vi.fn() })
 
     const admin = await createSignetAdmin(opts)
+    await admin.pushSecret('portcullis', 'tenant-acme-session-key', 'pem')
     await admin.patchConfig('portcullis', [])
-    const config = await admin.getConfig('portcullis')
 
     expect(dialWorkloadGitOps).toHaveBeenCalledTimes(1)
     expect(client.patchServiceConfig).toHaveBeenCalledWith(
       { namespace: opts.namespace, service: 'portcullis', operations: [] },
       expect.any(Function),
     )
-    expect(client.getServiceConfig).toHaveBeenCalledWith(
-      { namespace: opts.namespace, service: 'portcullis' },
-      expect.any(Function),
-    )
-    expect(config).toEqual({ content: { generations: [1] }, version: 3 })
   })
 
-  it('getConfig resolves null on signetd NotFound (code 5), unaffected by the dial-path change', async () => {
+  // I-0025: signet refuses GetServiceConfig on the workload listener this
+  // client dials, so tower's client offers no read at all (ADR 0116).
+  it('offers no config read and never calls GetServiceConfig', async () => {
     const client = fakeGitOpsClient()
-    client.getServiceConfig = vi.fn((_req: unknown, cb: (err: { code: number } | null, response?: unknown) => void) =>
-      cb({ code: 5 }))
     vi.mocked(dialWorkloadGitOps).mockResolvedValue({ client: client as never, close: vi.fn() })
 
     const admin = await createSignetAdmin(opts)
-    await expect(admin.getConfig('portcullis')).resolves.toBeNull()
+    await admin.pushSecret('portcullis', 'tenant-acme-session-key', 'pem')
+    await admin.patchConfig('portcullis', [])
+
+    expect(Object.keys(admin).sort()).toEqual(['patchConfig', 'pushSecret'])
+    expect(client.getServiceConfig).not.toHaveBeenCalled()
   })
 })

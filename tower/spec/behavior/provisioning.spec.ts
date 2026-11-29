@@ -40,10 +40,11 @@ const provisioningConfig: ProvisioningConfig = {
 
 async function buildProvisioningApp(config: ProvisioningConfig = provisioningConfig) {
   const consequent = await buildInMemoryConsequent()
-  // As signet behaves for tower live: RFC 6902 adds, an existing portcullis
-  // document, and GetServiceConfig refused on the workload listener (S-0017).
+  // As signet behaves for tower live: RFC 6902 adds and an existing
+  // portcullis document. The fake, like tower's client, has no config read:
+  // signet refuses GetServiceConfig on the workload listener (I-0025).
   const signetAdmin = createSpySignetAdmin({
-    strictAdd: true, refuseGetConfig: true, documents: { portcullis: { tenants: {} } },
+    strictAdd: true, documents: { portcullis: { tenants: {} } },
   })
   const publisher = createSpyPublisher()
   // A real keypair, private half retained here (never by `app` itself
@@ -333,6 +334,36 @@ describe('POST /tenants -- provisioning', () => {
 
     expect(response.statusCode).toBe(201)
     await selfServiceApp.close()
+  })
+
+  // Provisioning writes identity-hash generation 1 with version 1. A prune
+  // that read `version` as a Unix time dropped it on the first rotation,
+  // inside its retention window; retention is judged by `effectiveFrom`
+  // (ADR 0116).
+  it('an identity-hash rotation right after provisioning keeps generation 1', async () => {
+    const created = await app.inject({
+      method: 'POST',
+      url: '/tenants',
+      headers: { authorization: 'Bearer op-secret' },
+      payload: { slug: 'acme', name: 'Acme', domain: 'acme.io', adminEmail: 'admin@acme.test' },
+    })
+    expect(created.statusCode).toBe(201)
+
+    const rotated = await app.inject({
+      method: 'POST',
+      url: '/operator/tenants/acme/rotate-keys',
+      headers: { authorization: 'Bearer op-secret' },
+      payload: { keys: ['identity-hash'] },
+    })
+
+    expect(rotated.statusCode).toBe(200)
+    expect(rotated.json().failed).toEqual([])
+    const config = signetAdmin.peekConfig('portcullis') as { tenants: { acme: { identityHashKeyGenerations: Array<{ version: number }> } } }
+    const versions = config.tenants.acme.identityHashKeyGenerations.map((g) => g.version)
+    expect(versions).toHaveLength(2)
+    expect(versions[0]).toBe(1)
+    const tenant = (await consequent.fetch('tenant', 'acme'))!.state as unknown as TenantState
+    expect(tenant.keyGenerations.identityHashKeyGenerations.map((g) => g.version)).toEqual(versions)
   })
 })
 

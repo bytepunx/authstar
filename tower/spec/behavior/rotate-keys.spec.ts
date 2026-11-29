@@ -6,6 +6,8 @@ import buildApp from '../../src/lib/build-app.js'
 import buildInMemoryConsequent from '../lib/in-memory-consequent.js'
 import { createSpySignetAdmin } from '../lib/fakes.js'
 import type { ProvisioningConfig } from '../../src/routes/provisioning.js'
+import type { ConsequentApi } from '../../src/lib/consequent-types.js'
+import type { KeyGeneration, KeyGenerationsField, TenantState } from '../../src/actors/tenant_actor.js'
 
 // Behavior tier for `POST /operator/tenants/{tenantSlug}/rotate-keys`
 // (ADR 0080/0088, design/stories/tower/011). `signetAdmin` is the spy fake
@@ -22,10 +24,12 @@ const provisioningConfig: ProvisioningConfig = {
 
 describe('POST /operator/tenants/:tenantSlug/rotate-keys', () => {
   let app: FastifyInstance
+  let consequent: ConsequentApi
   let signetAdmin: ReturnType<typeof createSpySignetAdmin>
 
   beforeEach(async () => {
-    const consequent = await buildInMemoryConsequent()
+    consequent = await buildInMemoryConsequent()
+    await consequent.handle('acme', 'tenant.create', { slug: 'acme', name: 'Acme', cookieDomain: 'acme.authstar.app', createdBy: 'test' })
     signetAdmin = createSpySignetAdmin()
     // Seeds the tenant document a real provisioning flow would already have
     // created (ADR 0080's version-1 legacy generation baseline) -- appending
@@ -175,100 +179,141 @@ describe('POST /operator/tenants/:tenantSlug/rotate-keys', () => {
     expect(signetAdmin.patchCalls).toHaveLength(3)
   })
 
-  describe('pruning past-retention generations (bytepunx/authstar-tower#2)', () => {
-    it('prunes a session key generation past the tenant cookie.maxAge window, keeping the current one', async () => {
-      const now = Math.floor(Date.now() / 1000)
-      const stale = { version: now - 700_000, effectiveFrom: new Date((now - 700_000) * 1000).toISOString() }
-      const fresh = { version: now - 100, effectiveFrom: new Date((now - 100) * 1000).toISOString() }
-      await signetAdmin.patchConfig('portcullis', [
-        jsonPatchAdd('/tenants/acme/sessionKeyGenerations', [stale, fresh]),
-      ])
-      signetAdmin.patchCalls.length = 0
+  it('records the generation it appended on the tenant', async () => {
+    const response = await app.inject({
+      method: 'POST',
+      url: '/operator/tenants/acme/rotate-keys',
+      headers: { authorization: 'Bearer op-secret' },
+      payload: { keys: ['session'] },
+    })
 
-      const response = await app.inject({
+    expect(response.statusCode).toBe(200)
+    const [rotated] = response.json().rotated as Array<{ version: number, effectiveFrom: string }>
+    expect(await recorded('sessionKeyGenerations')).toEqual([{ version: rotated.version, effectiveFrom: rotated.effectiveFrom }])
+    expect(await recorded('internalKeyGenerations')).toEqual([])
+  })
+
+  // Tower never reads portcullis's config (I-0025, ADR 0116): the prune
+  // cases seed the tenant's record and the fake's document alike, as tower
+  // would have written them, and read the document back with peekConfig.
+  describe('pruning past-retention generations from the tenant record (ADR 0116)', () => {
+    const at = (secondsAgo: number) => new Date(Date.now() - secondsAgo * 1000).toISOString()
+
+    async function seed(field: KeyGenerationsField, generations: KeyGeneration[], document: KeyGeneration[] = generations) {
+      for (const generation of generations) {
+        await consequent.handle('acme', 'tenant.record-key-generation', { field, ...generation })
+      }
+      await signetAdmin.patchConfig('portcullis', [jsonPatchAdd(`/tenants/acme/${field}`, document)])
+      signetAdmin.patchCalls.length = 0
+    }
+
+    async function rotate(key: string) {
+      return app.inject({
         method: 'POST',
         url: '/operator/tenants/acme/rotate-keys',
         headers: { authorization: 'Bearer op-secret' },
-        payload: { keys: ['session'] },
+        payload: { keys: [key] },
       })
+    }
+
+    function documentGenerations(field: KeyGenerationsField): KeyGeneration[] {
+      const config = signetAdmin.peekConfig('portcullis') as { tenants: { acme: Record<string, KeyGeneration[]> } }
+      return config.tenants.acme[field]
+    }
+
+    // I-0025: the old prune read portcullis's config with GetServiceConfig,
+    // which signet refuses on the workload listener, so no rotation ever
+    // pruned. The fake, like signet there, offers no read.
+    it('prunes a recorded stale generation with no config read', async () => {
+      expect('getConfig' in signetAdmin).toBe(false)
+      const stale = { version: 100, effectiveFrom: at(1_400_000) }
+      const superseding = { version: 200, effectiveFrom: at(700_000) }
+      await seed('sessionKeyGenerations', [stale, superseding])
+
+      const response = await rotate('session')
 
       expect(response.statusCode).toBe(200)
       // One patch for the rotation's own append, a second for the prune's test+remove.
       expect(signetAdmin.patchCalls).toHaveLength(2)
       const prunePatch = signetAdmin.patchCalls[1]
       expect(prunePatch.operations.map((op) => op.op)).toEqual(['test', 'remove'])
-      expect(prunePatch.operations[0].path).toBe('/tenants/acme/sessionKeyGenerations/0')
+      expect(prunePatch.operations[0]).toMatchObject({ path: '/tenants/acme/sessionKeyGenerations/0', value: stale })
 
-      const config = await signetAdmin.getConfig('portcullis')
-      const generations = (config!.content as { tenants: { acme: { sessionKeyGenerations: Array<{ version: number }> } } })
-        .tenants.acme.sessionKeyGenerations
-      expect(generations).toHaveLength(2) // "fresh" plus the just-rotated generation
-      expect(generations.some((g) => g.version === stale.version)).toBe(false)
-      expect(generations.some((g) => g.version === fresh.version)).toBe(true)
+      const [rotated] = response.json().rotated as KeyGeneration[]
+      const expected = [superseding, { version: rotated.version, effectiveFrom: rotated.effectiveFrom }]
+      expect(documentGenerations('sessionKeyGenerations')).toEqual(expected)
+      expect(await recorded('sessionKeyGenerations')).toEqual(expected)
     })
 
-    it('never prunes the current (highest-version) generation, regardless of age', async () => {
-      const now = Math.floor(Date.now() / 1000)
-      const ancient = { version: now - 10_000_000, effectiveFrom: new Date((now - 10_000_000) * 1000).toISOString() }
-      await signetAdmin.patchConfig('portcullis', [
-        jsonPatchAdd('/tenants/acme/sessionKeyGenerations', [ancient]),
-      ])
-      signetAdmin.patchCalls.length = 0
+    it('judges retention by when the next generation took effect, not by a generation\'s own age or version', async () => {
+      // Old and with a tiny version, but superseded only 100s ago: a cookie
+      // signed under it a moment before then must still verify.
+      const superseded = { version: 1, effectiveFrom: at(10_000_000) }
+      const current = { version: 2, effectiveFrom: at(100) }
+      await seed('sessionKeyGenerations', [superseded, current])
 
-      // Rotating internal keys shouldn't touch the session generations array at all.
-      const response = await app.inject({
-        method: 'POST',
-        url: '/operator/tenants/acme/rotate-keys',
-        headers: { authorization: 'Bearer op-secret' },
-        payload: { keys: ['internal'] },
-      })
+      const response = await rotate('session')
 
       expect(response.statusCode).toBe(200)
-      const config = await signetAdmin.getConfig('portcullis')
-      const generations = (config!.content as { tenants: { acme: { sessionKeyGenerations: Array<{ version: number }> } } })
-        .tenants.acme.sessionKeyGenerations
-      // Untouched: the ancient session generation is still the sole (and thus
-      // current, highest-version) entry in its own array, never pruned by an
-      // unrelated internal-key rotation.
-      expect(generations).toEqual([ancient])
+      expect(signetAdmin.patchCalls).toHaveLength(1)
+      expect(documentGenerations('sessionKeyGenerations').slice(0, 2)).toEqual([superseded, current])
+      expect(await recorded('sessionKeyGenerations')).toHaveLength(3)
+    })
+
+    it('never prunes the current generation, regardless of age', async () => {
+      const ancient = { version: 1, effectiveFrom: at(10_000_000) }
+      await seed('sessionKeyGenerations', [ancient])
+
+      // Rotating internal keys doesn't touch the session generations at all.
+      const response = await rotate('internal')
+
+      expect(response.statusCode).toBe(200)
+      expect(documentGenerations('sessionKeyGenerations')).toEqual([ancient])
+      expect(await recorded('sessionKeyGenerations')).toEqual([ancient])
     })
 
     it('prunes internal key generations using the fixed 300s window, ignoring a much larger cookie.maxAge', async () => {
-      const now = Math.floor(Date.now() / 1000)
-      const stale = { version: now - 400, effectiveFrom: new Date((now - 400) * 1000).toISOString() }
-      await signetAdmin.patchConfig('portcullis', [
-        jsonPatchAdd('/tenants/acme/cookie', { maxAge: 999_999_999 }),
-        jsonPatchAdd('/tenants/acme/internalKeyGenerations', [stale]),
-      ])
-      signetAdmin.patchCalls.length = 0
+      await consequent.handle('acme', 'tenant.update', { cookie: { maxAge: 999_999_999 } })
+      const stale = { version: 100, effectiveFrom: at(1_000) }
+      const superseding = { version: 200, effectiveFrom: at(400) }
+      await seed('internalKeyGenerations', [stale, superseding])
 
-      const response = await app.inject({
-        method: 'POST',
-        url: '/operator/tenants/acme/rotate-keys',
-        headers: { authorization: 'Bearer op-secret' },
-        payload: { keys: ['internal'] },
-      })
+      const response = await rotate('internal')
 
       expect(response.statusCode).toBe(200)
       expect(signetAdmin.patchCalls).toHaveLength(2)
+      expect(documentGenerations('internalKeyGenerations').map((g) => g.version)).not.toContain(stale.version)
+      expect((await recorded('internalKeyGenerations')).map((g) => g.version)).not.toContain(stale.version)
+      expect(documentGenerations('internalKeyGenerations')).toHaveLength(2)
+    })
 
-      const config = await signetAdmin.getConfig('portcullis')
-      const generations = (config!.content as { tenants: { acme: { internalKeyGenerations: Array<{ version: number }> } } })
-        .tenants.acme.internalKeyGenerations
-      expect(generations).toHaveLength(1) // only the just-rotated generation remains
-      expect(generations.some((g) => g.version === stale.version)).toBe(false)
+    it('leaves the document and the record as they were when the document differs from the record', async () => {
+      const stale = { version: 100, effectiveFrom: at(1_400_000) }
+      const superseding = { version: 200, effectiveFrom: at(700_000) }
+      // A generation tower did not write sits where the record expects `stale`.
+      const foreign = { version: 50, effectiveFrom: at(1_500_000) }
+      await seed('sessionKeyGenerations', [stale, superseding], [foreign, superseding])
+
+      const response = await rotate('session')
+
+      // The rotation itself succeeded; only its prune failed, and was logged.
+      expect(response.statusCode).toBe(200)
+      expect(signetAdmin.patchCalls).toHaveLength(1)
+      const [rotated] = response.json().rotated as KeyGeneration[]
+      const appended = { version: rotated.version, effectiveFrom: rotated.effectiveFrom }
+      expect(documentGenerations('sessionKeyGenerations')).toEqual([foreign, superseding, appended])
+      expect(await recorded('sessionKeyGenerations')).toEqual([stale, superseding, appended])
     })
 
     it('does not issue a second patch when nothing is stale', async () => {
-      const response = await app.inject({
-        method: 'POST',
-        url: '/operator/tenants/acme/rotate-keys',
-        headers: { authorization: 'Bearer op-secret' },
-        payload: { keys: ['identity-hash'] },
-      })
+      const response = await rotate('identity-hash')
 
       expect(response.statusCode).toBe(200)
       expect(signetAdmin.patchCalls).toHaveLength(1)
     })
   })
+
+  async function recorded(field: KeyGenerationsField): Promise<KeyGeneration[]> {
+    return ((await consequent.fetch('tenant', 'acme'))!.state as unknown as TenantState).keyGenerations[field]
+  }
 })

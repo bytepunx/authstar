@@ -726,6 +726,30 @@ own authorization posture exactly rather than inventing a stricter one for this 
   release logs `info` only, a failed release warns without throwing, and the app closes before the
   release.
 
+## Key rotation prunes from tower's record
+
+- **The defect** (I-0025): `POST /operator/tenants/{tenantSlug}/rotate-keys` read portcullis's
+  config with `GetServiceConfig` to decide what to prune. Signet refuses that RPC on the workload
+  listener tower dials, so the read failed, the failure was logged and swallowed, and no rotation
+  ever pruned. The spy fake answered `getConfig` happily, so the behaviour tier never saw it.
+- **The fix** (ADR-0116): tower's signet client (`src/lib/signet-admin.ts`) has no config read.
+  The tenant actor records each key generation tower writes to portcullis's config, and
+  rotate-keys prunes from that record: a generation is past retention once the generation after
+  it took effect longer ago than the window (`cookie.maxAge`, or 300s for internal keys), judged
+  by `effectiveFrom`, never by `version`. Each removal is guarded by a `test`, so a document that
+  differs from the record fails the prune whole and leaves both as they were. The removals name
+  record indices, so an array that also holds a generation tower did not write, such as one from
+  the harness's GitOps file, fails every prune's `test` and keeps all its generations: fail safe,
+  but that array never prunes.
+- **Tests**: the spy fake (`spec/lib/fakes.ts`) has no `getConfig` either, applies `test` by
+  value, and fails the whole patch on a mismatch; assertions read its document with
+  `peekConfig`. `spec/behavior/rotate-keys.spec.ts` seeds the record and the document alike:
+  a recorded stale generation is pruned with no read (the reproduction), a generation superseded
+  inside the window is kept whatever its age, a mismatched document fails the prune and leaves the
+  record alone. `spec/behavior/provisioning.spec.ts` rotates identity-hash right after provisioning
+  and keeps generation 1. `spec/behavior/signet-admin.spec.ts` checks the client never calls
+  `GetServiceConfig`.
+
 ## Health, readiness, and slow requests
 
 - **The stall** (I-0051): after its post-provisioning restart, tower's first

@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyPluginAsync } from 'fastify'
 import { jsonPatchAppend, jsonPatchRemove, jsonPatchTest } from '@bytepunx/signet-client'
 import { randomEcPrivateKeyPem, randomSecret } from '../lib/tenant-keys.js'
 import { isOperatorRequest } from '../lib/operator-auth.js'
+import { recordedKeyGenerations, type KeyGeneration, type KeyGenerationsField, type TenantState } from '../actors/tenant_actor.js'
 
 // `POST /operator/tenants/{tenantSlug}/rotate-keys` -- ADR 0080/0088,
 // design/stories/tower/011-tenant-management-and-key-rotation.md.
@@ -22,23 +23,18 @@ import { isOperatorRequest } from '../lib/operator-auth.js'
 // write with no cross-key transaction.
 //
 // Versioning: each new generation's `version` is a Unix-seconds timestamp,
-// not a read-then-increment counter. This is deliberate, not a shortcut --
-// tower has no signet policy grant to *read* portcullis's current config
-// (only to push/patch it, ADR 0011's elevated GitOps access), and computing
-// "current max + 1" would require reading the existing generations array
-// first (see bytepunx/authstar-tower#1, bytepunx/signet#38). A timestamp is
-// simpler and needs no read at all: it's guaranteed higher than any
-// previously-issued version (clock strictly advances), and `EcKeyGenerations`/
-// `IdentityHashKeys` on the portcullis side only ever compare versions by
-// ordering, never by exact value, so an arbitrary large integer works
-// identically to a small sequential one.
+// not a read-then-increment counter. It is guaranteed higher than any
+// previously-issued version (clock strictly advances), and
+// `EcKeyGenerations`/`IdentityHashKeys` on the portcullis side only ever
+// compare versions by ordering, never by exact value. Retention is never
+// judged by `version` (provisioning writes identity-hash generation 1 with
+// version 1), only by `effectiveFrom`.
 //
 // Pruning generations past their retention window, at rotation time, per
-// ADR 0080 -- this needed a way to read the current array's exact contents
-// first (to remove stale entries by index without guessing), which is what
-// signet's GitOpsService.GetServiceConfig RPC (bytepunx/signet#38,
-// bytepunx/authstar-tower#2) exists for; see `signetAdmin.getConfig`'s own
-// doc comment.
+// ADR 0080/0088. Tower never reads portcullis's config: signet refuses
+// GetServiceConfig on the workload listener tower dials (I-0025). It prunes
+// from the record of the generations it wrote, kept on the tenant actor
+// (ADR 0116).
 
 const rotateKeysParamsSchema = {
   type: 'object',
@@ -76,12 +72,7 @@ interface RotationFailure {
   error: string
 }
 
-interface KeyGeneration {
-  version: number
-  effectiveFrom: string
-}
-
-const GENERATIONS_FIELD: Record<RotatableKey, string> = {
+const GENERATIONS_FIELD: Record<RotatableKey, KeyGenerationsField> = {
   session: 'sessionKeyGenerations',
   internal: 'internalKeyGenerations',
   'identity-hash': 'identityHashKeyGenerations',
@@ -89,48 +80,47 @@ const GENERATIONS_FIELD: Record<RotatableKey, string> = {
 
 // Internal keys have no cookie -- ADR 0088's fixed 300s buffer (60s token TTL
 // plus clock skew), not a config-derived value. Session/identity-hash
-// retention instead follows the tenant's own cookie.maxAge (ADR 0080),
-// falling back to the 604800s (7-day) default portcullis itself uses when a
-// tenant hasn't set one explicitly.
+// retention instead follows the tenant's own cookie.maxAge (ADR 0080/0028).
 const INTERNAL_KEY_RETENTION_SECONDS = 300
-const DEFAULT_COOKIE_MAX_AGE_SECONDS = 604_800
 
-function retentionSecondsFor(key: RotatableKey, tenant: Record<string, unknown> | undefined): number {
+function retentionSecondsFor(key: RotatableKey, tenant: TenantState): number {
   if (key === 'internal') return INTERNAL_KEY_RETENTION_SECONDS
-  const maxAge = (tenant?.cookie as { maxAge?: number } | undefined)?.maxAge
-  return typeof maxAge === 'number' ? maxAge : DEFAULT_COOKIE_MAX_AGE_SECONDS
+  return tenant.cookie.maxAge
 }
 
-// Removes generations past their retention window -- never the current
-// (highest-version) generation, regardless of age, since that's the one
-// actively signing/verifying. Each removal is paired with a `test` (RFC
-// 6902 section 4.6) against the exact snapshot `getConfig` just read: if
-// the live document has since diverged (a concurrent rotation elsewhere
-// changed this same array), the whole patch fails atomically instead of
-// removing the wrong index -- safer than silently corrupting the array,
-// and the next rotation's prune pass will simply retry against a fresh
-// read. Removed in descending index order so earlier indices stay valid
-// as later ones are spliced out.
-async function pruneStaleGenerations(app: FastifyInstance, tenantSlug: string, key: RotatableKey, currentVersion: number): Promise<void> {
-  const config = await app.signetAdmin.getConfig('portcullis')
-  if (!config) return // domain-pending tenant (ADR 0093) -- nothing provisioned to prune yet
+async function fetchTenant(app: FastifyInstance, tenantSlug: string): Promise<TenantState | null> {
+  const instance = await app.consequent.fetch('tenant', tenantSlug)
+  const state = instance?.state as unknown as TenantState | undefined
+  return state?.createdAt ? state : null
+}
 
-  const content = config.content as { tenants?: Record<string, Record<string, unknown>> }
-  const tenant = content.tenants?.[tenantSlug]
-  const field = GENERATIONS_FIELD[key]
-  const generations = (tenant?.[field] as KeyGeneration[] | undefined) ?? []
-  if (generations.length === 0) return
-
-  const currentMaxVersion = Math.max(currentVersion, ...generations.map((generation) => generation.version))
-  const cutoff = currentVersion - retentionSecondsFor(key, tenant)
-  const stale = generations
+// The recorded generations past their retention window, with their index in
+// the record. A generation is past retention once the generation after it
+// took effect longer ago than the window (ADR 0116): until then a cookie or
+// token signed under it may still be presented. The last (current)
+// generation has none after it, so it is never pruned.
+function staleGenerations(generations: KeyGeneration[], retentionSeconds: number, nowMs: number): Array<{ generation: KeyGeneration, index: number }> {
+  const cutoffMs = nowMs - retentionSeconds * 1000
+  return generations
     .map((generation, index) => ({ generation, index }))
-    .filter(({ generation }) => generation.version !== currentMaxVersion && generation.version < cutoff)
-    .sort((a, b) => b.index - a.index)
+    .filter(({ index }) => index < generations.length - 1 && Date.parse(generations[index + 1].effectiveFrom) < cutoffMs)
+}
 
+// Removes the recorded generations past their retention window. Each removal
+// is paired with a `test` (RFC 6902 section 4.6) of the generation the record
+// holds at that index: if portcullis's document differs from the record (a
+// generation tower did not write, or a concurrent change), the whole patch
+// fails atomically and the record is left as it was, instead of removing the
+// wrong index. Removed in descending index order so earlier indices stay
+// valid as later ones are spliced out. The record follows only once signet
+// accepted the patch.
+async function pruneStaleGenerations(app: FastifyInstance, tenant: TenantState, key: RotatableKey): Promise<void> {
+  const field = GENERATIONS_FIELD[key]
+  const stale = staleGenerations(recordedKeyGenerations(tenant, field), retentionSecondsFor(key, tenant), Date.now())
+    .sort((a, b) => b.index - a.index)
   if (stale.length === 0) return
 
-  const path = `/tenants/${tenantSlug}/${field}`
+  const path = `/tenants/${tenant.slug}/${field}`
   await app.signetAdmin.patchConfig(
     'portcullis',
     stale.flatMap(({ generation, index }) => [
@@ -138,6 +128,10 @@ async function pruneStaleGenerations(app: FastifyInstance, tenantSlug: string, k
       jsonPatchRemove(`${path}/${index}`),
     ]),
   )
+  await app.consequent.handle(tenant.slug, 'tenant.prune-key-generations', {
+    field,
+    versions: stale.map(({ generation }) => generation.version),
+  })
 }
 
 async function rotateOne(app: FastifyInstance, tenantSlug: string, key: RotatableKey): Promise<RotationResult> {
@@ -165,13 +159,24 @@ async function rotateOne(app: FastifyInstance, tenantSlug: string, key: Rotatabl
       break
   }
 
+  // A tenant tower never created has no actor to record on; its rotation
+  // still goes to signet, but nothing is recorded and nothing pruned.
+  const tenant = await fetchTenant(app, tenantSlug)
+  if (!tenant) return { key, version, effectiveFrom }
+
+  // Recorded only once the append succeeded, so the record never names a
+  // generation portcullis does not hold.
+  await app.consequent.handle(tenantSlug, 'tenant.record-key-generation', {
+    field: GENERATIONS_FIELD[key], version, effectiveFrom,
+  })
+
   // Pruning is a follow-up cleanup step on an already-succeeded rotation --
-  // the new key is live either way, so a prune failure (e.g. a concurrent
-  // rotation's `test` guard tripping) is logged and swallowed rather than
-  // reported as a rotation failure; the next rotation's prune pass will
-  // simply retry against a fresh read.
+  // the new key is live either way, so a prune failure (e.g. the `test`
+  // guard tripping on a document that differs from the record) is logged
+  // and swallowed rather than reported as a rotation failure.
   try {
-    await pruneStaleGenerations(app, tenantSlug, key, version)
+    const recorded = await fetchTenant(app, tenantSlug)
+    if (recorded) await pruneStaleGenerations(app, recorded, key)
   } catch (err) {
     app.log.error({ err, tenantSlug, key }, 'pruning past-retention key generations failed')
   }
