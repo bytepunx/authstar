@@ -54,6 +54,10 @@ export interface BuildAppOptions {
   // How long a request runs before it logs as slow (`lib/slow-request-log.ts`);
   // defaults to `SLOW_REQUEST_THRESHOLD_MS`. Tests shorten it.
   slowRequestThresholdMs?: number
+  // How long each consequent call on the webhook path may run before the
+  // webhook answers 500 (`lib/bounded-handle.ts`, I-0056); defaults to
+  // `CONSEQUENT_CALL_TIMEOUT_MS`. Tests shorten it.
+  consequentTimeoutMs?: number
 }
 
 // A single place to assemble the fastify instance so behavior/e2e/integration
@@ -120,7 +124,7 @@ export default async function buildApp(options: BuildAppOptions): Promise<Fastif
   await app.register(registerCheckoutSessionRoutes)
   await app.register(registerPortalSessionRoutes)
   await app.register(registerBillingReadRoutes)
-  await app.register(registerWebhookRoutes)
+  await app.register(registerWebhookRoutes, { consequentTimeoutMs: options.consequentTimeoutMs })
   await app.register(registerTrialRoutes)
   await app.register(registerCouponRoutes)
   await app.register(registerUsageRoutes)

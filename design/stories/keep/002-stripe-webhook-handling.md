@@ -1,6 +1,6 @@
 ---
 title: "Story 002: Stripe Webhook Handling"
-updated: 2026-11-10
+updated: 2026-11-29
 status: draft
 ---
 # Story 002 — Stripe Webhook Handling
@@ -92,6 +92,12 @@ loosely. Resolved here as **both, serving different purposes**, not alternatives
       publishes nothing.
 - [ ] The id is recorded only after its handler succeeds, so an event whose handler failed runs
       again when Stripe redelivers it.
+- [ ] Each consequent command on the webhook path, the entitlement sequence's increment included,
+      waits at most 10 s. If one has not settled by then, it is abandoned and the webhook answers
+      500, and keep logs one error naming the actor type and the command. Stripe then redelivers
+      the event. It was not recorded, so its handler runs again, and a subscription keep already
+      records publishes nothing a second time. Before this bound, such a call left the webhook
+      unanswered until portcullis gave up with a 502 (I-0056, I-0059).
 
 ---
 

@@ -1,7 +1,13 @@
 import type { ConsequentApi } from './consequent-types.js'
 import type { EntitlementScope, SequenceProvider } from './entitlement-publisher.js'
 import { scopeKey } from './entitlement-publisher.js'
+import { CONSEQUENT_CALL_TIMEOUT_MS, handleWithin } from './bounded-handle.js'
 import type { EntitlementSequenceState } from '../actors/entitlement_sequence_actor.js'
+
+/** Options for the consequent-backed sequence provider: the bound on each increment. */
+export interface ConsequentSequenceProviderOptions {
+  timeoutMs?: number
+}
 
 // The real, durable `SequenceProvider` (ADR 0031's ordering-defense
 // tooling needs sequence numbers to survive a restart, not reset to zero)
@@ -43,7 +49,12 @@ import type { EntitlementSequenceState } from '../actors/entitlement_sequence_ac
 // "maybe missed a message, re-fetch full state to be sure," not as a fatal
 // error -- a rare cross-replica double-issued number degrades to the same
 // tolerated case, not a new failure mode.
-export function createConsequentSequenceProvider(consequent: ConsequentApi): SequenceProvider {
+//
+// Each increment waits at most `timeoutMs` (I-0056, I-0059): a call that
+// never settles rejects, which fails its caller and releases the key's
+// chain, so one hung increment cannot block every later grant for the scope.
+export function createConsequentSequenceProvider(consequent: ConsequentApi, options: ConsequentSequenceProviderOptions = {}): SequenceProvider {
+  const timeoutMs = options.timeoutMs ?? CONSEQUENT_CALL_TIMEOUT_MS
   const chains = new Map<string, Promise<unknown>>()
 
   function runExclusive<T>(key: string, fn: () => Promise<T>): Promise<T> {
@@ -57,7 +68,7 @@ export function createConsequentSequenceProvider(consequent: ConsequentApi): Seq
     next(tenant: string, scope: EntitlementScope): Promise<number> {
       const key = `${tenant}:${scopeKey(scope)}`
       return runExclusive(key, async () => {
-        const results = await consequent.handle(key, 'entitlementSequence.increment', {})
+        const results = await handleWithin(consequent, timeoutMs, key, 'entitlementSequence.increment', {})
         const result = results[0]
         if (!result || result.rejected) {
           throw new Error(`failed to increment entitlement sequence for ${key}`)
