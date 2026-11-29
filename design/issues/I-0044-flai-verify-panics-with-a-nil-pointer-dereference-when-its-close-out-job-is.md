@@ -2,12 +2,12 @@
 id: I-0044
 title: flai verify panics with a nil pointer dereference when its close-out job is terminated mid-tier
 class: defect
-status: open
+status: closed
 count: 1
 cost: 10m
 first_reported: 2026-11-18T13:22:39Z
 last_reported: 2026-11-18T13:22:39Z
-updated: 2026-11-21T17:43:51Z
+updated: 2026-11-29T08:09:26Z
 ---
 
 # I-0044 flai verify panics with a nil pointer dereference when its close-out job is terminated mid-tier
@@ -24,3 +24,4 @@ S-0027's close-out job S-0027-20261118T131916Z, at e215949, was terminated at 13
 ## Remediation
 
 Story S-0044 remediates this issue, created from it at 2026-11-21T17:43:51Z.
+Closed 2026-11-29T08:09:26Z: Transferred to the system-flow project on 2026-11-29 as its I-0430, with draft story S-0861, carrying this issue's instances. The defect is in flai, so it is fixed there, not here. It is the same panic as I-0036.
