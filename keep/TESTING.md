@@ -588,6 +588,17 @@ consequent, both make a second id that sorts after the first; both cases fail on
 `spec/lib/monotonic-clock.ts`, a vitest setup file named in `vitest.config.ts`, stays only to keep
 ids ordered by wall time in specs that compare them; it no longer guards against a throw.
 
+## Restart supervisor
+
+- The image's `CMD` is `dist/restart-supervisor.js` (`src/restart-supervisor.ts`), which runs
+  `dist/server.js` as a child. The restart branch of `server.ts` exits with `RESTART_EXIT_CODE` (75),
+  and the supervisor starts the server again at once, so a signet restart never ends the container
+  and the kubelet never backs off a second one within minutes (I-0041). Any other exit ends the
+  container with the server's code, and SIGTERM and SIGINT go on to the server.
+- `spec/behavior/restart-supervisor.spec.ts` (10) drives `superviseServer`
+  (`src/lib/restart-supervisor.ts`) over fake children. The module and spec are copied from
+  tower's, which [tower's TESTING.md](../tower/TESTING.md) describes under "Restart supervisor".
+
 ## A related, non-bug design quirk worth knowing
 
 `scope` (`{ account: string } | { tenant: string }`) appears in several actors' `searchableBy`

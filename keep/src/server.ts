@@ -15,7 +15,7 @@ import { createAmqpEntitlementPublisher, ENTITLEMENT_EXCHANGE } from './lib/amqp
 import { createConsequentSequenceProvider } from './lib/consequent-sequence-provider.js'
 import { createSecretHasher } from './lib/hash.js'
 import { requireBundleSecret } from './lib/bundle-secrets.js'
-import { shutDownForRestart } from './lib/restart-on-bundle-change.js'
+import { RESTART_EXIT_CODE, shutDownForRestart } from './lib/restart-on-bundle-change.js'
 
 // ADR 0047's periodic safety-net re-run interval for the role-reference
 // backfill (`role-reference-backfill.ts`'s `refreshAll`) -- re-checks every
@@ -32,8 +32,9 @@ const ROLE_REFERENCE_REFRESH_INTERVAL_MS = 5 * 60_000
 // portcullis's live-validated Rust bootstrap): no config files, no static
 // env-var configuration beyond the handful of bootstrap coordinates signet
 // itself needs to be dialed at all, no hot-reload -- a bundle change
-// triggers a clean process exit and lets Kubernetes restart into a fresh
-// fetch.
+// triggers a process exit with RESTART_EXIT_CODE, and the restart supervisor
+// (`restart-supervisor.ts`, the image's entrypoint) starts this file again
+// into a fresh fetch.
 //
 // NOT LIVE-VALIDATED in this pass -- no `kluster up --profile authstar`
 // cluster was exercised against this file (see TESTING.md and this
@@ -219,12 +220,14 @@ async function main(): Promise<void> {
   let closePromise: Promise<void> | undefined
   const closeOnce = (): Promise<void> => (closePromise ??= app.close())
 
+  let exitCode = 0
   await Promise.race([
     waitForRestart(workload.client, namespace, service, 30, 10_000, { signal: controller.signal })
       .then(async (lock) => {
-        app.log.info('signet bundle changed -- acquired restart lock, shutting down for Kubernetes to restart')
+        app.log.info('signet bundle changed -- acquired restart lock, shutting down for the restart supervisor to start keep again')
         // Bounded: signet never ends a half-closed lock stream (I-0039).
         await shutDownForRestart({ close: closeOnce, lock, log: app.log })
+        exitCode = RESTART_EXIT_CODE
       })
       .catch((err) => {
         if (controller.signal.aborted) return // expected: our own shutdown aborted the wait
@@ -241,7 +244,7 @@ async function main(): Promise<void> {
   await amqpChannel.close()
   await amqpConnection.close()
   workload.close()
-  process.exit(0)
+  process.exit(exitCode)
 }
 
 main().catch((err) => {
