@@ -2,12 +2,12 @@
 id: I-0022
 title: Recording an issue grows a story's claim to the generated design/issues/summary.md, so every open story's agent is woken to agree who changes it first
 class: efficiency
-status: open
+status: closed
 count: 1
 cost: 10m
 first_reported: 2026-11-10T05:25:13Z
 last_reported: 2026-11-10T05:25:13Z
-updated: 2026-11-27T23:56:27Z
+updated: 2026-11-29T08:09:27Z
 ---
 
 # I-0022 Recording an issue grows a story's claim to the generated design/issues/summary.md, so every open story's agent is woken to agree who changes it first
@@ -24,3 +24,4 @@ S-0007 bumped I-0010 with `issue_bump --commit`, which added `design/issues/summ
 ## Remediation
 
 Story S-0051 remediates this issue, created from it at 2026-11-27T23:56:27Z.
+Closed 2026-11-29T08:09:27Z: Transferred to the system-flow project on 2026-11-29 as its I-0432, with draft story S-0863, carrying this issue's instances. The defect is in flai, so it is fixed there, not here. Until then, flai shared add design/issues stops the overlap in this project.
