@@ -2,12 +2,12 @@
 id: I-0036
 title: "flai verify panics with a nil pointer dereference at cmd/verify.go:314 when its close-out job is interrupted"
 class: defect
-status: open
+status: closed
 count: 1
 cost: 8m
 first_reported: 2026-11-14T18:19:15Z
 last_reported: 2026-11-14T18:19:15Z
-updated: 2026-11-15T07:27:56Z
+updated: 2026-11-29T08:09:26Z
 ---
 
 # I-0036 flai verify panics with a nil pointer dereference at cmd/verify.go:314 when its close-out job is interrupted
@@ -24,3 +24,4 @@ S-0023's close-out job S-0023-20261114T181250Z, at 3719d6a, was cancelled 6m3s i
 ## Remediation
 
 Story S-0035 remediates this issue, created from it at 2026-11-15T07:27:56Z.
+Closed 2026-11-29T08:09:26Z: Transferred to the system-flow project on 2026-11-29 as its I-0430, with draft story S-0861, carrying this issue's instances. The defect is in flai, so it is fixed there, not here.
