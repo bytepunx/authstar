@@ -3,11 +3,17 @@ id: S-0054
 type: story
 nature: feature
 title: A Rust client crate verifies portcullis's internal JWT, so a Rust upstream need not hand-roll it
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-11-28T04:41:26Z
-updated: 2026-11-29T13:30:19Z
-transitions: []
+updated: 2026-11-29T13:31:09Z
+transitions:
+  - to: ready
+    at: 2026-11-29T13:31:01Z
+    by: alex
+  - to: in-progress
+    at: 2026-11-29T13:31:09Z
+    by: agent-S-0054
 tags: [clients, rust]
 topics: [jwt, documentation]
 touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/claims.rs, clients/rust/src/error.rs, clients/rust/src/verify.rs, clients/rust/src/keys.rs, clients/rust/src/jwks.rs, clients/rust/src/axum.rs, clients/rust/tests/portcullis_tokens.rs, clients/rust/tests/axum_layer.rs, system-flow.yaml, scripts/test.sh, scripts/install.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/README.md, docs/developers/index.md, docs/README.md, design/tech/tech-stack.md, design/system/overview.md]
@@ -32,22 +38,32 @@ usage:
           cache_write: 130204
           cost: 3.0191
     - kind: orchestrator
-      seconds: 110
+      seconds: 119
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 64
-          output: 431
-          cache_read: 2033580
-          cache_write: 282603
-          cost: 2.5059
-draft: true
+          input: 72
+          output: 489
+          cache_read: 2208628
+          cache_write: 326947
+          cost: 2.7395
+cost_of_delay:
+  inputs:
+    time_lost_per_cycle: 15m
+    by: alex
+    at: 2026-11-29T13:30:49Z
+  value: 37.5
+  by: alex
+  at: 2026-11-29T13:30:55Z
 forecast:
   duration: 1h30m
   delivery: 2026-11-29T15:47:00Z
   basis: "Its own forecast of 1h30m; 1st in the pull order with an in-progress limit of 2, behind S-0049."
   by: flai
   at: 2026-11-29T13:30:19Z
+finalized:
+  by: alex
+  at: 2026-11-29T13:30:55Z
 ---
 # S-0054 A Rust client crate verifies portcullis's internal JWT, so a Rust upstream need not hand-roll it
 

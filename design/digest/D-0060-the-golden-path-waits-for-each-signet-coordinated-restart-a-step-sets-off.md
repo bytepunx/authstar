@@ -2,9 +2,9 @@
 id: D-0060
 title: The golden path waits for each signet-coordinated restart a step sets off, through lib.sh's wait_for_signet_restart, before its next step (I-0035, fixed by S-0039)
 kind: cause
-sources: [I-0035, S-0039, I-0030, S-0052, S-0032, S-0029, I-0061]
+sources: [I-0035, S-0039, I-0030, S-0052, S-0032, S-0029, I-0061, S-0042]
 topics: [integration, kluster, testing, signet, tower, herald, keep, shell, portcullis, key-rotation]
-paths: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, integration/README.md, design/issues/I-0035-golden-path-s-login-races-tower-s-restart-after-tenant-provisioning-changes-its.md, design/issues/I-0030-the-golden-path-logs-in-while-tower-s-signet-coordinated-restart-after.md, design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md]
+paths: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, integration/README.md, design/issues/I-0035-golden-path-s-login-races-tower-s-restart-after-tenant-provisioning-changes-its.md, design/issues/I-0030-the-golden-path-logs-in-while-tower-s-signet-coordinated-restart-after.md, design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md, design/adrs/0117-tower-herald-and-keep-run-a-restart-supervisor-as-pid-1-that-starts-the-server.md]
 date: 2026-11-18
 status: active
 absorbed_by: ""
@@ -37,4 +37,6 @@ S-0032 gave the helper that required mode and made step 5 use it (T-0197, I-0027
 
 S-0029 added step 6b, tower's identity-hash rotation for the tenant, which waits for portcullis at the end of the run with the settle window, not the required form, though a rotation always changes portcullis's bundle. Its narrative records under Decisions: "Step 6b's portcullis restart wait keeps the settle window instead of required: live, portcullis began no restart after the rotation though tower logged no error (I-0061). That is about the rotated key reaching portcullis, not I-0025, so S-0029 records it and does not fix it." So step 6b's wait stays in the settle form while I-0061 is open; the story that fixes I-0061 can make it required.
 
-Source: I-0035, S-0039, I-0030, S-0052, S-0032, S-0029 (`wip/archive/agents/S-0029.md` § Decisions), I-0061.
+S-0042 (accepted 2026-11-29) gave tower, herald, and keep a restart supervisor as PID 1 (ADR-0117), so their signet restarts no longer change the pod's name or restart count, the marker above. Its narrative's Decisions: "wait_for_signet_restart ends only on a changed pod name or restart count, which the supervisor never changes, so it would die on step 5's required waits. It now also counts the listening line logged after the restart-lock line." Chronicle and portcullis still restart their containers, so the marker still ends theirs.
+
+Source: I-0035, S-0039, I-0030, S-0052, S-0032, S-0029 (`wip/archive/agents/S-0029.md` § Decisions), I-0061, S-0042 (`wip/archive/agents/S-0042.md` § Decisions).

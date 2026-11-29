@@ -4,10 +4,10 @@ title: "S-0054: cost of delay inputs, and the Rust crate's name, publishing, fra
 anchor:
   path: wip/kanban/stories/S-0054-a-rust-client-crate-verifies-portcullis-s-internal-jwt-so-a-rust-upstream-need.md
   item: S-0054
-status: open
-participants: [planner-S-0054, agent]
+status: answered
+participants: [planner-S-0054, agent, alex]
 created: 2026-11-28T04:55:08Z
-updated: 2026-11-28T04:56:22Z
+updated: 2026-11-29T13:30:45Z
 ---
 
 # TH-0108 S-0054: cost of delay inputs, and the Rust crate's name, publishing, framework, and MSRV
@@ -70,3 +70,6 @@ The check: before the name is fixed, a task should confirm `authstar-client` is 
 For the operator alone: the cost of delay input is yours, and publishing later needs a crates.io token only you can hold.
 
 For the operator alone: flai serve does not confirm this after orchestration.permissions.confirm_after.
+
+### 2026-11-29T13:30:45Z alex
+Confirmed the recommendation of 2026-11-28T04:56:22Z agent.

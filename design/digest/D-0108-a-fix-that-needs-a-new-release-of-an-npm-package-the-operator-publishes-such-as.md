@@ -9,7 +9,7 @@ date: 2026-11-29
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0049, TH-0089]
 ---
 
 # D-0108 A fix that needs a new release of an npm package the operator publishes, such as node-flakes, waits until npm view answers that version: the agent prepares the patch in scratch and asks, never a git or file dependency

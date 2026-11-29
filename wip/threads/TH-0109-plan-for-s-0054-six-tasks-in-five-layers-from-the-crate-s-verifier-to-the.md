@@ -4,10 +4,10 @@ title: "Plan for S-0054: six tasks in five layers, from the crate's verifier to 
 anchor:
   path: wip/kanban/stories/S-0054-a-rust-client-crate-verifies-portcullis-s-internal-jwt-so-a-rust-upstream-need.md
   item: S-0054
-status: open
-participants: [planner-S-0054]
+status: resolved
+participants: [planner-S-0054, alex]
 created: 2026-11-28T04:57:38Z
-updated: 2026-11-28T04:57:38Z
+updated: 2026-11-29T13:31:01Z
 ---
 
 # TH-0109 Plan for S-0054: six tasks in five layers, from the crate's verifier to the developer guide
@@ -49,3 +49,6 @@ Why the order:
 None. The story fits one increment, and its criteria map onto the tasks without a split.
 
 Source: design/conventions/strategic-agents.md § As the planner
+
+### 2026-11-29T13:31:01Z alex
+Resolved.

@@ -3,12 +3,18 @@ id: T-0252
 type: task
 nature: feature
 title: clients/rust's crate verifies an internal JWT against keys the caller supplies and returns typed claims
-status: backlog
+status: in-progress
 parent: S-0054
 owner: bytepunx
 created: 2026-11-28T04:55:21Z
-updated: 2026-11-28T04:57:56Z
-transitions: []
+updated: 2026-11-29T13:31:56Z
+transitions:
+  - to: ready
+    at: 2026-11-29T13:31:56Z
+    by: agent-S-0054
+  - to: in-progress
+    at: 2026-11-29T13:31:56Z
+    by: agent-S-0054
 stream: S-0054
 tags: [clients, rust]
 touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/claims.rs, clients/rust/src/error.rs, clients/rust/src/verify.rs, clients/rust/src/keys.rs]
@@ -36,3 +42,5 @@ This task waits for none: every other task of the story builds on this crate.
 - `flai check --strict` and the markdown lint pass
 
 ## Notes
+
+The name is free on crates.io, checked 2026-11-29: `cargo search authstar-client` listed no crate, and `GET https://crates.io/api/v1/crates/authstar-client` answered 404.

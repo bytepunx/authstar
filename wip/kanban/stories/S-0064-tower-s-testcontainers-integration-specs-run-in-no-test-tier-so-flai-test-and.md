@@ -3,11 +3,14 @@ id: S-0064
 type: story
 nature: improvement
 title: Tower's testcontainers integration specs run in no test tier, so flai test and the close-out never run them
-status: backlog
+status: ready
 owner: alex
 created: 2026-11-28T22:01:16Z
-updated: 2026-11-29T13:30:19Z
-transitions: []
+updated: 2026-11-29T13:31:01Z
+transitions:
+  - to: ready
+    at: 2026-11-29T13:31:01Z
+    by: alex
 tags: [tower]
 topics: [testing, tooling, manifest, integration, node]
 touches: [scripts/integration.sh, system-flow.yaml, scripts/check-integration-tiers.sh, scripts/check-integration-tiers.test.sh, scripts/test.sh, scripts/README.md, tower/TESTING.md, keep/TESTING.md, herald/TESTING.md, chronicle/TESTING.md, lookout/TESTING.md, design/tech/testcontainers.md, design/issues/I-0055-tower-s-testcontainers-integration-specs-run-in-no-test-tier-so-flai-test-and.md, design/issues/summary.md]
@@ -41,7 +44,6 @@ usage:
           cache_read: 1275057
           cache_write: 152487
           cost: 1.5311
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -56,6 +58,9 @@ forecast:
   basis: "Its own forecast of 1h; 2nd in the pull order with an in-progress limit of 2, behind S-0049 and S-0054."
   by: flai
   at: 2026-11-29T13:30:19Z
+finalized:
+  by: alex
+  at: 2026-11-29T13:30:55Z
 ---
 # S-0064 Tower's testcontainers integration specs run in no test tier, so flai test and the close-out never run them
 

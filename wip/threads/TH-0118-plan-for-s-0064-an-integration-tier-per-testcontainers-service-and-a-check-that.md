@@ -4,10 +4,10 @@ title: "Plan for S-0064: an integration tier per testcontainers service, and a c
 anchor:
   path: wip/kanban/stories/S-0064-tower-s-testcontainers-integration-specs-run-in-no-test-tier-so-flai-test-and.md
   item: S-0064
-status: open
-participants: [planner-S-0064]
+status: resolved
+participants: [planner-S-0064, alex]
 created: 2026-11-28T22:12:05Z
-updated: 2026-11-28T22:12:05Z
+updated: 2026-11-29T13:31:01Z
 ---
 
 # TH-0118 Plan for S-0064: an integration tier per testcontainers service, and a check that keeps them in the tiers
@@ -48,3 +48,6 @@ I-0055 asks for "a tier for the Node services' integration specs (Docker needed)
 7. Forecast: flai's 36m is raised to 1h, because each suite runs at least twice. The cost of delay stands at flai's 12.50 USD a week, worked out from the 5m input.
 
 Nothing in this plan waits for an answer. The story stays a draft for you to finalize.
+
+### 2026-11-29T13:31:01Z alex
+Resolved.

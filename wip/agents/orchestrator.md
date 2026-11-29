@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 208.5230
-accrued_seconds: 12246
-tasks_completed: 656
-last_run: 2026-11-29T13:21:21Z
+accrued_cost: 209.2883
+accrued_seconds: 12300
+tasks_completed: 660
+last_run: 2026-11-29T13:32:04Z
 ---
 
 # Orchestrator activity
@@ -4604,6 +4604,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 19
 - Cost: 0.1407 USD, estimated
 
+### 2026-11-29T13:31:12Z
+
+- Summary: release-due S-0042: did not evaluate or publish. system-flow.yaml has no orchestration block, so publish is off by default. The pack's figures: policy judgement, not met, 1 accepted story unreleased, 12.5 USD/week. Releasing is the operator's.
+- Items: S-0042
+- Seconds: 19
+- Cost: 0.3576 USD, estimated
+
+### 2026-11-29T13:31:24Z
+
+- Summary: S-0042 has not been released, and I did not evaluate or publish it, because that is not allowed in this project.
+- Items: none
+- Seconds: 12
+- Cost: 0.0690 USD, estimated
+
+### 2026-11-29T13:31:50Z
+
+- Summary: draft:S-0054: nothing to do. The operator set its cost of delay input (time_lost_per_cycle 15m, value 37.5), finalized it, and moved it to ready; agent-S-0054 has pulled it to in-progress.
+- Items: S-0054
+- Seconds: 9
+- Cost: 0.2336 USD, estimated
+
+### 2026-11-29T13:32:04Z
+
+- Summary: I did nothing for draft:S-0054 because there was nothing left to do. S-0054 is no longer a draft.
+- Items: none
+- Seconds: 14
+- Cost: 0.1051 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -5197,6 +5225,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Needs: none
 
 ### 2026-11-29T12:14:02Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-11-29T13:31:05Z
 
 - Call: `flai manifest get orchestration`
 - Needs: none
