@@ -4,10 +4,10 @@ import { dialWorkload, waitForRestart } from '@bytepunx/signet-client'
 import { initialize as initializePostgresAdapters } from 'consequent-postgres'
 import initializeConsequent from 'consequent'
 import amqplib from 'amqplib'
-import { Pool } from 'pg'
 import pino from 'pino'
 import buildApp from './lib/build-app.js'
 import { createPgContactStore, ensureContactsSchema } from './lib/contact-store.js'
+import { createPgPool } from './lib/pg-pool.js'
 import { createSignetAdmin } from './lib/signet-admin.js'
 import { createAmqpPublisher } from './lib/publisher.js'
 import { createIdGenerator } from './lib/ids.js'
@@ -128,7 +128,9 @@ async function main(): Promise<void> {
 
   const provisioningConfig: ProvisioningConfig = resolveProvisioningConfig(bundle, secrets)
 
-  const pgPool = new Pool({ connectionString: dbConnectionString })
+  // I-0046: a dropped connection is logged at warn, not an unhandled 'error' exit.
+  const pgPoolLog = pino({ level: process.env.LOG_LEVEL ?? 'info' }).child({ component: 'pg-pool' })
+  const pgPool = createPgPool(dbConnectionString, pgPoolLog)
   await ensureContactsSchema(pgPool)
 
   const pgAdapters = initializePostgresAdapters({ connectionString: dbConnectionString })
