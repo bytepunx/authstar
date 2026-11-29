@@ -90,6 +90,37 @@ What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this 
 - No database driver needed — portcullis is stateless by design (ADR 0002), the signet bundle
   lives in memory only.
 
+## authstar-client (Rust client crate)
+
+`clients/rust` (S-0054): the crate a Rust upstream verifies the internal JWT with. Edition
+2021, `rust-version = "1.78"`, not published (`publish = false`). Versions are those
+`clients/rust/Cargo.lock` resolved.
+
+- **JWT**: `jsonwebtoken` 9.3.1, as portcullis signs with it, so the crate verifies ES256 with
+  the same library that mints the token. The protected header's `tenant` is read from the
+  token's first segment with `base64` 0.22.1 and `serde_json`, since `jsonwebtoken::Header`
+  does not hold it. Alternative considered: `josekit` and other JOSE crates, rejected because
+  they add a second JWT implementation beside portcullis's for no case the crate needs.
+- **Serialization**: `serde` 1.0.229 and `serde_json` 1.0.154, for the claims and the JWKS
+  document.
+- **JWKS fetch** (the default `jwks` feature): `reqwest` 0.12.28 with default features off and
+  `rustls-tls` on, so the crate brings no OpenSSL; `tokio` 1.53.3 with only `sync`, for the
+  cache's lock. The caller's runtime drives the fetch; the crate picks none. Alternative
+  considered: `reqwest`'s default `native-tls`, rejected for its system OpenSSL.
+- **axum layer** (the `axum` feature, off by default): `axum` 0.8.8, `tower` 0.5.3, and `http`
+  1.5.0, each with default features off. The layer is plain tower and http; only the extractor
+  needs axum. The crate targets axum 0.8, which spotter uses, though portcullis is on 0.7; a
+  0.7 server can still use the tower layer through `http` 1.
+- **Test-only**: `ring` 0.17.14, to generate ES256 keys in the unit tests; `wiremock` 0.6.4, a
+  local JWKS server for the fetcher's tests; tokio with `macros`, `net`, and `rt`; tower's
+  `util` for `oneshot`; and `authstar-middleware` by path, so the drift tests verify tokens
+  portcullis's own `sign_internal` mints. Cargo drops a path-only dev-dependency when it
+  packages a crate.
+- **Held for the 1.78 floor**: `time` 0.3.36 and `simple_asn1` 0.6.3, under `jsonwebtoken`
+  (later `time` releases need Rust 1.88), and `wiremock` 0.6.4 (0.6.5 is edition 2024, which
+  Rust 1.78 cannot parse). `clients/rust/.cargo/config.toml` asks cargo for MSRV-aware
+  resolution, and CI's `rust-client` job checks the library on 1.78 with `--locked`.
+
 ## tower, keep, herald (Node — event-sourced services)
 
 - **Language**: TypeScript, ESM. Node `>=22` (matches `consequent`'s own engine requirement,

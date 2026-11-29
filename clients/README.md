@@ -73,12 +73,14 @@ helper rather than making every consumer rediscover that fact.
 
 ## Layout
 
-```
+```text
 typescript/
   core/      @bytepunx/authstar-core    -- JWT parsing/verification, framework-agnostic
   fastify/   @bytepunx/authstar-fastify -- Fastify plugin, bundles core's source in
-             (no other language's directories exist yet)
+rust/        authstar-client            -- one crate: verification, JWKS fetch, axum layer as a feature
 ```
+
+No other language has a directory yet.
 
 ## Core, and how framework packages consume it
 
@@ -95,7 +97,75 @@ ecosystem-appropriate, not identical across languages:
   consumers (workers, CLI tools) — framework packages just never depend on that
   published artifact themselves.
 - **Go** (when added): a single module with subpackages needs no bundling trick at all.
-- **Rust / Python / C#** (when added): crates.io/PyPI/NuGet publishing constraints make
-  true local-only linking impractical for a *published* artifact — the idiomatic
-  equivalent there is one published package per language with framework integrations
-  as optional features/extras, rather than N separately-published framework packages.
+- **Rust**: one crate, `authstar-client`, with each framework integration a cargo feature
+  rather than a crate of its own. It is not published to crates.io yet (`publish = false`):
+  an upstream depends on it by git or path. See [Rust](#rust).
+- **Python / C#** (when added): PyPI/NuGet publishing constraints make true local-only
+  linking impractical for a *published* artifact — the idiomatic equivalent there is one
+  published package per language with framework integrations as optional extras, rather
+  than N separately-published framework packages.
+
+## Rust
+
+`authstar-client`, at [`rust/`](rust/), verifies the internal JWT in a Rust upstream. It
+is its own cargo workspace, edition 2021, and needs Rust 1.78 or later. How an upstream
+depends on it, by git or path, is in the
+[application developers guide](../docs/developers/index.md#rust-upstreams).
+
+It treats the token as the TypeScript core does:
+
+- ES256 only, the key chosen by `kid`, `exp` enforced with 5 seconds of leeway, and the
+  protected header's `tenant` checked against the tenant the upstream serves (ADR 0089).
+  Each refusal carries its own `ErrorReason`.
+- `InternalClaims` is a typed struct with every claim above, `tenant` included.
+  `enrichment_status` is `Ok` or `Degraded`: a degraded token verifies and returns its
+  claims for the caller to handle. `roles` and `permissions` are separate fields.
+  `email()` returns `sub`.
+
+Key sources, each a `KeySource`:
+
+- **`JwksKeys`** (the default `jwks` feature) — one fixed JWKS URL,
+  `https://<tenant-host>/.well-known/jwks.json`, as `jwksKeyProvider` is for TypeScript:
+  the right choice for an upstream reached at a tenant's host. It refuses a URL that is
+  not `https://`, caches the keys for up to 10 minutes, and fetches once more on a `kid`
+  it lacks, so a key rotation needs no restart; a 30-second cooldown stops forged `kid`s
+  from fetching on every request. A failed fetch is `KeyResolutionFailed`, never
+  `UnknownKid`. The crate has no per-tenant resolver like `perTenantJwksKeyProvider` yet.
+- **`StaticKeys`** — keys the caller supplies, from a JWKS document: for tests, or to pin
+  keys. With `default-features = false` the crate brings no HTTP client.
+
+`verify_internal_jwt(token, &keys, expected_tenant)` verifies a token directly. The `axum`
+feature, off by default, adds `authstar_client::axum`: `InternalJwtLayer`, a plain
+`tower::Layer` that works on any tower and `http` 1 server, and the `Claims` extractor.
+The layer answers 401, with `WWW-Authenticate: Bearer`, when the `Authorization: Bearer`
+token is missing or does not verify, and 503 when the key source cannot be read. It
+verifies a WebSocket upgrade request as any other. A degraded token reaches the handler:
+
+```rust
+use authstar_client::axum::{Claims, InternalJwtLayer};
+use authstar_client::{EnrichmentStatus, JwksKeys};
+use axum::{routing::get, Router};
+
+async fn me(Claims(claims): Claims) -> String {
+    match claims.enrichment_status {
+        EnrichmentStatus::Ok => format!("{} holds {:?}", claims.email(), claims.roles),
+        EnrichmentStatus::Degraded => format!("{}: roles unavailable", claims.email()),
+    }
+}
+
+#[tokio::main(flavor = "current_thread")]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let keys = JwksKeys::new("https://acme.example.com/.well-known/jwks.json")?;
+    let app = Router::new()
+        .route("/me", get(me))
+        .layer(InternalJwtLayer::new(keys, "acme"));
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:8080").await?;
+    axum::serve(listener, app).await?;
+    Ok(())
+}
+```
+
+This example is the doctest of `rust/src/axum.rs`, so `cargo test --all-features` compiles
+it. The crate's tests verify tokens minted by portcullis's own `sign_internal`, so a claim
+portcullis adds fails them until the crate carries it. Run them with
+`scripts/test.sh clients/rust`.

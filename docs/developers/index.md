@@ -1,6 +1,6 @@
 ---
 title: Application developers guide
-updated: 2026-11-28
+updated: 2026-11-29
 status: draft
 ---
 
@@ -9,6 +9,26 @@ status: draft
 This guide is for developers of an application that a tenant puts behind portcullis, authstar's reverse proxy. Portcullis signs users in, resolves their roles, and forwards each request to your upstream with a short-lived internal JWT. Your upstream verifies that token and decides what the user may do.
 
 How to verify the internal JWT, which claims it carries, and which client library to use is in [`clients/README.md`](../../clients/README.md). This guide does not repeat it.
+
+## Rust upstreams
+
+A Rust upstream verifies the internal JWT with the crate `authstar-client`, at [`clients/rust/`](../../clients/rust/). Its `axum` feature gives a tower layer that verifies the `Authorization: Bearer` token on every request, a WebSocket handshake included, and an extractor that hands the claims to a handler. The example and the cases the crate handles are in [`clients/README.md` § Rust](../../clients/README.md#rust).
+
+The crate is not published to crates.io. Depend on it by git, pinned to a tag or commit so an update is a choice you make:
+
+```toml
+[dependencies]
+authstar-client = { git = "https://github.com/bytepunx/authstar", rev = "<commit>", features = ["axum"] }
+```
+
+Or, with the two repositories checked out side by side, by path:
+
+```toml
+[dependencies]
+authstar-client = { path = "../authstar/clients/rust", features = ["axum"] }
+```
+
+It needs Rust 1.78 or later.
 
 ## WebSockets
 
