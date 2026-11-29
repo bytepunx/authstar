@@ -106,6 +106,18 @@ restart_lock_logged() {
     | grep -qE 'acquired restart lock|restart lock acquired'
 }
 
+# relisten_logged succeeds when the deployment's log since <since> (RFC 3339)
+# holds a server's listening line ("tower listening on :8080 ...") after its
+# restart-lock line. tower, herald, and keep run a restart supervisor as PID 1
+# (I-0041), which starts the server again in the same container, so their
+# restart changes neither the pod's name nor its restart count; this line is
+# what shows the restart ended.
+relisten_logged() {
+  local namespace="$1" deploy="$2" since="$3"
+  kube logs -n "$namespace" -l "app=${deploy}" --all-containers=true --tail=-1 --since-time="$since" 2>/dev/null \
+    | awk '/acquired restart lock|restart lock acquired/ { locked = 1; next } locked && /listening on/ { found = 1 } END { exit !found }'
+}
+
 # wait_for_signet_restart waits for the restart a step set off by changing a
 # workload's signet bundle (I-0035). <marker> is restart_mark's output taken
 # before the step and <since> the time the step began, RFC 3339 in UTC.
@@ -115,8 +127,12 @@ restart_lock_logged() {
 #      fleet-wide, so a workload's restart may begin only after another
 #      workload's has released it; the window covers that.
 #   2. Once it has begun, it waits for SIGNET_RESTART_TIMEOUT_SECONDS (120 by
-#      default) until the marker has changed and every container is Ready,
+#      default) until the restart has ended and every container is Ready,
 #      and dies naming the deployment and its last marker if that never comes.
+#      The restart has ended when the marker has changed, as for portcullis,
+#      whose container exits, or when the log holds a listening line after the
+#      restart-lock line, as for tower, herald, and keep, whose restart
+#      supervisor starts the server again in the same container (I-0041).
 #   3. When no restart begins within the window, the step set none off, as on
 #      a rerun that changes no bundle, and it returns 0.
 # A fifth argument, required, is for a step certain to change the bundle, such
@@ -152,6 +168,10 @@ wait_for_signet_restart() {
     current="$(restart_mark "$namespace" "$deploy")"
     if [[ -n "$current" && "$current" != "$marker" ]] && pods_ready "$namespace" "$deploy"; then
       log "restart wait: ${deploy} restarted and is Ready again ($(( SECONDS - start ))s; ${marker} -> ${current})"
+      return 0
+    fi
+    if relisten_logged "$namespace" "$deploy" "$since" && pods_ready "$namespace" "$deploy"; then
+      log "restart wait: ${deploy} restarted in its container and is Ready again ($(( SECONDS - start ))s; marker ${current})"
       return 0
     fi
     if (( SECONDS - begun >= timeout )); then
