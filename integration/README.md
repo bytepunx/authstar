@@ -414,11 +414,11 @@ Four steps change signet bundles, and each workload whose bundle changes restart
 | 1, provisioning and the tenant's domain | tower, portcullis | step 2's login |
 | 4c, keep's Stripe key through web's billing settings | keep | step 4c's plan mapping and checkout |
 | 5, herald's key rotation | herald, tower | step 5's invite |
-| 6b, tower's identity-hash rotation for the tenant | portcullis | the end of the run, so a rerun starts on a settled portcullis |
+| 6b, tower's identity-hash rotation for the tenant | portcullis | the end of the run, so a rerun starts on a settled portcullis; settle window, since live portcullis began no restart ([I-0061](../design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md)) |
 
 Before the step it takes each workload's restart mark (`restart_mark` in [`scripts/lib.sh`](scripts/lib.sh)): its pod's name and restart count. After it, `wait_for_signet_restart` counts the restart as begun when the mark changes, a container stops being Ready, or the workload logs its restart-lock line. It then waits until the mark has changed and the pod is Ready, and starts the step's port-forwards again where they died. When no restart begins within the settle window, as on a rerun that changes no bundle, it goes on. Each wait logs a `restart wait:` line with its outcome and duration.
 
-Steps 5 and 6b call the wait with a fifth argument, `required`. Every key rotation makes new keys, so it always changes herald's and tower's bundles, and both restarts are certain. A required wait watches for the restart to begin for the timeout, not the settle window, and dies naming the workload and its mark when none begins. Before, the wait went on when tower's restart began late, behind herald's under the fleet-wide lock. The invite then went out encrypted with tower's boot-time key, and herald failed with an OAEP decoding error ([I-0027](../design/issues/I-0027-golden-path-step-5-herald-cannot-decrypt-its-own-invite-after-the-key-rotation.md)). Step 1's waits and `scripts/kluster-deploy.sh`'s keep the settle window.
+Step 5 calls the wait with a fifth argument, `required`. Every key rotation makes new keys, so it always changes herald's and tower's bundles, and both restarts are certain. A required wait watches for the restart to begin for the timeout, not the settle window, and dies naming the workload and its mark when none begins. Before, the wait went on when tower's restart began late, behind herald's under the fleet-wide lock. The invite then went out encrypted with tower's boot-time key, and herald failed with an OAEP decoding error ([I-0027](../design/issues/I-0027-golden-path-step-5-herald-cannot-decrypt-its-own-invite-after-the-key-rotation.md)). Step 1's waits, step 6b's (I-0061), and `scripts/kluster-deploy.sh`'s keep the settle window.
 
 | Variable | Default | What it bounds |
 |----------|---------|----------------|
@@ -753,7 +753,7 @@ After step 6, the scenario rotates the tenant's identity-hash key through tower'
 | The rotation | HTTP `200`, with `identity-hash` among the answer's `rotated` keys |
 | Tower's log since the call | `kubectl logs -l app=tower --since-time=<the call>` holds neither `pruning past-retention key generations failed` nor `GetServiceConfig` |
 
-The first rotation after provisioning prunes nothing, since generation 1 is still inside its retention window, so the log check is what guards against I-0025 coming back. The step rotates identity-hash only: it is the one generations array provisioning writes. The rotation changes portcullis's bundle, so the step waits, `required`, for portcullis's signet-coordinated restart. It is the last step, so no later step runs inside that restart.
+The first rotation after provisioning prunes nothing, since generation 1 is still inside its retention window, so the log check is what guards against I-0025 coming back. The step rotates identity-hash only: it is the one generations array provisioning writes. The rotation changes portcullis's bundle, so the step waits for portcullis's signet-coordinated restart. It is the last step, so no later step runs inside that restart. The wait keeps the settle window rather than `required`: live on S-0029's namespace, portcullis began no restart after the rotation ([I-0061](../design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md)).
 
 ## Not yet done
 
