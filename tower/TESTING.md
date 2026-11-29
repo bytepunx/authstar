@@ -726,6 +726,28 @@ own authorization posture exactly rather than inventing a stricter one for this 
   release logs `info` only, a failed release warns without throwing, and the app closes before the
   release.
 
+## Restart supervisor
+
+- **The back-off** (I-0041): each restart-lock exit ended the container, since `node dist/server.js`
+  was PID 1. The kubelet restarts a container under `restartPolicy: Always`, but backs off from the
+  second exit within 10 minutes, so a second bundle change soon after the first left tower down
+  about 10s longer.
+- **The fix**: the image's `CMD` is `dist/restart-supervisor.js` (`src/restart-supervisor.ts`), which
+  runs `dist/server.js` as a child. The restart branch of `server.ts` exits with
+  `RESTART_EXIT_CODE` (75, from `src/lib/restart-on-bundle-change.ts`), and the supervisor starts
+  the server again at once, logging `info` "server exited for a restart -- starting it again". Each
+  restart is still a fresh process with a fresh bundle fetch (ADR-0004), but the container keeps
+  running and its restart count does not change. Any other exit ends the container with the
+  server's code (128 plus the signal's number when a signal killed it), so a crash still backs off.
+  SIGTERM and SIGINT go on to the server, and the supervisor then exits with its code rather than
+  starting it again. More than `RESTART_LIMIT` (5) restarts within `RESTART_WINDOW_MS` (60s) end
+  the container with 75, leaving a restart loop to the kubelet's back-off.
+- **New tests**: `spec/behavior/restart-supervisor.spec.ts` (10) drives `superviseServer`
+  (`src/lib/restart-supervisor.ts`) over fake children: two restart exits in a row start the server
+  three times and never end the container (the reproduction), a crash, a clean exit, and a kill
+  end it with the right code, a forwarded signal stops the restarts, and the restart limit counts
+  only the restarts within its window.
+
 ## Key rotation prunes from tower's record
 
 - **The defect** (I-0025): `POST /operator/tenants/{tenantSlug}/rotate-keys` read portcullis's

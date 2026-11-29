@@ -35,9 +35,12 @@ COPY --chown=node:node package.json ./
 
 USER node
 EXPOSE 8080
-# Real entrypoint per src/server.ts -- compiles to dist/server.js (tsc mirrors src/'s layout).
-# Listens on PORT (default 8080). Fetches its config/secrets bundle from signet at startup via
+# The restart supervisor (src/restart-supervisor.ts, compiled to dist/restart-supervisor.js) is
+# PID 1. It runs the real server, dist/server.js, as a child and starts it again when it exits
+# for a signet restart, so the container never exits for one and the kubelet never backs off
+# (I-0041); any other exit ends the container with the server's code.
+# The server listens on PORT (default 8080). Fetches its config/secrets bundle from signet at startup via
 # dialWorkload/waitForRestart -- needs SIGNET_WORKLOAD_ADDR, SPIFFE_SOCKET (SPIFFE CSI volume
 # mount), and TRUST_DOMAIN set in the environment; no config/secret values are baked into the
 # image itself.
-CMD ["node", "dist/server.js"]
+CMD ["node", "dist/restart-supervisor.js"]
