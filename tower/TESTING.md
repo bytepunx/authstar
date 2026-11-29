@@ -200,6 +200,9 @@ the erasure cascade. Same three-tier convention as above; new suites:
 - `spec/integration/readiness.integration.spec.ts`: I-0051's stall reproduced against a real
   Postgres, and the readiness check that answers it (see "Health, readiness, and slow requests"
   below).
+- `spec/integration/pg-connection-loss.integration.spec.ts`: I-0046's dropped connection
+  reproduced with `pg_terminate_backend` against `createPgPool` (`src/lib/pg-pool.ts`): the
+  pool logs the drop at `warn` instead of crashing, recovers, and fails a query past its timeout.
 
 **Malformed entitlement scope ([ADR-0109](../design/adrs/0109-entitlement-scopes-are-accounts-and-organizations-the-tenant-scope-is-retired.md))**:
 the entitlement scopes are `{account}` and `{organization}`; the `{tenant}` scope is retired.
