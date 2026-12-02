@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:40:16Z
-updated: 2026-12-02T18:54:03Z
+updated: 2026-12-02T18:54:30Z
 transitions: []
 tags: [hook]
 topics: [release, helm, rabbitmq, node]
@@ -38,10 +38,10 @@ cost_of_delay:
   at: 2026-11-29T13:43:49Z
 forecast:
   duration: 1h
-  delivery: 2026-12-03T06:23:00Z
-  basis: "Its own forecast of 1h; 6th in the pull order with an in-progress limit of 2, behind S-0054, S-0064, S-0065, S-0066, S-0067, S-0068 and S-0069."
+  delivery: 2026-12-03T07:32:00Z
+  basis: "Its own forecast of 1h; 6th in the pull order with an in-progress limit of 2, behind S-0065, S-0066, S-0067, S-0068 and S-0069."
   by: flai
-  at: 2026-12-02T17:45:49Z
+  at: 2026-12-02T18:54:30Z
 finalized:
   by: bytepunx
   at: 2026-12-02T18:54:03Z

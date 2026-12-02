@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:38:36Z
-updated: 2026-12-02T18:53:49Z
+updated: 2026-12-02T18:54:30Z
 transitions: []
 tags: [ci]
 topics: [release, ci]
@@ -38,10 +38,10 @@ cost_of_delay:
   at: 2026-11-29T13:42:29Z
 forecast:
   duration: 45m
-  delivery: 2026-12-02T18:54:00Z
-  basis: "Its own forecast of 45m; 1st in the pull order with an in-progress limit of 2, behind S-0054 and S-0064."
+  delivery: 2026-12-02T20:27:00Z
+  basis: "Its own forecast of 45m; 1st in the pull order with an in-progress limit of 2, with nothing ahead of it."
   by: flai
-  at: 2026-12-02T17:45:49Z
+  at: 2026-12-02T18:54:30Z
 finalized:
   by: bytepunx
   at: 2026-12-02T18:53:49Z
