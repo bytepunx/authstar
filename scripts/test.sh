@@ -43,6 +43,8 @@ for p in "$@"; do
     sh scripts/check-integration-tiers.test.sh
     echo "test.sh: scripts/release-image.test.sh" >&2
     sh scripts/release-image.test.sh
+    echo "test.sh: scripts/chart-package.test.sh" >&2
+    sh scripts/chart-package.test.sh
   elif [ "$p" = harness ]; then
     echo "test.sh: scripts/harness-config.test.mjs" >&2
     node --test scripts/harness-config.test.mjs

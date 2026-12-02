@@ -1,11 +1,14 @@
 apiVersion: v2
-name: authstar-chart
+name: authstar
 description: >-
   Deploys all eight authstar services (chronicle, herald, keep, lookout,
   portcullis, steward, tower, web) and provisions their signet config/secrets
   via a pre-install/pre-upgrade hook. See ADR 0104 in bytepunx/authstar-design
   for the design rationale.
 type: application
+# scripts/chart-package.sh stamps version and appVersion at package time with
+# the version of the chart's release tag, chart/vX.Y.Z; the values committed
+# here are placeholders for a chart rendered from the checkout.
 version: 0.1.0
 appVersion: "0.1.0"
 home: https://github.com/bytepunx/authstar-chart
