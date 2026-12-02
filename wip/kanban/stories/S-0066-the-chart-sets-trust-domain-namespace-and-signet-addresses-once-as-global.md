@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:38:53Z
-updated: 2026-12-02T17:45:49Z
+updated: 2026-12-02T18:53:52Z
 transitions: []
 tags: [chart]
 topics: [release, signet, helm]
@@ -23,16 +23,15 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 54
+      seconds: 55
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 27
-          output: 208
-          cache_read: 805674
-          cache_write: 98351
-          cost: 0.9617
-draft: true
+          input: 28
+          output: 215
+          cache_read: 825668
+          cache_write: 101729
+          cost: 0.9866
 cost_of_delay:
   value: 62.07
   by: planner-E-0007
@@ -43,6 +42,9 @@ forecast:
   basis: "Its own forecast of 1h30m; 2nd in the pull order with an in-progress limit of 2, behind S-0054, S-0064 and S-0065."
   by: flai
   at: 2026-12-02T17:45:49Z
+finalized:
+  by: bytepunx
+  at: 2026-12-02T18:53:52Z
 ---
 # S-0066 The chart sets trust domain, namespace, and signet addresses once as global values, and Chart.yaml names this repository
 
