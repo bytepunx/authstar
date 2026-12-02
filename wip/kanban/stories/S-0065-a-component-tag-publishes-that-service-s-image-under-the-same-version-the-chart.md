@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:38:36Z
-updated: 2026-12-02T17:45:49Z
+updated: 2026-12-02T18:53:49Z
 transitions: []
 tags: [ci]
 topics: [release, ci]
@@ -23,16 +23,15 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 26
+      seconds: 28
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 13
-          output: 75
-          cache_read: 411147
-          cache_write: 47294
-          cost: 0.4877
-draft: true
+          input: 14
+          output: 82
+          cache_read: 431141
+          cache_write: 50672
+          cost: 0.5126
 cost_of_delay:
   value: 31.03
   by: planner-E-0007
@@ -43,6 +42,9 @@ forecast:
   basis: "Its own forecast of 45m; 1st in the pull order with an in-progress limit of 2, behind S-0054 and S-0064."
   by: flai
   at: 2026-12-02T17:45:49Z
+finalized:
+  by: bytepunx
+  at: 2026-12-02T18:53:49Z
 ---
 # S-0065 A component tag publishes that service's image under the same version, the chart's hook image included
 
