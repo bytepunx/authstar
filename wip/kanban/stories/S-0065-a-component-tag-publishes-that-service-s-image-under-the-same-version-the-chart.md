@@ -3,24 +3,42 @@ id: S-0065
 type: story
 nature: feature
 title: A component tag publishes that service's image under the same version, the chart's hook image included
-status: backlog
+status: in-progress
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:38:36Z
-updated: 2026-12-02T18:54:30Z
-transitions: []
+updated: 2026-12-02T18:58:33Z
+transitions:
+  - to: ready
+    at: 2026-12-02T18:54:47Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-12-02T18:54:51Z
+    by: agent-S-0065
 tags: [ci]
 topics: [release, ci]
-touches: [".github/workflows/release-images.yml", scripts/release-image.sh, scripts/release-image.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, design/system/release.md, design/system/README.md, design/system/overview.md]
+touches: [".github/workflows/release-images.yml", scripts/release-image.sh, scripts/release-image.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, design/system/release.md, design/system/README.md, design/system/overview.md, ".github/workflows/ci.yml"]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 223
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-02
+      hand_edits: 1
+      work: 33
+  models:
+    - model: claude-opus-5-5
+      input: 74
+      output: 596
+      cache_read: 4208535
+      cache_write: 143889
+      cost: 1.6947
   strategic:
     - kind: orchestrator
       seconds: 28

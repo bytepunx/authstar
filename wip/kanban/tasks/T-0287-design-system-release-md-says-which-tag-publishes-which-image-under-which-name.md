@@ -3,16 +3,37 @@ id: T-0287
 type: task
 nature: feature
 title: design/system/release.md says which tag publishes which image under which name and version, linked from the design index and overview
-status: backlog
+status: done
 parent: S-0065
 owner: bytepunx
 created: 2026-11-29T13:45:07Z
-updated: 2026-11-29T13:45:07Z
-transitions: []
+updated: 2026-12-02T18:58:48Z
+transitions:
+  - to: ready
+    at: 2026-12-02T18:56:58Z
+    by: agent-S-0065
+  - to: in-progress
+    at: 2026-12-02T18:56:58Z
+    by: agent-S-0065
+  - to: done
+    at: 2026-12-02T18:58:48Z
+    by: agent-S-0065
 stream: S-0065
 tags: [ci]
 touches: [design/system/release.md, design/system/README.md, design/system/overview.md]
 after: [T-0285]
+usage:
+  source: log
+  seconds: 95
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 11
+      output: 116
+      cache_read: 843726
+      cache_write: 7491
+      cost: 0.3314
 ---
 # T-0287 design/system/release.md says which tag publishes which image under which name and version, linked from the design index and overview
 

@@ -3,16 +3,37 @@ id: T-0286
 type: task
 nature: feature
 title: ".github/workflows/release-images.yml builds and pushes the image a component tag names, proven with act or a dry run"
-status: backlog
+status: done
 parent: S-0065
 owner: bytepunx
 created: 2026-11-29T13:45:03Z
-updated: 2026-11-29T13:45:03Z
-transitions: []
+updated: 2026-12-02T18:58:33Z
+transitions:
+  - to: ready
+    at: 2026-12-02T18:56:58Z
+    by: agent-S-0065
+  - to: in-progress
+    at: 2026-12-02T18:56:58Z
+    by: agent-S-0065
+  - to: done
+    at: 2026-12-02T18:58:33Z
+    by: agent-S-0065
 stream: S-0065
 tags: [ci]
-touches: [".github/workflows/release-images.yml"]
+touches: [".github/workflows/release-images.yml", ".github/workflows/ci.yml"]
 after: [T-0285]
+usage:
+  source: log
+  seconds: 95
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 9
+      output: 92
+      cache_read: 685422
+      cache_write: 6474
+      cost: 0.2694
 ---
 # T-0286 .github/workflows/release-images.yml builds and pushes the image a component tag names, proven with act or a dry run
 
@@ -26,3 +47,13 @@ Write `.github/workflows/release-images.yml`, on a push of tags matching `*/v*`,
 - What was run, and what could not be run without the forge, is written in this task's Notes
 
 ## Notes
+
+- `act` is not installed on the host, and a run under it would need the registry login anyway, so the workflow was proven in parts on 2026-12-02.
+- `actionlint` (the `rhysd/actionlint:latest` image, which runs shellcheck on `run:` blocks too) passes on `release-images.yml` and `ci.yml`, exit 0.
+- The map step's `run:` block, run with bash `-e` and `GITHUB_OUTPUT` set to a scratch file:
+  - `tower/v0.0.10` writes `image=ghcr.io/bytepunx/authstar-tower`, `version=v0.0.10`, `platforms=linux/amd64,linux/arm64`, exit 0.
+  - `hook/v0.1.0` writes `image=ghcr.io/bytepunx/authstar-chart-hook`, `context=chart/hook`, exit 0.
+  - `integration/v0.1.0` writes nothing and says it publishes no image, exit 0, so every later step is skipped and the run ends green.
+  - `tower/v0.1` exits 2 naming the tag, failing the run.
+- `docker build -f ./chart/hook/Dockerfile ./chart/hook`, the build step's file and context for `hook/v0.1.0`, builds, exit 0. The services' Dockerfiles and contexts are those `ci.yml` and `scripts/kluster-build.sh` already build.
+- Not run without the forge: the ghcr login with `GITHUB_TOKEN`, the multi-platform push, and a re-run of a real tag. The operator's next publish is the first real run.

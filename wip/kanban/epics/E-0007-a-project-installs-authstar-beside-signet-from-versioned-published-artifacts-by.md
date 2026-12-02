@@ -3,17 +3,35 @@ id: E-0007
 type: epic
 nature: feature
 title: A project installs authstar beside signet from versioned, published artifacts by one documented procedure
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-11-29T13:34:32Z
-updated: 2026-11-29T13:41:16Z
-transitions: []
+updated: 2026-12-02T18:54:51Z
+transitions:
+  - to: ready
+    at: 2026-12-02T18:54:47Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-12-02T18:54:51Z
+    by: agent-S-0065
 tags: []
 topics: [release, kluster, signet]
 usage:
   source: sum
-  seconds: 0
-  models: []
+  seconds: 223
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-02
+      hand_edits: 1
+      work: 33
+  models:
+    - model: claude-opus-5-5
+      input: 74
+      output: 596
+      cache_read: 4208535
+      cache_write: 143889
+      cost: 1.6947
   strategic:
     - kind: planner
       seconds: 5654
@@ -79,3 +97,5 @@ The epic is done when:
 - Consumers that wait on this: spotter (E-0013, behind portcullis), broadkeep, marketeer (S-0031), loci and xeno-emporia through the `deploy` repository. Moving kluster's `authstar` profile and `deploy/apps/authstar-platform` onto the published chart is work in those repositories, outside this epic; name it in the guide.
 - Restart robustness that a consumer would meet on day one is tracked apart: I-0046 (S-0049), I-0057, I-0061, I-0062.
 - The time lost input is the operator's session's estimate: about four hours a week of hand deployment and drift across the consuming projects.
+- 2026-12-02T18:54:47Z: moved to ready: follows S-0065, which moved to ready
+- 2026-12-02T18:54:51Z: moved to in-progress: follows S-0065, which moved to in-progress

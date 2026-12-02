@@ -9,7 +9,7 @@ date: 2026-11-15
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0028, S-0037, S-0046]
+cited: [S-0028, S-0037, S-0046, S-0064]
 ---
 
 # D-0055 When a rebase merges two stories' bumps of one issue, set its count to the instances the file holds; flai stream sync then flags the replaced count line, which acceptance keeps with --keep-removal (I-0037)
