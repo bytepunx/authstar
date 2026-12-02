@@ -33,13 +33,13 @@ spec:
           {{- include "authstar.resources" .Values.portcullis.resources | nindent 10 }}
           env:
             - name: SIGNET_NAMESPACE
-              value: {{ .Values.portcullis.signet.namespace | quote }}
+              value: {{ include "authstar.signet" (list $ "portcullis" "namespace") | quote }}
             - name: SIGNET_SERVICE
               value: portcullis
             - name: SIGNET_ADDR
-              value: {{ .Values.portcullis.signet.addr | quote }}
+              value: {{ include "authstar.signet" (list $ "portcullis" "addr") | quote }}
             - name: SIGNET_TRUST_DOMAIN
-              value: {{ .Values.portcullis.signet.trustDomain | quote }}
+              value: {{ include "authstar.signet" (list $ "portcullis" "trustDomain") | quote }}
             - name: SPIFFE_SOCKET
               value: {{ .Values.portcullis.spiffe.socketValue | quote }}
             {{- include "authstar.extraEnv" .Values.portcullis.extraEnv | nindent 12 }}

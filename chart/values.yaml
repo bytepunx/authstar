@@ -12,6 +12,20 @@
 # `hook.adminTokenSecretRef`) -- the operator creates those once, out of
 # band, before installing this chart. See README.md.
 
+# -- Values every service and the hook share. Set them once here; a service
+# overrides one under its own `<service>.signet` subtree.
+global:
+  # SPIFFE trust domain the services' SVIDs are issued in. Required.
+  trustDomain: "bytepunx.com"
+  signet:
+    # signet namespace holding the services' bundles. Required.
+    namespace: "authstar-platform"
+    # signet's workload gRPC address. Required.
+    addr: "signet.signet.svc.cluster.local:8443"
+    # signet's admin gRPC address (GitOpsService/AdminService), dialled by
+    # herald, keep, tower, and the hook.
+    adminAddr: "signet.signet.svc.cluster.local:8444"
+
 # -- Secret (already existing in the target namespace) holding docker.io
 # pull credentials, referenced by every service's Deployment.
 imagePullSecretName: dockerhub-credentials
@@ -43,8 +57,8 @@ hook:
     tag: ""  # empty takes its entry in imageTags; set a tag here to override
     pullPolicy: IfNotPresent
 
-  # signet's admin gRPC address (GitOpsService/AdminService), e.g.
-  # "signet-admin.signet.svc.cluster.local:8444". Required.
+  # signet's admin gRPC address (GitOpsService/AdminService) for the hook.
+  # Empty (the default) takes global.signet.adminAddr; set it to override.
   signetAdminAddr: ""
 
   # Kubernetes Secret (already existing, not templated by this chart) that
@@ -72,10 +86,10 @@ hook:
 # Per-service configuration. Every service has the same top-level shape:
 #
 #   signet:      bootstrap coordinates the hook uses to target this
-#                service's namespace/service in signet, and (for the
-#                services that already dial signet themselves) the
-#                bootstrap env vars that activate their Signet-Configured
-#                Mode (ADR 0102).
+#                service's namespace/service in signet, and the bootstrap
+#                env vars that activate its Signet-Configured Mode
+#                (ADR 0102). Each key (trustDomain, namespace, addr,
+#                adminAddr) comes from `global` unless set here.
 #   image:       repository/tag/pullPolicy for this service's container.
 #   replicas, port, resources: ordinary Deployment knobs.
 #   extraEnv:    a passthrough list (raw {name, value} / {name, valueFrom}
@@ -102,10 +116,8 @@ chronicle:
   # Bootstrap coordinates activate chronicle's Signet-Configured Mode
   # (ADR 0102/Story 003, merged) -- rendered into chronicle's own env below,
   # not just used by the hook.
-  signet:
-    addr: "signet.signet.svc.cluster.local:8443"
-    trustDomain: "bytepunx.com"
-    namespace: "authstar-platform"
+  # Set trustDomain, namespace, addr, or adminAddr here to override the global value.
+  signet: {}
   image:
     repository: bytepunx/authstar-chronicle
     tag: ""  # empty takes its entry in imageTags; set a tag here to override
@@ -147,11 +159,8 @@ chronicle:
   secrets: {}
 
 herald:
-  signet:
-    addr: "signet.signet.svc.cluster.local:8443"
-    adminAddr: "signet.signet.svc.cluster.local:8444"
-    trustDomain: "bytepunx.com"
-    namespace: "authstar-platform"
+  # Set trustDomain, namespace, addr, or adminAddr here to override the global value.
+  signet: {}
   image:
     repository: bytepunx/authstar-herald
     tag: ""  # empty takes its entry in imageTags; set a tag here to override
@@ -171,11 +180,8 @@ herald:
   secrets: {}
 
 keep:
-  signet:
-    addr: "signet.signet.svc.cluster.local:8443"
-    adminAddr: "signet.signet.svc.cluster.local:8444"
-    trustDomain: "bytepunx.com"
-    namespace: "authstar-platform"
+  # Set trustDomain, namespace, addr, or adminAddr here to override the global value.
+  signet: {}
   image:
     repository: bytepunx/authstar-keep
     tag: ""  # empty takes its entry in imageTags; set a tag here to override
@@ -197,10 +203,8 @@ keep:
 lookout:
   # Bootstrap coordinates activate lookout's Signet-Configured Mode
   # (ADR 0102/Story 002, merged) -- rendered into lookout's own env below.
-  signet:
-    addr: "signet.signet.svc.cluster.local:8443"
-    trustDomain: "bytepunx.com"
-    namespace: "authstar-platform"
+  # Set trustDomain, namespace, addr, or adminAddr here to override the global value.
+  signet: {}
   image:
     repository: bytepunx/authstar-lookout
     tag: ""  # empty takes its entry in imageTags; set a tag here to override
@@ -227,10 +231,8 @@ lookout:
   secrets: {}
 
 portcullis:
-  signet:
-    addr: "signet.signet.svc.cluster.local:8443"
-    trustDomain: "bytepunx.com"
-    namespace: "authstar-platform"
+  # Set trustDomain, namespace, addr, or adminAddr here to override the global value.
+  signet: {}
   image:
     repository: bytepunx/authstar-portcullis
     tag: ""  # empty takes its entry in imageTags; set a tag here to override
@@ -255,10 +257,8 @@ portcullis:
 steward:
   # Bootstrap coordinates activate steward's Signet-Configured Mode
   # (ADR 0102/Story 006, merged) -- rendered into steward's own env below.
-  signet:
-    addr: "signet.signet.svc.cluster.local:8443"
-    trustDomain: "bytepunx.com"
-    namespace: "authstar-platform"
+  # Set trustDomain, namespace, addr, or adminAddr here to override the global value.
+  signet: {}
   image:
     repository: bytepunx/authstar-steward
     tag: ""  # empty takes its entry in imageTags; set a tag here to override
@@ -284,11 +284,8 @@ steward:
   secrets: {}
 
 tower:
-  signet:
-    addr: "signet.signet.svc.cluster.local:8443"
-    adminAddr: "signet.signet.svc.cluster.local:8444"
-    trustDomain: "bytepunx.com"
-    namespace: "authstar-platform"
+  # Set trustDomain, namespace, addr, or adminAddr here to override the global value.
+  signet: {}
   image:
     repository: bytepunx/authstar-tower
     tag: ""  # empty takes its entry in imageTags; set a tag here to override
@@ -310,10 +307,8 @@ tower:
 web:
   # Bootstrap coordinates activate web's Signet-Configured Mode
   # (ADR 0102/Story 012, merged) -- rendered into web's own env below.
-  signet:
-    addr: "signet.signet.svc.cluster.local:8443"
-    trustDomain: "bytepunx.com"
-    namespace: "authstar-platform"
+  # Set trustDomain, namespace, addr, or adminAddr here to override the global value.
+  signet: {}
   image:
     repository: bytepunx/authstar-web
     tag: ""  # empty takes its entry in imageTags; set a tag here to override

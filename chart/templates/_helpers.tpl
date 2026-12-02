@@ -20,6 +20,37 @@ mirror of that service's real manifest in bytepunx/deploy.
 app: {{ . }}
 {{- end -}}
 
+{{/*
+A service's signet setting: its own .Values.<service>.signet.<key> when set,
+else the global one (global.trustDomain, or global.signet.<key>); fails naming
+the global key when both are empty.
+Usage: {{ include "authstar.signet" (list $ "<service>" "<key>") }}, key one of
+trustDomain, namespace, addr, adminAddr.
+*/}}
+{{- define "authstar.signet" -}}
+{{- $root := index . 0 -}}
+{{- $service := index . 1 -}}
+{{- $key := index . 2 -}}
+{{- $own := dig "signet" $key "" (index $root.Values $service | default dict) -}}
+{{- $globalKey := ternary "global.trustDomain" (printf "global.signet.%s" $key) (eq $key "trustDomain") -}}
+{{- $global := "" -}}
+{{- if eq $key "trustDomain" -}}
+{{- $global = dig "trustDomain" "" ($root.Values.global | default dict) -}}
+{{- else -}}
+{{- $global = dig "signet" $key "" ($root.Values.global | default dict) -}}
+{{- end -}}
+{{- required (printf "%s is required (or %s.signet.%s)" $globalKey $service $key) (default $global $own) -}}
+{{- end -}}
+
+{{/*
+The hook's signet admin address: hook.signetAdminAddr when set, else
+global.signet.adminAddr; fails naming the global key when both are empty.
+*/}}
+{{- define "authstar.hookSignetAdminAddr" -}}
+{{- $global := dig "signet" "adminAddr" "" (.Values.global | default dict) -}}
+{{- required "global.signet.adminAddr is required (or hook.signetAdminAddr)" (default $global .Values.hook.signetAdminAddr) -}}
+{{- end -}}
+
 {{/* imagePullSecrets block, chart-wide. */}}
 {{- define "authstar.imagePullSecrets" -}}
 imagePullSecrets:

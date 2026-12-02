@@ -34,11 +34,11 @@ spec:
           {{- include "authstar.resources" .Values.steward.resources | nindent 10 }}
           env:
             - name: SIGNET_NAMESPACE
-              value: {{ .Values.steward.signet.namespace | quote }}
+              value: {{ include "authstar.signet" (list $ "steward" "namespace") | quote }}
             - name: SIGNET_ADDR
-              value: {{ .Values.steward.signet.addr | quote }}
+              value: {{ include "authstar.signet" (list $ "steward" "addr") | quote }}
             - name: SIGNET_TRUST_DOMAIN
-              value: {{ .Values.steward.signet.trustDomain | quote }}
+              value: {{ include "authstar.signet" (list $ "steward" "trustDomain") | quote }}
             - name: SPIFFE_ENDPOINT_SOCKET
               value: {{ .Values.steward.spiffe.socketValue | quote }}
             {{- include "authstar.extraEnv" .Values.steward.extraEnv | nindent 12 }}

@@ -35,11 +35,11 @@ spec:
           {{- include "authstar.resources" .Values.chronicle.resources | nindent 10 }}
           env:
             - name: SIGNET_NAMESPACE
-              value: {{ .Values.chronicle.signet.namespace | quote }}
+              value: {{ include "authstar.signet" (list $ "chronicle" "namespace") | quote }}
             - name: SIGNET_ADDR
-              value: {{ .Values.chronicle.signet.addr | quote }}
+              value: {{ include "authstar.signet" (list $ "chronicle" "addr") | quote }}
             - name: SIGNET_TRUST_DOMAIN
-              value: {{ .Values.chronicle.signet.trustDomain | quote }}
+              value: {{ include "authstar.signet" (list $ "chronicle" "trustDomain") | quote }}
             - name: SPIFFE_ENDPOINT_SOCKET
               value: {{ .Values.chronicle.spiffe.socketValue | quote }}
             {{- include "authstar.extraEnv" .Values.chronicle.extraEnv | nindent 12 }}

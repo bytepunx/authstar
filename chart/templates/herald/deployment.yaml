@@ -30,13 +30,13 @@ spec:
           {{- include "authstar.resources" .Values.herald.resources | nindent 10 }}
           env:
             - name: SIGNET_NAMESPACE
-              value: {{ .Values.herald.signet.namespace | quote }}
+              value: {{ include "authstar.signet" (list $ "herald" "namespace") | quote }}
             - name: SIGNET_ADDR
-              value: {{ .Values.herald.signet.addr | quote }}
+              value: {{ include "authstar.signet" (list $ "herald" "addr") | quote }}
             - name: SIGNET_ADMIN_ADDR
-              value: {{ .Values.herald.signet.adminAddr | quote }}
+              value: {{ include "authstar.signet" (list $ "herald" "adminAddr") | quote }}
             - name: SIGNET_TRUST_DOMAIN
-              value: {{ .Values.herald.signet.trustDomain | quote }}
+              value: {{ include "authstar.signet" (list $ "herald" "trustDomain") | quote }}
             - name: SPIFFE_ENDPOINT_SOCKET
               value: {{ .Values.herald.spiffe.socketValue | quote }}
             {{- include "authstar.extraEnv" .Values.herald.extraEnv | nindent 12 }}

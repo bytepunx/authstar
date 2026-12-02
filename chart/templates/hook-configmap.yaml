@@ -16,7 +16,7 @@ data:
     {{- $result := dict }}
     {{- range $name := list "chronicle" "herald" "keep" "lookout" "portcullis" "steward" "tower" "web" }}
     {{- $svc := index $.Values $name }}
-    {{- $entry := dict "signetNamespace" $svc.signet.namespace "signetService" $name "config" $svc.config }}
+    {{- $entry := dict "signetNamespace" (include "authstar.signet" (list $ $name "namespace")) "signetService" $name "config" $svc.config }}
     {{- $noop := set $result $name $entry }}
     {{- end }}
     {{- /* hook.checks.rabbitmq: absent is on; `default` would turn an explicit false into true, so hasKey decides */}}

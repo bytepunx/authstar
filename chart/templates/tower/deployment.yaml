@@ -68,13 +68,13 @@ spec:
           {{- include "authstar.resources" .Values.tower.resources | nindent 10 }}
           env:
             - name: SIGNET_NAMESPACE
-              value: {{ .Values.tower.signet.namespace | quote }}
+              value: {{ include "authstar.signet" (list $ "tower" "namespace") | quote }}
             - name: SIGNET_ADDR
-              value: {{ .Values.tower.signet.addr | quote }}
+              value: {{ include "authstar.signet" (list $ "tower" "addr") | quote }}
             - name: SIGNET_ADMIN_ADDR
-              value: {{ .Values.tower.signet.adminAddr | quote }}
+              value: {{ include "authstar.signet" (list $ "tower" "adminAddr") | quote }}
             - name: SIGNET_TRUST_DOMAIN
-              value: {{ .Values.tower.signet.trustDomain | quote }}
+              value: {{ include "authstar.signet" (list $ "tower" "trustDomain") | quote }}
             - name: SPIFFE_ENDPOINT_SOCKET
               value: {{ .Values.tower.spiffe.socketValue | quote }}
             {{- include "authstar.extraEnv" .Values.tower.extraEnv | nindent 12 }}

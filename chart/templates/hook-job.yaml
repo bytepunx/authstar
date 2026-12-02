@@ -41,7 +41,7 @@ spec:
           {{- include "authstar.resources" .Values.hook.resources | nindent 10 }}
           env:
             - name: SIGNET_ADMIN_ADDR
-              value: {{ .Values.hook.signetAdminAddr | quote }}
+              value: {{ include "authstar.hookSignetAdminAddr" . | quote }}
             - name: SIGNET_ADMIN_TOKEN
               valueFrom:
                 secretKeyRef:

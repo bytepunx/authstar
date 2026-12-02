@@ -32,11 +32,11 @@ spec:
           {{- include "authstar.resources" .Values.lookout.resources | nindent 10 }}
           env:
             - name: SIGNET_NAMESPACE
-              value: {{ .Values.lookout.signet.namespace | quote }}
+              value: {{ include "authstar.signet" (list $ "lookout" "namespace") | quote }}
             - name: SIGNET_ADDR
-              value: {{ .Values.lookout.signet.addr | quote }}
+              value: {{ include "authstar.signet" (list $ "lookout" "addr") | quote }}
             - name: SIGNET_TRUST_DOMAIN
-              value: {{ .Values.lookout.signet.trustDomain | quote }}
+              value: {{ include "authstar.signet" (list $ "lookout" "trustDomain") | quote }}
             - name: SPIFFE_ENDPOINT_SOCKET
               value: {{ .Values.lookout.spiffe.socketValue | quote }}
             {{- include "authstar.extraEnv" .Values.lookout.extraEnv | nindent 12 }}
