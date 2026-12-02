@@ -7,7 +7,7 @@ topics: [helm]
 
 # Helm
 
-Helm 3 renders, packages, and publishes the `authstar` chart in `chart/`, which deploys the eight services and runs the signet-provisioning hook ([ADR-0104](../adrs/0104-helm-chart-and-provisioning-hook.md)).
+Helm 3 renders, packages, and publishes the `authstar` chart in `chart/`, which deploys the eight services and runs the signet-provisioning hook ([ADR-0104](../adrs/0104-helm-chart-and-provisioning-hook.md), [ADR-0118](../adrs/0118-the-authstar-chart-lives-in-this-repository-under-chart-named-authstar-and.md)).
 
 ## Versions
 
@@ -23,6 +23,7 @@ Helm 3 renders, packages, and publishes the `authstar` chart in `chart/`, which 
 - `scripts/chart-package.sh`: runs `helm package` on a stamped copy of `chart/` ([release.md](../system/release.md#chart)).
 - `.github/workflows/release-chart.yml`: on a `chart/vX.Y.Z` tag, runs the package script, `helm registry login` to Docker Hub, and `helm push` to `oci://registry-1.docker.io/bytepunx`.
 - `scripts/chart-package.test.sh`: packages a scratch repository's chart and renders it with `helm template`. The `scripts` test tier runs it, so `flai test` and the close-out need `helm` on `PATH`.
+- `chart/tests/render.test.sh`: runs `helm template` of the chart and compares the render with `chart/tests/baseline.yaml`. The `chart` test tier in `system-flow.yaml` runs it. The script exits 2, naming `helm`, when it is missing.
 - `helm lint chart` checks the chart by hand.
 
 ## Why

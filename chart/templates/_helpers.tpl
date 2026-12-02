@@ -4,7 +4,7 @@
 {{- end -}}
 
 {{- define "authstar-chart.labels" -}}
-app.kubernetes.io/name: authstar-chart
+app.kubernetes.io/name: authstar
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 

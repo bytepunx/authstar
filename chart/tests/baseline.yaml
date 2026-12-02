@@ -1,61 +1,61 @@
 ---
-# Source: authstar-chart/templates/chronicle/serviceaccount.yaml
+# Source: authstar/templates/chronicle/serviceaccount.yaml
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: chronicle
   namespace: authstar-platform
 ---
-# Source: authstar-chart/templates/herald/serviceaccount.yaml
+# Source: authstar/templates/herald/serviceaccount.yaml
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: herald
   namespace: authstar-platform
 ---
-# Source: authstar-chart/templates/keep/serviceaccount.yaml
+# Source: authstar/templates/keep/serviceaccount.yaml
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: keep
   namespace: authstar-platform
 ---
-# Source: authstar-chart/templates/lookout/serviceaccount.yaml
+# Source: authstar/templates/lookout/serviceaccount.yaml
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: lookout
   namespace: authstar-platform
 ---
-# Source: authstar-chart/templates/portcullis/serviceaccount.yaml
+# Source: authstar/templates/portcullis/serviceaccount.yaml
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: portcullis
   namespace: authstar-platform
 ---
-# Source: authstar-chart/templates/steward/serviceaccount.yaml
+# Source: authstar/templates/steward/serviceaccount.yaml
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: steward
   namespace: authstar-platform
 ---
-# Source: authstar-chart/templates/tower/serviceaccount.yaml
+# Source: authstar/templates/tower/serviceaccount.yaml
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: tower
   namespace: authstar-platform
 ---
-# Source: authstar-chart/templates/web/serviceaccount.yaml
+# Source: authstar/templates/web/serviceaccount.yaml
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: web
   namespace: authstar-platform
 ---
-# Source: authstar-chart/templates/hook-secret.yaml
+# Source: authstar/templates/hook-secret.yaml
 # Secrets for all 8 services, templated straight from values.<service>.secrets
 # and mounted into the hook Job as a Secret volume (base64-at-rest, unlike a
 # ConfigMap) -- not a strong guarantee (see README's "Secrets in values.yaml"
@@ -69,7 +69,7 @@ metadata:
   name: authstar-authstar-hook-secrets
   namespace: authstar-platform
   labels:
-    app.kubernetes.io/name: authstar-chart
+    app.kubernetes.io/name: authstar
     app.kubernetes.io/instance: authstar
 type: Opaque
 stringData:
@@ -77,7 +77,7 @@ stringData:
     
     {"services":{"chronicle":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"chronicle"},"herald":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"herald"},"keep":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"keep"},"lookout":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"lookout"},"portcullis":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"portcullis"},"steward":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"steward"},"tower":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"tower"},"web":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"web"}}}
 ---
-# Source: authstar-chart/templates/hook-configmap.yaml
+# Source: authstar/templates/hook-configmap.yaml
 # Plain config for all 8 services, templated from values.<service>.config,
 # in the fixed order the hook itself also enforces (chronicle, herald, keep,
 # lookout, portcullis, steward, tower, web). Secrets are deliberately NOT
@@ -90,14 +90,14 @@ metadata:
   name: authstar-authstar-hook-config
   namespace: authstar-platform
   labels:
-    app.kubernetes.io/name: authstar-chart
+    app.kubernetes.io/name: authstar
     app.kubernetes.io/instance: authstar
 data:
   config.json: |
     
     {"services":{"chronicle":{"config":{},"signetNamespace":"authstar-platform","signetService":"chronicle"},"herald":{"config":{},"signetNamespace":"authstar-platform","signetService":"herald"},"keep":{"config":{},"signetNamespace":"authstar-platform","signetService":"keep"},"lookout":{"config":{},"signetNamespace":"authstar-platform","signetService":"lookout"},"portcullis":{"config":{},"signetNamespace":"authstar-platform","signetService":"portcullis"},"steward":{"config":{},"signetNamespace":"authstar-platform","signetService":"steward"},"tower":{"config":{},"signetNamespace":"authstar-platform","signetService":"tower"},"web":{"config":{},"signetNamespace":"authstar-platform","signetService":"web"}}}
 ---
-# Source: authstar-chart/templates/chronicle/service.yaml
+# Source: authstar/templates/chronicle/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
@@ -110,7 +110,7 @@ spec:
     - port: 3000
       targetPort: 3000
 ---
-# Source: authstar-chart/templates/herald/service.yaml
+# Source: authstar/templates/herald/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
@@ -123,7 +123,7 @@ spec:
     - port: 8080
       targetPort: 8080
 ---
-# Source: authstar-chart/templates/keep/service.yaml
+# Source: authstar/templates/keep/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
@@ -136,7 +136,7 @@ spec:
     - port: 8080
       targetPort: 8080
 ---
-# Source: authstar-chart/templates/lookout/service.yaml
+# Source: authstar/templates/lookout/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
@@ -149,7 +149,7 @@ spec:
     - port: 3000
       targetPort: 3000
 ---
-# Source: authstar-chart/templates/portcullis/service.yaml
+# Source: authstar/templates/portcullis/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
@@ -162,7 +162,7 @@ spec:
     - port: 3710
       targetPort: 3710
 ---
-# Source: authstar-chart/templates/steward/service.yaml
+# Source: authstar/templates/steward/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
@@ -175,7 +175,7 @@ spec:
     - port: 3000
       targetPort: 3000
 ---
-# Source: authstar-chart/templates/tower/service.yaml
+# Source: authstar/templates/tower/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
@@ -188,7 +188,7 @@ spec:
     - port: 8080
       targetPort: 8080
 ---
-# Source: authstar-chart/templates/web/service.yaml
+# Source: authstar/templates/web/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
@@ -201,7 +201,7 @@ spec:
     - port: 3000
       targetPort: 3000
 ---
-# Source: authstar-chart/templates/chronicle/deployment.yaml
+# Source: authstar/templates/chronicle/deployment.yaml
 # Chronicle's own code has supported Signet-Configured Mode since ADR 0102/
 # Story 003 (merged) -- bootstrap coordinates below activate it, at which
 # point clickhousePassword/rabbitmqUrl/towerBaseUrl (and the rest of
@@ -292,7 +292,7 @@ spec:
             driver: csi.spiffe.io
             readOnly: true
 ---
-# Source: authstar-chart/templates/herald/deployment.yaml
+# Source: authstar/templates/herald/deployment.yaml
 # SIGNET_ADMIN_ADDR: herald's own createSignetAdmin wiring (ADR 0025, pushing
 # herald's payload-encryption public key to signet) also calls the admin
 # port (8444), not the workload port (8443) -- same reasoning as tower/keep.
@@ -362,7 +362,7 @@ spec:
             driver: csi.spiffe.io
             readOnly: true
 ---
-# Source: authstar-chart/templates/keep/deployment.yaml
+# Source: authstar/templates/keep/deployment.yaml
 # SIGNET_ADMIN_ADDR: keep's signet-admin.ts wiring also calls signet's
 # GitOpsService on the admin port (8444), not the workload port (8443) --
 # same reasoning as tower's own deployment. dbConnectionString/rabbitmqUrl/
@@ -434,7 +434,7 @@ spec:
             driver: csi.spiffe.io
             readOnly: true
 ---
-# Source: authstar-chart/templates/lookout/deployment.yaml
+# Source: authstar/templates/lookout/deployment.yaml
 # Lookout's own code has supported Signet-Configured Mode since ADR 0102/
 # Story 002 (merged) -- bootstrap coordinates below activate it, sourcing
 # LOOKOUT_RABBITMQ_URL from the signet bundle the hook provisions
@@ -509,7 +509,7 @@ spec:
             driver: csi.spiffe.io
             readOnly: true
 ---
-# Source: authstar-chart/templates/portcullis/deployment.yaml
+# Source: authstar/templates/portcullis/deployment.yaml
 # Fixed listen port (crates/authstar-proxy/src/main.rs's LISTEN_PORT
 # constant -- no PORT env var support, unlike the Node services). SPIFFE_SOCKET
 # is a bare path here (not a unix:// URI like the Node services'
@@ -582,7 +582,7 @@ spec:
             driver: csi.spiffe.io
             readOnly: true
 ---
-# Source: authstar-chart/templates/steward/deployment.yaml
+# Source: authstar/templates/steward/deployment.yaml
 # Steward's own code has supported Signet-Configured Mode since ADR 0102/
 # Story 006 (merged) -- bootstrap coordinates below activate it, sourcing
 # towerUrl/heraldUrl from the signet bundle the hook provisions
@@ -658,7 +658,7 @@ spec:
             driver: csi.spiffe.io
             readOnly: true
 ---
-# Source: authstar-chart/templates/tower/deployment.yaml
+# Source: authstar/templates/tower/deployment.yaml
 # tower is the only service whose signet-admin.ts wiring calls signet's
 # GitOpsService (self-service tenant provisioning pushes new secrets/config) --
 # that RPC lives on signet's admin port (8444, gated by admin.clusterAccess),
@@ -755,7 +755,7 @@ spec:
             driver: csi.spiffe.io
             readOnly: true
 ---
-# Source: authstar-chart/templates/web/deployment.yaml
+# Source: authstar/templates/web/deployment.yaml
 # web's own code has supported Signet-Configured Mode since ADR 0102/
 # Story 012 (merged) -- bootstrap coordinates below activate it, sourcing
 # tower/keep URLs and the JWKS URL from the signet bundle the hook
@@ -835,7 +835,7 @@ spec:
             driver: csi.spiffe.io
             readOnly: true
 ---
-# Source: authstar-chart/templates/hook-job.yaml
+# Source: authstar/templates/hook-job.yaml
 # Provisioning hook: pushes each of the 8 services' plain config
 # (PutServiceConfig) and secrets (SyncBundle) into signet before any service
 # Deployment is applied/updated. Runs as a pre-install,pre-upgrade hook, so
@@ -854,7 +854,7 @@ metadata:
   name: authstar-authstar-provision
   namespace: authstar-platform
   labels:
-    app.kubernetes.io/name: authstar-chart
+    app.kubernetes.io/name: authstar
     app.kubernetes.io/instance: authstar
   annotations:
     helm.sh/hook: pre-install,pre-upgrade
@@ -869,7 +869,7 @@ spec:
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: authstar-chart
+        app.kubernetes.io/name: authstar
         app.kubernetes.io/instance: authstar
     spec:
       restartPolicy: Never

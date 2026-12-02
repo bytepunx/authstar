@@ -7,15 +7,19 @@ service's plain config (`PutServiceConfig`) and secrets (`SyncBundle`) in
 [signet](https://github.com/bytepunx/signet) before the services' own pods
 start.
 
+The chart lives in this repository under `chart/` and is named `authstar`
+([ADR 0118](../design/adrs/0118-the-authstar-chart-lives-in-this-repository-under-chart-named-authstar-and.md)).
 See [ADR 0104](../design/adrs/0104-helm-chart-and-provisioning-hook.md)
-and [Story 001](https://github.com/bytepunx/authstar-design/blob/main/stories/chart/001-chart-layout-and-provisioning-hook.md)
-in `bytepunx/authstar-design` for the design this chart implements.
+and [Story 001](../design/stories/chart/001-chart-layout-and-provisioning-hook.md)
+for the design this chart implements.
 
 ## What this chart does NOT do
 
-- It does not install or manage signet itself -- signet is assumed to
-  already be running, reachable at the bootstrap coordinates you supply in
-  `values.yaml`.
+- It does not install or manage signet, and declares no dependency on it.
+  Signet is a prerequisite: install it first, from signet's own chart, and
+  give its coordinates once under `global` in `values.yaml` (ADR 0118). One
+  signet per cluster serves several projects, each in its own signet
+  namespace.
 - It does not template a `Namespace` -- the target namespace must already
   exist (created by the operator, or by whatever addon/GitOps tooling wires
   this chart in, e.g. a kluster addon).
@@ -31,12 +35,18 @@ in `bytepunx/authstar-design` for the design this chart implements.
 
 ## Prerequisites
 
-Before installing, in the target namespace:
+Before installing:
+
+1. **signet**, running and reachable from the target namespace, with the
+   SPIFFE trust domain, signet namespace, and workload and admin addresses
+   you set under `global` (see the schema below). The chart never installs it.
+
+In the target namespace:
 
 1. **An image pull secret** for docker.io, named to match
    `values.imagePullSecretName` (default `dockerhub-credentials`):
 
-   ```
+   ```sh
    kubectl create secret docker-registry dockerhub-credentials \
      --docker-server=docker.io \
      --docker-username=<user> \
@@ -44,10 +54,10 @@ Before installing, in the target namespace:
      -n <namespace>
    ```
 
-2. **A signet operator bearer token Secret**, referenced by
+1. **A signet operator bearer token Secret**, referenced by
    `values.hook.adminTokenSecretRef.{name,key}`:
 
-   ```
+   ```sh
    kubectl create secret generic signet-admin-token \
      --from-literal=token=<the operator token> \
      -n <namespace>
@@ -124,7 +134,10 @@ pinned version:
 helm install authstar oci://registry-1.docker.io/bytepunx/authstar \
   --version X.Y.Z \
   -n <namespace> \
-  --set hook.signetAdminAddr=signet-admin.signet.svc.cluster.local:8444 \
+  --set global.trustDomain=bytepunx.com \
+  --set global.signet.namespace=authstar-platform \
+  --set global.signet.addr=signet.signet.svc.cluster.local:8443 \
+  --set global.signet.adminAddr=signet.signet.svc.cluster.local:8444 \
   --set hook.adminTokenSecretRef.name=signet-admin-token \
   --set hook.adminTokenSecretRef.key=token \
   -f values-secrets.yaml
@@ -139,10 +152,13 @@ chart's version and each default image tag are chosen.
 
 ### Plain `helm install` from the checkout
 
-```
-helm install authstar . \
+```sh
+helm install authstar chart/ \
   -n authstar-platform \
-  --set hook.signetAdminAddr=signet-admin.signet.svc.cluster.local:8444 \
+  --set global.trustDomain=bytepunx.com \
+  --set global.signet.namespace=authstar-platform \
+  --set global.signet.addr=signet.signet.svc.cluster.local:8443 \
+  --set global.signet.adminAddr=signet.signet.svc.cluster.local:8444 \
   --set hook.adminTokenSecretRef.name=signet-admin-token \
   --set hook.adminTokenSecretRef.key=token \
   -f values-secrets.yaml   # your own file, holding each service's `secrets:` maps -- not committed to git
@@ -161,7 +177,8 @@ kluster's own addon docs for the exact wiring. Tracked as follow-up work
 
 ### ArgoCD
 
-Point an ArgoCD `Application` at this chart's repo/path with your own
+Point an ArgoCD `Application` at `https://github.com/bytepunx/authstar`,
+path `chart/`, with your own
 `values.yaml` overlay (holding non-secret values) and a separately-managed
 `Secret`/values reference for `hook.adminTokenSecretRef` and each service's
 `secrets:` maps -- ArgoCD's own secret-management convention (e.g.
@@ -178,12 +195,25 @@ install already uses.
 | `imagePullSecretName` | string | Name of an already-existing image pull Secret, referenced by every service's Deployment. |
 | `imageTags.<name>` | string | The release tag each image defaults to (`<name>` a service or `hook`), stamped at package time with the newest `<name>/vX.Y.Z` tag. Used when that image's `.tag` is empty. |
 
+### `global.*` -- signet's coordinates, set once
+
+Every service and the hook take these, unless they override them (below). A
+render with an empty `global.trustDomain` or `global.signet.addr`, and no
+override, fails and names the key.
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `global.trustDomain` | string, required | SPIFFE trust domain, rendered as `SIGNET_TRUST_DOMAIN` in every service's Deployment. |
+| `global.signet.namespace` | string, required | The signet-side namespace the services' config/secrets live under -- also what the hook's `PutServiceConfig`/`SyncBundle` calls target. Rendered as `SIGNET_NAMESPACE`. |
+| `global.signet.addr` | string, required | signet's workload gRPC address, rendered as `SIGNET_ADDR` in every service's Deployment, activating its Signet-Configured Mode (ADR 0102). |
+| `global.signet.adminAddr` | string, required where read | signet's admin gRPC address (`GitOpsService`/`AdminService`), rendered as `SIGNET_ADMIN_ADDR` for the services whose own code calls `GitOpsService` (herald, keep, tower), and dialled by the hook. |
+
 ### `hook.*` -- the provisioning Job
 
 | Key | Type | Description |
 | --- | --- | --- |
-| `hook.image.repository` / `.tag` / `.pullPolicy` | string | Hook container image, built from `hook/` in this repo. An empty `.tag` (the default) takes `imageTags.hook`; `.pullPolicy` defaults to `IfNotPresent`. |
-| `hook.signetAdminAddr` | string, required | signet's admin gRPC address (`GitOpsService`/`AdminService`), e.g. `signet-admin.signet.svc.cluster.local:8444`. |
+| `hook.image.repository` / `.tag` / `.pullPolicy` | string | Hook container image, built from `chart/hook/` in this repository. An empty `.tag` (the default) takes `imageTags.hook`; `.pullPolicy` defaults to `IfNotPresent`. |
+| `hook.signetAdminAddr` | string, optional | Overrides `global.signet.adminAddr` for the hook alone. Empty (the default) takes the global value. |
 | `hook.adminTokenSecretRef.name` / `.key` | string, required | Name/key of the operator-created Secret holding the signet operator bearer token (see Prerequisites). Not templated by this chart. |
 | `hook.checks.rabbitmq` | bool, default `true` | Before writing any bundle, connect with chronicle's, herald's, keep's, lookout's, and tower's `secrets.rabbitmqUrl`, and fail the install on the first missing or refused. `false` skips it. See [RabbitMQ prerequisite](#rabbitmq-prerequisite). |
 | `hook.resources` | object | Requests/limits for the hook Job's single container. |
@@ -192,10 +222,7 @@ install already uses.
 
 | Key | Type | Description |
 | --- | --- | --- |
-| `<service>.signet.addr` | string, required | signet's workload gRPC address. Used by the hook to target this service's namespace/service in signet, and rendered as `SIGNET_ADDR` in every service's own Deployment, activating its Signet-Configured Mode (ADR 0102). |
-| `<service>.signet.adminAddr` | string | signet's admin gRPC address, for the services whose own code also calls `GitOpsService` directly (herald, keep, tower) -- rendered as `SIGNET_ADMIN_ADDR`. |
-| `<service>.signet.trustDomain` | string, required | SPIFFE trust domain, rendered as `SIGNET_TRUST_DOMAIN`. |
-| `<service>.signet.namespace` | string, required | The signet-side namespace this service's config/secrets live under -- also what the hook's `PutServiceConfig`/`SyncBundle` calls target. Rendered as `SIGNET_NAMESPACE`. |
+| `<service>.signet.trustDomain` / `.namespace` / `.addr` / `.adminAddr` | string, optional | Overrides the `global` key of the same name for this service alone, in its Deployment and, for `namespace`, in the hook's calls for it. Empty or unset (the default, `signet: {}`) takes the global value. |
 | `<service>.image.repository` / `.tag` / `.pullPolicy` | string | Container image. An empty `.tag` (the default) takes `imageTags.<service>`; `.pullPolicy` defaults to `IfNotPresent`. |
 | `<service>.replicas` | int | Deployment replica count. |
 | `<service>.port` | int | Container port; also used for the Service and TCP liveness/readiness probes. |
@@ -280,7 +307,7 @@ rather than plaintext in a ConfigMap -- see "Secrets in `values.yaml`"
 above for the caveat that doesn't fully resolve).
 
 **Auth:** the hook authenticates to signet as an operator, via
-`dialAdmin`/`gitOpsClient({ address: values.hook.signetAdminAddr, token,
+`dialAdmin`/`gitOpsClient({ address: <hook.signetAdminAddr, else global.signet.adminAddr>, token,
 plaintext: true })` -- `plaintext: true` because signet's in-cluster admin
 listener is plaintext-behind-bearer-token today, not TLS-terminated (see
 `@bytepunx/signet-client`'s README). The token comes from the Secret
@@ -290,18 +317,23 @@ referenced by `values.hook.adminTokenSecretRef`.
 
 ### Chart
 
-```
-helm lint .
-helm template . \
-  --set hook.signetAdminAddr=signet-admin.signet.svc.cluster.local:8444 \
+```sh
+helm lint chart
+helm template authstar chart \
   --set hook.adminTokenSecretRef.name=signet-admin-token \
   --set hook.adminTokenSecretRef.key=token
 ```
 
-### Hook (`hook/`)
+`chart/tests/render.test.sh`, run by the `chart` test tier (`flai test
+chart/values.yaml`), renders the chart against `chart/tests/baseline.yaml`
+and checks the `global` values, their overrides, and the empty-key failures.
+Re-record the baseline with `chart/tests/render.test.sh --record` when a
+render change is intended.
 
-```
-cd hook
+### Hook (`chart/hook/`)
+
+```sh
+cd chart/hook
 npm install
 npm run build       # tsc
 npm run typecheck   # tsc --noEmit
@@ -318,14 +350,14 @@ required, derivable) of what that service needs in signet, never actual values.
 exact image `values.yaml` references (no local Docker daemon, no source checkout needed) and
 merges them into the committed `manifest.json` at this chart's root. A service that hasn't
 adopted the manifest yet is skipped with a warning, not a hard failure -- rollout across the 8
-services is incremental (lookout is the pilot; see Story 003 in `authstar-design`).
+services is incremental (lookout is the pilot; see [Story 003](../design/stories/lookout/003-signet-manifest-pilot.md)).
 
 **Prerequisites:** [`crane`](https://github.com/google/go-containerregistry/tree/main/cmd/crane)
 and [`yq`](https://github.com/mikefarah/yq) on your `PATH`, plus registry credentials for any
 private image (`docker login`/`crane auth login` -- `crane` reads the same `~/.docker/config.json`
 credential store `docker` does).
 
-```
+```sh
 node tools/aggregate-manifest.mjs           # regenerate manifest.json
 node tools/aggregate-manifest.mjs --check   # exit 1 if manifest.json is stale (CI)
 node tools/aggregate-manifest.mjs --require-images  # regenerate, but exit 1 naming an image it cannot read
