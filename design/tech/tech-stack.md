@@ -1,6 +1,6 @@
 ---
 title: Tech Stack Reference
-updated: 2026-11-29
+updated: 2026-12-02
 status: active
 topics: [all]
 ---
@@ -110,6 +110,16 @@ What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this 
   nested 2.1.0.
   **No separate ORM or query builder** — `consequent-postgres` owns all Postgres access for
   every event-sourced actor in this design; nothing here needs raw SQL.
+  tower asks for `consequent-postgres` `^2.1.0` and opens one `pg` pool, built by `createPgPool`
+  (`tower/src/lib/pg-pool.ts`). The contact store uses it, and `initialize({ pool })` hands it to
+  consequent-postgres. The pool and each of its clients have an `'error'` listener that logs a
+  dropped connection at `warn`. Before this, tower had no listener and exited on an unhandled
+  `'error'` event when the shared Postgres dropped a connection (I-0046). 2.0.x built its own
+  pool, which tower could not reach.
+  The pool also sets `keepAlive`, a 2 s connect timeout, and a 4 s query timeout, both under
+  portcullis's 5 s identity-resolution timeout, so a query on a dead connection fails in tower
+  first. The query timeout also bounds how long one of consequent's event-stream cursors can
+  stay open (I-0064).
 - **JWT** (internal-JWT verification where a Node service independently re-verifies the
   portcullis-forwarded token, per ADR 0030's "defense in depth" pattern): `jose` — modern,
   ESM-native, strong native `kid`/JWKS-set support, a better fit than `jsonwebtoken` for a
