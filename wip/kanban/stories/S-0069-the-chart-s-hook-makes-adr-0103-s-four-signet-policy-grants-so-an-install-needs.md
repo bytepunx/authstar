@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:39:54Z
-updated: 2026-11-29T13:47:09Z
+updated: 2026-12-02T17:45:49Z
 transitions: []
 tags: [hook]
 topics: [release, signet, helm, node]
@@ -40,10 +40,10 @@ cost_of_delay:
   at: 2026-11-29T13:43:36Z
 forecast:
   duration: 1h
-  delivery: 2026-11-30T01:50:00Z
-  basis: flai forecast's 39m (154 s/unit over 5 done feature stories, size 15) raised for signet-client policy calls unproven here.
-  by: planner-E-0007
-  at: 2026-11-29T13:43:36Z
+  delivery: 2026-12-03T05:21:00Z
+  basis: "Its own forecast of 1h; 5th in the pull order with an in-progress limit of 2, behind S-0054, S-0064, S-0065, S-0066, S-0067 and S-0068."
+  by: flai
+  at: 2026-12-02T17:45:49Z
 ---
 # S-0069 The chart's hook makes ADR-0103's four signet policy grants, so an install needs no hand-run signet policy create
 

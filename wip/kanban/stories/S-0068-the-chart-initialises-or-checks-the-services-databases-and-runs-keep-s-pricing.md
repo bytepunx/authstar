@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:39:35Z
-updated: 2026-11-29T13:46:40Z
+updated: 2026-12-02T17:45:49Z
 transitions: []
 tags: [chart]
 topics: [release, helm, database]
@@ -40,10 +40,10 @@ cost_of_delay:
   at: 2026-11-29T13:43:21Z
 forecast:
   duration: 45m
-  delivery: 2026-11-30T09:54:00Z
-  basis: flai forecast's 29m (154 s/unit over 13 done feature stories, size 11) raised for the new check-only failure path and its tests.
-  by: planner-E-0007
-  at: 2026-11-29T13:43:21Z
+  delivery: 2026-12-03T18:00:00Z
+  basis: "Its own forecast of 45m; 4th in the pull order with an in-progress limit of 2, behind S-0054, S-0064, S-0065, S-0066 and S-0067."
+  by: flai
+  at: 2026-12-02T17:45:49Z
 ---
 # S-0068 The chart initialises or checks the services' databases and runs keep's pricing sync and herald's retention purge as CronJobs
 

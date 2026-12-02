@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:38:36Z
-updated: 2026-11-29T13:45:07Z
+updated: 2026-12-02T17:45:49Z
 transitions: []
 tags: [ci]
 topics: [release, ci]
@@ -39,10 +39,10 @@ cost_of_delay:
   at: 2026-11-29T13:42:29Z
 forecast:
   duration: 45m
-  delivery: 2026-11-29T16:07:00Z
-  basis: flai forecast's 36m (154 s/unit over 5 done feature stories, size 14) raised 9m for proving a forge-only workflow with act or a dry-run.
-  by: planner-E-0007
-  at: 2026-11-29T13:42:29Z
+  delivery: 2026-12-02T18:54:00Z
+  basis: "Its own forecast of 45m; 1st in the pull order with an in-progress limit of 2, behind S-0054 and S-0064."
+  by: flai
+  at: 2026-12-02T17:45:49Z
 ---
 # S-0065 A component tag publishes that service's image under the same version, the chart's hook image included
 

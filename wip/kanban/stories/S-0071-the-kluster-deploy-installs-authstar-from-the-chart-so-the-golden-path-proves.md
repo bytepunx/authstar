@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:40:45Z
-updated: 2026-11-29T13:49:45Z
+updated: 2026-12-02T17:45:49Z
 transitions: []
 tags: [integration]
 topics: [release, kluster, signet, helm, integration]
@@ -40,10 +40,10 @@ cost_of_delay:
   at: 2026-11-29T13:44:09Z
 forecast:
   duration: 4h
-  delivery: 2026-11-30T22:54:00Z
-  basis: flai forecast's 49m (111 s/unit over 6 done improvement stories, size 26) raised for four golden-path runs on kluster, each behind a deploy with a 30m timeout.
-  by: planner-E-0007
-  at: 2026-11-29T13:44:09Z
+  delivery: 2026-12-04T18:48:00Z
+  basis: "Its own forecast of 4h; 7th in the pull order with an in-progress limit of 2, behind S-0054, S-0064, S-0065, S-0066, S-0067, S-0068, S-0069 and S-0070."
+  by: flai
+  at: 2026-12-02T17:45:49Z
 ---
 # S-0071 The kluster deploy installs authstar from the chart, so the golden path proves the artifact a consumer installs
 

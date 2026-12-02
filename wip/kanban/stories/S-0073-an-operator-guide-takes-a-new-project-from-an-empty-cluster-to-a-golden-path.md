@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:41:16Z
-updated: 2026-11-29T13:49:45Z
+updated: 2026-12-02T17:45:49Z
 transitions: []
 tags: [docs]
 topics: [release, signet, kluster, helm, documentation]
@@ -40,10 +40,10 @@ cost_of_delay:
   at: 2026-11-29T13:44:34Z
 forecast:
   duration: 2h
-  delivery: 2026-12-01T05:54:00Z
-  basis: flai forecast's 31m (154 s/unit over 13 done feature stories, size 12) raised for running every command of the guide from an empty namespace against kluster.
-  by: planner-E-0007
-  at: 2026-11-29T13:44:34Z
+  delivery: 2026-12-05T11:45:00Z
+  basis: "Its own forecast of 2h; 9th in the pull order with an in-progress limit of 2, behind S-0054, S-0064, S-0065, S-0066, S-0067, S-0068, S-0069, S-0070, S-0071 and S-0072."
+  by: flai
+  at: 2026-12-02T17:45:49Z
 ---
 # S-0073 An operator guide takes a new project from an empty cluster to a golden-path login with authstar beside signet
 
