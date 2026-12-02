@@ -66,11 +66,11 @@ expect_refused() {
 
 multi=linux/amd64,linux/arm64
 for svc in chronicle herald keep lookout steward tower web; do
-  expect_map "$svc/v0.2.0" "$svc" "ghcr.io/bytepunx/authstar-$svc" v0.2.0 "$multi"
+  expect_map "$svc/v0.2.0" "$svc" "docker.io/bytepunx/authstar-$svc" v0.2.0 "$multi"
 done
-expect_map portcullis/v1.4.10 portcullis ghcr.io/bytepunx/authstar-portcullis v1.4.10 linux/amd64
-expect_map hook/v0.1.0 chart/hook ghcr.io/bytepunx/authstar-chart-hook v0.1.0 "$multi"
-expect_map tower/v1.0.0-rc.1 tower ghcr.io/bytepunx/authstar-tower v1.0.0-rc.1 "$multi"
+expect_map portcullis/v1.4.10 portcullis docker.io/bytepunx/authstar-portcullis v1.4.10 linux/amd64
+expect_map hook/v0.1.0 chart/hook docker.io/bytepunx/authstar-chart-hook v0.1.0 "$multi"
+expect_map tower/v1.0.0-rc.1 tower docker.io/bytepunx/authstar-tower v1.0.0-rc.1 "$multi"
 
 expect_ignored integration/v0.1.0
 expect_ignored typescript/v0.0.2

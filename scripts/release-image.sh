@@ -12,7 +12,7 @@
 # each tag publishes; keep the two in step.
 set -eu
 
-registry=ghcr.io/bytepunx
+registry=docker.io/bytepunx
 
 if [ "$#" -ne 1 ] || [ -z "$1" ]; then
   echo "release-image.sh: usage: release-image.sh <component>/vX.Y.Z" >&2
