@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:39:35Z
-updated: 2026-12-02T17:45:49Z
+updated: 2026-12-02T18:53:57Z
 transitions: []
 tags: [chart]
 topics: [release, helm, database]
@@ -24,16 +24,15 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 13
+      seconds: 14
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 6
-          output: 38
-          cache_read: 198823
-          cache_write: 30064
-          cost: 0.2434
-draft: true
+          input: 7
+          output: 45
+          cache_read: 218817
+          cache_write: 33442
+          cost: 0.2683
 cost_of_delay:
   value: 31.03
   by: planner-E-0007
@@ -44,6 +43,9 @@ forecast:
   basis: "Its own forecast of 45m; 4th in the pull order with an in-progress limit of 2, behind S-0054, S-0064, S-0065, S-0066 and S-0067."
   by: flai
   at: 2026-12-02T17:45:49Z
+finalized:
+  by: bytepunx
+  at: 2026-12-02T18:53:57Z
 ---
 # S-0068 The chart initialises or checks the services' databases and runs keep's pricing sync and herald's retention purge as CronJobs
 
