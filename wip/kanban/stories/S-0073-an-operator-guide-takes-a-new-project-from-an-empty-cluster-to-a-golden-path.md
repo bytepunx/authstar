@@ -3,12 +3,15 @@ id: S-0073
 type: story
 nature: feature
 title: An operator guide takes a new project from an empty cluster to a golden-path login with authstar beside signet
-status: backlog
+status: ready
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:41:16Z
-updated: 2026-12-02T19:02:51Z
-transitions: []
+updated: 2026-12-02T19:09:38Z
+transitions:
+  - to: ready
+    at: 2026-12-02T19:09:38Z
+    by: bytepunx
 tags: [docs]
 topics: [release, signet, kluster, helm, documentation]
 touches: [docs/operators/install.md, docs/operators/index.md, docs/README.md, chart/README.md, README.md]

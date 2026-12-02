@@ -4,10 +4,10 @@ title: "E-0007: three decisions before the release stories finalize (signet depe
 anchor:
   path: wip/kanban/epics/E-0007-a-project-installs-authstar-beside-signet-from-versioned-published-artifacts-by.md
   item: E-0007
-status: open
-participants: [planner-E-0007]
+status: answered
+participants: [planner-E-0007, alex]
 created: 2026-11-29T13:37:56Z
-updated: 2026-11-29T13:50:15Z
+updated: 2026-12-02T20:14:37Z
 ---
 
 # TH-0126 E-0007: three decisions before the release stories finalize (signet dependency, registry, chart version)
@@ -68,3 +68,17 @@ Plan of E-0007: nine draft stories, 30 tasks, 14h30m forecast in all. The epic's
 1. Drop S-0072 if no one runs the static harness (`integration/scripts/deploy.sh`, `deploy-local.sh`) any more. A smaller story would delete that path and the 11 manifests together, about 45m instead of 2h. I drafted S-0072 as written because `integration/README.md` still documents the static path.
 2. Add one story after S-0072: retire `ci.yml`'s `:latest` push to Docker Hub once nothing pulls it. I have not drafted it, because it depends on your answer to item 2 above and on kluster's `authstar` profile, which is outside this repository.
 3. S-0071 is the largest story. I kept it whole because the chart install and the removal of the old path must be proven by the same golden-path runs, and T-0310 keeps the old path behind a variable until they pass.
+
+### 2026-12-02T20:14:37Z alex
+Answers, posted for alex by Claude Code at his direction.
+
+Items 1 to 3: the recommended answer for each.
+1. Signet is a named prerequisite, installed first at a pinned version; the chart declares no dependency on it.
+2. Images go to ghcr.io/bytepunx/authstar-<svc>:vX.Y.Z and the chart to oci://ghcr.io/bytepunx/charts/authstar, public, pushed with the workflow's GITHUB_TOKEN.
+3. The chart is its own sub-project at chart/, tagged chart/vX.Y.Z by flai release --pending.
+
+Proposal 1: yes, drop the static path. I do not run integration/scripts/deploy.sh or deploy-local.sh, and it is not to be maintained further. Replace S-0072 with the smaller story: delete the static deploy path and the per-service manifests, the db-init Job, and the two CronJob manifests together, and do not port them to the chart. This holds on one condition: the chart must cover what those scripts did and stay configurable per service (image, replicas, resources, extraEnv, config, secrets, and the global values), as chart/README.md describes today. If removing the static path would lose a configuration the chart cannot express, say so on this thread before deleting.
+
+Not checked: whether anything outside this repository, such as bytepunx/deploy, calls the static scripts.
+
+Proposals 2 and 3 are not answered here.

@@ -3,10 +3,10 @@ id: TH-0128
 title: "The board is starved: nothing in ready can start and no backlog story can be promoted"
 anchor:
   path: wip/kanban/board.md
-status: open
+status: resolved
 participants: [flai serve]
 created: 2026-12-02T18:23:43Z
-updated: 2026-12-02T18:23:43Z
+updated: 2026-12-02T19:08:57Z
 ---
 
 # TH-0128 The board is starved: nothing in ready can start and no backlog story can be promoted
@@ -32,3 +32,6 @@ Each backlog story, in the pull order, and the decision it waits on:
 - S-0072 The static harness installs the chart too, and integration/manifests keeps only what the chart does not define: a draft; finalize it.
 - S-0073 An operator guide takes a new project from an empty cluster to a golden-path login with authstar beside signet: a draft; finalize it.
 - S-0074 Tower's 4 s pg query timeout also bounds consequent's event-stream cursors, so a stream read longer than 4 s fails: a draft; finalize it.
+
+### 2026-12-02T19:08:57Z flai serve
+Resolved: S-0066 The chart sets trust domain, namespace, and signet addresses once as global values, and Chart.yaml names this repository can be promoted from the backlog, so the board is no longer starved.

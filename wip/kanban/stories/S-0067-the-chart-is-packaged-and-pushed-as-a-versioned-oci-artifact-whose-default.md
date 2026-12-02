@@ -3,12 +3,15 @@ id: S-0067
 type: story
 nature: feature
 title: The chart is packaged and pushed as a versioned OCI artifact whose default image tags are the released versions
-status: backlog
+status: ready
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:39:12Z
-updated: 2026-12-02T18:54:30Z
-transitions: []
+updated: 2026-12-02T19:09:13Z
+transitions:
+  - to: ready
+    at: 2026-12-02T19:09:13Z
+    by: bytepunx
 tags: [chart]
 topics: [release, ci, helm]
 touches: [".github/workflows/release-chart.yml", scripts/chart-package.sh, scripts/chart-package.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, chart/Chart.yaml, chart/values.yaml, chart/templates/_helpers.tpl, chart/README.md, chart/tools/aggregate-manifest.mjs, chart/manifest.json, ".github/workflows/chart-manifest.yml", design/system/release.md, design/tech/helm.md, design/tech/README.md]

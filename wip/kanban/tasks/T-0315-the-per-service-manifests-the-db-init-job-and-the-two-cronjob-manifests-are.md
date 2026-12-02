@@ -7,12 +7,12 @@ status: backlog
 parent: S-0072
 owner: bytepunx
 created: 2026-11-29T13:48:47Z
-updated: 2026-11-29T13:48:47Z
+updated: 2026-12-02T20:28:29Z
 transitions: []
 stream: S-0072
 tags: [integration]
 touches: [integration/manifests/01-db-init-job.yaml, integration/manifests/10-tower.yaml, integration/manifests/11-keep.yaml, integration/manifests/11-keep-pricing-sync-cronjob.yaml, integration/manifests/12-herald.yaml, integration/manifests/12-herald-retention-purge-cronjob.yaml, integration/manifests/13-lookout.yaml, integration/manifests/14-chronicle.yaml, integration/manifests/15-steward.yaml, integration/manifests/16-web.yaml, integration/manifests/17-portcullis.yaml, scripts/lib-kluster.sh, scripts/check-harness-tower-urls.sh, scripts/check-harness-tower-urls.test.sh, scripts/README.md, system-flow.yaml]
-after: [T-0313]
+after: [T-0324]
 ---
 # T-0315 The per-service manifests, the db-init Job, and the two CronJob manifests are deleted, and no script, check, or tier names them
 

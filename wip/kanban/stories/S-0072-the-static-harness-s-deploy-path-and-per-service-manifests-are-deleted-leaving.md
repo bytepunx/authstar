@@ -7,7 +7,7 @@ status: ready
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:41:00Z
-updated: 2026-12-02T20:16:41Z
+updated: 2026-12-02T20:29:25Z
 transitions:
   - to: ready
     at: 2026-12-02T19:09:36Z
@@ -17,7 +17,7 @@ blocked:
     reason: needs rewrite
 tags: [integration]
 topics: [release, kluster, helm, integration]
-touches: [integration/scripts/deploy.sh, integration/scripts/deploy-local.sh, integration/scripts/up.sh, integration/scripts/provision.sh, integration/scripts/down.sh, integration/scripts/lib.sh, integration/scripts/lib-secrets.sh, integration/manifests/01-db-init-job.yaml, integration/manifests/10-tower.yaml, integration/manifests/11-keep.yaml, integration/manifests/11-keep-pricing-sync-cronjob.yaml, integration/manifests/12-herald.yaml, integration/manifests/12-herald-retention-purge-cronjob.yaml, integration/manifests/13-lookout.yaml, integration/manifests/14-chronicle.yaml, integration/manifests/15-steward.yaml, integration/manifests/16-web.yaml, integration/manifests/17-portcullis.yaml, scripts/lib-kluster.sh, scripts/check-harness-tower-urls.sh, scripts/check-harness-tower-urls.test.sh, scripts/harness-config.test.mjs, scripts/smoke.sh, scripts/test.sh, scripts/README.md, integration/README.md, system-flow.yaml, Makefile]
+touches: [integration/scripts/deploy.sh, integration/scripts/deploy-local.sh, integration/scripts/up.sh, integration/scripts/provision.sh, integration/scripts/down.sh, integration/scripts/lib.sh, integration/scripts/lib-secrets.sh, integration/manifests/01-db-init-job.yaml, integration/manifests/10-tower.yaml, integration/manifests/11-keep.yaml, integration/manifests/11-keep-pricing-sync-cronjob.yaml, integration/manifests/12-herald.yaml, integration/manifests/12-herald-retention-purge-cronjob.yaml, integration/manifests/13-lookout.yaml, integration/manifests/14-chronicle.yaml, integration/manifests/15-steward.yaml, integration/manifests/16-web.yaml, integration/manifests/17-portcullis.yaml, scripts/lib-kluster.sh, scripts/check-harness-tower-urls.sh, scripts/check-harness-tower-urls.test.sh, scripts/harness-config.test.mjs, scripts/smoke.sh, scripts/test.sh, scripts/README.md, integration/README.md, system-flow.yaml, Makefile, integration/scripts/scenario-golden-path.sh, integration/manifests/00-namespace.yaml, integration/config/authstar/tower.yaml, integration/config/authstar/lookout.yaml, integration/config/authstar/portcullis.yaml, integration/config/authstar/steward.yaml, integration/config/authstar/web.yaml, scripts/kluster-deploy.sh, scripts/kluster-signet.sh, scripts/kluster-signet-push.mjs, herald/TESTING.md, keep/TESTING.md]
 after: [S-0071]
 agent:
   harness: claude-code
@@ -40,15 +40,15 @@ usage:
           cache_write: 71313
           cost: 0.6007
 cost_of_delay:
-  value: 82.76
-  by: planner-E-0007
-  at: 2026-11-29T13:44:22Z
+  value: 64.29
+  by: planner-S-0072
+  at: 2026-12-02T20:29:18Z
 forecast:
-  duration: 2h
-  delivery: 2026-12-04T11:26:00Z
-  basis: "Its own forecast of 2h; 7th in the pull order with an in-progress limit of 2, behind S-0065, S-0066, S-0067, S-0068, S-0069, S-0070 and S-0071."
-  by: flai
-  at: 2026-12-02T19:02:51Z
+  duration: 1h30m
+  delivery: 2026-12-04T06:52:00Z
+  basis: flai forecast's 1h8m (115 s per unit of size over 7 done improvement stories, size 35), raised by 22m for criterion 7's kluster deploy and golden-path checks and T-0324's search outside this repository.
+  by: planner-S-0072
+  at: 2026-12-02T20:29:10Z
 finalized:
   by: bytepunx
   at: 2026-12-02T18:54:07Z
@@ -73,6 +73,10 @@ The static harness's own deploy path is deleted and not ported to the chart: `in
 - T-0314 integration/scripts/provision.sh keeps only the chart's prerequisites, leaving bundles and policy grants to the hook
 - T-0315 The per-service manifests, the db-init Job, and the two CronJob manifests are deleted, and no script, check, or tier names them
 - T-0316 The golden path runs on the static harness's chart install, and integration/README.md describes one deploy through the chart
+- T-0324 S-0072's Notes map each setting the static path configured to the chart value that expresses it, and nothing outside this repository calls the static scripts
+- T-0325 The five static deploy scripts are deleted, and lib.sh, lib-secrets.sh, and harness-config.test.mjs keep only what the kluster deploy and the golden path use
+- T-0326 Kept scripts, configs, the smoke target, and the services' testing guides name no deleted static-path file, and make smoke runs against a cluster the kluster deploy made
+- T-0327 integration/README.md describes one deploy through the chart, scripts/README.md drops the removed rows, and the golden path passes in s-0072 at the story's head
 
 ## Notes
 
@@ -84,6 +88,37 @@ The static harness's own deploy path is deleted and not ported to the chart: `in
 
 ### Planning
 
-`after` S-0071: the per-service manifests are deleted only once the kluster deploy no longer applies them, and criterion 5 compares the static path with the chart install S-0071 writes.
+Re-planned 2026-12-02 by planner-S-0072 for the rewritten story.
 
-Touches are the files deleted, the shared libraries trimmed, and everything that names them. The forecast and cost of delay below predate the rewrite: TH-0126 put the smaller story at about 45m against the 2h forecast for porting, and the planner sets both again.
+`after` S-0071: this story reads what S-0071 writes on main. Its `scripts/kluster-deploy.sh` must stop applying `integration/manifests/10-17` before they are deleted (on main today it still globs `1[0-8]-*.yaml`). T-0324 compares the static path with S-0071's `integration/values/kluster.yaml` and the chart options S-0071 adds, such as chronicle's TLS front. S-0068 and S-0069 are not named: S-0071 waits on both, so they are on main first.
+
+Tasks and layers:
+
+| Layer | Task | Criteria | Waits for |
+|-------|------|----------|-----------|
+| 1 | T-0324 map the static path to the chart; search outside callers | 5 | none |
+| 2 | T-0325 delete the five scripts; trim `lib.sh`, `lib-secrets.sh`, the harness test | 1, 3 | T-0324 |
+| 2 | T-0315 delete the eleven manifests; the tower-URL check, `lib-kluster.sh`, tiers | 2, 4 | T-0324 |
+| 2 | T-0326 rewrite what kept files say of deleted ones; `make smoke` | 4 | T-0324 |
+| 3 | T-0327 both READMEs; kluster deploy and golden path at the head | 6, 7 | T-0325, T-0315, T-0326 |
+
+T-0313, T-0314, and T-0316 port the static path, which the rewrite drops. The plan's thread proposes cancelling them. Until that is done they still sit in the layers.
+
+Touches, each a file, no folder:
+
+| Touch | Source | Why |
+|-------|--------|-----|
+| The five scripts, the eleven manifests, `lib.sh`, `lib-secrets.sh`, `harness-config.test.mjs` | declared | Deleted or trimmed (criteria 1 to 3) |
+| `scripts/lib-kluster.sh`, `check-harness-tower-urls.sh` and its test, `system-flow.yaml`, `scripts/test.sh` | declared | `kluster_render` and the tower-URL check read the manifests; the tiers name their paths. No task changes `scripts/test.sh` yet: its harness tier still runs the kept test |
+| `scripts/smoke.sh`, `Makefile` | declared | Criterion 4's `make smoke` |
+| `integration/README.md`, `scripts/README.md` | declared | Criterion 6 |
+| `integration/scripts/scenario-golden-path.sh` | layout, co-change | Its header says `up.sh`, `provision.sh`, and `deploy.sh` must have run. `flai touches suggest` gives it 11% |
+| `integration/manifests/00-namespace.yaml`, five of `integration/config/authstar/*.yaml` (tower, lookout, portcullis, steward, web) | layout, co-change | Their comments name `provision.sh` or a deleted manifest. `flai touches suggest` gives the configs 3 to 6% |
+| `scripts/kluster-deploy.sh`, `scripts/kluster-signet.sh`, `scripts/kluster-signet-push.mjs` | layout, co-change | Comments that name `provision.sh` or `01-db-init-job.yaml`; S-0071 may clean them first |
+| `herald/TESTING.md`, `keep/TESTING.md` | layout | Their CronJob sections name the deleted CronJob manifests and `deploy.sh` |
+
+`flai touches suggest` also lists `docs/contributors/index.md` (5%) and the `chronicle`, `herald`, `keep`, `lookout`, `portcullis`, `steward`, `tower`, and `web` `config.yaml` files under `integration/config/authstar/`. None of them names a deleted file, so none is predicted.
+
+Forecast: `flai forecast` gave 1h8m, size 35. Raised to 1h30m: criterion 7 needs a kluster deploy and a checks run (S-0070's took 11m and 4m), and T-0324 searches two repositories outside this one. TH-0126 put the smaller story at 45m before the inventory and proof criteria were added. Delivery is flai's 2026-12-04T06:30Z, moved by the 22m added.
+
+Cost of delay: 64.29 USD a week, from `flai cod` after the forecast changed: this story's share, 1h30m of 14h, of E-0007's 600 USD a week from the operator's 4h-a-week input. It was 82.76 on the 2h forecast for porting. It stands as flai gives it: deleting the static path removes drift, and the epic's outcome does not wait on it.

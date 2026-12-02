@@ -24,16 +24,16 @@ touches: [design/system/release.md, design/system/README.md, design/system/overv
 after: [T-0285]
 usage:
   source: log
-  seconds: 95
+  seconds: 110
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 11
-      output: 116
-      cache_read: 843726
-      cache_write: 7491
-      cost: 0.3314
+      input: 16
+      output: 2778
+      cache_read: 1321504
+      cache_write: 15389
+      cost: 0.443
 ---
 # T-0287 design/system/release.md says which tag publishes which image under which name and version, linked from the design index and overview
 

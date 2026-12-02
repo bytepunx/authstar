@@ -3,15 +3,36 @@ id: T-0303
 type: task
 nature: feature
 title: chart/hook/src/rabbitmq-check.ts connects with each service's rabbitmqUrl and names the first refused, with its tests
-status: backlog
+status: done
 parent: S-0070
 owner: bytepunx
 created: 2026-11-29T13:47:23Z
-updated: 2026-11-29T13:47:23Z
-transitions: []
+updated: 2026-12-02T19:19:08Z
+transitions:
+  - to: ready
+    at: 2026-12-02T19:16:43Z
+    by: agent-S-0070
+  - to: in-progress
+    at: 2026-12-02T19:16:43Z
+    by: agent-S-0070
+  - to: done
+    at: 2026-12-02T19:19:08Z
+    by: agent-S-0070
 stream: S-0070
 tags: [hook]
 touches: [chart/hook/src/rabbitmq-check.ts, chart/hook/src/rabbitmq-check.test.ts, chart/hook/package.json, chart/hook/package-lock.json]
+usage:
+  source: log
+  seconds: 145
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 23
+      output: 5493
+      cache_read: 1701470
+      cache_write: 28512
+      cost: 0.6598
 ---
 # T-0303 chart/hook/src/rabbitmq-check.ts connects with each service's rabbitmqUrl and names the first refused, with its tests
 

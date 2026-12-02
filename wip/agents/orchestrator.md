@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 219.5822
-accrued_seconds: 13050
-tasks_completed: 694
-last_run: 2026-12-02T18:24:43Z
+accrued_cost: 225.1701
+accrued_seconds: 13374
+tasks_completed: 714
+last_run: 2026-12-02T20:15:46Z
 ---
 
 # Orchestrator activity
@@ -4870,6 +4870,146 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 14
 - Cost: 0.0824 USD, estimated
 
+### 2026-12-02T19:04:13Z
+
+- Summary: release-due S-0064: took no action. system-flow.yaml has no orchestration block, so publish is off by default; release left to the operator (judgement policy, 3 accepted stories unreleased, 97.5 USD/week, per the pack's release_evaluate).
+- Items: S-0064
+- Seconds: 13
+- Cost: 0.2578 USD, estimated
+
+### 2026-12-02T19:04:26Z
+
+- Summary: I didn't publish a release for S-0064, because publishing is not turned on for me. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off by default, including the one to publish.
+- Items: none
+- Seconds: 13
+- Cost: 0.1604 USD, estimated
+
+### 2026-12-02T19:10:53Z
+
+- Summary: TH-0129 (S-0066, signet as a named prerequisite of the chart) awaits the operator; system-flow.yaml has no orchestration block, so answer_threads is off by default: left the thread to the operator, no reply or recommendation posted.
+- Items: S-0066
+- Seconds: 11
+- Cost: 0.2960 USD, estimated
+
+### 2026-12-02T19:11:07Z
+
+- Summary: I didn't answer TH-0129. Answering it isn't allowed under the current settings, so it's still waiting for you.
+- Items: none
+- Seconds: 14
+- Cost: 0.1373 USD, estimated
+
+### 2026-12-02T19:17:02Z
+
+- Summary: review:S-0065: took no action. accept_reviews is off (no orchestration block in system-flow.yaml), and flai guard refused the acceptance dry run for that reason. Last verify passed at the branch head 2f0c3733. The queue lists two blockers for the operator: criterion 4 is unticked until TH-0126 settles the registry, and story/S-0065 undoes main's change to system-flow.yaml (undone_main).
+- Items: S-0065
+- Seconds: 27
+- Cost: 0.7707 USD, estimated
+
+### 2026-12-02T19:17:19Z
+
+- Summary: I took no action on S-0065, which is in review: you need to accept it yourself.
+- Items: none
+- Seconds: 17
+- Cost: 0.1531 USD, estimated
+
+### 2026-12-02T19:17:58Z
+
+- Summary: review:S-0066 and ready: took no action. system-flow.yaml has no orchestration block, so every permission is off (accept_reviews, promote_to_ready, order_ready, answer_threads). S-0066's last verify passed at its branch head 9c83a6f1; TH-0129 on it (signet as a named prerequisite) is still open and awaits the operator, as does TH-0126. promote_candidates lists none anyway: S-0074 is held for no touches and lacks a forecast and a cost of delay value. Review is full (S-0065, S-0066), so nothing can be pulled until the operator accepts or sends one back.
+- Items: S-0066, S-0074
+- Seconds: 28
+- Cost: 0.6632 USD, estimated
+
+### 2026-12-02T19:18:11Z
+
+- Summary: I took no action on either reason because all my permissions are off. `system-flow.yaml` has no `orchestration` block, so `accept_reviews`, `promote_to_ready`, `order_ready` and `answer_threads` are all off by default.
+- Items: none
+- Seconds: 13
+- Cost: 0.0716 USD, estimated
+
+### 2026-12-02T19:33:10Z
+
+- Summary: TH-0130 (board starved): took no action. system-flow.yaml has no orchestration block, so every permission is off (answer_threads, plan_backlog_stories, promote_to_ready, accept_reviews). TH-0130's last entry is flai serve's notice, which is the operator's to handle in any case. What unblocks the board is the operator's: S-0065 (criterion 4 unticked, undoes main's system-flow.yaml) and S-0066 (TH-0129 open) in review, with review full at 2 of 2; S-0074 in backlog has no touches, forecast, or cost of delay.
+- Items: S-0065, S-0066, S-0074
+- Seconds: 12
+- Cost: 0.3192 USD, estimated
+
+### 2026-12-02T19:33:25Z
+
+- Summary: I made no changes for TH-0130 (board starved). Nothing on the board can move without you.
+- Items: none
+- Seconds: 15
+- Cost: 0.0975 USD, estimated
+
+### 2026-12-02T19:37:23Z
+
+- Summary: S-0070 moved to review (branch head d64d58a5, last verify passed at that commit, kluster checks passed): left it for the operator, because system-flow.yaml sets no orchestration.permissions, so accept_reviews is off.
+- Items: S-0070
+- Seconds: 18
+- Cost: 0.5073 USD, estimated
+
+### 2026-12-02T19:37:39Z
+
+- Summary: I didn't accept S-0070. It's still in review and needs you to accept it. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off, `accept_reviews` included. I logged the decision in `wip/agents/orchestrator.md`.
+- Items: none
+- Seconds: 16
+- Cost: 0.1650 USD, estimated
+
+### 2026-12-02T19:48:34Z
+
+- Summary: TH-0130 (board starved): took no action. system-flow.yaml has no orchestration block, so every permission is off and answer_threads is off. TH-0130's last entry is flai serve's notice, which is excluded anyway. The work that would unblock the board is the operator's: review holds 3 stories against a limit of 2 (S-0065, S-0066, S-0070). S-0065 has criterion 4 unticked and undoes main's change to system-flow.yaml. S-0066 waits on TH-0129 and TH-0126 item 1. S-0070 can go to the queue. Every story in ready waits on those three. S-0074 in the backlog has no forecast and no cost of delay, and plan_backlog_stories is off.
+- Items: S-0065, S-0066, S-0070, S-0074
+- Seconds: 13
+- Cost: 0.3087 USD, estimated
+
+### 2026-12-02T19:48:48Z
+
+- Summary: I took no action on TH-0130, because `system-flow.yaml` has no `orchestration` block and that leaves all of my permissions off. Even with `answer_threads` on, I would skip TH-0130: its last entry is a notice from `flai serve`. I logged this decision in `wip/agents/orchestrator.md`.
+- Items: none
+- Seconds: 14
+- Cost: 0.0733 USD, estimated
+
+### 2026-12-02T20:08:27Z
+
+- Summary: TH-0131 and TH-0130: took no action. system-flow.yaml has no orchestration block, so every permission is off. Both threads are notices from flai or flai serve, and the orchestrator does not answer those. TH-0131 is addressed to agent-S-0065, which has started again. Through TH-0130, S-0074 still needs its touches, a forecast, and a cost of delay value. Review is full: S-0066 waits on the TH-0129 answer and S-0070 waits on acceptance.
+- Items: S-0065, S-0074, S-0066, S-0070
+- Seconds: 20
+- Cost: 0.4638 USD, estimated
+
+### 2026-12-02T20:08:42Z
+
+- Summary: I took no action on TH-0131 or TH-0130, because `system-flow.yaml` has no `orchestration` block and that leaves all my permissions off. Both threads are also automatic notices from flai, which I wouldn't answer even with permissions on. I logged this decision in `wip/agents/orchestrator.md`.
+- Items: none
+- Seconds: 15
+- Cost: 0.0751 USD, estimated
+
+### 2026-12-02T20:09:33Z
+
+- Summary: TH-0131 (S-0065 sent back; agent-S-0065 asks the operator which registry and whether to gate on tests): left for the operator. system-flow.yaml has no orchestration block, so answer_threads and every other permission are off; no reply, no recommendation, nothing moved.
+- Items: S-0065
+- Seconds: 11
+- Cost: 0.3148 USD, estimated
+
+### 2026-12-02T20:09:50Z
+
+- Summary: I didn't act on TH-0131, so it still waits for your answer. `system-flow.yaml` has no `orchestration:` block, which means every permission I have is off, including `answer_threads`. I logged that decision with `activity_log`, and flai says my reasons are done.
+- Items: none
+- Seconds: 17
+- Cost: 0.1605 USD, estimated
+
+### 2026-12-02T20:15:32Z
+
+- Summary: TH-0126 (E-0007): no action. The last entry is the operator's answer, so the thread is not mine to reply to. system-flow.yaml has no orchestration block, so every permission is off. The two follow-ups the answer calls for are therefore left to the operator: add the chart sub-project at chart/ (edit_subprojects off), and re-plan E-0007 to replace S-0072 with the smaller story that deletes the static path (plan_backlog_epics off).
+- Items: E-0007, S-0072
+- Seconds: 23
+- Cost: 0.4509 USD, estimated
+
+### 2026-12-02T20:15:46Z
+
+- Summary: I took no action on TH-0126, because every orchestrator permission is off and the follow-ups are yours.
+- Items: none
+- Seconds: 14
+- Cost: 0.1417 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -5495,4 +5635,19 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-12-02T18:19:10Z
 
 - Call: `flai config get orchestration`
+- Needs: none
+
+### 2026-12-02T19:16:51Z
+
+- Call: `flai config show`
+- Needs: none
+
+### 2026-12-02T19:16:57Z
+
+- Call: `flai accept S-0065 --by orchestrator --verified 2f0c3733e05ffcf550b8d5aefdafa0ba6e900371 --dry-run`
+- Needs: orchestration.permissions.accept_reviews
+
+### 2026-12-02T20:15:24Z
+
+- Call: `flai manifest get orchestration`
 - Needs: none

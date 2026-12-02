@@ -3,12 +3,15 @@ id: S-0071
 type: story
 nature: improvement
 title: The kluster deploy installs authstar from the chart, so the golden path proves the artifact a consumer installs
-status: backlog
+status: ready
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:40:45Z
-updated: 2026-12-02T19:02:51Z
-transitions: []
+updated: 2026-12-02T19:09:34Z
+transitions:
+  - to: ready
+    at: 2026-12-02T19:09:34Z
+    by: bytepunx
 tags: [integration]
 topics: [release, kluster, signet, helm, integration]
 touches: [scripts/kluster-deploy.sh, scripts/lib-kluster.sh, scripts/kluster-signet.sh, scripts/kluster-signet-push.mjs, scripts/kluster-teardown.sh, scripts/kluster-teardown.test.sh, scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/kluster-chart-values.sh, scripts/kluster-chart-values.test.sh, integration/values/kluster.yaml, integration/scripts/lib-secrets.sh, integration/README.md, scripts/README.md, system-flow.yaml, design/tech/helm.md, chart/values.yaml, chart/templates/_helpers.tpl, chart/templates/chronicle/deployment.yaml, chart/tests/render.test.sh]

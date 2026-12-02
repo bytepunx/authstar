@@ -3,12 +3,15 @@ id: S-0068
 type: story
 nature: feature
 title: The chart initialises or checks the services' databases and runs keep's pricing sync and herald's retention purge as CronJobs
-status: backlog
+status: ready
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:39:35Z
-updated: 2026-12-02T19:02:51Z
-transitions: []
+updated: 2026-12-02T19:09:15Z
+transitions:
+  - to: ready
+    at: 2026-12-02T19:09:15Z
+    by: bytepunx
 tags: [chart]
 topics: [release, helm, database]
 touches: [chart/templates/db-init-job.yaml, chart/templates/keep/pricing-sync-cronjob.yaml, chart/templates/herald/retention-purge-cronjob.yaml, chart/values.yaml, chart/README.md, chart/tests/render.test.sh]

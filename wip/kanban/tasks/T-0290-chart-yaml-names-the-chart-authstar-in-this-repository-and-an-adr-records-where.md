@@ -3,16 +3,37 @@ id: T-0290
 type: task
 nature: improvement
 title: Chart.yaml names the chart authstar in this repository, and an ADR records where the chart lives and how signet relates to it
-status: backlog
+status: done
 parent: S-0066
 owner: bytepunx
 created: 2026-11-29T13:45:39Z
-updated: 2026-11-29T13:45:39Z
-transitions: []
+updated: 2026-12-02T19:16:03Z
+transitions:
+  - to: ready
+    at: 2026-12-02T19:13:46Z
+    by: agent-S-0066
+  - to: in-progress
+    at: 2026-12-02T19:13:46Z
+    by: agent-S-0066
+  - to: done
+    at: 2026-12-02T19:16:03Z
+    by: agent-S-0066
 stream: S-0066
 tags: [chart]
-touches: [chart/Chart.yaml, chart/templates/_helpers.tpl, chart/tests/baseline.yaml, chart/README.md, design/adrs/README.md, design/system/overview.md]
+touches: [chart/Chart.yaml, chart/templates/_helpers.tpl, chart/tests/baseline.yaml, chart/README.md, design/adrs/README.md, design/system/overview.md, design/adrs/0118-the-authstar-chart-lives-in-this-repository-under-chart-named-authstar-and.md, design/tech/README.md, design/tech/helm.md]
 after: [T-0289]
+usage:
+  source: log
+  seconds: 137
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 38
+      output: 11635
+      cache_read: 2866580
+      cache_write: 65758
+      cost: 1.2852
 ---
 # T-0290 Chart.yaml names the chart authstar in this repository, and an ADR records where the chart lives and how signet relates to it
 

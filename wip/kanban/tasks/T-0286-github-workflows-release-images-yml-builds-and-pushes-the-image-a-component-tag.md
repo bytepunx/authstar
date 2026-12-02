@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 95
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 9
-      output: 92
-      cache_read: 685422
-      cache_write: 6474
-      cost: 0.2694
+      input: 8
+      output: 1438
+      cache_read: 683927
+      cache_write: 7965
+      cost: 0.2293
 ---
 # T-0286 .github/workflows/release-images.yml builds and pushes the image a component tag names, proven with act or a dry run
 

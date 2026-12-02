@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 67
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 22
-      output: 159
-      cache_read: 1329779
-      cache_write: 17419
-      cost: 0.5245
+      input: 16
+      output: 2800
+      cache_read: 1331695
+      cache_write: 15508
+      cost: 0.4465
 ---
 # T-0285 scripts/release-image.sh maps a component tag to its Dockerfile, image, version, and platforms, with its test in the scripts tier
 

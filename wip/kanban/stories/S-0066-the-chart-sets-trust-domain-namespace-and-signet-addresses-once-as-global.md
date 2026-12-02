@@ -3,35 +3,55 @@ id: S-0066
 type: story
 nature: improvement
 title: The chart sets trust domain, namespace, and signet addresses once as global values, and Chart.yaml names this repository
-status: backlog
+status: review
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:38:53Z
-updated: 2026-12-02T19:02:51Z
-transitions: []
+updated: 2026-12-02T19:16:39Z
+transitions:
+  - to: ready
+    at: 2026-12-02T19:09:01Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-12-02T19:09:06Z
+    by: agent-S-0066
+  - to: review
+    at: 2026-12-02T19:16:39Z
+    by: agent-S-0066
 tags: [chart]
 topics: [release, signet, helm]
-touches: [chart/values.yaml, chart/templates/_helpers.tpl, chart/templates/chronicle/deployment.yaml, chart/templates/herald/deployment.yaml, chart/templates/keep/deployment.yaml, chart/templates/lookout/deployment.yaml, chart/templates/portcullis/deployment.yaml, chart/templates/steward/deployment.yaml, chart/templates/tower/deployment.yaml, chart/templates/web/deployment.yaml, chart/templates/hook-configmap.yaml, chart/templates/hook-job.yaml, chart/Chart.yaml, chart/README.md, chart/tests/render.test.sh, chart/tests/baseline.yaml, system-flow.yaml, design/adrs, design/adrs/README.md, design/system/overview.md]
+touches: [chart/values.yaml, chart/templates/_helpers.tpl, chart/templates/chronicle/deployment.yaml, chart/templates/herald/deployment.yaml, chart/templates/keep/deployment.yaml, chart/templates/lookout/deployment.yaml, chart/templates/portcullis/deployment.yaml, chart/templates/steward/deployment.yaml, chart/templates/tower/deployment.yaml, chart/templates/web/deployment.yaml, chart/templates/hook-configmap.yaml, chart/templates/hook-job.yaml, chart/Chart.yaml, chart/README.md, chart/tests/render.test.sh, chart/tests/baseline.yaml, system-flow.yaml, design/adrs, design/adrs/README.md, design/system/overview.md, chart/templates/hook-secret.yaml, design/tech/README.md, design/tech/helm.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 467
+  priced_by: harness
+  turns:
+    - day: 2026-12-02
+      ceremony: 2
+      work: 33
+  models:
+    - model: claude-opus-5-5
+      input: 144
+      output: 44598
+      cache_read: 10987963
+      cache_write: 252059
+      cost: 4.9264
   strategic:
     - kind: orchestrator
-      seconds: 55
+      seconds: 92
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 28
-          output: 215
-          cache_read: 825668
-          cache_write: 101729
-          cost: 0.9866
+          input: 56
+          output: 410
+          cache_read: 1593250
+          cache_write: 205003
+          cost: 1.9138
 cost_of_delay:
   value: 62.07
   by: planner-E-0007
@@ -53,12 +73,12 @@ finalized:
 An operator sets the SPIFFE trust domain, the signet namespace, and signet's workload and admin addresses once, under `global`, and every service and the hook take them from there. Today `chart/values.yaml` repeats `signet.addr`, `signet.trustDomain: bytepunx.com`, and `signet.namespace: authstar-platform` in all eight service subtrees, and `Chart.yaml` names `bytepunx/authstar-chart`, a repository that does not hold the chart.
 
 ## Acceptance criteria
-- [ ] `chart/values.yaml` has a `global` block holding `trustDomain`, `signet.namespace`, `signet.addr`, and `signet.adminAddr`, and no service subtree repeats them; a service subtree may still override one, and the override wins
-- [ ] Every Deployment and the hook's ConfigMap and Job render the same values they render today from the old per-service keys, shown by `helm template` of the chart with the old values and the new ones giving the same manifests but for the moved keys
-- [ ] `helm template` fails with a message naming the key when `global.trustDomain` or `global.signet.addr` is empty
-- [ ] `chart/Chart.yaml` names `authstar` as the chart, and `https://github.com/bytepunx/authstar` as its home and source
-- [ ] An ADR records that the chart lives in this repository under `chart/`, superseding ADR-0104's `authstar-chart` repository, and how signet relates to the chart as TH-0126 answers it (recommended: a named prerequisite, never a dependency); `chart/README.md` and `design/system/overview.md` follow it
-- [ ] `chart/tests/render.test.sh`, run by a new `chart` test tier in `system-flow.yaml`, renders the chart and checks the criteria above
+- [x] `chart/values.yaml` has a `global` block holding `trustDomain`, `signet.namespace`, `signet.addr`, and `signet.adminAddr`, and no service subtree repeats them; a service subtree may still override one, and the override wins
+- [x] Every Deployment and the hook's ConfigMap and Job render the same values they render today from the old per-service keys, shown by `helm template` of the chart with the old values and the new ones giving the same manifests but for the moved keys
+- [x] `helm template` fails with a message naming the key when `global.trustDomain` or `global.signet.addr` is empty
+- [x] `chart/Chart.yaml` names `authstar` as the chart, and `https://github.com/bytepunx/authstar` as its home and source
+- [x] An ADR records that the chart lives in this repository under `chart/`, superseding ADR-0104's `authstar-chart` repository, and how signet relates to the chart as TH-0126 answers it (recommended: a named prerequisite, never a dependency); `chart/README.md` and `design/system/overview.md` follow it
+- [x] `chart/tests/render.test.sh`, run by a new `chart` test tier in `system-flow.yaml`, renders the chart and checks the criteria above
 
 ## Tasks
 - T-0288 chart/tests/render.test.sh renders the chart against a recorded baseline, and a chart test tier runs it

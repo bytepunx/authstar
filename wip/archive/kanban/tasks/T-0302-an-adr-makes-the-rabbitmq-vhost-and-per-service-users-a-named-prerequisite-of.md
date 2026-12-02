@@ -3,15 +3,36 @@ id: T-0302
 type: task
 nature: feature
 title: An ADR makes the RabbitMQ vhost and per-service users a named prerequisite of the chart, amending ADR-0012's provisioning Job
-status: backlog
+status: done
 parent: S-0070
 owner: bytepunx
 created: 2026-11-29T13:47:18Z
-updated: 2026-11-29T13:47:18Z
-transitions: []
+updated: 2026-12-02T19:19:05Z
+transitions:
+  - to: ready
+    at: 2026-12-02T19:16:43Z
+    by: agent-S-0070
+  - to: in-progress
+    at: 2026-12-02T19:16:43Z
+    by: agent-S-0070
+  - to: done
+    at: 2026-12-02T19:19:05Z
+    by: agent-S-0070
 stream: S-0070
 tags: [hook]
-touches: [design/adrs/README.md]
+touches: [design/adrs/README.md, design/adrs/0119-the-chart-provisions-no-rabbitmq-vhost-or-users-they-are-an-install.md]
+usage:
+  source: log
+  seconds: 142
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 20
+      output: 4844
+      cache_read: 1500338
+      cache_write: 25142
+      cost: 0.5818
 ---
 # T-0302 An ADR makes the RabbitMQ vhost and per-service users a named prerequisite of the chart, amending ADR-0012's provisioning Job
 

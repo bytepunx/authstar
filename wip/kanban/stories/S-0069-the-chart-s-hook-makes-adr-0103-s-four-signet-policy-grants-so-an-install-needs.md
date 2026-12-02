@@ -3,12 +3,15 @@ id: S-0069
 type: story
 nature: feature
 title: The chart's hook makes ADR-0103's four signet policy grants, so an install needs no hand-run signet policy create
-status: backlog
+status: ready
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:39:54Z
-updated: 2026-12-02T19:02:51Z
-transitions: []
+updated: 2026-12-02T19:09:18Z
+transitions:
+  - to: ready
+    at: 2026-12-02T19:09:18Z
+    by: bytepunx
 tags: [hook]
 topics: [release, signet, helm, node]
 touches: [chart/hook/src/policies.ts, chart/hook/src/policies.test.ts, chart/hook/src/runner.ts, chart/hook/src/runner.test.ts, chart/hook/src/index.ts, chart/hook/src/config.ts, chart/hook/src/config.test.ts, chart/templates/hook-configmap.yaml, chart/values.yaml, chart/README.md]

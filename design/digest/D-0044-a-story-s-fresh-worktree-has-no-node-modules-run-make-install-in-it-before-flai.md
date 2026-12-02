@@ -2,7 +2,7 @@
 id: D-0044
 title: "A story's fresh worktree has no node_modules: run make install in it before flai test, whose tier stops on a project with none"
 kind: decision
-sources: [S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060]
+sources: [S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064]
 topics: [testing, node, workflow, all]
 paths: [scripts/install.sh, scripts/test.sh, scripts/lib-projects.sh, Makefile]
 date: 2026-11-14
@@ -24,6 +24,8 @@ S-0030 (accepted 2026-11-28) skipped this step and paid for it with a wasted clo
 
 A story that changes one project needs only that project installed. S-0063 (accepted 2026-11-28) changed keep alone, and its narrative records: "keep's worktree had no node_modules, so flai test failed until `npm ci` in keep/ (scripts/install.sh's step for keep)." S-0060 (accepted 2026-11-28) changed tower alone and did the same: its task sub-agent "ran npm ci in tower/ because the worktree had no node_modules."
 
+An install goes stale when `flai stream sync` brings a dependency bump from main. S-0064 (accepted 2026-12-02) recorded under Decisions: "After the sync brought S-0049's consequent-postgres 2.1.0 bump, tower's worktree node_modules were stale (tsc: 'pool' not in Config); reran npm ci in tower and check-install-scripts.sh, both passed. Not a defect: the worktree install predated the sync." So after a sync that changes a project's `package-lock.json`, run `npm ci` in that project again before `flai test`.
+
 `make install` runs `scripts/install.sh`: `npm ci` in every npm project and `cargo fetch` for portcullis (`docs/contributors/index.md`). The npm 12 install-script approvals it needs are in D-0028.
 
-Source: S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060.
+Source: S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064 (`wip/archive/agents/S-0064.md` § Decisions).
