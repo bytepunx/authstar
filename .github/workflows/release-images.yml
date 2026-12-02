@@ -1,0 +1,75 @@
+name: Release images
+
+# A component release tag, `<name>/vX.Y.Z` as `flai release --pending` makes it,
+# publishes that component's image under the same version. scripts/release-image.sh
+# maps the tag to the Dockerfile, image, and platforms; a tag of a component that
+# publishes no image (integration, typescript, chart) ends green having built
+# nothing. design/system/release.md is the table of what each tag publishes.
+# Only the tag's own version is pushed, so re-running the workflow for a tag pushes
+# that one tag again and leaves `latest`, the commit SHAs, and other versions alone.
+
+on:
+  push:
+    tags:
+      - "*/v*"
+  # Re-publishes an existing tag's image: dispatch with --ref <tag>.
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  # Pushes to ghcr.io/bytepunx with the workflow's GITHUB_TOKEN.
+  packages: write
+
+concurrency:
+  group: release-images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    name: Build and push the tag's image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - id: map
+        name: Map the tag to its image
+        env:
+          TAG: ${{ github.ref_name }}
+        # A malformed version exits 2 here and fails the run, naming the tag.
+        run: |
+          out="$(scripts/release-image.sh "$TAG")"
+          if [ -z "$out" ]; then
+            echo "$TAG publishes no image; nothing to build."
+          else
+            printf '%s\n' "$out" | tee -a "$GITHUB_OUTPUT"
+          fi
+
+      # GitHub-hosted runners are amd64-only; arm64 images need QEMU. Portcullis is
+      # amd64 alone, as in ci.yml, and its platforms say so.
+      - if: steps.map.outputs.image != '' && contains(steps.map.outputs.platforms, 'arm64')
+        uses: docker/setup-qemu-action@v3
+      - if: steps.map.outputs.image != ''
+        uses: docker/setup-buildx-action@v3
+      - if: steps.map.outputs.image != ''
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - if: steps.map.outputs.image != ''
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.map.outputs.image }}
+          flavor: latest=false
+          tags: type=raw,value=${{ steps.map.outputs.version }}
+      - if: steps.map.outputs.image != ''
+        uses: docker/build-push-action@v6
+        with:
+          context: ./${{ steps.map.outputs.context }}
+          file: ./${{ steps.map.outputs.dockerfile }}
+          platforms: ${{ steps.map.outputs.platforms }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ steps.map.outputs.component }}

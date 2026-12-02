@@ -113,8 +113,8 @@ jobs:
 
   publish:
     # Builds and pushes an image for each service whose directory changed on main.
-    # Tags are latest and the commit SHA; component version tags wait for the
-    # release convention in design/conventions/git.md to name them.
+    # Tags are latest and the commit SHA, on Docker Hub, for the harnesses that pull
+    # them. A component's versioned image is release-images.yml's, on its tag.
     needs: [changes, node, rust]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.services != '[]'
     runs-on: ubuntu-latest
