@@ -24,6 +24,11 @@ in `bytepunx/authstar-design` for the design this chart implements.
   once, out of band, before installing or upgrading.
 - It does not manage chart versioning/publishing (Helm repo index, OCI
   registry) or a kluster addon entry -- tracked as follow-up work.
+- It does not provision a RabbitMQ vhost or users. They are a prerequisite
+  you make before installing, which the hook checks
+  ([ADR-0119](../design/adrs/0119-the-chart-provisions-no-rabbitmq-vhost-or-users-they-are-an-install.md),
+  amending [ADR-0012](../design/adrs/0012-rabbitmq-user-provisioning-job.md)).
+  See [RabbitMQ prerequisite](#rabbitmq-prerequisite).
 
 ## Prerequisites
 
@@ -53,6 +58,61 @@ Before installing, in the target namespace:
    time. It is never mounted into any of the eight services' own pods --
    those continue to use their existing SPIFFE-scoped runtime access to
    signet (ADR 0103), unaffected by this chart.
+
+3. **A RabbitMQ vhost and one user per service that uses it**, each user's
+   URL in that service's `secrets.rabbitmqUrl`. See below.
+
+### RabbitMQ prerequisite
+
+Five services connect to RabbitMQ: chronicle, herald, keep, lookout, and
+tower. The chart makes no vhost or user for them
+([ADR-0119](../design/adrs/0119-the-chart-provisions-no-rabbitmq-vhost-or-users-they-are-an-install.md)).
+Before installing, make:
+
+- one vhost, shared by the five services, since they share the `authstar`
+  and `analytics` exchanges
+- one user per service, with these permissions on that vhost
+
+| User | Configure | Write | Read |
+| --- | --- | --- | --- |
+| tower | `^(authstar\|tower\..*)$` | `^(authstar\|tower\..*)$` | `^(authstar\|tower\..*)$` |
+| keep | `^(authstar\|keep\..*)$` | `^(authstar\|keep\..*)$` | `^(authstar\|keep\..*)$` |
+| herald | `^(authstar\|herald\..*)$` | `^(authstar\|herald\..*)$` | `^(authstar\|herald\..*)$` |
+| lookout | `^analytics$` | `^analytics$` | `^$` |
+| chronicle | `^(analytics\|chronicle\..*)$` | `^chronicle\..*$` | `^(analytics\|chronicle\..*)$` |
+
+Each service declares its own exchange and queues at startup, so each user
+needs configure on them. ADR-0119 lists what each service declares,
+publishes to, and consumes from.
+
+With `rabbitmqctl`, for keep on a vhost named `authstar`:
+
+```sh
+rabbitmqctl add_vhost authstar
+rabbitmqctl add_user keep '<password>'
+rabbitmqctl set_permissions -p authstar keep \
+  '^(authstar|keep\..*)$' '^(authstar|keep\..*)$' '^(authstar|keep\..*)$'
+```
+
+Put each user's URL in that service's secrets in your values, in the form
+`amqp://<user>:<password>@<host>:<port>/<vhost>`:
+
+```yaml
+keep:
+  secrets:
+    rabbitmqUrl: amqp://keep:<password>@rabbitmq.rabbitmq.svc.cluster.local:5672/authstar
+```
+
+**The hook checks it.** With `hook.checks.rabbitmq` true, the default, the
+hook opens an AMQP connection with each of the five services'
+`rabbitmqUrl` before it writes any bundle. On the first that is missing or
+refused, it fails the Job, and so the install, naming the service, the
+host, the vhost, and the broker's reason. It never logs the password. No
+bundle is written and no service starts. The check proves that each user
+can log in to its vhost, not that it has the permissions above.
+
+Set `hook.checks.rabbitmq: false` to skip the check, for example when the
+hook's pod cannot reach the broker though the services can.
 
 ## Installing
 
@@ -103,6 +163,7 @@ install already uses.
 | `hook.image.repository` / `.tag` / `.pullPolicy` | string | Hook container image, built from `hook/` in this repo. |
 | `hook.signetAdminAddr` | string, required | signet's admin gRPC address (`GitOpsService`/`AdminService`), e.g. `signet-admin.signet.svc.cluster.local:8444`. |
 | `hook.adminTokenSecretRef.name` / `.key` | string, required | Name/key of the operator-created Secret holding the signet operator bearer token (see Prerequisites). Not templated by this chart. |
+| `hook.checks.rabbitmq` | bool, default `true` | Before writing any bundle, connect with chronicle's, herald's, keep's, lookout's, and tower's `secrets.rabbitmqUrl`, and fail the install on the first missing or refused. `false` skips it. See [RabbitMQ prerequisite](#rabbitmq-prerequisite). |
 | `hook.resources` | object | Requests/limits for the hook Job's single container. |
 
 ### `<service>.*` -- one subtree per service (`chronicle`, `herald`, `keep`, `lookout`, `portcullis`, `steward`, `tower`, `web`)
@@ -162,7 +223,12 @@ the eight services' own `Deployment`/`Service`/`ServiceAccount` resources.
 `helm.sh/hook-failure-policy` is left unset (Helm's default): a failed hook
 fails the whole release with no custom recovery path.
 
-For each service, **in a fixed order** (chronicle, herald, keep, lookout,
+**RabbitMQ check first:** with `hook.checks.rabbitmq` on, the hook first
+connects with each RabbitMQ-using service's `rabbitmqUrl`, and stops on the
+first missing or refused before it calls signet at all. See
+[RabbitMQ prerequisite](#rabbitmq-prerequisite).
+
+Then for each service, **in a fixed order** (chronicle, herald, keep, lookout,
 portcullis, steward, tower, web), the hook:
 
 1. Calls `GetServiceConfig` to learn the current config document's version
