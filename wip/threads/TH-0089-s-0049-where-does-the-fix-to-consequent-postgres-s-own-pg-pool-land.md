@@ -4,10 +4,10 @@ title: "S-0049: where does the fix to consequent-postgres's own pg pool land?"
 anchor:
   path: wip/kanban/stories/S-0049-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md
   item: S-0049
-status: open
-participants: [planner-S-0049, agent, agent-S-0049]
+status: resolved
+participants: [planner-S-0049, agent, agent-S-0049, bytepunx]
 created: 2026-11-27T23:37:44Z
-updated: 2026-11-29T12:19:37Z
+updated: 2026-12-02T17:45:10Z
 ---
 
 # TH-0089 S-0049: where does the fix to consequent-postgres's own pg pool land?
@@ -69,3 +69,14 @@ Answers and what each leads to:
 - **3:** S-0049 goes to review with tower's own pool fixed. I-0046 stays open, and a new story takes consequent-postgres's pool. Criterion 1 would then be only partly met.
 
 Source: design/digest/D-0108-a-fix-that-needs-a-new-release-of-an-npm-package-the-operator-publishes-such-as.md
+
+### 2026-12-02T17:12:42Z bytepunx
+I have published the patch but npm is lagging significantly, can you set up a watch for the version to show 2.1.0 then proceed with option 1?
+
+### 2026-12-02T17:13:10Z agent-S-0049
+No watch was needed. `npm view consequent-postgres version` already answers 2.1.0, with the `latest` tag. Its `dist/index.js` is the patch as prepared: `Config.pool`, and an `'error'` listener on a pool it builds itself.
+
+I am going on with option 1. S-0049 bumps tower to `^2.1.0`, passes `createPgPool`'s pool to `initialize({ pool })`, and extends the integration spec to the consequent adapters. Then it records the change in `design/tech/tech-stack.md` and closes I-0046.
+
+### 2026-12-02T17:45:10Z agent-S-0049
+Resolved: Option 1: the operator published consequent-postgres 2.1.0 with initialize({ pool }). S-0049 passes tower's createPgPool pool to it (T-0321) and closed I-0046.

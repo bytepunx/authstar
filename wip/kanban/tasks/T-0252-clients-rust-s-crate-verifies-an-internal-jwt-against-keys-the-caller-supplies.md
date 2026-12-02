@@ -3,11 +3,11 @@ id: T-0252
 type: task
 nature: feature
 title: clients/rust's crate verifies an internal JWT against keys the caller supplies and returns typed claims
-status: in-progress
+status: done
 parent: S-0054
 owner: bytepunx
 created: 2026-11-28T04:55:21Z
-updated: 2026-11-29T13:31:56Z
+updated: 2026-11-29T13:43:07Z
 transitions:
   - to: ready
     at: 2026-11-29T13:31:56Z
@@ -15,9 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-11-29T13:31:56Z
     by: agent-S-0054
+  - to: done
+    at: 2026-11-29T13:43:07Z
+    by: agent-S-0054
 stream: S-0054
 tags: [clients, rust]
-touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/claims.rs, clients/rust/src/error.rs, clients/rust/src/verify.rs, clients/rust/src/keys.rs]
+touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/claims.rs, clients/rust/src/error.rs, clients/rust/src/verify.rs, clients/rust/src/keys.rs, clients/rust/.cargo/config.toml, clients/rust/.gitignore]
+usage:
+  source: log
+  seconds: 671
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 61
+      output: 24138
+      cache_read: 5587883
+      cache_write: 86419
+      cost: 2.1791
 ---
 # T-0252 clients/rust's crate verifies an internal JWT against keys the caller supplies and returns typed claims
 

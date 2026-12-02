@@ -3,16 +3,37 @@ id: T-0253
 type: task
 nature: feature
 title: The Rust crate fetches a tenant's JWKS over HTTPS, caches it, and fetches again on an unknown kid
-status: backlog
+status: done
 parent: S-0054
 owner: bytepunx
 created: 2026-11-28T04:55:36Z
-updated: 2026-11-28T04:55:36Z
-transitions: []
+updated: 2026-11-29T13:49:32Z
+transitions:
+  - to: ready
+    at: 2026-11-29T13:43:14Z
+    by: agent-S-0054
+  - to: in-progress
+    at: 2026-11-29T13:43:14Z
+    by: agent-S-0054
+  - to: done
+    at: 2026-11-29T13:49:32Z
+    by: agent-S-0054
 stream: S-0054
 tags: [clients, rust]
 touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/jwks.rs]
 after: [T-0252]
+usage:
+  source: log
+  seconds: 378
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 39
+      output: 15486
+      cache_read: 3584982
+      cache_write: 55443
+      cost: 1.398
 ---
 # T-0253 The Rust crate fetches a tenant's JWKS over HTTPS, caches it, and fetches again on an unknown kid
 
@@ -38,3 +59,7 @@ This task waits for T-0252, whose key-set trait and verifier it plugs into, and 
 - `flai check --strict` and the markdown lint pass
 
 ## Notes
+
+The tests reach wiremock's plain-HTTP server through `JwksKeys::for_test_server`, a `#[cfg(test)] pub(crate)` constructor that skips the `https://` check and is compiled only into the crate's own unit tests. The public constructors, `new` and `with_client`, refuse any URL that is not `https://`, so a caller has no plain-HTTP path.
+
+The fetcher is behind the default-on `jwks` feature, so `--no-default-features` pulls in no HTTP client. wiremock is held at 0.6.4: 0.6.5 is edition 2024, which Rust 1.78 cannot parse. `cargo check --all-features --locked` passed on Rust 1.78 in a `rust:1.78` container on 2026-11-29.

@@ -3,10 +3,10 @@ id: S-0049
 type: story
 nature: remediation
 title: Tower crashes on an unhandled pg 'error' event when the shared Postgres drops its connection, so a golden-path login gets 500
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-11-27T23:29:07Z
-updated: 2026-11-29T12:20:00Z
+updated: 2026-12-02T17:45:49Z
 transitions:
   - to: ready
     at: 2026-11-29T12:11:35Z
@@ -14,12 +14,19 @@ transitions:
   - to: in-progress
     at: 2026-11-29T12:11:42Z
     by: agent-S-0049
+  - to: review
+    at: 2026-12-02T17:45:25Z
+    by: agent-S-0049
+  - to: done
+    at: 2026-12-02T17:45:49Z
+    by: bytepunx
 blocked:
   - from: 2026-11-29T12:20:00Z
+    until: 2026-12-02T17:12:43Z
     reason: awaiting the operator on TH-0089
 tags: []
 topics: [logging]
-touches: [tower/src/lib/pg-pool.ts, tower/spec/behavior/pg-pool.spec.ts, tower/src/server.ts, tower/package.json, tower/package-lock.json, tower/spec/integration/pg-connection-loss.integration.spec.ts, tower/TESTING.md, design/tech/tech-stack.md, design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md, design/issues/summary.md]
+touches: [tower/src/lib/pg-pool.ts, tower/spec/behavior/pg-pool.spec.ts, tower/src/server.ts, tower/package.json, tower/package-lock.json, tower/spec/integration/pg-connection-loss.integration.spec.ts, tower/TESTING.md, design/tech/tech-stack.md, design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md, design/issues/summary.md, tower/spec/integration/readiness.integration.spec.ts, design/issues/I-0064-tower-s-4-s-pg-query-timeout-also-bounds-consequent-s-event-stream-cursors-so-a.md]
 after: [S-0031]
 agent:
   harness: claude-code
@@ -28,20 +35,23 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 501
-  priced_by: harness
+  seconds: 890
+  estimated: true
+  priced_by: estimate
   turns:
     - day: 2026-11-29
       ceremony: 1
       test_runs: 6
       work: 30
+    - day: 2026-12-02
+      work: 24
   models:
     - model: claude-opus-5-5
-      input: 134
-      output: 32877
-      cache_read: 8439550
-      cache_write: 197086
-      cost: 3.8446
+      input: 206
+      output: 33452
+      cache_read: 15742664
+      cache_write: 435916
+      cost: 7.1894
   strategic:
     - kind: planner
       seconds: 12
@@ -54,15 +64,15 @@ usage:
           cache_write: 4401
           cost: 0.1065
     - kind: orchestrator
-      seconds: 71
+      seconds: 87
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 43
-          output: 341
-          cache_read: 1213791
-          cache_write: 183523
-          cost: 1.5204
+          input: 53
+          output: 418
+          cache_read: 1450498
+          cache_write: 255537
+          cost: 1.8487
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 19m
@@ -88,13 +98,15 @@ finalized:
 This story remediates [I-0046](../../../design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md), "Tower crashes on an unhandled pg 'error' event when the shared Postgres drops its connection, so a golden-path login gets 500". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0046 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0046 is closed with `flai issue close I-0046 --reason` saying what fixed it
+- [x] The cause I-0046 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0046 is closed with `flai issue close I-0046 --reason` saying what fixed it
 
 ## Tasks
 - T-0193 Tower's pg pool logs a dropped connection instead of exiting, and times out a dead one
 - T-0282 Tower's server builds its contacts pool with createPgPool
 - T-0283 An integration spec reproduces a dropped Postgres connection against tower's pool
+- T-0321 Tower passes its own pool to consequent-postgres 2.1.0, so one pool with listeners serves both
+- T-0322 The tech stack records tower's single pg pool and consequent-postgres 2.1.0, and I-0046 is closed
 
 ## Notes
 

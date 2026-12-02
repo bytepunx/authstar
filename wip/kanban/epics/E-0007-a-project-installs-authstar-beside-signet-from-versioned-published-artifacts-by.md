@@ -6,10 +6,41 @@ title: A project installs authstar beside signet from versioned, published artif
 status: backlog
 owner: alex
 created: 2026-11-29T13:34:32Z
-updated: 2026-11-29T13:34:32Z
+updated: 2026-11-29T13:41:16Z
 transitions: []
 tags: []
 topics: [release, kluster, signet]
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 5654
+      estimated: true
+      models:
+        - model: claude-haiku-5-5
+          input: 22
+          output: 15774
+          cache_read: 548947
+          cache_write: 85252
+          cost: 0.024
+        - model: claude-opus-5-5
+          input: 188
+          output: 85973
+          cache_read: 18012275
+          cache_write: 272601
+          cost: 7.5035
+    - kind: orchestrator
+      seconds: 315
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 148
+          output: 1018
+          cache_read: 4650435
+          cache_write: 596821
+          cost: 5.5815
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 4h
@@ -31,6 +62,15 @@ The epic is done when:
 - An operator guide under `docs/operators/` takes a new project from an empty cluster to a login: the prerequisites (SPIRE, signet at a pinned chart version, Postgres, RabbitMQ, ClickHouse, an identity provider), signet's bootstrap (unseal, admin token, the hook's operator token), the install order, and how a consuming application is registered with portcullis as a tenant or application.
 
 ## Stories
+- S-0065 A component tag publishes that service's image under the same version, the chart's hook image included
+- S-0066 The chart sets trust domain, namespace, and signet addresses once as global values, and Chart.yaml names this repository
+- S-0067 The chart is packaged and pushed as a versioned OCI artifact whose default image tags are the released versions
+- S-0068 The chart initialises or checks the services' databases and runs keep's pricing sync and herald's retention purge as CronJobs
+- S-0069 The chart's hook makes ADR-0103's four signet policy grants, so an install needs no hand-run signet policy create
+- S-0070 An install whose RabbitMQ vhost or service users are missing fails in the chart's hook, naming the service, before any service starts
+- S-0071 The kluster deploy installs authstar from the chart, so the golden path proves the artifact a consumer installs
+- S-0072 The static harness installs the chart too, and integration/manifests keeps only what the chart does not define
+- S-0073 An operator guide takes a new project from an empty cluster to a golden-path login with authstar beside signet
 
 ## Notes
 

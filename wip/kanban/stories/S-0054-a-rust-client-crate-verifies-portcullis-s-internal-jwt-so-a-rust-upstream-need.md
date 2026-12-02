@@ -6,7 +6,7 @@ title: A Rust client crate verifies portcullis's internal JWT, so a Rust upstrea
 status: in-progress
 owner: alex
 created: 2026-11-28T04:41:26Z
-updated: 2026-11-29T13:31:09Z
+updated: 2026-12-02T17:34:35Z
 transitions:
   - to: ready
     at: 2026-11-29T13:31:01Z
@@ -14,18 +14,34 @@ transitions:
   - to: in-progress
     at: 2026-11-29T13:31:09Z
     by: agent-S-0054
+blocked:
+  - from: 2026-11-29T14:08:26Z
+    until: 2026-12-02T17:13:27Z
+    reason: awaiting the operator on TH-0127
 tags: [clients, rust]
 topics: [jwt, documentation]
-touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/claims.rs, clients/rust/src/error.rs, clients/rust/src/verify.rs, clients/rust/src/keys.rs, clients/rust/src/jwks.rs, clients/rust/src/axum.rs, clients/rust/tests/portcullis_tokens.rs, clients/rust/tests/axum_layer.rs, system-flow.yaml, scripts/test.sh, scripts/install.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/README.md, docs/developers/index.md, docs/README.md, design/tech/tech-stack.md, design/system/overview.md]
+touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/claims.rs, clients/rust/src/error.rs, clients/rust/src/verify.rs, clients/rust/src/keys.rs, clients/rust/src/jwks.rs, clients/rust/src/axum.rs, clients/rust/tests/portcullis_tokens.rs, clients/rust/tests/axum_layer.rs, system-flow.yaml, scripts/test.sh, scripts/install.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, clients/rust/.cargo/config.toml, clients/rust/.gitignore, design/issues/I-0063-a-story-s-agent-cannot-write-or-remove-a-file-under-a-cargo-folder-in-its.md, design/issues/summary.md, design/issues/I-0065-portcullis-s-answers-502-when-the-upstream-is-unreachable-can-get-404-the-port.md, design/issues/I-0066-keep-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 2240
+  priced_by: harness
+  turns:
+    - day: 2026-11-29
+      ceremony: 1
+      hand_edits: 3
+      work: 58
+  models:
+    - model: claude-opus-5-5
+      input: 300
+      output: 117954
+      cache_read: 27306420
+      cache_write: 422305
+      cost: 10.6485
   strategic:
     - kind: planner
       seconds: 536
@@ -38,15 +54,15 @@ usage:
           cache_write: 130204
           cost: 3.0191
     - kind: orchestrator
-      seconds: 119
+      seconds: 153
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 72
-          output: 489
-          cache_read: 2208628
-          cache_write: 326947
-          cost: 2.7395
+          input: 90
+          output: 619
+          cache_read: 2623685
+          cache_write: 406127
+          cost: 3.2658
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -75,13 +91,13 @@ The crate lives under `clients/rust/`, beside `clients/typescript/`, as `clients
 
 ## Acceptance criteria
 
-- [ ] A crate under `clients/rust/` verifies an internal JWT: ES256 only, the key chosen by `kid` from the tenant's JWKS at `https://<tenant-host>/.well-known/jwks.json`, `exp` enforced, and the `tenant` on the protected header checked against the tenant the caller expects (ADR-0089)
-- [ ] The JWKS is fetched over HTTPS, cached, and fetched again on an unknown `kid`, so a key rotation needs no restart; a caller can also supply keys itself, for tests
-- [ ] The verified claims are a typed struct with every claim `clients/README.md` lists; `enrichmentStatus: "degraded"` is returned as a value the caller must handle, never as a verification error, and `roles` and `permissions` stay apart
-- [ ] An axum or tower layer, behind a cargo feature, takes the `Authorization: Bearer` token from a request, verifies it, and hands the claims to the handler, answering 401 when the token is missing or does not verify; it works on a WebSocket upgrade request as on any other
-- [ ] Tests verify tokens minted by portcullis's own signing code, or fixtures made from it, so the crate and portcullis cannot drift unnoticed: a valid token, an expired one, a wrong tenant, an unknown `kid`, a non-ES256 `alg`, and a degraded token
-- [ ] `clients/rust` is a sub-project in `system-flow.yaml` with a test tier that `flai test` runs, and `design/tech/tech-stack.md` records each dependency the crate adds
-- [ ] `clients/README.md` and the application-developer documentation show a Rust upstream verifying the token with the crate
+- [x] A crate under `clients/rust/` verifies an internal JWT: ES256 only, the key chosen by `kid` from the tenant's JWKS at `https://<tenant-host>/.well-known/jwks.json`, `exp` enforced, and the `tenant` on the protected header checked against the tenant the caller expects (ADR-0089)
+- [x] The JWKS is fetched over HTTPS, cached, and fetched again on an unknown `kid`, so a key rotation needs no restart; a caller can also supply keys itself, for tests
+- [x] The verified claims are a typed struct with every claim `clients/README.md` lists; `enrichmentStatus: "degraded"` is returned as a value the caller must handle, never as a verification error, and `roles` and `permissions` stay apart
+- [x] An axum or tower layer, behind a cargo feature, takes the `Authorization: Bearer` token from a request, verifies it, and hands the claims to the handler, answering 401 when the token is missing or does not verify; it works on a WebSocket upgrade request as on any other
+- [x] Tests verify tokens minted by portcullis's own signing code, or fixtures made from it, so the crate and portcullis cannot drift unnoticed: a valid token, an expired one, a wrong tenant, an unknown `kid`, a non-ES256 `alg`, and a degraded token
+- [x] `clients/rust` is a sub-project in `system-flow.yaml` with a test tier that `flai test` runs, and `design/tech/tech-stack.md` records each dependency the crate adds
+- [x] `clients/README.md` and the application-developer documentation show a Rust upstream verifying the token with the crate
 
 ## Tasks
 - T-0252 clients/rust's crate verifies an internal JWT against keys the caller supplies and returns typed claims
@@ -134,3 +150,7 @@ Figures:
 
 - Forecast: `flai forecast` gave 1h15m: 154 s per unit of size over 7 done large feature stories, times size 29. It is raised to 1h30m. The drift tests build portcullis's middleware, with `signet-client`, `tonic`, and `spiffe`, in a new cargo workspace. That cold build is not in the stories the median comes from. The delivery is flai's: the extra 15 minutes do not move it past what the pull order sets.
 - Cost of delay: no value yet. The story has no inputs and no epic, so `flai cod` cannot work one out. The inputs are asked on TH-0108.
+
+### The cargo config's comment
+
+`clients/rust/.cargo/config.toml` was first committed with a comment that overstated what the fallback resolver holds: it cannot keep `simple_asn1` at 0.6.3 across a `cargo update`. Claude Code protects the path (I-0063), so the corrected comment waited on TH-0127; bytepunx allowed it on 2026-12-02 and it is committed.

@@ -3,16 +3,37 @@ id: T-0256
 type: task
 nature: feature
 title: clients/rust is a sub-project with a test tier flai test runs, and CI builds it on stable and its rust-version
-status: backlog
+status: done
 parent: S-0054
 owner: bytepunx
 created: 2026-11-28T04:56:09Z
-updated: 2026-11-28T04:56:38Z
-transitions: []
+updated: 2026-11-29T13:49:39Z
+transitions:
+  - to: ready
+    at: 2026-11-29T13:43:14Z
+    by: agent-S-0054
+  - to: in-progress
+    at: 2026-11-29T13:43:14Z
+    by: agent-S-0054
+  - to: done
+    at: 2026-11-29T13:49:39Z
+    by: agent-S-0054
 stream: S-0054
 tags: [clients, rust, scripts]
 touches: [system-flow.yaml, scripts/test.sh, scripts/install.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md]
 after: [T-0252]
+usage:
+  source: log
+  seconds: 385
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 29
+      output: 11593
+      cache_read: 2683830
+      cache_write: 41507
+      cost: 1.0466
 ---
 # T-0256 clients/rust is a sub-project with a test tier flai test runs, and CI builds it on stable and its rust-version
 

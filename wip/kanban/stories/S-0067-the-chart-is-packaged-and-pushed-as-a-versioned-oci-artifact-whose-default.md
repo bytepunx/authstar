@@ -1,0 +1,93 @@
+---
+id: S-0067
+type: story
+nature: feature
+title: The chart is packaged and pushed as a versioned OCI artifact whose default image tags are the released versions
+status: backlog
+parent: E-0007
+owner: bytepunx
+created: 2026-11-29T13:39:12Z
+updated: 2026-11-29T13:46:19Z
+transitions: []
+tags: [chart]
+topics: [release, ci, helm]
+touches: [".github/workflows/release-chart.yml", scripts/chart-package.sh, scripts/chart-package.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, chart/Chart.yaml, chart/values.yaml, chart/templates/_helpers.tpl, chart/README.md, chart/tools/aggregate-manifest.mjs, chart/manifest.json, ".github/workflows/chart-manifest.yml", design/system/release.md, design/tech/helm.md, design/tech/README.md]
+after: [S-0065]
+agent:
+  harness: claude-code
+  model: claude-opus-5-5
+  config:
+    effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 13
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 7
+          output: 39
+          cache_read: 198823
+          cache_write: 30065
+          cost: 0.2434
+draft: true
+cost_of_delay:
+  value: 62.07
+  by: planner-E-0007
+  at: 2026-11-29T13:43:07Z
+forecast:
+  duration: 1h30m
+  delivery: 2026-11-29T18:11:00Z
+  basis: flai forecast's 57m (154 s/unit over 5 done feature stories, size 22) raised for a local OCI registry round and a tagged test repository.
+  by: planner-E-0007
+  at: 2026-11-29T13:43:07Z
+---
+# S-0067 The chart is packaged and pushed as a versioned OCI artifact whose default image tags are the released versions
+
+## Goal
+
+A consumer installs authstar with `helm install authstar oci://<registry>/charts/authstar --version X.Y.Z` and gets, by default, the released image of each service and of the hook, not `:latest`. Today nothing packages or pushes the chart (`chart/README.md` calls it follow-up), and every `image.tag` in `chart/values.yaml` is `latest` with `pullPolicy: Always`.
+
+## Acceptance criteria
+- [ ] The chart's release tag, as TH-0126 answers it (recommended: `chart/vX.Y.Z` on a `chart` sub-project), runs `.github/workflows/release-chart.yml`, which packages `chart/` with that version as the chart's `version` and pushes it to `oci://<registry>/charts/authstar`, as signet's `release-server.yml` pushes `oci://ghcr.io/bytepunx/charts/signet`
+- [ ] `scripts/chart-package.sh <version>` stamps each service's and the hook's default `image.tag` with the newest `<name>/vX.Y.Z` tag reachable from the commit it packages, sets `appVersion`, regenerates `chart/manifest.json` from those images, and packages; its test, `scripts/chart-package.test.sh`, covers a component with no release tag, which fails the package naming the component
+- [ ] The committed `chart/values.yaml` holds no `latest` tag and no `pullPolicy: Always`; a service's `image.tag` left empty renders the chart's stamped default
+- [ ] The image repositories in `chart/values.yaml` and `chart/tools/aggregate-manifest.mjs` are the ones `scripts/release-image.sh` (S-0065) publishes, and `.github/workflows/chart-manifest.yml`'s login follows the registry
+- [ ] `helm pull` of a pushed version and `helm template` of it name only released image tags; the story shows it against a local OCI registry, since the real push needs the forge
+- [ ] `design/system/release.md` names the chart's artifact, version, and how its image tags are chosen, and `design/tech/helm.md` records Helm, its version, where it is used, and why
+
+## Tasks
+- T-0291 chart/values.yaml names the released image repositories with no latest tag, and an empty image tag renders the chart's stamped default
+- T-0292 scripts/chart-package.sh stamps the newest release tags and the chart version, regenerates the manifest, and packages the chart
+- T-0293 .github/workflows/release-chart.yml packages and pushes the chart on its release tag, proven against a local OCI registry
+- T-0294 design/system/release.md names the chart's artifact and version rule, design/tech/helm.md records Helm, and chart/README.md installs from the registry
+
+## Notes
+
+- If TH-0126 settles on no `chart` sub-project, the trigger is the `hook/v*` tag instead, and the chart's version follows the hook's.
+- Signet as a dependency or a prerequisite (TH-0126, item 1) decides whether `Chart.yaml` gains a `dependencies` entry; the recommendation is none.
+
+### Planning
+
+`after` S-0065: this story reads the image names and registry `scripts/release-image.sh` publishes, to stamp them as the chart's defaults (criterion 4), and extends the `design/system/release.md` S-0065 writes (criterion 6).
+
+Touches, each a file:
+
+| Touch | Source | Why |
+|-------|--------|-----|
+| `.github/workflows/release-chart.yml` | design (criterion 1) | The chart's tag-triggered package and push |
+| `scripts/chart-package.sh`, `scripts/chart-package.test.sh` | layout (criterion 2) | Stamping and packaging in a script, with its test |
+| `scripts/test.sh`, `system-flow.yaml`, `scripts/README.md` | co-change, layout | The `scripts` tier runs and names the new test; `flai touches suggest` gives `scripts/test.sh` 26% |
+| `chart/Chart.yaml`, `chart/values.yaml`, `chart/templates/_helpers.tpl` | design (criteria 1, 3) | Version, the empty-tag default, no `latest` |
+| `chart/tools/aggregate-manifest.mjs`, `chart/manifest.json`, `.github/workflows/chart-manifest.yml` | layout (criterion 4) | The manifest is aggregated from the images `values.yaml` names, and its CI logs in to their registry |
+| `chart/README.md` | layout | Its "publishing is follow-up" lines and install command |
+| `design/system/release.md`, `design/tech/helm.md`, `design/tech/README.md` | design (criterion 6) | The release design, and Helm's tech record, which does not exist yet |
+
+The rest of `flai touches suggest`'s list is broad co-change from template migrations; none was taken. No folder touch.
+
+Forecast: `flai forecast` gave 57m (154 s per unit of size over 5 done feature stories, size 22). Raised to 1h30m: criterion 5 needs a local OCI registry in Docker and a push, pull, and render round, and stamping from git tags needs a test repository with tags. Delivery 2026-11-29T18:11:00Z is flai's, moved by the 33m added.
+
+Cost of delay: `flai cod` gives 62.07 USD a week, this story's share (1h30m of 14h30m) of E-0007's 600 USD a week from the operator's 4h-a-week input. It stands: this is the story that makes a pinned install possible.

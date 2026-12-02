@@ -3,16 +3,37 @@ id: T-0255
 type: task
 nature: feature
 title: The Rust crate's axum feature verifies the Bearer token in a tower layer and hands the claims to the handler, 401 otherwise
-status: backlog
+status: done
 parent: S-0054
 owner: bytepunx
 created: 2026-11-28T04:55:56Z
-updated: 2026-11-28T04:55:56Z
-transitions: []
+updated: 2026-11-29T13:58:14Z
+transitions:
+  - to: ready
+    at: 2026-11-29T13:53:46Z
+    by: agent-S-0054
+  - to: in-progress
+    at: 2026-11-29T13:53:46Z
+    by: agent-S-0054
+  - to: done
+    at: 2026-11-29T13:58:14Z
+    by: agent-S-0054
 stream: S-0054
 tags: [clients, rust]
 touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/axum.rs, clients/rust/tests/axum_layer.rs]
 after: [T-0254]
+usage:
+  source: log
+  seconds: 268
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 41
+      output: 16159
+      cache_read: 3740819
+      cache_write: 57853
+      cost: 1.4588
 ---
 # T-0255 The Rust crate's axum feature verifies the Bearer token in a tower layer and hands the claims to the handler, 401 otherwise
 

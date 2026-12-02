@@ -1,0 +1,90 @@
+---
+id: S-0066
+type: story
+nature: improvement
+title: The chart sets trust domain, namespace, and signet addresses once as global values, and Chart.yaml names this repository
+status: backlog
+parent: E-0007
+owner: bytepunx
+created: 2026-11-29T13:38:53Z
+updated: 2026-11-29T13:45:42Z
+transitions: []
+tags: [chart]
+topics: [release, signet, helm]
+touches: [chart/values.yaml, chart/templates/_helpers.tpl, chart/templates/chronicle/deployment.yaml, chart/templates/herald/deployment.yaml, chart/templates/keep/deployment.yaml, chart/templates/lookout/deployment.yaml, chart/templates/portcullis/deployment.yaml, chart/templates/steward/deployment.yaml, chart/templates/tower/deployment.yaml, chart/templates/web/deployment.yaml, chart/templates/hook-configmap.yaml, chart/templates/hook-job.yaml, chart/Chart.yaml, chart/README.md, chart/tests/render.test.sh, chart/tests/baseline.yaml, system-flow.yaml, design/adrs, design/adrs/README.md, design/system/overview.md]
+agent:
+  harness: claude-code
+  model: claude-opus-5-5
+  config:
+    effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 54
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 27
+          output: 208
+          cache_read: 805674
+          cache_write: 98351
+          cost: 0.9617
+draft: true
+cost_of_delay:
+  value: 62.07
+  by: planner-E-0007
+  at: 2026-11-29T13:42:49Z
+forecast:
+  duration: 1h30m
+  delivery: 2026-11-29T20:36:00Z
+  basis: flai forecast's 45m (111 s/unit over 6 done improvement stories, size 24) doubled for the before-and-after render of nine templates, a new helm test tier, and a superseding ADR.
+  by: planner-E-0007
+  at: 2026-11-29T13:42:49Z
+---
+# S-0066 The chart sets trust domain, namespace, and signet addresses once as global values, and Chart.yaml names this repository
+
+## Goal
+
+An operator sets the SPIFFE trust domain, the signet namespace, and signet's workload and admin addresses once, under `global`, and every service and the hook take them from there. Today `chart/values.yaml` repeats `signet.addr`, `signet.trustDomain: bytepunx.com`, and `signet.namespace: authstar-platform` in all eight service subtrees, and `Chart.yaml` names `bytepunx/authstar-chart`, a repository that does not hold the chart.
+
+## Acceptance criteria
+- [ ] `chart/values.yaml` has a `global` block holding `trustDomain`, `signet.namespace`, `signet.addr`, and `signet.adminAddr`, and no service subtree repeats them; a service subtree may still override one, and the override wins
+- [ ] Every Deployment and the hook's ConfigMap and Job render the same values they render today from the old per-service keys, shown by `helm template` of the chart with the old values and the new ones giving the same manifests but for the moved keys
+- [ ] `helm template` fails with a message naming the key when `global.trustDomain` or `global.signet.addr` is empty
+- [ ] `chart/Chart.yaml` names `authstar` as the chart, and `https://github.com/bytepunx/authstar` as its home and source
+- [ ] An ADR records that the chart lives in this repository under `chart/`, superseding ADR-0104's `authstar-chart` repository, and how signet relates to the chart as TH-0126 answers it (recommended: a named prerequisite, never a dependency); `chart/README.md` and `design/system/overview.md` follow it
+- [ ] `chart/tests/render.test.sh`, run by a new `chart` test tier in `system-flow.yaml`, renders the chart and checks the criteria above
+
+## Tasks
+- T-0288 chart/tests/render.test.sh renders the chart against a recorded baseline, and a chart test tier runs it
+- T-0289 The trust domain, signet namespace, and signet addresses move to global values that every Deployment and the hook read, with a service override
+- T-0290 Chart.yaml names the chart authstar in this repository, and an ADR records where the chart lives and how signet relates to it
+
+## Notes
+
+- The chart's defaults (`bytepunx.com`, `authstar-platform`) are bytepunx/deploy's live values; the harness uses `authstar.cluster.local` and `authstar` (`integration/kluster.yaml`). The defaults stay as they are; the guide (E-0007) says which to set.
+- Renaming the chart from `authstar-chart` to `authstar` changes the label `app.kubernetes.io/name` the hook's resources carry: say in the ADR whether an upgrade from a release installed under the old name is supported.
+
+### Planning
+
+Touches, each a file but one:
+
+| Touch | Source | Why |
+|-------|--------|-----|
+| `chart/values.yaml`, `chart/templates/_helpers.tpl` | design (criterion 1) | The `global` block and a helper that resolves a service's value over the global one |
+| `chart/templates/<service>/deployment.yaml`, eight files | layout | Each reads `signet.*` from its own subtree today |
+| `chart/templates/hook-configmap.yaml`, `chart/templates/hook-job.yaml` | layout | The hook reads the signet addresses and namespace |
+| `chart/Chart.yaml` | design (criterion 4) | Name, home, sources |
+| `chart/README.md`, `design/system/overview.md` | design (criterion 5) | Follow the new ADR; the overview's chart row links ADR-0104 |
+| `chart/tests/render.test.sh` | layout (criterion 6) | New render test; S-0068 extends it |
+| `system-flow.yaml` | layout (criterion 6) | The new `chart` tier, `helm`-based, with its paths |
+| `design/adrs`, `design/adrs/README.md` | design (criterion 5) | The new ADR and its index row |
+
+`design/adrs` stays a folder touch: the ADR's number and file name are given when `flai adr new` writes it, so no task can name it now. The folder is in `claims.shared`, so it holds no other story. `flai touches suggest` lists broad co-changes (`scripts/README.md`, docs indexes, and the chart's old `chart/.github/workflows/manifest.yml`, which no longer exists); none is changed here. `chart/tools/aggregate-manifest.mjs` is left out: it reads the image keys, which do not move. No `after`: the story reads no other open story's output; S-0068, S-0069, S-0071, and S-0073 read its `global` values.
+
+Forecast: `flai forecast` gave 45m (111 s per unit of size over 6 done improvement stories, size 24). Raised to 1h30m: criterion 2 needs a before-and-after render of all eight services and the hook, the new tier needs `helm` wired into `scripts/test.sh`'s conventions, and the ADR supersedes part of an accepted one. Delivery 2026-11-29T20:36:00Z is flai's, moved by the 45m added.
+
+Cost of delay: `flai cod` gives 62.07 USD a week, this story's share (1h30m of 14h30m) of E-0007's 600 USD a week from the operator's 4h-a-week input. It stands: four stories of the epic build on its globals.

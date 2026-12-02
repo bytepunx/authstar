@@ -3,16 +3,37 @@ id: T-0257
 type: task
 nature: feature
 title: clients/README.md and the application-developer guide show a Rust upstream verifying the token, and tech-stack.md records the crate's dependencies
-status: backlog
+status: done
 parent: S-0054
 owner: bytepunx
 created: 2026-11-28T04:56:21Z
-updated: 2026-11-28T04:56:45Z
-transitions: []
+updated: 2026-11-29T14:00:44Z
+transitions:
+  - to: ready
+    at: 2026-11-29T13:58:20Z
+    by: agent-S-0054
+  - to: in-progress
+    at: 2026-11-29T13:58:20Z
+    by: agent-S-0054
+  - to: done
+    at: 2026-11-29T14:00:44Z
+    by: agent-S-0054
 stream: S-0054
 tags: [clients, rust, docs]
-touches: [clients/README.md, docs/developers/index.md, docs/README.md, design/tech/tech-stack.md, design/system/overview.md]
+touches: [clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
 after: [T-0255]
+usage:
+  source: log
+  seconds: 144
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 39
+      output: 15147
+      cache_read: 3506453
+      cache_write: 54229
+      cost: 1.3674
 ---
 # T-0257 clients/README.md and the application-developer guide show a Rust upstream verifying the token, and tech-stack.md records the crate's dependencies
 
@@ -39,3 +60,5 @@ This task waits for T-0255, whose layer and extractor the examples show. The las
 - `flai check --strict` and the markdown lint pass
 
 ## Notes
+
+S-0059 was on main when this task ran, so `docs/developers/index.md` existed: the task added its `## Rust upstreams` section, and `docs/README.md` already had the developers row and is unchanged.

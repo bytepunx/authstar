@@ -3,16 +3,37 @@ id: T-0254
 type: task
 nature: feature
 title: The Rust crate's tests verify tokens minted by portcullis's own sign_internal, so the two cannot drift unnoticed
-status: backlog
+status: done
 parent: S-0054
 owner: bytepunx
 created: 2026-11-28T04:55:46Z
-updated: 2026-11-28T04:55:46Z
-transitions: []
+updated: 2026-11-29T13:53:35Z
+transitions:
+  - to: ready
+    at: 2026-11-29T13:49:46Z
+    by: agent-S-0054
+  - to: in-progress
+    at: 2026-11-29T13:49:46Z
+    by: agent-S-0054
+  - to: done
+    at: 2026-11-29T13:53:35Z
+    by: agent-S-0054
 stream: S-0054
 tags: [clients, rust, portcullis]
 touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/tests/portcullis_tokens.rs]
 after: [T-0253]
+usage:
+  source: log
+  seconds: 229
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 26
+      output: 10121
+      cache_read: 2343084
+      cache_write: 36237
+      cost: 0.9137
 ---
 # T-0254 The Rust crate's tests verify tokens minted by portcullis's own sign_internal, so the two cannot drift unnoticed
 
