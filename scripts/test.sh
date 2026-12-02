@@ -13,6 +13,7 @@ set -eu
 cd "$(dirname "$0")/.."
 . scripts/lib-projects.sh
 sh scripts/check-e2e-tiers.sh
+sh scripts/check-integration-tiers.sh
 
 known="scripts $NODE_PROJECTS portcullis clients/rust"
 known="harness $known"
@@ -38,6 +39,8 @@ for p in "$@"; do
     scripts/test-kluster-build.sh
     echo "test.sh: scripts/check-harness-tower-urls.test.sh" >&2
     sh scripts/check-harness-tower-urls.test.sh
+    echo "test.sh: scripts/check-integration-tiers.test.sh" >&2
+    sh scripts/check-integration-tiers.test.sh
   elif [ "$p" = harness ]; then
     echo "test.sh: scripts/harness-config.test.mjs" >&2
     node --test scripts/harness-config.test.mjs
