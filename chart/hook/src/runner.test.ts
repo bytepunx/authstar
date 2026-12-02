@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { runProvisioning, type Logger } from "./runner.js";
 import type { ServiceInput } from "./config.js";
 import { createFakeGitOpsClient, notFoundError, fakeServiceError } from "./testing/fakeGitOpsClient.js";
+import { RABBITMQ_SERVICES, RabbitmqCheckError, type AmqpConnect } from "./rabbitmq-check.js";
 
 function input(name: ServiceInput["name"]): ServiceInput {
   return { name, signetNamespace: "authstar-platform", signetService: name, config: {}, secrets: {} };
@@ -72,5 +73,92 @@ describe("runProvisioning", () => {
     expect(logger.errors[0]).toContain("herald");
     expect(logger.errors[0]).toContain("PutServiceConfig");
     expect(logger.logs.some((l) => l.includes("success"))).toBe(false);
+  });
+});
+
+const ALL_SERVICES: ServiceInput["name"][] = [
+  "chronicle",
+  "herald",
+  "keep",
+  "lookout",
+  "portcullis",
+  "steward",
+  "tower",
+  "web",
+];
+
+function inputWithUrl(name: ServiceInput["name"]): ServiceInput {
+  const secrets: Record<string, unknown> = RABBITMQ_SERVICES.includes(name)
+    ? { rabbitmqUrl: `amqp://${name}:pw-${name}@rabbitmq.test:5672/authstar` }
+    : {};
+  return { name, signetNamespace: "authstar-platform", signetService: name, config: {}, secrets };
+}
+
+/** A fake connect that records each URL, with the bundle calls made before it, and refuses the URLs given. */
+function recordingConnect(
+  client: ReturnType<typeof createFakeGitOpsClient>,
+  refuse: Record<string, string> = {},
+): AmqpConnect & { urls: string[]; bundleCallsSeen: number[] } {
+  const urls: string[] = [];
+  const bundleCallsSeen: number[] = [];
+  const connect = async (url: string) => {
+    urls.push(url);
+    bundleCallsSeen.push(client.calls.getServiceConfig.length + client.calls.putServiceConfig.length);
+    const reason = Object.entries(refuse).find(([svc]) => url.includes(`//${svc}:`))?.[1];
+    if (reason) {
+      throw new Error(reason);
+    }
+    return { close: async () => {} };
+  };
+  return Object.assign(connect, { urls, bundleCallsSeen });
+}
+
+describe("runProvisioning's RabbitMQ preflight", () => {
+  it("checks every RabbitMQ service before any bundle call, then provisions all services", async () => {
+    const client = createFakeGitOpsClient({ getServiceConfigResult: { error: notFoundError() } });
+    const connect = recordingConnect(client);
+    const logger = silentLogger();
+
+    const results = await runProvisioning(ALL_SERVICES.map(inputWithUrl), client, fakeEncrypt, logger, {
+      rabbitmq: connect,
+    });
+
+    expect(connect.urls).toHaveLength(RABBITMQ_SERVICES.length);
+    expect(connect.bundleCallsSeen.every((n) => n === 0)).toBe(true);
+    expect(results.map((r) => r.service)).toEqual(ALL_SERVICES);
+    expect(client.calls.putServiceConfig.length).toBe(8);
+    expect(logger.errors).toHaveLength(0);
+  });
+
+  it("stops on a refused connection, naming the service, and writes no bundle", async () => {
+    const client = createFakeGitOpsClient({ getServiceConfigResult: { error: notFoundError() } });
+    const connect = recordingConnect(client, { keep: "Handshake terminated by server: 403 (ACCESS-REFUSED)" });
+    const logger = silentLogger();
+
+    const run = runProvisioning(ALL_SERVICES.map(inputWithUrl), client, fakeEncrypt, logger, { rabbitmq: connect });
+
+    await expect(run).rejects.toBeInstanceOf(RabbitmqCheckError);
+    await expect(run).rejects.toMatchObject({ service: "keep", host: "rabbitmq.test:5672", vhost: "authstar" });
+    expect(client.calls.getServiceConfig).toHaveLength(0);
+    expect(client.calls.putServiceConfig).toHaveLength(0);
+    expect(client.calls.getSopsPublicKey).toHaveLength(0);
+    expect(client.calls.syncBundleChunks).toHaveLength(0);
+    expect(logger.errors.join("\n")).toContain("keep");
+    expect(logger.errors.join("\n")).not.toContain("pw-keep");
+    expect(logger.logs.some((l) => l.includes("success"))).toBe(false);
+  });
+
+  it("never connects with the check off and provisions as before", async () => {
+    const client = createFakeGitOpsClient({ getServiceConfigResult: { error: notFoundError() } });
+    const connect = recordingConnect(client);
+    const logger = silentLogger();
+
+    const results = await runProvisioning(ALL_SERVICES.map(inputWithUrl), client, fakeEncrypt, logger, {
+      rabbitmq: null,
+    });
+
+    expect(connect.urls).toHaveLength(0);
+    expect(results.map((r) => r.service)).toEqual(ALL_SERVICES);
+    expect(client.calls.putServiceConfig.length).toBe(8);
   });
 });

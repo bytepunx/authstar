@@ -3,9 +3,10 @@
 // bytepunx/authstar-design for the design this implements.
 import { gitOpsClient, encryptForSecret } from "@bytepunx/signet-client";
 
-import { loadServiceInputs } from "./config.js";
+import { loadHookChecks, loadServiceInputs } from "./config.js";
 import { consoleLogger, runProvisioning } from "./runner.js";
 import { ProvisionError } from "./errors.js";
+import { amqpConnect, RabbitmqCheckError } from "./rabbitmq-check.js";
 import type { GitOpsClientLike } from "./provision.js";
 
 function requireEnv(name: string): string {
@@ -23,6 +24,7 @@ async function main(): Promise<void> {
   const secretsPath = process.env.HOOK_SECRETS_PATH ?? "/etc/authstar-hook/secrets.json";
 
   const inputs = loadServiceInputs(configPath, secretsPath);
+  const checks = loadHookChecks(configPath);
 
   // signet's in-cluster admin listener (values.hook.signetAdminAddr, a
   // ClusterIP DNS name) is plaintext-behind-bearer-token today, not
@@ -31,7 +33,9 @@ async function main(): Promise<void> {
   const rawClient = gitOpsClient({ address: signetAdminAddr, token: signetAdminToken, plaintext: true });
 
   try {
-    await runProvisioning(inputs, rawClient as unknown as GitOpsClientLike, encryptForSecret, consoleLogger);
+    await runProvisioning(inputs, rawClient as unknown as GitOpsClientLike, encryptForSecret, consoleLogger, {
+      rabbitmq: checks.rabbitmq ? amqpConnect() : null,
+    });
   } finally {
     rawClient.close();
   }
@@ -45,7 +49,7 @@ main()
     // runProvisioning already logged which service+call failed via
     // consoleLogger; this is the final fatal line plus the non-zero exit
     // that fails the Helm release.
-    if (err instanceof ProvisionError) {
+    if (err instanceof ProvisionError || err instanceof RabbitmqCheckError) {
       console.error(`authstar-provision: fatal: ${err.message}`);
     } else {
       console.error(`authstar-provision: fatal: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`);
