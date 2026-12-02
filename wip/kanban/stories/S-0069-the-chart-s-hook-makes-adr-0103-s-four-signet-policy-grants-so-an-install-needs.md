@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:39:54Z
-updated: 2026-12-02T17:45:49Z
+updated: 2026-12-02T18:54:01Z
 transitions: []
 tags: [hook]
 topics: [release, signet, helm, node]
@@ -24,16 +24,15 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 13
+      seconds: 14
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 6
-          output: 38
-          cache_read: 198822
-          cache_write: 30063
-          cost: 0.2434
-draft: true
+          input: 7
+          output: 45
+          cache_read: 218816
+          cache_write: 33441
+          cost: 0.2683
 cost_of_delay:
   value: 41.38
   by: planner-E-0007
@@ -44,6 +43,9 @@ forecast:
   basis: "Its own forecast of 1h; 5th in the pull order with an in-progress limit of 2, behind S-0054, S-0064, S-0065, S-0066, S-0067 and S-0068."
   by: flai
   at: 2026-12-02T17:45:49Z
+finalized:
+  by: bytepunx
+  at: 2026-12-02T18:54:01Z
 ---
 # S-0069 The chart's hook makes ADR-0103's four signet policy grants, so an install needs no hand-run signet policy create
 
