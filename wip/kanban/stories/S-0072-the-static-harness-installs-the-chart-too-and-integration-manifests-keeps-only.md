@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:41:00Z
-updated: 2026-12-02T17:45:49Z
+updated: 2026-12-02T18:54:07Z
 transitions: []
 tags: [integration]
 topics: [release, kluster, helm, integration]
@@ -24,16 +24,15 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 19
+      seconds: 20
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 8
-          output: 57
-          cache_read: 285371
-          cache_write: 44031
-          cost: 0.3503
-draft: true
+          input: 9
+          output: 63
+          cache_read: 305365
+          cache_write: 47409
+          cost: 0.3752
 cost_of_delay:
   value: 82.76
   by: planner-E-0007
@@ -44,6 +43,9 @@ forecast:
   basis: "Its own forecast of 2h; 8th in the pull order with an in-progress limit of 2, behind S-0054, S-0064, S-0065, S-0066, S-0067, S-0068, S-0069, S-0070 and S-0071."
   by: flai
   at: 2026-12-02T17:45:49Z
+finalized:
+  by: bytepunx
+  at: 2026-12-02T18:54:07Z
 ---
 # S-0072 The static harness installs the chart too, and integration/manifests keeps only what the chart does not define
 
