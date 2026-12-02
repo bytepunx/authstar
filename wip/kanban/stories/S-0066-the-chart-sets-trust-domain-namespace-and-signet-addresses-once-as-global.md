@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:38:53Z
-updated: 2026-12-02T18:54:30Z
+updated: 2026-12-02T19:02:51Z
 transitions: []
 tags: [chart]
 topics: [release, signet, helm]
@@ -38,10 +38,10 @@ cost_of_delay:
   at: 2026-11-29T13:42:49Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-03T04:13:00Z
-  basis: "Its own forecast of 1h30m; 2nd in the pull order with an in-progress limit of 2, behind S-0065."
+  delivery: 2026-12-02T22:58:00Z
+  basis: "Its own forecast of 1h30m; 1st in the pull order with an in-progress limit of 2, behind S-0065."
   by: flai
-  at: 2026-12-02T18:54:30Z
+  at: 2026-12-02T19:02:51Z
 finalized:
   by: bytepunx
   at: 2026-12-02T18:53:52Z

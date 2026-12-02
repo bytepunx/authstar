@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:39:35Z
-updated: 2026-12-02T18:54:30Z
+updated: 2026-12-02T19:02:51Z
 transitions: []
 tags: [chart]
 topics: [release, helm, database]
@@ -39,10 +39,10 @@ cost_of_delay:
   at: 2026-11-29T13:43:21Z
 forecast:
   duration: 45m
-  delivery: 2026-12-04T01:03:00Z
-  basis: "Its own forecast of 45m; 4th in the pull order with an in-progress limit of 2, behind S-0065, S-0066 and S-0067."
+  delivery: 2026-12-03T19:48:00Z
+  basis: "Its own forecast of 45m; 3rd in the pull order with an in-progress limit of 2, behind S-0065, S-0066 and S-0067."
   by: flai
-  at: 2026-12-02T18:54:30Z
+  at: 2026-12-02T19:02:51Z
 finalized:
   by: bytepunx
   at: 2026-12-02T18:53:57Z

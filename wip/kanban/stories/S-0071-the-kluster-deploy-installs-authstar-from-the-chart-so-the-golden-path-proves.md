@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:40:45Z
-updated: 2026-12-02T18:54:30Z
+updated: 2026-12-02T19:02:51Z
 transitions: []
 tags: [integration]
 topics: [release, kluster, signet, helm, integration]
@@ -39,10 +39,10 @@ cost_of_delay:
   at: 2026-11-29T13:44:09Z
 forecast:
   duration: 4h
-  delivery: 2026-12-05T01:50:00Z
-  basis: "Its own forecast of 4h; 7th in the pull order with an in-progress limit of 2, behind S-0065, S-0066, S-0067, S-0068, S-0069 and S-0070."
+  delivery: 2026-12-04T06:13:00Z
+  basis: "Its own forecast of 4h; 6th in the pull order with an in-progress limit of 2, behind S-0065, S-0066, S-0067, S-0068, S-0069 and S-0070."
   by: flai
-  at: 2026-12-02T18:54:30Z
+  at: 2026-12-02T19:02:51Z
 finalized:
   by: bytepunx
   at: 2026-12-02T18:54:04Z
