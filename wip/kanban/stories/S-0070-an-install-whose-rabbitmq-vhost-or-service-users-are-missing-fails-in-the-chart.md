@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:40:16Z
-updated: 2026-12-02T17:45:49Z
+updated: 2026-12-02T18:54:03Z
 transitions: []
 tags: [hook]
 topics: [release, helm, rabbitmq, node]
@@ -23,16 +23,15 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 43
+      seconds: 44
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 20
-          output: 121
-          cache_read: 587934
-          cache_write: 79715
-          cost: 0.7107
-draft: true
+          input: 21
+          output: 128
+          cache_read: 607928
+          cache_write: 83093
+          cost: 0.7356
 cost_of_delay:
   value: 41.38
   by: planner-E-0007
@@ -43,6 +42,9 @@ forecast:
   basis: "Its own forecast of 1h; 6th in the pull order with an in-progress limit of 2, behind S-0054, S-0064, S-0065, S-0066, S-0067, S-0068 and S-0069."
   by: flai
   at: 2026-12-02T17:45:49Z
+finalized:
+  by: bytepunx
+  at: 2026-12-02T18:54:03Z
 ---
 # S-0070 An install whose RabbitMQ vhost or service users are missing fails in the chart's hook, naming the service, before any service starts
 
