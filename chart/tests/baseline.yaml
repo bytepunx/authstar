@@ -1,0 +1,915 @@
+---
+# Source: authstar-chart/templates/chronicle/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: chronicle
+  namespace: authstar-platform
+---
+# Source: authstar-chart/templates/herald/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: herald
+  namespace: authstar-platform
+---
+# Source: authstar-chart/templates/keep/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: keep
+  namespace: authstar-platform
+---
+# Source: authstar-chart/templates/lookout/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lookout
+  namespace: authstar-platform
+---
+# Source: authstar-chart/templates/portcullis/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: portcullis
+  namespace: authstar-platform
+---
+# Source: authstar-chart/templates/steward/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: steward
+  namespace: authstar-platform
+---
+# Source: authstar-chart/templates/tower/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: tower
+  namespace: authstar-platform
+---
+# Source: authstar-chart/templates/web/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: web
+  namespace: authstar-platform
+---
+# Source: authstar-chart/templates/hook-secret.yaml
+# Secrets for all 8 services, templated straight from values.<service>.secrets
+# and mounted into the hook Job as a Secret volume (base64-at-rest, unlike a
+# ConfigMap) -- not a strong guarantee (see README's "Secrets in values.yaml"
+# section and Story 001's Notes: plaintext secret material still transits
+# `helm install`/`upgrade`'s process memory and the stored release object
+# either way), but strictly better than putting the same content in a
+# ConfigMap.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: authstar-authstar-hook-secrets
+  namespace: authstar-platform
+  labels:
+    app.kubernetes.io/name: authstar-chart
+    app.kubernetes.io/instance: authstar
+type: Opaque
+stringData:
+  secrets.json: |
+    
+    {"services":{"chronicle":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"chronicle"},"herald":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"herald"},"keep":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"keep"},"lookout":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"lookout"},"portcullis":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"portcullis"},"steward":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"steward"},"tower":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"tower"},"web":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"web"}}}
+---
+# Source: authstar-chart/templates/hook-configmap.yaml
+# Plain config for all 8 services, templated from values.<service>.config,
+# in the fixed order the hook itself also enforces (chronicle, herald, keep,
+# lookout, portcullis, steward, tower, web). Secrets are deliberately NOT
+# included here -- they're templated into templates/hook-secret.yaml
+# instead, so they never land in a ConfigMap (see Story 001's Notes on the
+# values-as-secret-store tradeoff this chart already accepts either way).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authstar-authstar-hook-config
+  namespace: authstar-platform
+  labels:
+    app.kubernetes.io/name: authstar-chart
+    app.kubernetes.io/instance: authstar
+data:
+  config.json: |
+    
+    {"services":{"chronicle":{"config":{},"signetNamespace":"authstar-platform","signetService":"chronicle"},"herald":{"config":{},"signetNamespace":"authstar-platform","signetService":"herald"},"keep":{"config":{},"signetNamespace":"authstar-platform","signetService":"keep"},"lookout":{"config":{},"signetNamespace":"authstar-platform","signetService":"lookout"},"portcullis":{"config":{},"signetNamespace":"authstar-platform","signetService":"portcullis"},"steward":{"config":{},"signetNamespace":"authstar-platform","signetService":"steward"},"tower":{"config":{},"signetNamespace":"authstar-platform","signetService":"tower"},"web":{"config":{},"signetNamespace":"authstar-platform","signetService":"web"}}}
+---
+# Source: authstar-chart/templates/chronicle/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: chronicle
+  namespace: authstar-platform
+spec:
+  selector:
+    app: chronicle
+  ports:
+    - port: 3000
+      targetPort: 3000
+---
+# Source: authstar-chart/templates/herald/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: herald
+  namespace: authstar-platform
+spec:
+  selector:
+    app: herald
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+# Source: authstar-chart/templates/keep/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: keep
+  namespace: authstar-platform
+spec:
+  selector:
+    app: keep
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+# Source: authstar-chart/templates/lookout/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: lookout
+  namespace: authstar-platform
+spec:
+  selector:
+    app: lookout
+  ports:
+    - port: 3000
+      targetPort: 3000
+---
+# Source: authstar-chart/templates/portcullis/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: portcullis
+  namespace: authstar-platform
+spec:
+  selector:
+    app: portcullis
+  ports:
+    - port: 3710
+      targetPort: 3710
+---
+# Source: authstar-chart/templates/steward/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: steward
+  namespace: authstar-platform
+spec:
+  selector:
+    app: steward
+  ports:
+    - port: 3000
+      targetPort: 3000
+---
+# Source: authstar-chart/templates/tower/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: tower
+  namespace: authstar-platform
+spec:
+  selector:
+    app: tower
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+# Source: authstar-chart/templates/web/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: authstar-platform
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 3000
+      targetPort: 3000
+---
+# Source: authstar-chart/templates/chronicle/deployment.yaml
+# Chronicle's own code has supported Signet-Configured Mode since ADR 0102/
+# Story 003 (merged) -- bootstrap coordinates below activate it, at which
+# point clickhousePassword/rabbitmqUrl/towerBaseUrl (and the rest of
+# chronicle's ADR 0036 scope) come from the signet bundle the hook
+# provisions (values.chronicle.config/secrets), not the extraEnv secretKeyRefs
+# below. Those extraEnv entries are left in place as the Env-Only Mode
+# fallback (harmless once Signet-Configured Mode is active: ADR 0102 has
+# signet unconditionally override env, never merge).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chronicle
+  namespace: authstar-platform
+  labels:
+    app: chronicle
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: chronicle
+  template:
+    metadata:
+      labels:
+        app: chronicle
+    spec:
+      serviceAccountName: chronicle
+      imagePullSecrets:
+        - name: dockerhub-credentials
+      containers:
+        - name: chronicle
+          image: "bytepunx/authstar-chronicle:latest"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          livenessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            limits:
+              memory: 256Mi
+            requests:
+              cpu: 20m
+              memory: 64Mi
+          env:
+            - name: SIGNET_NAMESPACE
+              value: "authstar-platform"
+            - name: SIGNET_ADDR
+              value: "signet.signet.svc.cluster.local:8443"
+            - name: SIGNET_TRUST_DOMAIN
+              value: "bytepunx.com"
+            - name: SPIFFE_ENDPOINT_SOCKET
+              value: "unix:///run/spire/sockets/spire-agent.sock"
+            
+            - name: CHRONICLE_CLICKHOUSE_URL
+              value: http://clickhouse.clickhouse.svc.cluster.local:8123
+            - name: CHRONICLE_CLICKHOUSE_USERNAME
+              value: default
+            - name: CHRONICLE_CLICKHOUSE_DATABASE
+              value: chronicle
+            - name: CHRONICLE_CLICKHOUSE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: CLICKHOUSE_PASSWORD
+                  name: chronicle-secrets
+            - name: CHRONICLE_RABBITMQ_URL
+              valueFrom:
+                secretKeyRef:
+                  key: RABBITMQ_URL
+                  name: chronicle-secrets
+            - name: CHRONICLE_TOWER_BASE_URL
+              value: https://tower.authstar-platform.svc.cluster.local:8080
+          volumeMounts:
+            - name: spiffe
+              mountPath: /run/spire/sockets
+              readOnly: true
+      volumes:
+        - name: spiffe
+          csi:
+            driver: csi.spiffe.io
+            readOnly: true
+---
+# Source: authstar-chart/templates/herald/deployment.yaml
+# SIGNET_ADMIN_ADDR: herald's own createSignetAdmin wiring (ADR 0025, pushing
+# herald's payload-encryption public key to signet) also calls the admin
+# port (8444), not the workload port (8443) -- same reasoning as tower/keep.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: herald
+  namespace: authstar-platform
+  labels:
+    app: herald
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: herald
+  template:
+    metadata:
+      labels:
+        app: herald
+    spec:
+      serviceAccountName: herald
+      imagePullSecrets:
+        - name: dockerhub-credentials
+      containers:
+        - name: herald
+          image: "bytepunx/authstar-herald:latest"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            limits:
+              memory: 256Mi
+            requests:
+              cpu: 20m
+              memory: 64Mi
+          env:
+            - name: SIGNET_NAMESPACE
+              value: "authstar-platform"
+            - name: SIGNET_ADDR
+              value: "signet.signet.svc.cluster.local:8443"
+            - name: SIGNET_ADMIN_ADDR
+              value: "signet.signet.svc.cluster.local:8444"
+            - name: SIGNET_TRUST_DOMAIN
+              value: "bytepunx.com"
+            - name: SPIFFE_ENDPOINT_SOCKET
+              value: "unix:///run/spire/sockets/spire-agent.sock"
+            
+          volumeMounts:
+            - name: spiffe
+              mountPath: /run/spire/sockets
+              readOnly: true
+      volumes:
+        - name: spiffe
+          csi:
+            driver: csi.spiffe.io
+            readOnly: true
+---
+# Source: authstar-chart/templates/keep/deployment.yaml
+# SIGNET_ADMIN_ADDR: keep's signet-admin.ts wiring also calls signet's
+# GitOpsService on the admin port (8444), not the workload port (8443) --
+# same reasoning as tower's own deployment. dbConnectionString/rabbitmqUrl/
+# stripe keys/etc. are delivered via keep's own signet bundle, pushed by
+# this chart's provisioning hook -- not env vars here.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keep
+  namespace: authstar-platform
+  labels:
+    app: keep
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: keep
+  template:
+    metadata:
+      labels:
+        app: keep
+    spec:
+      serviceAccountName: keep
+      imagePullSecrets:
+        - name: dockerhub-credentials
+      containers:
+        - name: keep
+          image: "bytepunx/authstar-keep:latest"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            limits:
+              memory: 256Mi
+            requests:
+              cpu: 20m
+              memory: 64Mi
+          env:
+            - name: SIGNET_NAMESPACE
+              value: "authstar-platform"
+            - name: SIGNET_ADDR
+              value: "signet.signet.svc.cluster.local:8443"
+            - name: SIGNET_ADMIN_ADDR
+              value: "signet.signet.svc.cluster.local:8444"
+            - name: SIGNET_TRUST_DOMAIN
+              value: "bytepunx.com"
+            - name: SPIFFE_ENDPOINT_SOCKET
+              value: "unix:///run/spire/sockets/spire-agent.sock"
+            
+          volumeMounts:
+            - name: spiffe
+              mountPath: /run/spire/sockets
+              readOnly: true
+      volumes:
+        - name: spiffe
+          csi:
+            driver: csi.spiffe.io
+            readOnly: true
+---
+# Source: authstar-chart/templates/lookout/deployment.yaml
+# Lookout's own code has supported Signet-Configured Mode since ADR 0102/
+# Story 002 (merged) -- bootstrap coordinates below activate it, sourcing
+# LOOKOUT_RABBITMQ_URL from the signet bundle the hook provisions
+# (values.lookout.secrets) instead of the extraEnv secretKeyRef below (left
+# in place as the Env-Only Mode fallback).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lookout
+  namespace: authstar-platform
+  labels:
+    app: lookout
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lookout
+  template:
+    metadata:
+      labels:
+        app: lookout
+    spec:
+      serviceAccountName: lookout
+      imagePullSecrets:
+        - name: dockerhub-credentials
+      containers:
+        - name: lookout
+          image: "bytepunx/authstar-lookout:latest"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          livenessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 20m
+              memory: 32Mi
+          env:
+            - name: SIGNET_NAMESPACE
+              value: "authstar-platform"
+            - name: SIGNET_ADDR
+              value: "signet.signet.svc.cluster.local:8443"
+            - name: SIGNET_TRUST_DOMAIN
+              value: "bytepunx.com"
+            - name: SPIFFE_ENDPOINT_SOCKET
+              value: "unix:///run/spire/sockets/spire-agent.sock"
+            
+            - name: LOOKOUT_RABBITMQ_URL
+              valueFrom:
+                secretKeyRef:
+                  key: RABBITMQ_URL
+                  name: lookout-secrets
+          volumeMounts:
+            - name: spiffe
+              mountPath: /run/spire/sockets
+              readOnly: true
+      volumes:
+        - name: spiffe
+          csi:
+            driver: csi.spiffe.io
+            readOnly: true
+---
+# Source: authstar-chart/templates/portcullis/deployment.yaml
+# Fixed listen port (crates/authstar-proxy/src/main.rs's LISTEN_PORT
+# constant -- no PORT env var support, unlike the Node services). SPIFFE_SOCKET
+# is a bare path here (not a unix:// URI like the Node services'
+# SPIFFE_ENDPOINT_SOCKET) -- authstar-config/src/env.rs normalizes it itself.
+# All routing/upstream/branding/key config comes from portcullis's own
+# signet bundle, pushed by this chart's provisioning hook.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portcullis
+  namespace: authstar-platform
+  labels:
+    app: portcullis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: portcullis
+  template:
+    metadata:
+      labels:
+        app: portcullis
+    spec:
+      serviceAccountName: portcullis
+      imagePullSecrets:
+        - name: dockerhub-credentials
+      containers:
+        - name: portcullis
+          image: "bytepunx/authstar-portcullis:latest"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3710
+          livenessProbe:
+            tcpSocket:
+              port: 3710
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 3710
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 20m
+              memory: 32Mi
+          env:
+            - name: SIGNET_NAMESPACE
+              value: "authstar-platform"
+            - name: SIGNET_SERVICE
+              value: portcullis
+            - name: SIGNET_ADDR
+              value: "signet.signet.svc.cluster.local:8443"
+            - name: SIGNET_TRUST_DOMAIN
+              value: "bytepunx.com"
+            - name: SPIFFE_SOCKET
+              value: "/run/spire/sockets/spire-agent.sock"
+            
+          volumeMounts:
+            - name: spiffe
+              mountPath: /run/spire/sockets
+              readOnly: true
+      volumes:
+        - name: spiffe
+          csi:
+            driver: csi.spiffe.io
+            readOnly: true
+---
+# Source: authstar-chart/templates/steward/deployment.yaml
+# Steward's own code has supported Signet-Configured Mode since ADR 0102/
+# Story 006 (merged) -- bootstrap coordinates below activate it, sourcing
+# towerUrl/heraldUrl from the signet bundle the hook provisions
+# (values.steward.config) instead of the extraEnv TOWER_URL/HERALD_URL below
+# (left in place as the Env-Only Mode fallback). Steward never holds an
+# operator bearer token itself (ADR 0045/0048), unaffected by this; no
+# public Ingress -- steward is reached only via `kubectl port-forward`.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: steward
+  namespace: authstar-platform
+  labels:
+    app: steward
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: steward
+  template:
+    metadata:
+      labels:
+        app: steward
+    spec:
+      serviceAccountName: steward
+      imagePullSecrets:
+        - name: dockerhub-credentials
+      containers:
+        - name: steward
+          image: "bytepunx/authstar-steward:latest"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          livenessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 20m
+              memory: 32Mi
+          env:
+            - name: SIGNET_NAMESPACE
+              value: "authstar-platform"
+            - name: SIGNET_ADDR
+              value: "signet.signet.svc.cluster.local:8443"
+            - name: SIGNET_TRUST_DOMAIN
+              value: "bytepunx.com"
+            - name: SPIFFE_ENDPOINT_SOCKET
+              value: "unix:///run/spire/sockets/spire-agent.sock"
+            
+            - name: TOWER_URL
+              value: https://tower.authstar-platform.svc.cluster.local:8080
+            - name: HERALD_URL
+              value: http://herald.authstar-platform.svc.cluster.local:8080
+          volumeMounts:
+            - name: spiffe
+              mountPath: /run/spire/sockets
+              readOnly: true
+      volumes:
+        - name: spiffe
+          csi:
+            driver: csi.spiffe.io
+            readOnly: true
+---
+# Source: authstar-chart/templates/tower/deployment.yaml
+# tower is the only service whose signet-admin.ts wiring calls signet's
+# GitOpsService (self-service tenant provisioning pushes new secrets/config) --
+# that RPC lives on signet's admin port (8444, gated by admin.clusterAccess),
+# NOT the workload port (8443) server.ts's dialWorkload/getServiceBundle
+# calls use. dbConnectionString/rabbitmqUrl/signetAdminToken/etc. are NOT env
+# vars here -- they're delivered via tower's own signet bundle, pushed by
+# this chart's provisioning hook, fetched at startup over SPIFFE mTLS.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tower
+  namespace: authstar-platform
+  labels:
+    app: tower
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tower
+  template:
+    metadata:
+      labels:
+        app: tower
+    spec:
+      serviceAccountName: tower
+      imagePullSecrets:
+        - name: dockerhub-credentials
+      containers:
+        - name: tower
+          image: "bytepunx/authstar-tower:latest"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          # Tower's own probes, not the shared TCP ones (authstar.probes).
+          # Tower serves HTTPS and asks for, but does not require, a client
+          # certificate, so the kubelet's probes need none.
+          # - readiness: /_ready reads identity_search and runs SELECT 1 on
+          #   tower's pool, each bounded at 2 s. A TCP probe passed after a
+          #   restart while tower's queries stalled, and logins failed at
+          #   portcullis's 5 s resolve (I-0051).
+          # - liveness: /_health touches no data store. It catches a listener
+          #   that stopped serving while the pod stayed Running.
+          # - startup: up to 2 minutes before the port opens (signet fetch,
+          #   schema, identity-search warm-up), so liveness spares a slow start.
+          startupProbe:
+            httpGet:
+              path: /_health
+              port: 8080
+              scheme: HTTPS
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 24
+          livenessProbe:
+            httpGet:
+              path: /_health
+              port: 8080
+              scheme: HTTPS
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /_ready
+              port: 8080
+              scheme: HTTPS
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          resources:
+            limits:
+              memory: 256Mi
+            requests:
+              cpu: 20m
+              memory: 64Mi
+          env:
+            - name: SIGNET_NAMESPACE
+              value: "authstar-platform"
+            - name: SIGNET_ADDR
+              value: "signet.signet.svc.cluster.local:8443"
+            - name: SIGNET_ADMIN_ADDR
+              value: "signet.signet.svc.cluster.local:8444"
+            - name: SIGNET_TRUST_DOMAIN
+              value: "bytepunx.com"
+            - name: SPIFFE_ENDPOINT_SOCKET
+              value: "unix:///run/spire/sockets/spire-agent.sock"
+            
+          volumeMounts:
+            - name: spiffe
+              mountPath: /run/spire/sockets
+              readOnly: true
+      volumes:
+        - name: spiffe
+          csi:
+            driver: csi.spiffe.io
+            readOnly: true
+---
+# Source: authstar-chart/templates/web/deployment.yaml
+# web's own code has supported Signet-Configured Mode since ADR 0102/
+# Story 012 (merged) -- bootstrap coordinates below activate it, sourcing
+# tower/keep URLs and the JWKS URL from the signet bundle the hook
+# provisions (values.web.config) instead of the extraEnv entries below (left
+# in place as the Env-Only Mode fallback).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: authstar-platform
+  labels:
+    app: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      serviceAccountName: web
+      imagePullSecrets:
+        - name: dockerhub-credentials
+      containers:
+        - name: web
+          image: "bytepunx/authstar-web:latest"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          livenessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 20m
+              memory: 32Mi
+          env:
+            - name: SIGNET_NAMESPACE
+              value: "authstar-platform"
+            - name: SIGNET_ADDR
+              value: "signet.signet.svc.cluster.local:8443"
+            - name: SIGNET_TRUST_DOMAIN
+              value: "bytepunx.com"
+            - name: SPIFFE_ENDPOINT_SOCKET
+              value: "unix:///run/spire/sockets/spire-agent.sock"
+            
+            - name: TOWER_BASE_URL
+              value: https://tower.authstar-platform.svc.cluster.local:8080
+            - name: PUBLIC_TOWER_BASE_URL
+              value: http://localhost:8080
+            - name: KEEP_BASE_URL
+              value: http://keep.authstar-platform.svc.cluster.local:8080
+            - name: PROTOCOL_HEADER
+              value: x-forwarded-proto
+            - name: HOST_HEADER
+              value: x-forwarded-host
+          volumeMounts:
+            - name: spiffe
+              mountPath: /run/spire/sockets
+              readOnly: true
+      volumes:
+        - name: spiffe
+          csi:
+            driver: csi.spiffe.io
+            readOnly: true
+---
+# Source: authstar-chart/templates/hook-job.yaml
+# Provisioning hook: pushes each of the 8 services' plain config
+# (PutServiceConfig) and secrets (SyncBundle) into signet before any service
+# Deployment is applied/updated. Runs as a pre-install,pre-upgrade hook, so
+# Helm applies it (and waits for it to complete) before templating any other
+# resource in this chart -- no explicit hook-weight ordering against the
+# services' own Deployments is needed for that guarantee, but hook-weight
+# "0" is still set for clarity/idempotent-reordering if more hooks are added
+# later.
+#
+# helm.sh/hook-failure-policy is deliberately left unset (Helm's default):
+# a failed hook fails the whole release with no custom recovery path here
+# (Story 001).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: authstar-authstar-provision
+  namespace: authstar-platform
+  labels:
+    app.kubernetes.io/name: authstar-chart
+    app.kubernetes.io/instance: authstar
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+spec:
+  # No automatic retries: PutServiceConfig/SyncBundle are independently
+  # idempotent per service (Story 001), so a failed run is safely re-run in
+  # full via `helm upgrade` (or `helm install --replace`) rather than by a
+  # Job-level retry that would otherwise silently re-attempt with the same
+  # inputs and bury which attempt's logs actually matter.
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: authstar-chart
+        app.kubernetes.io/instance: authstar
+    spec:
+      restartPolicy: Never
+      imagePullSecrets:
+        - name: dockerhub-credentials
+      containers:
+        - name: authstar-provision
+          image: "bytepunx/authstar-chart-hook:latest"
+          imagePullPolicy: IfNotPresent
+          resources:
+            limits:
+              memory: 256Mi
+            requests:
+              cpu: 20m
+              memory: 64Mi
+          env:
+            - name: SIGNET_ADMIN_ADDR
+              value: "signet.signet.svc.cluster.local:8444"
+            - name: SIGNET_ADMIN_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: ""
+                  key: ""
+            - name: HOOK_CONFIG_PATH
+              value: /etc/authstar-hook/config.json
+            - name: HOOK_SECRETS_PATH
+              value: /etc/authstar-hook/secrets.json
+          volumeMounts:
+            - name: hook-config
+              mountPath: /etc/authstar-hook/config.json
+              subPath: config.json
+              readOnly: true
+            - name: hook-secrets
+              mountPath: /etc/authstar-hook/secrets.json
+              subPath: secrets.json
+              readOnly: true
+      volumes:
+        - name: hook-config
+          configMap:
+            name: authstar-authstar-hook-config
+        - name: hook-secrets
+          secret:
+            secretName: authstar-authstar-hook-secrets
