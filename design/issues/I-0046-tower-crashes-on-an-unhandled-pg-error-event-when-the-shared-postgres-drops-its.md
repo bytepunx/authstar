@@ -2,12 +2,12 @@
 id: I-0046
 title: Tower crashes on an unhandled pg 'error' event when the shared Postgres drops its connection, so a golden-path login gets 500
 class: defect
-status: open
+status: closed
 count: 3
 cost: 25m
 first_reported: 2026-11-18T13:28:57Z
 last_reported: 2026-11-28T06:15:30Z
-updated: 2026-11-28T06:15:30Z
+updated: 2026-12-02T17:19:03Z
 ---
 
 # I-0046 Tower crashes on an unhandled pg 'error' event when the shared Postgres drops its connection, so a golden-path login gets 500
@@ -32,3 +32,4 @@ S-0048's checks on a freshly torn-down and redeployed s-0048 (job S-0048-deploy-
 ## Remediation
 
 Story S-0049 remediates this issue, created from it at 2026-11-27T23:29:07Z.
+Closed 2026-12-02T17:19:03Z: Fixed by S-0049. createPgPool (tower/src/lib/pg-pool.ts) gives tower's one pg pool an 'error' listener on the pool and on each client, keepAlive, and connect and query timeouts under portcullis's 5 s resolve timeout. consequent-postgres 2.1.0 takes that pool through initialize({ pool }), so no pool in tower is left without a listener. tower/spec/integration/pg-connection-loss.integration.spec.ts reproduces the drop with pg_terminate_backend; against a plain pg.Pool it raised the uncaught error.
