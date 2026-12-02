@@ -37,6 +37,10 @@ like).
   `amqp-connection-manager` for automatic reconnect — consistent with how much of this design
   already treats connection resilience as a first-class concern (retry logic, idempotency keys
   throughout). Portcullis uses `lapin`, the standard async, tokio-native AMQP client for Rust.
+  The chart's hook (`chart/hook`) uses `amqplib` alone, at the services' `^0.10.8`, with no
+  connection manager: it opens and closes one connection per service to check the RabbitMQ
+  prerequisite before an install ([ADR-0119](../adrs/0119-the-chart-provisions-no-rabbitmq-vhost-or-users-they-are-an-install.md)),
+  and a reconnect would hide the refusal it reports.
 - **Consequent has no message-bus adapter in v2** (confirmed directly — its `CLAUDE.md`'s
   initialization example lists only `actorStore`/`eventStore`/`actorCache`/`eventCache`/
   `searchAdapter`, no `messageBus`). Publishing to RabbitMQ is **application code, not
