@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:40:45Z
-updated: 2026-12-02T17:45:49Z
+updated: 2026-12-02T18:54:04Z
 transitions: []
 tags: [integration]
 topics: [release, kluster, signet, helm, integration]
@@ -24,16 +24,15 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 70
+      seconds: 71
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 30
-          output: 218
-          cache_read: 1005502
-          cache_write: 113890
-          cost: 1.1904
-draft: true
+          input: 31
+          output: 224
+          cache_read: 1025496
+          cache_write: 117268
+          cost: 1.2153
 cost_of_delay:
   value: 165.52
   by: planner-E-0007
@@ -44,6 +43,9 @@ forecast:
   basis: "Its own forecast of 4h; 7th in the pull order with an in-progress limit of 2, behind S-0054, S-0064, S-0065, S-0066, S-0067, S-0068, S-0069 and S-0070."
   by: flai
   at: 2026-12-02T17:45:49Z
+finalized:
+  by: bytepunx
+  at: 2026-12-02T18:54:04Z
 ---
 # S-0071 The kluster deploy installs authstar from the chart, so the golden path proves the artifact a consumer installs
 
