@@ -56,6 +56,9 @@ projects:
   - name: authstar-client
     path: clients/rust
     kind: rust
+  - name: chart
+    path: chart
+    kind: helm
 dashboard:
   image: ghcr.io/bytepunx/flaiover
   tag: latest

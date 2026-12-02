@@ -1,0 +1,101 @@
+name: Release chart
+
+# The chart's release tag, `chart/vX.Y.Z` as `flai release --pending` makes it,
+# packages chart/ as authstar-X.Y.Z.tgz and pushes it as an OCI artifact.
+# scripts/chart-package.sh stamps the chart's version and appVersion and each
+# image's default tag, the newest `<name>/vX.Y.Z` reachable from the tagged
+# commit, and regenerates manifest.json from those images, failing when one is
+# not published. design/system/release.md describes the artifact.
+# Re-running the workflow for a tag pushes that one version again.
+
+on:
+  push:
+    tags:
+      - "chart/v*"
+  # Re-publishes an existing tag's chart: dispatch with --ref chart/vX.Y.Z.
+  workflow_dispatch: {}
+
+# The chart goes to Docker Hub, beside the images (TH-0131, D-0118), never to
+# ghcr.io. Docker Hub has no nested repositories, so the chart is the
+# repository bytepunx/authstar: oci://registry-1.docker.io/bytepunx/authstar.
+env:
+  CHART_REGISTRY: oci://registry-1.docker.io/bytepunx
+  CHART_REGISTRY_HOST: registry-1.docker.io
+
+# Pushed with the organisation's Docker Hub secrets; the token needs no write
+# permission of its own.
+permissions:
+  contents: read
+
+concurrency:
+  group: release-chart-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  chart:
+    name: Package and push the chart
+    runs-on: ubuntu-latest
+    steps:
+      # Full history and tags: the package step reads each component's newest
+      # release tag reachable from this commit.
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - id: version
+        name: Read the chart's version from the tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          case "$TAG" in
+            chart/v*) ;;
+            *) echo "release-chart: ref \"$TAG\" is not a chart/vX.Y.Z tag; dispatch with --ref chart/vX.Y.Z" >&2; exit 2 ;;
+          esac
+          version="${TAG#chart/v}"
+          if ! printf '%s\n' "$version" |
+            grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$'; then
+            echo "release-chart: tag \"$TAG\" has a version that is not vX.Y.Z; tag the release with flai release --pending" >&2
+            exit 2
+          fi
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.20.0
+
+      - name: Install yq
+        run: |
+          sudo curl -fsSL -o /usr/local/bin/yq https://github.com/mikefarah/yq/releases/download/v4.44.3/yq_linux_amd64
+          sudo chmod +x /usr/local/bin/yq
+
+      - name: Install crane
+        uses: imjasonh/setup-crane@v0.7
+        with:
+          version: v0.20.2
+
+      # crane reads the released images with these credentials when it
+      # regenerates manifest.json.
+      - uses: docker/login-action@v3
+        with:
+          registry: docker.io
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - id: package
+        name: Package the chart
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          package="$(scripts/chart-package.sh "$VERSION" "$RUNNER_TEMP/chart")"
+          echo "package=$package" >>"$GITHUB_OUTPUT"
+
+      - name: Push the chart
+        env:
+          PACKAGE: ${{ steps.package.outputs.package }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          printf '%s' "$DOCKERHUB_TOKEN" |
+            helm registry login "$CHART_REGISTRY_HOST" --username "$DOCKERHUB_USERNAME" --password-stdin
+          helm push "$PACKAGE" "$CHART_REGISTRY"
