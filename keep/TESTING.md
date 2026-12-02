@@ -58,7 +58,13 @@ entitlement-publishing dependencies.
   currently broken for reasons that have nothing to do with keep's own code.
 - **Close adapters before stopping the container**, not after — same ordering tower's own
   integration tier documents (`pgAdapters.close()` then `container.stop()`).
-- Needs Docker running locally / in CI.
+- Runs as the `keep-integration` tier in `system-flow.yaml`: `scripts/integration.sh keep`, which
+  runs `npm run test:integration`. `flai test` runs it when a changed path selects it, and so
+  does the close-out. A change to `src/`, `spec/integration/`, `spec/lib/`, `package.json`,
+  `package-lock.json`, `vitest.config.ts`, or `tsconfig.json` selects it, as does one to
+  `scripts/integration.sh` or `scripts/lib-projects.sh`; a change to docs alone does not.
+  `make integration` runs every service's integration tier. CI runs none of them.
+- Needs a running Docker daemon.
 - `webhook-after-restart.integration.spec.ts` (I-0056) runs golden-path step 4c's restart
   against real Postgres. One keep process makes a plan mapping and takes a
   `checkout.session.completed` and its `customer.subscription.deleted`, then closes. A fresh

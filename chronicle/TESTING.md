@@ -66,7 +66,13 @@ still the right default.
 - **Close chronicle's own client/consumer before stopping the container**, not after -- same
   ordering tower's own integration tier settled on for Postgres: stopping the container first
   leaves an open client connection with nowhere to go.
-- Needs Docker running locally / in CI. `beforeAll`'s own timeout is generous (90-120s) --
+- Runs as the `chronicle-integration` tier in `system-flow.yaml`: `scripts/integration.sh chronicle`, which
+  runs `npm run test:integration`. `flai test` runs it when a changed path selects it, and so
+  does the close-out. A change to `src/`, `spec/integration/`, `spec/lib/`, `package.json`,
+  `package-lock.json`, `vitest.config.ts`, or `tsconfig.json` selects it, as does one to
+  `scripts/integration.sh` or `scripts/lib-projects.sh`; a change to docs alone does not.
+  `make integration` runs every service's integration tier. CI runs none of them.
+- Needs a running Docker daemon. `beforeAll`'s own timeout is generous (90-120s) --
   container pull + start can genuinely take a while on a cold image cache, and the ClickHouse
   image in particular is large.
 

@@ -34,7 +34,13 @@ so every tier runs against the same compiled artifact the real server loads, not
   first leaves an open client connection with nowhere to go and surfaces as a noisy uncaught
   "terminating connection due to administrator command" exception, even though the tests
   themselves already passed.
-- Needs Docker running locally / in CI. `beforeAll`'s own timeout should be generous (60s+) —
+- Runs as the `tower-integration` tier in `system-flow.yaml`: `scripts/integration.sh tower`, which
+  runs `npm run test:integration`. `flai test` runs it when a changed path selects it, and so
+  does the close-out. A change to `src/`, `spec/integration/`, `spec/lib/`, `package.json`,
+  `package-lock.json`, `vitest.config.ts`, or `tsconfig.json` selects it, as does one to
+  `scripts/integration.sh` or `scripts/lib-projects.sh`; a change to docs alone does not.
+  `make integration` runs every service's integration tier. CI runs none of them.
+- Needs a running Docker daemon. `beforeAll`'s own timeout should be generous (60s+) —
   container pull + start can genuinely take a while on a cold image cache.
 
 ## Nine real bugs this pilot found — worth knowing before writing more services' tests

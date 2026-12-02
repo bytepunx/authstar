@@ -108,7 +108,13 @@ left uncovered" for why that path itself has no test coverage.
   because this pass's own `contact-lifecycle-consumer.ts` depends on `find()` working correctly
   against real Postgres for its payload-purge sweep, so getting this documented status right
   matters beyond just tidiness.)
-- Needs Docker running locally / in CI. `beforeAll`'s own timeout is generous (60s+).
+- Runs as the `herald-integration` tier in `system-flow.yaml`: `scripts/integration.sh herald`, which
+  runs `npm run test:integration`. `flai test` runs it when a changed path selects it, and so
+  does the close-out. A change to `src/`, `spec/integration/`, `spec/lib/`, `package.json`,
+  `package-lock.json`, `vitest.config.ts`, or `tsconfig.json` selects it, as does one to
+  `scripts/integration.sh` or `scripts/lib-projects.sh`; a change to docs alone does not.
+  `make integration` runs every service's integration tier. CI runs none of them.
+- Needs a running Docker daemon. `beforeAll`'s own timeout is generous (60s+).
 - **New this pass**: `spec/integration/rabbitmq.integration.spec.ts` — real RabbitMQ via
   `@testcontainers/rabbitmq`, proving `build-comms-consumer.ts`/
   `build-contact-lifecycle-consumer.ts`'s actual exchange/queue/binding wiring, using an in-memory

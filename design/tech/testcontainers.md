@@ -1,13 +1,13 @@
 ---
 title: testcontainers
-updated: 2026-11-09
+updated: 2026-12-02
 status: active
 topics: [node, sveltekit]
 ---
 
 # testcontainers
 
-testcontainers starts the real Postgres and RabbitMQ that the Node services' integration tier runs against (`npm run test:integration`, `make integration`). It needs a running Docker daemon.
+testcontainers starts the real Postgres and RabbitMQ that the Node services' integration tier runs against (`npm run test:integration`). Each service's `<project>-integration` tier in `system-flow.yaml` runs it through `scripts/integration.sh <project>`, so `flai test` and the close-out run it, and `make integration` runs every service's. It needs a running Docker daemon, so CI still does not run it: the runner has no Docker (D-0008).
 
 ## Versions
 
