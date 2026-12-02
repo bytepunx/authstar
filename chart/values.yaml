@@ -16,13 +16,31 @@
 # pull credentials, referenced by every service's Deployment.
 imagePullSecretName: dockerhub-credentials
 
+# -- The release tag each image defaults to when its `image.tag` is empty:
+# the version `<name>/vX.Y.Z` that scripts/release-image.sh publishes as
+# docker.io/<repository>:vX.Y.Z (design/system/release.md).
+# scripts/chart-package.sh stamps each entry at package time with the newest
+# `<name>/vX.Y.Z` tag reachable from the commit it packages; the committed
+# values are the newest tags when they were last written. Keep one
+# `<name>: vX.Y.Z` line per entry: the package script rewrites them in place.
+imageTags:
+  chronicle: v0.0.2
+  herald: v0.0.5
+  keep: v0.0.11
+  lookout: v0.0.3
+  portcullis: v0.4.0
+  steward: v0.1.2
+  tower: v0.0.9
+  web: v0.1.0
+  hook: v0.0.1
+
 # -- Signet-provisioning hook: a `helm.sh/hook: pre-install,pre-upgrade` Job
 # that pushes each service's plain config (PutServiceConfig) and secrets
 # (SyncBundle) into signet before any service Deployment is applied/updated.
 hook:
   image:
     repository: bytepunx/authstar-chart-hook
-    tag: latest
+    tag: ""  # empty takes its entry in imageTags; set a tag here to override
     pullPolicy: IfNotPresent
 
   # signet's admin gRPC address (GitOpsService/AdminService), e.g.
@@ -90,8 +108,8 @@ chronicle:
     namespace: "authstar-platform"
   image:
     repository: bytepunx/authstar-chronicle
-    tag: latest
-    pullPolicy: Always
+    tag: ""  # empty takes its entry in imageTags; set a tag here to override
+    pullPolicy: IfNotPresent
   replicas: 1
   port: 3000
   resources:
@@ -136,8 +154,8 @@ herald:
     namespace: "authstar-platform"
   image:
     repository: bytepunx/authstar-herald
-    tag: latest
-    pullPolicy: Always
+    tag: ""  # empty takes its entry in imageTags; set a tag here to override
+    pullPolicy: IfNotPresent
   replicas: 1
   port: 8080
   resources:
@@ -160,8 +178,8 @@ keep:
     namespace: "authstar-platform"
   image:
     repository: bytepunx/authstar-keep
-    tag: latest
-    pullPolicy: Always
+    tag: ""  # empty takes its entry in imageTags; set a tag here to override
+    pullPolicy: IfNotPresent
   replicas: 1
   port: 8080
   resources:
@@ -185,8 +203,8 @@ lookout:
     namespace: "authstar-platform"
   image:
     repository: bytepunx/authstar-lookout
-    tag: latest
-    pullPolicy: Always
+    tag: ""  # empty takes its entry in imageTags; set a tag here to override
+    pullPolicy: IfNotPresent
   replicas: 1
   port: 3000
   resources:
@@ -215,8 +233,8 @@ portcullis:
     namespace: "authstar-platform"
   image:
     repository: bytepunx/authstar-portcullis
-    tag: latest
-    pullPolicy: Always
+    tag: ""  # empty takes its entry in imageTags; set a tag here to override
+    pullPolicy: IfNotPresent
   replicas: 1
   port: 3710
   resources:
@@ -243,8 +261,8 @@ steward:
     namespace: "authstar-platform"
   image:
     repository: bytepunx/authstar-steward
-    tag: latest
-    pullPolicy: Always
+    tag: ""  # empty takes its entry in imageTags; set a tag here to override
+    pullPolicy: IfNotPresent
   replicas: 1
   port: 3000
   resources:
@@ -273,8 +291,8 @@ tower:
     namespace: "authstar-platform"
   image:
     repository: bytepunx/authstar-tower
-    tag: latest
-    pullPolicy: Always
+    tag: ""  # empty takes its entry in imageTags; set a tag here to override
+    pullPolicy: IfNotPresent
   replicas: 1
   port: 8080
   resources:
@@ -298,8 +316,8 @@ web:
     namespace: "authstar-platform"
   image:
     repository: bytepunx/authstar-web
-    tag: latest
-    pullPolicy: Always
+    tag: ""  # empty takes its entry in imageTags; set a tag here to override
+    pullPolicy: IfNotPresent
   replicas: 1
   port: 3000
   resources:

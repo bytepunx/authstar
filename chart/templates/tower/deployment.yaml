@@ -26,7 +26,7 @@ spec:
       {{- include "authstar.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: tower
-          image: "{{ .Values.tower.image.repository }}:{{ .Values.tower.image.tag }}"
+          image: {{ include "authstar.image" (list $ "tower") | quote }}
           imagePullPolicy: {{ .Values.tower.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.tower.port }}

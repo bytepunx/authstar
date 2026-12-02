@@ -22,7 +22,7 @@ spec:
       {{- include "authstar.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: herald
-          image: "{{ .Values.herald.image.repository }}:{{ .Values.herald.image.tag }}"
+          image: {{ include "authstar.image" (list $ "herald") | quote }}
           imagePullPolicy: {{ .Values.herald.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.herald.port }}

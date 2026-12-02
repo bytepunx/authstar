@@ -1,7 +1,9 @@
 name: Verify signet manifest
 
 # chart/manifest.json aggregates each service image's embedded signet manifest
-# (ADR-0105); this checks it is current against the images on Docker Hub.
+# (ADR-0105); this checks it is current against the released images the chart
+# defaults to (values.yaml's imageTags), which release-images.yml pushes to
+# Docker Hub, docker.io/bytepunx, the registry it logs in to below.
 
 on:
   push:

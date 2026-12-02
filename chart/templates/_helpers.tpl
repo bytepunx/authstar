@@ -27,6 +27,21 @@ imagePullSecrets:
 {{- end -}}
 
 {{/*
+A component's image, repository:tag: its own .Values.<name>.image.tag when
+set, else .Values.imageTags.<name>, the release tag scripts/chart-package.sh
+stamps; fails naming the component when both are empty.
+Usage: {{ include "authstar.image" (list $ "<name>") }}, name a service or hook.
+*/}}
+{{- define "authstar.image" -}}
+{{- $root := index . 0 -}}
+{{- $name := index . 1 -}}
+{{- $image := (index $root.Values $name).image -}}
+{{- $default := dig $name "" ($root.Values.imageTags | default dict) -}}
+{{- $tag := required (printf "%s.image.tag or imageTags.%s is required" $name $name) (default $default $image.tag) -}}
+{{- printf "%s:%s" $image.repository $tag -}}
+{{- end -}}
+
+{{/*
 TCP liveness/readiness probes, matching every live authstar-platform
 Deployment (no service has a dedicated health route yet).
 Usage: {{ include "authstar.probes" .Values.<service>.port }}

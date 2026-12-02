@@ -52,12 +52,15 @@ function build() {
 
   for (const name of SERVICE_ORDER) {
     const svc = values[name];
-    if (!svc?.image?.repository || !svc?.image?.tag || !svc?.signet?.namespace) {
+    // The tag the chart renders: the service's own image.tag, else its released default in
+    // imageTags (the helper authstar.image in templates/_helpers.tpl does the same).
+    const tag = svc?.image?.tag || values.imageTags?.[name];
+    if (!svc?.image?.repository || !tag || !svc?.signet?.namespace) {
       console.warn(`aggregate-manifest: values.${name} missing image/signet coordinates, skipping`);
       continue;
     }
 
-    const manifest = extractManifest(svc.image.repository, svc.image.tag);
+    const manifest = extractManifest(svc.image.repository, tag);
     if (!manifest) continue;
 
     services[name] = {

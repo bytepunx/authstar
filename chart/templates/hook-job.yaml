@@ -36,7 +36,7 @@ spec:
       {{- include "authstar.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: authstar-provision
-          image: "{{ .Values.hook.image.repository }}:{{ .Values.hook.image.tag }}"
+          image: {{ include "authstar.image" (list $ "hook") | quote }}
           imagePullPolicy: {{ .Values.hook.image.pullPolicy }}
           {{- include "authstar.resources" .Values.hook.resources | nindent 10 }}
           env:

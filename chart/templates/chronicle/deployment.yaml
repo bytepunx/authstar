@@ -27,7 +27,7 @@ spec:
       {{- include "authstar.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: chronicle
-          image: "{{ .Values.chronicle.image.repository }}:{{ .Values.chronicle.image.tag }}"
+          image: {{ include "authstar.image" (list $ "chronicle") | quote }}
           imagePullPolicy: {{ .Values.chronicle.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.chronicle.port }}

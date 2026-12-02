@@ -26,7 +26,7 @@ spec:
       {{- include "authstar.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: steward
-          image: "{{ .Values.steward.image.repository }}:{{ .Values.steward.image.tag }}"
+          image: {{ include "authstar.image" (list $ "steward") | quote }}
           imagePullPolicy: {{ .Values.steward.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.steward.port }}

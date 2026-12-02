@@ -25,7 +25,7 @@ spec:
       {{- include "authstar.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: portcullis
-          image: "{{ .Values.portcullis.image.repository }}:{{ .Values.portcullis.image.tag }}"
+          image: {{ include "authstar.image" (list $ "portcullis") | quote }}
           imagePullPolicy: {{ .Values.portcullis.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.portcullis.port }}

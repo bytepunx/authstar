@@ -24,7 +24,7 @@ spec:
       {{- include "authstar.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: keep
-          image: "{{ .Values.keep.image.repository }}:{{ .Values.keep.image.tag }}"
+          image: {{ include "authstar.image" (list $ "keep") | quote }}
           imagePullPolicy: {{ .Values.keep.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.keep.port }}

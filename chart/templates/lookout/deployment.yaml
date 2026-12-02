@@ -24,7 +24,7 @@ spec:
       {{- include "authstar.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: lookout
-          image: "{{ .Values.lookout.image.repository }}:{{ .Values.lookout.image.tag }}"
+          image: {{ include "authstar.image" (list $ "lookout") | quote }}
           imagePullPolicy: {{ .Values.lookout.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.lookout.port }}
