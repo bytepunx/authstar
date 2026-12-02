@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql'
 import pg from 'pg'
+import { initialize as initializePostgresAdapters } from 'consequent-postgres'
 import { createPgPool, PG_QUERY_TIMEOUT_MS, type PgPoolLogger } from '../../src/lib/pg-pool.js'
 
 // I-0046 against a real Postgres: when the shared Postgres dropped one of
@@ -10,6 +11,8 @@ import { createPgPool, PG_QUERY_TIMEOUT_MS, type PgPoolLogger } from '../../src/
 // a second connection, and shows that a pool from `createPgPool` logs the drop
 // at `warn`, raises no uncaught exception, opens a fresh connection for the
 // next query, and fails a query that outlives its timeout within the bound.
+// consequent-postgres 2.1.0 takes the pool with `initialize({ pool })`, as
+// `src/server.ts` gives it, so a drop on its connections is heard the same way.
 
 interface Line { fields: Record<string, unknown>, msg: string }
 
@@ -127,5 +130,22 @@ describe('pg connection loss -- real Postgres (I-0046)', () => {
 
     expect(Date.now() - started).toBeLessThan(PG_QUERY_TIMEOUT_MS + 1500)
     expect(uncaught.errors).toEqual([])
+  })
+
+  it('logs a connection of consequent-postgres\'s adapters the server drops at warn, and the next query succeeds', async () => {
+    const adapters = initializePostgresAdapters({ pool })
+    const pid = await adapters.client(async (client) => {
+      const { rows } = await client.query('SELECT pg_backend_pid() AS pid')
+      return rows[0].pid as number
+    })
+
+    await terminate(pid)
+    await waitFor(() => lines.some((line) => line.msg === 'postgres idle connection lost'))
+
+    const one = await adapters.client(async (client) => (await client.query('SELECT 1 AS one')).rows[0].one as number)
+    expect(one).toBe(1)
+    expect(uncaught.errors).toEqual([])
+    // close() leaves a pool it was given open: afterEach ends it.
+    await adapters.close()
   })
 })

@@ -128,12 +128,13 @@ async function main(): Promise<void> {
 
   const provisioningConfig: ProvisioningConfig = resolveProvisioningConfig(bundle, secrets)
 
-  // I-0046: a dropped connection is logged at warn, not an unhandled 'error' exit.
+  // I-0046: a dropped connection is logged at warn, not an unhandled 'error'
+  // exit. The one pool serves the contact store and consequent-postgres.
   const pgPoolLog = pino({ level: process.env.LOG_LEVEL ?? 'info' }).child({ component: 'pg-pool' })
   const pgPool = createPgPool(dbConnectionString, pgPoolLog)
   await ensureContactsSchema(pgPool)
 
-  const pgAdapters = initializePostgresAdapters({ connectionString: dbConnectionString })
+  const pgAdapters = initializePostgresAdapters({ pool: pgPool })
   // `consequent-postgres`'s own adapter types (`ActorStore`/`EventStore`/
   // `SearchAdapter`, concrete `string`-keyed) are structurally compatible
   // at runtime with `consequent`'s own looser `unknown`-keyed adapter
@@ -160,8 +161,9 @@ async function main(): Promise<void> {
   // it here, before the port opens.
   await consequent.find('identity', searchCriteria({ identityHash: '' }))
 
-  // I-0051: `/_ready` reads the identity search table resolve reads, on
-  // consequent-postgres's own pool, and tower's contacts pool.
+  // I-0051: `/_ready` reads the identity search table resolve reads, through
+  // consequent-postgres's client, and runs a select for the contacts store,
+  // both on tower's one pool.
   const readinessCheck = createReadinessCheck({
     consequent: tableReadCheck(pgAdapters.client, IDENTITY_SEARCH_TABLE),
     contacts: selectOneCheck(pgPool),
@@ -248,7 +250,7 @@ async function main(): Promise<void> {
     }),
   ])
 
-  await pgAdapters.close()
+  // consequent-postgres's close() leaves a pool it was given open: tower ends it.
   await pgPool.end()
   await amqpChannel.close()
   await amqpConnection.close()

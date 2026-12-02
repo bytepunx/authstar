@@ -24,8 +24,10 @@ import type { FastifyInstance } from 'fastify'
 //   runs consequent-postgres's DDL for it, before the port opens, rather than
 //   on the first resolve.
 //
-// Wired as `src/server.ts` wires it: consequent-postgres's own pool behind the
-// `consequent` check, tower's contacts pool behind `contacts`.
+// Wired as `src/server.ts` wires it: one pool, given to consequent-postgres with
+// `initialize({ pool })`, behind both the `consequent` and `contacts` checks. It
+// is a plain `Pool`, not `createPgPool`, so that its query timeout does not
+// cut short the stall this spec reproduces.
 
 const actorsPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../dist/actors')
 
@@ -55,7 +57,7 @@ describe('readiness -- real Postgres (I-0051)', () => {
     pool = new Pool({ connectionString })
     await ensureContactsSchema(pool)
 
-    pgAdapters = initializePostgresAdapters({ connectionString })
+    pgAdapters = initializePostgresAdapters({ pool })
     consequent = await initializeConsequent({
       actors: actorsPath,
       actorStore: pgAdapters.actor,
@@ -81,8 +83,8 @@ describe('readiness -- real Postgres (I-0051)', () => {
 
   afterAll(async () => {
     await app?.close()
-    // Close consequent-postgres's pool before stopping the container (TESTING.md).
-    await pgAdapters?.close()
+    // End the one pool before stopping the container (TESTING.md);
+    // consequent-postgres's close() leaves a pool it was given open.
     await pool?.end()
     await container?.stop()
   })
