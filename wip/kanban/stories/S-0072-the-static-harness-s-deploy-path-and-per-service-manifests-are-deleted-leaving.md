@@ -7,7 +7,7 @@ status: ready
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:41:00Z
-updated: 2026-12-02T20:29:25Z
+updated: 2026-12-02T20:30:09Z
 transitions:
   - to: ready
     at: 2026-12-02T19:09:36Z
@@ -45,10 +45,10 @@ cost_of_delay:
   at: 2026-12-02T20:29:18Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-04T06:52:00Z
-  basis: flai forecast's 1h8m (115 s per unit of size over 7 done improvement stories, size 35), raised by 22m for criterion 7's kluster deploy and golden-path checks and T-0324's search outside this repository.
-  by: planner-S-0072
-  at: 2026-12-02T20:29:10Z
+  delivery: 2026-12-04T01:00:00Z
+  basis: "Its own forecast of 1h30m; 5th in the pull order with an in-progress limit of 2, behind S-0065, S-0067, S-0068, S-0069 and S-0071."
+  by: flai
+  at: 2026-12-02T20:30:09Z
 finalized:
   by: bytepunx
   at: 2026-12-02T18:54:07Z
