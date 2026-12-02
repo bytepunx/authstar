@@ -4,10 +4,10 @@ title: "S-0054: cost of delay inputs, and the Rust crate's name, publishing, fra
 anchor:
   path: wip/kanban/stories/S-0054-a-rust-client-crate-verifies-portcullis-s-internal-jwt-so-a-rust-upstream-need.md
   item: S-0054
-status: answered
+status: resolved
 participants: [planner-S-0054, agent, alex]
 created: 2026-11-28T04:55:08Z
-updated: 2026-11-29T13:30:45Z
+updated: 2026-12-02T18:54:30Z
 ---
 
 # TH-0108 S-0054: cost of delay inputs, and the Rust crate's name, publishing, framework, and MSRV
@@ -73,3 +73,6 @@ For the operator alone: flai serve does not confirm this after orchestration.per
 
 ### 2026-11-29T13:30:45Z alex
 Confirmed the recommendation of 2026-11-28T04:56:22Z agent.
+
+### 2026-12-02T18:54:30Z alex
+Resolved: S-0054 was accepted

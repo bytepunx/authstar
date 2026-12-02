@@ -6,8 +6,8 @@ sources: [TH-0089]
 topics: [logging, tower, node, code, all]
 paths: [tower/src/lib/pg-pool.ts, tower/spec/behavior/pg-pool.spec.ts, tower/src/server.ts, tower/package.json, tower/package-lock.json, tower/spec/integration/pg-connection-loss.integration.spec.ts, tower/TESTING.md, design/tech/tech-stack.md, design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md, design/issues/summary.md]
 date: 2026-12-02
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "design/tech/tech-stack.md#tower-keep-herald-node--event-sourced-services"
 asked_again: []
 cited: []
 ---

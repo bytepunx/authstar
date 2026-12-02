@@ -3,16 +3,31 @@ id: T-0274
 type: task
 nature: improvement
 title: Close I-0055 naming the integration tiers and the check that fixed it
-status: backlog
+status: done
 parent: S-0064
 owner: bytepunx
 created: 2026-11-28T22:11:09Z
-updated: 2026-11-28T22:11:09Z
-transitions: []
+updated: 2026-12-02T18:09:23Z
+transitions:
+  - to: ready
+    at: 2026-12-02T18:09:20Z
+    by: agent-S-0064
+  - to: in-progress
+    at: 2026-12-02T18:09:20Z
+    by: agent-S-0064
+  - to: done
+    at: 2026-12-02T18:09:23Z
+    by: agent-S-0064
 stream: S-0064
 tags: [issues]
 touches: [design/issues/I-0055-tower-s-testcontainers-integration-specs-run-in-no-test-tier-so-flai-test-and.md, design/issues/summary.md]
 after: [T-0272, T-0273]
+usage:
+  source: log
+  seconds: 3
+  estimated: true
+  priced_by: harness
+  models: []
 ---
 # T-0274 Close I-0055 naming the integration tiers and the check that fixed it
 

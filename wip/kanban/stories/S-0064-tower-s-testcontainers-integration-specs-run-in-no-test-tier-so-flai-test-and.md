@@ -3,10 +3,10 @@ id: S-0064
 type: story
 nature: improvement
 title: Tower's testcontainers integration specs run in no test tier, so flai test and the close-out never run them
-status: in-progress
+status: review
 owner: alex
 created: 2026-11-28T22:01:16Z
-updated: 2026-12-02T17:45:31Z
+updated: 2026-12-02T18:18:25Z
 transitions:
   - to: ready
     at: 2026-11-29T13:31:01Z
@@ -14,18 +14,32 @@ transitions:
   - to: in-progress
     at: 2026-12-02T17:45:31Z
     by: agent-S-0064
+  - to: review
+    at: 2026-12-02T18:18:25Z
+    by: agent-S-0064
 tags: [tower]
 topics: [testing, tooling, manifest, integration, node]
-touches: [scripts/integration.sh, system-flow.yaml, scripts/check-integration-tiers.sh, scripts/check-integration-tiers.test.sh, scripts/test.sh, scripts/README.md, tower/TESTING.md, keep/TESTING.md, herald/TESTING.md, chronicle/TESTING.md, lookout/TESTING.md, design/tech/testcontainers.md, design/issues/I-0055-tower-s-testcontainers-integration-specs-run-in-no-test-tier-so-flai-test-and.md, design/issues/summary.md]
+touches: [scripts/integration.sh, system-flow.yaml, scripts/check-integration-tiers.sh, scripts/check-integration-tiers.test.sh, scripts/test.sh, scripts/README.md, tower/TESTING.md, keep/TESTING.md, herald/TESTING.md, chronicle/TESTING.md, lookout/TESTING.md, design/tech/testcontainers.md, design/issues/I-0055-tower-s-testcontainers-integration-specs-run-in-no-test-tier-so-flai-test-and.md, design/issues/summary.md, design/issues/I-0067-herald-s-rabbitmq-integration-spec-failed-once-at-main-and-passed-six-runs-after.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1984
+  priced_by: harness
+  turns:
+    - day: 2026-12-02
+      test_runs: 2
+      work: 44
+  models:
+    - model: claude-opus-5-5
+      input: 182
+      output: 35213
+      cache_read: 11576728
+      cache_write: 204496
+      cost: 4.5281
   strategic:
     - kind: planner
       seconds: 71
@@ -38,15 +52,15 @@ usage:
           cache_write: 47184
           cost: 0.7743
     - kind: orchestrator
-      seconds: 69
+      seconds: 91
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 39
-          output: 292
-          cache_read: 1275057
-          cache_write: 152487
-          cost: 1.5311
+          input: 55
+          output: 439
+          cache_read: 1821279
+          cache_write: 216804
+          cost: 2.1818
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -72,8 +86,8 @@ finalized:
 This story remediates [I-0055](../../../design/issues/I-0055-tower-s-testcontainers-integration-specs-run-in-no-test-tier-so-flai-test-and.md), "Tower's testcontainers integration specs run in no test tier, so flai test and the close-out never run them". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0055 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0055 is closed with `flai issue close I-0055 --reason` saying what fixed it
+- [x] The cause I-0055 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0055 is closed with `flai issue close I-0055 --reason` saying what fixed it
 
 ## Tasks
 - T-0270 scripts/integration.sh runs only the projects it is given, and each testcontainers suite's baseline at main is recorded

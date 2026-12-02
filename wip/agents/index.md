@@ -1,13 +1,12 @@
 ---
 title: Active streams
-updated: 2026-12-02T18:54:11Z
+updated: 2026-12-02T18:54:30Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
-| [S-0054](S-0054.md) | A Rust client crate verifies portcullis's internal JWT, so a Rust upstream need not hand-roll it | review | agent-S-0054 | 2026-12-02T18:07:59Z |
 | [S-0064](S-0064.md) | Tower's testcontainers integration specs run in no test tier, so flai test and the close-out never run them | review | agent-S-0064 | 2026-12-02T18:18:25Z |
 
 ## Strategic agents

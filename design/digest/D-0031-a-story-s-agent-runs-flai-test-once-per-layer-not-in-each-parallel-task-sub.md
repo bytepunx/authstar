@@ -9,7 +9,7 @@ date: 2026-11-09
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0013, S-0018, S-0019, S-0022, TH-0038]
+cited: [S-0013, S-0018, S-0019, S-0022, S-0054, TH-0038]
 ---
 
 # D-0031 A story's agent runs flai test once per layer, not in each parallel task sub-agent: the one tier runs every suite for about 8 minutes and steward's e2e binds fixed ports

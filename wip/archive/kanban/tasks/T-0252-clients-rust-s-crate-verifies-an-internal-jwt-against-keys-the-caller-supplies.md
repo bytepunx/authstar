@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 61
-      output: 24138
-      cache_read: 5587883
-      cache_write: 86419
-      cost: 2.1791
+      input: 50
+      output: 14395
+      cache_read: 5461823
+      cache_write: 77296
+      cost: 1.9402
 ---
 # T-0252 clients/rust's crate verifies an internal JWT against keys the caller supplies and returns typed claims
 

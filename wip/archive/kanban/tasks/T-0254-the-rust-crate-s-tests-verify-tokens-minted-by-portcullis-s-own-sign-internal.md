@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 26
-      output: 10121
-      cache_read: 2343084
-      cache_write: 36237
-      cost: 0.9137
+      input: 21
+      output: 6036
+      cache_read: 2290225
+      cache_write: 32411
+      cost: 0.8135
 ---
 # T-0254 The Rust crate's tests verify tokens minted by portcullis's own sign_internal, so the two cannot drift unnoticed
 

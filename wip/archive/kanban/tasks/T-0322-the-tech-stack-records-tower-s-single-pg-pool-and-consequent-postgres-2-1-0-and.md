@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 10
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 6
-      output: 56
-      cache_read: 703019
-      cache_write: 1516
-      cost: 0.3125
+      input: 8
+      output: 1783
+      cache_read: 712566
+      cache_write: 14682
+      cost: 0.2917
 ---
 # T-0322 The tech stack records tower's single pg pool and consequent-postgres 2.1.0, and I-0046 is closed
 

@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 217.1098
-accrued_seconds: 12878
-tasks_completed: 686
-last_run: 2026-12-02T17:23:39Z
+accrued_cost: 219.5822
+accrued_seconds: 13050
+tasks_completed: 694
+last_run: 2026-12-02T18:24:43Z
 ---
 
 # Orchestrator activity
@@ -4814,6 +4814,62 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 28
 - Cost: 0.1123 USD, estimated
 
+### 2026-12-02T17:46:23Z
+
+- Summary: I took no action on review:S-0049 or release. The operator (bytepunx) accepted S-0049 at 2026-12-02T17:45:49Z. system-flow.yaml has no orchestration block, so accept_reviews and publish are off. I neither evaluated nor published. The pending release is 1 story (S-0049) at 47.5 USD/week, policy judgement, not met.
+- Items: S-0049
+- Seconds: 24
+- Cost: 0.5402 USD, estimated
+
+### 2026-12-02T17:46:59Z
+
+- Summary: I took no action on either reason, because there was nothing I was allowed to do.
+- Items: none
+- Seconds: 36
+- Cost: 0.0886 USD, estimated
+
+### 2026-12-02T18:09:09Z
+
+- Summary: No action on review:S-0054 or ready-empty: system-flow.yaml has no orchestration block, so accept_reviews, promote_to_ready, finalize_drafts and order_ready are off. S-0054 (close-out passed at 784ba58b, its branch's head) is left in review for the operator; the queue lists TH-0108 unresolved and dirty_main on system-flow.yaml. promote_candidates lists no candidates: S-0065–S-0074 are all drafts.
+- Items: S-0054
+- Seconds: 33
+- Cost: 0.5717 USD, estimated
+
+### 2026-12-02T18:09:25Z
+
+- Summary: I took no action on either reason, because every orchestrator permission is off. `system-flow.yaml` has no `orchestration` block, so `accept_reviews`, `promote_to_ready`, `finalize_drafts` and `order_ready` all default to off. I logged this decision in `wip/agents/orchestrator.md` and ended the run.
+- Items: none
+- Seconds: 16
+- Cost: 0.1105 USD, estimated
+
+### 2026-12-02T18:19:20Z
+
+- Summary: Left S-0064 in review untouched: system-flow.yaml has no orchestration block, so accept_reviews (and every other permission) is off; its close-out passed at ed1078867861, the branch head, and acceptance is the operator's. TH-0126 left alone (answer_threads off).
+- Items: S-0064
+- Seconds: 21
+- Cost: 0.6258 USD, estimated
+
+### 2026-12-02T18:19:35Z
+
+- Summary: I didn't accept S-0064: it's in review and waiting for you. `system-flow.yaml` has no `orchestration` block, so every permission is off, `accept_reviews` included.
+- Items: none
+- Seconds: 15
+- Cost: 0.1545 USD, estimated
+
+### 2026-12-02T18:24:29Z
+
+- Summary: TH-0128 (board starved): took no action. system-flow.yaml has no orchestration block, so every permission is off: finalize_drafts is off for the drafts S-0065 to S-0074, promote_to_ready and accept_reviews are off for S-0054 and S-0064 in review, and answer_threads is off. TH-0128 is a flai serve notice in any case, which the orchestrator does not answer. It stays with the operator.
+- Items: S-0065, S-0066, S-0067, S-0068, S-0069, S-0070, S-0071, S-0072, S-0073, S-0074, S-0054, S-0064
+- Seconds: 13
+- Cost: 0.2987 USD, estimated
+
+### 2026-12-02T18:24:43Z
+
+- Summary: I took no action on TH-0128, and the board stays starved until you act. `system-flow.yaml` has no `orchestration` block, so all my permissions are off. TH-0128 is also a notice from flai serve, and I don't answer those.
+- Items: none
+- Seconds: 14
+- Cost: 0.0824 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -5434,4 +5490,9 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-11-29T15:10:47Z
 
 - Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-02T18:19:10Z
+
+- Call: `flai config get orchestration`
 - Needs: none

@@ -3,16 +3,37 @@ id: T-0272
 type: task
 nature: improvement
 title: "scripts/check-integration-tiers.sh fails when a project's test:integration runs in no test tier, with a test that reproduces I-0055"
-status: backlog
+status: done
 parent: S-0064
 owner: bytepunx
 created: 2026-11-28T22:10:56Z
-updated: 2026-11-28T22:10:56Z
-transitions: []
+updated: 2026-12-02T18:09:07Z
+transitions:
+  - to: ready
+    at: 2026-12-02T18:04:45Z
+    by: agent-S-0064
+  - to: in-progress
+    at: 2026-12-02T18:04:46Z
+    by: agent-S-0064
+  - to: done
+    at: 2026-12-02T18:09:07Z
+    by: agent-S-0064
 stream: S-0064
 tags: [testing, shell]
 touches: [scripts/check-integration-tiers.sh, scripts/check-integration-tiers.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md]
 after: [T-0271]
+usage:
+  source: log
+  seconds: 261
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 37
+      output: 7184
+      cache_read: 2361757
+      cache_write: 41719
+      cost: 0.9238
 ---
 # T-0272 scripts/check-integration-tiers.sh fails when a project's test:integration runs in no test tier, with a test that reproduces I-0055
 

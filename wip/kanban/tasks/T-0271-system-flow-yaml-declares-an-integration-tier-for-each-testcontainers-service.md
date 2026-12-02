@@ -3,16 +3,29 @@ id: T-0271
 type: task
 nature: improvement
 title: system-flow.yaml declares an integration tier for each testcontainers service, so flai test and the close-out run its spec/integration
-status: backlog
+status: done
 parent: S-0064
 owner: bytepunx
 created: 2026-11-28T22:10:46Z
-updated: 2026-11-28T22:10:46Z
-transitions: []
+updated: 2026-12-02T18:02:15Z
+transitions:
+  - to: ready
+    at: 2026-12-02T18:02:14Z
+    by: agent-S-0064
+  - to: in-progress
+    at: 2026-12-02T18:02:15Z
+    by: agent-S-0064
+  - to: done
+    at: 2026-12-02T18:02:15Z
+    by: agent-S-0064
 stream: S-0064
 tags: [testing, manifest]
 touches: [system-flow.yaml]
 after: [T-0270]
+usage:
+  source: log
+  seconds: 0
+  models: []
 ---
 # T-0271 system-flow.yaml declares an integration tier for each testcontainers service, so flai test and the close-out run its spec/integration
 

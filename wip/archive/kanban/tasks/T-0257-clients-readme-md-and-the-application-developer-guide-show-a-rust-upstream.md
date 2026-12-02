@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 39
-      output: 15147
-      cache_read: 3506453
-      cache_write: 54229
-      cost: 1.3674
+      input: 32
+      output: 9033
+      cache_read: 3427349
+      cache_write: 48504
+      cost: 1.2175
 ---
 # T-0257 clients/README.md and the application-developer guide show a Rust upstream verifying the token, and tech-stack.md records the crate's dependencies
 

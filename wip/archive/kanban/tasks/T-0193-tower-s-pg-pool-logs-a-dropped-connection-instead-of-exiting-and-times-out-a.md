@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 118
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 28
-      output: 6954
-      cache_read: 1785034
-      cache_write: 41685
-      cost: 0.8132
+      input: 21
+      output: 4371
+      cache_read: 1747400
+      cache_write: 36004
+      cost: 0.7154
 ---
 # T-0193 Tower's pg pool logs a dropped connection instead of exiting, and times out a dead one
 

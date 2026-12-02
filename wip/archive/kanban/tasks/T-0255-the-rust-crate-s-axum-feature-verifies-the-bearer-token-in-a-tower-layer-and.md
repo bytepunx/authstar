@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 41
-      output: 16159
-      cache_read: 3740819
-      cache_write: 57853
-      cost: 1.4588
+      input: 34
+      output: 9637
+      cache_read: 3656428
+      cache_write: 51746
+      cost: 1.2989
 ---
 # T-0255 The Rust crate's axum feature verifies the Bearer token in a tower layer and hands the claims to the handler, 401 otherwise
 

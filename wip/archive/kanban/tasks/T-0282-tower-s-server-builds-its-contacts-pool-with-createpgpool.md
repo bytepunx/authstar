@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 147
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 11
-      output: 2792
-      cache_read: 716602
-      cache_write: 16735
-      cost: 0.3264
+      input: 8
+      output: 1755
+      cache_read: 701494
+      cache_write: 14454
+      cost: 0.2872
 ---
 # T-0282 Tower's server builds its contacts pool with createPgPool
 

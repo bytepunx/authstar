@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 29
-      output: 11593
-      cache_read: 2683830
-      cache_write: 41507
-      cost: 1.0466
+      input: 24
+      output: 6914
+      cache_read: 2623284
+      cache_write: 37125
+      cost: 0.9319
 ---
 # T-0256 clients/rust is a sub-project with a test tier flai test runs, and CI builds it on stable and its rust-version
 

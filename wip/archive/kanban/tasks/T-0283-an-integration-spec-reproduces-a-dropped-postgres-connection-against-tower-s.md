@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 149
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 25
-      output: 6068
-      cache_read: 1557553
-      cache_write: 36373
-      cost: 0.7095
+      input: 18
+      output: 3814
+      cache_read: 1524716
+      cache_write: 31416
+      cost: 0.6242
 ---
 # T-0283 An integration spec reproduces a dropped Postgres connection against tower's pool
 

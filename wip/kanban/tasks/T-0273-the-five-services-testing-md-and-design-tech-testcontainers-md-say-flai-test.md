@@ -3,16 +3,37 @@ id: T-0273
 type: task
 nature: improvement
 title: The five services' TESTING.md and design/tech/testcontainers.md say flai test and the close-out run the integration tier
-status: backlog
+status: done
 parent: S-0064
 owner: bytepunx
 created: 2026-11-28T22:11:03Z
-updated: 2026-11-28T22:11:03Z
-transitions: []
+updated: 2026-12-02T18:09:10Z
+transitions:
+  - to: ready
+    at: 2026-12-02T18:04:46Z
+    by: agent-S-0064
+  - to: in-progress
+    at: 2026-12-02T18:04:46Z
+    by: agent-S-0064
+  - to: done
+    at: 2026-12-02T18:09:10Z
+    by: agent-S-0064
 stream: S-0064
 tags: [testing, docs]
 touches: [tower/TESTING.md, keep/TESTING.md, herald/TESTING.md, chronicle/TESTING.md, lookout/TESTING.md, design/tech/testcontainers.md]
 after: [T-0271]
+usage:
+  source: log
+  seconds: 264
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 29
+      output: 5676
+      cache_read: 1865918
+      cache_write: 32960
+      cost: 0.7298
 ---
 # T-0273 The five services' TESTING.md and design/tech/testcontainers.md say flai test and the close-out run the integration tier
 

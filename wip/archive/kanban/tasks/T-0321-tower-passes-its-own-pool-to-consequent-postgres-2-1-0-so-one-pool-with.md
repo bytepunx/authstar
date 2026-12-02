@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 301
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 42
-      output: 290
-      cache_read: 4189576
-      cache_write: 30264
-      cost: 1.8715
+      input: 50
+      output: 10677
+      cache_read: 4267948
+      cache_write: 87938
+      cost: 1.7474
 ---
 # T-0321 Tower passes its own pool to consequent-postgres 2.1.0, so one pool with listeners serves both
 

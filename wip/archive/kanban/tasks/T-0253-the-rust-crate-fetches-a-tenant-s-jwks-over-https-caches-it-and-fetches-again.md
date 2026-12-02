@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 39
-      output: 15486
-      cache_read: 3584982
-      cache_write: 55443
-      cost: 1.398
+      input: 32
+      output: 9235
+      cache_read: 3504107
+      cache_write: 49590
+      cost: 1.2447
 ---
 # T-0253 The Rust crate fetches a tenant's JWKS over HTTPS, caches it, and fetches again on an unknown kid
 

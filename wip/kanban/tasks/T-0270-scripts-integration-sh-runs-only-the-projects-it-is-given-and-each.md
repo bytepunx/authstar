@@ -3,15 +3,36 @@ id: T-0270
 type: task
 nature: improvement
 title: scripts/integration.sh runs only the projects it is given, and each testcontainers suite's baseline at main is recorded
-status: backlog
+status: done
 parent: S-0064
 owner: bytepunx
 created: 2026-11-28T22:10:38Z
-updated: 2026-11-28T22:10:38Z
-transitions: []
+updated: 2026-12-02T18:01:43Z
+transitions:
+  - to: ready
+    at: 2026-12-02T17:46:31Z
+    by: agent-S-0064
+  - to: in-progress
+    at: 2026-12-02T17:46:32Z
+    by: agent-S-0064
+  - to: done
+    at: 2026-12-02T18:01:43Z
+    by: agent-S-0064
 stream: S-0064
 tags: [testing, shell]
 touches: [scripts/integration.sh, scripts/README.md]
+usage:
+  source: log
+  seconds: 911
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 31
+      output: 6019
+      cache_read: 1978716
+      cache_write: 34953
+      cost: 0.7739
 ---
 # T-0270 scripts/integration.sh runs only the projects it is given, and each testcontainers suite's baseline at main is recorded
 

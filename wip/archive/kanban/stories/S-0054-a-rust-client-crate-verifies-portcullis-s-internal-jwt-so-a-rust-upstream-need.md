@@ -3,10 +3,10 @@ id: S-0054
 type: story
 nature: feature
 title: A Rust client crate verifies portcullis's internal JWT, so a Rust upstream need not hand-roll it
-status: in-progress
+status: done
 owner: alex
 created: 2026-11-28T04:41:26Z
-updated: 2026-12-02T17:34:35Z
+updated: 2026-12-02T18:54:30Z
 transitions:
   - to: ready
     at: 2026-11-29T13:31:01Z
@@ -14,6 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-11-29T13:31:09Z
     by: agent-S-0054
+  - to: review
+    at: 2026-12-02T18:07:59Z
+    by: agent-S-0054
+  - to: done
+    at: 2026-12-02T18:54:30Z
+    by: alex
 blocked:
   - from: 2026-11-29T14:08:26Z
     until: 2026-12-02T17:13:27Z
@@ -28,20 +34,24 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 2240
+  seconds: 5515
   priced_by: harness
   turns:
     - day: 2026-11-29
       ceremony: 1
       hand_edits: 3
       work: 58
+    - day: 2026-12-02
+      ceremony: 1
+      hand_edits: 2
+      work: 80
   models:
     - model: claude-opus-5-5
-      input: 300
-      output: 117954
-      cache_read: 27306420
-      cache_write: 422305
-      cost: 10.6485
+      input: 474
+      output: 135342
+      cache_read: 51352104
+      cache_write: 726734
+      cost: 18.2415
   strategic:
     - kind: planner
       seconds: 536
@@ -54,15 +64,15 @@ usage:
           cache_write: 130204
           cost: 3.0191
     - kind: orchestrator
-      seconds: 153
+      seconds: 187
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 90
-          output: 619
-          cache_read: 2623685
-          cache_write: 406127
-          cost: 3.2658
+          input: 104
+          output: 697
+          cache_read: 3111313
+          cache_write: 478485
+          cost: 3.8624
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
