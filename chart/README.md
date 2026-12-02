@@ -1,4 +1,4 @@
-# authstar-chart
+# authstar chart
 
 A single Helm chart that deploys all eight authstar services --
 `chronicle`, `herald`, `keep`, `lookout`, `portcullis`, `steward`, `tower`,
@@ -22,8 +22,7 @@ in `bytepunx/authstar-design` for the design this chart implements.
 - It does not template either of the two Secrets it depends on
   (`imagePullSecretName`, `hook.adminTokenSecretRef`) -- you create those
   once, out of band, before installing or upgrading.
-- It does not manage chart versioning/publishing (Helm repo index, OCI
-  registry) or a kluster addon entry -- tracked as follow-up work.
+- It does not provide a kluster addon entry -- tracked as follow-up work.
 - It does not provision a RabbitMQ vhost or users. They are a prerequisite
   you make before installing, which the hook checks
   ([ADR-0119](../design/adrs/0119-the-chart-provisions-no-rabbitmq-vhost-or-users-they-are-an-install.md),
@@ -116,7 +115,29 @@ hook's pod cannot reach the broker though the services can.
 
 ## Installing
 
-### Plain `helm install`
+### Installing a released version
+
+Each chart release is a versioned OCI artifact on Docker Hub. Install a
+pinned version:
+
+```sh
+helm install authstar oci://registry-1.docker.io/bytepunx/authstar \
+  --version X.Y.Z \
+  -n <namespace> \
+  --set hook.signetAdminAddr=signet-admin.signet.svc.cluster.local:8444 \
+  --set hook.adminTokenSecretRef.name=signet-admin-token \
+  --set hook.adminTokenSecretRef.key=token \
+  -f values-secrets.yaml
+```
+
+Each service's image, and the hook's, defaults to its released tag: its
+entry in `imageTags`, stamped when the chart version was packaged. Set a
+service's `image.tag` to override it. Every `pullPolicy` is `IfNotPresent`,
+and no default is `latest`.
+[design/system/release.md](../design/system/release.md#chart) says how the
+chart's version and each default image tag are chosen.
+
+### Plain `helm install` from the checkout
 
 ```
 helm install authstar . \
@@ -133,7 +154,7 @@ edit + `helm upgrade`, not a separate manual signet step.
 
 ### kluster addon
 
-Once published, this chart is installable the same way kluster installs
+The published chart is installable the same way kluster installs
 its other addons (postgres, clickhouse, traefik, signet-admin) -- see
 kluster's own addon docs for the exact wiring. Tracked as follow-up work
 (not yet wired as of this chart's first version).
@@ -155,12 +176,13 @@ install already uses.
 | Key | Type | Description |
 | --- | --- | --- |
 | `imagePullSecretName` | string | Name of an already-existing image pull Secret, referenced by every service's Deployment. |
+| `imageTags.<name>` | string | The release tag each image defaults to (`<name>` a service or `hook`), stamped at package time with the newest `<name>/vX.Y.Z` tag. Used when that image's `.tag` is empty. |
 
 ### `hook.*` -- the provisioning Job
 
 | Key | Type | Description |
 | --- | --- | --- |
-| `hook.image.repository` / `.tag` / `.pullPolicy` | string | Hook container image, built from `hook/` in this repo. |
+| `hook.image.repository` / `.tag` / `.pullPolicy` | string | Hook container image, built from `hook/` in this repo. An empty `.tag` (the default) takes `imageTags.hook`; `.pullPolicy` defaults to `IfNotPresent`. |
 | `hook.signetAdminAddr` | string, required | signet's admin gRPC address (`GitOpsService`/`AdminService`), e.g. `signet-admin.signet.svc.cluster.local:8444`. |
 | `hook.adminTokenSecretRef.name` / `.key` | string, required | Name/key of the operator-created Secret holding the signet operator bearer token (see Prerequisites). Not templated by this chart. |
 | `hook.checks.rabbitmq` | bool, default `true` | Before writing any bundle, connect with chronicle's, herald's, keep's, lookout's, and tower's `secrets.rabbitmqUrl`, and fail the install on the first missing or refused. `false` skips it. See [RabbitMQ prerequisite](#rabbitmq-prerequisite). |
@@ -174,7 +196,7 @@ install already uses.
 | `<service>.signet.adminAddr` | string | signet's admin gRPC address, for the services whose own code also calls `GitOpsService` directly (herald, keep, tower) -- rendered as `SIGNET_ADMIN_ADDR`. |
 | `<service>.signet.trustDomain` | string, required | SPIFFE trust domain, rendered as `SIGNET_TRUST_DOMAIN`. |
 | `<service>.signet.namespace` | string, required | The signet-side namespace this service's config/secrets live under -- also what the hook's `PutServiceConfig`/`SyncBundle` calls target. Rendered as `SIGNET_NAMESPACE`. |
-| `<service>.image.repository` / `.tag` / `.pullPolicy` | string | Container image. |
+| `<service>.image.repository` / `.tag` / `.pullPolicy` | string | Container image. An empty `.tag` (the default) takes `imageTags.<service>`; `.pullPolicy` defaults to `IfNotPresent`. |
 | `<service>.replicas` | int | Deployment replica count. |
 | `<service>.port` | int | Container port; also used for the Service and TCP liveness/readiness probes. |
 | `<service>.resources` | object | Requests/limits. |
@@ -306,11 +328,12 @@ credential store `docker` does).
 ```
 node tools/aggregate-manifest.mjs           # regenerate manifest.json
 node tools/aggregate-manifest.mjs --check   # exit 1 if manifest.json is stale (CI)
+node tools/aggregate-manifest.mjs --require-images  # regenerate, but exit 1 naming an image it cannot read
 ```
 
 CI re-runs the `--check` form on every push and fails if `manifest.json` doesn't match what the
 images `values.yaml` currently references actually declare -- bumping any service's `image.tag`
-that changed its manifest requires regenerating and committing `manifest.json` in the same PR.
+or `imageTags` entry that changed its manifest requires regenerating and committing `manifest.json` in the same PR.
 There's no wizard yet that reads this file to walk an operator through populating
 `values.<service>.config`/`.secrets` -- that's tracked as separate follow-on work in the `signet`
 project itself (ADR 0105), not this chart. For now, `manifest.json` is a single, trustworthy,
