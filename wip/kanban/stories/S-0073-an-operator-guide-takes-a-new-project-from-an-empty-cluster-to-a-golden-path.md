@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:41:16Z
-updated: 2026-12-02T17:45:49Z
+updated: 2026-12-02T18:54:09Z
 transitions: []
 tags: [docs]
 topics: [release, signet, kluster, helm, documentation]
@@ -24,16 +24,15 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 42
+      seconds: 43
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 19
-          output: 137
-          cache_read: 673390
-          cache_write: 76288
-          cost: 0.7972
-draft: true
+          input: 20
+          output: 143
+          cache_read: 693384
+          cache_write: 79666
+          cost: 0.8221
 cost_of_delay:
   value: 82.76
   by: planner-E-0007
@@ -44,6 +43,9 @@ forecast:
   basis: "Its own forecast of 2h; 9th in the pull order with an in-progress limit of 2, behind S-0054, S-0064, S-0065, S-0066, S-0067, S-0068, S-0069, S-0070, S-0071 and S-0072."
   by: flai
   at: 2026-12-02T17:45:49Z
+finalized:
+  by: bytepunx
+  at: 2026-12-02T18:54:09Z
 ---
 # S-0073 An operator guide takes a new project from an empty cluster to a golden-path login with authstar beside signet
 
