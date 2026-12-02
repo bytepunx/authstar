@@ -6,7 +6,7 @@ title: Tower's 4 s pg query timeout also bounds consequent's event-stream cursor
 status: backlog
 owner: bytepunx
 created: 2026-12-02T17:45:50Z
-updated: 2026-12-02T17:45:50Z
+updated: 2026-12-02T18:54:11Z
 transitions: []
 tags: []
 agent:
@@ -14,7 +14,24 @@ agent:
   model: claude-opus-5-5
   config:
     effort: high
-draft: true
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 1
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 1
+          output: 6
+          cache_read: 19994
+          cache_write: 3378
+          cost: 0.0249
+finalized:
+  by: bytepunx
+  at: 2026-12-02T18:54:11Z
 ---
 # S-0074 Tower's 4 s pg query timeout also bounds consequent's event-stream cursors, so a stream read longer than 4 s fails
 
