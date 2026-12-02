@@ -6,7 +6,7 @@ title: A project installs authstar beside signet from versioned, published artif
 status: in-progress
 owner: alex
 created: 2026-11-29T13:34:32Z
-updated: 2026-12-02T18:54:51Z
+updated: 2026-12-02T20:16:41Z
 transitions:
   - to: ready
     at: 2026-12-02T18:54:47Z
@@ -18,20 +18,21 @@ tags: []
 topics: [release, kluster, signet]
 usage:
   source: sum
-  seconds: 223
-  estimated: true
-  priced_by: estimate
+  seconds: 3068
+  priced_by: harness
   turns:
     - day: 2026-12-02
-      hand_edits: 1
-      work: 33
+      ceremony: 9
+      test_runs: 3
+      hand_edits: 3
+      work: 190
   models:
     - model: claude-opus-5-5
-      input: 74
-      output: 596
-      cache_read: 4208535
-      cache_write: 143889
-      cost: 1.6947
+      input: 594
+      output: 136459
+      cache_read: 46112994
+      cache_write: 742881
+      cost: 17.5429
   strategic:
     - kind: planner
       seconds: 5654
@@ -50,15 +51,15 @@ usage:
           cache_write: 272601
           cost: 7.5035
     - kind: orchestrator
-      seconds: 325
+      seconds: 462
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 157
-          output: 1078
-          cache_read: 4830381
-          cache_write: 627223
-          cost: 5.8056
+          input: 257
+          output: 1772
+          cache_read: 7707665
+          cache_write: 1003615
+          cost: 9.2692
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 4h
@@ -87,7 +88,7 @@ The epic is done when:
 - S-0069 The chart's hook makes ADR-0103's four signet policy grants, so an install needs no hand-run signet policy create
 - S-0070 An install whose RabbitMQ vhost or service users are missing fails in the chart's hook, naming the service, before any service starts
 - S-0071 The kluster deploy installs authstar from the chart, so the golden path proves the artifact a consumer installs
-- S-0072 The static harness installs the chart too, and integration/manifests keeps only what the chart does not define
+- S-0072 The static harness's deploy path and per-service manifests are deleted, leaving the chart and the kluster deploy as the one way to install authstar
 - S-0073 An operator guide takes a new project from an empty cluster to a golden-path login with authstar beside signet
 
 ## Notes
