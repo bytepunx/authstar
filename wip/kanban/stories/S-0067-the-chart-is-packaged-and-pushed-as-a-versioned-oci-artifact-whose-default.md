@@ -7,7 +7,7 @@ status: backlog
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:39:12Z
-updated: 2026-12-02T17:45:49Z
+updated: 2026-12-02T18:53:55Z
 transitions: []
 tags: [chart]
 topics: [release, ci, helm]
@@ -24,16 +24,15 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 13
+      seconds: 14
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 7
-          output: 39
-          cache_read: 198823
-          cache_write: 30065
-          cost: 0.2434
-draft: true
+          input: 8
+          output: 46
+          cache_read: 218817
+          cache_write: 33443
+          cost: 0.2683
 cost_of_delay:
   value: 62.07
   by: planner-E-0007
@@ -44,6 +43,9 @@ forecast:
   basis: "Its own forecast of 1h30m; 3rd in the pull order with an in-progress limit of 2, behind S-0054, S-0064, S-0065 and S-0066."
   by: flai
   at: 2026-12-02T17:45:49Z
+finalized:
+  by: bytepunx
+  at: 2026-12-02T18:53:55Z
 ---
 # S-0067 The chart is packaged and pushed as a versioned OCI artifact whose default image tags are the released versions
 
