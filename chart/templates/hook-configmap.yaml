@@ -19,4 +19,7 @@ data:
     {{- $entry := dict "signetNamespace" $svc.signet.namespace "signetService" $name "config" $svc.config }}
     {{- $noop := set $result $name $entry }}
     {{- end }}
-    {{ dict "services" $result | toJson | nindent 4 }}
+    {{- /* hook.checks.rabbitmq: absent is on; `default` would turn an explicit false into true, so hasKey decides */}}
+    {{- $checks := .Values.hook.checks | default dict }}
+    {{- $rabbitmq := ternary $checks.rabbitmq true (hasKey $checks "rabbitmq") }}
+    {{ dict "services" $result "checks" (dict "rabbitmq" $rabbitmq) | toJson | nindent 4 }}

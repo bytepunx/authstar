@@ -33,6 +33,13 @@ interface ConfigDocEntry {
 
 interface ConfigDoc {
   services: Record<string, ConfigDocEntry>;
+  checks?: Record<string, unknown>;
+}
+
+/** The hook's pre-provisioning checks, each on unless the chart's values turn it off. */
+export interface HookChecks {
+  /** hook.checks.rabbitmq: connect with each RabbitMQ-using service's rabbitmqUrl before any bundle is written. */
+  rabbitmq: boolean;
 }
 
 interface SecretsDocEntry {
@@ -43,6 +50,25 @@ interface SecretsDocEntry {
 
 interface SecretsDoc {
   services: Record<string, SecretsDocEntry>;
+}
+
+/**
+ * Reads hook.checks from templates/hook-configmap.yaml's config.json: a check
+ * whose key is absent is on; an explicit boolean is taken as given.
+ */
+export function loadHookChecks(configPath: string): HookChecks {
+  const configDoc = JSON.parse(readFileSync(configPath, "utf8")) as ConfigDoc;
+  const checks = configDoc.checks ?? {};
+  const rabbitmq = checks.rabbitmq;
+  if (rabbitmq === undefined) {
+    return { rabbitmq: true };
+  }
+  if (typeof rabbitmq !== "boolean") {
+    throw new Error(
+      `config.ts: checks.rabbitmq in ${configPath} is ${JSON.stringify(rabbitmq)}, not a boolean; set hook.checks.rabbitmq to true or false in the chart's values`,
+    );
+  }
+  return { rabbitmq };
 }
 
 /**

@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadServiceInputs, SERVICE_ORDER } from "./config.js";
+import { loadHookChecks, loadServiceInputs, SERVICE_ORDER } from "./config.js";
 
 function writeJson(dir: string, name: string, content: unknown): string {
   const path = join(dir, name);
@@ -62,5 +62,41 @@ describe("loadServiceInputs", () => {
     const secretsPath = writeJson(dir, "secrets.json", fullDoc("secrets", {}));
 
     expect(() => loadServiceInputs(configPath, secretsPath)).toThrow(/web/);
+  });
+});
+
+describe("loadHookChecks", () => {
+  let dir: string;
+
+  afterEach(() => {
+    if (dir) rmSync(dir, { recursive: true, force: true });
+  });
+
+  function configWith(checks: unknown): string {
+    dir = mkdtempSync(join(tmpdir(), "authstar-hook-test-"));
+    const doc: Record<string, unknown> = fullDoc("config", {});
+    if (checks !== undefined) doc.checks = checks;
+    return writeJson(dir, "config.json", doc);
+  }
+
+  it("turns the rabbitmq check on when hook.checks.rabbitmq is true", () => {
+    expect(loadHookChecks(configWith({ rabbitmq: true }))).toEqual({ rabbitmq: true });
+  });
+
+  it("turns the rabbitmq check off when hook.checks.rabbitmq is false", () => {
+    expect(loadHookChecks(configWith({ rabbitmq: false }))).toEqual({ rabbitmq: false });
+  });
+
+  it("turns the rabbitmq check on when the checks object is absent", () => {
+    expect(loadHookChecks(configWith(undefined))).toEqual({ rabbitmq: true });
+  });
+
+  it("turns the rabbitmq check on when checks.rabbitmq is absent", () => {
+    expect(loadHookChecks(configWith({}))).toEqual({ rabbitmq: true });
+  });
+
+  it("throws naming the key and what to set when checks.rabbitmq is not a boolean", () => {
+    const path = configWith({ rabbitmq: "no" });
+    expect(() => loadHookChecks(path)).toThrow(/checks\.rabbitmq.*hook\.checks\.rabbitmq to true or false/);
   });
 });

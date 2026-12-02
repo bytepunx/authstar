@@ -35,6 +35,14 @@ hook:
     name: ""
     key: ""
 
+  # Checks the hook runs before it writes any bundle.
+  checks:
+    # Before writing any bundle, the hook opens an AMQP connection with the
+    # secrets.rabbitmqUrl of each of chronicle, herald, keep, lookout, and
+    # tower, and fails the install naming the first that is refused or
+    # missing. false skips the check. See README § RabbitMQ prerequisite.
+    rabbitmq: true
+
   resources:
     requests:
       cpu: 20m
