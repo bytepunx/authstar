@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 225.1701
-accrued_seconds: 13374
-tasks_completed: 714
-last_run: 2026-12-02T20:15:46Z
+accrued_cost: 228.0207
+accrued_seconds: 13563
+tasks_completed: 722
+last_run: 2026-12-02T20:38:54Z
 ---
 
 # Orchestrator activity
@@ -5010,6 +5010,62 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 14
 - Cost: 0.1417 USD, estimated
 
+### 2026-12-02T20:30:44Z
+
+- Summary: No action on TH-0132 or the S-0070 release-due: system-flow.yaml has no orchestration block, so plan_backlog_stories, answer_threads, and publish are all off. TH-0132 (planner-S-0072's re-plan and cancel proposal for T-0313, T-0314, T-0316) stays with the operator. No release evaluation or publish; flai's figures (policy judgement, 4 pending, 138.88 USD/week) are shown for information only.
+- Items: S-0072, S-0070
+- Seconds: 28
+- Cost: 0.5404 USD, estimated
+
+### 2026-12-02T20:30:58Z
+
+- Summary: I took no action on either reason. All my permissions are off: `system-flow.yaml` has no `orchestration` block, so every permission defaults to off.
+- Items: none
+- Seconds: 14
+- Cost: 0.0686 USD, estimated
+
+### 2026-12-02T20:31:45Z
+
+- Summary: Read the planner's re-plan of S-0072 (T-0324, T-0325, T-0315, T-0326, T-0327 in three layers; T-0313, T-0314, T-0316 already cancelled; 1h30m forecast, 64.29 USD/week). Took no action: system-flow.yaml has no orchestration block, so every permission is off. The planner opened no thread on S-0072, so there is nothing to settle. S-0072 stays in ready, held after S-0071.
+- Items: S-0072
+- Seconds: 35
+- Cost: 0.7580 USD, estimated
+
+### 2026-12-02T20:32:01Z
+
+- Summary: I took no action on S-0072's new plan. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off.
+- Items: none
+- Seconds: 16
+- Cost: 0.0856 USD, estimated
+
+### 2026-12-02T20:33:11Z
+
+- Summary: TH-0126 (E-0007) left for the operator: system-flow.yaml has no orchestration block, so answer_threads and edit_subprojects are off. Its open point is whether the chart's OCI address follows TH-0131 / D-0118 to Docker Hub; that is the operator's call.
+- Items: E-0007, TH-0126
+- Seconds: 23
+- Cost: 0.4535 USD, estimated
+
+### 2026-12-02T20:33:32Z
+
+- Summary: I didn't act on TH-0126 (E-0007). It's still waiting for your answer. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off. That includes `answer_threads` and `edit_subprojects`.
+- Items: none
+- Seconds: 21
+- Cost: 0.1134 USD, estimated
+
+### 2026-12-02T20:38:33Z
+
+- Summary: No action on review:S-0065 or thread:TH-0130: system-flow.yaml has no orchestration block, so every permission is off (accept_reviews, answer_threads, plan_backlog_stories). S-0065 (close-out passed at dcfb782, head) stays in review for the operator; the board's queue lists its blocker undone_main on system-flow.yaml. TH-0130's last entry is flai serve's notice and S-0074 lacks a forecast and cost of delay, which only the operator or a planner run may supply.
+- Items: S-0065, S-0074
+- Seconds: 31
+- Cost: 0.6593 USD, estimated
+
+### 2026-12-02T20:38:54Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off. That includes accepting reviews, answering threads and planning backlog stories.
+- Items: none
+- Seconds: 21
+- Cost: 0.1718 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -5648,6 +5704,21 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Needs: orchestration.permissions.accept_reviews
 
 ### 2026-12-02T20:15:24Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-02T20:30:39Z
+
+- Call: `flai config show --json`
+- Needs: none
+
+### 2026-12-02T20:31:27Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-02T20:33:08Z
 
 - Call: `flai manifest get orchestration`
 - Needs: none

@@ -3,12 +3,15 @@ id: T-0314
 type: task
 nature: improvement
 title: integration/scripts/provision.sh keeps only the chart's prerequisites, leaving bundles and policy grants to the hook
-status: backlog
+status: cancelled
 parent: S-0072
 owner: bytepunx
 created: 2026-11-29T13:48:41Z
-updated: 2026-11-29T13:48:41Z
-transitions: []
+updated: 2026-12-02T20:30:33Z
+transitions:
+  - to: cancelled
+    at: 2026-12-02T20:30:33Z
+    by: alex
 stream: S-0072
 tags: [integration]
 touches: [integration/scripts/provision.sh, integration/scripts/lib-secrets.sh]
@@ -26,3 +29,4 @@ Remove from `integration/scripts/provision.sh` the four `signet policy create` g
 - The secrets the hook writes on the static harness are the ones `lib-secrets.sh` generates, shown in this task's Notes by key names only
 
 ## Notes
+- 2026-12-02T20:30:33Z: moved to cancelled: S-0072 was rewritten to delete the static path, not port it to the chart (TH-0126, TH-0132)

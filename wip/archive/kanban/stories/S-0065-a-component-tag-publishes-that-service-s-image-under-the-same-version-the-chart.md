@@ -3,11 +3,11 @@ id: S-0065
 type: story
 nature: feature
 title: A component tag publishes that service's image under the same version, the chart's hook image included
-status: in-progress
+status: done
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:38:36Z
-updated: 2026-12-02T20:09:01Z
+updated: 2026-12-02T21:12:37Z
 transitions:
   - to: ready
     at: 2026-12-02T18:54:47Z
@@ -21,8 +21,15 @@ transitions:
   - to: in-progress
     at: 2026-12-02T20:07:34Z
     by: bytepunx
+  - to: review
+    at: 2026-12-02T20:37:27Z
+    by: agent-S-0065
+  - to: done
+    at: 2026-12-02T21:12:37Z
+    by: bytepunx
 blocked:
   - from: 2026-12-02T20:09:01Z
+    until: 2026-12-02T20:31:10Z
     reason: awaiting the operator on TH-0131
 tags: [ci]
 topics: [release, ci]
@@ -34,32 +41,32 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1361
+  seconds: 1743
   priced_by: harness
   turns:
     - day: 2026-12-02
       ceremony: 3
-      test_runs: 3
-      hand_edits: 2
-      work: 104
+      test_runs: 4
+      hand_edits: 5
+      work: 125
   models:
     - model: claude-opus-5-5
-      input: 236
-      output: 40213
-      cache_read: 19128204
-      cache_write: 222755
-      cost: 6.4129
+      input: 288
+      output: 51247
+      cache_read: 26030947
+      cache_write: 267186
+      cost: 8.3698
   strategic:
     - kind: orchestrator
-      seconds: 79
+      seconds: 95
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 53
-          output: 336
-          cache_read: 1585026
-          cache_write: 197571
-          cost: 1.8977
+          input: 61
+          output: 382
+          cache_read: 1862067
+          cache_write: 231024
+          cost: 2.2274
 cost_of_delay:
   value: 31.03
   by: planner-E-0007
@@ -84,20 +91,22 @@ A tag `<name>/vX.Y.Z`, as `flai release --pending` makes it, builds and publishe
 - [x] `.github/workflows/release-images.yml` runs on a push of a tag matching `*/v*` and, for a tag naming one of chronicle, herald, keep, lookout, portcullis, steward, tower, web, or hook, builds that component's Dockerfile and pushes the image tagged with the tag's version (`v0.2.0` for `tower/v0.2.0`), on the same platforms `ci.yml` builds (portcullis amd64 only)
 - [x] A tag naming any other component (`integration/v*`, `typescript/v*`, `core-v*`) publishes nothing and the workflow ends green
 - [x] `scripts/release-image.sh <tag>` maps a tag to its component, Dockerfile, context, image name, version, and platforms, and its test, `scripts/release-image.test.sh`, run by `scripts/test.sh scripts`, covers every service, the hook, a tag it ignores, and a malformed tag
-- [ ] The image registry and name follow the answer on TH-0126 (recommended: `ghcr.io/bytepunx/authstar-<name>`, pushed with `GITHUB_TOKEN`), and a re-run of the workflow for a tag pushes that tag's image again and changes no other tag
+- [x] The image registry and name follow the answer on TH-0126 (recommended: `ghcr.io/bytepunx/authstar-<name>`, pushed with `GITHUB_TOKEN`), and a re-run of the workflow for a tag pushes that tag's image again and changes no other tag
 - [x] `design/system/release.md` says which tag publishes which artifact, under which name and version, and `design/system/README.md` and `overview.md` link it
 
 ## Tasks
 - T-0285 scripts/release-image.sh maps a component tag to its Dockerfile, image, version, and platforms, with its test in the scripts tier
 - T-0286 .github/workflows/release-images.yml builds and pushes the image a component tag names, proven with act or a dry run
 - T-0287 design/system/release.md says which tag publishes which image under which name and version, linked from the design index and overview
+- T-0328 Release images publish to Docker Hub, not ghcr, as TH-0131 answers
 
 ## Notes
 
 - Follow signet's `release-server.yml` (`ghcr.io/bytepunx/signetd:vX.Y.Z` on a `server/v*` tag) for its shape: tag filter, metadata, build-push, login.
 - `ci.yml`'s `:latest`/`:sha` push on main stays as it is: the static harness and kluster's `authstar` profile still pull `:latest` (E-0007 thread TH-0126, item 2).
 - Verifying that a real tag publishes needs the forge and the registry; the story can prove the workflow with the script's tests and an `act` or dry-run of the workflow, and leaves the first real tag to the operator's next publish.
-- Criterion 4 is left unticked (2026-12-02). TH-0126 has no answer yet, so the registry follows its recommendation, `ghcr.io/bytepunx/authstar-<name>` with `GITHUB_TOKEN`. The registry is one line in `scripts/release-image.sh`, plus the workflow's login step and `design/system/release.md`. The workflow tags only the tag's version, so a re-run pushes that tag again and touches no other tag. That is read from the workflow, not seen on the forge. Tick it once the operator confirms the registry; the first real tag on publish shows the re-run.
+- Criterion 4 (registry): TH-0126 answered ghcr at 20:14 on 2026-12-02. Then bytepunx, sending S-0065 back on TH-0131 at 20:31, answered: "I do not want docker images published to github, I want them published to Docker Hub. Org-wide secrets exist for docker credentials." The later answer wins. T-0328 publishes `docker.io/bytepunx/authstar-<name>:vX.Y.Z`, the hook as `authstar-chart-hook`, logged in with `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN`. Nothing goes to ghcr. The criterion's "recommended: ghcr" no longer holds.
+- The workflow tags only the tag's version, so a re-run pushes that tag again and changes no other tag. That is read from the workflow, not seen on Docker Hub; the first real tag on publish shows it.
 - Criteria 1 and 2 were proven here without the forge, as T-0286's Notes say: `actionlint`, the map step run for `tower/v0.0.10`, `hook/v0.1.0`, `integration/v0.1.0`, and `tower/v0.1`, and a local build of the hook image. No ghcr push was run.
 
 ### Planning

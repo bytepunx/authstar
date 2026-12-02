@@ -3,12 +3,15 @@ id: T-0313
 type: task
 nature: improvement
 title: integration/scripts/deploy.sh and deploy-local.sh install the chart with integration/values/static.yaml
-status: backlog
+status: cancelled
 parent: S-0072
 owner: bytepunx
 created: 2026-11-29T13:48:33Z
-updated: 2026-11-29T13:48:33Z
-transitions: []
+updated: 2026-12-02T20:30:33Z
+transitions:
+  - to: cancelled
+    at: 2026-12-02T20:30:33Z
+    by: alex
 stream: S-0072
 tags: [integration]
 touches: [integration/scripts/deploy.sh, integration/scripts/deploy-local.sh, integration/scripts/lib.sh, integration/values/static.yaml]
@@ -25,3 +28,4 @@ Write `integration/values/static.yaml` over `integration/values/kluster.yaml` (S
 - Neither script applies a manifest the chart defines
 
 ## Notes
+- 2026-12-02T20:30:33Z: moved to cancelled: S-0072 was rewritten to delete the static path, not port it to the chart (TH-0126, TH-0132)

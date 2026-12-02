@@ -7,13 +7,14 @@ status: ready
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:41:00Z
-updated: 2026-12-02T20:30:09Z
+updated: 2026-12-02T20:30:36Z
 transitions:
   - to: ready
     at: 2026-12-02T19:09:36Z
     by: bytepunx
 blocked:
   - from: 2026-12-02T20:15:20Z
+    until: 2026-12-02T20:30:36Z
     reason: needs rewrite
 tags: [integration]
 topics: [release, kluster, helm, integration]
@@ -29,16 +30,32 @@ usage:
   seconds: 0
   models: []
   strategic:
+    - kind: planner
+      seconds: 807
+      estimated: true
+      models:
+        - model: claude-haiku-5-5
+          input: 34
+          output: 41271
+          cache_read: 1243433
+          cache_write: 134166
+          cost: 0.1587
+        - model: claude-opus-5-5
+          input: 40
+          output: 20224
+          cache_read: 2088267
+          cache_write: 138252
+          cost: 1.9283
     - kind: orchestrator
-      seconds: 31
+      seconds: 80
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 16
-          output: 122
-          cache_read: 493370
-          cache_write: 71313
-          cost: 0.6007
+          input: 42
+          output: 259
+          cache_read: 1371395
+          cache_write: 160391
+          cost: 1.6289
 cost_of_delay:
   value: 64.29
   by: planner-S-0072

@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 8
-      output: 1438
-      cache_read: 683927
-      cache_write: 7965
-      cost: 0.2293
+      output: 1348
+      cache_read: 684863
+      cache_write: 7030
+      cost: 0.2202
 ---
 # T-0286 .github/workflows/release-images.yml builds and pushes the image a component tag names, proven with act or a dry run
 

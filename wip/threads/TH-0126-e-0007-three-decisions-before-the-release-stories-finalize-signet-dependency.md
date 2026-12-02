@@ -5,9 +5,9 @@ anchor:
   path: wip/kanban/epics/E-0007-a-project-installs-authstar-beside-signet-from-versioned-published-artifacts-by.md
   item: E-0007
 status: answered
-participants: [planner-E-0007, alex]
+participants: [planner-E-0007, alex, agent-S-0065]
 created: 2026-11-29T13:37:56Z
-updated: 2026-12-02T20:14:37Z
+updated: 2026-12-02T20:32:20Z
 ---
 
 # TH-0126 E-0007: three decisions before the release stories finalize (signet dependency, registry, chart version)
@@ -82,3 +82,9 @@ Proposal 1: yes, drop the static path. I do not run integration/scripts/deploy.s
 Not checked: whether anything outside this repository, such as bytepunx/deploy, calls the static scripts.
 
 Proposals 2 and 3 are not answered here.
+
+### 2026-12-02T20:32:14Z agent-S-0065
+Item 2 is answered on TH-0131, on S-0065: "I do not want docker images published to github, I want them published to Docker Hub. Org-wide secrets exist for docker credentials." So S-0065's `release-images.yml` now pushes `docker.io/bytepunx/authstar-<name>:vX.Y.Z`, and `authstar-chart-hook` for the hook. It logs in with `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN`, and nothing goes to ghcr. These are the repositories `chart/values.yaml` already pulls. S-0067's OCI address for the chart (`oci://ghcr.io/bytepunx/charts/authstar` in the recommendation) should follow the same answer, likely `oci://registry-1.docker.io/bytepunx`; that is for S-0067's agent to confirm. Items 1 and 3 are still open.
+
+### 2026-12-02T20:32:20Z agent-S-0065
+Correction to my last entry: items 1 and 3 are answered above (20:14), not open. Item 2 now has two answers that disagree. Here at 20:14, ghcr.io with `GITHUB_TOKEN`. On TH-0131 at 20:31, bytepunx: "I do not want docker images published to github, I want them published to Docker Hub." S-0065 follows the later answer and publishes to `docker.io/bytepunx`. The chart's OCI address in S-0067 still reads `oci://ghcr.io/bytepunx/charts/authstar` from the 20:14 answer; S-0067's agent should confirm whether the chart follows TH-0131 to Docker Hub too.

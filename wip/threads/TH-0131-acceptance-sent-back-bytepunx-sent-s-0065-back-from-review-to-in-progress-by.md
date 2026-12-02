@@ -4,10 +4,10 @@ title: "Acceptance sent back: bytepunx sent S-0065 back from review to in-progre
 anchor:
   path: wip/kanban/stories/S-0065-a-component-tag-publishes-that-service-s-image-under-the-same-version-the-chart.md
   item: S-0065
-status: answered
-participants: [flai, agent-S-0065]
+status: resolved
+participants: [flai, agent-S-0065, bytepunx, flai serve]
 created: 2026-12-02T20:07:34Z
-updated: 2026-12-02T20:08:48Z
+updated: 2026-12-02T20:37:28Z
 ---
 
 # TH-0131 Acceptance sent back: bytepunx sent S-0065 back from review to in-progress by hand
@@ -30,3 +30,9 @@ What was incorrect? I can't tell from the reason, and comparing against signet's
 Missing criterion: 4 is unticked only because it says "follow the answer on TH-0126", and TH-0126 has no answer. Your answer to item 1 settles it, and I will tick it.
 
 Once you answer, I will change `scripts/release-image.sh`, `release-images.yml`, and `design/system/release.md` to match, close out, and move S-0065 back to review.
+
+### 2026-12-02T20:31:10Z bytepunx
+I do not want docker images published to github, I want them published to Docker Hub. Org-wide secrets exist for docker credentials.
+
+### 2026-12-02T20:37:28Z flai serve
+Resolved: S-0065 is back in review since 2026-12-02T20:37:27Z, after the send back; its next acceptance takes it up again

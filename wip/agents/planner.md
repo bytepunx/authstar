@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 118.8760
-accrued_seconds: 25214
-tasks_completed: 42
-last_run: 2026-11-29T15:09:01Z
+accrued_cost: 120.9630
+accrued_seconds: 26021
+tasks_completed: 43
+last_run: 2026-12-02T20:30:12Z
 ---
 
 # Planner activity
@@ -346,3 +346,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: E-0007, S-0065, S-0066, S-0067, S-0068, S-0069, S-0070, S-0071, S-0072, S-0073, T-0285, T-0286, T-0287, T-0288, T-0289, T-0290, T-0291, T-0292, T-0293, T-0294, T-0295, T-0296, T-0297, T-0298, T-0299, T-0300, T-0301, T-0302, T-0303, T-0304, T-0305, T-0306, T-0307, T-0308, T-0309, T-0310, T-0311, T-0312, T-0313, T-0314, T-0315, T-0316, T-0317, T-0318, T-0319, T-0320
 - Seconds: 5654
 - Cost: 7.5275 USD, estimated
+
+### 2026-12-02T20:30:12Z
+
+- Summary: I re-planned S-0072: created T-0324, T-0325, T-0326 and T-0327, revisited T-0315 (it now waits on T-0324), and set the story's touches, forecast (1h30m) and cost of delay (64.29 USD a week). TH-0132 proposes cancelling T-0313, T-0314 and T-0316, which were written for the old porting scope.
+- Trigger: edited goal, criteria, touches by alex
+- Items: S-0072, T-0324, T-0325, T-0326, T-0327, T-0315
+- Seconds: 807
+- Cost: 2.0870 USD, estimated

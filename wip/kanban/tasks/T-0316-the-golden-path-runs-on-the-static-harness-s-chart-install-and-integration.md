@@ -3,12 +3,15 @@ id: T-0316
 type: task
 nature: improvement
 title: The golden path runs on the static harness's chart install, and integration/README.md describes one deploy through the chart
-status: backlog
+status: cancelled
 parent: S-0072
 owner: bytepunx
 created: 2026-11-29T13:48:51Z
-updated: 2026-11-29T13:48:51Z
-transitions: []
+updated: 2026-12-02T20:30:33Z
+transitions:
+  - to: cancelled
+    at: 2026-12-02T20:30:33Z
+    by: alex
 stream: S-0072
 tags: [integration]
 touches: [integration/README.md]
@@ -26,3 +29,4 @@ Bring up the static harness (`integration/scripts/up.sh`, `provision.sh`, `deplo
 - The markdown lint passes on `integration/README.md`
 
 ## Notes
+- 2026-12-02T20:30:33Z: moved to cancelled: S-0072 was rewritten to delete the static path, not port it to the chart (TH-0126, TH-0132)

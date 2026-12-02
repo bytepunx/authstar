@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 16
-      output: 2800
-      cache_read: 1331695
-      cache_write: 15508
-      cost: 0.4465
+      input: 15
+      output: 2625
+      cache_read: 1333518
+      cache_write: 13687
+      cost: 0.4288
 ---
 # T-0285 scripts/release-image.sh maps a component tag to its Dockerfile, image, version, and platforms, with its test in the scripts tier
 

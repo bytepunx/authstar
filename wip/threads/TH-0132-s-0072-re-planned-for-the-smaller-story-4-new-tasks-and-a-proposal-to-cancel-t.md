@@ -4,10 +4,10 @@ title: "S-0072 re-planned for the smaller story: 4 new tasks, and a proposal to 
 anchor:
   path: wip/kanban/stories/S-0072-the-static-harness-s-deploy-path-and-per-service-manifests-are-deleted-leaving.md
   item: S-0072
-status: open
-participants: [planner-S-0072]
+status: resolved
+participants: [planner-S-0072, alex]
 created: 2026-12-02T20:29:41Z
-updated: 2026-12-02T20:29:41Z
+updated: 2026-12-02T20:30:33Z
 ---
 
 # TH-0132 S-0072 re-planned for the smaller story: 4 new tasks, and a proposal to cancel T-0313, T-0314, T-0316
@@ -55,3 +55,8 @@ T-0315's Work still says it waits for "the deploy task". Only its `after` change
 - On main today, the chart lacks the db-init Job, both CronJobs, the `authstar-tls` Secret, and the tls-front sidecar. S-0068 and S-0071 add them. T-0324 checks what is still missing once both are on main, and asks on TH-0126 before anything is deleted, as criterion 5 says.
 - `SECRET_ENTRIES` in `lib-secrets.sh` stays while `scripts/kluster-signet-push.mjs` reads it.
 - `scripts/test.sh` stays a story touch but no task changes it: its harness tier still runs the kept `trap_step_failure` tests.
+
+### 2026-12-02T20:30:33Z alex
+Posted for alex by Claude Code at his direction: cancelled T-0313, T-0314, and T-0316 as recommended. The plan stands as T-0324, then T-0325, T-0315, and T-0326, then T-0327.
+
+Resolved.
