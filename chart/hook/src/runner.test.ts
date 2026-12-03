@@ -3,6 +3,8 @@ import { runProvisioning, type Logger } from "./runner.js";
 import type { ServiceInput } from "./config.js";
 import { createFakeGitOpsClient, notFoundError, fakeServiceError } from "./testing/fakeGitOpsClient.js";
 import { RABBITMQ_SERVICES, RabbitmqCheckError, type AmqpConnect } from "./rabbitmq-check.js";
+import { createFakeAdminClient } from "./testing/fakeAdminClient.js";
+import { grantsFor, PolicyGrantError, type PolicyScope } from "./policies.js";
 
 function input(name: ServiceInput["name"]): ServiceInput {
   return { name, signetNamespace: "authstar-platform", signetService: name, config: {}, secrets: {} };
@@ -121,6 +123,7 @@ describe("runProvisioning's RabbitMQ preflight", () => {
 
     const results = await runProvisioning(ALL_SERVICES.map(inputWithUrl), client, fakeEncrypt, logger, {
       rabbitmq: connect,
+      policies: null,
     });
 
     expect(connect.urls).toHaveLength(RABBITMQ_SERVICES.length);
@@ -135,7 +138,7 @@ describe("runProvisioning's RabbitMQ preflight", () => {
     const connect = recordingConnect(client, { keep: "Handshake terminated by server: 403 (ACCESS-REFUSED)" });
     const logger = silentLogger();
 
-    const run = runProvisioning(ALL_SERVICES.map(inputWithUrl), client, fakeEncrypt, logger, { rabbitmq: connect });
+    const run = runProvisioning(ALL_SERVICES.map(inputWithUrl), client, fakeEncrypt, logger, { rabbitmq: connect, policies: null });
 
     await expect(run).rejects.toBeInstanceOf(RabbitmqCheckError);
     await expect(run).rejects.toMatchObject({ service: "keep", host: "rabbitmq.test:5672", vhost: "authstar" });
@@ -155,9 +158,115 @@ describe("runProvisioning's RabbitMQ preflight", () => {
 
     const results = await runProvisioning(ALL_SERVICES.map(inputWithUrl), client, fakeEncrypt, logger, {
       rabbitmq: null,
+      policies: null,
     });
 
     expect(connect.urls).toHaveLength(0);
+    expect(results.map((r) => r.service)).toEqual(ALL_SERVICES);
+    expect(client.calls.putServiceConfig.length).toBe(8);
+  });
+});
+
+const SCOPE: PolicyScope = {
+  trustDomain: "example.test",
+  releaseNamespace: "authstar-platform",
+  signetNamespace: "authstar-platform",
+};
+
+describe("runProvisioning's signet policy grants", () => {
+  it("reconciles the grants before the first bundle call, after the RabbitMQ check", async () => {
+    const client = createFakeGitOpsClient({ getServiceConfigResult: { error: notFoundError() } });
+    const [present] = grantsFor(SCOPE);
+    const admin = createFakeAdminClient({
+      policies: [
+        {
+          id: "p-1",
+          spiffeId: present.spiffeId,
+          namespace: present.namespace,
+          pattern: present.pattern,
+          permissions: ["put"],
+          createdAt: "",
+        },
+      ],
+    });
+    const sequence: string[] = [];
+    const originalList = admin.listPolicies.bind(admin);
+    admin.listPolicies = (request, callback) => {
+      sequence.push("listPolicies");
+      return originalList(request, callback);
+    };
+    const originalCreate = admin.createPolicy.bind(admin);
+    admin.createPolicy = (request, callback) => {
+      sequence.push("createPolicy");
+      return originalCreate(request, callback);
+    };
+    const originalPut = client.putServiceConfig.bind(client);
+    client.putServiceConfig = (request, callback) => {
+      sequence.push("putServiceConfig");
+      return originalPut(request, callback);
+    };
+    const connect: AmqpConnect = async () => {
+      sequence.push("rabbitmq");
+      return { close: async () => {} };
+    };
+    const logger = silentLogger();
+
+    const results = await runProvisioning(ALL_SERVICES.map(inputWithUrl), client, fakeEncrypt, logger, {
+      rabbitmq: connect,
+      policies: { client: admin, scope: SCOPE },
+    });
+
+    expect(results.map((r) => r.service)).toEqual(ALL_SERVICES);
+    const firstPut = sequence.indexOf("putServiceConfig");
+    expect(sequence.lastIndexOf("rabbitmq")).toBeLessThan(sequence.indexOf("listPolicies"));
+    expect(sequence.lastIndexOf("createPolicy")).toBeLessThan(firstPut);
+    expect(admin.calls.createPolicy).toHaveLength(3);
+    for (const grant of grantsFor(SCOPE)) {
+      const line = `${grant.spiffeId} -> put on ${grant.pattern}`;
+      const isPresent = grant.spiffeId === present.spiffeId && grant.pattern === present.pattern;
+      const expected = isPresent ? `policy present: ${line}` : `policy created: ${line}`;
+      expect(logger.logs).toContain(expected);
+    }
+    expect(logger.errors).toHaveLength(0);
+  });
+
+  it("stops on a refused grant, naming it, and writes no bundle", async () => {
+    const client = createFakeGitOpsClient({ getServiceConfigResult: { error: notFoundError() } });
+    const admin = createFakeAdminClient({
+      createError: (request) =>
+        request.service === "keep" ? fakeServiceError(7, "permission denied: token may not create policies") : null,
+    });
+    const logger = silentLogger();
+
+    const run = runProvisioning(ALL_SERVICES.map(inputWithUrl), client, fakeEncrypt, logger, {
+      rabbitmq: null,
+      policies: { client: admin, scope: SCOPE },
+    });
+
+    await expect(run).rejects.toBeInstanceOf(PolicyGrantError);
+    await expect(run).rejects.toThrow("spiffe://example.test/ns/authstar-platform/sa/herald -> put on authstar-platform/keep/*");
+    expect(admin.calls.createPolicy.map((r) => r.service)).toEqual(["tower", "keep"]);
+    expect(client.calls.getServiceConfig).toHaveLength(0);
+    expect(client.calls.putServiceConfig).toHaveLength(0);
+    expect(client.calls.getSopsPublicKey).toHaveLength(0);
+    expect(client.calls.syncBundleChunks).toHaveLength(0);
+    expect(logger.errors.join("\n")).toContain("permission denied");
+    expect(logger.logs.some((l) => l.includes("success"))).toBe(false);
+  });
+
+  it("makes no admin call with hook.policies.create off and provisions as before", async () => {
+    const client = createFakeGitOpsClient({ getServiceConfigResult: { error: notFoundError() } });
+    const admin = createFakeAdminClient();
+    const logger = silentLogger();
+
+    const results = await runProvisioning(ALL_SERVICES.map(inputWithUrl), client, fakeEncrypt, logger, {
+      rabbitmq: null,
+      policies: null,
+    });
+
+    expect(admin.calls.listPolicies).toHaveLength(0);
+    expect(admin.calls.createPolicy).toHaveLength(0);
+    expect(logger.logs).toContain("policy grants: off (hook.policies.create is false)");
     expect(results.map((r) => r.service)).toEqual(ALL_SERVICES);
     expect(client.calls.putServiceConfig.length).toBe(8);
   });
