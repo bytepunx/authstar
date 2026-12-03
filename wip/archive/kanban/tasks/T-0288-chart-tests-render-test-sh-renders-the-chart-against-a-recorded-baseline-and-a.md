@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 21
-      output: 6387
-      cache_read: 1573599
-      cache_write: 36098
-      cost: 0.7055
+      input: 19
+      output: 5487
+      cache_read: 1537744
+      cache_write: 51637
+      cost: 0.8113
 ---
 # T-0288 chart/tests/render.test.sh renders the chart against a recorded baseline, and a chart test tier runs it
 

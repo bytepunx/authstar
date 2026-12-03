@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 229.5031
-accrued_seconds: 13651
-tasks_completed: 726
-last_run: 2026-12-02T21:30:03Z
+accrued_cost: 230.7655
+accrued_seconds: 13722
+tasks_completed: 730
+last_run: 2026-12-03T20:52:14Z
 ---
 
 # Orchestrator activity
@@ -5093,6 +5093,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 13
 - Cost: 0.0891 USD, estimated
+
+### 2026-12-03T20:50:31Z
+
+- Summary: No action on TH-0133 or TH-0130: system-flow.yaml sets no orchestration block, so every permission is off (answer_threads off, plan_backlog_stories off), and both threads' last entries are flai notices. TH-0133 is for agent-S-0066, already restarted to settle the rebase conflicts. TH-0130 clears when S-0066 returns to review or S-0074 is planned (flai plan --candidates lists S-0074, and E-0007 for the operator's entry on TH-0126), which is the operator's to start.
+- Items: S-0066, S-0074, E-0007
+- Seconds: 17
+- Cost: 0.4164 USD, estimated
+
+### 2026-12-03T20:50:47Z
+
+- Summary: I took no action on TH-0133 or TH-0130, because none of my permissions are on. `system-flow.yaml` has no `orchestration` block, so every permission is off. Both threads also end with flai's own notices, which I leave alone anyway.
+- Items: none
+- Seconds: 16
+- Cost: 0.2223 USD, estimated
+
+### 2026-12-03T20:51:58Z
+
+- Summary: review:S-0066 — took no action: system-flow.yaml has no orchestration block, so accept_reviews, answer_threads, and every other permission are off. Left S-0066 in review for the operator. Queue lists it ineligible: TH-0129 open (awaits operator), and undone_main on chart/README.md (story/S-0066 undoes main's change; restore with flai stream restore S-0066 --path chart/README.md, keep with --keep-removal, or send back). Close-out passed at head 50479c3c8e00; kluster deploy not at head.
+- Items: S-0066
+- Seconds: 22
+- Cost: 0.5254 USD, estimated
+
+### 2026-12-03T20:52:14Z
+
+- Summary: I didn't accept S-0066, and it stays in review for you. `system-flow.yaml` has no `orchestration` block, so `accept_reviews`, `answer_threads` and all my other permissions are off.
+- Items: none
+- Seconds: 16
+- Cost: 0.0983 USD, estimated
 
 ## Refusals
 

@@ -4,17 +4,17 @@ title: "E-0007: three decisions before the release stories finalize (signet depe
 kind: answer
 sources: [TH-0126, TH-0131, S-0065, S-0067]
 topics: [release, ci, chart, helm, signet, all]
-paths: [".github/workflows/release-chart.yml", chart/Chart.yaml, chart/values.yaml, design/system/release.md, system-flow.yaml, scripts/release-image.sh]
+paths: [".github/workflows/release-chart.yml", chart/Chart.yaml, chart/values.yaml, design/system/release.md, system-flow.yaml, scripts/release-image.sh, scripts/chart-package.sh]
 date: 2026-12-02
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "design/system/release.md#chart"
 asked_again: []
 cited: []
 ---
 
 # D-0119 E-0007: three decisions before the release stories finalize (signet dependency, registry, chart version): I would rather push things to Docker Hub, *not* github when it comes to docker images
 
-The authstar chart publishes to GitHub's registry, `oci://ghcr.io/bytepunx/charts/authstar`, on its own `chart/vX.Y.Z` tag. Component images do not: they publish to Docker Hub (D-0118). This settles TH-0126 item 2 for S-0067, which left the chart's registry and release tag to that thread.
+The authstar chart publishes to Docker Hub, `oci://registry-1.docker.io/bytepunx/authstar`, on its own `chart/vX.Y.Z` tag, beside the component images (D-0118). Nothing goes to ghcr.io. Signet is a named prerequisite, not a chart dependency.
 
 The planner of E-0007 asked on TH-0126 for three inputs: whether signet is a prerequisite or a chart dependency, the registry for images and the chart, and how the chart gets its own version. The operator, alex, answered at 2026-12-02T20:14:37Z with the planner's recommendations:
 
@@ -24,12 +24,14 @@ The planner of E-0007 asked on TH-0126 for three inputs: whether signet is a pre
 3. The chart is its own sub-project at chart/, tagged chart/vX.Y.Z by flai release --pending.
 ```
 
-On TH-0131 at 20:31 the operator moved the images to Docker Hub, and S-0065's agent noted on TH-0126 that item 2 then had two answers that disagreed for the chart. The operator, bytepunx, settled it on TH-0126 at 2026-12-02T21:13:59Z:
+On TH-0131 at 20:31 the operator moved the images to Docker Hub (D-0118). On TH-0126 at 2026-12-02T21:13:59Z the operator, bytepunx, added:
 
 ```text
 I would rather push things to Docker Hub, *not* github when it comes to docker images. Charts can be publish to github, but the docker images should go to Docker Hub using the org credentials in the bytepunx github org
 ```
 
-So item 2 stands for the chart alone: public, at `oci://ghcr.io/bytepunx/charts/authstar`, pushed with the workflow's `GITHUB_TOKEN`, as signet's `release-server.yml` pushes its chart. Item 3 stands too: a `chart` sub-project at `chart/` whose `chart/vX.Y.Z` tag publishes the chart, which `design/system/release.md` already reserves (`chart/v*` publishes no image). The manifest has no `chart` sub-project yet, only `chart/hook`; adding one is the operator's or the orchestrator's under `edit_subprojects`. Item 1 is what ADR-0104 already says: the chart does not install or manage signet.
+That answer allows the chart on GitHub; it does not require it. S-0067 pushed the chart to Docker Hub instead. Its narrative records under Decisions: "The chart is pushed to Docker Hub, `oci://registry-1.docker.io/bytepunx`, giving `bytepunx/authstar`, not to ghcr.io ... Docker Hub has no nested repositories, so the address is not `.../charts/authstar`. The registry is one variable in the workflow." It renamed the chart `authstar` in `chart/Chart.yaml`, so the package is `authstar-X.Y.Z.tgz`. The operator accepted S-0067 on 2026-12-03, and `design/system/release.md` § Chart now states the Docker Hub address, with the same `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` organisation secrets as the images.
 
-Source: TH-0126, TH-0131, S-0065 (`wip/archive/agents/S-0065.md` § Decisions), S-0067.
+Item 3 stands: `chart/` is the `chart` sub-project, and `chart/vX.Y.Z` runs `.github/workflows/release-chart.yml`. Item 1 is what ADR-0104 says: the chart does not install or manage signet.
+
+Source: TH-0126, TH-0131, S-0065 (`wip/archive/agents/S-0065.md` § Decisions), S-0067 (`wip/archive/agents/S-0067.md` § Decisions).

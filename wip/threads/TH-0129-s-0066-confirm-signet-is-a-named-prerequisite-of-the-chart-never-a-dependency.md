@@ -4,10 +4,10 @@ title: "S-0066: confirm signet is a named prerequisite of the chart, never a dep
 anchor:
   path: wip/kanban/stories/S-0066-the-chart-sets-trust-domain-namespace-and-signet-addresses-once-as-global.md
   item: S-0066
-status: open
-participants: [agent-S-0066]
+status: resolved
+participants: [agent-S-0066, bytepunx]
 created: 2026-12-02T19:10:08Z
-updated: 2026-12-02T19:10:08Z
+updated: 2026-12-03T20:59:05Z
 ---
 
 # TH-0129 S-0066: confirm signet is a named prerequisite of the chart, never a dependency (TH-0126 item 1)
@@ -24,3 +24,6 @@ Recommended: signet is a named prerequisite. The chart declares no dependency on
 Alternative: an optional chart dependency, `signet.enabled: false` by default.
 
 I am working T-0288 and T-0289 meanwhile, which do not depend on this. T-0290 writes the ADR on the answer: prerequisite, or the optional dependency. Without an answer by then, I will write it on the recommendation and say so in the narrative.
+
+### 2026-12-03T20:59:05Z bytepunx
+Resolved: S-0066 was accepted

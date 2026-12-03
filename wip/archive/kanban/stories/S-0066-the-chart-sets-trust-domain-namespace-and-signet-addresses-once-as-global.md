@@ -3,11 +3,11 @@ id: S-0066
 type: story
 nature: improvement
 title: The chart sets trust domain, namespace, and signet addresses once as global values, and Chart.yaml names this repository
-status: review
+status: done
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:38:53Z
-updated: 2026-12-02T19:16:39Z
+updated: 2026-12-03T20:59:05Z
 transitions:
   - to: ready
     at: 2026-12-02T19:09:01Z
@@ -18,6 +18,15 @@ transitions:
   - to: review
     at: 2026-12-02T19:16:39Z
     by: agent-S-0066
+  - to: in-progress
+    at: 2026-12-03T20:49:40Z
+    by: flai
+  - to: review
+    at: 2026-12-03T20:51:01Z
+    by: agent-S-0066
+  - to: done
+    at: 2026-12-03T20:59:05Z
+    by: bytepunx
 tags: [chart]
 topics: [release, signet, helm]
 touches: [chart/values.yaml, chart/templates/_helpers.tpl, chart/templates/chronicle/deployment.yaml, chart/templates/herald/deployment.yaml, chart/templates/keep/deployment.yaml, chart/templates/lookout/deployment.yaml, chart/templates/portcullis/deployment.yaml, chart/templates/steward/deployment.yaml, chart/templates/tower/deployment.yaml, chart/templates/web/deployment.yaml, chart/templates/hook-configmap.yaml, chart/templates/hook-job.yaml, chart/Chart.yaml, chart/README.md, chart/tests/render.test.sh, chart/tests/baseline.yaml, system-flow.yaml, design/adrs, design/adrs/README.md, design/system/overview.md, chart/templates/hook-secret.yaml, design/tech/README.md, design/tech/helm.md]
@@ -28,30 +37,32 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 467
+  seconds: 550
   priced_by: harness
   turns:
     - day: 2026-12-02
       ceremony: 2
       work: 33
+    - day: 2026-12-03
+      work: 15
   models:
     - model: claude-opus-5-5
-      input: 144
-      output: 44598
-      cache_read: 10987963
-      cache_write: 252059
-      cost: 4.9264
+      input: 178
+      output: 51565
+      cache_read: 14451066
+      cache_write: 485266
+      cost: 7.6242
   strategic:
     - kind: orchestrator
-      seconds: 100
+      seconds: 128
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 62
-          output: 444
-          cache_read: 1743541
-          cache_write: 227751
-          cost: 2.0974
+          input: 80
+          output: 566
+          cache_read: 2280995
+          cache_write: 316297
+          cost: 2.7616
 cost_of_delay:
   value: 62.07
   by: planner-E-0007
@@ -110,3 +121,8 @@ Touches, each a file but one:
 Forecast: `flai forecast` gave 45m (111 s per unit of size over 6 done improvement stories, size 24). Raised to 1h30m: criterion 2 needs a before-and-after render of all eight services and the hook, the new tier needs `helm` wired into `scripts/test.sh`'s conventions, and the ADR supersedes part of an accepted one. Delivery 2026-11-29T20:36:00Z is flai's, moved by the 45m added.
 
 Cost of delay: `flai cod` gives 62.07 USD a week, this story's share (1h30m of 14h30m) of E-0007's 600 USD a week from the operator's 4h-a-week input. It stands: four stories of the epic build on its globals.
+- 2026-12-03T20:49:40Z: moved to in-progress: rebase and resolve job S-0066-20261203T204940Z: the rebase of story/S-0066 onto main stopped on conflicts in chart/README.md, design/adrs/README.md, design/tech/README.md, design/tech/helm.md, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0066
+
+### Removals kept
+
+- `chart/README.md`, kept by bytepunx at 2026-12-03T20:59:05Z: edits

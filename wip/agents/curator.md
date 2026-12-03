@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 70.3602
-accrued_seconds: 9010
-tasks_completed: 51
-last_run: 2026-12-02T21:15:43Z
+accrued_cost: 71.4838
+accrued_seconds: 9088
+tasks_completed: 52
+last_run: 2026-12-03T20:42:36Z
 ---
 
 # Curator activity
@@ -419,3 +419,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0009, D-0067, D-0118, D-0119
 - Seconds: 182
 - Cost: 1.6775 USD, estimated
+
+### 2026-12-03T20:42:36Z
+
+- Summary: Wrote D-0120; merged S-0067 into D-0119; absorbed D-0119 by `design/system/release.md` § Chart; `flai digest compact` compacted none. D-0120 says every chart template that runs an authstar image must render `image:` through the `authstar.image` helper. D-0119 had said the chart publishes to ghcr.io, but S-0067, which the operator accepted, put it on Docker Hub, and release.md now says so too. I added nothing for the other four S-0067 candidates: they are plan order, story overlap coordination, or already in release.md.
+- Trigger: accepted S-0067
+- Items: D-0119, D-0120
+- Seconds: 78
+- Cost: 1.1236 USD, estimated

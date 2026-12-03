@@ -6,7 +6,7 @@ anchor:
 status: open
 participants: [flai serve]
 created: 2026-12-02T19:32:24Z
-updated: 2026-12-02T21:28:47Z
+updated: 2026-12-03T20:49:41Z
 ---
 
 # TH-0130 The board is starved: nothing in ready can start and no backlog story can be promoted
@@ -68,3 +68,12 @@ This host has no reminder channel, so without one nothing reminds you of this th
 Each backlog story, in the pull order, and the decision it waits on:
 
 - S-0074 Tower's 4 s pg query timeout also bounds consequent's event-stream cursors, so a stream read longer than 4 s fails: no forecast duration; no cost of delay value.
+
+### 2026-12-03T20:49:41Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 1 in-progress lane stands idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+Each backlog story, in the pull order, and the decision it waits on:
+
+- S-0074 Tower's 4 s pg query timeout also bounds consequent's event-stream cursors, so a stream read longer than 4 s fails: held (no-touches): declares no touches, so it may change what S-0066 (in progress) changes; starts when it declares touches that overlap no story's in progress, or when S-0066 moves to review, is cancelled, or is sent back; no forecast duration; no cost of delay value.

@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 32
-      output: 10040
-      cache_read: 2473738
-      cache_write: 56746
-      cost: 1.1091
+      input: 30
+      output: 8626
+      cache_read: 2417373
+      cache_write: 81175
+      cost: 1.2754
 ---
 # T-0289 The trust domain, signet namespace, and signet addresses move to global values that every Deployment and the hook read, with a service override
 

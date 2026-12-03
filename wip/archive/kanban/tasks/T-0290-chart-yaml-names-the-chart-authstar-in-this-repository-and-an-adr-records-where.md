@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 38
-      output: 11635
-      cache_read: 2866580
-      cache_write: 65758
-      cost: 1.2852
+      input: 35
+      output: 9996
+      cache_read: 2801264
+      cache_write: 94066
+      cost: 1.4779
 ---
 # T-0290 Chart.yaml names the chart authstar in this repository, and an ADR records where the chart lives and how signet relates to it
 
