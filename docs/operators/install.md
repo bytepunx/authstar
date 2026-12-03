@@ -545,3 +545,209 @@ helm upgrade authstar oci://registry-1.docker.io/bytepunx/authstar \
 Both Jobs run again first. The hook replaces each service's config with the values' `config`. tower writes each tenant you provision into portcullis's config; an upgrade replaces those entries with the values' `tenants: {}`, as far as the hook's code shows.
 
 **Not run here**, for the reasons the install gives. The loss of tenants on upgrade was read from the code (`chart/hook/src/provision.ts` puts the whole config; tower patches portcullis's), not seen on a cluster; [I-0071](../../design/issues/I-0071-the-chart-s-hook-replaces-each-service-s-whole-signet-config-and-bundle-on.md) tracks it. Until it is settled, do not upgrade a release that has tenants without a backup of signet.
+
+## Register an application
+
+An application is a site of yours that portcullis fronts: portcullis signs users in on its host and forwards their requests to it with an internal JWT. It belongs to a tenant, which owns a domain, its identity providers, and its users ([ADR-0091](../../design/adrs/0091-tenant-owned-domains-and-the-authstar-admin-surface.md)). This section creates the first tenant and its first application:
+
+1. Reach tower with the operator token.
+2. Declare the tenant and the application in portcullis's configuration, in the values file.
+3. Create the tenant in tower, which writes its keys and issues the first admin's invite.
+4. Register the application in tower.
+5. Route the tenant's hosts to portcullis.
+
+### Reach tower
+
+Operator calls go to tower with `tower.secrets.operatorToken` from the values file as a bearer token ([ADR-0021](../../design/adrs/0021-cli-operator-bootstrap.md)). The chart gives tower no Ingress; forward its port:
+
+```sh
+kubectl -n <release-namespace> port-forward svc/tower 18443:8080 &
+export TOWER_URL=https://localhost:18443
+export OPERATOR_TOKEN=<tower-operator-token>
+```
+
+tower serves TLS with its SPIFFE certificate, which your host does not trust, so the `curl` commands below pass `-k`. Calls that change something also need `X-Operator-Actor`, a name for you that tower records with the change.
+
+steward, the operator console, makes the same calls from screens: forward `svc/steward` port 3000, open it, and connect with the operator token ([ADR-0045](../../design/adrs/0045-steward-operator-console.md), [ADR-0068](../../design/adrs/0068-tenant-creation-ui-surfaces.md)). Its Create Tenant and application screens send the requests below.
+
+**Run by the golden path on kluster**: [`integration/scripts/scenario-golden-path.sh`](../../integration/scripts/scenario-golden-path.sh) forwards tower's port the same way and calls it with `curl -k` and the operator bearer. **Run on kluster (2026-12-03)**, from a pod in the namespace with no token: `curl -sk https://tower:8080/operator/tenants/acme/accounts` answered `403`, so tower serves the operator tree on that port and refuses a call without the token. The kluster account holds no operator token, so the calls with one were not run by hand.
+
+### Declare the tenant in portcullis's configuration
+
+portcullis reads every tenant and application it serves from its own configuration in signet, which the hook writes from `portcullis.config`. tower adds to it when you create a tenant, but a `helm upgrade` replaces it with the values ([I-0071](../../design/issues/I-0071-the-chart-s-hook-replaces-each-service-s-whole-signet-config-and-bundle-on.md)). So declare the tenant, with every application it has, in the values file, and keep it there. Replace `tenants: {}` under `portcullis.config`:
+
+```yaml
+portcullis:
+  config:
+    tenants:
+      <tenant-slug>:
+        status: active
+        providers:
+          <provider-name>:
+            clientId: <client-id>
+            discoveryUrl: <discovery-url>
+            scope: [openid, email]
+        cookie:
+          domain: <tenant-domain>
+          path: /
+          maxAge: 604800
+          httpOnly: true
+          secure: true
+        jwt:
+          issuer: https://<tenant-domain>
+          audience: <tenant-slug>
+          expiresIn: 168h
+        identityHashKeyGenerations:
+          - version: 1
+            effectiveFrom: "<today, as 2026-12-03T00:00:00Z>"
+        applications:
+          _admin:
+            hosts: [authstar.<tenant-domain>]
+            server:
+              publicUrl: https://authstar.<tenant-domain>
+            upstream:
+              base: http://web.authstar-platform.svc.cluster.local:3000
+            auth:
+              loginUrl: /oauth2/select
+            providers: [<provider-name>]
+          <app-slug>:
+            hosts: [<app-host>]
+            server:
+              publicUrl: https://<app-host>
+            upstream:
+              base: <your application's in-cluster URL>
+            auth:
+              loginUrl: /oauth2/select
+            providers: [<provider-name>]
+```
+
+| Key | What it is |
+| --- | --- |
+| `providers` | the tenant's identity providers; with the default provider of `tower.config.provisioning`, tower writes this provider's client secret into portcullis's bundle when it creates the tenant |
+| `cookie`, `jwt` | the session cookie on the tenant's domain, and the session token's issuer and audience |
+| `identityHashKeyGenerations` | the first generation of the key portcullis hashes identities with; tower writes the key, `tenant-<tenant-slug>-identity-hash-key-1` ([ADR-0027](../../design/adrs/0027-portcullis-computed-identity-hash.md)) |
+| `applications._admin` | the tenant's admin surface on `authstar.<tenant-domain>`, as tower writes it; it also serves the tenant's JWKS, which services verify portcullis's tokens with ([ADR-0086](../../design/adrs/0086-jwks-endpoint-for-internal-jwt-verification.md)) |
+| `applications.<app-slug>` | your application: the hosts portcullis answers for it, its public URL, where portcullis forwards its requests, and the providers its users may sign in with |
+
+tower writes the `_admin` application with web's upstream in the namespace `authstar-platform`, whatever namespace you installed into (`tower/src/routes/provisioning.ts`). Install into `authstar-platform`, the chart's default signet namespace, and the two agree ([I-0073](../../design/issues/I-0073-tower-hard-codes-the-admin-application-s-upstream-as-web-authstar-platform-so-a.md)).
+
+Apply it with an upgrade, minting a fresh token first as [Upgrade](#upgrade) says. Before tower knows the tenant, this upgrade replaces nothing tower wrote.
+
+```sh
+helm upgrade authstar oci://registry-1.docker.io/bytepunx/authstar \
+  --version <chart-version> -n <release-namespace> -f authstar-values.yaml --timeout 10m
+```
+
+**Not run here**, for the reasons [Install the pinned chart](#install-the-pinned-chart) gives. kluster declares its tenant `acme` and its applications the same way, in portcullis's configuration file ([`integration/config/authstar/portcullis.yaml`](../../integration/config/authstar/portcullis.yaml)), before the golden path creates `acme` in tower.
+
+### Create the tenant
+
+```sh
+curl -sk -X POST "$TOWER_URL/tenants" \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"slug":"<tenant-slug>","name":"<tenant name>","domain":"<tenant-domain>","adminEmail":"<first-admin-email>"}' \
+  -w '\n%{http_code}\n'
+```
+
+tower answers `201`, or `200` when the tenant exists already; the request is safe to repeat ([ADR-0067](../../design/adrs/0067-tenant-creation-and-provisioning.md)). It:
+
+1. creates the tenant, its `_admin` application, and the tenant's built-in roles
+2. gives the tenant the default provider from `tower.config.provisioning`
+3. writes the tenant's session and internal signing keys, its identity-hash key, and the provider's client secret into portcullis's bundle, and its contact-hash pepper into tower's own
+4. adds the `_admin` application to the tenant's entry in portcullis's configuration, leaving the rest of the entry as you declared it
+5. issues an invite to `adminEmail` that grants the tenant's full admin permissions, and asks herald to send it
+
+Without `domain`, the tenant waits for one, and steps 4 and 5 run when you give it ([ADR-0093](../../design/adrs/0093-domain-pending-tenant-provisioning.md)):
+
+```sh
+curl -sk -X PATCH "$TOWER_URL/tenants/<tenant-slug>/domain" \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"domain":"<tenant-domain>"}'
+```
+
+tower and portcullis each restart once, within a minute or two, to load what tower wrote to their bundles. Each logs `acquired restart lock` or `restart lock acquired` when it begins. portcullis's container exits and starts again, so its pod's `RESTARTS` count rises. tower's server starts again inside the same container ([ADR-0117](../../design/adrs/0117-tower-herald-and-keep-run-a-restart-supervisor-as-pid-1-that-starts-the-server.md)), and logs its listening line when it is back. Wait for both before you sign in:
+
+```sh
+kubectl -n <release-namespace> logs deployment/tower -f
+kubectl -n <release-namespace> get pods -l app=portcullis -w
+```
+
+Start the `kubectl port-forward` to tower again if it ended.
+
+**Run by the golden path on kluster**: step 1 of [`integration/scripts/scenario-golden-path.sh`](../../integration/scripts/scenario-golden-path.sh) sends this `POST /tenants`, then the `PATCH` when the tenant has no domain, and waits for both restarts by these log lines, restart counts, and readiness.
+
+### Register the application in tower
+
+tower keeps its own record of each application, which its roles, API keys, and keep's plans name. It writes nothing to portcullis for it.
+
+```sh
+curl -sk -X POST "$TOWER_URL/operator/tenants/<tenant-slug>/applications" \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
+  -H "X-Operator-Actor: <your-name>" \
+  -H "Content-Type: application/json" \
+  -d '{"slug":"<app-slug>","name":"<app name>","hosts":["<app-host>"],"publicUrl":"https://<app-host>"}' \
+  -w '\n%{http_code}\n'
+```
+
+Roles your application grants are defined the same way, on `POST /operator/tenants/<tenant-slug>/role-definitions` with `{"name":"<role>","scope":{"application":"<app-slug>"}}`. A user needs none to sign in.
+
+**Run by the golden path on kluster**: step 4c sends this request, and the role definition, for its application `chronicle`.
+
+### Route the tenant's hosts to portcullis
+
+portcullis listens on port 3710 (`portcullis.port`) and tells tenants and applications apart by the request's `Host`. The chart makes no Ingress. Point `authstar.<tenant-domain>` and `<app-host>` at the `portcullis` Service through your ingress controller or load balancer, terminating TLS there: the session cookie is `secure`, so browsers send it only over HTTPS.
+
+**Not run here**: kluster reaches portcullis through a port-forward with the `Host` header set, and terminates no TLS for it.
+
+## Sign in
+
+This is the login the golden path checks. The first admin signs in by redeeming the invite tower issued; later users sign in the same way, without one.
+
+1. Find the invite's token, if the email has not reached the admin:
+
+   ```sh
+   curl -sk "$TOWER_URL/operator/tenants/<tenant-slug>/invites?status=pending" \
+     -H "Authorization: Bearer $OPERATOR_TOKEN"
+   ```
+
+2. Open `https://<app-host>/oauth2/<provider-name>/login?invite=<invite-token>` in a browser. portcullis keeps the invite in a cookie and redirects to the identity provider.
+3. Sign in at the identity provider as `<first-admin-email>`.
+4. The provider redirects to `https://<app-host>/oauth2/<provider-name>/callback`. portcullis resolves the user at tower, which creates the account and redeems the invite, and sets the session cookie `jwt` on the tenant's domain. Requests to `<app-host>` with that cookie go through to the application.
+
+The application now receives each request with the user's internal JWT. Check that tower made the account:
+
+```sh
+curl -sk "$TOWER_URL/operator/tenants/<tenant-slug>/accounts" \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
+  -H "X-Operator-Actor: <your-name>"
+```
+
+It answers `200` with a list holding the account.
+
+**Run by the golden path on kluster**, without a browser: step 2 of [`integration/scripts/scenario-golden-path.sh`](../../integration/scripts/scenario-golden-path.sh) follows the same redirects with `curl`, signs in to Dex as `admin@example.com`, and passes when the callback sets the `jwt` cookie; step 3 sends this accounts request and passes on a non-empty list. The browser sign-in itself was not run by hand. **Run on kluster (2026-12-03)**, the first redirect, from a pod in the namespace: `curl -s -D - -H "Host: acme.authstar.app" http://portcullis:3710/oauth2/dex/login` answered `302` to Dex's `/auth` with PKCE, `redirect_uri=https://acme.authstar.app/oauth2/dex/callback`, and the `oauth2-state` and `oauth2-pkce-verifier` cookies on the tenant's domain.
+
+## Known problems
+
+These are open on 2026-12-03, and an operator meets them on day one:
+
+| Issue | What you see |
+| --- | --- |
+| [I-0057](../../design/issues/I-0057-herald-crash-loops-at-boot-after-its-signet-coordinated-restart-consequent-s.md) | herald crash-loops at boot after a signet-coordinated restart |
+| [I-0061](../../design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md) | portcullis does not restart after tower rotates a tenant's identity-hash key, so it keeps the old key until you restart it |
+| [I-0062](../../design/issues/I-0062-chronicle-and-portcullis-still-exit-their-containers-on-a-signet-restart-so-the.md) | chronicle and portcullis exit their containers on a signet restart, so a second restart soon after can leave a pod in back-off for minutes |
+| [I-0070](../../design/issues/I-0070-chart-0-1-0-s-default-images-for-portcullis-steward-web-and-the-hook-cannot-be.md) | chart 0.1.0's portcullis, steward, web, and hook images cannot be pulled |
+| [I-0071](../../design/issues/I-0071-the-chart-s-hook-replaces-each-service-s-whole-signet-config-and-bundle-on.md) | an upgrade replaces each service's configuration with the values, dropping what tower wrote |
+| [I-0073](../../design/issues/I-0073-tower-hard-codes-the-admin-application-s-upstream-as-web-authstar-platform-so-a.md) | in a release outside `authstar-platform`, the tenant's admin console on `authstar.<tenant-domain>` answers no page |
+
+[I-0046](../../design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md), tower crashing when Postgres drops its connection, is fixed.
+
+## Out of scope
+
+This repository publishes the chart and this guide. Two installs elsewhere move onto the published chart in their own repositories, not here:
+
+- kluster's `authstar` profile, which installs authstar for local clusters
+- `bytepunx/deploy`'s `apps/authstar-platform`, which installs it for the hosted platform
+
+The projects waiting on those moves to install authstar beside signet are spotter, broadkeep, marketeer, loci, and xeno-emporia.
