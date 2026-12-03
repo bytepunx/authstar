@@ -1,0 +1,126 @@
+#!/usr/bin/env sh
+# Behavior test for scripts/kluster-deploy.sh under KLUSTER_DRY_RUN=1, which
+# prints each cluster command and runs none, so it needs no cluster: for a
+# story namespace and the default one, the deploy installs chart/ with
+# helm upgrade --install over integration/values/kluster.yaml and the
+# namespace's values, applies no service manifest but 18-ws-echo.yaml, makes
+# no database itself, and makes Secrets authstar-database-admin and
+# authstar-hook-signet-token without printing a password; with
+# KLUSTER_DEPLOY_CHART=0 it still applies the manifests. Needs sh, node,
+# openssl, and bash; no helm, kubectl, or cluster.
+#   kluster-deploy.test.sh [script]
+# The script under test defaults to scripts/kluster-deploy.sh; give another
+# path to run the cases against an older copy, which must sit in a checkout's
+# scripts/ folder, as the deploy runs from its checkout's root.
+# Prints one line per case and exits non-zero when any fails.
+set -eu
+here="$(cd "$(dirname "$0")" && pwd)"
+script="${1:-$here/kluster-deploy.sh}"
+[ -f "$script" ] || { echo "kluster-deploy.test.sh: no script at $script" >&2; exit 2; }
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+failed=0
+fail() { echo "FAIL $case_name: $*"; failed=1; }
+
+# Distinctive values, so a leak into the output or a rendered file is found.
+pg_password=pg-secret-7f3a91
+ch_password=ch-secret-2b8c44
+
+# run <namespace> <prefix> <chart switch> runs a dry-run deploy into a fresh
+# state, leaving its exit code in $code, its output in $out, and its state in $state.
+run() {
+  state="$work/$1-$3"
+  out="$work/$1-$3.out"
+  rm -rf "$state"
+  set +e
+  KLUSTER_DRY_RUN=1 FLAI_KLUSTER_NAMESPACE="$1" FLAI_KLUSTER_PREFIX="$2" \
+    FLAI_KLUSTER_TAG=t-0071 FLAI_KLUSTER_STATE="$state" KLUSTER_DEPLOY_CHART="$3" \
+    KLUSTER_PG_PASSWORD="$pg_password" KLUSTER_CH_PASSWORD="$ch_password" \
+    sh "$script" > "$out" 2>&1
+  code=$?
+  set -e
+}
+
+# check_chart <namespace> <prefix> runs every chart-path case for one namespace.
+check_chart() {
+  ns="$1"
+  run "$ns" "$2" 1
+
+  case_name="$ns: the dry run passes"
+  [ "$code" -eq 0 ] || fail "exit $code: $(tail -n 5 "$out")"
+  [ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+  case_name="$ns: helm upgrade --install of chart/ with both values files in the namespace"
+  want="+ helm --kube-context k3d-dry-run upgrade --install authstar chart --namespace $ns -f integration/values/kluster.yaml -f $state/chart-values.yaml --wait --timeout 15m"
+  grep -qxF "$want" "$out" || fail "no line '$want'"
+  [ -s "$state/chart-values.yaml" ] || fail "no chart values written to $state/chart-values.yaml"
+  [ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+  case_name="$ns: no service manifest applied, 18-ws-echo.yaml applied, ServiceAccounts left to the chart"
+  if grep -qE 'integration/manifests/(0|1[0-7])' "$out"; then
+    fail "a manifest other than 18-ws-echo.yaml is named: $(grep -E 'integration/manifests/(0|1[0-7])' "$out" | head -n 1)"
+  fi
+  [ ! -e "$state/rendered/10-tower.yaml" ] || fail "10-tower.yaml was rendered for apply"
+  [ -s "$state/rendered/18-ws-echo.yaml" ] || fail "18-ws-echo.yaml was not rendered for apply"
+  grep -q '^kind: ServiceAccount' "$out" && fail "a ServiceAccount is applied; the chart makes them"
+  grep -q "create namespace $ns" "$state/rendered/namespace.yaml" || fail "the Namespace is not made from kubectl create namespace"
+  [ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+  case_name="$ns: the services' objects not owned by the release are looked up, for removal"
+  for kind in cronjob deployment service serviceaccount; do
+    grep -q "get $kind -o jsonpath=.*meta\\\\.helm\\\\.sh/release-name" "$out" || fail "no ownership lookup of $kind"
+  done
+  [ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+  case_name="$ns: no database made by the deploy, the chart's Job makes them"
+  if grep -qiE 'CREATE DATABASE|psql|clickhouse-client' "$out"; then
+    fail "the deploy touches a database: $(grep -iE 'CREATE DATABASE|psql|clickhouse-client' "$out" | head -n 1)"
+  fi
+  [ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+  case_name="$ns: Secrets authstar-database-admin and authstar-hook-signet-token made, no value printed"
+  grep -q "create secret generic authstar-database-admin --from-env-file=" "$state/database-admin.yaml" \
+    || fail "authstar-database-admin is not made from an env file"
+  grep -q "create secret generic authstar-hook-signet-token --from-file=token=" "$state/hook-signet-token.yaml" \
+    || fail "authstar-hook-signet-token is not made from a token file"
+  grep -qF "apply -f $state/database-admin.yaml" "$out" || fail "authstar-database-admin is not applied"
+  grep -qF "apply -f $state/hook-signet-token.yaml" "$out" || fail "authstar-hook-signet-token is not applied"
+  [ ! -e "$state/database-admin.env" ] || fail "the credentials' env file is left in the state"
+  [ ! -e "$state/hook-signet-token" ] || fail "the token file is left in the state"
+  for leak in "$pg_password" "$ch_password"; do
+    if grep -rqF "$leak" "$out" "$state/database-admin.yaml" "$state/hook-signet-token.yaml" "$state/rendered"; then
+      fail "a database password is printed or rendered"
+    fi
+  done
+  [ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+  case_name="$ns: ConfigMap chronicle-tls-front made from integration/scripts/chronicle-tls-front.mjs"
+  grep -q "create configmap chronicle-tls-front --from-file=front.mjs=integration/scripts/chronicle-tls-front.mjs" \
+    "$state/rendered/chronicle-tls-front-configmap.yaml" || fail "chronicle-tls-front is not made from the script"
+  [ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+  case_name="$ns: the signet bundles and grants are not pushed by the deploy"
+  grep -qE 'SyncBundle|policy create|kluster-signet\.sh' "$out" && fail "the deploy pushes bundles or grants itself"
+  [ "$failed" -eq 0 ] && echo "ok   $case_name"
+  return 0
+}
+
+check_chart s-0071 s_0071_
+check_chart authstar ""
+
+case_name="KLUSTER_DEPLOY_CHART=0: the manifests are applied, as before S-0071"
+run s-0071 s_0071_ 0
+[ "$code" -eq 0 ] || fail "exit $code: $(tail -n 5 "$out")"
+[ -s "$state/rendered/10-tower.yaml" ] || fail "10-tower.yaml was not rendered for apply"
+grep -q 'CREATE DATABASE' "$out" || fail "the manifest path makes no database"
+grep -q 'upgrade --install' "$out" && fail "the manifest path runs helm"
+[ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+case_name="KLUSTER_DEPLOY_CHART=2: refused"
+run s-0071 s_0071_ 2
+[ "$code" -ne 0 ] || fail "exit 0, want non-zero"
+grep -q "KLUSTER_DEPLOY_CHART is '2'" "$out" || fail "the refusal does not name the value: $(tail -n 1 "$out")"
+[ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+exit "$failed"

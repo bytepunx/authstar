@@ -39,6 +39,8 @@ for p in "$@"; do
     scripts/test-kluster-build.sh
     echo "test.sh: scripts/kluster-chart-values.test.sh" >&2
     sh scripts/kluster-chart-values.test.sh
+    echo "test.sh: scripts/kluster-deploy.test.sh" >&2
+    sh scripts/kluster-deploy.test.sh
     echo "test.sh: scripts/check-harness-tower-urls.test.sh" >&2
     sh scripts/check-harness-tower-urls.test.sh
     echo "test.sh: scripts/check-integration-tiers.test.sh" >&2

@@ -94,7 +94,7 @@ kluster:
 tests:
   - name: scripts
     command: [scripts/test.sh, scripts]
-    paths: [scripts/test-kluster-kubeconfig.sh, scripts/kluster-teardown.sh, scripts/kluster-teardown.test.sh, scripts/lib-kluster.sh, scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/test.sh, scripts/lib-projects.sh, scripts/check-harness-tower-urls.sh, scripts/check-harness-tower-urls.test.sh, "integration/config/authstar/**", "integration/manifests/**", scripts/kluster-signet-forward.test.sh, scripts/check-integration-tiers.sh, scripts/check-integration-tiers.test.sh, system-flow.yaml, scripts/release-image.sh, scripts/release-image.test.sh, scripts/chart-package.sh, scripts/chart-package.test.sh, scripts/kluster-chart-values.sh, scripts/kluster-chart-values.test.sh, "integration/values/**"]
+    paths: [scripts/test-kluster-kubeconfig.sh, scripts/kluster-teardown.sh, scripts/kluster-teardown.test.sh, scripts/lib-kluster.sh, scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/test.sh, scripts/lib-projects.sh, scripts/check-harness-tower-urls.sh, scripts/check-harness-tower-urls.test.sh, "integration/config/authstar/**", "integration/manifests/**", scripts/kluster-signet-forward.test.sh, scripts/check-integration-tiers.sh, scripts/check-integration-tiers.test.sh, system-flow.yaml, scripts/release-image.sh, scripts/release-image.test.sh, scripts/chart-package.sh, scripts/chart-package.test.sh, scripts/kluster-chart-values.sh, scripts/kluster-chart-values.test.sh, "integration/values/**", scripts/kluster-deploy.sh, scripts/kluster-deploy.test.sh, integration/scripts/chronicle-tls-front.mjs]
     format: plain
   - name: harness
     command: [scripts/test.sh, harness]
