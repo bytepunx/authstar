@@ -24,9 +24,13 @@ for the design this chart implements.
 - It does not template a `Namespace` -- the target namespace must already
   exist (created by the operator, or by whatever addon/GitOps tooling wires
   this chart in, e.g. a kluster addon).
-- It does not template either of the two Secrets it depends on
-  (`imagePullSecretName`, `hook.adminTokenSecretRef`) -- you create those
-  once, out of band, before installing or upgrading.
+- It does not template any of the three Secrets it depends on
+  (`imagePullSecretName`, `hook.adminTokenSecretRef`,
+  `databases.adminSecretRef`) -- you create those once, out of band, before
+  installing or upgrading.
+- It does not install Postgres or ClickHouse. It makes, or checks, only the
+  services' databases on servers you run. See
+  [Database Job](#database-job-pre-install--pre-upgrade).
 - It does not provide a kluster addon entry -- tracked as follow-up work.
 - It does not provision a RabbitMQ vhost or users. They are a prerequisite
   you make before installing, which the hook checks
@@ -70,6 +74,24 @@ In the target namespace:
    signet (ADR 0103), unaffected by this chart. It must be allowed to list
    and create signet policies as well as write the bundles: see
    [Signet policy grants](#signet-policy-grants).
+
+1. **A database admin Secret**, named to match
+   `values.databases.adminSecretRef.name` (default
+   `authstar-database-admin`), holding the Postgres and ClickHouse admin
+   credentials the [Database Job](#database-job-pre-install--pre-upgrade)
+   connects with, under the keys `databases.adminSecretRef.*Key` name:
+
+   ```sh
+   kubectl create secret generic authstar-database-admin \
+     --from-literal=POSTGRES_USER=<postgres admin user> \
+     --from-literal=POSTGRES_PASSWORD=<postgres admin password> \
+     --from-literal=CLICKHOUSE_USER=<clickhouse admin user> \
+     --from-literal=CLICKHOUSE_PASSWORD=<clickhouse admin password> \
+     -n <namespace>
+   ```
+
+   Only the Database Job reads it, at install and upgrade time. The
+   credentials never pass through `values.yaml`.
 
 1. **A RabbitMQ vhost and one user per service that uses it**, each user's
    URL in that service's `secrets.rabbitmqUrl`. See below.
@@ -264,6 +286,24 @@ override, fails and names the key.
 | `hook.policies.create` | bool, default `true` | Before writing any bundle, list signet's policies and create whichever of ADR-0103's four grants (herald `put` on tower, keep, and portcullis; tower `put` on portcullis) is missing. `false` skips it. See [Signet policy grants](#signet-policy-grants). |
 | `hook.resources` | object | Requests/limits for the hook Job's single container. |
 
+### `databases.*` -- the database Job
+
+See [Database Job](#database-job-pre-install--pre-upgrade) for what it does.
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `databases.create` | bool, default `true` | `true` creates each listed database that is missing. `false` only checks that each exists and fails the install naming every one missing. |
+| `databases.adminSecretRef.name` | string, required, default `authstar-database-admin` | Name of the operator-created Secret holding the admin credentials (see Prerequisites). Not templated by this chart. |
+| `databases.adminSecretRef.postgresUserKey` / `.postgresPasswordKey` | string, default `POSTGRES_USER` / `POSTGRES_PASSWORD` | Keys of that Secret holding the Postgres admin user and password. |
+| `databases.adminSecretRef.clickhouseUserKey` / `.clickhousePasswordKey` | string, default `CLICKHOUSE_USER` / `CLICKHOUSE_PASSWORD` | Keys of that Secret holding the ClickHouse admin user and password. |
+| `databases.postgres.host` / `.port` | string / int, default `postgresql.postgres.svc.cluster.local` / `5432` | Postgres server the Job connects to. |
+| `databases.postgres.image` | string, default `postgres:16-alpine` | Image providing `psql`. |
+| `databases.postgres.databases` | list, default `[tower, keep, herald]` | Databases the services' `dbConnectionString` values name. Each is a plain identifier (lower-case letters, digits, underscores); any other name fails the render. |
+| `databases.clickhouse.host` / `.port` | string / int, default `clickhouse.clickhouse.svc.cluster.local` / `8123` | ClickHouse server and HTTP port the Job connects to. |
+| `databases.clickhouse.image` | string, default `curlimages/curl:8.11.1` | Image providing `curl`. |
+| `databases.clickhouse.databases` | list, default `[chronicle]` | Databases chronicle's `CHRONICLE_CLICKHOUSE_DATABASE` names; plain identifiers as above. |
+| `databases.resources` | object | Requests/limits for each of the Job's two containers. |
+
 ### `<service>.*` -- one subtree per service (`chronicle`, `herald`, `keep`, `lookout`, `portcullis`, `steward`, `tower`, `web`)
 
 | Key | Type | Description |
@@ -277,6 +317,19 @@ override, fails and names the key.
 | `<service>.extraEnv` | list of `{name, value}` / `{name, valueFrom}` | Passthrough, merged verbatim into the container's `env`. This is where each service's inter-service URLs (`TOWER_URL`, `HERALD_URL`, `KEEP_BASE_URL`, ...) and chronicle/lookout's ClickHouse/RabbitMQ `secretKeyRef`-sourced credentials live -- kept as the Env-Only Mode fallback (ADR 0102: signet unconditionally overrides env once Signet-Configured Mode is active, so these become inert rather than conflicting once the hook has provisioned a real bundle). Defaults reproduce each service's currently-live env exactly -- override only what you need to change. |
 | `<service>.config` | map | This service's plain config, pushed via the hook's `PutServiceConfig` call. Mirrors what this service's own signet bundle should contain per its own stories. |
 | `<service>.secrets` | map | Same, for secret fields, pushed via the hook's `SyncBundle` call. |
+
+### `keep.pricingSync.*` and `herald.retentionPurge.*` -- the scheduled jobs
+
+See [Scheduled jobs](#scheduled-jobs) for what they run.
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `keep.pricingSync.enabled` | bool, default `true` | Renders the `keep-pricing-sync` CronJob. `false` renders none. |
+| `keep.pricingSync.schedule` | string, required, default `"0 4 * * *"` | Its cron schedule. |
+| `keep.pricingSync.timeZone` | string, default `America/New_York` | Time zone of the schedule. Empty leaves it out, so the cluster's zone applies. |
+| `herald.retentionPurge.enabled` | bool, default `true` | Renders the `herald-retention-purge` CronJob. `false` renders none. |
+| `herald.retentionPurge.schedule` | string, required, default `"0 5 * * *"` | Its cron schedule. |
+| `herald.retentionPurge.timeZone` | string, default `America/New_York` | As for keep's. |
 
 **All eight services get `SIGNET_*` env + the SPIFFE CSI volume mount** in
 their Deployment, per ADR 0104's decision to activate every service's
@@ -364,6 +417,59 @@ listener is plaintext-behind-bearer-token today, not TLS-terminated (see
 `@bytepunx/signet-client`'s README). The token comes from the Secret
 referenced by `values.hook.adminTokenSecretRef`.
 
+## Database Job (pre-install / pre-upgrade)
+
+`templates/db-init-job.yaml` makes sure each database the services' config
+names exists: tower's, keep's, and herald's on Postgres, and chronicle's on
+ClickHouse. Chronicle creates its own tables (`CREATE TABLE IF NOT EXISTS`)
+at startup, so the Job makes only its database.
+
+**When it runs:** it is annotated `helm.sh/hook: pre-install,pre-upgrade`
+with `helm.sh/hook-weight: "-5"`, below the provisioning hook's `"0"`, so
+Helm runs it before the provisioning hook and before any service starts,
+on every install and upgrade. A failed run fails the release. The next
+`helm upgrade` runs it again in full.
+
+**Two containers:** one runs `psql` against `databases.postgres.host`/`.port`
+for each of `databases.postgres.databases`. The other runs `curl` against
+ClickHouse's HTTP interface at `databases.clickhouse.host`/`.port` for each
+of `databases.clickhouse.databases`. Each takes its admin user and password
+from the Secret `databases.adminSecretRef.name` names, through
+`secretKeyRef`, so no credential is in the values, the rendered manifests,
+or the release. The ClickHouse credentials reach `curl` in a header file,
+never on a command line.
+
+**`databases.create: true` (the default):** each container creates every
+listed database that is missing and leaves the rest alone. Every statement
+is idempotent.
+
+**`databases.create: false`:** for databases someone else makes. The Job
+creates nothing. Each container checks every listed database, prints one
+line for each one missing, then exits non-zero, failing the install before
+any service starts:
+
+```text
+database keep is missing on postgresql.postgres.svc.cluster.local:5432 (checked with the credentials in Secret authstar-database-admin); create it, or install with databases.create true
+missing Postgres databases: keep
+```
+
+## Scheduled jobs
+
+Two CronJobs run a second entry point of a service's own image. Each uses
+that service's service account, signet identity, and `SIGNET_*` env, from
+the `global` values or the service's `signet` overrides. Neither needs a
+second image or identity.
+
+| CronJob | Runs | Switch | Default schedule |
+| --- | --- | --- | --- |
+| `keep-pricing-sync` | `node dist/sync-pricing.js` on keep's image, as keep | `keep.pricingSync.enabled` | `0 4 * * *`, `America/New_York` |
+| `herald-retention-purge` | `node dist/purge-retention.js` on herald's image, as herald | `herald.retentionPurge.enabled` | `0 5 * * *`, `America/New_York` |
+
+Both use `restartPolicy: OnFailure`, not `Never`. SPIRE registers a pod's
+SPIFFE identity a few seconds after the pod starts. A new pod on each retry
+would hit that delay again. `OnFailure` restarts the container inside the
+pod that is already registered.
+
 ## Development
 
 ### Chart
@@ -378,6 +484,8 @@ helm template authstar chart \
 `chart/tests/render.test.sh`, run by the `chart` test tier (`flai test
 chart/values.yaml`), renders the chart against `chart/tests/baseline.yaml`
 and checks the `global` values, their overrides, and the empty-key failures.
+It also checks the database Job in both `databases.create` modes, that no
+credential appears in the render, and the two CronJobs and their switches.
 Re-record the baseline with `chart/tests/render.test.sh --record` when a
 render change is intended.
 
