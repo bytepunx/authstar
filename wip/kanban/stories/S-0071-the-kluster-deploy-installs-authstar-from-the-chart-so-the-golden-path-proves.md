@@ -3,18 +3,25 @@ id: S-0071
 type: story
 nature: improvement
 title: The kluster deploy installs authstar from the chart, so the golden path proves the artifact a consumer installs
-status: ready
+status: in-progress
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:40:45Z
-updated: 2026-12-03T22:12:29Z
+updated: 2026-12-03T23:19:54Z
 transitions:
   - to: ready
     at: 2026-12-02T19:09:34Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-03T22:12:35Z
+    by: agent-S-0071
+blocked:
+  - from: 2026-12-03T22:35:28Z
+    until: 2026-12-03T23:12:59Z
+    reason: awaiting the operator on TH-0136
 tags: [integration]
 topics: [release, kluster, signet, helm, integration]
-touches: [scripts/kluster-deploy.sh, scripts/lib-kluster.sh, scripts/kluster-signet.sh, scripts/kluster-signet-push.mjs, scripts/kluster-teardown.sh, scripts/kluster-teardown.test.sh, scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/kluster-chart-values.sh, scripts/kluster-chart-values.test.sh, integration/values/kluster.yaml, integration/scripts/lib-secrets.sh, integration/README.md, scripts/README.md, system-flow.yaml, design/tech/helm.md, chart/values.yaml, chart/templates/_helpers.tpl, chart/templates/chronicle/deployment.yaml, chart/tests/render.test.sh]
+touches: [scripts/kluster-deploy.sh, scripts/lib-kluster.sh, scripts/kluster-signet.sh, scripts/kluster-signet-push.mjs, scripts/kluster-teardown.sh, scripts/kluster-teardown.test.sh, scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/kluster-chart-values.sh, scripts/kluster-chart-values.test.sh, integration/values/kluster.yaml, integration/README.md, scripts/README.md, system-flow.yaml, design/tech/helm.md, chart/values.yaml, chart/templates/_helpers.tpl, chart/templates/chronicle/deployment.yaml, chart/tests/render.test.sh, scripts/test.sh, chart/README.md, chart/templates/herald/deployment.yaml, chart/templates/hook-configmap.yaml, chart/templates/hook-secret.yaml, chart/templates/keep/deployment.yaml, chart/templates/lookout/deployment.yaml, chart/templates/portcullis/deployment.yaml, chart/templates/steward/deployment.yaml, chart/templates/tower/deployment.yaml, chart/templates/web/deployment.yaml, chart/tests/baseline.yaml, integration/scripts/chronicle-tls-front.mjs, design/issues/I-0072-flai-kluster-deploy-reads-kluster-components-from-main-s-manifest-so-a-story.md, design/issues/summary.md]
 after: [S-0068, S-0069, S-0070]
 agent:
   harness: claude-code
@@ -22,20 +29,31 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1375
+  priced_by: harness
+  turns:
+    - day: 2026-12-03
+      ceremony: 3
+      work: 62
+  models:
+    - model: claude-opus-5-5
+      input: 324
+      output: 142085
+      cache_read: 32638736
+      cache_write: 477549
+      cost: 12.5377
   strategic:
     - kind: orchestrator
-      seconds: 73
+      seconds: 121
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 32
-          output: 234
-          cache_read: 1054138
-          cache_write: 123489
-          cost: 1.2523
+          input: 70
+          output: 501
+          cache_read: 1957405
+          cache_write: 263960
+          cost: 2.3602
 cost_of_delay:
   value: 165.52
   by: planner-E-0007
@@ -59,7 +77,7 @@ finalized:
 ## Acceptance criteria
 - [ ] `scripts/kluster-deploy.sh` installs the chart as a Helm release in the namespace it deploys, with `integration/values/kluster.yaml` and the values it makes for that namespace (trust domain, signet namespace, image tag `$FLAI_KLUSTER_TAG`, database and RabbitMQ names), and applies no file under `integration/manifests/` but the namespace, `admin-rbac.yaml`, and the harness-only `18-ws-echo.yaml`
 - [ ] The chart's hook, not `scripts/kluster-signet.sh`, writes the services' config and secrets and ADR-0103's policy grants (S-0069), and its database Job (S-0068) makes the namespace's prefixed databases; the harness keeps only what the chart names as a prerequisite, the RabbitMQ vhost and users (S-0070)
-- [ ] The kluster build builds and imports the hook image as it does the eight services', under the same tag
+- [x] The kluster build builds and imports the hook image as it does the eight services', under the same tag
 - [ ] `integration/scripts/scenario-golden-path.sh` passes against the default namespace and against a story's namespace after a fresh deploy and after a redeploy over running services, with the restarts I-0040 describes waited for as today
 - [ ] `scripts/kluster-teardown.sh` uninstalls the release, and its test covers it
 - [ ] Anything the harness needs that the chart lacks (such as chronicle's in-pod TLS front, `14-chronicle.yaml`) is added to the chart as a values option, or kept in the harness's values with the reason written in `integration/README.md`

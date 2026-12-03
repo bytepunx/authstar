@@ -3,16 +3,37 @@ id: T-0319
 type: task
 nature: feature
 title: The guide registers a consuming application with portcullis, ends at the golden-path login, and names the consumers' moves as out of scope
-status: backlog
+status: done
 parent: S-0073
 owner: bytepunx
 created: 2026-11-29T13:49:10Z
-updated: 2026-11-29T13:49:10Z
-transitions: []
+updated: 2026-12-03T22:36:07Z
+transitions:
+  - to: ready
+    at: 2026-12-03T22:31:31Z
+    by: agent-S-0073
+  - to: in-progress
+    at: 2026-12-03T22:31:31Z
+    by: agent-S-0073
+  - to: done
+    at: 2026-12-03T22:36:07Z
+    by: agent-S-0073
 stream: S-0073
 tags: [docs]
 touches: [docs/operators/install.md]
 after: [T-0318]
+usage:
+  source: log
+  seconds: 276
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 77
+      output: 22663
+      cache_read: 7564198
+      cache_write: 82792
+      cost: 2.5269
 ---
 # T-0319 The guide registers a consuming application with portcullis, ends at the golden-path login, and names the consumers' moves as out of scope
 

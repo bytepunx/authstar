@@ -3,16 +3,37 @@ id: T-0309
 type: task
 nature: improvement
 title: The chart gains, as values options, what the harness manifests run that the chart lacks, such as chronicle's in-pod TLS front
-status: backlog
+status: done
 parent: S-0071
 owner: bytepunx
 created: 2026-11-29T13:47:59Z
-updated: 2026-11-29T13:48:04Z
-transitions: []
+updated: 2026-12-03T22:27:32Z
+transitions:
+  - to: ready
+    at: 2026-12-03T22:20:43Z
+    by: agent-S-0071
+  - to: in-progress
+    at: 2026-12-03T22:20:43Z
+    by: agent-S-0071
+  - to: done
+    at: 2026-12-03T22:27:32Z
+    by: agent-S-0071
 stream: S-0071
 tags: [integration]
-touches: [chart/values.yaml, chart/templates/_helpers.tpl, chart/templates/chronicle/deployment.yaml, chart/tests/render.test.sh]
+touches: [chart/values.yaml, chart/templates/_helpers.tpl, chart/templates/chronicle/deployment.yaml, chart/tests/render.test.sh, chart/templates/hook-configmap.yaml, chart/templates/hook-secret.yaml, chart/tests/baseline.yaml, chart/README.md, integration/values/kluster.yaml, scripts/kluster-chart-values.sh, scripts/kluster-chart-values.test.sh, scripts/kluster-signet-push.mjs, integration/scripts/chronicle-tls-front.mjs, chart/templates/herald/deployment.yaml, chart/templates/keep/deployment.yaml, chart/templates/lookout/deployment.yaml, chart/templates/portcullis/deployment.yaml, chart/templates/steward/deployment.yaml, chart/templates/tower/deployment.yaml, chart/templates/web/deployment.yaml]
 after: [T-0307]
+usage:
+  source: log
+  seconds: 409
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 98
+      output: 42784
+      cache_read: 9827968
+      cache_write: 143797
+      cost: 3.7753
 ---
 # T-0309 The chart gains, as values options, what the harness manifests run that the chart lacks, such as chronicle's in-pod TLS front
 

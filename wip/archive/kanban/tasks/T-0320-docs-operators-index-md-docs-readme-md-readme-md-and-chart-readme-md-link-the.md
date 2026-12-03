@@ -3,16 +3,37 @@ id: T-0320
 type: task
 nature: feature
 title: docs/operators/index.md, docs/README.md, README.md, and chart/README.md link the install guide
-status: backlog
+status: done
 parent: S-0073
 owner: bytepunx
 created: 2026-11-29T13:49:13Z
-updated: 2026-11-29T13:49:13Z
-transitions: []
+updated: 2026-12-03T22:31:16Z
+transitions:
+  - to: ready
+    at: 2026-12-03T22:25:18Z
+    by: agent-S-0073
+  - to: in-progress
+    at: 2026-12-03T22:25:18Z
+    by: agent-S-0073
+  - to: done
+    at: 2026-12-03T22:31:16Z
+    by: agent-S-0073
 stream: S-0073
 tags: [docs]
 touches: [docs/operators/index.md, docs/README.md, README.md, chart/README.md]
 after: [T-0317]
+usage:
+  source: log
+  seconds: 358
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 16
+      output: 4755
+      cache_read: 1587058
+      cache_write: 17371
+      cost: 0.5302
 ---
 # T-0320 docs/operators/index.md, docs/README.md, README.md, and chart/README.md link the install guide
 

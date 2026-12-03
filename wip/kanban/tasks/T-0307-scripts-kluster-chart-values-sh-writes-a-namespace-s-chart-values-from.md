@@ -3,15 +3,36 @@ id: T-0307
 type: task
 nature: improvement
 title: scripts/kluster-chart-values.sh writes a namespace's chart values from integration/values/kluster.yaml and the harness's fresh secrets, with its test
-status: backlog
+status: done
 parent: S-0071
 owner: bytepunx
 created: 2026-11-29T13:47:50Z
-updated: 2026-11-29T13:47:50Z
-transitions: []
+updated: 2026-12-03T22:20:08Z
+transitions:
+  - to: ready
+    at: 2026-12-03T22:14:26Z
+    by: agent-S-0071
+  - to: in-progress
+    at: 2026-12-03T22:14:26Z
+    by: agent-S-0071
+  - to: done
+    at: 2026-12-03T22:20:08Z
+    by: agent-S-0071
 stream: S-0071
 tags: [integration]
-touches: [scripts/kluster-chart-values.sh, scripts/kluster-chart-values.test.sh, integration/values/kluster.yaml, integration/scripts/lib-secrets.sh]
+touches: [scripts/kluster-chart-values.sh, scripts/kluster-chart-values.test.sh, integration/values/kluster.yaml, scripts/kluster-signet-push.mjs, scripts/test.sh]
+usage:
+  source: log
+  seconds: 342
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 56
+      output: 24475
+      cache_read: 5622163
+      cache_write: 82260
+      cost: 2.1597
 ---
 # T-0307 scripts/kluster-chart-values.sh writes a namespace's chart values from integration/values/kluster.yaml and the harness's fresh secrets, with its test
 

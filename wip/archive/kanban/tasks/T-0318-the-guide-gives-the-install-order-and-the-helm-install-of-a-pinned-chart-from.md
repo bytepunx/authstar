@@ -3,16 +3,37 @@ id: T-0318
 type: task
 nature: feature
 title: The guide gives the install order and the helm install of a pinned chart from the registry, with its values file and what the hook's failures mean
-status: backlog
+status: done
 parent: S-0073
 owner: bytepunx
 created: 2026-11-29T13:49:05Z
-updated: 2026-11-29T13:49:05Z
-transitions: []
+updated: 2026-12-03T22:31:19Z
+transitions:
+  - to: ready
+    at: 2026-12-03T22:25:17Z
+    by: agent-S-0073
+  - to: in-progress
+    at: 2026-12-03T22:25:18Z
+    by: agent-S-0073
+  - to: done
+    at: 2026-12-03T22:31:19Z
+    by: agent-S-0073
 stream: S-0073
 tags: [docs]
 touches: [docs/operators/install.md]
 after: [T-0317]
+usage:
+  source: log
+  seconds: 361
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 101
+      output: 29621
+      cache_read: 9886600
+      cache_write: 108211
+      cost: 3.3027
 ---
 # T-0318 The guide gives the install order and the helm install of a pinned chart from the registry, with its values file and what the hook's failures mean
 

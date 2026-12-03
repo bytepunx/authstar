@@ -18,7 +18,7 @@ tags: []
 topics: [release, kluster, signet]
 usage:
   source: sum
-  seconds: 7853
+  seconds: 10979
   priced_by: harness
   turns:
     - day: 2026-12-02
@@ -27,17 +27,23 @@ usage:
       hand_edits: 8
       work: 248
     - day: 2026-12-03
-      ceremony: 8
-      test_runs: 1
-      hand_edits: 2
-      work: 168
+      ceremony: 14
+      test_runs: 2
+      hand_edits: 4
+      work: 314
   models:
+    - model: claude-haiku-5-5
+      input: 50
+      output: 31580
+      cache_read: 2834979
+      cache_write: 185849
+      cost: 0.2646
     - model: claude-opus-5-5
-      input: 1370
-      output: 327503
-      cache_read: 111257334
-      cache_write: 1842668
-      cost: 42.6097
+      input: 2102
+      output: 589044
+      cache_read: 183767331
+      cache_write: 2756618
+      cost: 68.4666
   strategic:
     - kind: planner
       seconds: 6461
@@ -56,15 +62,15 @@ usage:
           cache_write: 410853
           cost: 9.4318
     - kind: orchestrator
-      seconds: 708
+      seconds: 788
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 410
-          output: 2765
-          cache_read: 12365241
-          cache_write: 1559428
-          cost: 14.8048
+          input: 476
+          output: 3231
+          cache_read: 13948201
+          cache_write: 1808481
+          cost: 16.7496
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 4h

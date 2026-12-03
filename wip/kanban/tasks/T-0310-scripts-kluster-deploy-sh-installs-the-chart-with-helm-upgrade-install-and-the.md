@@ -3,16 +3,34 @@ id: T-0310
 type: task
 nature: improvement
 title: scripts/kluster-deploy.sh installs the chart with helm upgrade --install, and the golden path passes in the default and a story's namespace, fresh and redeployed
-status: backlog
+status: in-progress
 parent: S-0071
 owner: bytepunx
 created: 2026-11-29T13:48:10Z
-updated: 2026-11-29T13:48:10Z
-transitions: []
+updated: 2026-12-03T22:32:48Z
+transitions:
+  - to: ready
+    at: 2026-12-03T22:28:28Z
+    by: agent-S-0071
+  - to: in-progress
+    at: 2026-12-03T22:28:28Z
+    by: agent-S-0071
 stream: S-0071
 tags: [integration]
-touches: [scripts/kluster-deploy.sh, scripts/lib-kluster.sh, scripts/kluster-signet.sh, scripts/kluster-signet-push.mjs]
-after: [T-0307, T-0308, T-0309]
+touches: [scripts/kluster-deploy.sh, scripts/lib-kluster.sh, scripts/kluster-signet.sh, scripts/kluster-signet-push.mjs, scripts/kluster-deploy.test.sh, scripts/test.sh, system-flow.yaml]
+after: [T-0307, T-0308, T-0309, T-0311]
+usage:
+  source: log
+  seconds: 419
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 65
+      output: 28403
+      cache_read: 6524590
+      cache_write: 95464
+      cost: 2.5063
 ---
 # T-0310 scripts/kluster-deploy.sh installs the chart with helm upgrade --install, and the golden path passes in the default and a story's namespace, fresh and redeployed
 
