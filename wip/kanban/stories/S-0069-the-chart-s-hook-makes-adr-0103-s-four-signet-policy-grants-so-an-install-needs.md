@@ -7,7 +7,7 @@ status: ready
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:39:54Z
-updated: 2026-12-02T21:12:38Z
+updated: 2026-12-03T20:41:14Z
 transitions:
   - to: ready
     at: 2026-12-02T19:09:18Z
@@ -42,10 +42,10 @@ cost_of_delay:
   at: 2026-11-29T13:43:36Z
 forecast:
   duration: 1h
-  delivery: 2026-12-03T02:02:00Z
-  basis: "Its own forecast of 1h; 3rd in the pull order with an in-progress limit of 2, behind S-0067 and S-0068."
+  delivery: 2026-12-04T00:17:00Z
+  basis: "Its own forecast of 1h; 2nd in the pull order with an in-progress limit of 2, behind S-0068."
   by: flai
-  at: 2026-12-02T21:12:38Z
+  at: 2026-12-03T20:41:14Z
 finalized:
   by: bytepunx
   at: 2026-12-02T18:54:01Z
