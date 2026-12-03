@@ -5,7 +5,8 @@ A single Helm chart that deploys all eight authstar services --
 `web` -- and, via a `pre-install,pre-upgrade` hook Job, provisions each
 service's plain config (`PutServiceConfig`) and secrets (`SyncBundle`) in
 [signet](https://github.com/bytepunx/signet) before the services' own pods
-start.
+start. The same hook makes the signet policy grants herald's and tower's
+cross-service writes need (see [Signet policy grants](#signet-policy-grants)).
 
 The chart lives in this repository under `chart/` and is named `authstar`
 ([ADR 0118](../design/adrs/0118-the-authstar-chart-lives-in-this-repository-under-chart-named-authstar-and.md)).
@@ -66,9 +67,11 @@ In the target namespace:
    This token is read only by the provisioning hook Job at install/upgrade
    time. It is never mounted into any of the eight services' own pods --
    those continue to use their existing SPIFFE-scoped runtime access to
-   signet (ADR 0103), unaffected by this chart.
+   signet (ADR 0103), unaffected by this chart. It must be allowed to list
+   and create signet policies as well as write the bundles: see
+   [Signet policy grants](#signet-policy-grants).
 
-3. **A RabbitMQ vhost and one user per service that uses it**, each user's
+1. **A RabbitMQ vhost and one user per service that uses it**, each user's
    URL in that service's `secrets.rabbitmqUrl`. See below.
 
 ### RabbitMQ prerequisite
@@ -122,6 +125,48 @@ can log in to its vhost, not that it has the permissions above.
 
 Set `hook.checks.rabbitmq: false` to skip the check, for example when the
 hook's pod cannot reach the broker though the services can.
+
+### Signet policy grants
+
+herald and tower write into other services' signet bundles, which their
+own SPIFFE identity does not cover. Each such write needs a `put` policy
+grant in signet
+([ADR-0103](../design/adrs/0103-spiffe-scoped-signet-writes-retire-admin-tokens.md)).
+The hook makes them. After the RabbitMQ check and before it writes any
+bundle, it lists signet's policies and creates whichever of these four is
+missing:
+
+| SPIFFE ID | `put` on | Why |
+| --- | --- | --- |
+| `spiffe://<global.trustDomain>/ns/<release namespace>/sa/herald` | `<global.signet.namespace>/tower/*` | herald pushes its new payload public key into tower's bundle ([ADR-0081](../design/adrs/0081-herald-key-rotation.md)) |
+| `spiffe://<global.trustDomain>/ns/<release namespace>/sa/herald` | `<global.signet.namespace>/keep/*` | the same, into keep's bundle |
+| `spiffe://<global.trustDomain>/ns/<release namespace>/sa/herald` | `<global.signet.namespace>/portcullis/*` | the same, into portcullis's bundle |
+| `spiffe://<global.trustDomain>/ns/<release namespace>/sa/tower` | `<global.signet.namespace>/portcullis/*` | tower authors portcullis's bundle ([ADR-0011](../design/adrs/0011-minimizing-towers-signet-footprint.md)) |
+
+The release namespace is the one you install into (`helm -n`).
+
+- **Present grants are left alone.** A grant counts as present when a
+  listed policy has its SPIFFE ID, its pattern, and `put` or `*` among its
+  permissions. signet does not deduplicate policies, so the hook never
+  creates one twice: a second install or an upgrade creates nothing.
+- **A refused create fails the install.** The Job stops, naming the grant
+  and signet's error, before any bundle is written.
+- **The token needs the rights.** The operator token in
+  `hook.adminTokenSecretRef` must be allowed to call `AdminService`'s
+  `ListPolicies` and `CreatePolicy`, as well as the `GitOpsService` calls
+  the bundles need.
+
+Set `hook.policies.create: false` to skip the step, for an operator who
+manages policies apart. Then create the four grants yourself before
+herald or tower first writes across bundles, one call each, for example:
+
+```sh
+signet policy create \
+  --spiffe-id spiffe://<trust domain>/ns/<release namespace>/sa/herald \
+  --namespace <signet namespace> \
+  --service tower \
+  --permission put
+```
 
 ## Installing
 
@@ -216,6 +261,7 @@ override, fails and names the key.
 | `hook.signetAdminAddr` | string, optional | Overrides `global.signet.adminAddr` for the hook alone. Empty (the default) takes the global value. |
 | `hook.adminTokenSecretRef.name` / `.key` | string, required | Name/key of the operator-created Secret holding the signet operator bearer token (see Prerequisites). Not templated by this chart. |
 | `hook.checks.rabbitmq` | bool, default `true` | Before writing any bundle, connect with chronicle's, herald's, keep's, lookout's, and tower's `secrets.rabbitmqUrl`, and fail the install on the first missing or refused. `false` skips it. See [RabbitMQ prerequisite](#rabbitmq-prerequisite). |
+| `hook.policies.create` | bool, default `true` | Before writing any bundle, list signet's policies and create whichever of ADR-0103's four grants (herald `put` on tower, keep, and portcullis; tower `put` on portcullis) is missing. `false` skips it. See [Signet policy grants](#signet-policy-grants). |
 | `hook.resources` | object | Requests/limits for the hook Job's single container. |
 
 ### `<service>.*` -- one subtree per service (`chronicle`, `herald`, `keep`, `lookout`, `portcullis`, `steward`, `tower`, `web`)
@@ -276,6 +322,11 @@ fails the whole release with no custom recovery path.
 connects with each RabbitMQ-using service's `rabbitmqUrl`, and stops on the
 first missing or refused before it calls signet at all. See
 [RabbitMQ prerequisite](#rabbitmq-prerequisite).
+
+**Policy grants next:** with `hook.policies.create` on, the hook then lists
+signet's policies and creates whichever of ADR-0103's four grants is
+missing, and stops on the first refused create before it writes any bundle.
+See [Signet policy grants](#signet-policy-grants).
 
 Then for each service, **in a fixed order** (chronicle, herald, keep, lookout,
 portcullis, steward, tower, web), the hook:
