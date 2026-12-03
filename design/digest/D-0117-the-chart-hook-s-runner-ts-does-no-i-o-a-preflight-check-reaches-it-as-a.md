@@ -9,7 +9,7 @@ date: 2026-12-02
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0069]
 ---
 
 # D-0117 The chart hook's runner.ts does no I/O: a preflight check reaches it as a function or null in Preflight, which index.ts builds from config.json's checks

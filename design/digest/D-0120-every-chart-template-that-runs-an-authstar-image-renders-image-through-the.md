@@ -9,7 +9,7 @@ date: 2026-12-03
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0068]
 ---
 
 # D-0120 Every chart template that runs an authstar image renders image: through the authstar.image helper, so an empty tag takes the release tag stamped in imageTags

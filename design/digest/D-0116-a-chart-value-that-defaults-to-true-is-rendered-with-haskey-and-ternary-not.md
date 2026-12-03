@@ -9,7 +9,7 @@ date: 2026-12-02
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0068]
 ---
 
 # D-0116 A chart value that defaults to true is rendered with hasKey and ternary, not Helm's default, because default turns an explicit false into true

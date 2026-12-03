@@ -2,9 +2,9 @@
 id: D-0115
 title: Until S-0071 makes the kluster deploy install the chart, a chart or hook story's criteria are proven by the hook's behaviour tests and helm template, not by a kluster run
 kind: decision
-sources: [S-0070]
-topics: [helm, hook, kluster, testing, release]
-paths: [chart/hook/src, scripts/kluster-deploy.sh]
+sources: [S-0070, S-0066]
+topics: [helm, hook, kluster, testing, release, chart]
+paths: [chart/hook/src, scripts/kluster-deploy.sh, chart/tests/render.test.sh]
 date: 2026-12-02
 status: active
 absorbed_by: ""
@@ -18,6 +18,8 @@ The kluster deploy installs authstar from the static harness, not from the chart
 
 S-0070's narrative records under Decisions: "The kluster deploy does not install the chart until S-0071, so the hook's check cannot be proven in kluster here; the criteria are verified by the hook's behaviour tests." Its RabbitMQ check was proven by `chart/hook/src/rabbitmq-check.test.ts` and `chart/hook/src/runner.test.ts`, and its values switch by `helm template` with the switch true, false, and absent. The operator accepted S-0070 on 2026-12-02.
 
+S-0066 did the same for a template-only change. Its narrative records: "No kluster deploy before review: the kluster deploy installs integration/manifests, not the chart, until S-0071, so it does not exercise this change. The render test covers criteria 1 to 6." Its render test is `chart/tests/render.test.sh` (D-0121). The operator accepted S-0066 on 2026-12-03.
+
 This bears on the chart stories planned before S-0071, such as S-0068 and S-0069. Acceptance still needs a passing deploy and checks at the branch head while the kluster host action is on (D-0057); S-0070's namespace deploy and checks passed at d64d58a, though they exercised the harness, not the chart.
 
-Source: S-0070 (`wip/archive/agents/S-0070.md` § Decisions).
+Source: S-0070 (`wip/archive/agents/S-0070.md` § Decisions); S-0066 (`wip/archive/agents/S-0066.md` § Decisions).

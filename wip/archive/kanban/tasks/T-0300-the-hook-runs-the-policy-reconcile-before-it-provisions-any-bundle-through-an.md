@@ -3,16 +3,37 @@ id: T-0300
 type: task
 nature: feature
 title: The hook runs the policy reconcile before it provisions any bundle, through an admin client built from its operator token
-status: backlog
+status: done
 parent: S-0069
 owner: bytepunx
 created: 2026-11-29T13:47:06Z
-updated: 2026-11-29T13:47:06Z
-transitions: []
+updated: 2026-12-03T21:04:54Z
+transitions:
+  - to: ready
+    at: 2026-12-03T21:03:22Z
+    by: agent-S-0069
+  - to: in-progress
+    at: 2026-12-03T21:03:23Z
+    by: agent-S-0069
+  - to: done
+    at: 2026-12-03T21:04:54Z
+    by: agent-S-0069
 stream: S-0069
 tags: [hook]
 touches: [chart/hook/src/runner.ts, chart/hook/src/runner.test.ts, chart/hook/src/index.ts]
 after: [T-0298, T-0299]
+usage:
+  source: log
+  seconds: 91
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 19
+      output: 4502
+      cache_read: 1565981
+      cache_write: 22578
+      cost: 0.5696
 ---
 # T-0300 The hook runs the policy reconcile before it provisions any bundle, through an admin client built from its operator token
 

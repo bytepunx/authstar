@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 230.7655
-accrued_seconds: 13722
-tasks_completed: 730
-last_run: 2026-12-03T20:52:14Z
+accrued_cost: 232.0885
+accrued_seconds: 13796
+tasks_completed: 734
+last_run: 2026-12-03T21:26:12Z
 ---
 
 # Orchestrator activity
@@ -5122,6 +5122,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 16
 - Cost: 0.0983 USD, estimated
 
+### 2026-12-03T21:00:05Z
+
+- Summary: release-due S-0066: did not publish. system-flow.yaml has no orchestration block, so publish (and every other permission) is off; the release stays the operator's call. Pack figures for reference: policy judgement, not met by itself, 11 accepted stories unreleased, 364.81 USD/week.
+- Items: S-0066
+- Seconds: 27
+- Cost: 0.5991 USD, estimated
+
+### 2026-12-03T21:00:20Z
+
+- Summary: I didn't publish a release after S-0066 was accepted, because I don't have permission to. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off, `publish` included. With `publish` off I'm not allowed to evaluate or publish a release.
+- Items: none
+- Seconds: 15
+- Cost: 0.0593 USD, estimated
+
+### 2026-12-03T21:26:00Z
+
+- Summary: No action. review:S-0069 left for the operator: system-flow.yaml has no orchestration block, so accept_reviews is off (S-0069's last verify passed at its head 5bf67394). ready: promote_to_ready and order_ready are off, and promote_candidates lists no candidates by fifo (S-0074 held: no touches, no forecast, no cost of delay value). S-0071 and S-0073 wait on S-0068 and S-0069; S-0072 waits on S-0071.
+- Items: S-0069, S-0074
+- Seconds: 20
+- Cost: 0.5344 USD, estimated
+
+### 2026-12-03T21:26:12Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so all my permissions are off by default.
+- Items: none
+- Seconds: 12
+- Cost: 0.1302 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -5780,6 +5808,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Needs: none
 
 ### 2026-12-02T21:29:39Z
+
+- Call: `flai manifest show --json`
+- Needs: none
+
+### 2026-12-03T20:59:56Z
 
 - Call: `flai manifest show --json`
 - Needs: none

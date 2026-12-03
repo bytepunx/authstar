@@ -7,8 +7,6 @@ wip_limits:
   in-progress: 2
   review: 2
 order:
-  - S-0068
-  - S-0069
   - S-0071
   - S-0072
   - S-0073

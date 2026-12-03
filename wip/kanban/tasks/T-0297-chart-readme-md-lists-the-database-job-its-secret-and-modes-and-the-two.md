@@ -3,16 +3,37 @@ id: T-0297
 type: task
 nature: feature
 title: chart/README.md lists the database Job, its Secret and modes, and the two CronJobs with their values
-status: backlog
+status: done
 parent: S-0068
 owner: bytepunx
 created: 2026-11-29T13:46:40Z
-updated: 2026-11-29T13:46:45Z
-transitions: []
+updated: 2026-12-03T21:06:01Z
+transitions:
+  - to: ready
+    at: 2026-12-03T21:04:45Z
+    by: agent-S-0068
+  - to: in-progress
+    at: 2026-12-03T21:04:45Z
+    by: agent-S-0068
+  - to: done
+    at: 2026-12-03T21:06:01Z
+    by: agent-S-0068
 stream: S-0068
 tags: [chart]
 touches: [chart/README.md]
 after: [T-0295, T-0296]
+usage:
+  source: log
+  seconds: 76
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 32
+      output: 287
+      cache_read: 2427257
+      cache_write: 25876
+      cost: 0.9564
 ---
 # T-0297 chart/README.md lists the database Job, its Secret and modes, and the two CronJobs with their values
 

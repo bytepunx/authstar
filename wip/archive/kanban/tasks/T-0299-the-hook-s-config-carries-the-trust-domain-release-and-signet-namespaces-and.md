@@ -3,15 +3,36 @@ id: T-0299
 type: task
 nature: feature
 title: The hook's config carries the trust domain, release and signet namespaces, and the hook.policies.create switch from the chart's values
-status: backlog
+status: done
 parent: S-0069
 owner: bytepunx
 created: 2026-11-29T13:46:59Z
-updated: 2026-11-29T13:46:59Z
-transitions: []
+updated: 2026-12-03T21:03:06Z
+transitions:
+  - to: ready
+    at: 2026-12-03T21:00:43Z
+    by: agent-S-0069
+  - to: in-progress
+    at: 2026-12-03T21:00:43Z
+    by: agent-S-0069
+  - to: done
+    at: 2026-12-03T21:03:06Z
+    by: agent-S-0069
 stream: S-0069
 tags: [hook]
-touches: [chart/hook/src/config.ts, chart/hook/src/config.test.ts, chart/templates/hook-configmap.yaml, chart/values.yaml]
+touches: [chart/hook/src/config.ts, chart/hook/src/config.test.ts, chart/templates/hook-configmap.yaml, chart/values.yaml, chart/tests/baseline.yaml, chart/tests/render.test.sh]
+usage:
+  source: log
+  seconds: 143
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 26
+      output: 5971
+      cache_read: 2076962
+      cache_write: 29945
+      cost: 0.7554
 ---
 # T-0299 The hook's config carries the trust domain, release and signet namespaces, and the hook.policies.create switch from the chart's values
 

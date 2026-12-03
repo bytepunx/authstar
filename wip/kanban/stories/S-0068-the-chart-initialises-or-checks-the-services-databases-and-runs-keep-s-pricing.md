@@ -3,18 +3,21 @@ id: S-0068
 type: story
 nature: feature
 title: The chart initialises or checks the services' databases and runs keep's pricing sync and herald's retention purge as CronJobs
-status: ready
+status: in-progress
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:39:35Z
-updated: 2026-12-03T20:59:05Z
+updated: 2026-12-03T21:08:09Z
 transitions:
   - to: ready
     at: 2026-12-02T19:09:15Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-03T20:59:10Z
+    by: agent-S-0068
 tags: [chart]
 topics: [release, helm, database]
-touches: [chart/templates/db-init-job.yaml, chart/templates/keep/pricing-sync-cronjob.yaml, chart/templates/herald/retention-purge-cronjob.yaml, chart/values.yaml, chart/README.md, chart/tests/render.test.sh]
+touches: [chart/templates/db-init-job.yaml, chart/templates/keep/pricing-sync-cronjob.yaml, chart/templates/herald/retention-purge-cronjob.yaml, chart/values.yaml, chart/README.md, chart/tests/render.test.sh, chart/tests/baseline.yaml, design/system/overview.md]
 after: [S-0066]
 agent:
   harness: claude-code
@@ -22,9 +25,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 413
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-03
+      work: 26
+  models:
+    - model: claude-opus-5-5
+      input: 122
+      output: 904
+      cache_read: 7637126
+      cache_write: 208963
+      cost: 3.0589
   strategic:
     - kind: orchestrator
       seconds: 14
@@ -57,11 +71,11 @@ finalized:
 Installing the chart leaves tower, keep, and herald their Postgres databases and chronicle its ClickHouse database, and schedules keep's pricing sync and herald's retention purge, as `integration/manifests/01-db-init-job.yaml`, `11-keep-pricing-sync-cronjob.yaml`, and `12-herald-retention-purge-cronjob.yaml` do for the harness today. The chart templates none of the three, so a consumer installing it gets services whose databases may not exist and two jobs that never run.
 
 ## Acceptance criteria
-- [ ] `chart/templates/db-init-job.yaml` is a `pre-install,pre-upgrade` hook Job that creates each database the services' config names when it is missing, idempotently, reading the Postgres and ClickHouse hosts from values and their admin credentials from a Secret the operator names, never from a value in `values.yaml`
-- [ ] With `databases.create: false` the same Job only checks that each database exists and fails, naming the missing database and the Secret it used, so a consumer whose databases are made by someone else gets a loud failure, not a crash-looping service
-- [ ] `chart/templates/keep/pricing-sync-cronjob.yaml` and `chart/templates/herald/retention-purge-cronjob.yaml` render the schedule, time zone, command, service account, and signet environment the integration manifests give them, from the global values S-0066 adds and each service's image, and each can be turned off in values
-- [ ] `chart/README.md` lists the three, their values, and the Secret the database Job reads
-- [ ] `chart/tests/render.test.sh` renders the chart and checks each of the three, both settings of `databases.create`, and that no credential appears in the rendered manifests
+- [x] `chart/templates/db-init-job.yaml` is a `pre-install,pre-upgrade` hook Job that creates each database the services' config names when it is missing, idempotently, reading the Postgres and ClickHouse hosts from values and their admin credentials from a Secret the operator names, never from a value in `values.yaml`
+- [x] With `databases.create: false` the same Job only checks that each database exists and fails, naming the missing database and the Secret it used, so a consumer whose databases are made by someone else gets a loud failure, not a crash-looping service
+- [x] `chart/templates/keep/pricing-sync-cronjob.yaml` and `chart/templates/herald/retention-purge-cronjob.yaml` render the schedule, time zone, command, service account, and signet environment the integration manifests give them, from the global values S-0066 adds and each service's image, and each can be turned off in values
+- [x] `chart/README.md` lists the three, their values, and the Secret the database Job reads
+- [x] `chart/tests/render.test.sh` renders the chart and checks each of the three, both settings of `databases.create`, and that no credential appears in the rendered manifests
 
 ## Tasks
 - T-0295 chart/templates/db-init-job.yaml creates the services' databases, or with databases.create false checks them, reading admin credentials from a named Secret

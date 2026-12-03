@@ -3,15 +3,36 @@ id: T-0295
 type: task
 nature: feature
 title: chart/templates/db-init-job.yaml creates the services' databases, or with databases.create false checks them, reading admin credentials from a named Secret
-status: backlog
+status: done
 parent: S-0068
 owner: bytepunx
 created: 2026-11-29T13:46:30Z
-updated: 2026-11-29T13:46:30Z
-transitions: []
+updated: 2026-12-03T21:02:35Z
+transitions:
+  - to: ready
+    at: 2026-12-03T21:00:09Z
+    by: agent-S-0068
+  - to: in-progress
+    at: 2026-12-03T21:00:09Z
+    by: agent-S-0068
+  - to: done
+    at: 2026-12-03T21:02:35Z
+    by: agent-S-0068
 stream: S-0068
 tags: [chart]
-touches: [chart/templates/db-init-job.yaml, chart/values.yaml, chart/tests/render.test.sh]
+touches: [chart/templates/db-init-job.yaml, chart/values.yaml, chart/tests/render.test.sh, chart/tests/baseline.yaml]
+usage:
+  source: log
+  seconds: 146
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 28
+      output: 120
+      cache_read: 1666923
+      cache_write: 27330
+      cost: 0.6605
 ---
 # T-0295 chart/templates/db-init-job.yaml creates the services' databases, or with databases.create false checks them, reading admin credentials from a named Secret
 
@@ -25,3 +46,10 @@ Write `chart/templates/db-init-job.yaml`, a `pre-install,pre-upgrade` hook Job w
 - The Job runs against kluster's Postgres and ClickHouse in a scratch namespace, creating and then finding the databases, recorded in this task's Notes, or the Notes say why it could not run here
 
 ## Notes
+
+- Run live on 2026-12-03 in kluster namespace s-0068, deployed at 528e16a. `helm template -s templates/db-init-job.yaml` rendered the Job, which was applied with `flai kluster exec S-0068`. The Secret `authstar-database-admin` held kluster's local credentials.
+  - Create mode, with a scratch database `s0068_scratch` added to both lists: the Job succeeded. It found tower, keep, herald, and chronicle, and created `s0068_scratch` on Postgres and on ClickHouse.
+  - Create mode again: the Job succeeded and found every database, so the run is idempotent.
+  - Check mode (`databases.create=false`) with every database present: the Job succeeded.
+  - Check mode with `s0068_missing` listed: the Job failed. Each container printed `database s0068_missing is missing on <host> (checked with the credentials in Secret authstar-database-admin); create it, or install with databases.create true`.
+  - Afterwards `s0068_scratch`, the Jobs, and the Secret were deleted.

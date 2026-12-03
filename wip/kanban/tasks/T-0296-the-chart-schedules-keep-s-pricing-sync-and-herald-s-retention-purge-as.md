@@ -3,16 +3,37 @@ id: T-0296
 type: task
 nature: feature
 title: The chart schedules keep's pricing sync and herald's retention purge as CronJobs from the global signet values, each switchable
-status: backlog
+status: done
 parent: S-0068
 owner: bytepunx
 created: 2026-11-29T13:46:37Z
-updated: 2026-11-29T13:46:37Z
-transitions: []
+updated: 2026-12-03T21:04:41Z
+transitions:
+  - to: ready
+    at: 2026-12-03T21:02:49Z
+    by: agent-S-0068
+  - to: in-progress
+    at: 2026-12-03T21:02:49Z
+    by: agent-S-0068
+  - to: done
+    at: 2026-12-03T21:04:41Z
+    by: agent-S-0068
 stream: S-0068
 tags: [chart]
-touches: [chart/templates/keep/pricing-sync-cronjob.yaml, chart/templates/herald/retention-purge-cronjob.yaml, chart/values.yaml, chart/tests/render.test.sh]
+touches: [chart/templates/keep/pricing-sync-cronjob.yaml, chart/templates/herald/retention-purge-cronjob.yaml, chart/values.yaml, chart/tests/render.test.sh, chart/tests/baseline.yaml]
 after: [T-0295]
+usage:
+  source: log
+  seconds: 112
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 30
+      output: 272
+      cache_read: 2101957
+      cache_write: 24141
+      cost: 0.8289
 ---
 # T-0296 The chart schedules keep's pricing sync and herald's retention purge as CronJobs from the global signet values, each switchable
 

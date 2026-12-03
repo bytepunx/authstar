@@ -3,15 +3,36 @@ id: T-0298
 type: task
 nature: feature
 title: chart/hook/src/policies.ts reconciles ADR-0103's four signet policy grants against signet's list, with its tests
-status: backlog
+status: done
 parent: S-0069
 owner: bytepunx
 created: 2026-11-29T13:46:50Z
-updated: 2026-11-29T13:46:50Z
-transitions: []
+updated: 2026-12-03T21:03:02Z
+transitions:
+  - to: ready
+    at: 2026-12-03T21:00:43Z
+    by: agent-S-0069
+  - to: in-progress
+    at: 2026-12-03T21:00:43Z
+    by: agent-S-0069
+  - to: done
+    at: 2026-12-03T21:03:02Z
+    by: agent-S-0069
 stream: S-0069
 tags: [hook]
-touches: [chart/hook/src/policies.ts, chart/hook/src/policies.test.ts]
+touches: [chart/hook/src/policies.ts, chart/hook/src/policies.test.ts, chart/hook/src/testing/fakeAdminClient.ts]
+usage:
+  source: log
+  seconds: 139
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 22
+      output: 5064
+      cache_read: 1761363
+      cache_write: 25395
+      cost: 0.6406
 ---
 # T-0298 chart/hook/src/policies.ts reconciles ADR-0103's four signet policy grants against signet's list, with its tests
 
