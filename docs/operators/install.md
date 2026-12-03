@@ -28,12 +28,14 @@ authstar needs each of these before you install it. The chart installs none of t
 | Kubernetes | 1.32 (k3s v1.32.5+k3s1) | kluster, 2026-12-03 | `kubectl get --raw /readyz` answers `ok` |
 | `kubectl` | v1.36.1 | operator's host | `kubectl version --client` |
 | Helm | v3.20.0; signet's chart needs 3.12 or later | operator's host and CI ([`design/tech/helm.md`](../../design/tech/helm.md)) | `helm version --short` |
-| SPIRE, with the SPIFFE CSI driver (`csi.spiffe.io`) | kluster's `authstar` profile; its version is not pinned in this repository | kluster, 2026-12-03 | a pod mounting `csi.spiffe.io` sees `spire-agent.sock` |
+| SPIRE, with the SPIFFE CSI driver (`csi.spiffe.io`) | chart `spire` 0.13.0 (SPIRE 1.7.2) from `https://spiffe.github.io/helm-charts` | kluster, 2026-12-03 | a pod mounting `csi.spiffe.io` sees `spire-agent.sock` |
 | signet | chart 0.11.3 (app v0.11.3) from `oci://ghcr.io/bytepunx/charts/signet` | `helm show chart`, 2026-12-03 | `signet status` reports unsealed; ports 8443 and 8444 answer in-cluster |
-| Postgres | 16 (the Database Job's client image `postgres:16-alpine`); the server version was not read | kluster, 2026-12-03 | `pg_isready` answers `accepting connections` |
-| RabbitMQ | 4.1.3 | kluster, 2026-12-03 | port 5672 answers; the vhost and five users exist |
-| ClickHouse | 25.7.5.34 | kluster, 2026-12-03 | `GET /ping` answers `Ok.` |
-| An OpenID Connect identity provider | Dex, in kluster; its version is not pinned in this repository | kluster, 2026-12-03 | its discovery document answers |
+| Postgres | chart `postgresql` 18.8.13 (Postgres 18.6.0) from `https://charts.bitnami.com/bitnami`; the Database Job's client is `postgres:16-alpine` | kluster, 2026-12-03 | `pg_isready` answers `accepting connections` |
+| RabbitMQ | chart `rabbitmq` 16.0.14 (RabbitMQ 4.1.3) from `https://charts.bitnami.com/bitnami` | kluster, 2026-12-03 | port 5672 answers; the vhost and five users exist |
+| ClickHouse | chart `clickhouse` 9.4.4 (ClickHouse 25.7.5) from `https://charts.bitnami.com/bitnami` | kluster, 2026-12-03 | `GET /ping` answers `Ok.` |
+| An OpenID Connect identity provider | Dex: chart `dex` 0.24.1 (Dex v2.44.0) from `https://charts.dexidp.io` | kluster, 2026-12-03 | its discovery document answers |
+
+kluster installs these five at the chart versions its pin file names (`~/.config/kluster/chart-versions.yaml` on the kluster host, written 2026-08-31, before the cluster was made); each app version is the chart's `appVersion` as `helm show chart` gave it on 2026-12-03. The cluster confirmed two of them: RabbitMQ announced 4.1.3 and ClickHouse reported 25.7.5.34. The namespace-scoped kluster account could not read SPIRE's, Dex's, or Postgres's own version.
 
 Run the in-cluster checks from the namespace you will install authstar into, so they prove the same network path the services use. The hosts below are the chart's defaults; use yours.
 
