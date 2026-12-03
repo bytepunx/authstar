@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 232.0885
-accrued_seconds: 13796
-tasks_completed: 734
-last_run: 2026-12-03T21:26:12Z
+accrued_cost: 233.5502
+accrued_seconds: 13893
+tasks_completed: 740
+last_run: 2026-12-03T21:41:07Z
 ---
 
 # Orchestrator activity
@@ -5150,6 +5150,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 12
 - Cost: 0.1302 USD, estimated
 
+### 2026-12-03T21:28:05Z
+
+- Summary: release-due S-0069: did not publish. system-flow.yaml has no orchestration block, so publish is off. release_evaluate answers policy judgement, met false, count 0, value 0 USD. The release-due event said 12 accepted stories worth 406.19 USD/week are unreleased, which does not match. Nothing else to act on.
+- Items: S-0069
+- Seconds: 18
+- Cost: 0.3532 USD, estimated
+
+### 2026-12-03T21:28:20Z
+
+- Summary: I did not publish a release for the S-0069 acceptance. `system-flow.yaml` has no `orchestration` block, so the `publish` permission is off.
+- Items: none
+- Seconds: 15
+- Cost: 0.0647 USD, estimated
+
+### 2026-12-03T21:29:42Z
+
+- Summary: review:S-0068: left in review for the operator. orchestration.permissions.accept_reviews is off (system-flow.yaml has no orchestration block; flai guard refused the accept dry-run naming it). Last verify passed at the branch head f6d21f5. The kluster deploy and checks ran at c920923, which is not in the head's history. No other permission applies.
+- Items: S-0068
+- Seconds: 24
+- Cost: 0.6593 USD, estimated
+
+### 2026-12-03T21:29:55Z
+
+- Summary: I did not accept S-0068. It is still in review and waiting for you, because accepting needs `orchestration.permissions.accept_reviews`, which is off.
+- Items: none
+- Seconds: 13
+- Cost: 0.0719 USD, estimated
+
+### 2026-12-03T21:40:53Z
+
+- Summary: TH-0134 (board starved): took no action. system-flow.yaml has no orchestration block, so every permission is off (no plan_backlog_stories, finalize_drafts, promote_to_ready, accept_reviews, answer_threads). The thread's only entry is flai serve's notice, which is not mine to answer. What unblocks the board is the operator's: accept S-0068 (in review; S-0071 and S-0073 wait on it, S-0072 waits on S-0071), finalize draft S-0075, and give S-0074 a forecast and cost of delay.
+- Items: TH-0134, S-0068, S-0074, S-0075, S-0071, S-0072, S-0073
+- Seconds: 13
+- Cost: 0.2219 USD, estimated
+
+### 2026-12-03T21:41:07Z
+
+- Summary: I took no action on TH-0134, because every orchestrator permission is off. `system-flow.yaml` has no `orchestration` block, so I can't accept, promote, finalize, plan or answer threads. The thread's only entry is a notice from flai serve, so it isn't mine to answer either way.
+- Items: none
+- Seconds: 14
+- Cost: 0.0907 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -5816,3 +5858,8 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 
 - Call: `flai manifest show --json`
 - Needs: none
+
+### 2026-12-03T21:29:39Z
+
+- Call: `flai accept S-0068 --by orchestrator --verified f6d21f503216814a79301f080c438cc8fa887bbf --dry-run`
+- Needs: orchestration.permissions.accept_reviews

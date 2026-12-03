@@ -14,6 +14,21 @@ agent:
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 2
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 1
+          output: 10
+          cache_read: 28642
+          cache_write: 6222
+          cost: 0.037
 draft: true
 cost_of_delay:
   inputs:

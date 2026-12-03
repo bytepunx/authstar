@@ -3,11 +3,11 @@ id: S-0068
 type: story
 nature: feature
 title: The chart initialises or checks the services' databases and runs keep's pricing sync and herald's retention purge as CronJobs
-status: in-progress
+status: done
 parent: E-0007
 owner: bytepunx
 created: 2026-11-29T13:39:35Z
-updated: 2026-12-03T21:08:09Z
+updated: 2026-12-03T22:12:29Z
 transitions:
   - to: ready
     at: 2026-12-02T19:09:15Z
@@ -15,9 +15,15 @@ transitions:
   - to: in-progress
     at: 2026-12-03T20:59:10Z
     by: agent-S-0068
+  - to: review
+    at: 2026-12-03T21:28:44Z
+    by: agent-S-0068
+  - to: done
+    at: 2026-12-03T22:12:29Z
+    by: bytepunx
 tags: [chart]
 topics: [release, helm, database]
-touches: [chart/templates/db-init-job.yaml, chart/templates/keep/pricing-sync-cronjob.yaml, chart/templates/herald/retention-purge-cronjob.yaml, chart/values.yaml, chart/README.md, chart/tests/render.test.sh, chart/tests/baseline.yaml, design/system/overview.md]
+touches: [chart/templates/db-init-job.yaml, chart/templates/keep/pricing-sync-cronjob.yaml, chart/templates/herald/retention-purge-cronjob.yaml, chart/values.yaml, chart/README.md, chart/tests/render.test.sh, chart/tests/baseline.yaml, design/system/overview.md, design/issues/I-0069-golden-path-step-4c-intermittently-fails-keep-answers-checkout-session.md, design/issues/summary.md]
 after: [S-0066]
 agent:
   harness: claude-code
@@ -26,30 +32,32 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 413
-  estimated: true
-  priced_by: estimate
+  seconds: 1784
+  priced_by: harness
   turns:
     - day: 2026-12-03
-      work: 26
+      ceremony: 3
+      test_runs: 1
+      hand_edits: 1
+      work: 83
   models:
     - model: claude-opus-5-5
-      input: 122
-      output: 904
-      cache_read: 7637126
-      cache_write: 208963
-      cost: 3.0589
+      input: 256
+      output: 54618
+      cache_read: 20903621
+      cache_write: 265337
+      cost: 7.2281
   strategic:
     - kind: orchestrator
-      seconds: 14
+      seconds: 41
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 7
-          output: 45
-          cache_read: 218817
-          cache_write: 33442
-          cost: 0.2683
+          input: 27
+          output: 171
+          cache_read: 813745
+          cache_write: 94633
+          cost: 0.9646
 cost_of_delay:
   value: 31.03
   by: planner-E-0007

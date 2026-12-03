@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 76
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 32
-      output: 287
-      cache_read: 2427257
-      cache_write: 25876
-      cost: 0.9564
+      input: 30
+      output: 6484
+      cache_read: 2481586
+      cache_write: 31500
+      cost: 0.8581
 ---
 # T-0297 chart/README.md lists the database Job, its Secret and modes, and the two CronJobs with their values
 

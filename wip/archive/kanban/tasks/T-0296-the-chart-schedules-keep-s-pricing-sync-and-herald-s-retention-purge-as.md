@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 112
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 30
-      output: 272
-      cache_read: 2101957
-      cache_write: 24141
-      cost: 0.8289
+      input: 26
+      output: 5620
+      cache_read: 2150760
+      cache_write: 27300
+      cost: 0.7437
 ---
 # T-0296 The chart schedules keep's pricing sync and herald's retention purge as CronJobs from the global signet values, each switchable
 

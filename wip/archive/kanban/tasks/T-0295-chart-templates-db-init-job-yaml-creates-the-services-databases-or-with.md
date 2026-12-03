@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 146
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 28
-      output: 120
-      cache_read: 1666923
-      cache_write: 27330
-      cost: 0.6605
+      input: 21
+      output: 4478
+      cache_read: 1713910
+      cache_write: 21755
+      cost: 0.5926
 ---
 # T-0295 chart/templates/db-init-job.yaml creates the services' databases, or with databases.create false checks them, reading admin credentials from a named Secret
 

@@ -9,7 +9,7 @@ date: 2026-12-02
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0069]
 ---
 
 # D-0115 Until S-0071 makes the kluster deploy install the chart, a chart or hook story's criteria are proven by the hook's behaviour tests and helm template, not by a kluster run
