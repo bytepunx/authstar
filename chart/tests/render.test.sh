@@ -331,6 +331,93 @@ check_cronjobs_signet() {
   grep -q 'image: "bytepunx/authstar-keep:v9.9.9"' "$tmp/k.yaml" || fail "keep-pricing-sync does not take keep.image.tag"
 }
 
+# deployment <file> <name>: the Deployment of that name in a render, as its own document.
+deployment() {
+  awk -v want="$2" '
+    /^---/ { if (kind == "Deployment" && name == want) printf "%s", doc; doc = ""; kind = ""; name = ""; next }
+    { doc = doc $0 "\n" }
+    /^kind: / { kind = $2 }
+    /^  name: / && name == "" { name = $2 }
+    END { if (kind == "Deployment" && name == want) printf "%s", doc }
+  ' "$1"
+}
+
+# check_pod_extras: a service's hostAliases, podSecurityContext,
+# extraContainers, extraVolumes, and extraVolumeMounts render into its own
+# Deployment alone, after what the chart renders; empty, the default, they
+# render nothing.
+check_pod_extras() {
+  render_default "$tmp/extras-off.yaml"
+  grep -qE '^ *(hostAliases|securityContext):' "$tmp/extras-off.yaml" &&
+    fail "the default render has a hostAliases or pod securityContext"
+  for svc in chronicle herald keep lookout portcullis steward tower web; do
+    cat >"$tmp/extras-$svc.yaml" <<YAML
+$svc:
+  hostAliases:
+    - ip: 127.0.0.1
+      hostnames: [jwks.example]
+  podSecurityContext:
+    sysctls:
+      - name: net.ipv4.ip_unprivileged_port_start
+        value: "0"
+  extraContainers:
+    - name: sidecar-test
+      image: sidecar:test
+  extraVolumes:
+    - name: extra-test
+      configMap:
+        name: extra-test
+  extraVolumeMounts:
+    - name: extra-test
+      mountPath: /etc/extra-test
+YAML
+    render "$tmp/extras-on-$svc.yaml" -f "$tmp/extras-$svc.yaml"
+    deployment "$tmp/extras-on-$svc.yaml" "$svc" >"$tmp/dep-$svc.yaml"
+    for want in 'hostAliases:' 'ip: 127.0.0.1' '- jwks.example' 'securityContext:' '- name: net.ipv4.ip_unprivileged_port_start' \
+      'name: sidecar-test' 'image: sidecar:test' 'name: extra-test' 'mountPath: /etc/extra-test'; do
+      grep -qF -- "$want" "$tmp/dep-$svc.yaml" || fail "$svc's extras do not render '$want' into its Deployment"
+    done
+    # The service's own container comes first, the sidecar after it; the
+    # SPIFFE volume and mount stay, the extras after them.
+    awk '/^      containers:/ { c = 1 } c && /^        - / { print; exit }' "$tmp/dep-$svc.yaml" | grep -qx "        - name: $svc" ||
+      fail "$svc's own container is not the first after its extraContainers are set"
+    awk '/- name: spiffe/ { s = 1 } s && /name: extra-test/ { ok = 1 } END { exit !ok }' "$tmp/dep-$svc.yaml" ||
+      fail "$svc's extra volume or mount is not after the SPIFFE one"
+    # Only the service's own Deployment changes.
+    render_default "$tmp/extras-base.yaml"
+    other=herald
+    [ "$svc" = herald ] && other=tower
+    deployment "$tmp/extras-base.yaml" "$other" >"$tmp/base-other.yaml"
+    deployment "$tmp/extras-on-$svc.yaml" "$other" >"$tmp/on-other.yaml"
+    diff -u "$tmp/base-other.yaml" "$tmp/on-other.yaml" >/dev/null || fail "$svc's extras change $other's Deployment"
+  done
+  return 0
+}
+
+# check_pull_secret: an empty imagePullSecretName renders no imagePullSecrets
+# anywhere; a name renders it in every pod.
+check_pull_secret() {
+  render "$tmp/pull-none.yaml" --set imagePullSecretName=
+  grep -q 'imagePullSecrets' "$tmp/pull-none.yaml" && fail "an empty imagePullSecretName still renders imagePullSecrets"
+  render "$tmp/pull-name.yaml" --set imagePullSecretName=pull-test
+  # 8 Deployments, 2 CronJobs, the provisioning Job.
+  [ "$(grep -c -- '- name: pull-test' "$tmp/pull-name.yaml")" = 11 ] ||
+    fail "imagePullSecretName pull-test is not in each of the 11 pods"
+}
+
+# check_hook_inputs: the hook's ConfigMap and Secret are pre-install,pre-upgrade
+# hooks made before the database Job (-5) and the provisioning Job (0) that
+# read them, and removed once the event's hooks have succeeded.
+check_hook_inputs() {
+  for t in hook-configmap hook-secret; do
+    render "$tmp/$t.yaml" --show-only "templates/$t.yaml"
+    grep -q 'helm.sh/hook: pre-install,pre-upgrade' "$tmp/$t.yaml" || fail "$t is not a pre-install,pre-upgrade hook"
+    grep -q 'helm.sh/hook-weight: "-10"' "$tmp/$t.yaml" || fail "$t is not weighted before the Jobs that read it"
+    grep -q 'helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded' "$tmp/$t.yaml" ||
+      fail "$t is not replaced on each event and removed once its hooks succeed"
+  done
+}
+
 check_baseline
 check_old_values
 check_override
@@ -343,4 +430,7 @@ check_db_init_names
 check_cronjobs
 check_cronjobs_switch
 check_cronjobs_signet
+check_pod_extras
+check_pull_secret
+check_hook_inputs
 echo "render.test.sh: ok"

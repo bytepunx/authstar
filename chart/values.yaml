@@ -28,7 +28,9 @@ global:
     adminAddr: "signet.signet.svc.cluster.local:8444"
 
 # -- Secret (already existing in the target namespace) holding docker.io
-# pull credentials, referenced by every service's Deployment.
+# pull credentials, referenced by every service's Deployment, CronJob, and the
+# hook. Empty renders no imagePullSecrets, for a cluster whose images are
+# loaded into its nodes or pulled anonymously.
 imagePullSecretName: dockerhub-credentials
 
 # -- The release tag each image defaults to when its `image.tag` is empty:
@@ -160,6 +162,15 @@ databases:
 #                tower verifies its SVID against the SPIRE trust bundle
 #                from the Workload API (ADR 0113). Defaults below reproduce each service's
 #                currently-live env exactly.
+#   hostAliases, podSecurityContext, extraContainers, extraVolumes,
+#   extraVolumeMounts: passthroughs, each empty by default, rendered verbatim
+#                into the Deployment's pod (hostAliases; podSecurityContext as
+#                the pod's securityContext; extraContainers after the
+#                service's own container; extraVolumes after the SPIFFE
+#                volume) and into the service's own container
+#                (extraVolumeMounts). For a sidecar such as the integration
+#                harness's TLS front (integration/values/kluster.yaml); none
+#                reaches the CronJobs.
 #   config:      arbitrary map -- this service's plain config, pushed via
 #                the hook's PutServiceConfig call. Mirrors what this
 #                service's own signet bundle should contain per its own
@@ -214,6 +225,11 @@ chronicle:
     # (ADR 0113).
     - name: CHRONICLE_TOWER_BASE_URL
       value: "https://tower.authstar-platform.svc.cluster.local:8080"
+  hostAliases: []
+  podSecurityContext: {}
+  extraContainers: []
+  extraVolumes: []
+  extraVolumeMounts: []
   config: {}
   secrets: {}
 
@@ -235,6 +251,11 @@ herald:
   spiffe:
     socketValue: "unix:///run/spire/sockets/spire-agent.sock"
   extraEnv: []
+  hostAliases: []
+  podSecurityContext: {}
+  extraContainers: []
+  extraVolumes: []
+  extraVolumeMounts: []
   config: {}
   secrets: {}
   # Scheduled retention purge (ADR 0029): a CronJob on herald's image, service
@@ -265,6 +286,11 @@ keep:
   spiffe:
     socketValue: "unix:///run/spire/sockets/spire-agent.sock"
   extraEnv: []
+  hostAliases: []
+  podSecurityContext: {}
+  extraContainers: []
+  extraVolumes: []
+  extraVolumeMounts: []
   config: {}
   secrets: {}
   # Periodic plan-mapping pricing re-sync: a CronJob on keep's image, service
@@ -304,6 +330,11 @@ lookout:
         secretKeyRef:
           name: lookout-secrets
           key: RABBITMQ_URL
+  hostAliases: []
+  podSecurityContext: {}
+  extraContainers: []
+  extraVolumes: []
+  extraVolumeMounts: []
   config: {}
   secrets: {}
 
@@ -328,6 +359,11 @@ portcullis:
     # itself.
     socketValue: "/run/spire/sockets/spire-agent.sock"
   extraEnv: []
+  hostAliases: []
+  podSecurityContext: {}
+  extraContainers: []
+  extraVolumes: []
+  extraVolumeMounts: []
   config: {}
   secrets: {}
 
@@ -357,6 +393,11 @@ steward:
       value: "https://tower.authstar-platform.svc.cluster.local:8080"
     - name: HERALD_URL
       value: "http://herald.authstar-platform.svc.cluster.local:8080"
+  hostAliases: []
+  podSecurityContext: {}
+  extraContainers: []
+  extraVolumes: []
+  extraVolumeMounts: []
   config: {}
   secrets: {}
 
@@ -378,6 +419,11 @@ tower:
   spiffe:
     socketValue: "unix:///run/spire/sockets/spire-agent.sock"
   extraEnv: []
+  hostAliases: []
+  podSecurityContext: {}
+  extraContainers: []
+  extraVolumes: []
+  extraVolumeMounts: []
   config: {}
   secrets: {}
 
@@ -415,5 +461,10 @@ web:
       value: "x-forwarded-proto"
     - name: HOST_HEADER
       value: "x-forwarded-host"
+  hostAliases: []
+  podSecurityContext: {}
+  extraContainers: []
+  extraVolumes: []
+  extraVolumeMounts: []
   config: {}
   secrets: {}

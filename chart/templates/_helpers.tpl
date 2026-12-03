@@ -51,10 +51,12 @@ global.signet.adminAddr; fails naming the global key when both are empty.
 {{- required "global.signet.adminAddr is required (or hook.signetAdminAddr)" (default $global .Values.hook.signetAdminAddr) -}}
 {{- end -}}
 
-{{/* imagePullSecrets block, chart-wide. */}}
+{{/* imagePullSecrets block, chart-wide; none when imagePullSecretName is empty. */}}
 {{- define "authstar.imagePullSecrets" -}}
+{{- with .Values.imagePullSecretName -}}
 imagePullSecrets:
-  - name: {{ .Values.imagePullSecretName }}
+  - name: {{ . }}
+{{- end -}}
 {{- end -}}
 
 {{/*
@@ -128,4 +130,32 @@ existing `env:` list via nindent)
   csi:
     driver: csi.spiffe.io
     readOnly: true
+{{- end -}}
+
+{{/*
+A service's pod-level extras, each empty by default: hostAliases and
+podSecurityContext (rendered as the pod's securityContext), for a sidecar
+such as the integration harness's TLS front. Prints nothing when both are
+empty, so a template renders it inside `with`.
+Usage: {{ with include "authstar.podExtras" (list $ "<service>") }}{{ . | nindent 6 }}{{ end }}
+*/}}
+{{- define "authstar.podExtras" -}}
+{{- $svc := index (index . 0).Values (index . 1) -}}
+{{- $out := dict -}}
+{{- with $svc.hostAliases }}{{ $_ := set $out "hostAliases" . }}{{ end -}}
+{{- with $svc.podSecurityContext }}{{ $_ := set $out "securityContext" . }}{{ end -}}
+{{- if $out }}{{ toYaml $out }}{{ end -}}
+{{- end -}}
+
+{{/*
+A service's extra containers, volumes, or volume mounts of its own container:
+the raw list at .Values.<service>.<key> (extraContainers, extraVolumes, or
+extraVolumeMounts), empty by default. Prints nothing for an empty list.
+Usage: {{ with include "authstar.extraList" (list $ "<service>" "<key>") }}{{ . | nindent N }}{{ end }}
+*/}}
+{{- define "authstar.extraList" -}}
+{{- $svc := index (index . 0).Values (index . 1) -}}
+{{- with index $svc (index . 2) }}
+{{- toYaml . }}
+{{- end }}
 {{- end -}}

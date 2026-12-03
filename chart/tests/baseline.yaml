@@ -55,48 +55,6 @@ metadata:
   name: web
   namespace: authstar-platform
 ---
-# Source: authstar/templates/hook-secret.yaml
-# Secrets for all 8 services, templated straight from values.<service>.secrets
-# and mounted into the hook Job as a Secret volume (base64-at-rest, unlike a
-# ConfigMap) -- not a strong guarantee (see README's "Secrets in values.yaml"
-# section and Story 001's Notes: plaintext secret material still transits
-# `helm install`/`upgrade`'s process memory and the stored release object
-# either way), but strictly better than putting the same content in a
-# ConfigMap.
-apiVersion: v1
-kind: Secret
-metadata:
-  name: authstar-authstar-hook-secrets
-  namespace: authstar-platform
-  labels:
-    app.kubernetes.io/name: authstar
-    app.kubernetes.io/instance: authstar
-type: Opaque
-stringData:
-  secrets.json: |
-    
-    {"services":{"chronicle":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"chronicle"},"herald":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"herald"},"keep":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"keep"},"lookout":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"lookout"},"portcullis":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"portcullis"},"steward":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"steward"},"tower":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"tower"},"web":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"web"}}}
----
-# Source: authstar/templates/hook-configmap.yaml
-# Plain config for all 8 services, templated from values.<service>.config,
-# in the fixed order the hook itself also enforces (chronicle, herald, keep,
-# lookout, portcullis, steward, tower, web). Secrets are deliberately NOT
-# included here -- they're templated into templates/hook-secret.yaml
-# instead, so they never land in a ConfigMap (see Story 001's Notes on the
-# values-as-secret-store tradeoff this chart already accepts either way).
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: authstar-authstar-hook-config
-  namespace: authstar-platform
-  labels:
-    app.kubernetes.io/name: authstar
-    app.kubernetes.io/instance: authstar
-data:
-  config.json: |
-    
-    {"checks":{"rabbitmq":true},"policies":{"create":true,"releaseNamespace":"authstar-platform","signetNamespace":"authstar-platform","trustDomain":"bytepunx.com"},"services":{"chronicle":{"config":{},"signetNamespace":"authstar-platform","signetService":"chronicle"},"herald":{"config":{},"signetNamespace":"authstar-platform","signetService":"herald"},"keep":{"config":{},"signetNamespace":"authstar-platform","signetService":"keep"},"lookout":{"config":{},"signetNamespace":"authstar-platform","signetService":"lookout"},"portcullis":{"config":{},"signetNamespace":"authstar-platform","signetService":"portcullis"},"steward":{"config":{},"signetNamespace":"authstar-platform","signetService":"steward"},"tower":{"config":{},"signetNamespace":"authstar-platform","signetService":"tower"},"web":{"config":{},"signetNamespace":"authstar-platform","signetService":"web"}}}
----
 # Source: authstar/templates/chronicle/service.yaml
 apiVersion: v1
 kind: Service
@@ -930,6 +888,68 @@ spec:
               csi:
                 driver: csi.spiffe.io
                 readOnly: true
+---
+# Source: authstar/templates/hook-secret.yaml
+# Secrets for all 8 services, templated straight from values.<service>.secrets
+# and mounted into the hook Job as a Secret volume (base64-at-rest, unlike a
+# ConfigMap) -- not a strong guarantee (see README's "Secrets in values.yaml"
+# section and Story 001's Notes: plaintext secret material still transits
+# `helm install`/`upgrade`'s process memory and the stored release object
+# either way), but strictly better than putting the same content in a
+# ConfigMap.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: authstar-authstar-hook-secrets
+  namespace: authstar-platform
+  labels:
+    app.kubernetes.io/name: authstar
+    app.kubernetes.io/instance: authstar
+  # A hook, made before the provisioning Job (weight 0) and the database Job
+  # (-5) that read it: as an ordinary resource it would not exist yet when the
+  # pre-install Job mounts it, and on an upgrade the Job would read the
+  # previous release's. Helm deletes hook-succeeded hooks only once every hook
+  # of the event has succeeded, so the Job reads it first, and the
+  # secrets do not stay in the namespace after a good install.
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-10"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+type: Opaque
+stringData:
+  secrets.json: |
+    
+    {"services":{"chronicle":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"chronicle"},"herald":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"herald"},"keep":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"keep"},"lookout":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"lookout"},"portcullis":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"portcullis"},"steward":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"steward"},"tower":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"tower"},"web":{"secrets":{},"signetNamespace":"authstar-platform","signetService":"web"}}}
+---
+# Source: authstar/templates/hook-configmap.yaml
+# Plain config for all 8 services, templated from values.<service>.config,
+# in the fixed order the hook itself also enforces (chronicle, herald, keep,
+# lookout, portcullis, steward, tower, web). Secrets are deliberately NOT
+# included here -- they're templated into templates/hook-secret.yaml
+# instead, so they never land in a ConfigMap (see Story 001's Notes on the
+# values-as-secret-store tradeoff this chart already accepts either way).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authstar-authstar-hook-config
+  namespace: authstar-platform
+  labels:
+    app.kubernetes.io/name: authstar
+    app.kubernetes.io/instance: authstar
+  # A hook, made before the provisioning Job (weight 0) and the database Job
+  # (-5) that read it: as an ordinary resource it would not exist yet when the
+  # pre-install Job mounts it, and on an upgrade the Job would read the
+  # previous release's. Helm deletes hook-succeeded hooks only once every hook
+  # of the event has succeeded, so the Job reads it first, and the
+  # values do not stay in the namespace after a good install.
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-10"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+data:
+  config.json: |
+    
+    {"checks":{"rabbitmq":true},"policies":{"create":true,"releaseNamespace":"authstar-platform","signetNamespace":"authstar-platform","trustDomain":"bytepunx.com"},"services":{"chronicle":{"config":{},"signetNamespace":"authstar-platform","signetService":"chronicle"},"herald":{"config":{},"signetNamespace":"authstar-platform","signetService":"herald"},"keep":{"config":{},"signetNamespace":"authstar-platform","signetService":"keep"},"lookout":{"config":{},"signetNamespace":"authstar-platform","signetService":"lookout"},"portcullis":{"config":{},"signetNamespace":"authstar-platform","signetService":"portcullis"},"steward":{"config":{},"signetNamespace":"authstar-platform","signetService":"steward"},"tower":{"config":{},"signetNamespace":"authstar-platform","signetService":"tower"},"web":{"config":{},"signetNamespace":"authstar-platform","signetService":"web"}}}
 ---
 # Source: authstar/templates/db-init-job.yaml
 apiVersion: batch/v1

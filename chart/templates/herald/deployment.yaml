@@ -19,6 +19,9 @@ spec:
         app: herald
     spec:
       serviceAccountName: herald
+      {{- with include "authstar.podExtras" (list $ "herald") }}
+      {{- . | nindent 6 }}
+      {{- end }}
       {{- include "authstar.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: herald
@@ -42,5 +45,14 @@ spec:
             {{- include "authstar.extraEnv" .Values.herald.extraEnv | nindent 12 }}
           volumeMounts:
             {{- include "authstar.spiffeVolumeMount" . | nindent 12 }}
+            {{- with include "authstar.extraList" (list $ "herald" "extraVolumeMounts") }}
+            {{- . | nindent 12 }}
+            {{- end }}
+        {{- with include "authstar.extraList" (list $ "herald" "extraContainers") }}
+        {{- . | nindent 8 }}
+        {{- end }}
       volumes:
         {{- include "authstar.spiffeVolume" . | nindent 8 }}
+        {{- with include "authstar.extraList" (list $ "herald" "extraVolumes") }}
+        {{- . | nindent 8 }}
+        {{- end }}

@@ -6,8 +6,9 @@
 # config keys and secret names scripts/kluster-signet-push.mjs's dry run lists
 # for a push of the same state, with the namespace's own hosts, databases,
 # RabbitMQ URL, and operator tokens; that every authstar image carries the tag;
-# that the database Job names the prefixed databases; and that a second run
-# keeps every secret value. Needs sh, node, and helm; no cluster.
+# that the database Job names the prefixed databases; that the workloads run
+# the harness's TLS front, the namespace's hosts, and no pull Secret; and that a
+# second run keeps every secret value. Needs sh, node, and helm; no cluster.
 #   kluster-chart-values.test.sh
 # Prints one line per case and exits non-zero when any fails.
 set -eu
@@ -27,6 +28,17 @@ tag=test-tag-0071
 # ConfigMap or Secret holds under <key> (config.json or secrets.json).
 hook_json() {
   awk -v key="  $2: |" '$0 == key { want = 1; next } want && NF { print; exit }' "$1" | sed 's/^[[:space:]]*//'
+}
+
+# deployment <render> <name> prints the Deployment of that name in a render.
+deployment() {
+  awk -v want="$2" '
+    /^---/ { if (kind == "Deployment" && name == want) printf "%s", doc; doc = ""; kind = ""; name = ""; next }
+    { doc = doc $0 "\n" }
+    /^kind: / { kind = $2 }
+    /^  name: / && name == "" { name = $2 }
+    END { if (kind == "Deployment" && name == want) printf "%s", doc }
+  ' "$1"
 }
 
 # check_namespace <namespace> <prefix> runs every case for one namespace.
@@ -114,6 +126,32 @@ EOF
   [ "$count" -ge 9 ] || fail "$count authstar images, want the eight services and the hook at least"
   grep -q "value: \"${prefix}tower ${prefix}keep ${prefix}herald\"" "$work/render.yaml" || fail "the database Job does not name ${prefix}tower ${prefix}keep ${prefix}herald"
   grep -q "value: \"${prefix}chronicle\"" "$work/render.yaml" || fail "the database Job does not name ${prefix}chronicle"
+  [ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+  case_name="$ns: the workloads run what the harness manifests run: TLS front, the namespace's hosts, no pull Secret"
+  grep -q 'imagePullSecrets' "$work/render.yaml" && fail "the render names imagePullSecrets; the kluster has no pull Secret"
+  grep -n 'authstar-platform' "$work/render.yaml" && fail "the render still names authstar-platform"
+  grep -nE 'chronicle-secrets|lookout-secrets' "$work/render.yaml" && fail "the render reads a Secret the kluster lacks"
+  for svc in chronicle keep web; do
+    deployment "$work/render.yaml" "$svc" > "$work/dep.yaml"
+    for want in 'name: tls-front' "image: docker.io/bytepunx/authstar-$svc:$tag" '- authstar.acme.authstar.app' \
+      'name: net.ipv4.ip_unprivileged_port_start' 'name: chronicle-tls-front' 'secretName: authstar-tls' \
+      'mountPath: /etc/authstar-tls-ca' 'mountPath: /etc/tls-front' 'value: /etc/authstar-tls-ca/ca.crt'; do
+      grep -qF -- "$want" "$work/dep.yaml" || fail "$svc's Deployment lacks '$want'"
+    done
+  done
+  for svc in herald lookout portcullis steward tower; do
+    deployment "$work/render.yaml" "$svc" | grep -q 'tls-front' && fail "$svc runs a TLS front; only chronicle, keep, and web do"
+  done
+  deployment "$work/render.yaml" steward > "$work/dep.yaml"
+  for want in "https://tower.$ns.svc.cluster.local:8080" "http://herald.$ns.svc.cluster.local:8080"; do
+    grep -qF "$want" "$work/dep.yaml" || fail "steward's env does not name $want"
+  done
+  deployment "$work/render.yaml" web > "$work/dep.yaml"
+  for want in "https://tower.$ns.svc.cluster.local:8080" "http://keep.$ns.svc.cluster.local:8080" \
+    "http://chronicle.$ns.svc.cluster.local:3000"; do
+    grep -qF "$want" "$work/dep.yaml" || fail "web's env does not name $want"
+  done
   [ "$failed" -eq 0 ] && echo "ok   $case_name"
 
   case_name="$ns: a second run keeps every secret value"

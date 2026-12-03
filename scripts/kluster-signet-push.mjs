@@ -33,9 +33,11 @@
 // KLUSTER_SIGNET_OUTPUT=<file> pushes nothing and writes, instead, the chart's
 // values for the namespace to <file>, for scripts/kluster-chart-values.sh: the
 // same configs and secrets, as each service's `config` and `secrets`, with
-// global.signet.namespace, the prefixed databases, and every image's tag
-// FLAI_KLUSTER_TAG, so the chart's hook writes what a push writes. The file
-// holds the secrets: it is made mode 0600 and never printed.
+// global.signet.namespace, the prefixed databases, every image's tag
+// FLAI_KLUSTER_TAG, each service's extraEnv with the namespace's hosts, and the
+// TLS front sidecar, so the chart's hook writes what a push writes and the
+// workloads run what the harness manifests run. The file holds the secrets: it
+// is made mode 0600 and never printed.
 import { execFileSync } from 'node:child_process'
 import { generateKeyPairSync, randomBytes } from 'node:crypto'
 import { chmodSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -227,6 +229,65 @@ async function push(secrets, configs) {
   client.close()
 }
 
+// Each service's extraEnv in the namespace, as integration/manifests/1[0-7]-*.yaml
+// set it beside the SIGNET_* and SPIFFE_* variables the chart renders itself: it
+// replaces the chart's defaults, which name the authstar-platform namespace and
+// Secrets the kluster lacks (chronicle-secrets, lookout-secrets). The services
+// read the rest from their signet bundles. NODE_EXTRA_CA_CERTS trusts the
+// harness CA that signed the TLS front's cert for the tenant's JWKS host.
+const harnessCa = { name: 'NODE_EXTRA_CA_CERTS', value: '/etc/authstar-tls-ca/ca.crt' }
+function harnessEnv() {
+  const host = (svc) => `${svc}.${ns}.svc.cluster.local`
+  return {
+    chronicle: [harnessCa],
+    herald: [],
+    keep: [harnessCa],
+    lookout: [],
+    portcullis: [],
+    steward: [
+      { name: 'TOWER_URL', value: `https://${host('tower')}:8080` },
+      { name: 'HERALD_URL', value: `http://${host('herald')}:8080` },
+    ],
+    tower: [],
+    web: [
+      { name: 'TOWER_BASE_URL', value: `https://${host('tower')}:8080` },
+      { name: 'KEEP_BASE_URL', value: `http://${host('keep')}:8080` },
+      { name: 'CHRONICLE_BASE_URL', value: `http://${host('chronicle')}:3000` },
+      { name: 'INTERNAL_JWT_JWKS_URL', value: 'https://authstar.acme.authstar.app/.well-known/jwks.json' },
+      { name: 'PUBLIC_TOWER_BASE_URL', value: 'http://localhost:8080' },
+      { name: 'HOST_HEADER', value: 'x-forwarded-host' },
+      { name: 'PROTOCOL_HEADER', value: 'x-forwarded-proto' },
+      harnessCa,
+    ],
+  }
+}
+
+// The services that verify the tenant's internal JWT against its JWKS at the
+// fixed https://authstar.acme.authstar.app/ (S-0017, I-0007): each runs the TLS
+// front sidecar, integration/scripts/chronicle-tls-front.mjs from ConfigMap
+// chronicle-tls-front, on its own image (D-0019: no new image). Its pod's
+// hostAliases, sysctl, and volumes are static, in integration/values/kluster.yaml;
+// the sidecar is here because its image carries the deploy's tag.
+const tlsFrontServices = ['chronicle', 'keep', 'web']
+function tlsFront(svc, tag) {
+  return {
+    name: 'tls-front',
+    image: `docker.io/bytepunx/authstar-${svc}:${tag}`,
+    imagePullPolicy: 'IfNotPresent',
+    command: ['node', '/etc/tls-front/front.mjs'],
+    env: [{ name: 'TLS_FRONT_UPSTREAM', value: 'http://portcullis:3710' }],
+    readinessProbe: {
+      exec: { command: ['node', '-e', "require('node:net').connect(443, '127.0.0.1').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"] },
+      initialDelaySeconds: 2,
+      periodSeconds: 10,
+    },
+    volumeMounts: [
+      { name: 'tls-front', mountPath: '/etc/tls-front', readOnly: true },
+      { name: 'authstar-tls', mountPath: '/etc/authstar-tls', readOnly: true },
+    ],
+  }
+}
+
 // YAML for the chart's values: each scalar and map as JSON, which is YAML's
 // flow style, and each service's config as its file's own YAML, indented under
 // `config:`, so its comments and layout reach the values unchanged.
@@ -248,8 +309,11 @@ function chartValues(secrets, configs) {
     '  image:',
     `    tag: ${json(tag)}`,
   ]
+  const extraEnv = harnessEnv()
   for (const svc of Object.keys(configs)) {
-    lines.push(`${svc}:`, '  image:', `    tag: ${json(tag)}`, `  secrets: ${json(secrets[svc] ?? {})}`, '  config:')
+    lines.push(`${svc}:`, '  image:', `    tag: ${json(tag)}`, `  extraEnv: ${json(extraEnv[svc] ?? [])}`)
+    if (tlsFrontServices.includes(svc)) lines.push(`  extraContainers: ${json([tlsFront(svc, tag)])}`)
+    lines.push(`  secrets: ${json(secrets[svc] ?? {})}`, '  config:')
     for (const line of configs[svc].replace(/\n*$/, '').split('\n')) lines.push(line === '' ? '' : `    ${line}`)
   }
   return lines.join('\n') + '\n'

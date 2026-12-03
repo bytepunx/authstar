@@ -269,7 +269,7 @@ install already uses.
 
 | Key | Type | Description |
 | --- | --- | --- |
-| `imagePullSecretName` | string | Name of an already-existing image pull Secret, referenced by every service's Deployment. |
+| `imagePullSecretName` | string | Name of an already-existing image pull Secret, referenced by every service's Deployment, the CronJobs, and the hook. Empty renders no `imagePullSecrets`, for a cluster whose nodes hold the images already. |
 | `imageTags.<name>` | string | The release tag each image defaults to (`<name>` a service or `hook`), stamped at package time with the newest `<name>/vX.Y.Z` tag. Used when that image's `.tag` is empty. |
 
 ### `global.*` -- signet's coordinates, set once
@@ -325,6 +325,8 @@ See [Database Job](#database-job-pre-install--pre-upgrade) for what it does.
 | `<service>.resources` | object | Requests/limits. |
 | `<service>.spiffe.socketValue` | string | Rendered as the SPIFFE Workload API socket env var, and mounts the `csi.spiffe.io` volume every service needs to dial signet's workload port. The env var name differs by service: `SPIFFE_SOCKET` (bare path) for portcullis, `SPIFFE_ENDPOINT_SOCKET` (`unix://`-prefixed URI) for the seven Node services -- see each `templates/<service>/deployment.yaml`. |
 | `<service>.extraEnv` | list of `{name, value}` / `{name, valueFrom}` | Passthrough, merged verbatim into the container's `env`. This is where each service's inter-service URLs (`TOWER_URL`, `HERALD_URL`, `KEEP_BASE_URL`, ...) and chronicle/lookout's ClickHouse/RabbitMQ `secretKeyRef`-sourced credentials live -- kept as the Env-Only Mode fallback (ADR 0102: signet unconditionally overrides env once Signet-Configured Mode is active, so these become inert rather than conflicting once the hook has provisioned a real bundle). Defaults reproduce each service's currently-live env exactly -- override only what you need to change. |
+| `<service>.hostAliases` / `.podSecurityContext` | list / object | Empty by default. Rendered into the service's pod as `hostAliases` and `securityContext`, for a sidecar such as the integration harness's TLS front (`integration/values/kluster.yaml`). |
+| `<service>.extraContainers` / `.extraVolumes` / `.extraVolumeMounts` | list | Empty by default. Rendered verbatim after the service's own container, after the SPIFFE volume, and after the SPIFFE mount of the service's own container. The CronJobs take none of them. |
 | `<service>.config` | map | This service's plain config, pushed via the hook's `PutServiceConfig` call. Mirrors what this service's own signet bundle should contain per its own stories. |
 | `<service>.secrets` | map | Same, for secret fields, pushed via the hook's `SyncBundle` call. |
 
@@ -378,6 +380,13 @@ becomes a real operational concern for your deployment.
 The `templates/hook-job.yaml` Job is annotated
 `helm.sh/hook: pre-install,pre-upgrade` and runs before Helm applies any of
 the eight services' own `Deployment`/`Service`/`ServiceAccount` resources.
+The ConfigMap and Secret it reads (`templates/hook-configmap.yaml`,
+`templates/hook-secret.yaml`) are hooks of the same events with weight
+`-10`, so they exist, with this release's values, before the database Job
+(`-5`) and this Job (`0`) start. Their delete policy,
+`before-hook-creation,hook-succeeded`, replaces them on each event and
+removes them once every hook of the event has succeeded, so the services'
+secrets do not stay in the namespace after a good install.
 `helm.sh/hook-failure-policy` is left unset (Helm's default): a failed hook
 fails the whole release with no custom recovery path.
 

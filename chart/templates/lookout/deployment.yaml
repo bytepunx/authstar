@@ -21,6 +21,9 @@ spec:
         app: lookout
     spec:
       serviceAccountName: lookout
+      {{- with include "authstar.podExtras" (list $ "lookout") }}
+      {{- . | nindent 6 }}
+      {{- end }}
       {{- include "authstar.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: lookout
@@ -42,5 +45,14 @@ spec:
             {{- include "authstar.extraEnv" .Values.lookout.extraEnv | nindent 12 }}
           volumeMounts:
             {{- include "authstar.spiffeVolumeMount" . | nindent 12 }}
+            {{- with include "authstar.extraList" (list $ "lookout" "extraVolumeMounts") }}
+            {{- . | nindent 12 }}
+            {{- end }}
+        {{- with include "authstar.extraList" (list $ "lookout" "extraContainers") }}
+        {{- . | nindent 8 }}
+        {{- end }}
       volumes:
         {{- include "authstar.spiffeVolume" . | nindent 8 }}
+        {{- with include "authstar.extraList" (list $ "lookout" "extraVolumes") }}
+        {{- . | nindent 8 }}
+        {{- end }}

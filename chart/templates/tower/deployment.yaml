@@ -23,6 +23,9 @@ spec:
         app: tower
     spec:
       serviceAccountName: tower
+      {{- with include "authstar.podExtras" (list $ "tower") }}
+      {{- . | nindent 6 }}
+      {{- end }}
       {{- include "authstar.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: tower
@@ -80,5 +83,14 @@ spec:
             {{- include "authstar.extraEnv" .Values.tower.extraEnv | nindent 12 }}
           volumeMounts:
             {{- include "authstar.spiffeVolumeMount" . | nindent 12 }}
+            {{- with include "authstar.extraList" (list $ "tower" "extraVolumeMounts") }}
+            {{- . | nindent 12 }}
+            {{- end }}
+        {{- with include "authstar.extraList" (list $ "tower" "extraContainers") }}
+        {{- . | nindent 8 }}
+        {{- end }}
       volumes:
         {{- include "authstar.spiffeVolume" . | nindent 8 }}
+        {{- with include "authstar.extraList" (list $ "tower" "extraVolumes") }}
+        {{- . | nindent 8 }}
+        {{- end }}

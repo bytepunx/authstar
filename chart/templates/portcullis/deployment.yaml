@@ -22,6 +22,9 @@ spec:
         app: portcullis
     spec:
       serviceAccountName: portcullis
+      {{- with include "authstar.podExtras" (list $ "portcullis") }}
+      {{- . | nindent 6 }}
+      {{- end }}
       {{- include "authstar.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: portcullis
@@ -45,5 +48,14 @@ spec:
             {{- include "authstar.extraEnv" .Values.portcullis.extraEnv | nindent 12 }}
           volumeMounts:
             {{- include "authstar.spiffeVolumeMount" . | nindent 12 }}
+            {{- with include "authstar.extraList" (list $ "portcullis" "extraVolumeMounts") }}
+            {{- . | nindent 12 }}
+            {{- end }}
+        {{- with include "authstar.extraList" (list $ "portcullis" "extraContainers") }}
+        {{- . | nindent 8 }}
+        {{- end }}
       volumes:
         {{- include "authstar.spiffeVolume" . | nindent 8 }}
+        {{- with include "authstar.extraList" (list $ "portcullis" "extraVolumes") }}
+        {{- . | nindent 8 }}
+        {{- end }}

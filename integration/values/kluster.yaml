@@ -19,6 +19,10 @@ global:
     # the workload port, as the harness manifests set it.
     adminAddr: signet.signet.svc.cluster.local:8443
 
+# flai kluster deploy imports every image into the cluster's nodes, so no pod
+# pulls one and the kluster has no pull Secret.
+imagePullSecretName: ""
+
 hook:
   image:
     # The repository scripts/kluster-build.sh hook builds and imports.
@@ -49,11 +53,51 @@ databases:
 
 # Each service's image as scripts/kluster-build.sh tags it and flai kluster
 # deploy imports it into the cluster, so none is pulled; the tag is the
-# deploy's FLAI_KLUSTER_TAG, from kluster-chart-values.sh.
+# deploy's FLAI_KLUSTER_TAG, from kluster-chart-values.sh. Each service's
+# extraEnv is there too, with the namespace's hosts, replacing the chart's
+# defaults, which name authstar-platform and Secrets the kluster lacks.
 chronicle:
   image:
     repository: docker.io/bytepunx/authstar-chronicle
     pullPolicy: IfNotPresent
+  # The TLS front's pod (S-0017): the tenant's JWKS host resolves to the
+  # tls-front sidecar on 127.0.0.1:443, which the non-root node user may bind
+  # by this sysctl; it serves the cert in Secret authstar-tls (made by the
+  # deploy from the harness CA) with the script in ConfigMap chronicle-tls-front
+  # (made by the deploy from integration/scripts/chronicle-tls-front.mjs), and
+  # the service trusts the CA, mounted here, through NODE_EXTRA_CA_CERTS. The
+  # sidecar itself and the env are per namespace, in kluster-chart-values.sh's
+  # file, since the sidecar runs the service's own image at the deploy's tag.
+  hostAliases: &tlsFrontHostAliases
+    - ip: 127.0.0.1
+      hostnames:
+        - authstar.acme.authstar.app
+  podSecurityContext: &tlsFrontPodSecurityContext
+    sysctls:
+      - name: net.ipv4.ip_unprivileged_port_start
+        value: "0"
+  extraVolumes: &tlsFrontVolumes
+    - name: tls-front
+      configMap:
+        name: chronicle-tls-front
+    - name: authstar-tls
+      secret:
+        secretName: authstar-tls
+        items:
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
+    - name: authstar-tls-ca
+      secret:
+        secretName: authstar-tls
+        items:
+          - key: ca.crt
+            path: ca.crt
+  extraVolumeMounts: &tlsFrontVolumeMounts
+    - name: authstar-tls-ca
+      mountPath: /etc/authstar-tls-ca
+      readOnly: true
 herald:
   image:
     repository: docker.io/bytepunx/authstar-herald
@@ -62,6 +106,11 @@ keep:
   image:
     repository: docker.io/bytepunx/authstar-keep
     pullPolicy: IfNotPresent
+  # The TLS front's pod, as chronicle's above.
+  hostAliases: *tlsFrontHostAliases
+  podSecurityContext: *tlsFrontPodSecurityContext
+  extraVolumes: *tlsFrontVolumes
+  extraVolumeMounts: *tlsFrontVolumeMounts
 lookout:
   image:
     repository: docker.io/bytepunx/authstar-lookout
@@ -82,3 +131,8 @@ web:
   image:
     repository: docker.io/bytepunx/authstar-web
     pullPolicy: IfNotPresent
+  # The TLS front's pod, as chronicle's above.
+  hostAliases: *tlsFrontHostAliases
+  podSecurityContext: *tlsFrontPodSecurityContext
+  extraVolumes: *tlsFrontVolumes
+  extraVolumeMounts: *tlsFrontVolumeMounts

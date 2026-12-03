@@ -24,6 +24,9 @@ spec:
         app: chronicle
     spec:
       serviceAccountName: chronicle
+      {{- with include "authstar.podExtras" (list $ "chronicle") }}
+      {{- . | nindent 6 }}
+      {{- end }}
       {{- include "authstar.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: chronicle
@@ -45,5 +48,14 @@ spec:
             {{- include "authstar.extraEnv" .Values.chronicle.extraEnv | nindent 12 }}
           volumeMounts:
             {{- include "authstar.spiffeVolumeMount" . | nindent 12 }}
+            {{- with include "authstar.extraList" (list $ "chronicle" "extraVolumeMounts") }}
+            {{- . | nindent 12 }}
+            {{- end }}
+        {{- with include "authstar.extraList" (list $ "chronicle" "extraContainers") }}
+        {{- . | nindent 8 }}
+        {{- end }}
       volumes:
         {{- include "authstar.spiffeVolume" . | nindent 8 }}
+        {{- with include "authstar.extraList" (list $ "chronicle" "extraVolumes") }}
+        {{- . | nindent 8 }}
+        {{- end }}

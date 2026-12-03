@@ -23,6 +23,9 @@ spec:
         app: steward
     spec:
       serviceAccountName: steward
+      {{- with include "authstar.podExtras" (list $ "steward") }}
+      {{- . | nindent 6 }}
+      {{- end }}
       {{- include "authstar.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: steward
@@ -44,5 +47,14 @@ spec:
             {{- include "authstar.extraEnv" .Values.steward.extraEnv | nindent 12 }}
           volumeMounts:
             {{- include "authstar.spiffeVolumeMount" . | nindent 12 }}
+            {{- with include "authstar.extraList" (list $ "steward" "extraVolumeMounts") }}
+            {{- . | nindent 12 }}
+            {{- end }}
+        {{- with include "authstar.extraList" (list $ "steward" "extraContainers") }}
+        {{- . | nindent 8 }}
+        {{- end }}
       volumes:
         {{- include "authstar.spiffeVolume" . | nindent 8 }}
+        {{- with include "authstar.extraList" (list $ "steward" "extraVolumes") }}
+        {{- . | nindent 8 }}
+        {{- end }}
