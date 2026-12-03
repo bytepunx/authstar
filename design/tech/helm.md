@@ -1,6 +1,6 @@
 ---
 title: Helm
-updated: 2026-12-02
+updated: 2026-12-03
 status: active
 topics: [helm]
 ---
@@ -24,6 +24,10 @@ Helm 3 renders, packages, and publishes the `authstar` chart in `chart/`, which 
 - `.github/workflows/release-chart.yml`: on a `chart/vX.Y.Z` tag, runs the package script, `helm registry login` to Docker Hub, and `helm push` to `oci://registry-1.docker.io/bytepunx`.
 - `scripts/chart-package.test.sh`: packages a scratch repository's chart and renders it with `helm template`. The `scripts` test tier runs it, so `flai test` and the close-out need `helm` on `PATH`.
 - `chart/tests/render.test.sh`: runs `helm template` of the chart and compares the render with `chart/tests/baseline.yaml`. The `chart` test tier in `system-flow.yaml` runs it. The script exits 2, naming `helm`, when it is missing.
+- `scripts/kluster-deploy.sh`: the kluster harness installs the chart into each namespace with `helm upgrade --install authstar chart --wait`, over `integration/values/kluster.yaml` and the namespace's values ([integration/README.md](../../integration/README.md)). So the golden path runs against the artifact a consumer installs.
+- `scripts/kluster-teardown.sh`: runs `helm uninstall` of a story namespace's release before it removes what the deploy made outside the namespace.
+- `scripts/kluster-chart-values.test.sh`: renders the chart with `helm template` over the kluster's values for a story namespace and the default one. The `scripts` test tier runs it.
+- The kluster deploy and teardown need `helm` on `PATH` of the host flai runs them on; a dry run does not.
 - `helm lint chart` checks the chart by hand.
 
 ## Why

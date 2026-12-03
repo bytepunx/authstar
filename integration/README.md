@@ -119,11 +119,48 @@ config/authstar/<service>.yaml
 
 | Step | Script | What it does |
 |------|--------|--------------|
-| Build, one per service | [`scripts/kluster-build.sh`](../scripts/kluster-build.sh) | Builds `docker.io/bytepunx/authstar-<service>:$FLAI_KLUSTER_TAG`. flai then loads it into the cluster's nodes. A build that fails on a transient registry failure, such as Docker Hub's token endpoint dropping the connection while a base image loads, runs again a bounded number of times; any other failure fails at once (see [`scripts/README.md`](../scripts/README.md) for its variables) |
-| Deploy | [`scripts/kluster-deploy.sh`](../scripts/kluster-deploy.sh) | Applies the namespace and `manifests/admin-rbac.yaml`, then makes the namespace's own settings: a RabbitMQ vhost and user named after the namespace, and Postgres databases `<prefix>tower`, `<prefix>keep`, `<prefix>herald` plus ClickHouse `<prefix>chronicle`. It seeds signet bundles under the signet namespace of the same name, with fresh keys and operator tokens, and the four ADR 0103 policies. It makes ConfigMap `ws-echo` from `scripts/ws-echo-upstream.mjs`, applies `manifests/1[0-8]-*.yaml`, renamed into the namespace and tag, and waits for the eight services' rollouts and `ws-echo`'s. Because the fresh keys change the bundles, a redeploy over running services restarts tower, keep, herald, chronicle, and portcullis under signet's restart lock after their rollouts have passed (I-0040). So it marks those five before seeding and waits for their restarts last, as the golden path does (see "Waiting for the restarts the golden path sets off") |
-| Teardown | [`scripts/kluster-teardown.sh`](../scripts/kluster-teardown.sh) | Removes the vhost, user, databases, policies, and the namespace's signet bundles, the last through [`scripts/kluster-signet-remove.mjs`](../scripts/kluster-signet-remove.mjs); flai then deletes the namespace. A second run passes. It keeps a report of what each step found and removed, and the outcome, in the main checkout's `.flai-cache/kluster/teardowns/` |
+| Build, one per component | [`scripts/kluster-build.sh`](../scripts/kluster-build.sh) | Builds `docker.io/bytepunx/authstar-<service>:$FLAI_KLUSTER_TAG` for each of the eight services, and `docker.io/bytepunx/authstar-chart-hook` from `chart/hook` for the `hook` component, under the same tag. flai then loads them into the cluster's nodes. A build that fails on a transient registry failure, such as Docker Hub's token endpoint dropping the connection while a base image loads, runs again a bounded number of times; any other failure fails at once (see [`scripts/README.md`](../scripts/README.md) for its variables) |
+| Deploy | [`scripts/kluster-deploy.sh`](../scripts/kluster-deploy.sh) | Installs the chart, `chart/`, as Helm release `authstar` in the namespace, the artifact a consumer installs. See "How the kluster deploy installs the chart" below |
+| Teardown | [`scripts/kluster-teardown.sh`](../scripts/kluster-teardown.sh) | Uninstalls the namespace's `authstar` release first, when it has one, so its workloads go with it. Then it removes the vhost, user, databases, policies, and the namespace's signet bundles, the last through [`scripts/kluster-signet-remove.mjs`](../scripts/kluster-signet-remove.mjs); flai then deletes the namespace, and the chart's hook Jobs with it. A second run passes. It keeps a report of what each step found and removed, and the outcome, in the main checkout's `.flai-cache/kluster/teardowns/` |
 
-A story's namespace is its ID in lower case, `s-0019`, with prefix `s0019_`. The default namespace `authstar` has no prefix, so main keeps the profile's names. Its deploy first removes the Deployments and CronJobs the profile made from `latest`. The deploy keeps the namespace's operator tokens, for the golden path, in `.flai-cache/kluster/state/<namespace>/tokens.env`.
+A story's namespace is its ID in lower case, `s-0019`, with prefix `s0019_`. The default namespace `authstar` has no prefix, so main keeps the profile's names. The deploy keeps the namespace's operator tokens, for the golden path, in `.flai-cache/kluster/state/<namespace>/tokens.env`.
+
+### How the kluster deploy installs the chart
+
+The deploy runs `helm upgrade --install authstar chart --namespace <namespace> --wait` with two values files. The second wins where they overlap.
+
+| Values file | Written by | Holds |
+|-------------|------------|-------|
+| [`values/kluster.yaml`](values/kluster.yaml) | the repository; no secret | What every namespace shares: the trust domain, signet's addresses (the services on the workload port, the hook on the admin port), the Secrets the deploy makes for the hook's token and the database admin, the imported images' repositories, an empty `imagePullSecretName`, and the fixed parts of the TLS front |
+| `.flai-cache/kluster/state/<namespace>/chart-values.yaml` | [`scripts/kluster-chart-values.sh`](../scripts/kluster-chart-values.sh), each deploy; mode 0600, never committed or printed | The namespace's own: `global.signet.namespace`, every image's tag `$FLAI_KLUSTER_TAG`, the prefixed databases, each service's `config` and `secrets` as [`scripts/kluster-signet-push.mjs`](../scripts/kluster-signet-push.mjs) builds them, the TLS front sidecar's image, and each service's env with the namespace's hosts |
+
+The chart's own Jobs do what the deploy used to do itself:
+
+- Its database Job makes `<prefix>tower`, `<prefix>keep`, `<prefix>herald` on Postgres and `<prefix>chronicle` on ClickHouse.
+- Its signet hook writes each service's config and secrets into the signet namespace of the same name, and makes ADR-0103's four policy grants.
+
+The deploy still does, in order:
+
+1. It runs `scripts/check-harness-tower-urls.sh` (I-0006).
+2. It applies the Namespace alone, since the chart makes the service accounts, and `manifests/admin-rbac.yaml`.
+3. It deletes the eight services' Deployments, Services, and ServiceAccounts, and the two CronJobs, that release `authstar` does not own. A manifest deploy or kluster's profile left them, and Helm will not install over an object it does not own. In the default namespace this removes the profile's services, made from `latest`.
+4. It makes the namespace's RabbitMQ vhost and user. The chart names them a prerequisite and only checks them ([ADR-0119](../design/adrs/0119-the-chart-provisions-no-rabbitmq-vhost-or-users-they-are-an-install.md)).
+5. It makes Secret `authstar-database-admin` from the shared Postgres and ClickHouse admin credentials, and Secret `authstar-hook-signet-token` from a fresh signet-admin token. Neither value is printed.
+6. It writes the namespace's chart values.
+7. It makes Secret `authstar-tls` from the harness CA, ConfigMap `chronicle-tls-front` from [`scripts/chronicle-tls-front.mjs`](scripts/chronicle-tls-front.mjs), and ConfigMap `ws-echo` from `scripts/ws-echo-upstream.mjs`.
+8. It marks tower, keep, herald, chronicle, and portcullis, then runs helm.
+9. It applies `manifests/18-ws-echo.yaml`, the harness's own echo upstream, and waits for the eight services' rollouts and `ws-echo`'s.
+10. It waits for the restarts the hook set off. The hook replaces the five services' bundles with the namespace's keys, so a redeploy over running services restarts them under signet's restart lock after helm's wait has passed (I-0040). The waits are the golden path's (see "Waiting for the restarts the golden path sets off").
+
+The deploy keeps the namespace's operator tokens, for the golden path, in `.flai-cache/kluster/state/<namespace>/tokens.env`, and its fresh keys in `signet-secrets.json` beside it, so a redeploy writes the same ones.
+
+What the harness needs and a consumer's install does not stays in the harness's values, not in the chart's defaults:
+
+| Setting | Why it stays in the harness |
+|---------|-----------------------------|
+| The TLS front on chronicle, keep, and web: `extraContainers`, `extraVolumes`, `extraVolumeMounts`, `hostAliases`, `podSecurityContext`, and `NODE_EXTRA_CA_CERTS` | It serves the tenant's JWKS host inside the pod with the harness's own CA (S-0017, I-0007; see "The tenant's JWKS host in-cluster"). A consumer's tenants have real domains with real TLS. The chart takes the pieces as generic options, empty by default |
+| `imagePullSecretName: ""` | flai imports the images into the cluster's nodes, so nothing is pulled and the kluster has no pull Secret |
+| Each service's `extraEnv`, copied from its manifest with the namespace's hosts | The chart's defaults name the `authstar-platform` namespace and Secrets, `chronicle-secrets` and `lookout-secrets`, that the kluster lacks |
 
 To run the golden path against a story's namespace, name the namespace and its tokens. The scenario then reaches that namespace's services and its prefixed databases, and sends the operator tokens its deploy made:
 
@@ -425,7 +462,7 @@ A restart has ended in one of two ways:
 
 On s-0042, tower restarted for step 1 and again for step 5, 94s apart. Its restart count stayed 0 and the namespace had no `BackOff` event. Each restart closed tower's port for about 3.3s, from the restart-lock line to the next listening line: 2s of that is the bounded lock release (D-0062) and about 1.3s the server's boot. herald and keep were down about 3.3s and 3.1s. Before the supervisor, the second of two restarts within minutes kept tower down about 10s longer. The waits keep their place, because each restart still closes the port for a moment.
 
-Step 5 calls the wait with a fifth argument, `required`. Every key rotation makes new keys, so it always changes herald's and tower's bundles, and both restarts are certain. A required wait watches for the restart to begin for the timeout, not the settle window, and dies naming the workload and its mark when none begins. Before, the wait went on when tower's restart began late, behind herald's under the fleet-wide lock. The invite then went out encrypted with tower's boot-time key, and herald failed with an OAEP decoding error ([I-0027](../design/issues/I-0027-golden-path-step-5-herald-cannot-decrypt-its-own-invite-after-the-key-rotation.md)). Step 1's waits, step 6b's (I-0061), and `scripts/kluster-deploy.sh`'s keep the settle window.
+Step 5 calls the wait with a fifth argument, `required`. Every key rotation makes new keys, so it always changes herald's and tower's bundles, and both restarts are certain. A required wait watches for the restart to begin for the timeout, not the settle window, and dies naming the workload and its mark when none begins. Before, the wait went on when tower's restart began late, behind herald's under the fleet-wide lock. The invite then went out encrypted with tower's boot-time key, and herald failed with an OAEP decoding error ([I-0027](../design/issues/I-0027-golden-path-step-5-herald-cannot-decrypt-its-own-invite-after-the-key-rotation.md)). Step 1's waits, step 6b's (I-0061), and `scripts/kluster-deploy.sh`'s keep the settle window. The deploy's waits follow the chart's hook, which rewrites the five services' bundles.
 
 | Variable | Default | What it bounds |
 |----------|---------|----------------|
@@ -463,8 +500,8 @@ S-0007).
 | Piece | Where | What it does |
 |-------|-------|--------------|
 | Harness CA and cert | [`scripts/harness-tls.sh`](scripts/harness-tls.sh), run by [`scripts/kluster-deploy.sh`](../scripts/kluster-deploy.sh) and [`scripts/deploy.sh`](scripts/deploy.sh) | Makes a self-signed CA and a cert for `authstar.acme.authstar.app`. Loads them as Secret `authstar-tls` (`ca.crt`, `tls.crt`, `tls.key`). The kluster deploy keeps the CA in the namespace's flai state; `deploy.sh` keeps an existing Secret. No key is written into the checkout |
-| Host resolution | `hostAliases` in [`manifests/14-chronicle.yaml`](manifests/14-chronicle.yaml), [`manifests/11-keep.yaml`](manifests/11-keep.yaml), and [`manifests/16-web.yaml`](manifests/16-web.yaml) | Sends `authstar.acme.authstar.app` to `127.0.0.1` in the pod |
-| TLS front | The `tls-front` container in each of those manifests, running the script in ConfigMap `chronicle-tls-front`, which `14-chronicle.yaml` defines | Runs the pod's own image with a Node built-ins proxy on `127.0.0.1:443`. It terminates TLS with the Secret's cert and proxies to `portcullis:3710`, keeping `Host` so portcullis resolves the tenant. A pod sysctl lets the non-root `node` user bind 443 |
+| Host resolution | `hostAliases` of chronicle, keep, and web in [`values/kluster.yaml`](values/kluster.yaml) for the kluster deploy, and in [`manifests/14-chronicle.yaml`](manifests/14-chronicle.yaml), [`manifests/11-keep.yaml`](manifests/11-keep.yaml), and [`manifests/16-web.yaml`](manifests/16-web.yaml) for `deploy.sh` | Sends `authstar.acme.authstar.app` to `127.0.0.1` in the pod |
+| TLS front | The `tls-front` container of each of those pods, set as `extraContainers` in the kluster's values and in each manifest, running the script in ConfigMap `chronicle-tls-front`. The kluster deploy makes the ConfigMap from [`scripts/chronicle-tls-front.mjs`](scripts/chronicle-tls-front.mjs); `14-chronicle.yaml` defines it for `deploy.sh` | Runs the pod's own image with a Node built-ins proxy on `127.0.0.1:443`. It terminates TLS with the Secret's cert and proxies to `portcullis:3710`, keeping `Host` so portcullis resolves the tenant. A pod sysctl lets the non-root `node` user bind 443 |
 | Trust | `NODE_EXTRA_CA_CERTS` on the chronicle, keep, and web containers | Trusts the harness CA for the JWKS host. Tower's SVID is verified apart, against the SPIRE trust bundle ([ADR-0113](../design/adrs/0113-node-services-verify-tower-s-certificate-against-the-spire-trust-bundle-and-its.md)) |
 | Web's JWKS URL | `internalJwtJwksUrl` in [`config/authstar/web.yaml`](config/authstar/web.yaml) | Web runs in Signet-Configured Mode, so it reads the URL from its bundle, not the `INTERNAL_JWT_JWKS_URL` env var |
 | Tenant routing | `_admin` and `chronicle` applications of `acme` in [`config/authstar/portcullis.yaml`](config/authstar/portcullis.yaml) | `authstar.acme.authstar.app` resolves to acme. `chronicle.acme.authstar.app` fronts chronicle, so the gate mints the internal JWT for it |
