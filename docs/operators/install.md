@@ -260,3 +260,288 @@ global:
 ```
 
 The chart's default `global.trustDomain`, `bytepunx.com`, is not kluster's: kluster's is `authstar.cluster.local` (`integration/kluster.yaml`). Set yours.
+
+## Install authstar
+
+### The order
+
+1. Make the [prerequisites](#prerequisites) ready, and check each.
+2. [Bootstrap signet for the project](#bootstrap-signet-for-the-project): signet installed and unsealed, the admin token, the project's signet namespace.
+3. Create the release namespace and [the Secrets the chart reads](#the-secrets-the-chart-reads).
+4. Write [the values file](#the-values-file).
+5. [Install the pinned chart](#install-the-pinned-chart) with `helm install`.
+6. [Check the install](#check-the-install): the two Jobs' logs and the eight rollouts.
+
+Then register an application and sign in, as the sections after this one say.
+
+### Choose the chart version
+
+The chart is published to Docker Hub as `oci://registry-1.docker.io/bytepunx/authstar`, one version per `chart/vX.Y.Z` tag ([`design/system/release.md` § Chart](../../design/system/release.md#chart)). Its `version` and `appVersion` are `X.Y.Z`. Each service's image, and the hook's, defaults to the release tag the chart was packaged with (`imageTags`); pin the chart, and the images are pinned with it.
+
+```sh
+helm show chart oci://registry-1.docker.io/bytepunx/authstar --version 0.1.0
+helm show values oci://registry-1.docker.io/bytepunx/authstar --version 0.1.0
+```
+
+**Run on kluster's host (2026-12-03)**: chart `authstar` `0.1.0`, `appVersion` `0.1.0`, the only version published. Its `imageTags`: chronicle `v0.0.3`, herald `v0.0.6`, keep `v0.0.12`, lookout `v0.0.4`, portcullis `v0.4.0`, steward `v0.1.2`, tower `v0.0.10`, web `v0.1.0`, hook `v0.1.0`.
+
+**0.1.0 does not install as this guide says.** Use the first version after it. On 2026-12-03:
+
+| Problem in 0.1.0 | Effect | Fixed by |
+| --- | --- | --- |
+| `bytepunx/authstar-portcullis:v0.4.0`, `bytepunx/authstar-steward:v0.1.2`, and `bytepunx/authstar-web:v0.1.0` were not on Docker Hub, and `bytepunx/authstar-chart-hook:v0.1.0` could not be pulled anonymously | those pods and the hook stay in `ImagePullBackOff` | publishing each tag's image ([`design/system/release.md` § Default image tags](../../design/system/release.md#default-image-tags)); tracked as [I-0070](../../design/issues/I-0070-chart-0-1-0-s-default-images-for-portcullis-steward-web-and-the-hook-cannot-be.md) |
+| The hook's ConfigMap and Secret are ordinary release resources, made only after the pre-install hook runs | on a first install the hook's pod cannot mount them, and the install times out; on an upgrade the hook reads the previous release's values | S-0071, which makes them hooks that run first |
+| No Database Job and no CronJobs | the services' databases must exist before you install, and keep's pricing sync and herald's retention purge do not run | S-0068, accepted after 0.1.0 |
+
+With 0.1.0, create the `tower`, `keep`, and `herald` Postgres databases and the `chronicle` ClickHouse database yourself, and leave out the `databases` values below.
+
+### The Secrets the chart reads
+
+The chart templates none of these; create each in the release namespace before you install ([`chart/README.md` § Prerequisites](../../chart/README.md#prerequisites)).
+
+| Secret | Values key | Holds | Read by |
+| --- | --- | --- | --- |
+| `signet-admin-token` | `hook.adminTokenSecretRef` | signet's admin token, as [The Secret that holds it](#the-secret-that-holds-it) makes it | the provisioning hook |
+| `authstar-database-admin` | `databases.adminSecretRef` | a Postgres and a ClickHouse user that may create databases | the Database Job |
+| `dockerhub-credentials` | `imagePullSecretName` | Docker Hub pull credentials | every pod |
+
+```sh
+kubectl -n <release-namespace> create secret generic authstar-database-admin \
+  --from-literal=POSTGRES_USER=<postgres-admin-user> \
+  --from-literal=POSTGRES_PASSWORD=<postgres-admin-password> \
+  --from-literal=CLICKHOUSE_USER=<clickhouse-admin-user> \
+  --from-literal=CLICKHOUSE_PASSWORD=<clickhouse-admin-password>
+kubectl -n <release-namespace> create secret docker-registry dockerhub-credentials \
+  --docker-server=docker.io \
+  --docker-username=<user> \
+  --docker-password=<token>
+```
+
+The service images are public; the hook's was not on 2026-12-03, which is why the pull Secret is needed.
+
+**Not run here**: the kluster namespace holds the harness's own install, which pulls its images from kluster's own registry. The same `create secret generic` was run for the token Secret, above.
+
+### The values file
+
+Every service reads its configuration and secrets from its signet bundle, which the hook writes from `<service>.config` and `<service>.secrets`. Each service refuses to start, naming the field, when one it needs is missing. This file sets the fields each needs and nothing else; [`chart/README.md` § `values.yaml` schema](../../chart/README.md#valuesyaml-schema) lists every key.
+
+Make the secrets the services hold for themselves:
+
+```sh
+openssl rand -base64 32   # once each for tower's contactHashPepper, tower's operatorToken, herald's operatorToken, and keep's credentialSalt
+```
+
+Keep tower's `operatorToken`: it is the operator token you use to provision tenants and applications after the install.
+
+Save as `authstar-values.yaml`, with every `<placeholder>` replaced:
+
+```yaml
+global:
+  trustDomain: <trust-domain>
+  signet:
+    namespace: <release-namespace>
+    addr: signet.signet.svc.cluster.local:8443
+    adminAddr: signet.signet.svc.cluster.local:8444
+
+imagePullSecretName: dockerhub-credentials
+
+hook:
+  adminTokenSecretRef:
+    name: signet-admin-token
+    key: token
+  checks:
+    rabbitmq: true
+  policies:
+    create: true
+
+databases:
+  create: true
+  adminSecretRef:
+    name: authstar-database-admin
+  postgres:
+    host: postgresql.postgres.svc.cluster.local
+    port: 5432
+  clickhouse:
+    host: clickhouse.clickhouse.svc.cluster.local
+    port: 8123
+
+chronicle:
+  extraEnv: []
+  config:
+    clickhouseUrl: http://clickhouse.clickhouse.svc.cluster.local:8123
+    clickhouseUsername: <clickhouse-user>
+    clickhouseDatabase: chronicle
+    retentionMonths: 24
+    maxDateRangeDays: 92
+    queryTimeoutMs: 10000
+    rateLimitMax: 60
+    rateLimitWindowMs: 60000
+    towerBaseUrl: https://tower.<release-namespace>.svc.cluster.local:8080
+  secrets:
+    clickhousePassword: <clickhouse-password>
+    rabbitmqUrl: amqp://chronicle:<password>@rabbitmq.rabbitmq.svc.cluster.local:5672/<vhost>
+
+herald:
+  config:
+    towerBaseUrl: https://tower.<release-namespace>.svc.cluster.local:8080
+  secrets:
+    dbConnectionString: postgres://<user>:<password>@postgresql.postgres.svc.cluster.local:5432/herald
+    rabbitmqUrl: amqp://herald:<password>@rabbitmq.rabbitmq.svc.cluster.local:5672/<vhost>
+    operatorToken: <herald-operator-token>
+
+keep:
+  config:
+    towerBaseUrl: https://tower.<release-namespace>.svc.cluster.local:8080
+  secrets:
+    dbConnectionString: postgres://<user>:<password>@postgresql.postgres.svc.cluster.local:5432/keep
+    rabbitmqUrl: amqp://keep:<password>@rabbitmq.rabbitmq.svc.cluster.local:5672/<vhost>
+    credentialSalt: <keep-credential-salt>
+
+lookout:
+  extraEnv: []
+  secrets:
+    rabbitmqUrl: amqp://lookout:<password>@rabbitmq.rabbitmq.svc.cluster.local:5672/<vhost>
+
+portcullis:
+  config:
+    webUpstream:
+      address: http://web.<release-namespace>.svc.cluster.local:3000
+    towerUpstream:
+      address: https://tower.<release-namespace>.svc.cluster.local:8080
+    keepUpstream:
+      address: http://keep.<release-namespace>.svc.cluster.local:8080
+    lookoutUpstream:
+      address: http://lookout.<release-namespace>.svc.cluster.local:3000
+    tenants: {}
+
+steward:
+  config:
+    towerUrl: https://tower.<release-namespace>.svc.cluster.local:8080
+
+tower:
+  config:
+    provisioning:
+      selfServiceEnabled: false
+      baseDomain: <base-domain>
+      defaultProvider:
+        name: <provider-name>
+        clientId: <client-id>
+        discoveryUrl: <discovery-url>
+        scope: [openid, email]
+  secrets:
+    dbConnectionString: postgres://<user>:<password>@postgresql.postgres.svc.cluster.local:5432/tower
+    rabbitmqUrl: amqp://tower:<password>@rabbitmq.rabbitmq.svc.cluster.local:5672/<vhost>
+    contactHashPepper: <tower-contact-hash-pepper>
+    operatorToken: <tower-operator-token>
+    default-provider-client-secret: <client-secret>
+
+web:
+  config:
+    towerBaseUrl: https://tower.<release-namespace>.svc.cluster.local:8080
+    keepBaseUrl: http://keep.<release-namespace>.svc.cluster.local:8080
+    chronicleBaseUrl: http://chronicle.<release-namespace>.svc.cluster.local:3000
+    internalJwtJwksUrl: https://authstar.<tenant-domain>/.well-known/jwks.json
+```
+
+What each choice is for:
+
+| Values | Why |
+| --- | --- |
+| `chronicle.extraEnv: []`, `lookout.extraEnv: []` | the defaults read Kubernetes Secrets `chronicle-secrets` and `lookout-secrets`, which nothing makes; a pod whose env names a missing Secret never starts. Both services read the same values from their bundles. |
+| `towerBaseUrl`, `towerUrl`, `towerUpstream` are `https://` | tower answers TLS only, with its SPIFFE certificate, which the callers verify ([ADR-0113](../../design/adrs/0113-node-services-verify-tower-s-certificate-against-the-spire-trust-bundle-and-its.md)) |
+| `keepBaseUrl`, `keepUpstream` are `http://` | keep has no TLS listener ([ADR-0111](../../design/adrs/0111-portcullis-forwards-authstar-me-to-keep-over-its-plain-http-client-until-keep.md)) |
+| `portcullis.config.tenants: {}` | portcullis needs the key; tower writes each tenant into it when you provision one |
+| `tower.config.provisioning` | the identity provider every new tenant starts with ([ADR-0067](../../design/adrs/0067-tenant-creation-and-provisioning.md)); `default-provider-client-secret` is its client secret. `baseDomain` is the domain new tenants' hosts are made under. |
+| `web.config.internalJwtJwksUrl` | web verifies portcullis's tokens with this one tenant's keys, at `authstar.<tenant-domain>`, the domain you give your first tenant |
+| `dbConnectionString` users | the Database Job makes only the databases. Each service's user must already exist and own, or be granted all on, its database. |
+
+The `<vhost>` and RabbitMQ users are those of [RabbitMQ](#rabbitmq). The services' `extraEnv` defaults name `authstar-platform`; in Signet-Configured Mode their bundles override them ([ADR-0102](../../design/adrs/0102-signet-precedence-and-fallback-scope.md)), so they need no change.
+
+Values transit Helm in plain text, and the release keeps them ([`chart/README.md` § Secrets in `values.yaml`](../../chart/README.md#secrets-in-valuesyaml)). Keep the file out of version control.
+
+Check that the values render, and that the cluster accepts what they render, before you install:
+
+```sh
+helm template authstar oci://registry-1.docker.io/bytepunx/authstar --version <chart-version> \
+  -n <release-namespace> -f authstar-values.yaml > authstar-rendered.yaml
+kubectl -n <release-namespace> apply --dry-run=server -f authstar-rendered.yaml
+rm authstar-rendered.yaml
+```
+
+**Run on kluster (2026-12-03)**, with the placeholders filled for namespace `s-0073`: `helm template` rendered both chart 0.1.0 and the working tree's chart (`helm lint` passed on the latter), and the server dry run accepted every object each rendered. For the working tree: 8 ServiceAccounts, 8 Services, 8 Deployments, 2 CronJobs, the hook's ConfigMap and Secret, and the two Jobs. The rendered file holds the secrets in plain text; delete it.
+
+### Install the pinned chart
+
+```sh
+helm install authstar oci://registry-1.docker.io/bytepunx/authstar \
+  --version <chart-version> \
+  -n <release-namespace> \
+  -f authstar-values.yaml \
+  --timeout 10m
+```
+
+**Not run here**: the kluster account cannot mint signet's admin token, so the hook could not authenticate, and `s-0073` already holds the harness's install: `helm install --dry-run=server` stopped at `ServiceAccount "chronicle" in namespace "s-0073" exists and cannot be imported into the current release`. S-0071 moves kluster's deploy onto this chart and proves the install, fresh and redeployed, on every deploy.
+
+Helm runs, in order:
+
+1. **The Database Job** (`<release>-authstar-db-init`, hook weight `-5`). One container checks each Postgres database in `databases.postgres.databases` and creates the missing ones; a second does the same on ClickHouse. With `databases.create: false` it only checks ([`chart/README.md` § Database Job](../../chart/README.md#database-job-pre-install--pre-upgrade)).
+2. **The provisioning hook** (`<release>-authstar-provision`, hook weight `0`). In order, stopping at the first failure:
+   1. reads `SIGNET_ADMIN_ADDR` and `SIGNET_ADMIN_TOKEN`, and the services' config and secrets
+   2. connects to RabbitMQ with each of chronicle's, herald's, keep's, lookout's, and tower's `rabbitmqUrl` (`hook.checks.rabbitmq`)
+   3. lists signet's policies and creates whichever of [ADR-0103](../../design/adrs/0103-spiffe-scoped-signet-writes-retire-admin-tokens.md)'s four grants is missing (`hook.policies.create`)
+   4. for chronicle, herald, keep, lookout, portcullis, steward, tower, and web: replaces the service's config (`GetServiceConfig`, `PutServiceConfig`), then writes its secrets (`GetSOPSPublicKey`, `SyncBundle`)
+3. **The release**: the ServiceAccounts, Services, Deployments, and CronJobs.
+
+A failed Job fails the release, and no service starts on a fresh install. Both Jobs stay after they run, until the next install or upgrade replaces them, so their logs can be read:
+
+```sh
+kubectl -n <release-namespace> logs job/authstar-authstar-db-init --all-containers
+kubectl -n <release-namespace> logs job/authstar-authstar-provision
+```
+
+A good provisioning run ends with `authstar-provision: success -- provisioned 8 service(s):`. A failed one ends with `authstar-provision: fatal: <message>`.
+
+### What a failure means
+
+| The log says | It means | Fix |
+| --- | --- | --- |
+| `database <db> is missing on <host> (checked with the credentials in Secret <secret>); create it, or install with databases.create true`, then `missing Postgres databases: <list>` or `missing ClickHouse databases: <list>` | `databases.create` is `false` and the database does not exist | create it, or set `databases.create: true` |
+| a `psql` or `curl` error from the Database Job | the Job could not reach the server or log in | check `databases.postgres` or `databases.clickhouse`, and the users in `authstar-database-admin` |
+| `databases: "<name>" is not a plain identifier` (from `helm install` itself) | a database name has a character other than lower-case letters, digits, and underscores | rename it in `databases.*.databases` |
+| `missing required env var SIGNET_ADMIN_TOKEN` | the hook got no token | check `hook.adminTokenSecretRef` and the Secret's key |
+| `config.ts: ...` | the hook's rendered config is malformed, or a service has no entry | check that service's `config` and `secrets` in the values; the message names the key |
+| `rabbitmq check: service "<svc>" cannot connect to <host> vhost "<vhost>": <reason>` | that service's user cannot log in to the vhost, or the broker is not reachable from the release namespace | make the vhost and the user, or correct `<svc>.secrets.rabbitmqUrl` |
+| `rabbitmq check: service "<svc>" ...: no rabbitmqUrl in its secrets` | the values have no `rabbitmqUrl` for that service | add it |
+| `policy grants: ListPolicies failed: <error>` | the token may not list signet's policies, or signet's admin port did not answer | check the token's rights and `global.signet.adminAddr`; `Unauthenticated` means a token without `--audience signet` or an expired one |
+| `policy grant <spiffe-id> -> put on <pattern>: CreatePolicy failed: <error>` | the token may not create policies | grant it, or set `hook.policies.create: false` and create the four grants yourself |
+| `service "<svc>" failed at <call>: <svc>: <call> failed: <error>` | signet refused that write; services before it were written, the rest were not | `PERMISSION_DENIED`: the token lacks the right on `<signet-namespace>/<svc>`. `Unauthenticated`: a fresh token. `UNAVAILABLE`: signet is sealed or unreachable. Then upgrade again; every step is safe to repeat. |
+
+An install that waits and ends in `timed out waiting for the condition` has a Job whose pod did not start: `kubectl -n <release-namespace> describe pod -l job-name=authstar-authstar-provision` names the image or volume it is waiting for.
+
+### Check the install
+
+```sh
+for svc in chronicle herald keep lookout portcullis steward tower web; do
+  kubectl -n <release-namespace> rollout status "deployment/$svc" --timeout=300s
+done
+```
+
+A service that fails its rollout logs, on its last line, the bundle field it is missing: `kubectl -n <release-namespace> logs deployment/<svc>`.
+
+**Run on kluster (2026-12-03)** in `s-0073`, against the harness's install of the same eight services: every rollout complete.
+
+### Upgrade
+
+Mint a fresh admin token into `signet-admin-token` ([The Secret that holds it](#the-secret-that-holds-it)), then:
+
+```sh
+helm upgrade authstar oci://registry-1.docker.io/bytepunx/authstar \
+  --version <chart-version> \
+  -n <release-namespace> \
+  -f authstar-values.yaml \
+  --timeout 10m
+```
+
+Both Jobs run again first. The hook replaces each service's config with the values' `config`. tower writes each tenant you provision into portcullis's config; an upgrade replaces those entries with the values' `tenants: {}`, as far as the hook's code shows.
+
+**Not run here**, for the reasons the install gives. The loss of tenants on upgrade was read from the code (`chart/hook/src/provision.ts` puts the whole config; tower patches portcullis's), not seen on a cluster; [I-0071](../../design/issues/I-0071-the-chart-s-hook-replaces-each-service-s-whole-signet-config-and-bundle-on.md) tracks it. Until it is settled, do not upgrade a release that has tenants without a backup of signet.
