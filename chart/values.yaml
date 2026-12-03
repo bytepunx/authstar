@@ -8,9 +8,10 @@
 #
 # This chart does NOT template a Namespace, and does NOT install/manage
 # signet itself -- both are assumed to already exist. It also does NOT
-# template the two Secrets referenced below (`imagePullSecretName` and
-# `hook.adminTokenSecretRef`) -- the operator creates those once, out of
-# band, before installing this chart. See README.md.
+# template the three Secrets referenced below (`imagePullSecretName`,
+# `hook.adminTokenSecretRef`, and `databases.adminSecretRef`) -- the operator
+# creates those once, out of band, before installing this chart. See
+# README.md.
 
 # -- Values every service and the hook share. Set them once here; a service
 # overrides one under its own `<service>.signet` subtree.
@@ -91,6 +92,54 @@ hook:
       memory: 64Mi
     limits:
       memory: 256Mi
+
+# -- Database init: a `helm.sh/hook: pre-install,pre-upgrade` Job, run before
+# the signet hook, that makes sure each database the services' config names
+# exists on Postgres (tower, keep, herald) and ClickHouse (chronicle).
+# Chronicle creates its own tables, so only its database is made.
+databases:
+  # true creates each database that is missing (idempotent); false only checks
+  # that each exists and fails the install naming every database missing and
+  # the Secret it used, for databases someone else makes.
+  create: true
+
+  # Kubernetes Secret (already existing, not templated by this chart) holding
+  # the Postgres and ClickHouse admin credentials the Job connects with. The
+  # credentials are read only from this Secret, never from values.
+  adminSecretRef:
+    name: authstar-database-admin
+    # Key of the Secret holding each credential.
+    postgresUserKey: POSTGRES_USER
+    postgresPasswordKey: POSTGRES_PASSWORD
+    clickhouseUserKey: CLICKHOUSE_USER
+    clickhousePasswordKey: CLICKHOUSE_PASSWORD
+
+  postgres:
+    # Postgres host and port the Job connects to.
+    host: "postgresql.postgres.svc.cluster.local"
+    port: 5432
+    # Image providing psql.
+    image: "postgres:16-alpine"
+    # Databases the services' dbConnectionString values name. Each is a plain
+    # identifier: lower-case letters, digits, and underscores.
+    databases: [tower, keep, herald]
+
+  clickhouse:
+    # ClickHouse host and HTTP port the Job connects to.
+    host: "clickhouse.clickhouse.svc.cluster.local"
+    port: 8123
+    # Image providing curl.
+    image: "curlimages/curl:8.11.1"
+    # Databases chronicle's CHRONICLE_CLICKHOUSE_DATABASE names; plain
+    # identifiers as above.
+    databases: [chronicle]
+
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
 
 # ---------------------------------------------------------------------------
 # Per-service configuration. Every service has the same top-level shape:

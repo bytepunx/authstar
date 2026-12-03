@@ -1,0 +1,144 @@
+{{- /*
+Database init: makes sure each database the services' config names exists
+before any service starts. Postgres holds tower's, keep's, and herald's;
+ClickHouse holds chronicle's (chronicle creates its own tables). With
+databases.create true (the default) it creates each one missing, every
+statement idempotent; with false it only checks, and fails naming every
+missing database and the Secret whose credentials it used.
+
+It runs as a pre-install,pre-upgrade hook with a weight below the signet
+hook's "0", so the databases exist before the services' bundles are written
+and before any Deployment starts. The admin credentials come only from the
+Secret databases.adminSecretRef names, through secretKeyRef: never a value,
+so none is in the rendered manifests or the release.
+*/ -}}
+{{- $db := .Values.databases -}}
+{{- $create := ternary $db.create true (hasKey $db "create") -}}
+{{- $secret := required "databases.adminSecretRef.name is required" $db.adminSecretRef.name -}}
+{{- range $name := concat $db.postgres.databases $db.clickhouse.databases }}
+{{- if not (regexMatch "^[a-z_][a-z0-9_]*$" (toString $name)) }}
+{{- fail (printf "databases: %q is not a plain identifier (lower-case letters, digits, underscores)" (toString $name)) }}
+{{- end }}
+{{- end }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "authstar-chart.fullname" . }}-authstar-db-init
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "authstar-chart.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  # A failed run is re-run in full by the next helm upgrade; every statement
+  # is idempotent.
+  backoffLimit: 1
+  template:
+    metadata:
+      labels:
+        {{- include "authstar-chart.labels" . | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: postgres-databases
+          image: {{ $db.postgres.image | quote }}
+          {{- include "authstar.resources" $db.resources | nindent 10 }}
+          env:
+            - name: PGHOST
+              value: {{ $db.postgres.host | quote }}
+            - name: PGPORT
+              value: {{ $db.postgres.port | quote }}
+            - name: PGDATABASE
+              value: "postgres"
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $secret | quote }}
+                  key: {{ $db.adminSecretRef.postgresUserKey | quote }}
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $secret | quote }}
+                  key: {{ $db.adminSecretRef.postgresPasswordKey | quote }}
+            - name: DATABASES
+              value: {{ join " " $db.postgres.databases | quote }}
+            - name: ADMIN_SECRET
+              value: {{ $secret | quote }}
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              missing=""
+              for db in $DATABASES; do
+                exists=$(psql -v ON_ERROR_STOP=1 -tAc "SELECT 1 FROM pg_database WHERE datname = '${db}'")
+                if [ "$exists" = "1" ]; then
+                  echo "database ${db} exists on ${PGHOST}:${PGPORT}"
+                  continue
+                fi
+              {{- if $create }}
+                psql -v ON_ERROR_STOP=1 -c "CREATE DATABASE \"${db}\""
+                echo "database ${db} created on ${PGHOST}:${PGPORT}"
+              {{- else }}
+                echo "database ${db} is missing on ${PGHOST}:${PGPORT} (checked with the credentials in Secret ${ADMIN_SECRET}); create it, or install with databases.create true" >&2
+                missing="${missing} ${db}"
+              {{- end }}
+              done
+              if [ -n "$missing" ]; then
+                echo "missing Postgres databases:${missing}" >&2
+                exit 1
+              fi
+        - name: clickhouse-databases
+          image: {{ $db.clickhouse.image | quote }}
+          {{- include "authstar.resources" $db.resources | nindent 10 }}
+          env:
+            - name: CLICKHOUSE_URL
+              value: {{ printf "http://%s:%v/" $db.clickhouse.host $db.clickhouse.port | quote }}
+            - name: CLICKHOUSE_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $secret | quote }}
+                  key: {{ $db.adminSecretRef.clickhouseUserKey | quote }}
+            - name: CLICKHOUSE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $secret | quote }}
+                  key: {{ $db.adminSecretRef.clickhousePasswordKey | quote }}
+            - name: DATABASES
+              value: {{ join " " $db.clickhouse.databases | quote }}
+            - name: ADMIN_SECRET
+              value: {{ $secret | quote }}
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              # The credentials go to curl in a header file, written by the
+              # shell's printf builtin, so they never appear on a command line.
+              headers=$(mktemp)
+              trap 'rm -f "$headers"' EXIT
+              printf 'X-ClickHouse-User: %s\nX-ClickHouse-Key: %s\n' "$CLICKHOUSE_USER" "$CLICKHOUSE_PASSWORD" >"$headers"
+              query() {
+                curl -sS --fail-with-body -H "@${headers}" "$CLICKHOUSE_URL" --data-binary "$1"
+              }
+              missing=""
+              for db in $DATABASES; do
+                exists=$(query "SELECT count() FROM system.databases WHERE name = '${db}'")
+                if [ "$exists" = "1" ]; then
+                  echo "database ${db} exists on ${CLICKHOUSE_URL}"
+                  continue
+                fi
+              {{- if $create }}
+                query "CREATE DATABASE IF NOT EXISTS \"${db}\""
+                echo "database ${db} created on ${CLICKHOUSE_URL}"
+              {{- else }}
+                echo "database ${db} is missing on ${CLICKHOUSE_URL} (checked with the credentials in Secret ${ADMIN_SECRET}); create it, or install with databases.create true" >&2
+                missing="${missing} ${db}"
+              {{- end }}
+              done
+              if [ -n "$missing" ]; then
+                echo "missing ClickHouse databases:${missing}" >&2
+                exit 1
+              fi

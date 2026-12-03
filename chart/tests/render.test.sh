@@ -177,9 +177,95 @@ check_hook_policies() {
     fail "the hook's policies do not take global.trustDomain and global.signet.namespace"
 }
 
+# render_db_init <out> [helm args...]: only the database init Job.
+render_db_init() {
+  out=$1
+  shift
+  render "$out" --show-only templates/db-init-job.yaml "$@"
+}
+
+# env_source <file> <env name>: the line after "- name: <env name>" in a render,
+# trimmed: `value: ...` for a literal, `valueFrom:` for a reference.
+env_source() {
+  awk -v var="$2" '$0 ~ "- name: " var "$" { getline; sub(/^ */, ""); print; exit }' "$1"
+}
+
+# check_db_init_create: by default, and with databases.create true, the database
+# Job is a pre-install,pre-upgrade hook before the signet hook that creates each
+# missing database on Postgres and ClickHouse.
+check_db_init_create() {
+  render_db_init "$tmp/db-default.yaml"
+  render_db_init "$tmp/db-create.yaml" --set databases.create=true
+  diff -u "$tmp/db-default.yaml" "$tmp/db-create.yaml" ||
+    fail "databases.create true renders differently from the default"
+  f=$tmp/db-default.yaml
+  grep -q 'helm.sh/hook: pre-install,pre-upgrade' "$f" || fail "the database Job is not a pre-install,pre-upgrade hook"
+  grep -q 'helm.sh/hook-weight: "-5"' "$f" || fail "the database Job does not run before the signet hook"
+  grep -q 'CREATE DATABASE \\"${db}\\"' "$f" || fail "the database Job does not create missing Postgres databases"
+  grep -q 'CREATE DATABASE IF NOT EXISTS \\"${db}\\"' "$f" || fail "the database Job does not create missing ClickHouse databases"
+  grep -q 'is missing on' "$f" && fail "the database Job in create mode fails on a missing database"
+  [ "$(env_source "$f" DATABASES)" = 'value: "tower keep herald"' ] || fail "the Postgres databases are not tower, keep, herald"
+  grep -q 'value: "chronicle"' "$f" || fail "the ClickHouse database is not chronicle"
+  return 0
+}
+
+# check_db_init_check: with databases.create false the Job creates nothing and
+# fails naming each missing database and the Secret it used.
+check_db_init_check() {
+  render_db_init "$tmp/db-check.yaml" --set databases.create=false --set databases.adminSecretRef.name=db-admin-test
+  f=$tmp/db-check.yaml
+  grep -q 'CREATE DATABASE' "$f" && fail "the database Job creates databases with databases.create false"
+  [ "$(grep -c 'is missing on .*Secret ${ADMIN_SECRET}' "$f")" = 2 ] ||
+    fail "the database Job does not name the missing database and the Secret in both containers"
+  [ "$(grep -c 'exit 1' "$f")" = 2 ] || fail "the database Job does not fail on a missing database"
+  [ "$(grep -c 'value: "db-admin-test"' "$f")" = 2 ] || fail "ADMIN_SECRET does not name the Secret the Job reads"
+}
+
+# check_db_init_credentials: every database credential comes from the named
+# Secret by secretKeyRef; no credential value is in the render.
+check_db_init_credentials() {
+  render_db_init "$tmp/db-cred.yaml" \
+    --set databases.adminSecretRef.name=db-admin-test \
+    --set databases.adminSecretRef.postgresUserKey=pg-user-key \
+    --set databases.adminSecretRef.postgresPasswordKey=pg-password-key \
+    --set databases.adminSecretRef.clickhouseUserKey=ch-user-key \
+    --set databases.adminSecretRef.clickhousePasswordKey=ch-password-key
+  f=$tmp/db-cred.yaml
+  for var in PGUSER:pg-user-key PGPASSWORD:pg-password-key CLICKHOUSE_USER:ch-user-key CLICKHOUSE_PASSWORD:ch-password-key; do
+    name=${var%%:*}
+    key=${var#*:}
+    [ "$(env_source "$f" "$name")" = valueFrom: ] || fail "$name is not read from a Secret"
+    awk -v var="$name" '$0 ~ "- name: " var "$" { for (i = 0; i < 4; i++) { getline; print } exit }' "$f" >"$tmp/ref"
+    grep -q 'name: "db-admin-test"' "$tmp/ref" && grep -q "key: \"$key\"" "$tmp/ref" ||
+      fail "$name is not read from key $key of Secret db-admin-test"
+  done
+  render_default "$tmp/all.yaml"
+  if grep -nE 'default:clickhouse|curl .*-u |PGPASSWORD=|X-ClickHouse-Key: [^%]' "$tmp/all.yaml"; then
+    fail "a database credential is in the rendered manifests"
+  fi
+  awk '/- name: (PGPASSWORD|CLICKHOUSE_PASSWORD|PGUSER|CLICKHOUSE_USER)$/ { getline; if ($0 ~ /value:/) { print; bad = 1 } } END { exit bad }' "$tmp/all.yaml" ||
+    fail "a database credential is given as a literal value"
+}
+
+# check_db_init_names: a database name that is not a plain identifier fails the
+# render, naming it.
+check_db_init_names() {
+  if render_db_init "$tmp/db-bad.yaml" --set 'databases.postgres.databases={tower,bad-name}' 2>"$tmp/err"; then
+    fail "a database named bad-name rendered; it must fail"
+  fi
+  grep -q '"bad-name" is not a plain identifier' "$tmp/err" || {
+    cat "$tmp/err" >&2
+    fail "a bad database name failed without naming it"
+  }
+}
+
 check_baseline
 check_old_values
 check_override
 check_required
 check_hook_policies
+check_db_init_create
+check_db_init_check
+check_db_init_credentials
+check_db_init_names
 echo "render.test.sh: ok"

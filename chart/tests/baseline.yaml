@@ -835,6 +835,132 @@ spec:
             driver: csi.spiffe.io
             readOnly: true
 ---
+# Source: authstar/templates/db-init-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: authstar-authstar-db-init
+  namespace: authstar-platform
+  labels:
+    app.kubernetes.io/name: authstar
+    app.kubernetes.io/instance: authstar
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  # A failed run is re-run in full by the next helm upgrade; every statement
+  # is idempotent.
+  backoffLimit: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: authstar
+        app.kubernetes.io/instance: authstar
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: postgres-databases
+          image: "postgres:16-alpine"
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          env:
+            - name: PGHOST
+              value: "postgresql.postgres.svc.cluster.local"
+            - name: PGPORT
+              value: "5432"
+            - name: PGDATABASE
+              value: "postgres"
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: "authstar-database-admin"
+                  key: "POSTGRES_USER"
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: "authstar-database-admin"
+                  key: "POSTGRES_PASSWORD"
+            - name: DATABASES
+              value: "tower keep herald"
+            - name: ADMIN_SECRET
+              value: "authstar-database-admin"
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              missing=""
+              for db in $DATABASES; do
+                exists=$(psql -v ON_ERROR_STOP=1 -tAc "SELECT 1 FROM pg_database WHERE datname = '${db}'")
+                if [ "$exists" = "1" ]; then
+                  echo "database ${db} exists on ${PGHOST}:${PGPORT}"
+                  continue
+                fi
+                psql -v ON_ERROR_STOP=1 -c "CREATE DATABASE \"${db}\""
+                echo "database ${db} created on ${PGHOST}:${PGPORT}"
+              done
+              if [ -n "$missing" ]; then
+                echo "missing Postgres databases:${missing}" >&2
+                exit 1
+              fi
+        - name: clickhouse-databases
+          image: "curlimages/curl:8.11.1"
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          env:
+            - name: CLICKHOUSE_URL
+              value: "http://clickhouse.clickhouse.svc.cluster.local:8123/"
+            - name: CLICKHOUSE_USER
+              valueFrom:
+                secretKeyRef:
+                  name: "authstar-database-admin"
+                  key: "CLICKHOUSE_USER"
+            - name: CLICKHOUSE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: "authstar-database-admin"
+                  key: "CLICKHOUSE_PASSWORD"
+            - name: DATABASES
+              value: "chronicle"
+            - name: ADMIN_SECRET
+              value: "authstar-database-admin"
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              # The credentials go to curl in a header file, written by the
+              # shell's printf builtin, so they never appear on a command line.
+              headers=$(mktemp)
+              trap 'rm -f "$headers"' EXIT
+              printf 'X-ClickHouse-User: %s\nX-ClickHouse-Key: %s\n' "$CLICKHOUSE_USER" "$CLICKHOUSE_PASSWORD" >"$headers"
+              query() {
+                curl -sS --fail-with-body -H "@${headers}" "$CLICKHOUSE_URL" --data-binary "$1"
+              }
+              missing=""
+              for db in $DATABASES; do
+                exists=$(query "SELECT count() FROM system.databases WHERE name = '${db}'")
+                if [ "$exists" = "1" ]; then
+                  echo "database ${db} exists on ${CLICKHOUSE_URL}"
+                  continue
+                fi
+                query "CREATE DATABASE IF NOT EXISTS \"${db}\""
+                echo "database ${db} created on ${CLICKHOUSE_URL}"
+              done
+              if [ -n "$missing" ]; then
+                echo "missing ClickHouse databases:${missing}" >&2
+                exit 1
+              fi
+---
 # Source: authstar/templates/hook-job.yaml
 # Provisioning hook: pushes each of the 8 services' plain config
 # (PutServiceConfig) and secrets (SyncBundle) into signet before any service
