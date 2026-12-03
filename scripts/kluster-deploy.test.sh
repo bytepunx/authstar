@@ -5,8 +5,7 @@
 # helm upgrade --install over integration/values/kluster.yaml and the
 # namespace's values, applies no service manifest but 18-ws-echo.yaml, makes
 # no database itself, and makes Secrets authstar-database-admin and
-# authstar-hook-signet-token without printing a password; with
-# KLUSTER_DEPLOY_CHART=0 it still applies the manifests. Needs sh, node,
+# authstar-hook-signet-token without printing a password. Needs sh, node,
 # openssl, and bash; no helm, kubectl, or cluster.
 #   kluster-deploy.test.sh [script]
 # The script under test defaults to scripts/kluster-deploy.sh; give another
@@ -27,15 +26,15 @@ fail() { echo "FAIL $case_name: $*"; failed=1; }
 pg_password=pg-secret-7f3a91
 ch_password=ch-secret-2b8c44
 
-# run <namespace> <prefix> <chart switch> runs a dry-run deploy into a fresh
+# run <namespace> <prefix> runs a dry-run deploy into a fresh
 # state, leaving its exit code in $code, its output in $out, and its state in $state.
 run() {
-  state="$work/$1-$3"
-  out="$work/$1-$3.out"
+  state="$work/$1"
+  out="$work/$1.out"
   rm -rf "$state"
   set +e
   KLUSTER_DRY_RUN=1 FLAI_KLUSTER_NAMESPACE="$1" FLAI_KLUSTER_PREFIX="$2" \
-    FLAI_KLUSTER_TAG=t-0071 FLAI_KLUSTER_STATE="$state" KLUSTER_DEPLOY_CHART="$3" \
+    FLAI_KLUSTER_TAG=t-0071 FLAI_KLUSTER_STATE="$state" \
     KLUSTER_PG_PASSWORD="$pg_password" KLUSTER_CH_PASSWORD="$ch_password" \
     sh "$script" > "$out" 2>&1
   code=$?
@@ -45,7 +44,7 @@ run() {
 # check_chart <namespace> <prefix> runs every chart-path case for one namespace.
 check_chart() {
   ns="$1"
-  run "$ns" "$2" 1
+  run "$ns" "$2"
 
   case_name="$ns: the dry run passes"
   [ "$code" -eq 0 ] || fail "exit $code: $(tail -n 5 "$out")"
@@ -108,19 +107,5 @@ check_chart() {
 
 check_chart s-0071 s_0071_
 check_chart authstar ""
-
-case_name="KLUSTER_DEPLOY_CHART=0: the manifests are applied, as before S-0071"
-run s-0071 s_0071_ 0
-[ "$code" -eq 0 ] || fail "exit $code: $(tail -n 5 "$out")"
-[ -s "$state/rendered/10-tower.yaml" ] || fail "10-tower.yaml was not rendered for apply"
-grep -q 'CREATE DATABASE' "$out" || fail "the manifest path makes no database"
-grep -q 'upgrade --install' "$out" && fail "the manifest path runs helm"
-[ "$failed" -eq 0 ] && echo "ok   $case_name"
-
-case_name="KLUSTER_DEPLOY_CHART=2: refused"
-run s-0071 s_0071_ 2
-[ "$code" -ne 0 ] || fail "exit 0, want non-zero"
-grep -q "KLUSTER_DEPLOY_CHART is '2'" "$out" || fail "the refusal does not name the value: $(tail -n 1 "$out")"
-[ "$failed" -eq 0 ] && echo "ok   $case_name"
 
 exit "$failed"

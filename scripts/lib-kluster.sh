@@ -1,6 +1,6 @@
 # shellcheck shell=sh
 # Shared helpers for the kluster scripts flai runs (design/system/kluster.md):
-# scripts/kluster-deploy.sh, scripts/kluster-signet.sh, scripts/kluster-teardown.sh.
+# scripts/kluster-deploy.sh, scripts/kluster-chart-values.sh, scripts/kluster-teardown.sh.
 # Source it; it sets no shell options of its own.
 #
 # Variables flai gives every command: FLAI_KLUSTER_NAMESPACE, FLAI_KLUSTER_PREFIX,

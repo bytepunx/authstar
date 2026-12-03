@@ -36,8 +36,7 @@ mkdir -p "$FLAI_KLUSTER_STATE"
 [ -s "$FLAI_KLUSTER_STATE/amqp-url" ] \
   || kluster_die "$FLAI_KLUSTER_STATE/amqp-url is missing; scripts/kluster-deploy.sh writes it when it makes the namespace's vhost"
 
-# The namespace's operator tokens, made once, as scripts/kluster-signet.sh
-# makes them; the golden path reads them from here.
+# The namespace's operator tokens, made once; the golden path reads them from here.
 tokens="$FLAI_KLUSTER_STATE/tokens.env"
 if [ ! -s "$tokens" ]; then
   (umask 077 && printf 'TOWER_OPERATOR_TOKEN=%s\nHERALD_OPERATOR_TOKEN=%s\n' \

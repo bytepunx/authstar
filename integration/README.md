@@ -13,8 +13,8 @@ rotation → chronicle analytics) against a real cluster.
 
 No git repository is registered with signet. `scripts/provision.sh` pushes each
 service's bundle from the checkout through signet's `SyncBundle`, with
-[`../scripts/kluster-signet-push.mjs`](../scripts/kluster-signet-push.mjs), as a story
-namespace's deploy does. Each config comes from `config/authstar/<service>.yaml` and each
+[`../scripts/kluster-signet-push.mjs`](../scripts/kluster-signet-push.mjs), which builds
+the same configs and secrets the kluster deploy's chart hook writes. Each config comes from `config/authstar/<service>.yaml` and each
 secret from `scripts/lib-secrets.sh`. So a branch's change to `config/authstar/*.yaml`
 reaches the cluster at the next `scripts/provision.sh` or `flai kluster deploy` (I-0014).
 Until S-0031 the harness registered `bytepunx/authstar-integration` with signet on `main`,

@@ -21,12 +21,6 @@
 # idempotent, so a deploy at a new commit updates the namespace in place. In the
 # default namespace the prefix is empty, so main keeps the profile's names.
 #
-# KLUSTER_DEPLOY_CHART=0 deploys as before S-0071, from the manifests: the
-# namespace and its service accounts; in the default namespace, the removal of
-# the Deployments and CronJobs kluster's profile made; the RabbitMQ vhost and
-# user; the prefixed Postgres and ClickHouse databases; the signet bundles and
-# policies (scripts/kluster-signet.sh); and integration/manifests/1[0-8]-*.yaml.
-#
 # It first runs scripts/check-harness-tower-urls.sh, and stops when a harness
 # file calls tower over http (I-0006).
 # KLUSTER_DRY_RUN=1 prints each cluster command instead of running it.
@@ -44,16 +38,10 @@ sh scripts/check-harness-tower-urls.sh
 
 kluster_require
 kluster_need openssl
-KLUSTER_DEPLOY_CHART="${KLUSTER_DEPLOY_CHART:-1}"
-case "$KLUSTER_DEPLOY_CHART" in
-  0 | 1) ;;
-  *) kluster_die "KLUSTER_DEPLOY_CHART is '$KLUSTER_DEPLOY_CHART'; give 1 to install the chart (the default) or 0 for the manifests" ;;
-esac
-kluster_dry_run || [ "$KLUSTER_DEPLOY_CHART" = 0 ] || kluster_need helm
+kluster_dry_run || kluster_need helm
 mkdir -p "$FLAI_KLUSTER_STATE"
 
 ns="$FLAI_KLUSTER_NAMESPACE"
-prefix="$FLAI_KLUSTER_PREFIX"
 rollout_timeout="${KLUSTER_ROLLOUT_TIMEOUT:-300s}"
 helm_timeout="${KLUSTER_HELM_DEPLOY_TIMEOUT:-15m}"
 rendered="$FLAI_KLUSTER_STATE/rendered"
@@ -96,7 +84,7 @@ deploy_rabbitmq() {
 # deploy_restart_marks marks the workloads whose bundles the next step replaces (I-0040).
 deploy_restart_marks() {
   # The workloads that restart under signet's restart lock when their bundle
-  # changes. The signet step replaces their bundles with fresh keys, so a
+  # changes. The chart's hook replaces their bundles, so a
   # redeploy over running ones restarts them after their rollouts have passed
   # (I-0040): mark each here, and wait for those restarts after the rollouts.
   restart_workloads="tower keep herald chronicle portcullis"
@@ -148,7 +136,7 @@ deploy_ws_echo_configmap() {
 
 # deploy_restart_waits waits for the restarts deploy_restart_marks marked for.
 deploy_restart_waits() {
-  kluster_step "signet restarts: wait for those the signet step set off"
+  kluster_step "signet restarts: wait for those the hook set off"
   if kluster_dry_run; then
     kluster_log "dry run: no wait for signet-coordinated restarts"
   else
@@ -165,97 +153,7 @@ deploy_restart_waits() {
   fi
 }
 
-# deploy_manifests deploys from integration/manifests, as before S-0071 (KLUSTER_DEPLOY_CHART=0).
-deploy_manifests() {
-  kluster_step "namespace $ns and its service accounts"
-  apply_rendered integration/manifests/00-namespace.yaml
-  # Cluster-scoped: grants signet-admin the administer verb the signet step needs.
-  kc apply -f integration/manifests/admin-rbac.yaml
-
-  kluster_step "default namespace: remove the Deployments and CronJobs kubectl apply did not make"
-  if kluster_is_default; then
-    # kluster's authstar profile deploys the services from `latest` images with
-    # no last-applied annotation; kubectl apply would only merge into them.
-    # shellcheck disable=SC2016 # a go-template for kubectl, not shell
-    not_applied='{{range $i := .items}}{{with $i.metadata.annotations}}{{if not (index . "kubectl.kubernetes.io/last-applied-configuration")}}{{$i.metadata.name}}{{"\n"}}{{end}}{{else}}{{$i.metadata.name}}{{"\n"}}{{end}}{{end}}'
-    for kind in deployment cronjob; do
-      if kluster_dry_run; then
-        kc -n "$ns" get "$kind" -o go-template="$not_applied"
-        names=""
-      else
-        names="$(kc -n "$ns" get "$kind" -o go-template="$not_applied")"
-      fi
-      for name in $names; do
-        kluster_log "removing $kind/$name, made by the kluster profile"
-        kc -n "$ns" delete "$kind" "$name" --wait=true --timeout=300s
-      done
-    done
-  else
-    kluster_log "skipped: $ns is a story namespace"
-  fi
-
-  deploy_rabbitmq
-
-  kluster_step "databases: ${prefix}tower, ${prefix}keep, ${prefix}herald, ${prefix}chronicle"
-  kluster_need_pod "$KLUSTER_PG_NAMESPACE" "$KLUSTER_PG_POD" Postgres
-  kluster_need_pod "$KLUSTER_CH_NAMESPACE" "$KLUSTER_CH_POD" ClickHouse
-  for db in tower keep herald; do
-    query="SELECT 1 FROM pg_database WHERE datname='${prefix}${db}'"
-    if kluster_dry_run; then
-      pg_exec postgres "$query"
-      exists=""
-    else
-      exists="$(pg_exec postgres "$query")"
-    fi
-    if [ -z "$exists" ]; then
-      pg_exec postgres "CREATE DATABASE ${prefix}${db}"
-    else
-      kluster_log "postgres database ${prefix}${db} exists"
-    fi
-  done
-  ch_exec "CREATE DATABASE IF NOT EXISTS ${prefix}chronicle"
-
-  deploy_restart_marks
-
-  kluster_step "signet: bundles and policies for $ns"
-  if [ ! -d tower/node_modules/@bytepunx/signet-client ]; then
-    if kluster_dry_run; then
-      kluster_log "dry run: tower has no node_modules; a real deploy runs npm ci in tower first"
-    else
-      kluster_log "tower has no @bytepunx/signet-client, which the signet step needs; running npm ci in tower"
-      (cd tower && npm ci --no-audit --no-fund) >&2
-    fi
-  fi
-  scripts/kluster-signet.sh
-
-  deploy_tls
-
-  deploy_ws_echo_configmap
-
-  kluster_step "deploy: apply the manifests and wait for the eight services' rollouts and ws-echo's"
-  # 01-db-init-job.yaml is left out: it creates the fixed database names, and the
-  # databases step above makes the namespace's prefixed ones.
-  for f in integration/manifests/1[0-8]-*.yaml; do
-    apply_rendered "$f"
-  done
-  # A pod reads its ConfigMap only when it starts: the script's hash on the pod
-  # template rolls ws-echo out again when the script changes, and is a no-op
-  # when it does not.
-  kc -n "$ns" patch deployment ws-echo --type merge \
-    -p "{\"spec\":{\"template\":{\"metadata\":{\"annotations\":{\"authstar.dev/ws-echo-script-sha256\":\"$ws_echo_sha\"}}}}}"
-  # ws-echo is not in KLUSTER_SERVICES: it has no image build and no signet bundle.
-  for svc in $KLUSTER_SERVICES ws-echo; do
-    if ! kc rollout status "deployment/$svc" -n "$ns" --timeout="$rollout_timeout"; then
-      kc -n "$ns" get pods >&2 || true
-      kc -n "$ns" logs "deployment/$svc" --tail=50 >&2 || true
-      kluster_die "deployment/$svc in $ns did not roll out within $rollout_timeout; its pods and last 50 log lines are above"
-    fi
-  done
-
-  deploy_restart_waits
-}
-
-# deploy_chart installs chart/ as Helm release KLUSTER_RELEASE (the default path).
+# deploy_chart installs chart/ as Helm release KLUSTER_RELEASE.
 deploy_chart() {
   kluster_step "namespace $ns"
   # Only the Namespace of 00-namespace.yaml: its ServiceAccounts are the chart's now.
@@ -385,9 +283,5 @@ deploy_chart() {
   kluster_dry_run || printf '%s\n' "$front_sha" > "$front_sha_file"
 }
 
-if [ "$KLUSTER_DEPLOY_CHART" = 0 ]; then
-  deploy_manifests
-else
-  deploy_chart
-fi
+deploy_chart
 kluster_log "deployed $FLAI_KLUSTER_TAG into $ns"

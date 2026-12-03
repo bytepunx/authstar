@@ -1,6 +1,7 @@
 // Regression test for I-0014: a checkout's change to the harness's signet
 // config reaches its bundle, both as a story namespace's deploy pushes it
-// (scripts/kluster-signet.sh) and as integration/scripts/provision.sh pushes
+// (scripts/kluster-signet-push.mjs, whose chart values the kluster deploy's
+// hook writes) and as integration/scripts/provision.sh pushes
 // the default namespace (push_bundles in integration/scripts/lib.sh), and no
 // harness script registers a git repository with signet again. Also guards
 // I-0042: no SOPS file is committed under integration/, and no harness script

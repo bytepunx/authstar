@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Builds and pushes one kluster namespace's eight signet bundles for
-// scripts/kluster-signet.sh, which runs it: each service's config from
+// Builds one kluster namespace's eight signet bundles and writes them as the
+// chart's values for scripts/kluster-chart-values.sh (KLUSTER_SIGNET_OUTPUT,
+// below), or pushes them for integration/scripts/provision.sh (push_bundles in
+// integration/scripts/lib.sh): each service's config from
 // integration/config/authstar/<service>.yaml and its secrets from
 // integration/scripts/lib-secrets.sh, with the namespace's own values
 // (S-0575's spec.sh rules):
@@ -56,7 +58,7 @@ function die(msg) {
 
 function need(name) {
   const v = env[name]
-  if (v === undefined || v === '') die(`${name} is not set; scripts/kluster-signet.sh sets it`)
+  if (v === undefined || v === '') die(`${name} is not set; scripts/kluster-chart-values.sh sets it`)
   return v
 }
 

@@ -29,7 +29,7 @@ hook:
     repository: docker.io/bytepunx/authstar-chart-hook
     pullPolicy: IfNotPresent
   # The hook writes with signet's admin bearer token, on signet's admin port
-  # (8444), as scripts/kluster-signet.sh's port-forward does.
+  # (8444), as lib-kluster.sh's signet_connect port-forward does.
   signetAdminAddr: signet.signet.svc.cluster.local:8444
   # A Secret the deploy makes in the namespace from a signet-admin service
   # account token.
