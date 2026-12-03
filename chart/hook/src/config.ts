@@ -34,7 +34,30 @@ interface ConfigDocEntry {
 interface ConfigDoc {
   services: Record<string, ConfigDocEntry>;
   checks?: Record<string, unknown>;
+  policies?: Record<string, unknown>;
 }
+
+/**
+ * The hook's signet policy step (ADR-0103's grants): whether it runs, and the
+ * values the grants' SPIFFE IDs and target pattern are built from.
+ */
+export interface HookPolicies {
+  /** hook.policies.create: list signet's policies and create each missing grant before any bundle is written. */
+  create: boolean;
+  /** global.trustDomain: the trust domain of the writers' SPIFFE IDs. */
+  trustDomain: string;
+  /** The release namespace: the namespace of the writers' SPIFFE IDs. */
+  releaseNamespace: string;
+  /** global.signet.namespace: the signet namespace of the grants' target pattern. */
+  signetNamespace: string;
+}
+
+// Each field of config.json's policies object, with the value the chart takes it from.
+const POLICY_FIELDS = [
+  ["trustDomain", "global.trustDomain"],
+  ["releaseNamespace", "the release namespace (helm --namespace)"],
+  ["signetNamespace", "global.signet.namespace"],
+] as const;
 
 /** The hook's pre-provisioning checks, each on unless the chart's values turn it off. */
 export interface HookChecks {
@@ -69,6 +92,42 @@ export function loadHookChecks(configPath: string): HookChecks {
     );
   }
   return { rabbitmq };
+}
+
+/**
+ * Reads hook.policies from templates/hook-configmap.yaml's config.json: an
+ * absent policies object or create key is on. With create on, the trust domain
+ * and both namespaces must be set; with it off they may be empty.
+ */
+export function loadHookPolicies(configPath: string): HookPolicies {
+  const configDoc = JSON.parse(readFileSync(configPath, "utf8")) as ConfigDoc;
+  const policies = configDoc.policies ?? {};
+  const create = policies.create ?? true;
+  if (typeof create !== "boolean") {
+    throw new Error(
+      `config.ts: policies.create in ${configPath} is ${JSON.stringify(create)}, not a boolean; set hook.policies.create to true or false in the chart's values`,
+    );
+  }
+  const read = (key: string): string => {
+    const value = policies[key];
+    return typeof value === "string" ? value : "";
+  };
+  const result: HookPolicies = {
+    create,
+    trustDomain: read("trustDomain"),
+    releaseNamespace: read("releaseNamespace"),
+    signetNamespace: read("signetNamespace"),
+  };
+  if (create) {
+    for (const [key, source] of POLICY_FIELDS) {
+      if (!result[key]) {
+        throw new Error(
+          `config.ts: policies.${key} in ${configPath} is empty; the hook needs it to build ADR-0103's policy grants: set ${source}, or set hook.policies.create to false`,
+        );
+      }
+    }
+  }
+  return result;
 }
 
 /**

@@ -22,4 +22,11 @@ data:
     {{- /* hook.checks.rabbitmq: absent is on; `default` would turn an explicit false into true, so hasKey decides */}}
     {{- $checks := .Values.hook.checks | default dict }}
     {{- $rabbitmq := ternary $checks.rabbitmq true (hasKey $checks "rabbitmq") }}
-    {{ dict "services" $result "checks" (dict "rabbitmq" $rabbitmq) | toJson | nindent 4 }}
+    {{- /* hook.policies.create: absent is on, as hook.checks.rabbitmq; the grants' SPIFFE IDs and target pattern (ADR-0103) */}}
+    {{- $policiesValues := .Values.hook.policies | default dict }}
+    {{- $createPolicies := ternary $policiesValues.create true (hasKey $policiesValues "create") }}
+    {{- $global := .Values.global | default dict }}
+    {{- $trustDomain := required "global.trustDomain is required" (dig "trustDomain" "" $global) }}
+    {{- $signetNamespace := required "global.signet.namespace is required" (dig "signet" "namespace" "" $global) }}
+    {{- $policies := dict "create" $createPolicies "trustDomain" $trustDomain "releaseNamespace" .Release.Namespace "signetNamespace" $signetNamespace }}
+    {{ dict "services" $result "checks" (dict "rabbitmq" $rabbitmq) "policies" $policies | toJson | nindent 4 }}

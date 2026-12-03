@@ -157,8 +157,29 @@ check_required() {
   done
 }
 
+# check_hook_policies: the hook's config.json carries hook.policies.create, on
+# when absent and off only when set false, with the trust domain, the release
+# namespace, and the signet namespace ADR-0103's grants are built from.
+check_hook_policies() {
+  for case in true false absent; do
+    if [ "$case" = absent ]; then
+      render "$tmp/policies-$case.yaml" --set 'hook.policies=null'
+      want=true
+    else
+      render "$tmp/policies-$case.yaml" --set "hook.policies.create=$case"
+      want=$case
+    fi
+    grep -q "\"policies\":{\"create\":$want,\"releaseNamespace\":\"authstar-platform\",\"signetNamespace\":\"authstar-platform\",\"trustDomain\":\"bytepunx.com\"}" "$tmp/policies-$case.yaml" ||
+      fail "with hook.policies.create $case, the hook's config does not carry create $want and the grants' trust domain and namespaces"
+  done
+  render "$tmp/policies-scope.yaml" --set global.trustDomain=td.example --set global.signet.namespace=signet-ns
+  grep -q '"policies":{"create":true,"releaseNamespace":"authstar-platform","signetNamespace":"signet-ns","trustDomain":"td.example"}' "$tmp/policies-scope.yaml" ||
+    fail "the hook's policies do not take global.trustDomain and global.signet.namespace"
+}
+
 check_baseline
 check_old_values
 check_override
 check_required
+check_hook_policies
 echo "render.test.sh: ok"

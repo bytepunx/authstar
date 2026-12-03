@@ -95,7 +95,7 @@ metadata:
 data:
   config.json: |
     
-    {"checks":{"rabbitmq":true},"services":{"chronicle":{"config":{},"signetNamespace":"authstar-platform","signetService":"chronicle"},"herald":{"config":{},"signetNamespace":"authstar-platform","signetService":"herald"},"keep":{"config":{},"signetNamespace":"authstar-platform","signetService":"keep"},"lookout":{"config":{},"signetNamespace":"authstar-platform","signetService":"lookout"},"portcullis":{"config":{},"signetNamespace":"authstar-platform","signetService":"portcullis"},"steward":{"config":{},"signetNamespace":"authstar-platform","signetService":"steward"},"tower":{"config":{},"signetNamespace":"authstar-platform","signetService":"tower"},"web":{"config":{},"signetNamespace":"authstar-platform","signetService":"web"}}}
+    {"checks":{"rabbitmq":true},"policies":{"create":true,"releaseNamespace":"authstar-platform","signetNamespace":"authstar-platform","trustDomain":"bytepunx.com"},"services":{"chronicle":{"config":{},"signetNamespace":"authstar-platform","signetService":"chronicle"},"herald":{"config":{},"signetNamespace":"authstar-platform","signetService":"herald"},"keep":{"config":{},"signetNamespace":"authstar-platform","signetService":"keep"},"lookout":{"config":{},"signetNamespace":"authstar-platform","signetService":"lookout"},"portcullis":{"config":{},"signetNamespace":"authstar-platform","signetService":"portcullis"},"steward":{"config":{},"signetNamespace":"authstar-platform","signetService":"steward"},"tower":{"config":{},"signetNamespace":"authstar-platform","signetService":"tower"},"web":{"config":{},"signetNamespace":"authstar-platform","signetService":"web"}}}
 ---
 # Source: authstar/templates/chronicle/service.yaml
 apiVersion: v1
