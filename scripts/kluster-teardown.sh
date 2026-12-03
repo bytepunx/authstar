@@ -1,14 +1,17 @@
 #!/usr/bin/env sh
-# Remove what scripts/kluster-deploy.sh made for a story's namespace outside the
-# namespace itself, the kluster block's `teardown` (design/system/kluster.md in
-# system-flow): its RabbitMQ vhost and user, its prefixed Postgres and ClickHouse
-# databases, its signet policies, and its signet bundles, which
+# Remove what scripts/kluster-deploy.sh made for a story's namespace, the
+# kluster block's `teardown` (design/system/kluster.md in system-flow): first the
+# chart's Helm release (KLUSTER_RELEASE, authstar) when the namespace has one,
+# so its hook Jobs and workloads go with it; then, outside the namespace, its
+# RabbitMQ vhost and user, its prefixed Postgres and ClickHouse databases, its
+# signet policies, and its signet bundles, which
 # scripts/kluster-signet-remove.mjs deletes. flai deletes the Kubernetes
 # namespace and FLAI_KLUSTER_STATE afterwards.
 #   kluster-teardown.sh
 # It refuses the default namespace and an empty prefix: a teardown never drops
-# main's databases or bundles. Each step removes only what is present, so a
-# second run passes.
+# main's release, databases, or bundles. A dry run (KLUSTER_DRY_RUN=1) does not
+# look the release up, and prints the uninstall it would run. Each step removes
+# only what is present, so a second run passes.
 #
 # flai deletes the teardown's own log once it passes (I-0024), so the script
 # keeps a report of what each step found and removed, and the outcome, in
@@ -53,6 +56,23 @@ kluster_report_open "$reports" "$ns"
 dry=no
 kluster_dry_run && dry=yes
 kluster_log "$(date -u +%Y-%m-%dT%H:%M:%SZ) teardown of namespace $ns, prefix $prefix, commit $(git rev-parse --short HEAD 2>/dev/null || echo unknown), dry run: $dry"
+
+kluster_step "helm: uninstall release $KLUSTER_RELEASE in $ns"
+if kluster_dry_run; then
+  kluster_log "helm: dry run: release $KLUSTER_RELEASE is not looked up"
+  hc uninstall "$KLUSTER_RELEASE" --namespace "$ns" --wait --timeout "$KLUSTER_HELM_TIMEOUT"
+else
+  kluster_need helm
+  if helm_err="$(hc status "$KLUSTER_RELEASE" --namespace "$ns" 2>&1 >/dev/null)"; then
+    hc uninstall "$KLUSTER_RELEASE" --namespace "$ns" --wait --timeout "$KLUSTER_HELM_TIMEOUT"
+    kluster_log "helm: release $KLUSTER_RELEASE in $ns was present, uninstalled"
+  else
+    case "$helm_err" in
+      *"release: not found"*) kluster_log "helm: release $KLUSTER_RELEASE in $ns absent" ;;
+      *) kluster_die "helm status $KLUSTER_RELEASE in $ns failed: ${helm_err:-no message}; check the cluster on context $FLAI_KLUSTER_CONTEXT answers, and run the teardown again" ;;
+    esac
+  fi
+fi
 
 kluster_step "rabbitmq: delete vhost and user $ns"
 kluster_need_pod "$KLUSTER_RMQ_NAMESPACE" "$KLUSTER_RMQ_POD" RabbitMQ

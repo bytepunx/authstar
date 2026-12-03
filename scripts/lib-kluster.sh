@@ -17,6 +17,8 @@
 #   KLUSTER_CH_PASSWORD          clickhouse
 #   KLUSTER_RMQ_NAMESPACE/POD    rabbitmq / rabbitmq-0
 #   KLUSTER_RMQ_CONTAINER        rabbitmq
+#   KLUSTER_RELEASE              authstar: the Helm release of the chart in each namespace
+#   KLUSTER_HELM_TIMEOUT         5m: how long a helm command waits on the cluster
 #   KLUSTER_TEARDOWN_REPORTS     <main checkout>/.flai-cache/kluster/teardowns:
 #                                where kluster-teardown.sh keeps its reports
 
@@ -31,6 +33,8 @@ KLUSTER_CH_PASSWORD="${KLUSTER_CH_PASSWORD:-clickhouse}"
 KLUSTER_RMQ_NAMESPACE="${KLUSTER_RMQ_NAMESPACE:-rabbitmq}"
 KLUSTER_RMQ_POD="${KLUSTER_RMQ_POD:-rabbitmq-0}"
 KLUSTER_RMQ_CONTAINER="${KLUSTER_RMQ_CONTAINER:-rabbitmq}"
+KLUSTER_RELEASE="${KLUSTER_RELEASE:-authstar}"
+KLUSTER_HELM_TIMEOUT="${KLUSTER_HELM_TIMEOUT:-5m}"
 
 # The eight services, in the order the manifests number them.
 # shellcheck disable=SC2034 # read by the scripts that source this file
@@ -203,6 +207,15 @@ kc() {
     return 0
   fi
   kubectl --context "$FLAI_KLUSTER_CONTEXT" "$@"
+}
+
+# hc runs helm on FLAI_KLUSTER_CONTEXT, with KUBECONFIG; a dry run prints it and runs nothing.
+hc() {
+  if kluster_dry_run; then
+    printf '+ helm --kube-context %s %s\n' "${FLAI_KLUSTER_CONTEXT:-k3d-dry-run}" "$*"
+    return 0
+  fi
+  helm --kube-context "$FLAI_KLUSTER_CONTEXT" "$@"
 }
 
 # kluster_render prints a manifest renamed into FLAI_KLUSTER_NAMESPACE with FLAI_KLUSTER_TAG's images.
