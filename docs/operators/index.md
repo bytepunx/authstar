@@ -1,10 +1,14 @@
 ---
 title: Operators guide
-updated: 2026-11-28
+updated: 2026-12-03
 status: draft
 ---
 
 # authstar for operators
+
+## Install
+
+[Install authstar beside signet](install.md) takes a new installation from an empty cluster to a user signing in through portcullis to a registered application: the prerequisites, signet's bootstrap for the project, the chart's install from its registry, and the first tenant. The chart's own reference is [`chart/README.md`](../../chart/README.md).
 
 ## Configuration
 
@@ -26,6 +30,8 @@ One page per service lists every setting it reads, where it comes from, and its 
 | Environment variable | web | `SIGNET_ADDR`, `SIGNET_NAMESPACE`, `SIGNET_TRUST_DOMAIN`, `SIGNET_SERVICE`; with no `SIGNET_ADDR`, `TOWER_BASE_URL`, `KEEP_BASE_URL`, `CHRONICLE_BASE_URL`, `INTERNAL_JWT_JWKS_URL` | [Web's backend URLs](#webs-backend-urls) |
 | Stored configuration (signet) | web | `towerBaseUrl`, `keepBaseUrl`, `chronicleBaseUrl`, `internalJwtJwksUrl` | [Web's backend URLs](#webs-backend-urls) |
 | Tenant setting (keep API) | keep | `paymentFailureAttempts` | [Keep's tenant billing settings](#keeps-tenant-billing-settings) |
+| Chart value (Helm) | all, and the chart's hook and Database Job | `global.*`, `hook.*`, `databases.*`, `imageTags`, and each service's `<service>.*`, its `secrets` included | [Install authstar beside signet](install.md), [`chart/README.md`](../../chart/README.md), [`chart/values.yaml`](../../chart/values.yaml) |
+| Kubernetes Secret, made by the operator | the chart's hook and Database Job, and image pulls | `signet-admin-token` (`hook.adminTokenSecretRef`), `authstar-database-admin` (`databases.adminSecretRef`), `dockerhub-credentials` (`imagePullSecretName`) | [Install authstar beside signet](install.md), [`chart/README.md`](../../chart/README.md) |
 
 ### Web's backend URLs
 

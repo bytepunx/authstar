@@ -14,6 +14,11 @@ See [ADR 0104](../design/adrs/0104-helm-chart-and-provisioning-hook.md)
 and [Story 001](../design/stories/chart/001-chart-layout-and-provisioning-hook.md)
 for the design this chart implements.
 
+To install authstar from an empty cluster, prerequisites and signet's
+bootstrap included, follow the step-by-step guide,
+[docs/operators/install.md](../docs/operators/install.md). This README is the
+chart's reference.
+
 ## What this chart does NOT do
 
 - It does not install or manage signet, and declares no dependency on it.
@@ -31,7 +36,9 @@ for the design this chart implements.
 - It does not install Postgres or ClickHouse. It makes, or checks, only the
   services' databases on servers you run. See
   [Database Job](#database-job-pre-install--pre-upgrade).
-- It does not provide a kluster addon entry -- tracked as follow-up work.
+- It does not provide a kluster addon entry. Moving kluster's own `authstar`
+  profile onto the published chart is kluster's change, outside this
+  repository. See [kluster addon](#kluster-addon).
 - It does not provision a RabbitMQ vhost or users. They are a prerequisite
   you make before installing, which the hook checks
   ([ADR-0119](../design/adrs/0119-the-chart-provisions-no-rabbitmq-vhost-or-users-they-are-an-install.md),
@@ -239,8 +246,11 @@ edit + `helm upgrade`, not a separate manual signet step.
 
 The published chart is installable the same way kluster installs
 its other addons (postgres, clickhouse, traefik, signet-admin) -- see
-kluster's own addon docs for the exact wiring. Tracked as follow-up work
-(not yet wired as of this chart's first version).
+kluster's own addon docs for the exact wiring. kluster's `authstar` profile
+does not install it: moving that profile onto the published chart is
+kluster's change, outside this repository. This repository's own kluster
+deploy (`scripts/kluster-deploy.sh`) is being moved to install from this
+chart.
 
 ### ArgoCD
 
