@@ -95,7 +95,7 @@ metadata:
 data:
   config.json: |
     
-    {"services":{"chronicle":{"config":{},"signetNamespace":"authstar-platform","signetService":"chronicle"},"herald":{"config":{},"signetNamespace":"authstar-platform","signetService":"herald"},"keep":{"config":{},"signetNamespace":"authstar-platform","signetService":"keep"},"lookout":{"config":{},"signetNamespace":"authstar-platform","signetService":"lookout"},"portcullis":{"config":{},"signetNamespace":"authstar-platform","signetService":"portcullis"},"steward":{"config":{},"signetNamespace":"authstar-platform","signetService":"steward"},"tower":{"config":{},"signetNamespace":"authstar-platform","signetService":"tower"},"web":{"config":{},"signetNamespace":"authstar-platform","signetService":"web"}}}
+    {"checks":{"rabbitmq":true},"services":{"chronicle":{"config":{},"signetNamespace":"authstar-platform","signetService":"chronicle"},"herald":{"config":{},"signetNamespace":"authstar-platform","signetService":"herald"},"keep":{"config":{},"signetNamespace":"authstar-platform","signetService":"keep"},"lookout":{"config":{},"signetNamespace":"authstar-platform","signetService":"lookout"},"portcullis":{"config":{},"signetNamespace":"authstar-platform","signetService":"portcullis"},"steward":{"config":{},"signetNamespace":"authstar-platform","signetService":"steward"},"tower":{"config":{},"signetNamespace":"authstar-platform","signetService":"tower"},"web":{"config":{},"signetNamespace":"authstar-platform","signetService":"web"}}}
 ---
 # Source: authstar/templates/chronicle/service.yaml
 apiVersion: v1
@@ -232,8 +232,8 @@ spec:
         - name: dockerhub-credentials
       containers:
         - name: chronicle
-          image: "bytepunx/authstar-chronicle:latest"
-          imagePullPolicy: Always
+          image: "bytepunx/authstar-chronicle:v0.0.2"
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
           livenessProbe:
@@ -318,8 +318,8 @@ spec:
         - name: dockerhub-credentials
       containers:
         - name: herald
-          image: "bytepunx/authstar-herald:latest"
-          imagePullPolicy: Always
+          image: "bytepunx/authstar-herald:v0.0.5"
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
           livenessProbe:
@@ -390,8 +390,8 @@ spec:
         - name: dockerhub-credentials
       containers:
         - name: keep
-          image: "bytepunx/authstar-keep:latest"
-          imagePullPolicy: Always
+          image: "bytepunx/authstar-keep:v0.0.11"
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
           livenessProbe:
@@ -462,8 +462,8 @@ spec:
         - name: dockerhub-credentials
       containers:
         - name: lookout
-          image: "bytepunx/authstar-lookout:latest"
-          imagePullPolicy: Always
+          image: "bytepunx/authstar-lookout:v0.0.3"
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
           livenessProbe:
@@ -538,8 +538,8 @@ spec:
         - name: dockerhub-credentials
       containers:
         - name: portcullis
-          image: "bytepunx/authstar-portcullis:latest"
-          imagePullPolicy: Always
+          image: "bytepunx/authstar-portcullis:v0.4.0"
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3710
           livenessProbe:
@@ -612,8 +612,8 @@ spec:
         - name: dockerhub-credentials
       containers:
         - name: steward
-          image: "bytepunx/authstar-steward:latest"
-          imagePullPolicy: Always
+          image: "bytepunx/authstar-steward:v0.1.2"
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
           livenessProbe:
@@ -688,8 +688,8 @@ spec:
         - name: dockerhub-credentials
       containers:
         - name: tower
-          image: "bytepunx/authstar-tower:latest"
-          imagePullPolicy: Always
+          image: "bytepunx/authstar-tower:v0.0.9"
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
           # Tower's own probes, not the shared TCP ones (authstar.probes).
@@ -783,8 +783,8 @@ spec:
         - name: dockerhub-credentials
       containers:
         - name: web
-          image: "bytepunx/authstar-web:latest"
-          imagePullPolicy: Always
+          image: "bytepunx/authstar-web:v0.1.0"
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
           livenessProbe:
@@ -877,7 +877,7 @@ spec:
         - name: dockerhub-credentials
       containers:
         - name: authstar-provision
-          image: "bytepunx/authstar-chart-hook:latest"
+          image: "bytepunx/authstar-chart-hook:v0.0.1"
           imagePullPolicy: IfNotPresent
           resources:
             limits:
