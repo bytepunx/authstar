@@ -29,9 +29,16 @@
 // it, for integration/scripts/provision.sh's harness in the default namespace
 // (I-0014): FLAI_KLUSTER_STATE, its amqp-url, and the operator tokens are then
 // neither needed nor read, and nothing is written.
+//
+// KLUSTER_SIGNET_OUTPUT=<file> pushes nothing and writes, instead, the chart's
+// values for the namespace to <file>, for scripts/kluster-chart-values.sh: the
+// same configs and secrets, as each service's `config` and `secrets`, with
+// global.signet.namespace, the prefixed databases, and every image's tag
+// FLAI_KLUSTER_TAG, so the chart's hook writes what a push writes. The file
+// holds the secrets: it is made mode 0600 and never printed.
 import { execFileSync } from 'node:child_process'
 import { generateKeyPairSync, randomBytes } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -220,9 +227,42 @@ async function push(secrets, configs) {
   client.close()
 }
 
+// YAML for the chart's values: each scalar and map as JSON, which is YAML's
+// flow style, and each service's config as its file's own YAML, indented under
+// `config:`, so its comments and layout reach the values unchanged.
+function chartValues(secrets, configs) {
+  const tag = need('FLAI_KLUSTER_TAG')
+  const json = (v) => JSON.stringify(v)
+  const lines = [
+    `# The chart values of kluster namespace ${ns}, written by scripts/kluster-chart-values.sh`,
+    '# over integration/values/kluster.yaml. Holds the namespace\'s secrets: never commit or print it.',
+    'global:',
+    '  signet:',
+    `    namespace: ${json(ns)}`,
+    'databases:',
+    '  postgres:',
+    `    databases: ${json(['tower', 'keep', 'herald'].map((db) => `${prefix}${db}`))}`,
+    '  clickhouse:',
+    `    databases: ${json([`${prefix}chronicle`])}`,
+    'hook:',
+    '  image:',
+    `    tag: ${json(tag)}`,
+  ]
+  for (const svc of Object.keys(configs)) {
+    lines.push(`${svc}:`, '  image:', `    tag: ${json(tag)}`, `  secrets: ${json(secrets[svc] ?? {})}`, '  config:')
+    for (const line of configs[svc].replace(/\n*$/, '').split('\n')) lines.push(line === '' ? '' : `    ${line}`)
+  }
+  return lines.join('\n') + '\n'
+}
+
 const secrets = asInCheckout ? checkoutSecrets() : buildSecrets()
 const configs = buildConfigs()
-if (dryRun) {
+if (env.KLUSTER_SIGNET_OUTPUT) {
+  const file = env.KLUSTER_SIGNET_OUTPUT
+  writeFileSync(file, chartValues(secrets, configs), { mode: 0o600 })
+  chmodSync(file, 0o600)
+  process.stderr.write(`kluster-signet-push.mjs: wrote the chart values of ${ns} to ${file}\n`)
+} else if (dryRun) {
   for (const svc of Object.keys(configs)) {
     process.stdout.write(`--- bundle ${ns}/${svc}\nsecrets: ${Object.keys(secrets[svc] ?? {}).join(', ') || '(none; secrets/.keep only)'}\nconfig/${ns}/${svc}.yaml:\n${configs[svc]}`)
     process.stdout.write(`+ SyncBundle ${ns}/${svc} to ${env.KLUSTER_SIGNET_SERVER || 'localhost:18444'} (secrets/, config/)\n`)

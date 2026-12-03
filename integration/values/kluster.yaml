@@ -1,0 +1,84 @@
+# The chart values every kluster namespace shares, for scripts/kluster-deploy.sh's
+# helm upgrade --install of chart/. scripts/kluster-chart-values.sh writes the
+# values of one namespace (its signet namespace, image tag, prefixed databases,
+# and each service's config and secrets) to a second file under the namespace's
+# state, passed after this one, so its values win. Nothing here is a secret.
+
+global:
+  # The kluster's SPIRE trust domain, as kluster's profile sets it and the
+  # harness's SPIFFE IDs and signet policies name it.
+  trustDomain: authstar.cluster.local
+  signet:
+    # Overridden per namespace by kluster-chart-values.sh; the default
+    # namespace's value here keeps a render of this file alone whole.
+    namespace: authstar
+    # signet's workload gRPC port, which the services dial with their SVIDs.
+    addr: signet.signet.svc.cluster.local:8443
+    # The services make their GitOps writes on the workload port too, over
+    # SPIFFE mTLS with their own SVIDs (ADR-0103), so their admin address is
+    # the workload port, as the harness manifests set it.
+    adminAddr: signet.signet.svc.cluster.local:8443
+
+hook:
+  image:
+    # The repository scripts/kluster-build.sh hook builds and imports.
+    repository: docker.io/bytepunx/authstar-chart-hook
+    pullPolicy: IfNotPresent
+  # The hook writes with signet's admin bearer token, on signet's admin port
+  # (8444), as scripts/kluster-signet.sh's port-forward does.
+  signetAdminAddr: signet.signet.svc.cluster.local:8444
+  # A Secret the deploy makes in the namespace from a signet-admin service
+  # account token.
+  adminTokenSecretRef:
+    name: authstar-hook-signet-token
+    key: token
+
+databases:
+  # A Secret the deploy makes in the namespace from the kluster's shared
+  # Postgres and ClickHouse admin credentials, under the chart's default keys.
+  adminSecretRef:
+    name: authstar-database-admin
+  # The kluster's shared database services, the hosts the services' config
+  # and dbConnectionString name.
+  postgres:
+    host: postgresql.postgres.svc.cluster.local
+    port: 5432
+  clickhouse:
+    host: clickhouse.clickhouse.svc.cluster.local
+    port: 8123
+
+# Each service's image as scripts/kluster-build.sh tags it and flai kluster
+# deploy imports it into the cluster, so none is pulled; the tag is the
+# deploy's FLAI_KLUSTER_TAG, from kluster-chart-values.sh.
+chronicle:
+  image:
+    repository: docker.io/bytepunx/authstar-chronicle
+    pullPolicy: IfNotPresent
+herald:
+  image:
+    repository: docker.io/bytepunx/authstar-herald
+    pullPolicy: IfNotPresent
+keep:
+  image:
+    repository: docker.io/bytepunx/authstar-keep
+    pullPolicy: IfNotPresent
+lookout:
+  image:
+    repository: docker.io/bytepunx/authstar-lookout
+    pullPolicy: IfNotPresent
+portcullis:
+  image:
+    repository: docker.io/bytepunx/authstar-portcullis
+    pullPolicy: IfNotPresent
+steward:
+  image:
+    repository: docker.io/bytepunx/authstar-steward
+    pullPolicy: IfNotPresent
+tower:
+  image:
+    repository: docker.io/bytepunx/authstar-tower
+    pullPolicy: IfNotPresent
+web:
+  image:
+    repository: docker.io/bytepunx/authstar-web
+    pullPolicy: IfNotPresent
