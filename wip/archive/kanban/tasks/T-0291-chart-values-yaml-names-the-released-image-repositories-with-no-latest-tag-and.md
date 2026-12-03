@@ -3,15 +3,36 @@ id: T-0291
 type: task
 nature: feature
 title: chart/values.yaml names the released image repositories with no latest tag, and an empty image tag renders the chart's stamped default
-status: backlog
+status: done
 parent: S-0067
 owner: bytepunx
 created: 2026-11-29T13:45:54Z
-updated: 2026-11-29T13:46:03Z
-transitions: []
+updated: 2026-12-02T21:16:05Z
+transitions:
+  - to: ready
+    at: 2026-12-02T21:14:03Z
+    by: agent-S-0067
+  - to: in-progress
+    at: 2026-12-02T21:14:03Z
+    by: agent-S-0067
+  - to: done
+    at: 2026-12-02T21:16:05Z
+    by: agent-S-0067
 stream: S-0067
 tags: [chart]
-touches: [chart/values.yaml, chart/templates/_helpers.tpl, chart/tools/aggregate-manifest.mjs, chart/manifest.json, ".github/workflows/chart-manifest.yml"]
+touches: [chart/values.yaml, chart/templates/_helpers.tpl, chart/tools/aggregate-manifest.mjs, ".github/workflows/chart-manifest.yml", chart/templates/chronicle/deployment.yaml, chart/templates/herald/deployment.yaml, chart/templates/keep/deployment.yaml, chart/templates/lookout/deployment.yaml, chart/templates/portcullis/deployment.yaml, chart/templates/steward/deployment.yaml, chart/templates/tower/deployment.yaml, chart/templates/web/deployment.yaml, chart/templates/hook-job.yaml]
+usage:
+  source: log
+  seconds: 122
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 37
+      output: 11735
+      cache_read: 2716070
+      cache_write: 51927
+      cost: 1.149
 ---
 # T-0291 chart/values.yaml names the released image repositories with no latest tag, and an empty image tag renders the chart's stamped default
 

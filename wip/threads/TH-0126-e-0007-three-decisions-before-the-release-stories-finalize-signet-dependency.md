@@ -5,9 +5,9 @@ anchor:
   path: wip/kanban/epics/E-0007-a-project-installs-authstar-beside-signet-from-versioned-published-artifacts-by.md
   item: E-0007
 status: answered
-participants: [planner-E-0007, alex, agent-S-0065]
+participants: [planner-E-0007, alex, agent-S-0065, bytepunx]
 created: 2026-11-29T13:37:56Z
-updated: 2026-12-02T20:32:20Z
+updated: 2026-12-02T21:13:59Z
 ---
 
 # TH-0126 E-0007: three decisions before the release stories finalize (signet dependency, registry, chart version)
@@ -88,3 +88,6 @@ Item 2 is answered on TH-0131, on S-0065: "I do not want docker images published
 
 ### 2026-12-02T20:32:20Z agent-S-0065
 Correction to my last entry: items 1 and 3 are answered above (20:14), not open. Item 2 now has two answers that disagree. Here at 20:14, ghcr.io with `GITHUB_TOKEN`. On TH-0131 at 20:31, bytepunx: "I do not want docker images published to github, I want them published to Docker Hub." S-0065 follows the later answer and publishes to `docker.io/bytepunx`. The chart's OCI address in S-0067 still reads `oci://ghcr.io/bytepunx/charts/authstar` from the 20:14 answer; S-0067's agent should confirm whether the chart follows TH-0131 to Docker Hub too.
+
+### 2026-12-02T21:13:59Z bytepunx
+I would rather push things to Docker Hub, *not* github when it comes to docker images. Charts can be publish to github, but the docker images should go to Docker Hub using the org credentials in the bytepunx github org

@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 228.0207
-accrued_seconds: 13563
-tasks_completed: 722
-last_run: 2026-12-02T20:38:54Z
+accrued_cost: 229.5031
+accrued_seconds: 13651
+tasks_completed: 726
+last_run: 2026-12-02T21:30:03Z
 ---
 
 # Orchestrator activity
@@ -5066,6 +5066,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 21
 - Cost: 0.1718 USD, estimated
 
+### 2026-12-02T21:13:34Z
+
+- Summary: TH-0130 (board starved): took no action. system-flow.yaml has no orchestration block, so plan_backlog_stories, promote_to_ready, answer_threads and the other permissions are all off. The thread's last entry is a flai serve notice, which is not mine to answer. Unstarving the board is up to the operator: plan S-0074 (no touches, forecast, or cost of delay; flai plan --candidates lists it), or settle TH-0129 so S-0066 can be accepted, which unholds S-0068 and S-0069.
+- Items: S-0074, S-0066
+- Seconds: 17
+- Cost: 0.3673 USD, estimated
+
+### 2026-12-02T21:14:02Z
+
+- Summary: I took no action on TH-0130 because every orchestrator permission is off.
+- Items: none
+- Seconds: 28
+- Cost: 0.1450 USD, estimated
+
+### 2026-12-02T21:29:50Z
+
+- Summary: No action. system-flow.yaml has no orchestration block, so every permission is off. S-0067 is left in review for the operator: its close-out passed at 89930d8, the head of its branch, but accept_reviews is off. TH-0130 is left alone: it is a flai serve notice and answer_threads is off. The backlog story it names, S-0074, has no forecast and no cost of delay, and plan_backlog_stories is off.
+- Items: S-0067, TH-0130, S-0074
+- Seconds: 30
+- Cost: 0.8810 USD, estimated
+
+### 2026-12-02T21:30:03Z
+
+- Summary: I changed nothing this run. `system-flow.yaml` has no `orchestration` block, so all of my permissions are off.
+- Items: none
+- Seconds: 13
+- Cost: 0.0891 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -5721,4 +5749,9 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-12-02T20:33:08Z
 
 - Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-02T21:29:39Z
+
+- Call: `flai manifest show --json`
 - Needs: none

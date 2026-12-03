@@ -3,16 +3,37 @@ id: T-0294
 type: task
 nature: feature
 title: design/system/release.md names the chart's artifact and version rule, design/tech/helm.md records Helm, and chart/README.md installs from the registry
-status: backlog
+status: done
 parent: S-0067
 owner: bytepunx
 created: 2026-11-29T13:46:19Z
-updated: 2026-11-29T13:46:19Z
-transitions: []
+updated: 2026-12-02T21:21:53Z
+transitions:
+  - to: ready
+    at: 2026-12-02T21:14:03Z
+    by: agent-S-0067
+  - to: in-progress
+    at: 2026-12-02T21:19:31Z
+    by: agent-S-0067
+  - to: done
+    at: 2026-12-02T21:21:53Z
+    by: agent-S-0067
 stream: S-0067
 tags: [chart]
 touches: [design/system/release.md, design/tech/helm.md, design/tech/README.md, chart/README.md]
 after: [T-0292]
+usage:
+  source: log
+  seconds: 142
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 44
+      output: 14050
+      cache_read: 3252045
+      cache_write: 62174
+      cost: 1.3758
 ---
 # T-0294 design/system/release.md names the chart's artifact and version rule, design/tech/helm.md records Helm, and chart/README.md installs from the registry
 

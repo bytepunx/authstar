@@ -6,8 +6,8 @@ sources: [S-0002]
 topics: [ci, release]
 paths: [".github/workflows"]
 date: 2026-11-06
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: design/system/release.md
 asked_again: []
 cited: []
 ---

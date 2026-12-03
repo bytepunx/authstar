@@ -2,9 +2,9 @@
 id: D-0067
 title: "Shell tests under scripts/ run in the one scripts test tier: add each to scripts/test.sh's scripts arm and its paths to system-flow.yaml's scripts tier, never a tier of its own"
 kind: answer
-sources: [TH-0079, S-0030, S-0027, S-0028, TH-0080, S-0031, S-0037, TH-0092, S-0046, S-0058, T-0245]
+sources: [TH-0079, S-0030, S-0027, S-0028, TH-0080, S-0031, S-0037, TH-0092, S-0046, S-0058, T-0245, S-0065]
 topics: [testing, shell, tooling, manifest, kluster, integration]
-paths: [scripts/test.sh, system-flow.yaml, scripts/lib-projects.sh, scripts/kluster-teardown.test.sh, scripts/harness-config.test.mjs, scripts/README.md, scripts/check-harness-tower-urls.sh, scripts/check-harness-tower-urls.test.sh, scripts/kluster-signet-forward.test.sh, integration/scripts/ws-echo-upstream.mjs]
+paths: [scripts/test.sh, system-flow.yaml, scripts/lib-projects.sh, scripts/kluster-teardown.test.sh, scripts/harness-config.test.mjs, scripts/README.md, scripts/check-harness-tower-urls.sh, scripts/check-harness-tower-urls.test.sh, scripts/kluster-signet-forward.test.sh, integration/scripts/ws-echo-upstream.mjs, scripts/release-image.test.sh]
 date: 2026-11-21
 status: active
 absorbed_by: ""
@@ -30,6 +30,8 @@ S-0046 (accepted 2026-11-28) added `scripts/kluster-signet-forward.test.sh` to t
 
 S-0058 (accepted 2026-11-28) put the unit tests of a Node script under `integration/scripts/`, its `ws-echo` upstream, in the harness tier's one file rather than a file of their own. Its narrative: "The upstream's unit tests go in scripts/harness-config.test.mjs, added to T-0245's touches: the harness tier runs only that file." The tier's `integration/scripts/**` path already selects the script (D-0100).
 
+S-0065 (accepted 2026-12-02) added `scripts/release-image.test.sh` to the tier while S-0064 added its own. Its narrative records: "Rebased onto accepted S-0064 (MS-0156): kept both stories' lines in scripts/test.sh's scripts arm, the scripts tier's paths in system-flow.yaml, and scripts/README.md (D-0067). The sync reads the replaced paths line as a removal of one line main added; nothing of main's is lost, so acceptance needs --keep-removal system-flow.yaml (D-0055)."
+
 So a new shell test under `scripts/` joins the `scripts` tier, and its `paths` name every file it reads, harness config included. A Node test of a harness script or config goes in `scripts/harness-config.test.mjs`, the `harness` tier. Ask the operator before adding a third.
 
-Source: TH-0079, S-0030, S-0027, S-0028, TH-0080, S-0031, S-0037, TH-0092, S-0046 (`wip/archive/agents/S-0046.md` § Decisions), S-0058 (`wip/archive/agents/S-0058.md` § Decisions), T-0245.
+Source: TH-0079, S-0030, S-0027, S-0028, TH-0080, S-0031, S-0037, TH-0092, S-0046 (`wip/archive/agents/S-0046.md` § Decisions), S-0058 (`wip/archive/agents/S-0058.md` § Decisions), T-0245, S-0065 (`wip/archive/agents/S-0065.md` § Decisions).
