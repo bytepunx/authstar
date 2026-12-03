@@ -259,6 +259,78 @@ check_db_init_names() {
   }
 }
 
+# cronjob <file> <name>: the CronJob of that name in a render, as its own document.
+cronjob() {
+  awk -v want="$2" '
+    /^---/ { if (kind == "CronJob" && name == want) printf "%s", doc; doc = ""; kind = ""; name = ""; next }
+    { doc = doc $0 "\n" }
+    /^kind: / { kind = $2 }
+    /^  name: / && name == "" { name = $2 }
+    END { if (kind == "CronJob" && name == want) printf "%s", doc }
+  ' "$1"
+}
+
+# field <file> <key>: the first value of "<key>:" in a file, unquoted.
+field() {
+  awk -v key="$2" '$1 == key ":" { sub(/^ *[^:]*: */, ""); gsub(/"/, ""); print; exit }' "$1"
+}
+
+# check_cronjobs: the default render schedules keep's pricing sync and herald's
+# retention purge as the integration manifests do: the same schedule, time zone,
+# command, service account, and restart policy, on each service's released image.
+check_cronjobs() {
+  render_default "$tmp/cron.yaml"
+  for pair in keep-pricing-sync:integration/manifests/11-keep-pricing-sync-cronjob.yaml \
+    herald-retention-purge:integration/manifests/12-herald-retention-purge-cronjob.yaml; do
+    name=${pair%%:*}
+    harness=${pair#*:}
+    cronjob "$tmp/cron.yaml" "$name" >"$tmp/$name.yaml"
+    [ -s "$tmp/$name.yaml" ] || fail "the default render has no CronJob $name"
+    for key in schedule timeZone command serviceAccountName restartPolicy backoffLimit; do
+      want=$(field "$harness" "$key")
+      got=$(field "$tmp/$name.yaml" "$key")
+      [ "$got" = "$want" ] || fail "$name's $key is $got, not the integration manifest's $want"
+    done
+  done
+  grep -q 'image: "bytepunx/authstar-keep:v' "$tmp/keep-pricing-sync.yaml" ||
+    fail "keep-pricing-sync does not run keep's image at its imageTags release"
+  grep -q 'image: "bytepunx/authstar-herald:v' "$tmp/herald-retention-purge.yaml" ||
+    fail "herald-retention-purge does not run herald's image at its imageTags release"
+  grep -q -- '- name: SIGNET_ADMIN_ADDR' "$tmp/keep-pricing-sync.yaml" ||
+    fail "keep-pricing-sync has no SIGNET_ADMIN_ADDR"
+  return 0
+}
+
+# check_cronjobs_switch: each CronJob's enabled false drops it alone; true and
+# absent render it.
+check_cronjobs_switch() {
+  render "$tmp/cron-keep-off.yaml" --set keep.pricingSync.enabled=false
+  [ -z "$(cronjob "$tmp/cron-keep-off.yaml" keep-pricing-sync)" ] || fail "keep.pricingSync.enabled false still renders keep-pricing-sync"
+  [ -n "$(cronjob "$tmp/cron-keep-off.yaml" herald-retention-purge)" ] || fail "keep.pricingSync.enabled false drops herald-retention-purge"
+  render "$tmp/cron-herald-off.yaml" --set herald.retentionPurge.enabled=false
+  [ -z "$(cronjob "$tmp/cron-herald-off.yaml" herald-retention-purge)" ] || fail "herald.retentionPurge.enabled false still renders herald-retention-purge"
+  [ -n "$(cronjob "$tmp/cron-herald-off.yaml" keep-pricing-sync)" ] || fail "herald.retentionPurge.enabled false drops keep-pricing-sync"
+  render "$tmp/cron-on.yaml" --set keep.pricingSync.enabled=true --set herald.retentionPurge.enabled=true
+  render_default "$tmp/cron-default.yaml"
+  diff -u "$tmp/cron-default.yaml" "$tmp/cron-on.yaml" || fail "enabled true renders differently from the default"
+}
+
+# check_cronjobs_signet: the global signet values, and a service's own override,
+# reach the CronJobs' environment; an image tag set on the service wins.
+check_cronjobs_signet() {
+  render "$tmp/cron-signet.yaml" \
+    --set global.signet.namespace=global-ns \
+    --set herald.signet.namespace=herald-ns \
+    --set keep.image.tag=v9.9.9
+  cronjob "$tmp/cron-signet.yaml" keep-pricing-sync >"$tmp/k.yaml"
+  cronjob "$tmp/cron-signet.yaml" herald-retention-purge >"$tmp/h.yaml"
+  got=$(env_source "$tmp/k.yaml" SIGNET_NAMESPACE)
+  [ "$got" = 'value: "global-ns"' ] || fail "keep-pricing-sync's SIGNET_NAMESPACE is $got, not the global value"
+  got=$(env_source "$tmp/h.yaml" SIGNET_NAMESPACE)
+  [ "$got" = 'value: "herald-ns"' ] || fail "herald-retention-purge's SIGNET_NAMESPACE is $got, not herald's override"
+  grep -q 'image: "bytepunx/authstar-keep:v9.9.9"' "$tmp/k.yaml" || fail "keep-pricing-sync does not take keep.image.tag"
+}
+
 check_baseline
 check_old_values
 check_override
@@ -268,4 +340,7 @@ check_db_init_create
 check_db_init_check
 check_db_init_credentials
 check_db_init_names
+check_cronjobs
+check_cronjobs_switch
+check_cronjobs_signet
 echo "render.test.sh: ok"

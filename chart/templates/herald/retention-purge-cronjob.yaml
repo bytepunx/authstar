@@ -1,0 +1,54 @@
+{{- /*
+Herald's scheduled retention purge (ADR 0029): herald's own image, service
+account, and signet identity, running dist/purge-retention.js in place of the
+server. herald.retentionPurge.enabled false renders nothing.
+
+restartPolicy OnFailure, not Never: SPIRE registers a workload's SPIFFE
+identity per Pod, and the registration takes a few seconds to reach the
+node's agent. Never would give each retry a new Pod that meets the same race;
+OnFailure restarts the container in the Pod already registered.
+*/ -}}
+{{- $job := .Values.herald.retentionPurge | default dict -}}
+{{- if ternary $job.enabled true (hasKey $job "enabled") }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: herald-retention-purge
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: herald-retention-purge
+spec:
+  schedule: {{ required "herald.retentionPurge.schedule is required" $job.schedule | quote }}
+  {{- with $job.timeZone }}
+  timeZone: {{ . | quote }}
+  {{- end }}
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app: herald-retention-purge
+        spec:
+          serviceAccountName: herald
+          restartPolicy: OnFailure
+          {{- include "authstar.imagePullSecrets" . | nindent 10 }}
+          containers:
+            - name: herald-retention-purge
+              image: {{ include "authstar.image" (list $ "herald") | quote }}
+              imagePullPolicy: {{ .Values.herald.image.pullPolicy }}
+              command: ["node", "dist/purge-retention.js"]
+              env:
+                - name: SIGNET_NAMESPACE
+                  value: {{ include "authstar.signet" (list $ "herald" "namespace") | quote }}
+                - name: SIGNET_ADDR
+                  value: {{ include "authstar.signet" (list $ "herald" "addr") | quote }}
+                - name: SIGNET_TRUST_DOMAIN
+                  value: {{ include "authstar.signet" (list $ "herald" "trustDomain") | quote }}
+                - name: SPIFFE_ENDPOINT_SOCKET
+                  value: {{ .Values.herald.spiffe.socketValue | quote }}
+              volumeMounts:
+                {{- include "authstar.spiffeVolumeMount" . | nindent 16 }}
+          volumes:
+            {{- include "authstar.spiffeVolume" . | nindent 12 }}
+{{- end }}

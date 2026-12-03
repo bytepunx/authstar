@@ -237,6 +237,15 @@ herald:
   extraEnv: []
   config: {}
   secrets: {}
+  # Scheduled retention purge (ADR 0029): a CronJob on herald's image, service
+  # account, and signet identity running dist/purge-retention.js.
+  retentionPurge:
+    # false renders no CronJob.
+    enabled: true
+    # Cron schedule; daily, an hour after keep's pricing sync.
+    schedule: "0 5 * * *"
+    # IANA time zone the schedule is read in; empty takes the cluster's.
+    timeZone: "America/New_York"
 
 keep:
   # Set trustDomain, namespace, addr, or adminAddr here to override the global value.
@@ -258,6 +267,15 @@ keep:
   extraEnv: []
   config: {}
   secrets: {}
+  # Periodic plan-mapping pricing re-sync: a CronJob on keep's image, service
+  # account, and signet identity running dist/sync-pricing.js.
+  pricingSync:
+    # false renders no CronJob.
+    enabled: true
+    # Cron schedule; daily, after the RabbitMQ credential rotation at 3 AM.
+    schedule: "0 4 * * *"
+    # IANA time zone the schedule is read in; empty takes the cluster's.
+    timeZone: "America/New_York"
 
 lookout:
   # Bootstrap coordinates activate lookout's Signet-Configured Mode

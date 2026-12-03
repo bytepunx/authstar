@@ -835,6 +835,102 @@ spec:
             driver: csi.spiffe.io
             readOnly: true
 ---
+# Source: authstar/templates/herald/retention-purge-cronjob.yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: herald-retention-purge
+  namespace: authstar-platform
+  labels:
+    app: herald-retention-purge
+spec:
+  schedule: "0 5 * * *"
+  timeZone: "America/New_York"
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app: herald-retention-purge
+        spec:
+          serviceAccountName: herald
+          restartPolicy: OnFailure
+          imagePullSecrets:
+            - name: dockerhub-credentials
+          containers:
+            - name: herald-retention-purge
+              image: "bytepunx/authstar-herald:v0.0.5"
+              imagePullPolicy: IfNotPresent
+              command: ["node", "dist/purge-retention.js"]
+              env:
+                - name: SIGNET_NAMESPACE
+                  value: "authstar-platform"
+                - name: SIGNET_ADDR
+                  value: "signet.signet.svc.cluster.local:8443"
+                - name: SIGNET_TRUST_DOMAIN
+                  value: "bytepunx.com"
+                - name: SPIFFE_ENDPOINT_SOCKET
+                  value: "unix:///run/spire/sockets/spire-agent.sock"
+              volumeMounts:
+                - name: spiffe
+                  mountPath: /run/spire/sockets
+                  readOnly: true
+          volumes:
+            - name: spiffe
+              csi:
+                driver: csi.spiffe.io
+                readOnly: true
+---
+# Source: authstar/templates/keep/pricing-sync-cronjob.yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: keep-pricing-sync
+  namespace: authstar-platform
+  labels:
+    app: keep-pricing-sync
+spec:
+  schedule: "0 4 * * *"
+  timeZone: "America/New_York"
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app: keep-pricing-sync
+        spec:
+          serviceAccountName: keep
+          restartPolicy: OnFailure
+          imagePullSecrets:
+            - name: dockerhub-credentials
+          containers:
+            - name: keep-pricing-sync
+              image: "bytepunx/authstar-keep:v0.0.11"
+              imagePullPolicy: IfNotPresent
+              command: ["node", "dist/sync-pricing.js"]
+              env:
+                - name: SIGNET_NAMESPACE
+                  value: "authstar-platform"
+                - name: SIGNET_ADDR
+                  value: "signet.signet.svc.cluster.local:8443"
+                - name: SIGNET_ADMIN_ADDR
+                  value: "signet.signet.svc.cluster.local:8444"
+                - name: SIGNET_TRUST_DOMAIN
+                  value: "bytepunx.com"
+                - name: SPIFFE_ENDPOINT_SOCKET
+                  value: "unix:///run/spire/sockets/spire-agent.sock"
+              volumeMounts:
+                - name: spiffe
+                  mountPath: /run/spire/sockets
+                  readOnly: true
+          volumes:
+            - name: spiffe
+              csi:
+                driver: csi.spiffe.io
+                readOnly: true
+---
 # Source: authstar/templates/db-init-job.yaml
 apiVersion: batch/v1
 kind: Job
