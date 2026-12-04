@@ -183,12 +183,45 @@ port_open() {
   timeout 2 bash -c "exec 3<>/dev/tcp/127.0.0.1/$1" 2>/dev/null
 }
 
+# port_free reports whether nothing listens on a local port: it binds it and lets
+# it go. Two runs of this scenario at once, the operator's into authstar and
+# flai's checks into a story's namespace, would otherwise share the default
+# ports, and the second run's probes would reach the first run's services.
+port_free() {
+  python3 -I -c 'import socket, sys; socket.socket().bind(("127.0.0.1", int(sys.argv[1])))' "$1" 2>/dev/null
+}
+
+# set_urls writes each service's local URL from its port.
+set_urls() {
+  TOWER_URL="https://localhost:${TOWER_LOCAL_PORT}"
+  PORTCULLIS_URL="http://localhost:${PORTCULLIS_LOCAL_PORT}"
+  DEX_URL="http://localhost:${DEX_LOCAL_PORT}"
+  KEEP_URL="http://localhost:${KEEP_LOCAL_PORT}"
+  CHRONICLE_URL="http://localhost:${CHRONICLE_LOCAL_PORT}"
+  HERALD_URL="http://localhost:${HERALD_LOCAL_PORT}"
+  WS_ECHO_URL="http://localhost:${WS_ECHO_LOCAL_PORT}"
+}
+
 # port_forward runs kubectl port-forward on KLUSTER_KUBE_CONTEXT, through
-# lib.sh's kube, and waits for its local port. It stops at once, with kubectl's
-# own output, when kubectl exits: a wrong context or a service with no ready
-# pod ends kubectl, and the port would never answer.
+# lib.sh's kube, on the first free local port from the one the variable named by
+# port_var holds, writes the port it took back to that variable and the URLs
+# with set_urls, and waits for kubectl to say it forwards from that port. It
+# waits for kubectl's own line, not for the port to answer, since another
+# process may answer on it. It stops at once, with kubectl's own output, when
+# kubectl exits: a wrong context or a service with no ready pod ends kubectl.
 port_forward() {
-  local svc="$1" local_port="$2" remote_port="$3" namespace="${4:-$AUTHSTAR_NAMESPACE}" pid
+  local svc="$1" port_var="$2" remote_port="$3" namespace="${4:-$AUTHSTAR_NAMESPACE}" pid local_port tries=0
+  local_port="${!port_var}"
+  until port_free "$local_port"; do
+    (( ++tries <= 50 )) || die "no free local port for $svc from ${!port_var} to ${local_port}"
+    local_port=$((local_port + 1))
+  done
+  if [[ "$local_port" != "${!port_var}" ]]; then
+    log "local port ${!port_var} is in use; port-forward to $svc on ${local_port}"
+    printf -v "$port_var" '%s' "$local_port"
+  fi
+  set_urls
+  : >"$WORKDIR/pf-${svc}.log"
   kube port-forward -n "$namespace" "svc/$svc" "${local_port}:${remote_port}" \
     >>"$WORKDIR/pf-${svc}.log" 2>&1 &
   pid="$!"
@@ -196,15 +229,15 @@ port_forward() {
   PF_NAMES+=("$svc")
   disown
   for _ in $(seq 1 20); do
-    port_open "$local_port" && return 0
+    grep -q "^Forwarding from 127.0.0.1:${local_port} " "$WORKDIR/pf-${svc}.log" && kill -0 "$pid" 2>/dev/null && return 0
     if ! kill -0 "$pid" 2>/dev/null; then
       log "kubectl port-forward to $namespace/svc/$svc exited: $(tail -5 "$WORKDIR/pf-${svc}.log" 2>/dev/null | tr '\n' ' ')"
-      die "port-forward to $svc:$remote_port ended before its local port ${local_port} answered"
+      die "port-forward to $svc:$remote_port ended before it forwarded from local port ${local_port}"
     fi
     sleep 0.5
   done
   log "kubectl port-forward to $namespace/svc/$svc: $(tail -5 "$WORKDIR/pf-${svc}.log" 2>/dev/null | tr '\n' ' ')"
-  die "port-forward to $svc:$remote_port never became ready on local port ${local_port}"
+  die "port-forward to $svc:$remote_port never forwarded from local port ${local_port}"
 }
 
 # refresh_port_forward starts the port-forward to a service again when its
@@ -212,17 +245,17 @@ port_forward() {
 # restart restarts the container in place, and kubectl port-forward may exit
 # on a connection the restart refused.
 refresh_port_forward() {
-  local svc="$1" local_port="$2" remote_port="$3" namespace="${4:-$AUTHSTAR_NAMESPACE}" i pid=""
+  local svc="$1" port_var="$2" remote_port="$3" namespace="${4:-$AUTHSTAR_NAMESPACE}" i pid=""
   for i in "${!PF_NAMES[@]}"; do
     [[ "${PF_NAMES[$i]}" == "$svc" ]] && pid="${PF_PIDS[$i]}"
   done
   if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null \
-    && port_open "$local_port"; then
+    && port_open "${!port_var}"; then
     return 0
   fi
   log "port-forward to $svc is gone after its restart; starting it again"
   [[ -z "$pid" ]] || kill "$pid" 2>/dev/null || true
-  port_forward "$svc" "$local_port" "$remote_port" "$namespace"
+  port_forward "$svc" "$port_var" "$remote_port" "$namespace"
 }
 
 # restart_since prints the time, RFC 3339 in UTC, that wait_for_signet_restart
@@ -230,19 +263,12 @@ refresh_port_forward() {
 restart_since() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 
 log "starting port-forwards"
-port_forward tower "$TOWER_LOCAL_PORT" 8080
-port_forward portcullis "$PORTCULLIS_LOCAL_PORT" 3710
-port_forward dex "$DEX_LOCAL_PORT" 5556 dex
-port_forward keep "$KEEP_LOCAL_PORT" 8080
-port_forward chronicle "$CHRONICLE_LOCAL_PORT" 3000
-port_forward ws-echo "$WS_ECHO_LOCAL_PORT" 8080
-
-TOWER_URL="https://localhost:${TOWER_LOCAL_PORT}"
-PORTCULLIS_URL="http://localhost:${PORTCULLIS_LOCAL_PORT}"
-DEX_URL="http://localhost:${DEX_LOCAL_PORT}"
-KEEP_URL="http://localhost:${KEEP_LOCAL_PORT}"
-CHRONICLE_URL="http://localhost:${CHRONICLE_LOCAL_PORT}"
-WS_ECHO_URL="http://localhost:${WS_ECHO_LOCAL_PORT}"
+port_forward tower TOWER_LOCAL_PORT 8080
+port_forward portcullis PORTCULLIS_LOCAL_PORT 3710
+port_forward dex DEX_LOCAL_PORT 5556 dex
+port_forward keep KEEP_LOCAL_PORT 8080
+port_forward chronicle CHRONICLE_LOCAL_PORT 3000
+port_forward ws-echo WS_ECHO_LOCAL_PORT 8080
 
 TOWER_OPERATOR_TOKEN="${TOWER_OPERATOR_TOKEN:-dev-placeholder-nWvzdBisvYWVX4ZqZ4iE3k7jC-dmh5nbrU_9DcI536A}"
 
@@ -299,8 +325,8 @@ fi
 # tower: wait for both restarts step 1 set off before it begins.
 wait_for_signet_restart "$AUTHSTAR_NAMESPACE" tower "$tower_mark" "$provision_since"
 wait_for_signet_restart "$AUTHSTAR_NAMESPACE" portcullis "$portcullis_mark" "$provision_since"
-refresh_port_forward tower "$TOWER_LOCAL_PORT" 8080
-refresh_port_forward portcullis "$PORTCULLIS_LOCAL_PORT" 3710
+refresh_port_forward tower TOWER_LOCAL_PORT 8080
+refresh_port_forward portcullis PORTCULLIS_LOCAL_PORT 3710
 
 ##############################################################################
 step "2/6: portcullis + Dex login (real OAuth2/PKCE, no browser)"
@@ -736,7 +762,7 @@ else
       fail "keep's Stripe key through web's billing settings (HTTP $(echo "$config_response" | tail -1)): $(echo "$config_response" | sed '$d' | head -c 300)"
     fi
     wait_for_signet_restart "$AUTHSTAR_NAMESPACE" keep "$keep_mark" "$keep_since"
-    refresh_port_forward keep "$KEEP_LOCAL_PORT" 8080
+    refresh_port_forward keep KEEP_LOCAL_PORT 8080
 
     # A test-mode recurring price, found by its lookup key, else made once.
     price_id="$(stripe_api GET /prices -G --data-urlencode "lookup_keys[]=${UPGRADE_PRICE_LOOKUP_KEY}" -d active=true \
@@ -939,8 +965,7 @@ fi
 step "5/6: herald -- full send-and-verify (real rotation, real invite, real decrypt)"
 ##############################################################################
 HERALD_OPERATOR_TOKEN="${HERALD_OPERATOR_TOKEN:-dev-placeholder-LKL0D3M7tKg2ZpRXgB3c29lviezj-cRFBUTSYEWJV7w}"
-port_forward herald "$HERALD_LOCAL_PORT" 8080
-HERALD_URL="http://localhost:${HERALD_LOCAL_PORT}"
+port_forward herald HERALD_LOCAL_PORT 8080
 
 # The rotation pushes herald's new key generations to herald's own signet
 # bundle and its payload public key to tower's
@@ -966,8 +991,8 @@ if [[ "$rotate_status" == "200" ]]; then
   # boot-time key, which herald could not decrypt (I-0027).
   wait_for_signet_restart "$AUTHSTAR_NAMESPACE" herald "$herald_mark" "$rotate_since" required
   wait_for_signet_restart "$AUTHSTAR_NAMESPACE" tower "$tower_mark" "$rotate_since" required
-  refresh_port_forward herald "$HERALD_LOCAL_PORT" 8080
-  refresh_port_forward tower "$TOWER_LOCAL_PORT" 8080
+  refresh_port_forward herald HERALD_LOCAL_PORT 8080
+  refresh_port_forward tower TOWER_LOCAL_PORT 8080
 else
   fail "herald key rotation (HTTP $rotate_status): $(echo "$rotate_response" | head -1)"
 fi
@@ -1149,7 +1174,7 @@ step "6b: tower rotates the tenant's identity-hash key and prunes with no config
 # window, not required: live, portcullis began no restart (I-0061).
 rotate_hash_since="$(restart_since)"
 portcullis_mark="$(restart_mark "$AUTHSTAR_NAMESPACE" portcullis)"
-refresh_port_forward tower "$TOWER_LOCAL_PORT" 8080
+refresh_port_forward tower TOWER_LOCAL_PORT 8080
 rotate_hash_response="$(curl -sk -X POST "${TOWER_URL}/operator/tenants/${TENANT_SLUG}/rotate-keys" \
   -H "Authorization: Bearer ${TOWER_OPERATOR_TOKEN}" \
   -H "Content-Type: application/json" \
