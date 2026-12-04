@@ -193,7 +193,7 @@ wait_for_signet_restart() {
 # audiences, which does not include "signet" — that token authenticates to
 # the *cluster* fine but signetd itself rejects it as Unauthenticated.
 admin_token() {
-  kubectl create token signet-admin -n "$SIGNET_NAMESPACE" --audience signet --duration=1h
+  kube create token signet-admin -n "$SIGNET_NAMESPACE" --audience signet --duration=1h
 }
 
 # push_bundles <server> <token-file> pushes the eight services' bundles in

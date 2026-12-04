@@ -98,6 +98,7 @@ require_cmd curl
 require_cmd openssl
 require_cmd python3
 require_cmd kubectl
+require_cmd timeout
 # Step 2b's WebSocket client (ws-client.mjs).
 require_cmd node
 
@@ -153,19 +154,37 @@ pass() { log "PASS: $1"; PASS=$((PASS + 1)); }
 fail() { log "FAIL: $1"; FAIL=$((FAIL + 1)); }
 skip() { log "SKIP: $1"; SKIP=$((SKIP + 1)); }
 
+# port_open reports whether a local port answers, with bash's own /dev/tcp, not
+# nc, which not every host has. The connect is bounded: on a WSL2 host with
+# mirrored networking a closed loopback port drops the SYN rather than
+# refusing it, so an unbounded connect waits out the kernel's SYN retries,
+# about two minutes, each time.
+port_open() {
+  timeout 2 bash -c "exec 3<>/dev/tcp/127.0.0.1/$1" 2>/dev/null
+}
+
+# port_forward runs kubectl port-forward on KLUSTER_KUBE_CONTEXT, through
+# lib.sh's kube, and waits for its local port. It stops at once, with kubectl's
+# own output, when kubectl exits: a wrong context or a service with no ready
+# pod ends kubectl, and the port would never answer.
 port_forward() {
-  local svc="$1" local_port="$2" remote_port="$3" namespace="${4:-$AUTHSTAR_NAMESPACE}"
-  kubectl port-forward -n "$namespace" "svc/$svc" "${local_port}:${remote_port}" \
+  local svc="$1" local_port="$2" remote_port="$3" namespace="${4:-$AUTHSTAR_NAMESPACE}" pid
+  kube port-forward -n "$namespace" "svc/$svc" "${local_port}:${remote_port}" \
     >>"$WORKDIR/pf-${svc}.log" 2>&1 &
-  PF_PIDS+=("$!")
+  pid="$!"
+  PF_PIDS+=("$pid")
   PF_NAMES+=("$svc")
   disown
-  # bash's own /dev/tcp, not nc, which not every host has.
   for _ in $(seq 1 20); do
-    (exec 3<>"/dev/tcp/127.0.0.1/${local_port}") 2>/dev/null && return 0
+    port_open "$local_port" && return 0
+    if ! kill -0 "$pid" 2>/dev/null; then
+      log "kubectl port-forward to $namespace/svc/$svc exited: $(tail -5 "$WORKDIR/pf-${svc}.log" 2>/dev/null | tr '\n' ' ')"
+      die "port-forward to $svc:$remote_port ended before its local port ${local_port} answered"
+    fi
     sleep 0.5
   done
-  die "port-forward to $svc:$remote_port never became ready"
+  log "kubectl port-forward to $namespace/svc/$svc: $(tail -5 "$WORKDIR/pf-${svc}.log" 2>/dev/null | tr '\n' ' ')"
+  die "port-forward to $svc:$remote_port never became ready on local port ${local_port}"
 }
 
 # refresh_port_forward starts the port-forward to a service again when its
@@ -178,7 +197,7 @@ refresh_port_forward() {
     [[ "${PF_NAMES[$i]}" == "$svc" ]] && pid="${PF_PIDS[$i]}"
   done
   if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null \
-    && (exec 3<>"/dev/tcp/127.0.0.1/${local_port}") 2>/dev/null; then
+    && port_open "$local_port"; then
     return 0
   fi
   log "port-forward to $svc is gone after its restart; starting it again"
@@ -274,7 +293,7 @@ step "2/6: portcullis + Dex login (real OAuth2/PKCE, no browser)"
 # (routes/provisioning.ts): the first 40 hex characters of
 # sha256("<slug>:<contactId>:admin-invite"). A run after the first finds it
 # redeemed already, and the account keeps what it granted.
-invite_contact_id="$(kubectl exec -n postgres statefulset/postgresql -- env PGPASSWORD=postgres psql -U postgres -d "${DB_PREFIX}tower" -tA -c \
+invite_contact_id="$(kube exec -n postgres statefulset/postgresql -- env PGPASSWORD=postgres psql -U postgres -d "${DB_PREFIX}tower" -tA -c \
   "select id from contacts where tenant = '${TENANT_SLUG}' and email = '${DEX_LOGIN}' limit 1;" 2>/dev/null || echo "")"
 invite_query=""
 if [[ -n "$invite_contact_id" ]]; then
@@ -942,7 +961,7 @@ fi
 # adminEmail) (provisioning.ts) into tower's own `contacts` table -- query
 # it directly instead, same technique step 5's own herald verification uses
 # below.
-contact_id="$(kubectl exec -n postgres statefulset/postgresql -- env PGPASSWORD=postgres psql -U postgres -d "${DB_PREFIX}tower" -tA -c \
+contact_id="$(kube exec -n postgres statefulset/postgresql -- env PGPASSWORD=postgres psql -U postgres -d "${DB_PREFIX}tower" -tA -c \
   "select id from contacts where tenant = '${TENANT_SLUG}' and email = '${DEX_LOGIN}' limit 1;" 2>/dev/null || echo "")"
 
 if [[ -z "$contact_id" ]]; then
@@ -977,7 +996,7 @@ else
     outcome_type=""
     outcome_error=""
     for _ in $(seq 1 10); do
-      row="$(kubectl exec -n postgres statefulset/postgresql -- env PGPASSWORD=postgres psql -U postgres -d "${DB_PREFIX}herald" -tA -F'|' -c "$sql" 2>/dev/null || echo "")"
+      row="$(kube exec -n postgres statefulset/postgresql -- env PGPASSWORD=postgres psql -U postgres -d "${DB_PREFIX}herald" -tA -F'|' -c "$sql" 2>/dev/null || echo "")"
       if [[ -n "$row" ]]; then
         outcome_type="${row%%|*}"
         outcome_error="${row#*|}"
@@ -1032,7 +1051,7 @@ trust_check='fetch(process.argv[1]).then(async (r) => {
   console.log(String(err.cause ?? err))
   process.exit(1)
 })'
-if trust_output="$(kubectl exec -n "$AUTHSTAR_NAMESPACE" deploy/chronicle -c chronicle -- \
+if trust_output="$(kube exec -n "$AUTHSTAR_NAMESPACE" deploy/chronicle -c chronicle -- \
   env -u NODE_TLS_REJECT_UNAUTHORIZED node -e "$trust_check" "$jwks_url" 2>&1)"; then
   pass "chronicle trusts the TLS front's cert for ${jwks_url} through the harness CA alone (${trust_output})"
 else
