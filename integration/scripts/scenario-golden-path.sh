@@ -202,8 +202,8 @@ set_urls() {
   WS_ECHO_URL="http://localhost:${WS_ECHO_LOCAL_PORT}"
 }
 
-# port_forward runs kubectl port-forward on KLUSTER_KUBE_CONTEXT, through
-# lib.sh's kube, on the first free local port from the one the variable named by
+# port_forward runs kubectl port-forward on KLUSTER_KUBE_CONTEXT when it is
+# set, as lib.sh's kube does, on the first free local port from the one the variable named by
 # port_var holds, writes the port it took back to that variable and the URLs
 # with set_urls, and waits for kubectl to say it forwards from that port. It
 # waits for kubectl's own line, not for the port to answer, since another
@@ -222,7 +222,11 @@ port_forward() {
   fi
   set_urls
   : >"$WORKDIR/pf-${svc}.log"
-  kube port-forward -n "$namespace" "svc/$svc" "${local_port}:${remote_port}" \
+  # kubectl itself, not lib.sh's kube: a shell function in the background is a
+  # subshell, $! would be its PID, and the EXIT trap's kill would leave kubectl
+  # running, holding the port, after the run.
+  kubectl ${KLUSTER_KUBE_CONTEXT:+--context "$KLUSTER_KUBE_CONTEXT"} \
+    port-forward -n "$namespace" "svc/$svc" "${local_port}:${remote_port}" \
     >>"$WORKDIR/pf-${svc}.log" 2>&1 &
   pid="$!"
   PF_PIDS+=("$pid")
