@@ -98,6 +98,7 @@ require_cmd curl
 require_cmd openssl
 require_cmd python3
 require_cmd kubectl
+# Bounds every connect to the cluster and to a local port-forward.
 require_cmd timeout
 # Step 2b's WebSocket client (ws-client.mjs).
 require_cmd node
@@ -119,6 +120,25 @@ if [[ -n "${KLUSTER_TOKENS:-}" ]]; then
   source "$KLUSTER_TOKENS"
 fi
 log "namespace $AUTHSTAR_NAMESPACE, database prefix '${DB_PREFIX}'"
+
+# A k3d cluster's API port moves when its containers restart, and flai's kept
+# kubeconfig then names a port nothing listens on (I-0023). scripts/lib-kluster.sh
+# then writes a copy naming the new port to FLAI_KLUSTER_STATE/kubeconfig for
+# the deploy: use it here too when the kubeconfig given does not answer.
+# The probe is bounded with timeout: kubectl's --request-timeout does not bound
+# the connect, which a closed loopback port on a WSL2 host leaves hanging.
+cluster_answers() {
+  timeout 10 kubectl ${KLUSTER_KUBE_CONTEXT:+--context "$KLUSTER_KUBE_CONTEXT"} \
+    get --raw /readyz >/dev/null 2>&1
+}
+healed_kubeconfig="${FLAI_KLUSTER_STATE:+${FLAI_KLUSTER_STATE}/kubeconfig}"
+if [[ -n "$healed_kubeconfig" && -r "$healed_kubeconfig" && "${KUBECONFIG:-}" != "$healed_kubeconfig" ]] \
+  && ! cluster_answers; then
+  export KUBECONFIG="$healed_kubeconfig"
+  cluster_answers \
+    || die "the cluster answers neither on the kubeconfig given nor on $healed_kubeconfig; run flai kluster up to write it again"
+  log "the cluster does not answer on the kubeconfig given; using $healed_kubeconfig, which the deploy wrote with the API's new port"
+fi
 
 TENANT_SLUG="${TENANT_SLUG:-acme}"
 # The tenant's domain: portcullis.yaml's hosts for acme sit under it, and its
