@@ -6,7 +6,7 @@ title: The golden path's admin account in a long-lived namespace keeps the grant
 status: backlog
 owner: bytepunx
 created: 2026-12-05T20:09:36Z
-updated: 2026-12-05T23:39:35Z
+updated: 2026-12-05T23:51:14Z
 transitions: []
 tags: [integration]
 topics: [integration]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-05T20:14:33Z
 forecast:
   duration: 1h
-  delivery: 2026-12-06T19:53:00Z
-  basis: "Its own forecast of 1h; 14th in the pull order with an in-progress limit of 2, behind S-0076, S-0077, S-0078, S-0080, S-0079, S-0081, S-0082, S-0083, S-0084, S-0085, S-0086, S-0087, S-0088 and S-0089."
+  delivery: 2026-12-06T19:57:00Z
+  basis: "Its own forecast of 1h; 13th in the pull order with an in-progress limit of 2, behind S-0076, S-0077, S-0078, S-0080, S-0079, S-0081, S-0082, S-0083, S-0084, S-0085, S-0086, S-0087, S-0088 and S-0089."
   by: flai
-  at: 2026-12-05T23:39:35Z
+  at: 2026-12-05T23:51:14Z
 ---
 # S-0090 The golden path's admin account in a long-lived namespace keeps the grants of its first login, so authstar's acme accounts held none and billing and analytics steps failed
 
