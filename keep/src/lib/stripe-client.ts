@@ -119,15 +119,36 @@ export interface StripeClientFactory {
   dial(apiKey: string): StripeClient
 }
 
+// I-0068: the SDK's own default waits 80 s for a Stripe call, and retries a
+// call that timed out twice more, so one call on the webhook path could
+// outlast portcullis's 30 s client timeout by itself. Each call now gives up
+// after `STRIPE_CALL_TIMEOUT_MS` and is not retried: a retry of a timed-out
+// call would take its worst case to 20.5 s or more, past the webhook's
+// whole-request deadline. Stripe redelivers a webhook keep answered 500, and
+// a caller of the other routes sees the error and can try again.
+
+/** How long one Stripe API call may run before it fails, in milliseconds. */
+export const STRIPE_CALL_TIMEOUT_MS = 10_000
+
+/** How many times the SDK retries a Stripe API call that failed on the network. */
+export const STRIPE_MAX_NETWORK_RETRIES = 0
+
+/** SDK options a client is built with: the timeout and retries, and in specs a local endpoint in place of Stripe's. */
+export type StripeClientOptions = Pick<Stripe.StripeConfig, 'timeout' | 'maxNetworkRetries' | 'host' | 'port' | 'protocol'>
+
+function sdkConfig(options: StripeClientOptions): Stripe.StripeConfig {
+  // No explicit `apiVersion` -- lets the SDK use its own pinned default
+  // rather than this codebase tracking Stripe's API version string
+  // separately (it's optional on `Stripe.StripeConfig`, confirmed against
+  // the installed SDK's own types).
+  return { timeout: STRIPE_CALL_TIMEOUT_MS, maxNetworkRetries: STRIPE_MAX_NETWORK_RETRIES, ...options }
+}
+
 class RealStripeClient implements StripeClient {
   private readonly stripe: Stripe
 
-  constructor(apiKey: string) {
-    // No explicit `apiVersion` -- lets the SDK use its own pinned default
-    // rather than this codebase tracking Stripe's API version string
-    // separately (it's optional on `Stripe.StripeConfig`, confirmed against
-    // the installed SDK's own types).
-    this.stripe = new Stripe(apiKey)
+  constructor(apiKey: string, private readonly options: StripeClientOptions) {
+    this.stripe = new Stripe(apiKey, sdkConfig(options))
   }
 
   async getPrice(stripePriceId: string): Promise<StripePrice> {
@@ -210,7 +231,7 @@ class RealStripeClient implements StripeClient {
 
   async validateApiKey(apiKey: string): Promise<boolean> {
     try {
-      const probe = new Stripe(apiKey)
+      const probe = new Stripe(apiKey, sdkConfig(this.options))
       await probe.balance.retrieve()
       return true
     } catch {
@@ -219,6 +240,7 @@ class RealStripeClient implements StripeClient {
   }
 }
 
-export function createStripeClientFactory(): StripeClientFactory {
-  return { dial: (apiKey: string) => new RealStripeClient(apiKey) }
+/** Builds a factory of real Stripe clients, each with `STRIPE_CALL_TIMEOUT_MS` and no network retries unless `options` says otherwise. */
+export function createStripeClientFactory(options: StripeClientOptions = {}): StripeClientFactory {
+  return { dial: (apiKey: string) => new RealStripeClient(apiKey, options) }
 }
