@@ -249,8 +249,9 @@ its other addons (postgres, clickhouse, traefik, signet-admin) -- see
 kluster's own addon docs for the exact wiring. kluster's `authstar` profile
 does not install it: moving that profile onto the published chart is
 kluster's change, outside this repository. This repository's own kluster
-deploy (`scripts/kluster-deploy.sh`) is being moved to install from this
-chart.
+deploy (`scripts/kluster-deploy.sh`) installs from this chart (S-0071). It is
+the one way this repository stands the stack up: S-0072 deleted the static
+harness's per-service manifests and deploy scripts.
 
 ### ArgoCD
 

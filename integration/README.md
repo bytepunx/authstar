@@ -2,24 +2,29 @@
 
 ## What this is
 
-> Since 2026-10-21 this harness lives in the `bytepunx/authstar` monorepo as `integration/`. The service repositories it builds from are its siblings at `../<service>`, which is the layout `scripts/deploy-local.sh` already expects. Design links point at `../design/adrs/`.
+> Since 2026-10-21 this harness lives in the `bytepunx/authstar` monorepo as `integration/`. The services it deploys are its siblings at `../<service>`. Design links point at `../design/adrs/`.
 
-Local/CI orchestration for standing up the full authstar stack on a disposable
-Kubernetes cluster: signet provisioning (secrets/config for all 8 services), the
-Deployment/Service manifests for all 8, the scripts that drive both plus the cluster
-lifecycle, and `scripts/scenario-golden-path.sh` — a repeatable, scripted test of the
-golden path (tenant provisioning → portcullis auth → tower → keep billing → herald key
-rotation → chronicle analytics) against a real cluster.
+The harness stands the full authstar stack up on a disposable kluster cluster, one
+namespace per story, and runs `scripts/scenario-golden-path.sh` against it: a
+repeatable, scripted test of the golden path (tenant provisioning → portcullis auth →
+tower → keep billing → herald key rotation → chronicle analytics) against a real
+cluster.
 
-No git repository is registered with signet. `scripts/provision.sh` pushes each
-service's bundle from the checkout through signet's `SyncBundle`, with
-[`../scripts/kluster-signet-push.mjs`](../scripts/kluster-signet-push.mjs), which builds
-the same configs and secrets the kluster deploy's chart hook writes. Each config comes from `config/authstar/<service>.yaml` and each
-secret from `scripts/lib-secrets.sh`. So a branch's change to `config/authstar/*.yaml`
-reaches the cluster at the next `scripts/provision.sh` or `flai kluster deploy` (I-0014).
-Until S-0031 the harness registered `bytepunx/authstar-integration` with signet on `main`,
-so a branch's config change never reached the cluster. Archiving that repository stays
-the operator's action.
+There is one deploy: `flai kluster deploy S-nnnn` runs
+[`../scripts/kluster-deploy.sh`](../scripts/kluster-deploy.sh), which installs the
+chart, [`../chart/`](../chart/README.md), with [`values/kluster.yaml`](values/kluster.yaml)
+and the namespace's own chart values. `flai kluster promote` deploys main the same way
+into `authstar`. The chart is the one definition of authstar's workloads (S-0071, S-0072).
+See "Story namespaces through flai's `kluster:` block" below.
+
+No git repository is registered with signet. Each service's config comes from
+`config/authstar/<service>.yaml` and each secret from `scripts/lib-secrets.sh`.
+[`../scripts/kluster-signet-push.mjs`](../scripts/kluster-signet-push.mjs) builds them,
+with the namespace's own values, into the chart's values, and the chart's hook writes
+them to signet. So a branch's change to `config/authstar/*.yaml` reaches the cluster at
+the next `flai kluster deploy` (I-0014). Until S-0031 the harness registered
+`bytepunx/authstar-integration` with signet on `main`, so a branch's config change never
+reached the cluster. Archiving that repository stays the operator's action.
 
 A real infinite-loop bug in herald's comms consumer (confirmed live at 1,300+
 messages/second) was found, **fixed**, and **re-verified live against a fresh
@@ -41,56 +46,36 @@ signetd's next reconciliation cycle. Nothing this repo (or `authstar-tower`/
 ## Directory layout
 
 ```text
-kluster.yaml             cluster name / profile / trust-domain for scripts/up.sh
-                         and scripts/down.sh (kluster's "authstar" profile —
-                         SPIRE + signet + RabbitMQ + Dex + Postgres + ClickHouse)
+kluster.yaml             the cluster flai kluster up makes: name, profile, trust
+                         domain (kluster's "authstar" profile -- SPIRE + signet +
+                         RabbitMQ + Dex + Postgres + ClickHouse)
+values/
+  kluster.yaml           the chart values every namespace shares (see "How the
+                         kluster deploy installs the chart" below)
 manifests/
-  admin-rbac.yaml        signet-admin RBAC fix (see its own header comment)
-  00-namespace.yaml       the "authstar" namespace + service accounts
-  01-db-init-job.yaml     per-service Postgres databases + chronicle's
-                          ClickHouse database
-  10-tower.yaml           Deployment/Service per service, each with TCP
-  11-keep.yaml             liveness/readiness probes
-  12-herald.yaml
-  13-lookout.yaml
-  14-chronicle.yaml
-  15-steward.yaml
-  16-web.yaml
-  17-portcullis.yaml
-  18-ws-echo.yaml         the WebSocket echo upstream golden-path step 2b
-                          opens a WebSocket to (see "Step 2b" below); its
-                          script comes from ConfigMap ws-echo, which the
-                          deploys make from scripts/ws-echo-upstream.mjs
-  11-keep-pricing-sync-cronjob.yaml
-                          daily CronJob re-syncing plan-mapping pricing from
-                          Stripe (design/stories/keep/003's "Periodic
-                          pricing re-sync") -- reuses keep's own image/
-                          ServiceAccount, no separate identity
-  12-herald-retention-purge-cronjob.yaml
-                          daily CronJob purging encrypted communication
-                          payloads past their type's retention window (ADR
-                          0029) -- same shape as the keep job above, reuses
-                          herald's own image/ServiceAccount
+  00-namespace.yaml      the "authstar" namespace; the deploy makes each
+                         namespace with kubectl create namespace instead
+  admin-rbac.yaml        signet-admin RBAC fix (see its own header comment),
+                         applied by the deploy beside the chart
+  18-ws-echo.yaml        the WebSocket echo upstream golden-path step 2b
+                         opens a WebSocket to (see "Step 2b" below); its
+                         script comes from ConfigMap ws-echo, which the
+                         deploy makes from scripts/ws-echo-upstream.mjs
 scripts/
-  lib.sh                  shared constants/helpers (cluster name, trust
-                           domain, the shared "authstar" signet namespace)
-  lib-secrets.sh           generated: the plaintext source of record for
-                           every placeholder secret value (see below)
-  up.sh / down.sh          thin kluster wrappers
-  provision.sh             the signet provisioning flow: pushes each
-                           bundle from this checkout (secrets/config)
-  deploy.sh                applies namespace + db-init + all 8 service
-                           manifests and ws-echo's; requires DOCKERHUB_USERNAME/
-                           DOCKERHUB_TOKEN in the environment for the
-                           imagePullSecret (see the script's own header)
-  deploy-local.sh          same as deploy.sh, but builds + imports images
-                           locally instead of pulling from DockerHub -- see
-                           "scripts/deploy-local.sh (new)" below
-  scenario-golden-path.sh  the repeatable, scripted cross-service test --
-                           see "Golden-path scenario" below
-  ws-echo-upstream.mjs     the WebSocket echo upstream's script, its one
-                           source (see "Step 2b" below)
-  ws-client.mjs            step 2b's raw-handshake WebSocket client
+  lib.sh                 helpers the golden path and the deploy share: step
+                         logging and the signet restart waits
+  lib-secrets.sh         the plaintext source of record for every
+                         placeholder secret value (see below)
+  harness-tls.sh         the harness CA and the JWKS host's cert (see "The
+                         tenant's JWKS host in-cluster" below)
+  chronicle-tls-front.mjs
+                         the TLS front sidecar's script, its one source
+  scenario-golden-path.sh
+                         the repeatable, scripted cross-service test --
+                         see "Golden-path scenario" below
+  ws-echo-upstream.mjs   the WebSocket echo upstream's script, its one
+                         source (see "Step 2b" below)
+  ws-client.mjs          step 2b's raw-handshake WebSocket client
 config/authstar/<service>.yaml
                          plain (non-secret) config per service. MUST be a flat
                          file at exactly <config-root>/<namespace>/<service>.yaml
@@ -143,7 +128,7 @@ The deploy still does, in order:
 
 1. It runs `scripts/check-harness-tower-urls.sh` (I-0006).
 2. It applies the Namespace alone, since the chart makes the service accounts, and `manifests/admin-rbac.yaml`.
-3. It deletes the eight services' Deployments, Services, and ServiceAccounts, and the two CronJobs, that release `authstar` does not own. A manifest deploy or kluster's profile left them, and Helm will not install over an object it does not own. In the default namespace this removes the profile's services, made from `latest`.
+3. It deletes the eight services' Deployments, Services, and ServiceAccounts, and the two CronJobs, that release `authstar` does not own. kluster's profile, or the static manifests S-0072 deleted, left them, and Helm will not install over an object it does not own. In the default namespace this removes the profile's services, made from `latest`.
 4. It makes the namespace's RabbitMQ vhost and user. The chart names them a prerequisite and only checks them ([ADR-0119](../design/adrs/0119-the-chart-provisions-no-rabbitmq-vhost-or-users-they-are-an-install.md)).
 5. It makes Secret `authstar-database-admin` from the shared Postgres and ClickHouse admin credentials, and Secret `authstar-hook-signet-token` from a fresh signet-admin token. Neither value is printed.
 6. It writes the namespace's chart values.
@@ -160,7 +145,7 @@ What the harness needs and a consumer's install does not stays in the harness's 
 |---------|-----------------------------|
 | The TLS front on chronicle, keep, and web: `extraContainers`, `extraVolumes`, `extraVolumeMounts`, `hostAliases`, `podSecurityContext`, and `NODE_EXTRA_CA_CERTS` | It serves the tenant's JWKS host inside the pod with the harness's own CA (S-0017, I-0007; see "The tenant's JWKS host in-cluster"). A consumer's tenants have real domains with real TLS. The chart takes the pieces as generic options, empty by default |
 | `imagePullSecretName: ""` | flai imports the images into the cluster's nodes, so nothing is pulled and the kluster has no pull Secret |
-| Each service's `extraEnv`, copied from its manifest with the namespace's hosts | The chart's defaults name the `authstar-platform` namespace and Secrets, `chronicle-secrets` and `lookout-secrets`, that the kluster lacks |
+| Each service's `extraEnv`, built by `kluster-signet-push.mjs` with the namespace's hosts | The chart's defaults name the `authstar-platform` namespace and Secrets, `chronicle-secrets` and `lookout-secrets`, that the kluster lacks |
 
 To run the golden path against a story's namespace, name the namespace and its tokens. The scenario then reaches that namespace's services and its prefixed databases, and sends the operator tokens its deploy made:
 
@@ -187,61 +172,26 @@ Once a teardown passes, flai deletes the namespace's record and its logs under `
 cat "$(ls -t .flai-cache/kluster/teardowns/s-0019-*.log | head -n 1)"
 ```
 
-## Provisioning + deployment flow
+## Standing the stack up
 
-```text
-scripts/up.sh          # kluster up --profile authstar; kluster use <cluster>
-scripts/provision.sh   # admin RBAC, policy grants, the 8 bundles
-                        # pushed from the checkout
-scripts/deploy.sh       # namespace, db-init Job, all 8 service Deployments/
-                        # Services -- run after provision.sh (pods crashloop
-                        # on a bundle-fetch failure if run before it)
-scripts/down.sh         # kluster down — ALWAYS run this when finished
-```
+The kluster deploy is the one way: `flai kluster up` makes the cluster, `flai kluster deploy S-nnnn` deploys a story into its namespace, `flai kluster promote` deploys main into `authstar`, and `flai kluster teardown S-nnnn` removes a story's namespace. "Story namespaces through flai's `kluster:` block" above lists the scripts behind each and what the deploy does, in order.
 
-`scripts/provision.sh` started from signet-smoke-test's own `provision.sh`, generalized
-from one toy service to authstar's 8 real ones. It runs these steps:
+The chart's hook does what a signet provisioning step would:
 
-1. Apply `manifests/admin-rbac.yaml` (signetd's admin RPCs 403 without it — see the
-   file's own comment).
-2. Port-forward signet's admin port, mint a `signet-admin` token, confirm `signet
-   status`.
-3. Provision the four [ADR 0103](../design/adrs/0103-spiffe-scoped-signet-writes-retire-admin-tokens.md)
-   cross-service policy grants via `signet policy create` — herald's SPIFFE ID → `put` on
-   tower's, keep's, and portcullis's namespace/service, and tower's SPIFFE ID → `put` on
-   portcullis's namespace/service. keep needs none (it only ever writes its own bundle).
-   Skips any grant `signet policy list` already shows, since `policy create` itself has no
-   server-side dedup.
-4. Push the 8 services' bundles in the `authstar` namespace from the checkout, with
-   `push_bundles` in `scripts/lib.sh`. It runs
-   [`../scripts/kluster-signet-push.mjs`](../scripts/kluster-signet-push.mjs) with
-   `KLUSTER_SIGNET_SECRETS=checkout`. The push takes signet's SOPS public key, rotating to
-   make the first one when there is none. It encrypts each secret to that key in memory
-   and sends each bundle through `SyncBundle`. Nothing is written to the checkout. The
-   push needs `@bytepunx/signet-client` under `tower`, `keep`, or `herald`'s
-   `node_modules`; run `make install` first.
+- It makes the four [ADR 0103](../design/adrs/0103-spiffe-scoped-signet-writes-retire-admin-tokens.md) cross-service policy grants (`hook.policies.create`, [`../chart/hook/src/policies.ts`](../chart/hook/src/policies.ts)): herald's SPIFFE ID → `put` on tower's, keep's, and portcullis's namespace/service, and tower's SPIFFE ID → `put` on portcullis's. keep needs none (it only ever writes its own bundle).
+- It writes each service's config and secrets, from the values the deploy built, into the signet namespace of the same name.
 
-No GitHub deploy key, no commit or push, and no `signet repo add` or `repo sync` remain.
+The deploy applies `manifests/admin-rbac.yaml` before helm, since signetd's admin RPCs answer 403 without it (see the file's own comment).
 
-Idempotent throughout — safe to re-run against an already-provisioned cluster.
-`SyncBundle` adds or updates and never deletes, so a re-run with the same values changes
-nothing, and a secret a service wrote at runtime, such as herald's rotated keys, stays.
-The policy grants aren't naturally idempotent the same way (`policy create` has no
-server-side dedup) — `provision.sh` checks `policy list` first and skips any grant already
-present.
-
-`KLUSTER_DRY_RUN=1` makes the push print each bundle's config and secret names, never a
-value, and push nothing:
-
-```sh
-KLUSTER_DRY_RUN=1 bash -c 'source integration/scripts/lib.sh; push_bundles localhost:8444 /dev/null'
-```
+To see what a namespace's bundles hold without a cluster, run [`../scripts/kluster-signet-push.mjs`](../scripts/kluster-signet-push.mjs) with `KLUSTER_DRY_RUN=1` and the `FLAI_KLUSTER_*` variables its header lists. It prints each bundle's config and secret names, never a value. [`../scripts/kluster-chart-values.sh`](../scripts/kluster-chart-values.sh) writes the values the deploy installs with.
 
 ### Secret values live in `lib-secrets.sh`
 
 `scripts/lib-secrets.sh` is the plaintext source of record for every placeholder secret.
-The push reads each value from it. These values work only against a disposable local
-cluster.
+`kluster-signet-push.mjs` reads each value from it, with the namespace's own values in
+place of some (see its header): its own `dbConnectionString`, `rabbitmqUrl`, and
+`operatorToken`, and fresh EC keys, `dev-placeholder-` values, and hex secrets. These
+values work only against a disposable local cluster.
 
 The SOPS-encrypted files the old repository sync handed to signet, `.sops.yaml` and
 `secrets/authstar/**/*.yaml`, were deleted in S-0048: nothing read them once the push
@@ -252,7 +202,9 @@ took its values from `lib-secrets.sh`.
 `scripts/lib-secrets.sh` was generated from one Python script (not committed to this
 repo — it shelled out to `openssl` for the EC/RSA key material and was run once at
 authoring time). To rotate a placeholder value, edit `lib-secrets.sh`'s
-`SECRET_VALUE__<service>__<name>` variable and run `scripts/provision.sh` again.
+`SECRET_VALUE__<service>__<name>` variable and deploy again. A namespace keeps the fresh
+values it was given in `.flai-cache/kluster/state/<namespace>/signet-secrets.json`, so a
+redeploy writes the same ones; remove that file to give it new ones.
 
 ## What's provisioned, per service
 
@@ -267,13 +219,13 @@ the other 6 is extrapolated from ADR 0004's generic pattern plus tower/keep/hera
 | tower | `dbConnectionString`, `rabbitmqUrl`, `contactHashPepper`, `operatorToken`, `default-provider-client-secret`, `tenant-acme-contact-hash-pepper` | `dbConnectionString`, `rabbitmqUrl`, `provisioning.*` | Yes |
 | keep | `dbConnectionString`, `rabbitmqUrl`, `stripe-secret-key-acme`, `stripe-webhook-secret-acme`, `credentialSalt` | `dbConnectionString`, `rabbitmqUrl`, `towerBaseUrl` | Yes |
 | herald | `dbConnectionString`, `rabbitmqUrl`, `operatorToken` | `dbConnectionString`, `rabbitmqUrl`, `towerBaseUrl` | Yes |
-| lookout | `rabbitmqUrl` | `rabbitmqUrl` | **No** — reads `LOOKOUT_RABBITMQ_URL` env var directly; scope provisioned ahead of the wiring landing (bootstrap `SIGNET_*` env vars now set in `manifests/13-lookout.yaml`, but only take effect once lookout's own companion PR merges) |
-| chronicle | `clickhousePassword`, `rabbitmqUrl` | `clickhouseUrl`, `clickhouseUsername`, `clickhouseDatabase`, `towerBaseUrl`, `retentionMonths`, `maxDateRangeDays`, `queryTimeoutMs`, `rateLimitMax`, `rateLimitWindowMs` | Yes — `SIGNET_*` set in `manifests/14-chronicle.yaml` selects Signet-Configured Mode; no shared JWT secret since S-0009 (see `docs/operators/chronicle-configuration.md`) |
+| lookout | `rabbitmqUrl` | `rabbitmqUrl` | **No** — reads `LOOKOUT_RABBITMQ_URL` env var directly; scope provisioned ahead of the wiring landing (the chart sets its bootstrap `SIGNET_*` env vars, `chart/templates/lookout/deployment.yaml`, but they take effect only once lookout's own companion PR merges) |
+| chronicle | `clickhousePassword`, `rabbitmqUrl` | `clickhouseUrl`, `clickhouseUsername`, `clickhouseDatabase`, `towerBaseUrl`, `retentionMonths`, `maxDateRangeDays`, `queryTimeoutMs`, `rateLimitMax`, `rateLimitWindowMs` | Yes — `SIGNET_*`, which the chart sets from `global.signet.*`, selects Signet-Configured Mode; no shared JWT secret since S-0009 (see `docs/operators/chronicle-configuration.md`) |
 | portcullis | `tenant-acme-session-key`, `tenant-acme-internal-key`, `tenant-acme-identity-hash-key-1`, `tenant-acme-provider-dex-client-secret` | `webUpstream`, `towerUpstream`, `tenants.acme.*` (full `Bundle` struct shape) | Yes (Rust, `authstar-config` crate) |
-| steward | *(none)* | `towerUrl`, `heraldUrl` | Yes — `SIGNET_*` set in `manifests/15-steward.yaml` selects Signet-Configured Mode, whose `towerUrl` overrides `TOWER_URL` (`steward/src/lib/server/env.ts`); `heraldUrl` is no longer read |
-| web | *(none)* | `towerBaseUrl`, `keepBaseUrl`, `chronicleBaseUrl`, `publicTowerBaseUrl`, `internalJwtJwksUrl` | Yes — `SIGNET_*` set in `manifests/16-web.yaml` selects Signet-Configured Mode (`web/src/lib/server/config.ts`); without `SIGNET_ADDR` web reads plain env vars |
+| steward | *(none)* | `towerUrl`, `heraldUrl` | Yes — `SIGNET_*`, which the chart sets from `global.signet.*`, selects Signet-Configured Mode, whose `towerUrl` overrides `TOWER_URL` (`steward/src/lib/server/env.ts`); `heraldUrl` is no longer read |
+| web | *(none)* | `towerBaseUrl`, `keepBaseUrl`, `chronicleBaseUrl`, `publicTowerBaseUrl`, `internalJwtJwksUrl` | Yes — `SIGNET_*`, which the chart sets from `global.signet.*`, selects Signet-Configured Mode (`web/src/lib/server/config.ts`); without `SIGNET_ADDR` web reads plain env vars |
 
-Tower answers TLS only, with its SPIFFE SVID. Every in-cluster tower URL the harness gives, each `towerBaseUrl`, `towerUrl`, and `towerUpstream.address` in `config/authstar/` and each `TOWER_*_URL` in `manifests/`, is `https://`. herald, keep, chronicle, steward, and web verify tower's SVID against the SPIRE trust bundle through their `tower-tls.ts`, for tower's origin alone ([ADR 0113](../design/adrs/0113-node-services-verify-tower-s-certificate-against-the-spire-trust-bundle-and-its.md)). [`scripts/check-harness-tower-urls.sh`](../scripts/check-harness-tower-urls.sh) fails on any that is `http://`, naming the file and line. `scripts/kluster-deploy.sh` runs it before it deploys anything, and the `scripts` test tier tests it ([I-0006](../design/issues/I-0006-harness-herald-yaml-and-keep-yaml-point-towerbaseurl-at-http-while-tower-serves.md)). The browser's `publicTowerBaseUrl` and `PUBLIC_TOWER_BASE_URL` are its port-forward to `localhost`, not the in-cluster Service, so they stay `http://`.
+Tower answers TLS only, with its SPIFFE SVID. Every in-cluster tower URL the harness gives, each `towerBaseUrl`, `towerUrl`, and `towerUpstream.address` in `config/authstar/` and each `TOWER_*_URL` in the chart's values (`values/`, `../chart/values.yaml`), is `https://`. herald, keep, chronicle, steward, and web verify tower's SVID against the SPIRE trust bundle through their `tower-tls.ts`, for tower's origin alone ([ADR 0113](../design/adrs/0113-node-services-verify-tower-s-certificate-against-the-spire-trust-bundle-and-its.md)). [`scripts/check-harness-tower-urls.sh`](../scripts/check-harness-tower-urls.sh) fails on any that is `http://`, naming the file and line. `scripts/kluster-deploy.sh` runs it before it deploys anything, and the `scripts` test tier tests it ([I-0006](../design/issues/I-0006-harness-herald-yaml-and-keep-yaml-point-towerbaseurl-at-http-while-tower-serves.md)). The browser's `publicTowerBaseUrl` and `PUBLIC_TOWER_BASE_URL` are its port-forward to `localhost`, not the in-cluster Service, so they stay `http://`.
 
 All secrets use tenant slug `acme` for consistency with portcullis's own
 `examples/signet_smoke.rs` live smoke test, which already asserts against
@@ -284,7 +236,7 @@ Per [ADR 0103](../design/adrs/0103-spiffe-scoped-signet-writes-retire-admin-toke
 anymore — each now authenticates its own signet writes (own-bundle, and any cross-service
 write) with its own SPIFFE workload identity instead of an admin bearer token. The
 cross-service writes (herald → tower/keep/portcullis, tower → portcullis) instead rely on
-the four one-time `CreatePolicy` grants `scripts/provision.sh` provisions (see above); keep
+the four `CreatePolicy` grants the chart's hook makes (see above); keep
 needs no grant at all, since it only ever writes its own bundle.
 
 ### Confirmed-from-code vs. inferred-from-ADR — the interesting bits
@@ -344,8 +296,10 @@ not guessed:
 A real, repeatable, checked-in script exercising tenant provisioning → portcullis auth
 → tower → keep billing → the hosted upgrade page and a Stripe test-mode checkout → herald
 key rotation → chronicle analytics, against a live
-cluster (`scripts/up.sh` + `scripts/provision.sh` + `scripts/deploy.sh`/`deploy-local.sh`
-first). Run it directly: `./scripts/scenario-golden-path.sh`. Every step drives a real
+cluster, in a namespace the kluster deploy made (`flai kluster deploy S-nnnn` first).
+`flai checks run S-nnnn` runs it as flai serve's `golden-path` check; `make smoke` runs it
+in `KLUSTER_NAMESPACE`, else `FLAI_KLUSTER_NAMESPACE`, else `authstar`; see "The tenant's
+JWKS host in-cluster" below for the variables it reads. Every step drives a real
 API call — no mocking — and reports PASS/FAIL per step, exiting non-zero if anything
 failed. See the script's own header comment for the exact auth mechanics per step (why
 tower's operator routes rather than a JWT-verified path, why keep uses a self-computed
@@ -368,8 +322,7 @@ here. That process found and fixed the following, all confirmed against live pod
 databases, not asserted:
 
 - **A stale `kluster` CLI binary** (predating both the Postgres/ClickHouse addon work and
-  the RabbitMQ image-removal fix) blocked cluster bring-up entirely — see "Note for
-  whoever runs this next" below.
+  the RabbitMQ image-removal fix) blocked cluster bring-up entirely — see "Live verification status" below.
 - **signet's chart gained a new safety guard** (`admin.clusterAccess: true` now requires
   either `admin.tls.enabled` or an explicit `admin.tls.acknowledgeInsecure: true` — see
   `bytepunx/signet#24`) that `kluster`'s own `signetValues()` never set, fixed directly in
@@ -499,9 +452,9 @@ S-0007).
 
 | Piece | Where | What it does |
 |-------|-------|--------------|
-| Harness CA and cert | [`scripts/harness-tls.sh`](scripts/harness-tls.sh), run by [`scripts/kluster-deploy.sh`](../scripts/kluster-deploy.sh) and [`scripts/deploy.sh`](scripts/deploy.sh) | Makes a self-signed CA and a cert for `authstar.acme.authstar.app`. Loads them as Secret `authstar-tls` (`ca.crt`, `tls.crt`, `tls.key`). The kluster deploy keeps the CA in the namespace's flai state; `deploy.sh` keeps an existing Secret. No key is written into the checkout |
-| Host resolution | `hostAliases` of chronicle, keep, and web in [`values/kluster.yaml`](values/kluster.yaml) for the kluster deploy, and in [`manifests/14-chronicle.yaml`](manifests/14-chronicle.yaml), [`manifests/11-keep.yaml`](manifests/11-keep.yaml), and [`manifests/16-web.yaml`](manifests/16-web.yaml) for `deploy.sh` | Sends `authstar.acme.authstar.app` to `127.0.0.1` in the pod |
-| TLS front | The `tls-front` container of each of those pods, set as `extraContainers` in the kluster's values and in each manifest, running the script in ConfigMap `chronicle-tls-front`. The kluster deploy makes the ConfigMap from [`scripts/chronicle-tls-front.mjs`](scripts/chronicle-tls-front.mjs); `14-chronicle.yaml` defines it for `deploy.sh` | Runs the pod's own image with a Node built-ins proxy on `127.0.0.1:443`. It terminates TLS with the Secret's cert and proxies to `portcullis:3710`, keeping `Host` so portcullis resolves the tenant. A pod sysctl lets the non-root `node` user bind 443 |
+| Harness CA and cert | [`scripts/harness-tls.sh`](scripts/harness-tls.sh), run by [`scripts/kluster-deploy.sh`](../scripts/kluster-deploy.sh) | Makes a self-signed CA and a cert for `authstar.acme.authstar.app`. Loads them as Secret `authstar-tls` (`ca.crt`, `tls.crt`, `tls.key`). The deploy keeps the CA in the namespace's flai state. No key is written into the checkout |
+| Host resolution | `hostAliases` of chronicle, keep, and web in [`values/kluster.yaml`](values/kluster.yaml) | Sends `authstar.acme.authstar.app` to `127.0.0.1` in the pod |
+| TLS front | The `tls-front` container of each of those pods, set as `extraContainers` in the namespace's chart values, running the script in ConfigMap `chronicle-tls-front`. The deploy makes the ConfigMap from [`scripts/chronicle-tls-front.mjs`](scripts/chronicle-tls-front.mjs) | Runs the pod's own image with a Node built-ins proxy on `127.0.0.1:443`. It terminates TLS with the Secret's cert and proxies to `portcullis:3710`, keeping `Host` so portcullis resolves the tenant. A pod sysctl lets the non-root `node` user bind 443 |
 | Trust | `NODE_EXTRA_CA_CERTS` on the chronicle, keep, and web containers | Trusts the harness CA for the JWKS host. Tower's SVID is verified apart, against the SPIRE trust bundle ([ADR-0113](../design/adrs/0113-node-services-verify-tower-s-certificate-against-the-spire-trust-bundle-and-its.md)) |
 | Web's JWKS URL | `internalJwtJwksUrl` in [`config/authstar/web.yaml`](config/authstar/web.yaml) | Web runs in Signet-Configured Mode, so it reads the URL from its bundle, not the `INTERNAL_JWT_JWKS_URL` env var |
 | Tenant routing | `_admin` and `chronicle` applications of `acme` in [`config/authstar/portcullis.yaml`](config/authstar/portcullis.yaml) | `authstar.acme.authstar.app` resolves to acme. `chronicle.acme.authstar.app` fronts chronicle, so the gate mints the internal JWT for it |
@@ -658,16 +611,16 @@ SIGINT handler (`app.close()` again) — if a bundle-change restart and an exter
 land close together, both branches can end up calling `app.close()` concurrently, and
 Fastify's `close()` isn't designed to be re-entered while a prior call is still in
 flight. This matches (and gives a precise root cause to) the "self-restart whose shutdown
-hung instead of exiting" observation already flagged in `manifests/13-lookout.yaml`'s and
-`14-chronicle.yaml`'s own TCP-probe comments — not a new bug, but now understood well
+hung instead of exiting" observation already flagged in lookout's and chronicle's TCP-probe comments of the
+time — not a new bug, but now understood well
 enough to fix rather than just work around with a TCP probe.
 
 **Fixed and re-verified live**: `tower`/`herald`/`keep`'s `src/server.ts` now share a
 `closeOnce()` helper that memoizes the `app.close()` promise, so both `Promise.race`
 branches share the same in-flight close instead of issuing a second concurrent one
 (tower `6a32f53`, herald `7a42907`, keep `8d0cd81` — keep's copy applied preemptively
-from the identical code pattern, not independently reproduced). Rebuilt all three via
-`deploy-local.sh`'s own build+import steps and redeployed to this cluster. Re-ran the
+from the identical code pattern, not independently reproduced). Rebuilt all three,
+imported the images into the cluster's nodes, and redeployed to this cluster. Re-ran the
 exact reproduction recipe against the fixed images — a `repo sync` immediately followed
 by a `rotate-keys` call, twice in a row to stack multiple bundle changes — and watched
 pod restart counts for several minutes: each service restarted exactly once (settling
@@ -678,53 +631,15 @@ confirming the shutdown-race fix didn't regress the SOPS/keyring fix above.
 
 ## Live verification status
 
-**Re-verified live this pass** (superseding this section's own prior claim that the
-golden path was "proven working end-to-end" — that claim did not survive a fresh check:
-`acme` had never actually been provisioned as a real tower tenant, see above):
+The golden path passed 7/7 against a disposable cluster the static harness stood up, the
+pass that found and fixed the bugs above. The static harness's deploy scripts and
+per-service manifests were deleted in S-0072 (2026-12-05). The kluster deploy now proves
+the stack: flai serve's `golden-path` check runs the scenario in each story's namespace
+before review.
 
-- `scripts/up.sh` (with the `kluster`/signet fixes above) → `scripts/provision.sh` →
-  `scripts/deploy-local.sh` (new — see below) brought up a real disposable cluster with
-  all 8 services `1/1 Running`, backed by real signet-sourced secrets/config.
-- `scripts/scenario-golden-path.sh` passes end-to-end, 7/7: real tenant provisioning, a
-  real Dex authorization-code + PKCE login (driven with plain curl, no headless browser —
-  see the script for the exact 6-request sequence), tower genuinely resolving/creating the
-  account, a real Stripe-signature-verified webhook call to keep, a real herald key
-  rotation followed by a real invite that herald genuinely decrypts (verified by querying
-  its own `communication_event` table directly, not by trusting the invite's HTTP status
-  alone — see "A second, deeper, separate bug" above), and a real lookout → RabbitMQ →
-  ClickHouse → chronicle-report chain. Since S-0017, step 6 also reads the report through
-  portcullis with a genuine ES256 internal JWT (see "The tenant's JWKS host in-cluster").
-- History: in this pass `provision.sh` still pushed to the GitHub repository
-  `bytepunx/authstar-integration` (private) and registered it with signet through a deploy
-  key, `repo add`, and `repo sync`. S-0031 removed those steps; `provision.sh` now pushes
-  the bundles from the checkout. Archiving that repository stays the operator's action.
-
-### `scripts/deploy-local.sh` (new)
-
-A local-build alternative to `deploy.sh` for anyone without `DOCKERHUB_USERNAME`/
-`DOCKERHUB_TOKEN` (or who wants a fully offline loop): builds all 8 service images from
-their own repos' Dockerfiles, imports them directly into the k3d server node's
-containerd (`docker save | docker exec ... ctr -n k8s.io images import -`, the same
-mechanism `kluster`'s own `rabbitmq-kickr` addon already documents for this exact class
-of problem), then applies the same manifests `deploy.sh` does with every
-`imagePullPolicy: Always` rewritten to `IfNotPresent` on the fly. No image pull secret
-is created — with the image already present and `IfNotPresent` set, the kubelet never
-attempts a registry pull, so the manifests' own `imagePullSecrets` reference is simply
-never resolved. The committed manifests themselves are untouched (`Always`, correct for
-the real DockerHub-backed CI/prod path) — the rewrite happens only in a scratch copy.
-
-### Note for whoever runs this next
-
-- `provision.sh`/`up.sh` source `signet`/`kluster` from `PATH` like any other required
-  command. If `~/git/signet` or `~/git/kluster` have uncommitted/concurrent changes,
-  **rebuild both CLIs fresh into an isolated location first** rather than trusting
-  whatever's on `PATH` — both were stale in this pass (predating, respectively, the
-  signet chart's new `admin.tls` guard and the RabbitMQ image-removal fix / Postgres/
-  ClickHouse addons), and a stale `kluster` binary blocks cluster bring-up entirely, not
-  just cosmetically.
-- **Always run `scripts/down.sh` when finished.** This project has had real, repeated
-  problems with abandoned clusters left running — this pass's own cluster was torn down
-  at the end; confirm the next person does the same.
+If `~/git/signet` or `~/git/kluster` have uncommitted or concurrent changes, rebuild both
+CLIs fresh into an isolated location before `flai kluster up`, rather than trusting
+whatever is on `PATH`: a stale `kluster` binary once blocked cluster bring-up entirely.
 
 ## Step 2b: a WebSocket through portcullis (added by S-0058)
 
@@ -738,7 +653,7 @@ The upstream, `manifests/18-ws-echo.yaml`, runs [`scripts/ws-echo-upstream.mjs`]
 | The tenant's JWKS | Read over plain HTTP from portcullis's Service, `http://portcullis:3710/.well-known/jwks.json` with `Host: authstar.acme.authstar.app` (`JWKS_URL`, `JWKS_HOST`). Portcullis serves the JWKS on any host of the tenant's active applications, so the pod needs no TLS front, `hostAliases`, or harness CA. It reads the JWKS again once on an unknown `kid` |
 | After its `101` | Sends one text frame unprompted, `{"type":"hello","sub":"<the token's sub>","tenant":"acme"}`, then echoes every frame and answers ping and close |
 | `GET /stats` | `{"accepted":n,"refused":n}`, the handshakes it accepted and refused since it started |
-| Why a ConfigMap | The script is its one source, tested in the harness tier (`scripts/harness-config.test.mjs`). The deploys make ConfigMap `ws-echo` from it and stamp its sha256 on the pod template, so a changed script rolls `ws-echo` out again. It has no image build and no signet bundle, so it is not in `KLUSTER_SERVICES` |
+| Why a ConfigMap | The script is its one source, tested in the harness tier (`scripts/harness-config.test.mjs`). The deploy makes ConfigMap `ws-echo` from it and stamp its sha256 on the pod template, so a changed script rolls `ws-echo` out again. It has no image build and no signet bundle, so it is not in `KLUSTER_SERVICES` |
 
 The step's client, [`scripts/ws-client.mjs`](scripts/ws-client.mjs), does a raw handshake over `node:net`, since Node's built-in `WebSocket` cannot send `Cookie` or `Origin` and does not show a refused handshake's status. It sends the session as `Cookie: jwt=` from the environment, never its arguments. The step reads `ws-echo`'s `/stats` through a port-forward (`WS_ECHO_LOCAL_PORT`, default 19094).
 
@@ -761,7 +676,7 @@ update this note.
 
 ## Step 4c: the hosted upgrade page and a test-mode checkout (added by S-0007)
 
-After step 4b, the scenario drives the hosted upgrade page ([ADR 0065](../design/adrs/0065-portal-upgrade-flow.md)) through portcullis on `acme.authstar.app`, with step 2's `jwt` session cookie. Portcullis's gate mints the internal JWT and proxies `/_authstar/upgrade` to web's upstream (`webUpstream` in `config/authstar/portcullis.yaml`), and web verifies the token at the tenant's JWKS host (above). Web's form actions are posted with `Origin: https://acme.authstar.app`, the origin a browser sends. `manifests/16-web.yaml` sets `HOST_HEADER` and `PROTOCOL_HEADER` so adapter-node takes web's own origin from portcullis's `X-Forwarded-Host` and `X-Forwarded-Proto`, and SvelteKit's CSRF check passes.
+After step 4b, the scenario drives the hosted upgrade page ([ADR 0065](../design/adrs/0065-portal-upgrade-flow.md)) through portcullis on `acme.authstar.app`, with step 2's `jwt` session cookie. Portcullis's gate mints the internal JWT and proxies `/_authstar/upgrade` to web's upstream (`webUpstream` in `config/authstar/portcullis.yaml`), and web verifies the token at the tenant's JWKS host (above). Web's form actions are posted with `Origin: https://acme.authstar.app`, the origin a browser sends. Web's `extraEnv` sets `HOST_HEADER` and `PROTOCOL_HEADER` (the chart's default, and `kluster-signet-push.mjs` for the namespace) so adapter-node takes web's own origin from portcullis's `X-Forwarded-Host` and `X-Forwarded-Proto`, and SvelteKit's CSRF check passes.
 
 | Check | Needs Stripe | What passes |
 |-------|--------------|-------------|
@@ -829,14 +744,14 @@ The first rotation after provisioning prunes nothing, since generation 1 is stil
   keep; this file being comment-only was a real, previously-unnoticed gap for herald too,
   not just a parse-error curiosity). `lookout.yaml` has no plain config of its own (its
   one setting, `rabbitmqUrl`, is a secret) but now parses to an explicit empty mapping
-  (`{}`) instead of `nil`, closing the parse error now that `manifests/13-lookout.yaml`
-  actually sets bootstrap `SIGNET_*` vars (once lookout's own companion PR merges, sync
+  (`{}`) instead of `nil`, closing the parse error now that the chart
+  actually sets lookout's bootstrap `SIGNET_*` vars (once lookout's own companion PR merges, sync
   cycles against this file will stop erroring).
 - **Herald still cannot verify a portcullis-forwarded token in-cluster.** Chronicle's, keep's,
   and web's pods have the TLS front for the tenant's JWKS host (see "The tenant's JWKS host
   in-cluster"); keep's and web's run the script from chronicle's ConfigMap
   `chronicle-tls-front` (S-0006, S-0007). Herald needs the same `hostAliases`, `tls-front`
-  sidecar, and `NODE_EXTRA_CA_CERTS` in its own manifest, and herald's `towerBaseUrl` still
+  sidecar, and `NODE_EXTRA_CA_CERTS` in its chart values, and herald's `towerBaseUrl` still
   says `http://` (I-0006).
 - **The golden path does not read web's Overview or Analytics.** Both read chronicle with the
   forwarded token (S-0012). Web now verifies that token in-cluster (step 4c proves it), but no
