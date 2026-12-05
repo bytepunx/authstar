@@ -6,7 +6,7 @@ title: Tower hard-codes the _admin application's upstream as web.authstar-platfo
 status: ready
 owner: bytepunx
 created: 2026-12-03T23:27:37Z
-updated: 2026-12-05T20:09:32Z
+updated: 2026-12-05T23:39:35Z
 transitions:
   - to: ready
     at: 2026-12-05T19:36:47Z
@@ -60,10 +60,10 @@ cost_of_delay:
   at: 2026-12-04T22:52:46Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-06T16:03:00Z
-  basis: "Its own forecast of 1h30m; 3rd in the pull order with an in-progress limit of 2, behind S-0074, S-0075, S-0076 and S-0077."
+  delivery: 2026-12-06T17:56:00Z
+  basis: "Its own forecast of 1h30m; 2nd in the pull order with an in-progress limit of 2, behind S-0076 and S-0077."
   by: flai
-  at: 2026-12-05T20:09:32Z
+  at: 2026-12-05T23:39:35Z
 finalized:
   by: bytepunx
   at: 2026-12-05T19:36:33Z

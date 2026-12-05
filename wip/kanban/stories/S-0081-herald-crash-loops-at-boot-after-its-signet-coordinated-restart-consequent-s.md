@@ -6,7 +6,7 @@ title: "Herald crash-loops at boot after its signet-coordinated restart: consequ
 status: backlog
 owner: bytepunx
 created: 2026-12-05T20:09:32Z
-updated: 2026-12-05T20:14:51Z
+updated: 2026-12-05T23:39:35Z
 transitions: []
 tags: [herald]
 topics: [postgres, boot, restart]
@@ -53,10 +53,10 @@ cost_of_delay:
   at: 2026-12-05T20:14:51Z
 forecast:
   duration: 2h30m
-  delivery: 2026-12-06T09:17:00Z
-  basis: "flai's 39m from 129 s per unit over 15 large-band remediation stories, times size 18, raised to 2h30m because S-0049, one part of this work, took a 2h forecast and this story adds a boot retry, a second testcontainers spec, and a kluster golden-path run; 6th in the pull order behind S-0074."
-  by: planner-S-0081
-  at: 2026-12-05T20:14:51Z
+  delivery: 2026-12-07T07:29:00Z
+  basis: "Its own forecast of 2h30m; 5th in the pull order with an in-progress limit of 2, behind S-0076, S-0077, S-0078, S-0080 and S-0079."
+  by: flai
+  at: 2026-12-05T23:39:35Z
 ---
 # S-0081 Herald crash-loops at boot after its signet-coordinated restart: consequent's dispatch throws reading 'actor' of null in seedBuiltInTemplates, so golden-path step 5's restart wait times out
 

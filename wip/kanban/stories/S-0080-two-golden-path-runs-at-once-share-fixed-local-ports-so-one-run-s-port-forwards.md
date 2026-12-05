@@ -6,7 +6,7 @@ title: Two golden-path runs at once share fixed local ports, so one run's port-f
 status: ready
 owner: bytepunx
 created: 2026-12-05T19:35:56Z
-updated: 2026-12-05T20:13:48Z
+updated: 2026-12-05T23:39:35Z
 transitions:
   - to: ready
     at: 2026-12-05T20:13:48Z
@@ -53,10 +53,10 @@ cost_of_delay:
   at: 2026-12-05T19:38:45Z
 forecast:
   duration: 36m
-  delivery: 2026-12-06T06:51:00Z
-  basis: "Its own forecast of 36m; 5th in the pull order with an in-progress limit of 2, behind S-0074, S-0075, S-0076, S-0077, S-0078 and S-0079."
+  delivery: 2026-12-06T08:42:00Z
+  basis: "Its own forecast of 36m; 3rd in the pull order with an in-progress limit of 2, behind S-0076, S-0077 and S-0078."
   by: flai
-  at: 2026-12-05T20:09:32Z
+  at: 2026-12-05T23:39:35Z
 finalized:
   by: bytepunx
   at: 2026-12-05T20:13:45Z

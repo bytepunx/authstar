@@ -6,7 +6,7 @@ title: Chart 0.1.0's default images for portcullis, steward, web, and the hook c
 status: backlog
 owner: bytepunx
 created: 2026-12-05T20:09:35Z
-updated: 2026-12-05T20:14:54Z
+updated: 2026-12-05T23:39:35Z
 transitions: []
 tags: [chart, release]
 topics: [release]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-05T20:14:12Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-06T08:00:00Z
-  basis: flai forecast's 31m (129 s per unit of size over 15 done remediation stories on claude-opus-5-5, size 14), plus about 1h for three image builds and the operator's Docker Hub change
-  by: planner-S-0088
-  at: 2026-12-05T20:14:12Z
+  delivery: 2026-12-06T22:17:00Z
+  basis: "Its own forecast of 1h30m; 12th in the pull order with an in-progress limit of 2, behind S-0076, S-0077, S-0078, S-0080, S-0079, S-0081, S-0082, S-0083, S-0084, S-0085, S-0086 and S-0087."
+  by: flai
+  at: 2026-12-05T23:39:35Z
 ---
 # S-0088 Chart 0.1.0's default images for portcullis, steward, web, and the hook cannot be pulled from Docker Hub, so the published chart does not install
 

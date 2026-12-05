@@ -6,7 +6,7 @@ title: Herald's RabbitMQ integration spec failed once at main and passed six run
 status: backlog
 owner: bytepunx
 created: 2026-12-05T20:09:34Z
-updated: 2026-12-05T20:13:36Z
+updated: 2026-12-05T23:39:35Z
 transitions: []
 tags: []
 topics: [testing, integration, herald]
@@ -42,10 +42,10 @@ cost_of_delay:
   at: 2026-12-05T20:13:36Z
 forecast:
   duration: 2h
-  delivery: 2026-12-06T02:05:00Z
-  basis: "flai's 17m (107 s × size 9, 12th in pull order), raised to 2h: T-0362 runs the herald integration suite about 20 times at 43–66 s each, and T-0363 needs 10 more runs plus the fix"
-  by: planner-S-0087
-  at: 2026-12-05T20:13:36Z
+  delivery: 2026-12-06T14:22:00Z
+  basis: "Its own forecast of 2h; 11th in the pull order with an in-progress limit of 2, behind S-0076, S-0077, S-0078, S-0080, S-0079, S-0081, S-0082, S-0083, S-0084, S-0085 and S-0086."
+  by: flai
+  at: 2026-12-05T23:39:35Z
 ---
 # S-0087 Herald's RabbitMQ integration spec failed once at main and passed six runs after
 
