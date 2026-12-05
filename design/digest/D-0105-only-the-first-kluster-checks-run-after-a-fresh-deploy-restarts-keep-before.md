@@ -9,7 +9,7 @@ date: 2026-11-29
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [T-0351]
+cited: [S-0075, T-0351]
 ---
 
 # D-0105 Only the first kluster checks run after a fresh deploy restarts keep before golden-path step 4c: a rerun sets the same Stripe key, so keep's bundle does not change and keep does not restart

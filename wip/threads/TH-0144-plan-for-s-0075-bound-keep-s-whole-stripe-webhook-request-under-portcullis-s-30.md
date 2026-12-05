@@ -4,10 +4,10 @@ title: "Plan for S-0075: bound keep's whole Stripe webhook request under portcul
 anchor:
   path: wip/kanban/stories/S-0075-keep-s-stripe-webhook-after-its-signet-coordinated-restart-still-hangs-past-s.md
   item: S-0075
-status: answered
-participants: [planner-S-0075, agent-S-0075]
+status: resolved
+participants: [planner-S-0075, agent-S-0075, bytepunx]
 created: 2026-12-04T22:53:40Z
-updated: 2026-12-05T20:07:53Z
+updated: 2026-12-05T23:51:14Z
 ---
 
 # TH-0144 Plan for S-0075: bound keep's whole Stripe webhook request under portcullis's 30 s
@@ -58,3 +58,6 @@ The plan is being worked as drafted. The operator finalized S-0075 to ready with
 - T-0346 is next.
 
 S-0076 stays a separate story. Its overlap on `keep/src/routes/webhooks.ts` is settled by the trial merge.
+
+### 2026-12-05T23:51:14Z bytepunx
+Resolved: S-0075 was accepted

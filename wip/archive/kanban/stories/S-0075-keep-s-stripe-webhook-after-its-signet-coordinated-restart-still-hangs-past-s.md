@@ -3,10 +3,10 @@ id: S-0075
 type: story
 nature: remediation
 title: Keep's Stripe webhook after its signet-coordinated restart still hangs past S-0061's 10 s bound, so portcullis answers 502 and golden-path step 4c fails
-status: review
+status: done
 owner: bytepunx
 created: 2026-12-03T21:27:14Z
-updated: 2026-12-05T20:37:36Z
+updated: 2026-12-05T23:51:14Z
 transitions:
   - to: ready
     at: 2026-12-05T19:36:35Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-05T20:37:36Z
     by: agent-S-0075
+  - to: done
+    at: 2026-12-05T23:51:14Z
+    by: bytepunx
 tags: [keep, kluster]
 touches: [keep/src/routes/webhooks.ts, keep/src/lib/webhook-deadline.ts, keep/spec/behavior/webhook-deadline.spec.ts, keep/spec/behavior/webhook-hung-call.spec.ts, keep/spec/lib/fake-stripe-client.ts, keep/spec/lib/test-app.ts, keep/src/lib/build-app.ts, keep/src/lib/stripe-client.ts, keep/spec/behavior/stripe-client.spec.ts, keep/TESTING.md, design/stories/keep/002-stripe-webhook-handling.md, design/issues/I-0068-keep-s-stripe-webhook-after-its-signet-coordinated-restart-still-hangs-past-s.md, design/issues/summary.md]
 agent:

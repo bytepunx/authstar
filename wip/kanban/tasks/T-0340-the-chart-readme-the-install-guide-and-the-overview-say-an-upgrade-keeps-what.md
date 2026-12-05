@@ -3,16 +3,37 @@ id: T-0340
 type: task
 nature: improvement
 title: The chart README, the install guide, and the overview say an upgrade keeps what tower wrote into portcullis's config
-status: backlog
+status: done
 parent: S-0077
 owner: bytepunx
 created: 2026-12-04T22:52:35Z
-updated: 2026-12-04T22:52:35Z
-transitions: []
+updated: 2026-12-05T23:44:01Z
+transitions:
+  - to: ready
+    at: 2026-12-05T23:42:21Z
+    by: agent-S-0077
+  - to: in-progress
+    at: 2026-12-05T23:42:21Z
+    by: agent-S-0077
+  - to: done
+    at: 2026-12-05T23:44:01Z
+    by: agent-S-0077
 stream: S-0077
 tags: [hook]
 touches: [chart/README.md, docs/operators/install.md, design/system/overview.md]
 after: [T-0338]
+usage:
+  source: log
+  seconds: 100
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 23
+      output: 218
+      cache_read: 1615050
+      cache_write: 24661
+      cost: 0.6397
 ---
 # T-0340 The chart README, the install guide, and the overview say an upgrade keeps what tower wrote into portcullis's config
 

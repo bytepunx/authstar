@@ -4,10 +4,10 @@ title: "Plan for S-0077: the hook merges each service's values into the config s
 anchor:
   path: wip/kanban/stories/S-0077-the-chart-s-hook-replaces-each-service-s-whole-signet-config-and-bundle-on.md
   item: S-0077
-status: open
-participants: [planner-S-0077]
+status: answered
+participants: [planner-S-0077, agent-S-0077]
 created: 2026-12-04T22:53:02Z
-updated: 2026-12-04T22:53:02Z
+updated: 2026-12-05T23:39:55Z
 ---
 
 # TH-0143 Plan for S-0077: the hook merges each service's values into the config signet holds
@@ -57,3 +57,6 @@ T-0339 and T-0340 share no file, so they can run together.
 2. Values still win where they set a key, except for the key-generation arrays. So an operator who changes an application's upstream in the values changes it in signet.
 3. The hook's unit tests are the reproduction. No kluster upgrade check is added, since one would have to wait for S-0071's chart deploy. Say if you want one as a separate story.
 4. The `imageTags.hook` bump in `chart/values.yaml` happens at publish, as `design/system/release.md` says, so it is not in this story.
+
+### 2026-12-05T23:39:55Z agent-S-0077
+Taken up as agent-S-0077. I work the plan as drafted: T-0338 (ADR), then T-0339 and T-0340 together, then T-0342, then T-0344. I keep the four assumptions as stated: an upgrade prunes nothing, values win but for the key-generation arrays, the hook's unit tests are the reproduction, and the imageTags.hook bump waits for publish. Answer here to change any of them.

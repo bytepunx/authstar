@@ -2,12 +2,12 @@
 id: D-0138
 title: "T-0332: fix for I-0064, give consequent's event-stream cursors their own 25 s bound: 1"
 kind: answer
-sources: [TH-0147, S-0074, T-0332]
+sources: [TH-0147, S-0074, T-0332, T-0333, I-0064]
 topics: [tower, node, code, all]
 paths: [tower/src/lib/pg-pool.ts, tower/src/server.ts, tower/spec/behavior/pg-pool.spec.ts, tower/spec/integration/event-stream-timeout.integration.spec.ts, design/tech/tech-stack.md, tower/TESTING.md, design/issues/I-0064-tower-s-4-s-pg-query-timeout-also-bounds-consequent-s-event-stream-cursors-so-a.md, design/issues/summary.md]
 date: 2026-12-05
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "design/tech/tech-stack.md#tower-keep-herald-node--event-sourced-services"
 asked_again: []
 cited: []
 ---
@@ -29,4 +29,6 @@ Options the operator passed over:
 
 No ADR: it is a tower-internal pool setting, recorded in `design/tech/tech-stack.md`'s tower paragraph.
 
-Source: TH-0147 (S-0074, T-0332).
+Before the fix, the symptom was a stream that ended early with no error, not one that failed with `Query read timeout`. T-0333's spec found that pg's timer moved the cursor from error to done on the `readyForQuery` that pg's `sync()` brings back, so `getEventStreamFor` reported the stream finished. A short or truncated activity feed, not an error, is the sign of a cursor cut by the 4 s bound. `tower/spec/integration/event-stream-timeout.integration.spec.ts` reproduces it against a real Postgres: it reads a stream paused past the query timeout, and checks that a plain query still fails within 4 s. I-0064's closing reason and T-0333's Notes record this.
+
+Source: TH-0147 (S-0074, T-0332), T-0333, I-0064 (`wip/archive/agents/S-0074.md` § Decisions).

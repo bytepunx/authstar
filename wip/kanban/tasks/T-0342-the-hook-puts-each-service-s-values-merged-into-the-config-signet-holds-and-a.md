@@ -3,16 +3,37 @@ id: T-0342
 type: task
 nature: remediation
 title: The hook puts each service's values merged into the config signet holds, and a test shows an upgrade keeps a tenant tower wrote
-status: backlog
+status: done
 parent: S-0077
 owner: bytepunx
 created: 2026-12-04T22:52:42Z
-updated: 2026-12-04T22:52:42Z
-transitions: []
+updated: 2026-12-05T23:46:34Z
+transitions:
+  - to: ready
+    at: 2026-12-05T23:44:07Z
+    by: agent-S-0077
+  - to: in-progress
+    at: 2026-12-05T23:44:07Z
+    by: agent-S-0077
+  - to: done
+    at: 2026-12-05T23:46:34Z
+    by: agent-S-0077
 stream: S-0077
 tags: [hook]
-touches: [chart/hook/src/provision.ts, chart/hook/src/provision.test.ts, chart/hook/src/testing/fakeGitOpsClient.ts, chart/hook/src/runner.test.ts]
+touches: [chart/hook/src/provision.ts, chart/hook/src/provision.test.ts, chart/hook/src/testing/fakeGitOpsClient.ts]
 after: [T-0339]
+usage:
+  source: log
+  seconds: 147
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 40
+      output: 377
+      cache_read: 3315939
+      cache_write: 27357
+      cost: 1.3042
 ---
 # T-0342 The hook puts each service's values merged into the config signet holds, and a test shows an upgrade keeps a tenant tower wrote
 

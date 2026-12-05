@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 80.6699
-accrued_seconds: 10211
-tasks_completed: 58
-last_run: 2026-12-05T20:13:40Z
+accrued_cost: 81.7278
+accrued_seconds: 10270
+tasks_completed: 59
+last_run: 2026-12-05T23:40:38Z
 ---
 
 # Curator activity
@@ -475,3 +475,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0036, D-0137, D-0138, D-0139
 - Seconds: 244
 - Cost: 1.2171 USD, estimated
+
+### 2026-12-05T23:40:38Z
+
+- Summary: Merged I-0064 and T-0333 into D-0138 and absorbed D-0138 into `design/tech/tech-stack.md` § tower, keep, herald (Node — event-sourced services); wrote no new entries, and `flai digest compact` compacted none.
+- Trigger: accepted S-0074
+- Items: D-0048, D-0062, D-0105, D-0128, D-0138
+- Seconds: 59
+- Cost: 1.0579 USD, estimated

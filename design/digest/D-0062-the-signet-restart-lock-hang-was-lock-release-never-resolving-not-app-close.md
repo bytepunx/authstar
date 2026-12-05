@@ -9,7 +9,7 @@ date: 2026-11-18
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0042]
+cited: [S-0042, S-0084, T-0372, T-0373]
 ---
 
 # D-0062 The signet restart-lock hang was Lock.release() never resolving, not app.close(): tower, herald, and keep bound the release at 2s and exit, which frees the lock (I-0029, fixed by S-0038)

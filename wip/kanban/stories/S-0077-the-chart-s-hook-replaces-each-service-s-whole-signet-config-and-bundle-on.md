@@ -3,26 +3,41 @@ id: S-0077
 type: story
 nature: improvement
 title: The chart's hook replaces each service's whole signet config and bundle on every helm upgrade, so it may erase the tenants and keys tower wrote into portcullis's
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-03T23:27:37Z
-updated: 2026-12-05T23:39:35Z
+updated: 2026-12-05T23:46:54Z
 transitions:
   - to: ready
     at: 2026-12-05T19:36:38Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-05T23:39:39Z
+    by: agent-S-0077
 tags: [hook]
 topics: [chart, signet]
-touches: [design/adrs/0120-the-chart-s-hook-merges-each-service-s-config-into-what-signet-holds.md, design/adrs/README.md, chart/hook/src/merge.ts, chart/hook/src/merge.test.ts, chart/hook/src/provision.ts, chart/hook/src/provision.test.ts, chart/hook/src/testing/fakeGitOpsClient.ts, chart/hook/src/runner.test.ts, chart/README.md, docs/operators/install.md, design/system/overview.md, design/issues/I-0071-the-chart-s-hook-replaces-each-service-s-whole-signet-config-and-bundle-on.md, design/issues/summary.md]
+touches: [design/adrs/README.md, chart/hook/src/merge.ts, chart/hook/src/merge.test.ts, chart/hook/src/provision.ts, chart/hook/src/provision.test.ts, chart/hook/src/testing/fakeGitOpsClient.ts, chart/README.md, docs/operators/install.md, design/system/overview.md, design/issues/I-0071-the-chart-s-hook-replaces-each-service-s-whole-signet-config-and-bundle-on.md, design/issues/summary.md, design/adrs/0120-the-chart-s-hook-merges-each-service-s-values-into-the-config-signet-holds.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 431
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-05
+      ceremony: 2
+      work: 32
+  models:
+    - model: claude-opus-5-5
+      input: 180
+      output: 1516
+      cache_read: 12190408
+      cache_write: 235831
+      cost: 4.8476
   strategic:
     - kind: planner
       seconds: 6
@@ -35,15 +50,15 @@ usage:
           cache_write: 11572
           cost: 0.3188
     - kind: orchestrator
-      seconds: 22
+      seconds: 35
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 14
-          output: 108
-          cache_read: 442178
-          cache_write: 65347
-          cost: 0.54
+          input: 24
+          output: 159
+          cache_read: 720176
+          cache_write: 100713
+          cost: 0.8748
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -69,8 +84,8 @@ finalized:
 This story remediates [I-0071](../../../design/issues/I-0071-the-chart-s-hook-replaces-each-service-s-whole-signet-config-and-bundle-on.md), "The chart's hook replaces each service's whole signet config and bundle on every helm upgrade, so it may erase the tenants and keys tower wrote into portcullis's". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0071 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0071 is closed with `flai issue close I-0071 --reason` saying what fixed it
+- [x] The cause I-0071 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0071 is closed with `flai issue close I-0071 --reason` saying what fixed it
 
 ## Tasks
 - T-0338 An ADR decides how the hook merges each service's values into the config signet holds, and records that SyncBundle deletes no secret

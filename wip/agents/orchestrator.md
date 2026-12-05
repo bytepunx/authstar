@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 257.2888
-accrued_seconds: 15311
-tasks_completed: 824
-last_run: 2026-12-05T20:41:25Z
+accrued_cost: 258.0366
+accrued_seconds: 15354
+tasks_completed: 826
+last_run: 2026-12-05T23:40:51Z
 ---
 
 # Orchestrator activity
@@ -5780,6 +5780,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 14
 - Cost: 0.1482 USD, estimated
 
+### 2026-12-05T23:40:34Z
+
+- Summary: No action on S-0074's release-due or TH-0143: system-flow.yaml has no orchestration block, so publish and answer_threads are off. Release policy judgement, not met by itself: 5 accepted stories unreleased (S-0068, S-0071, S-0072, S-0073, S-0074), 343.6 USD/week, S-0074 unvalued. TH-0143 (S-0077 plan) left to the operator; its last entry is agent-S-0077 working the plan as drafted.
+- Items: S-0074, S-0077, TH-0143
+- Seconds: 26
+- Cost: 0.6695 USD, estimated
+
+### 2026-12-05T23:40:51Z
+
+- Summary: I took no action on either reason: `system-flow.yaml` has no `orchestration` block, so every permission is off by default, `publish` and `answer_threads` included.
+- Items: none
+- Seconds: 17
+- Cost: 0.0783 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -6475,4 +6489,9 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-12-05T20:38:26Z
 
 - Call: `flai config get orchestration`
+- Needs: none
+
+### 2026-12-05T23:40:25Z
+
+- Call: `flai manifest show --json`
 - Needs: none

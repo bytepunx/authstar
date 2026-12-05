@@ -3,15 +3,36 @@ id: T-0338
 type: task
 nature: research
 title: An ADR decides how the hook merges each service's values into the config signet holds, and records that SyncBundle deletes no secret
-status: backlog
+status: done
 parent: S-0077
 owner: bytepunx
 created: 2026-12-04T22:52:19Z
-updated: 2026-12-04T22:52:19Z
-transitions: []
+updated: 2026-12-05T23:42:18Z
+transitions:
+  - to: ready
+    at: 2026-12-05T23:40:33Z
+    by: agent-S-0077
+  - to: in-progress
+    at: 2026-12-05T23:40:33Z
+    by: agent-S-0077
+  - to: done
+    at: 2026-12-05T23:42:18Z
+    by: agent-S-0077
 stream: S-0077
 tags: [hook]
-touches: [design/adrs/0120-the-chart-s-hook-merges-each-service-s-config-into-what-signet-holds.md, design/adrs/README.md]
+touches: [design/adrs/README.md, design/adrs/0120-the-chart-s-hook-merges-each-service-s-values-into-the-config-signet-holds.md]
+usage:
+  source: log
+  seconds: 105
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 32
+      output: 229
+      cache_read: 2166268
+      cache_write: 32387
+      cost: 0.8577
 ---
 # T-0338 An ADR decides how the hook merges each service's values into the config signet holds, and records that SyncBundle deletes no secret
 
