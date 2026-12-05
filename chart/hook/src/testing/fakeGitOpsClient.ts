@@ -16,7 +16,22 @@ export function fakeServiceError(code: number, message = "fake error"): ServiceE
 
 export const notFoundError = (): ServiceError => fakeServiceError(grpcStatus.NOT_FOUND, "not found");
 
+/** A config document as the fake's signet stores it: its content and its version. */
+export interface StoredConfig {
+  content: unknown;
+  version: number;
+}
+
 export interface FakeGitOpsClientOptions {
+  /**
+   * When given, the fake holds one config document as signet would: GetServiceConfig answers it (NOT_FOUND
+   * while it is null), and PutServiceConfig refuses a stale expectedVersion with ABORTED, a create-only put
+   * on an existing document with ALREADY_EXISTS, and otherwise stores the content at the next version.
+   * getServiceConfigResult and putServiceConfigResult, when given, answer instead.
+   */
+  stored?: StoredConfig | null;
+  /** Runs before each put is judged, so a test can change `client.stored` as a concurrent writer would. */
+  beforePut?: (client: FakeGitOpsClient, request: adminv1.PutServiceConfigRequest) => void;
   getServiceConfigResult?: { error?: ServiceError; response?: adminv1.GetServiceConfigResponse };
   putServiceConfigResult?: { error?: ServiceError; response?: adminv1.PutServiceConfigResponse };
   getSopsPublicKeyResult?: { error?: ServiceError; response?: adminv1.GetSOPSPublicKeyResponse };
@@ -24,6 +39,8 @@ export interface FakeGitOpsClientOptions {
 }
 
 export interface FakeGitOpsClient extends GitOpsClientLike {
+  /** The document the fake holds when created with `stored`; tests may replace it between calls. */
+  stored: StoredConfig | null;
   calls: {
     getServiceConfig: adminv1.GetServiceConfigRequest[];
     putServiceConfig: adminv1.PutServiceConfigRequest[];
@@ -60,16 +77,43 @@ export function createFakeGitOpsClient(options: FakeGitOpsClientOptions = {}): F
     syncBundleChunks: [],
   };
 
+  const holdsDocument = options.stored !== undefined;
+
+  function storedGet(): { error?: ServiceError; response?: adminv1.GetServiceConfigResponse } {
+    if (client.stored === null) return { error: notFoundError() };
+    return { response: { content: structuredClone(client.stored.content), version: client.stored.version } };
+  }
+
+  function storedPut(
+    request: adminv1.PutServiceConfigRequest,
+  ): { error?: ServiceError; response?: adminv1.PutServiceConfigResponse } {
+    const current = client.stored;
+    if (request.expectedVersion === 0 && current !== null) {
+      return { error: fakeServiceError(grpcStatus.ALREADY_EXISTS, "config document already exists") };
+    }
+    if (request.expectedVersion !== 0 && (current === null || current.version !== request.expectedVersion)) {
+      return { error: fakeServiceError(grpcStatus.ABORTED, "config document changed since it was read") };
+    }
+    const version = (current?.version ?? 0) + 1;
+    client.stored = { content: structuredClone(request.content), version };
+    return { response: { version } };
+  }
+
   const client: FakeGitOpsClient = {
+    stored: options.stored ?? null,
     calls,
     getServiceConfig(request, callback) {
       calls.getServiceConfig.push(request);
-      const result = options.getServiceConfigResult ?? { response: { content: {}, version: 0 } };
+      const result =
+        options.getServiceConfigResult ?? (holdsDocument ? storedGet() : { response: { content: {}, version: 0 } });
       queueMicrotask(() => callback(result.error ?? null, result.response as adminv1.GetServiceConfigResponse));
     },
     putServiceConfig(request, callback) {
       calls.putServiceConfig.push(request);
-      const result = options.putServiceConfigResult ?? { response: { version: request.expectedVersion + 1 } };
+      options.beforePut?.(client, request);
+      const result =
+        options.putServiceConfigResult ??
+        (holdsDocument ? storedPut(request) : { response: { version: request.expectedVersion + 1 } });
       queueMicrotask(() => callback(result.error ?? null, result.response as adminv1.PutServiceConfigResponse));
     },
     getSopsPublicKey(request, callback) {

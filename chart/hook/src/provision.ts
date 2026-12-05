@@ -4,6 +4,7 @@ import type { adminv1 } from "@bytepunx/signet-client";
 
 import { buildTarGz } from "./tar.js";
 import { ProvisionError } from "./errors.js";
+import { mergeServiceConfig } from "./merge.js";
 import type { ServiceInput } from "./config.js";
 
 /**
@@ -48,18 +49,59 @@ function callUnary<Req, Res>(
   });
 }
 
-async function currentVersion(client: GitOpsClientLike, namespace: string, service: string): Promise<number> {
+/** The most times the hook reads, merges, and puts one service's config before it fails the release (ADR-0120). */
+export const MAX_CONFIG_PUT_ATTEMPTS = 5;
+
+interface HeldConfig {
+  content: unknown;
+  version: number;
+}
+
+function grpcCode(err: unknown): number | undefined {
+  return (err as Partial<ServiceError> | undefined)?.code;
+}
+
+async function readConfig(client: GitOpsClientLike, namespace: string, service: string): Promise<HeldConfig> {
   try {
     const resp = await callUnary(client.getServiceConfig.bind(client), { namespace, service });
-    return resp.version;
+    return { content: resp.content, version: resp.version };
   } catch (err) {
-    const serviceErr = err as Partial<ServiceError> | undefined;
-    if (serviceErr && serviceErr.code === grpcStatus.NOT_FOUND) {
-      // No document exists yet -- PutServiceConfig's create-only path
-      // (expectedVersion: 0) is what we want.
-      return 0;
+    if (grpcCode(err) === grpcStatus.NOT_FOUND) {
+      // No document exists yet: an empty one at version 0, which
+      // PutServiceConfig's create-only path (expectedVersion: 0) makes.
+      return { content: undefined, version: 0 };
     }
     throw err;
+  }
+}
+
+/** ABORTED: the document changed since the read. ALREADY_EXISTS: one was made since a read that found none. */
+function isVersionConflict(err: unknown): boolean {
+  const code = grpcCode(err);
+  return code === grpcStatus.ABORTED || code === grpcStatus.ALREADY_EXISTS;
+}
+
+async function putMergedConfig(client: GitOpsClientLike, input: ServiceInput): Promise<number> {
+  for (let attempt = 1; ; attempt++) {
+    let held: HeldConfig;
+    try {
+      held = await readConfig(client, input.signetNamespace, input.signetService);
+    } catch (err) {
+      throw new ProvisionError(input.name, "GetServiceConfig", err);
+    }
+
+    try {
+      const putResp = await callUnary(client.putServiceConfig.bind(client), {
+        namespace: input.signetNamespace,
+        service: input.signetService,
+        content: mergeServiceConfig(held.content, input.config),
+        expectedVersion: held.version,
+      });
+      return putResp.version;
+    } catch (err) {
+      if (isVersionConflict(err) && attempt < MAX_CONFIG_PUT_ATTEMPTS) continue;
+      throw new ProvisionError(input.name, "PutServiceConfig", err);
+    }
   }
 }
 
@@ -85,9 +127,12 @@ function writeSyncBundle(
 /**
  * Provisions one service, per Story 001's Provisioning hook section:
  *
- *  1. GetServiceConfig to learn the current version (NotFound -> 0), then
- *     PutServiceConfig with that expectedVersion -- create-or-replace,
- *     idempotent and safe to re-run.
+ *  1. GetServiceConfig to read the config signet holds and its version
+ *     (NotFound -> an empty document at version 0), merge the values'
+ *     config into it (merge.ts, ADR-0120), then PutServiceConfig at the
+ *     version read -- create-or-merge, so an upgrade keeps what tower
+ *     wrote. A put that fails ABORTED or ALREADY_EXISTS reads and merges
+ *     again, at most MAX_CONFIG_PUT_ATTEMPTS times in all.
  *  2. If this service has any secrets, GetSOPSPublicKey, SOPS-encrypt each
  *     secret value client-side, and SyncBundle a tar.gz of
  *     `secrets/<namespace>/<service>/<name>.yaml` entries.
@@ -101,25 +146,7 @@ export async function provisionService(
   encrypt: EncryptForSecret,
   input: ServiceInput,
 ): Promise<ProvisionResult> {
-  let expectedVersion: number;
-  try {
-    expectedVersion = await currentVersion(client, input.signetNamespace, input.signetService);
-  } catch (err) {
-    throw new ProvisionError(input.name, "GetServiceConfig", err);
-  }
-
-  let configVersion: number;
-  try {
-    const putResp = await callUnary(client.putServiceConfig.bind(client), {
-      namespace: input.signetNamespace,
-      service: input.signetService,
-      content: input.config,
-      expectedVersion,
-    });
-    configVersion = putResp.version;
-  } catch (err) {
-    throw new ProvisionError(input.name, "PutServiceConfig", err);
-  }
+  const configVersion = await putMergedConfig(client, input);
 
   const secretEntries = Object.entries(input.secrets ?? {});
   let secretsChanged = false;
