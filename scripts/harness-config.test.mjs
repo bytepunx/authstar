@@ -1,9 +1,8 @@
 // Regression test for I-0014: a checkout's change to the harness's signet
-// config reaches its bundle, both as a story namespace's deploy pushes it
+// config reaches its bundle as a kluster namespace's deploy builds it
 // (scripts/kluster-signet-push.mjs, whose chart values the kluster deploy's
-// hook writes) and as integration/scripts/provision.sh pushes
-// the default namespace (push_bundles in integration/scripts/lib.sh), and no
-// harness script registers a git repository with signet again. Also guards
+// hook writes), and no harness script registers a git repository with signet
+// again. Also guards
 // I-0042: no SOPS file is committed under integration/, and no harness script
 // reads one.
 //
@@ -35,11 +34,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const self = fileURLToPath(import.meta.url)
 
-// What the push and push_bundles read, relative to the repository's root.
+// What the push reads, relative to the repository's root.
 const copied = [
   'scripts/kluster-signet-push.mjs',
   'integration/config/authstar',
-  'integration/scripts/lib.sh',
   'integration/scripts/lib-secrets.sh',
 ]
 
@@ -87,17 +85,6 @@ test("a story namespace's push carries the checkout's portcullis.yaml change", (
     },
   })
   assert.ok(printedConfig(out, ns, 'portcullis').split('\n').includes(probe), 'the pushed portcullis config lacks the checkout\'s added field')
-})
-
-test("provision.sh's push carries the checkout's portcullis.yaml as it stands", () => {
-  const out = execFileSync(
-    'bash',
-    ['-c', 'source "$1"; push_bundles localhost:8444 /nonexistent', 'harness-config', join(tree, 'integration/scripts/lib.sh')],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { PATH: process.env.PATH, KLUSTER_DRY_RUN: '1' } },
-  )
-  const config = printedConfig(out, 'authstar', 'portcullis')
-  assert.ok(config.split('\n').includes(probe), 'the pushed portcullis config lacks the checkout\'s added field')
-  assert.equal(config, readFileSync(join(tree, 'integration/config/authstar/portcullis.yaml'), 'utf8'))
 })
 
 // Every file under dir, but node_modules.

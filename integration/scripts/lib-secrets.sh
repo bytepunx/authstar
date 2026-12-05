@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034 # the values are read by name, by indirection
 # The harness's placeholder secrets, the one plaintext source of record for
-# them. Read by scripts/kluster-signet-push.mjs, which integration/scripts/
-# provision.sh runs (push_bundles in lib.sh) to push each secret, as this file
-# holds it, from the checkout through signet's SyncBundle, and which a story
-# namespace's deploy runs with that namespace's own values (S-0019). No git
+# them. Read by scripts/kluster-signet-push.mjs, which the kluster deploy runs
+# to write each secret, with the namespace's own values (S-0019), into the
+# chart's values for its hook to push, and by scripts/kluster-signet-remove.mjs
+# for the names a teardown deletes. No git
 # repository is registered with signet (I-0014). The push SOPS-encrypts each
 # value to signet's own age key; signet's threat model never hands that
 # private key back to CLI users, so this file is the only place a value can be
@@ -21,7 +21,7 @@
 # auth.username/auth.password from a real signet-issued credential, not
 # guest/guest, per its own doc comment — confirmed for real: guest/guest
 # gets ACCESS_REFUSED from a live broker). Read the actual values from the
-# live cluster before every fresh `kluster up` + provision.sh run:
+# live cluster after every fresh `kluster up`:
 #   kubectl get statefulset rabbitmq -n rabbitmq \
 #     -o jsonpath='{.spec.template.spec.containers[0].env}' \
 #     | jq -r '.[] | select(.name=="RABBITMQ_USERNAME") | .value'
@@ -87,7 +87,7 @@ SECRET_VALUE__tower__rabbitmqUrl='amqp://tower:6dd9a30b4b819743ed58e3db6080d3999
 # authenticates its own-bundle write and its portcullis-authoring writes with
 # its own workload SVID; the one-time CreatePolicy grant this needs (tower's
 # SPIFFE ID -> put on portcullis's namespace/service) is provisioned by
-# scripts/provision.sh, not a secret.
+# the chart's hook (hook.policies.create, chart/hook/src/policies.ts), not a secret.
 SECRET_VALUE__tower__contactHashPepper='dev-placeholder-1f6ReyqGSS-jXOr8w_yt-Uftij6Sf6WzJy67c8Zsw4I'
 SECRET_VALUE__tower__operatorToken='dev-placeholder-nWvzdBisvYWVX4ZqZ4iE3k7jC-dmh5nbrU_9DcI536A'
 SECRET_VALUE__tower__default_provider_client_secret='authstar-dev-secret'
@@ -174,7 +174,7 @@ SECRET_VALUE__herald__operatorToken='dev-placeholder-LKL0D3M7tKg2ZpRXgB3c29lviez
 # authenticate with herald's own workload SVID; the three one-time
 # CreatePolicy grants those cross-service pushes need (herald's SPIFFE ID ->
 # put on each target's namespace/service) are provisioned by
-# scripts/provision.sh, not a secret.
+# the chart's hook (hook.policies.create, chart/hook/src/policies.ts), not a secret.
 SECRET_VALUE__lookout__rabbitmqUrl='amqp://rmq-e723a8343b2dd491:c68cd68864a92438478140b78988be85c7ba571a@rabbitmq.rabbitmq.svc.cluster.local:5672/'
 SECRET_VALUE__chronicle__clickhousePassword='clickhouse'
 SECRET_VALUE__chronicle__rabbitmqUrl='amqp://rmq-e723a8343b2dd491:c68cd68864a92438478140b78988be85c7ba571a@rabbitmq.rabbitmq.svc.cluster.local:5672/'
