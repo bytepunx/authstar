@@ -7,7 +7,7 @@ count: 1
 cost: 40m
 first_reported: 2026-12-04T21:08:44Z
 last_reported: 2026-12-04T21:08:44Z
-updated: 2026-12-04T21:08:44Z
+updated: 2026-12-05T20:09:35Z
 ---
 
 # I-0074 After the k3d API port moves, flai kluster deploy's flai-agent ServiceAccount step uses the stale kept kubeconfig and fails a deploy that passed
@@ -22,3 +22,5 @@ Story: S-0071.
 S-0071, 2026-12-04: the k3d API moved from 127.0.0.1:40820 to 41154 (I-0023). scripts/kluster-deploy.sh healed it with a copy at state/s-0071/kubeconfig and deployed s-0071 at c905ca83 and 4ab3011a. flai's next step, "making the ServiceAccount flai-agent in the namespace s-0071", went on with the kept kubeconfig and failed with "dial tcp 127.0.0.1:40820: connect: connection refused", so both deploy jobs failed and kluster_checks is refused. Only flai kluster up, which agents may not run, writes the kept kubeconfig again. The same stale file made the operator's golden-path run into authstar die at its first port-forward after 45 minutes (TH-0139): the scenario now uses the healed copy too.
 
 ## Remediation
+
+Story S-0089 remediates this issue, created from it at 2026-12-05T20:09:35Z.
