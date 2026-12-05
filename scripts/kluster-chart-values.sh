@@ -6,8 +6,8 @@
 # Writes $FLAI_KLUSTER_STATE/chart-values.yaml, mode 0600, and prints its path:
 # global.signet.namespace, every image's tag FLAI_KLUSTER_TAG, the databases
 # with FLAI_KLUSTER_PREFIX, and each service's config and secrets as
-# scripts/kluster-signet-push.mjs builds them for a push (its
-# KLUSTER_SIGNET_OUTPUT mode), so the chart's hook writes the same bundles.
+# scripts/kluster-signet-push.mjs builds them (its KLUSTER_SIGNET_OUTPUT
+# mode), for the chart's hook to write into the namespace's bundles.
 # The file holds the namespace's secrets: it stays under FLAI_KLUSTER_STATE,
 # outside the checkout, and is never printed.
 #

@@ -2,8 +2,8 @@
 // Deletes one kluster namespace's signet bundles for scripts/kluster-teardown.sh,
 // which runs it: for each service with a config in integration/config/authstar,
 // its config and every secret integration/scripts/lib-secrets.sh lists for it,
-// under signet namespace $FLAI_KLUSTER_NAMESPACE. Those are what
-// scripts/kluster-signet-push.mjs pushes. A config or secret already gone is
+// under signet namespace $FLAI_KLUSTER_NAMESPACE. Those are what the chart's
+// hook writes from the values scripts/kluster-signet-push.mjs builds. A config or secret already gone is
 // passed over, so a second run passes.
 //
 // It deletes through signet's AdminService DeleteConfig and DeleteSecret with

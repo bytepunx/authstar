@@ -21,7 +21,7 @@ import { parsePaymentFailureAttempts, type StripeConfigStore, type TenantStripeC
 // bootstrap coordinates (`SIGNET_NAMESPACE`, `SIGNET_SERVICE`), which
 // src/server.ts passes in. The archive path is still the full
 // `secrets/<namespace>/<service>/<key>.yaml`, as tower's `buildSecretArchive`
-// and `scripts/kluster-signet-push.mjs` write it: signetd's `ParseSecretPath`
+// and the chart's hook (`chart/hook/src/provision.ts`) write it: signetd's `ParseSecretPath`
 // takes the bundle a secret belongs to from the path, not from the caller's
 // identity, and refuses any other depth ("does not match the required
 // <namespace>/<service>[/<name>].yaml path depth"), reporting it only in
@@ -36,8 +36,8 @@ import { parsePaymentFailureAttempts, type StripeConfigStore, type TenantStripeC
 // after the first is one Kubernetes backs off (I-0050). A SyncBundle's
 // secret files are added or updated, and the bundle's other secrets stay as
 // they are: `integration/README.md` says SyncBundle adds or updates and
-// never deletes, and `scripts/kluster-signet-push.mjs` pushes each bundle's
-// secrets as one multi-file archive the same way. signet-client's own docs
+// never deletes, and the chart's hook (`chart/hook/src/provision.ts`) pushes
+// each service's secrets as one multi-file archive the same way. signet-client's own docs
 // call only the *config* path of SyncBundle a full-document replace.
 //
 // `get()` reads from an in-memory snapshot taken once at process startup
@@ -88,7 +88,7 @@ function paymentFailureAttemptsKeyName(tenantSlug: string): string {
 }
 
 // Same minimal USTAR-archive-then-gzip approach as tower's `signet-admin.ts`
-// `buildSecretArchive` and `scripts/kluster-signet-push.mjs`'s `tarGz`, one
+// `buildSecretArchive` and the chart hook's `chart/hook/src/tar.ts`, one
 // header and padded body per entry -- duplicated rather than shared across
 // services since these are separate packages with no shared internal
 // library between them, and the function is small enough that the

@@ -139,8 +139,7 @@ SECRET_VALUE__herald__rabbitmqUrl='amqp://tower:6dd9a30b4b819743ed58e3db6080d399
 # tracked placeholder was clobbering every real rotation back down to
 # generation 1 within minutes of the rotate-keys call that created
 # generation 2, independent of whether herald itself ever restarted. (No
-# repository is registered with signet any more, so nothing reconciles; the
-# push's SyncBundle never deletes, so a rotation survives a rerun too.)
+# repository is registered with signet any more, so nothing reconciles.)
 # Symptom chain that led here: after a live payload-key rotation + a fresh
 # invite, herald failed with "no payload key generation 2" even though
 # rotate-keys's own HTTP response confirmed generation 2 was created and
