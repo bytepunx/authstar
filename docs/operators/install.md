@@ -1,6 +1,6 @@
 ---
 title: Install authstar beside signet
-updated: 2026-12-03
+updated: 2026-12-05
 status: active
 ---
 
@@ -491,7 +491,7 @@ Helm runs, in order:
    1. reads `SIGNET_ADMIN_ADDR` and `SIGNET_ADMIN_TOKEN`, and the services' config and secrets
    2. connects to RabbitMQ with each of chronicle's, herald's, keep's, lookout's, and tower's `rabbitmqUrl` (`hook.checks.rabbitmq`)
    3. lists signet's policies and creates whichever of [ADR-0103](../../design/adrs/0103-spiffe-scoped-signet-writes-retire-admin-tokens.md)'s four grants is missing (`hook.policies.create`)
-   4. for chronicle, herald, keep, lookout, portcullis, steward, tower, and web: replaces the service's config (`GetServiceConfig`, `PutServiceConfig`), then writes its secrets (`GetSOPSPublicKey`, `SyncBundle`)
+   4. for chronicle, herald, keep, lookout, portcullis, steward, tower, and web: merges the values' config into the service's config in signet (`GetServiceConfig`, `PutServiceConfig`), then writes its secrets (`GetSOPSPublicKey`, `SyncBundle`)
 3. **The release**: the ServiceAccounts, Services, Deployments, and CronJobs.
 
 A failed Job fails the release, and no service starts on a fresh install. Both Jobs stay after they run, until the next install or upgrade replaces them, so their logs can be read:
@@ -544,9 +544,14 @@ helm upgrade authstar oci://registry-1.docker.io/bytepunx/authstar \
   --timeout 10m
 ```
 
-Both Jobs run again first. The hook replaces each service's config with the values' `config`. tower writes each tenant you provision into portcullis's config; an upgrade replaces those entries with the values' `tenants: {}`, as far as the hook's code shows.
+Both Jobs run again first. The hook merges each service's values `config` into the config signet holds ([`chart/README.md` § Hook semantics](../../chart/README.md#hook-semantics-pre-install--pre-upgrade), [ADR-0120](../../design/adrs/0120-the-chart-s-hook-merges-each-service-s-values-into-the-config-signet-holds.md)):
 
-**Not run here**, for the reasons the install gives. The loss of tenants on upgrade was read from the code (`chart/hook/src/provision.ts` puts the whole config; tower patches portcullis's), not seen on a cluster; [I-0071](../../design/issues/I-0071-the-chart-s-hook-replaces-each-service-s-whole-signet-config-and-bundle-on.md) tracks it. Until it is settled, do not upgrade a release that has tenants without a backup of signet.
+- It keeps what tower wrote into portcullis's config: the tenants you created, their `_admin` applications, and their key generations.
+- Where the values set a key, the values win, so a value you change reaches signet. Each tenant's key generations are the exception: once signet holds them, tower owns them.
+- It deletes no key. Removing a tenant or an application from the values leaves it in signet.
+- `SyncBundle` adds or updates the values' secrets and deletes none, so the keys tower wrote into portcullis's bundle stay.
+
+**Not run here**, for the reasons the install gives. The hook's unit tests show an upgrade with `tenants: {}` keeping a tenant tower wrote.
 
 ## Register an application
 
@@ -576,7 +581,7 @@ steward, the operator console, makes the same calls from screens: forward `svc/s
 
 ### Declare the tenant in portcullis's configuration
 
-portcullis reads every tenant and application it serves from its own configuration in signet, which the hook writes from `portcullis.config`. tower adds to it when you create a tenant, but a `helm upgrade` replaces it with the values ([I-0071](../../design/issues/I-0071-the-chart-s-hook-replaces-each-service-s-whole-signet-config-and-bundle-on.md)). So declare the tenant, with every application it has, in the values file, and keep it there. Replace `tenants: {}` under `portcullis.config`:
+portcullis reads every tenant and application it serves from its own configuration in signet, which the hook writes from `portcullis.config`. tower adds to it when you create a tenant, and a `helm upgrade` keeps what tower added: it merges the values into the configuration signet holds and deletes nothing ([Upgrade](#upgrade)). Declare the tenant, with every application it has, in the values file, so a fresh install writes it too. Replace `tenants: {}` under `portcullis.config`:
 
 ```yaml
 portcullis:
@@ -633,7 +638,7 @@ portcullis:
 
 tower writes the `_admin` application with web's upstream in the namespace `authstar-platform`, whatever namespace you installed into (`tower/src/routes/provisioning.ts`). Install into `authstar-platform`, the chart's default signet namespace, and the two agree ([I-0073](../../design/issues/I-0073-tower-hard-codes-the-admin-application-s-upstream-as-web-authstar-platform-so-a.md)).
 
-Apply it with an upgrade, minting a fresh token first as [Upgrade](#upgrade) says. Before tower knows the tenant, this upgrade replaces nothing tower wrote.
+Apply it with an upgrade, minting a fresh token first as [Upgrade](#upgrade) says. The upgrade merges these keys into what signet holds, so it keeps anything tower already wrote, and tower's key generations win over `identityHashKeyGenerations` here once signet holds them.
 
 ```sh
 helm upgrade authstar oci://registry-1.docker.io/bytepunx/authstar \
@@ -740,7 +745,6 @@ These are open on 2026-12-03, and an operator meets them on day one:
 | [I-0061](../../design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md) | portcullis does not restart after tower rotates a tenant's identity-hash key, so it keeps the old key until you restart it |
 | [I-0062](../../design/issues/I-0062-chronicle-and-portcullis-still-exit-their-containers-on-a-signet-restart-so-the.md) | chronicle and portcullis exit their containers on a signet restart, so a second restart soon after can leave a pod in back-off for minutes |
 | [I-0070](../../design/issues/I-0070-chart-0-1-0-s-default-images-for-portcullis-steward-web-and-the-hook-cannot-be.md) | chart 0.1.0's portcullis, steward, web, and hook images cannot be pulled |
-| [I-0071](../../design/issues/I-0071-the-chart-s-hook-replaces-each-service-s-whole-signet-config-and-bundle-on.md) | an upgrade replaces each service's configuration with the values, dropping what tower wrote |
 | [I-0073](../../design/issues/I-0073-tower-hard-codes-the-admin-application-s-upstream-as-web-authstar-platform-so-a.md) | in a release outside `authstar-platform`, the tenant's admin console on `authstar.<tenant-domain>` answers no page |
 
 [I-0046](../../design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md), tower crashing when Postgres drops its connection, is fixed.

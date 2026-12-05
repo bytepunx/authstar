@@ -3,7 +3,7 @@
 A single Helm chart that deploys all eight authstar services --
 `chronicle`, `herald`, `keep`, `lookout`, `portcullis`, `steward`, `tower`,
 `web` -- and, via a `pre-install,pre-upgrade` hook Job, provisions each
-service's plain config (`PutServiceConfig`) and secrets (`SyncBundle`) in
+service's plain config (merged in with `PutServiceConfig`) and secrets (`SyncBundle`) in
 [signet](https://github.com/bytepunx/signet) before the services' own pods
 start. The same hook makes the signet policy grants herald's and tower's
 cross-service writes need (see [Signet policy grants](#signet-policy-grants)).
@@ -404,18 +404,37 @@ See [Signet policy grants](#signet-policy-grants).
 Then for each service, **in a fixed order** (chronicle, herald, keep, lookout,
 portcullis, steward, tower, web), the hook:
 
-1. Calls `GetServiceConfig` to learn the current config document's version
-   (`0` if none exists yet), then `PutServiceConfig` with that
-   `expectedVersion` -- create-or-replace.
+1. Calls `GetServiceConfig` to read the service's config document and its
+   version (an empty document at version `0` if none exists yet), merges the
+   values' `config` into it, and calls `PutServiceConfig` with the merged
+   document at the version it read -- create-or-merge. When the put fails
+   `ABORTED` or `ALREADY_EXISTS`, the document changed since the read, so it
+   reads and merges again, at most 5 attempts in all.
 2. If that service has any `secrets:` entries, calls `GetSOPSPublicKey`,
    SOPS-encrypts each secret value client-side, and calls `SyncBundle` to
-   push them.
+   push them. `SyncBundle` adds or updates those secrets and deletes none, so
+   the secrets tower writes into portcullis's bundle stay.
+
+**The merge rule** ([ADR-0120](../design/adrs/0120-the-chart-s-hook-merges-each-service-s-values-into-the-config-signet-holds.md)):
+
+- Objects merge key by key. A key only signet holds is kept; a key only the
+  values hold is added.
+- Where both set a key, the values win. Arrays and scalars are replaced whole.
+- The exception: each tenant's `sessionKeyGenerations`,
+  `internalKeyGenerations`, and `identityHashKeyGenerations` keep what signet
+  holds once signet holds them. tower rotates and prunes them.
+- An upgrade deletes no key. Removing a tenant, an application, or any other
+  key from the values leaves it in signet. Deleting a tenant is tower's job.
+
+So an upgrade keeps the tenants, `_admin` applications, and key generations
+tower wrote into portcullis's config, and still applies every value you
+change.
 
 **Idempotent and safe to retry:** both calls are independently
 idempotent per service, so re-running the whole hook (a retried
 `helm upgrade`, or a fresh `helm upgrade` after fixing a config error) is
-always safe and self-heals config drift. Already-succeeded services from a
-prior failed run are not rolled back.
+always safe and re-applies every key the values set. Already-succeeded
+services from a prior failed run are not rolled back.
 
 **Fail-fast:** on the first failing call for any service, the hook logs
 which service and which call failed, stops immediately (does not attempt
