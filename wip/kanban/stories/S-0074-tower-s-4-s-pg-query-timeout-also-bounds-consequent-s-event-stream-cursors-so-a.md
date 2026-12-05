@@ -3,11 +3,20 @@ id: S-0074
 type: story
 nature: improvement
 title: Tower's 4 s pg query timeout also bounds consequent's event-stream cursors, so a stream read longer than 4 s fails
-status: backlog
+status: in-progress
 owner: bytepunx
 created: 2026-12-02T17:45:50Z
-updated: 2026-12-05T19:35:55Z
-transitions: []
+updated: 2026-12-05T19:44:50Z
+transitions:
+  - to: ready
+    at: 2026-12-05T19:36:04Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-12-05T19:36:09Z
+    by: agent-S-0074
+blocked:
+  - from: 2026-12-05T19:38:58Z
+    reason: awaiting the operator on TH-0147
 tags: [tower, postgres]
 touches: [tower/src/lib/pg-pool.ts, tower/src/server.ts, tower/spec/behavior/pg-pool.spec.ts, tower/spec/integration/event-stream-timeout.integration.spec.ts, design/tech/tech-stack.md, tower/TESTING.md, design/issues/I-0064-tower-s-4-s-pg-query-timeout-also-bounds-consequent-s-event-stream-cursors-so-a.md, design/issues/summary.md]
 agent:
@@ -16,9 +25,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 171
+  priced_by: harness
+  turns:
+    - day: 2026-12-05
+      ceremony: 1
+      work: 19
+  models:
+    - model: claude-opus-5-5
+      input: 46
+      output: 12317
+      cache_read: 2262037
+      cache_write: 124957
+      cost: 1.6986
   strategic:
     - kind: planner
       seconds: 72561
@@ -31,15 +51,20 @@ usage:
           cache_write: 95694
           cost: 3.4951
     - kind: orchestrator
-      seconds: 142
+      seconds: 149
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 101
-          output: 643
-          cache_read: 2921245
-          cache_write: 437483
-          cost: 3.5702
+          input: 105
+          output: 669
+          cache_read: 3087608
+          cache_write: 464447
+          cost: 3.7767
+cost_of_delay:
+  inputs:
+    time_lost_per_cycle: 5m
+    by: bytepunx
+    at: 2026-12-05T19:44:50Z
 forecast:
   duration: 1h30m
   delivery: 2026-12-06T04:54:00Z
