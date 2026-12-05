@@ -3,11 +3,14 @@ id: S-0077
 type: story
 nature: improvement
 title: The chart's hook replaces each service's whole signet config and bundle on every helm upgrade, so it may erase the tenants and keys tower wrote into portcullis's
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-03T23:27:37Z
-updated: 2026-12-05T19:36:28Z
-transitions: []
+updated: 2026-12-05T19:36:38Z
+transitions:
+  - to: ready
+    at: 2026-12-05T19:36:38Z
+    by: bytepunx
 tags: [hook]
 topics: [chart, signet]
 touches: [design/adrs/0120-the-chart-s-hook-merges-each-service-s-config-into-what-signet-holds.md, design/adrs/README.md, chart/hook/src/merge.ts, chart/hook/src/merge.test.ts, chart/hook/src/provision.ts, chart/hook/src/provision.test.ts, chart/hook/src/testing/fakeGitOpsClient.ts, chart/hook/src/runner.test.ts, chart/README.md, docs/operators/install.md, design/system/overview.md, design/issues/I-0071-the-chart-s-hook-replaces-each-service-s-whole-signet-config-and-bundle-on.md, design/issues/summary.md]

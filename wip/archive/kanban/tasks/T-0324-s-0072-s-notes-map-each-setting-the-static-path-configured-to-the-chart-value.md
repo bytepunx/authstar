@@ -3,14 +3,35 @@ id: T-0324
 type: task
 nature: research
 title: S-0072's Notes map each setting the static path configured to the chart value that expresses it, and nothing outside this repository calls the static scripts
-status: backlog
+status: done
 parent: S-0072
 owner: bytepunx
 created: 2026-12-02T20:27:59Z
-updated: 2026-12-02T20:27:59Z
-transitions: []
+updated: 2026-12-05T19:40:29Z
+transitions:
+  - to: ready
+    at: 2026-12-05T19:36:59Z
+    by: agent-S-0072
+  - to: in-progress
+    at: 2026-12-05T19:37:00Z
+    by: agent-S-0072
+  - to: done
+    at: 2026-12-05T19:40:29Z
+    by: agent-S-0072
 stream: S-0072
 tags: [integration]
+usage:
+  source: log
+  seconds: 209
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 24
+      output: 7350
+      cache_read: 2125193
+      cache_write: 39547
+      cost: 0.822
 ---
 # T-0324 S-0072's Notes map each setting the static path configured to the chart value that expresses it, and nothing outside this repository calls the static scripts
 

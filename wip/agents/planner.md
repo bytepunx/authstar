@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 135.1451
-accrued_seconds: 98879
-tasks_completed: 48
-last_run: 2026-12-05T19:03:13Z
+accrued_cost: 139.4765
+accrued_seconds: 99399
+tasks_completed: 51
+last_run: 2026-12-05T19:44:57Z
 ---
 
 # Planner activity
@@ -394,3 +394,27 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0074, T-0332, T-0333, T-0334
 - Seconds: 72561
 - Cost: 3.4951 USD, estimated
+
+### 2026-12-05T19:39:01Z
+
+- Summary: Planned S-0080 from scratch, since it had no prior plan and no thread named `asked` exists. Created T-0352 (move the port-forward helpers into `integration/scripts/lib.sh`), T-0353 (a regression test for I-0075 with no cluster needed, after T-0352) and T-0354 (close I-0075, after T-0353), revised no tasks, set touches to 9 files, the forecast to 36m and the cost of delay to 112.50 USD/week, and opened TH-0148 with the plan, because S-0071's fix (fd2b8bb2) is already on main.
+- Trigger: asked
+- Items: S-0080, T-0352, T-0353, T-0354
+- Seconds: 164
+- Cost: 3.2115 USD, estimated
+
+### 2026-12-05T19:39:10Z
+
+- Summary: I replanned S-0078: I created T-0355, revisited T-0335 (rewrote its Work) and T-0337 (now also waits for T-0355), left T-0336 as it was, rewrote the story's Notes under Planning, and posted the plan on TH-0142. Touches, forecast (1h30m) and cost of delay (37.50 USD/week) are unchanged, and `flai check --strict` passes.
+- Trigger: asked
+- Items: S-0078, T-0355, T-0335, T-0337
+- Seconds: 9
+- Cost: 0.2092 USD, estimated
+
+### 2026-12-05T19:44:57Z
+
+- Summary: I've only partly planned S-0079: I set its cost of delay and opened TH-0146, and the tasks, touches and forecast wait for the operator's answer there.
+- Trigger: asked
+- Items: S-0079
+- Seconds: 347
+- Cost: 0.9107 USD, estimated

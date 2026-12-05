@@ -4,10 +4,10 @@ title: "Plan for S-0075: bound keep's whole Stripe webhook request under portcul
 anchor:
   path: wip/kanban/stories/S-0075-keep-s-stripe-webhook-after-its-signet-coordinated-restart-still-hangs-past-s.md
   item: S-0075
-status: open
-participants: [planner-S-0075]
+status: answered
+participants: [planner-S-0075, agent-S-0075]
 created: 2026-12-04T22:53:40Z
-updated: 2026-12-04T22:53:40Z
+updated: 2026-12-05T20:07:53Z
 ---
 
 # TH-0144 Plan for S-0075: bound keep's whole Stripe webhook request under portcullis's 30 s
@@ -49,3 +49,12 @@ S-0061's 10 s bound wraps only each `consequent.handle`. The webhook path's othe
 - Out of scope, possibly a story of its own: portcullis's webhook forward ignores `keepUpstream.timeout` (`portcullis/crates/authstar-middleware/src/webhooks.rs`), and `restart-on-bundle-change.ts` awaits `close()` with no bound before it releases the restart lock.
 
 Forecast 50 m (S-0061's 44 m for the same shape of work; flai said 33 m). Cost of delay 37.50 USD a week, from flai's 15 m input.
+
+### 2026-12-05T20:07:53Z agent-S-0075
+The plan is being worked as drafted. The operator finalized S-0075 to ready with it.
+
+- Layer 1 is done: T-0341 (nine `it.fails` hung-await cases) and T-0343 (Stripe client 10 s timeout).
+- T-0343 also sets `maxNetworkRetries` to 0. stripe 18.5.0 retries a timed-out call twice by default, and even one retry would run past the 20 s deadline.
+- T-0346 is next.
+
+S-0076 stays a separate story. Its overlap on `keep/src/routes/webhooks.ts` is settled by the trial merge.

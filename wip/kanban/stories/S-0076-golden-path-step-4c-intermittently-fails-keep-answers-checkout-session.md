@@ -3,11 +3,14 @@ id: S-0076
 type: story
 nature: remediation
 title: "Golden-path step 4c intermittently fails: keep answers checkout.session.completed with 500 \"consequent call timed out and was abandoned\", and tower never gets the plan role"
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-03T22:12:29Z
-updated: 2026-12-05T19:36:26Z
-transitions: []
+updated: 2026-12-05T19:36:37Z
+transitions:
+  - to: ready
+    at: 2026-12-05T19:36:37Z
+    by: bytepunx
 tags: [keep, integration]
 topics: [keep, billing, node, testing, kluster, integration, docs]
 touches: [keep/src/routes/webhooks.ts, keep/src/lib/bounded-handle.ts, keep/spec/behavior/webhook-partial-activation.spec.ts, keep/spec/behavior/webhook-hung-call.spec.ts, keep/TESTING.md, design/stories/keep/002-stripe-webhook-handling.md, integration/scripts/scenario-golden-path.sh]

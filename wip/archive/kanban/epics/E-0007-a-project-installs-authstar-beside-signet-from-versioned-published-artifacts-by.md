@@ -3,10 +3,10 @@ id: E-0007
 type: epic
 nature: feature
 title: A project installs authstar beside signet from versioned, published artifacts by one documented procedure
-status: in-progress
+status: done
 owner: alex
 created: 2026-11-29T13:34:32Z
-updated: 2026-12-02T20:16:41Z
+updated: 2026-12-05T20:09:32Z
 transitions:
   - to: ready
     at: 2026-12-02T18:54:47Z
@@ -14,11 +14,17 @@ transitions:
   - to: in-progress
     at: 2026-12-02T18:54:51Z
     by: agent-S-0065
+  - to: review
+    at: 2026-12-05T20:02:40Z
+    by: agent-S-0072
+  - to: done
+    at: 2026-12-05T20:09:32Z
+    by: bytepunx
 tags: []
 topics: [release, kluster, signet]
 usage:
   source: sum
-  seconds: 18242
+  seconds: 19853
   priced_by: harness
   turns:
     - day: 2026-12-02
@@ -36,8 +42,9 @@ usage:
       hand_edits: 1
       work: 177
     - day: 2026-12-05
-      ceremony: 3
-      work: 28
+      ceremony: 5
+      hand_edits: 1
+      work: 84
   models:
     - model: claude-haiku-5-5
       input: 50
@@ -46,11 +53,11 @@ usage:
       cache_write: 185849
       cost: 0.2646
     - model: claude-opus-5-5
-      input: 6995
-      output: 724414
-      cache_read: 246026696
-      cache_write: 3838012
-      cost: 92.2932
+      input: 7331
+      output: 829197
+      cache_read: 276324988
+      cache_write: 4401821
+      cost: 104.0123
   strategic:
     - kind: planner
       seconds: 6461
@@ -69,15 +76,15 @@ usage:
           cache_write: 410853
           cost: 9.4318
     - kind: orchestrator
-      seconds: 943
+      seconds: 984
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 603
-          output: 4168
-          cache_read: 17262426
-          cache_write: 2427691
-          cost: 20.9326
+          input: 629
+          output: 4359
+          cache_read: 18166287
+          cache_write: 2588687
+          cost: 22.0695
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 4h
@@ -118,3 +125,5 @@ The epic is done when:
 - The time lost input is the operator's session's estimate: about four hours a week of hand deployment and drift across the consuming projects.
 - 2026-12-02T18:54:47Z: moved to ready: follows S-0065, which moved to ready
 - 2026-12-02T18:54:51Z: moved to in-progress: follows S-0065, which moved to in-progress
+- 2026-12-05T20:02:40Z: moved to review: follows S-0072, which moved to review
+- 2026-12-05T20:09:32Z: moved to done: follows S-0072, which moved to done

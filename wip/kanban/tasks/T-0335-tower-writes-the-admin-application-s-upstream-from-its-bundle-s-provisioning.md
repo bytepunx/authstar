@@ -7,7 +7,7 @@ status: backlog
 parent: S-0078
 owner: bytepunx
 created: 2026-12-04T22:51:55Z
-updated: 2026-12-04T22:51:55Z
+updated: 2026-12-05T19:38:14Z
 transitions: []
 stream: S-0078
 tags: [tower]
@@ -21,7 +21,7 @@ Remove `WEB_UPSTREAM_BASE` from `tower/src/routes/provisioning.ts`. Add `adminUp
 
 Reproduce I-0073 in the behavior specs. Configure an upstream in a namespace other than `authstar-platform`, such as `http://web.other-ns.svc.cluster.local:3000`. Assert that both routes write exactly that value as `_admin`'s `upstream.base`. `provisioning.spec.ts` asserts `expect.any(String)` today. Make it assert the value.
 
-Set `provisioning.adminUpstreamBase: http://web.authstar.svc.cluster.local:3000` in `integration/config/authstar/tower.yaml`. The harness renames `.authstar.svc.cluster.local` hosts into each namespace, as it does for portcullis's `webUpstream`. Tower would not start in the kluster without it, so it ships in this task. Waits for no task.
+Leave `provisioning.adminUpstreamBase` unset in `integration/config/authstar/tower.yaml`. Add a comment there saying the chart fills it from the release namespace. Since S-0071, the kluster deploy installs from the chart and passes this file as `tower.config` (`scripts/kluster-chart-values.sh`). With the field unset, the deploy in the story's namespace runs on the chart's default (T-0336), which is the fix as a consumer installs it. Waits for no task: the field's name is fixed in the story's Notes.
 
 ## Done when
 

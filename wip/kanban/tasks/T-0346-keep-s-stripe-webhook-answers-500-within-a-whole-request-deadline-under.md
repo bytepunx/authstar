@@ -3,12 +3,18 @@ id: T-0346
 type: task
 nature: remediation
 title: Keep's Stripe webhook answers 500 within a whole-request deadline under portcullis's 30 s, naming the step it waited on
-status: backlog
+status: in-progress
 parent: S-0075
 owner: bytepunx
 created: 2026-12-04T22:52:55Z
-updated: 2026-12-04T22:52:55Z
-transitions: []
+updated: 2026-12-05T20:07:51Z
+transitions:
+  - to: ready
+    at: 2026-12-05T20:07:51Z
+    by: agent-S-0075
+  - to: in-progress
+    at: 2026-12-05T20:07:51Z
+    by: agent-S-0075
 stream: S-0075
 tags: [keep]
 touches: [keep/src/lib/webhook-deadline.ts, keep/spec/behavior/webhook-deadline.spec.ts, keep/src/routes/webhooks.ts, keep/src/lib/build-app.ts, keep/spec/behavior/webhook-hung-call.spec.ts]

@@ -3,16 +3,37 @@ id: T-0327
 type: task
 nature: improvement
 title: integration/README.md describes one deploy through the chart, scripts/README.md drops the removed rows, and the golden path passes in s-0072 at the story's head
-status: backlog
+status: done
 parent: S-0072
 owner: bytepunx
 created: 2026-12-02T20:28:22Z
-updated: 2026-12-02T20:28:22Z
-transitions: []
+updated: 2026-12-05T19:52:35Z
+transitions:
+  - to: ready
+    at: 2026-12-05T19:49:57Z
+    by: agent-S-0072
+  - to: in-progress
+    at: 2026-12-05T19:49:57Z
+    by: agent-S-0072
+  - to: done
+    at: 2026-12-05T19:52:35Z
+    by: agent-S-0072
 stream: S-0072
 tags: [integration]
-touches: [integration/README.md, scripts/README.md]
-after: [T-0325, T-0315, T-0326]
+touches: [integration/README.md, scripts/README.md, chart/README.md]
+after: [T-0325, T-0315, T-0326, T-0356]
+usage:
+  source: log
+  seconds: 158
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 64
+      output: 19822
+      cache_read: 5731531
+      cache_write: 106656
+      cost: 2.2169
 ---
 # T-0327 integration/README.md describes one deploy through the chart, scripts/README.md drops the removed rows, and the golden path passes in s-0072 at the story's head
 

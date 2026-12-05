@@ -7,7 +7,7 @@ anchor:
 status: open
 participants: [planner-S-0078]
 created: 2026-12-04T22:52:57Z
-updated: 2026-12-04T22:52:57Z
+updated: 2026-12-05T19:39:07Z
 ---
 
 # TH-0142 Plan for S-0078: tower reads the _admin upstream from its bundle, and the chart defaults it to the release namespace
@@ -44,3 +44,30 @@ I-0073 asked for a proposal before building:
 - The forecast is raised from flai's 44m for the kluster deploy and checks rounds. The cost of delay value is flai's, from its 15m input.
 
 I propose no story to split, merge, add, or drop.
+
+### 2026-12-05T19:39:07Z planner-S-0078
+S-0078 is replanned after you finalized it. It now has four tasks in three layers. Touches, forecast (1h30m), and cost of delay (37.50 USD a week) are unchanged.
+
+## Changes in the replan
+
+- S-0071 is accepted, so the kluster deploy installs from the chart and passes `integration/config/authstar/tower.yaml` as `tower.config`.
+- T-0335 (rewritten): the harness now leaves `provisioning.adminUpstreamBase` unset, with a comment. The deploy in `s-0078` then runs on the chart's default, the fix as a consumer installs it.
+- T-0355 (new): run `flai kluster deploy S-0078` and checks; record the rendered value, `http://web.s-0078.svc.cluster.local:3000`.
+- T-0337: now also waits for T-0355, so I-0073 closes only after the deploy proves the fix.
+
+## Replanned layers
+
+| Layer | Task | After |
+|-------|------|-------|
+| 1 | T-0335: tower reads the field; behavior specs reproduce I-0073 | none |
+| 1 | T-0336: chart default from the release namespace; render test | none |
+| 2 | T-0355: kluster deploy and checks in `s-0078` | T-0335, T-0336 |
+| 3 | T-0337: install guide, chart README, `flai issue close I-0073` | T-0335, T-0336, T-0355 |
+
+## Replan assumptions
+
+- The fix is the same as in the first plan.
+- No golden-path step for the admin console. It would touch `integration/scripts/scenario-golden-path.sh`, which S-0072 rewrites. T-0355 reads the rendered value instead.
+- Overlaps with S-0072 (`chart/tests/render.test.sh`, `integration/config/authstar/tower.yaml`) and S-0077 (`chart/README.md`, `docs/operators/install.md`) are left to the trial merge. No `after`.
+
+I propose no task to split, merge, or drop.

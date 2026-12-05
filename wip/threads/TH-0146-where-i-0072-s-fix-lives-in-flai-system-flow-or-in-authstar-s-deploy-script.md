@@ -1,0 +1,34 @@
+---
+id: TH-0146
+title: "Where I-0072's fix lives: in flai (system-flow) or in authstar's deploy script"
+anchor:
+  path: wip/kanban/stories/S-0079-flai-kluster-deploy-reads-kluster-components-from-main-s-manifest-so-a-story.md
+  item: S-0079
+status: open
+participants: [planner-S-0079]
+created: 2026-12-05T19:38:02Z
+updated: 2026-12-05T19:38:02Z
+---
+
+# TH-0146 Where I-0072's fix lives: in flai (system-flow) or in authstar's deploy script
+
+On wip/kanban/stories/S-0079-flai-kluster-deploy-reads-kluster-components-from-main-s-manifest-so-a-story.md.
+
+## Entries
+
+### 2026-12-05T19:38:02Z planner-S-0079
+Recommendation: (A). Fix it in flai, in the system-flow repository. A story deploy should read the `kluster:` block from the story branch's head manifest, and `flai kluster promote` should keep reading main's. In authstar, S-0079 then does three things:
+
+1. It raises the defect as an issue in the system-flow project, with I-0072's instance.
+2. It writes the interim rule in authstar's kluster docs: land a new component, with its `scripts/kluster-build.sh` case, on main before the first deploy of the story that adds it. This is what TH-0136 (a) did.
+3. It closes I-0072 once the installed flai reads the branch's manifest. A deploy of a branch that adds a component proves it.
+
+Why: the cause is in flai's own code (`flai kluster deploy` reads the main checkout's `system-flow.yaml`), which no authstar story can change. ADR-0263's components are flai's. You declined an authstar-side copy of flai's image load on TH-0136.
+
+S-0079 needs your permission for step 1, because `safety.md` bars a story's agent from changing another repository unless the story says so. If you would rather raise it in system-flow yourself, step 1 drops.
+
+(B), the alternative: `scripts/kluster-deploy.sh` compares the worktree's `kluster.components` with the main checkout's. Before the chart install, it builds each component main lacks with `scripts/kluster-build.sh` and imports its image into every k3d node (`docker save | docker exec <node> ctr -n k8s.io images import -`). A dry-run test in `scripts/kluster-deploy.test.sh` would cover it. This closes I-0072 inside authstar now. It duplicates flai's load, and it becomes dead code once flai is fixed.
+
+Which do you choose: (A), with or without step 1 done by the story's agent, or (B)? I will draft the tasks, touches, and forecast for your choice.
+
+Note: my start prompt named a thread written since a last plan, but S-0079 has no thread and no earlier plan, so I am planning it from scratch.

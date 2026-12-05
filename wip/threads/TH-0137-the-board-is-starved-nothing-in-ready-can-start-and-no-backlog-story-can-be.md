@@ -3,10 +3,10 @@ id: TH-0137
 title: "The board is starved: nothing in ready can start and no backlog story can be promoted"
 anchor:
   path: wip/kanban/board.md
-status: open
+status: resolved
 participants: [flai serve]
 created: 2026-12-03T22:54:28Z
-updated: 2026-12-04T22:50:16Z
+updated: 2026-12-05T19:50:57Z
 ---
 
 # TH-0137 The board is starved: nothing in ready can start and no backlog story can be promoted
@@ -89,3 +89,6 @@ Each backlog story, in the pull order, and the decision it waits on:
 - S-0076 Golden-path step 4c intermittently fails: keep answers checkout.session.completed with 500 "consequent call timed out and was abandoned", and tower never gets the plan role: a draft; finalize it.
 - S-0077 The chart's hook replaces each service's whole signet config and bundle on every helm upgrade, so it may erase the tenants and keys tower wrote into portcullis's: a draft; finalize it.
 - S-0078 Tower hard-codes the _admin application's upstream as web.authstar-platform, so a release in any other namespace gets an admin console that points at no service: a draft; finalize it.
+
+### 2026-12-05T19:50:57Z flai serve
+Resolved: Every in-progress lane is taken, so the board is no longer starved.

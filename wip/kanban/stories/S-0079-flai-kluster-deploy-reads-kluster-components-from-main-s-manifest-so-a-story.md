@@ -6,7 +6,7 @@ title: flai kluster deploy reads kluster.components from main's manifest, so a s
 status: backlog
 owner: bytepunx
 created: 2026-12-05T19:35:55Z
-updated: 2026-12-05T19:35:55Z
+updated: 2026-12-05T19:38:03Z
 transitions: []
 tags: []
 agent:
@@ -14,12 +14,40 @@ agent:
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 347
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 50
+          output: 5466
+          cache_read: 2271162
+          cache_write: 43364
+          cost: 0.9107
+    - kind: orchestrator
+      seconds: 11
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 8
+          output: 54
+          cache_read: 258028
+          cache_write: 32251
+          cost: 0.3101
 draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
     by: flai
     at: 2026-12-05T19:35:55Z
+  value: 75
+  by: planner-S-0079
+  at: 2026-12-05T19:38:03Z
 ---
 # S-0079 flai kluster deploy reads kluster.components from main's manifest, so a story that adds a component cannot build or load it before acceptance
 

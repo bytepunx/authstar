@@ -3,12 +3,18 @@ id: T-0333
 type: task
 nature: remediation
 title: Build the chosen fix with a real-Postgres test that reads an event stream past the query timeout
-status: backlog
+status: in-progress
 parent: S-0074
 owner: bytepunx
 created: 2026-12-04T22:50:22Z
-updated: 2026-12-04T22:50:22Z
-transitions: []
+updated: 2026-12-05T20:08:22Z
+transitions:
+  - to: ready
+    at: 2026-12-05T20:08:22Z
+    by: agent-S-0074
+  - to: in-progress
+    at: 2026-12-05T20:08:22Z
+    by: agent-S-0074
 stream: S-0074
 tags: [tower, postgres]
 touches: [tower/src/lib/pg-pool.ts, tower/src/server.ts, tower/spec/behavior/pg-pool.spec.ts, tower/spec/integration/event-stream-timeout.integration.spec.ts]

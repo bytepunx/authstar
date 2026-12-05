@@ -3,15 +3,36 @@ id: T-0332
 type: task
 nature: research
 title: Choose how tower's event-stream cursors escape the 4 s query timeout, and propose it before building
-status: backlog
+status: done
 parent: S-0074
 owner: bytepunx
 created: 2026-12-04T22:50:15Z
-updated: 2026-12-04T22:50:15Z
-transitions: []
+updated: 2026-12-05T20:08:15Z
+transitions:
+  - to: ready
+    at: 2026-12-05T19:36:23Z
+    by: agent-S-0074
+  - to: in-progress
+    at: 2026-12-05T19:36:23Z
+    by: agent-S-0074
+  - to: done
+    at: 2026-12-05T20:08:15Z
+    by: agent-S-0074
 stream: S-0074
 tags: [tower, postgres]
 touches: [design/tech/tech-stack.md]
+usage:
+  source: log
+  seconds: 155
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 39
+      output: 10468
+      cache_read: 1922517
+      cache_write: 106202
+      cost: 1.4436
 ---
 # T-0332 Choose how tower's event-stream cursors escape the 4 s query timeout, and propose it before building
 

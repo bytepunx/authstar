@@ -2,7 +2,7 @@
 id: D-0102
 title: "kluster_deploy refuses a story worktree with uncommitted changes: commit the task's work and close it before the deploy, so a live run is a task of its own after the tasks it deploys"
 kind: decision
-sources: [S-0058, T-0249, T-0275, S-0029, T-0169]
+sources: [S-0058, T-0249, T-0275, S-0029, T-0169, S-0071, T-0310, T-0312]
 topics: [kluster, workflow, integration, planning, all]
 paths: [integration/README.md]
 date: 2026-11-28
@@ -22,4 +22,6 @@ So a planner or a story's agent puts a story's live deploy and checks run in a t
 
 S-0029 met it in its live task T-0169, whose scenario change had to be on the branch before the deploy that proves it. Its narrative's Decisions: "T-0169's scenario change was committed by hand (d184232c) before T-0169 closes, because kluster deploy refuses uncommitted changes (D-0102) and the task is done only once the live step passes." So when one task both changes a file and holds the live run that proves it, commit its change by hand, deploy, and close the task once the live step passes.
 
-Source: S-0058 (`wip/archive/agents/S-0058.md` § Decisions), T-0249, T-0275; S-0029 (`wip/archive/agents/S-0029.md` § Decisions), T-0169.
+S-0071 did the same for T-0310's deploy script and T-0312's docs: "T-0310's script and T-0312's docs are committed by hand on the story branch before their tasks close: the kluster deploy needs a clean, committed head, and the tasks close only after the live runs."
+
+Source: S-0058 (`wip/archive/agents/S-0058.md` § Decisions), T-0249, T-0275; S-0029 (`wip/archive/agents/S-0029.md` § Decisions), T-0169; S-0071 (`wip/archive/agents/S-0071.md` § Decisions), T-0310, T-0312.

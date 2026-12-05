@@ -9,7 +9,7 @@ date: 2026-12-03
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0076, T-0345, T-0351, TH-0145]
 ---
 
 # D-0128 When golden-path step 4c fails with portcullis's 502 on keep's Stripe webhook after keep's signet-coordinated restart, past S-0061's 10 s bound, the cause is I-0068, outside the story: record an instance and rerun the checks at the same head

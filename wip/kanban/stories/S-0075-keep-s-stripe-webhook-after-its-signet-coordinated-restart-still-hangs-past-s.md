@@ -3,11 +3,17 @@ id: S-0075
 type: story
 nature: remediation
 title: Keep's Stripe webhook after its signet-coordinated restart still hangs past S-0061's 10 s bound, so portcullis answers 502 and golden-path step 4c fails
-status: backlog
+status: in-progress
 owner: bytepunx
 created: 2026-12-03T21:27:14Z
-updated: 2026-12-05T19:36:24Z
-transitions: []
+updated: 2026-12-05T20:02:46Z
+transitions:
+  - to: ready
+    at: 2026-12-05T19:36:35Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-12-05T20:02:46Z
+    by: agent-S-0075
 tags: [keep, kluster]
 touches: [keep/src/routes/webhooks.ts, keep/src/lib/webhook-deadline.ts, keep/spec/behavior/webhook-deadline.spec.ts, keep/spec/behavior/webhook-hung-call.spec.ts, keep/spec/lib/fake-stripe-client.ts, keep/spec/lib/test-app.ts, keep/src/lib/build-app.ts, keep/src/lib/stripe-client.ts, keep/spec/behavior/stripe-client.spec.ts, keep/TESTING.md, design/stories/keep/002-stripe-webhook-handling.md, design/issues/I-0068-keep-s-stripe-webhook-after-its-signet-coordinated-restart-still-hangs-past-s.md, design/issues/summary.md]
 agent:
@@ -16,9 +22,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 292
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-05
+      work: 11
+  models:
+    - model: claude-opus-5-5
+      input: 86
+      output: 495
+      cache_read: 4642917
+      cache_write: 175496
+      cost: 1.8786
   strategic:
     - kind: planner
       seconds: 37
@@ -31,15 +48,15 @@ usage:
           cache_write: 37912
           cost: 1.2051
     - kind: orchestrator
-      seconds: 32
+      seconds: 49
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 23
-          output: 175
-          cache_read: 639163
-          cache_write: 95575
-          cost: 0.7812
+          input: 37
+          output: 279
+          cache_read: 1033271
+          cache_write: 144788
+          cost: 1.2547
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m

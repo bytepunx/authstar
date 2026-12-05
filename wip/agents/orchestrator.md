@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 246.8416
-accrued_seconds: 14712
-tasks_completed: 796
-last_run: 2026-12-05T19:19:57Z
+accrued_cost: 250.4570
+accrued_seconds: 14902
+tasks_completed: 806
+last_run: 2026-12-05T20:09:04Z
 ---
 
 # Orchestrator activity
@@ -5584,6 +5584,76 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 18
 - Cost: 0.1880 USD, estimated
 
+### 2026-12-05T19:36:25Z
+
+- Summary: No action. system-flow.yaml has no orchestration block, so every permission is off (answer_threads, accept_reviews, publish among them). TH-0139: resolved by flai serve when S-0071 went back to review, so nothing to answer. review:S-0071: bytepunx accepted S-0071 at 2026-12-05T19:35:55Z, so nothing to accept. release: publish is off, so no evaluation or publish. Pending: S-0068, S-0071, S-0073 (279.31 USD/week, judgement policy, as primed).
+- Items: S-0071, TH-0139
+- Seconds: 20
+- Cost: 0.5285 USD, estimated
+
+### 2026-12-05T19:36:40Z
+
+- Summary: I took no action on any of the three reasons. `system-flow.yaml` has no `orchestration` block, so every permission is off, including `answer_threads`, `accept_reviews` and `publish`.
+- Items: none
+- Seconds: 15
+- Cost: 0.1501 USD, estimated
+
+### 2026-12-05T19:38:58Z
+
+- Summary: No action on TH-0146, S-0079, or S-0080: system-flow.yaml has no orchestration block, so answer_threads, plan_backlog_stories, and finalize_drafts are all off. TH-0146 (planner-S-0079 asking where I-0072's fix lives, A or B) and finalizing drafts S-0079 and S-0080 are the operator's.
+- Items: S-0079, S-0080
+- Seconds: 22
+- Cost: 0.6201 USD, estimated
+
+### 2026-12-05T19:39:15Z
+
+- Summary: I took no action on any of the three reasons. `system-flow.yaml` has no `orchestration` block, so all my permissions are off by default. That includes `answer_threads`, `plan_backlog_stories` and `finalize_drafts`. I logged this in `wip/agents/orchestrator.md`.
+- Items: none
+- Seconds: 17
+- Cost: 0.0955 USD, estimated
+
+### 2026-12-05T19:39:56Z
+
+- Summary: No action on TH-0147, TH-0148, TH-0142, draft S-0080, or the plans of S-0080 and S-0078: system-flow.yaml has no orchestration block, so answer_threads, plan_backlog_stories, and finalize_drafts are all off. The threads and the draft stay with the operator.
+- Items: TH-0147, TH-0148, TH-0142, S-0080, S-0078, S-0074
+- Seconds: 21
+- Cost: 0.6194 USD, estimated
+
+### 2026-12-05T19:40:19Z
+
+- Summary: I took no action on any of the six reasons. `system-flow.yaml` has no `orchestration:` block, so every permission is off: `answer_threads`, `plan_backlog_stories` and `finalize_drafts` among them. I logged this decision in `wip/agents/orchestrator.md`.
+- Items: none
+- Seconds: 23
+- Cost: 0.2258 USD, estimated
+
+### 2026-12-05T20:03:35Z
+
+- Summary: Took no action on S-0072 in review: system-flow.yaml has no orchestration block, so accept_reviews (and every other permission) is off and acceptance is the operator's. Its close-out passed at the branch head 54648247136b, and its kluster deploy and checks passed there too.
+- Items: S-0072
+- Seconds: 21
+- Cost: 0.6084 USD, estimated
+
+### 2026-12-05T20:03:55Z
+
+- Summary: S-0072 is still in review. It's waiting for you to accept it, because I'm not allowed to.
+- Items: none
+- Seconds: 20
+- Cost: 0.2187 USD, estimated
+
+### 2026-12-05T20:08:50Z
+
+- Summary: TH-0144 (S-0075 plan): no action. system-flow.yaml has no orchestration block, so answer_threads and every other permission are off and the thread stays with the operator. Its last entry, by agent-S-0075, is a progress note asking nothing: layer 1 is done, T-0346 is next, and S-0076 stays separate.
+- Items: TH-0144, S-0075
+- Seconds: 17
+- Cost: 0.4735 USD, estimated
+
+### 2026-12-05T20:09:04Z
+
+- Summary: I didn't touch TH-0144 (the S-0075 plan thread). It stays with you, and nothing on it needs your input.
+- Items: none
+- Seconds: 14
+- Cost: 0.0754 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -6264,4 +6334,9 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-12-04T00:12:26Z
 
 - Call: `flai manifest show --json`
+- Needs: none
+
+### 2026-12-05T20:03:28Z
+
+- Call: `flai config get orchestration`
 - Needs: none

@@ -6,8 +6,8 @@ sources: [S-0070, S-0066, S-0068]
 topics: [helm, hook, kluster, testing, release, chart]
 paths: [chart/hook/src, scripts/kluster-deploy.sh, chart/tests/render.test.sh, integration/manifests]
 date: 2026-12-02
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "design/tech/helm.md#where-it-is-used"
 asked_again: []
 cited: [S-0069]
 ---

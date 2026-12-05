@@ -3,15 +3,36 @@ id: T-0341
 type: task
 nature: remediation
 title: Keep's webhook specs show that a hang in an unbounded await leaves checkout.session.completed unanswered
-status: backlog
+status: done
 parent: S-0075
 owner: bytepunx
 created: 2026-12-04T22:52:41Z
-updated: 2026-12-04T22:52:41Z
-transitions: []
+updated: 2026-12-05T20:07:37Z
+transitions:
+  - to: ready
+    at: 2026-12-05T20:03:18Z
+    by: agent-S-0075
+  - to: in-progress
+    at: 2026-12-05T20:03:18Z
+    by: agent-S-0075
+  - to: done
+    at: 2026-12-05T20:07:37Z
+    by: agent-S-0075
 stream: S-0075
 tags: [keep, test]
 touches: [keep/spec/behavior/webhook-hung-call.spec.ts, keep/spec/lib/fake-stripe-client.ts, keep/spec/lib/test-app.ts]
+usage:
+  source: log
+  seconds: 258
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 35
+      output: 192
+      cache_read: 2169700
+      cache_write: 48178
+      cost: 0.8647
 ---
 # T-0341 Keep's webhook specs show that a hang in an unbounded await leaves checkout.session.completed unanswered
 

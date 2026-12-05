@@ -7,12 +7,12 @@ status: backlog
 parent: S-0078
 owner: bytepunx
 created: 2026-12-04T22:52:05Z
-updated: 2026-12-04T22:52:05Z
+updated: 2026-12-05T19:38:26Z
 transitions: []
 stream: S-0078
 tags: [chart, docs]
 touches: [docs/operators/install.md, chart/README.md, design/issues/I-0073-tower-hard-codes-the-admin-application-s-upstream-as-web-authstar-platform-so-a.md, design/issues/summary.md]
-after: [T-0335, T-0336]
+after: [T-0335, T-0336, T-0355]
 ---
 # T-0337 The install guide and chart README document tower.config.provisioning.adminUpstreamBase and drop the authstar-platform workaround, and I-0073 is closed
 
@@ -25,7 +25,7 @@ Update `docs/operators/install.md`:
 - In the example of portcullis's configuration, show `_admin`'s `base` in `<release-namespace>`.
 - Add `tower.config.provisioning.adminUpstreamBase` to the values table, with the chart's default and when to set it: when web is not the chart's own service in the release namespace.
 
-In `chart/README.md`, the `<service>.*` section names the default the chart fills for tower. Then run `flai issue close I-0073 --reason` naming the bundle field, the chart default, and the tests that reproduce it. This task waits for T-0335 and T-0336, because it documents what both of them build, and the issue closes only once the fix is in.
+In `chart/README.md`, the `<service>.*` section names the default the chart fills for tower. Then run `flai issue close I-0073 --reason` naming the bundle field, the chart default, the tests that reproduce it, and the kluster deploy in `s-0078` (T-0355). This task waits for T-0335 and T-0336, because it documents what both of them build. It waits for T-0355 too, because the issue closes only once the deploy has shown the fix in a namespace other than `authstar-platform`.
 
 ## Done when
 

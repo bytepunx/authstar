@@ -3,16 +3,37 @@ id: T-0325
 type: task
 nature: improvement
 title: The five static deploy scripts are deleted, and lib.sh, lib-secrets.sh, and harness-config.test.mjs keep only what the kluster deploy and the golden path use
-status: backlog
+status: done
 parent: S-0072
 owner: bytepunx
 created: 2026-12-02T20:28:06Z
-updated: 2026-12-02T20:28:06Z
-transitions: []
+updated: 2026-12-05T19:44:45Z
+transitions:
+  - to: ready
+    at: 2026-12-05T19:40:51Z
+    by: agent-S-0072
+  - to: in-progress
+    at: 2026-12-05T19:40:51Z
+    by: agent-S-0072
+  - to: done
+    at: 2026-12-05T19:44:45Z
+    by: agent-S-0072
 stream: S-0072
 tags: [integration]
 touches: [integration/scripts/up.sh, integration/scripts/provision.sh, integration/scripts/deploy.sh, integration/scripts/deploy-local.sh, integration/scripts/down.sh, integration/scripts/lib.sh, integration/scripts/lib-secrets.sh, scripts/harness-config.test.mjs]
 after: [T-0324]
+usage:
+  source: log
+  seconds: 234
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 37
+      output: 11439
+      cache_read: 3307709
+      cache_write: 61552
+      cost: 1.2794
 ---
 # T-0325 The five static deploy scripts are deleted, and lib.sh, lib-secrets.sh, and harness-config.test.mjs keep only what the kluster deploy and the golden path use
 

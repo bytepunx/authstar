@@ -3,15 +3,36 @@ id: T-0343
 type: task
 nature: remediation
 title: Keep's Stripe client gives up on a Stripe API call after 10 s instead of the SDK's 80 s
-status: backlog
+status: done
 parent: S-0075
 owner: bytepunx
 created: 2026-12-04T22:52:45Z
-updated: 2026-12-04T22:52:45Z
-transitions: []
+updated: 2026-12-05T20:07:41Z
+transitions:
+  - to: ready
+    at: 2026-12-05T20:03:18Z
+    by: agent-S-0075
+  - to: in-progress
+    at: 2026-12-05T20:03:18Z
+    by: agent-S-0075
+  - to: done
+    at: 2026-12-05T20:07:41Z
+    by: agent-S-0075
 stream: S-0075
 tags: [keep]
 touches: [keep/src/lib/stripe-client.ts, keep/spec/behavior/stripe-client.spec.ts]
+usage:
+  source: log
+  seconds: 258
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 33
+      output: 222
+      cache_read: 1890935
+      cache_write: 21689
+      cost: 0.7457
 ---
 # T-0343 Keep's Stripe client gives up on a Stripe API call after 10 s instead of the SDK's 80 s
 

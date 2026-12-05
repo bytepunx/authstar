@@ -6,7 +6,7 @@ title: Tower's 4 s pg query timeout also bounds consequent's event-stream cursor
 status: in-progress
 owner: bytepunx
 created: 2026-12-02T17:45:50Z
-updated: 2026-12-05T19:44:50Z
+updated: 2026-12-05T20:07:49Z
 transitions:
   - to: ready
     at: 2026-12-05T19:36:04Z
@@ -16,6 +16,7 @@ transitions:
     by: agent-S-0074
 blocked:
   - from: 2026-12-05T19:38:58Z
+    until: 2026-12-05T20:07:49Z
     reason: awaiting the operator on TH-0147
 tags: [tower, postgres]
 touches: [tower/src/lib/pg-pool.ts, tower/src/server.ts, tower/spec/behavior/pg-pool.spec.ts, tower/spec/integration/event-stream-timeout.integration.spec.ts, design/tech/tech-stack.md, tower/TESTING.md, design/issues/I-0064-tower-s-4-s-pg-query-timeout-also-bounds-consequent-s-event-stream-cursors-so-a.md, design/issues/summary.md]

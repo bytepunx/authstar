@@ -4,10 +4,10 @@ title: Cost of delay inputs for S-0074
 anchor:
   path: wip/kanban/stories/S-0074-tower-s-4-s-pg-query-timeout-also-bounds-consequent-s-event-stream-cursors-so-a.md
   item: S-0074
-status: open
-participants: [planner-S-0074]
+status: resolved
+participants: [planner-S-0074, bytepunx]
 created: 2026-12-04T22:49:46Z
-updated: 2026-12-04T22:49:46Z
+updated: 2026-12-05T20:06:18Z
 ---
 
 # TH-0140 Cost of delay inputs for S-0074
@@ -27,3 +27,6 @@ Alternatives:
 
 - `15m`, the same as S-0075 to S-0078, if you count the risk as equal to theirs.
 - `penalty_per_week`, if a tenant's feed failing has a known cost to you.
+
+### 2026-12-05T20:06:18Z bytepunx
+Resolved.

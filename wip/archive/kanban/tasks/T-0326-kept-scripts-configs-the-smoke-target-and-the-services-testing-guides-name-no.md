@@ -3,16 +3,37 @@ id: T-0326
 type: task
 nature: improvement
 title: Kept scripts, configs, the smoke target, and the services' testing guides name no deleted static-path file, and make smoke runs against a cluster the kluster deploy made
-status: backlog
+status: done
 parent: S-0072
 owner: bytepunx
 created: 2026-12-02T20:28:16Z
-updated: 2026-12-02T20:28:16Z
-transitions: []
+updated: 2026-12-05T19:45:08Z
+transitions:
+  - to: ready
+    at: 2026-12-05T19:40:51Z
+    by: agent-S-0072
+  - to: in-progress
+    at: 2026-12-05T19:40:51Z
+    by: agent-S-0072
+  - to: done
+    at: 2026-12-05T19:45:08Z
+    by: agent-S-0072
 stream: S-0072
 tags: [integration]
-touches: [scripts/smoke.sh, Makefile, integration/scripts/scenario-golden-path.sh, integration/manifests/00-namespace.yaml, integration/config/authstar/tower.yaml, integration/config/authstar/lookout.yaml, integration/config/authstar/portcullis.yaml, integration/config/authstar/steward.yaml, integration/config/authstar/web.yaml, scripts/kluster-deploy.sh, scripts/kluster-signet.sh, scripts/kluster-signet-push.mjs, herald/TESTING.md, keep/TESTING.md]
+touches: [scripts/smoke.sh, integration/scripts/scenario-golden-path.sh, integration/manifests/00-namespace.yaml, integration/config/authstar/tower.yaml, integration/config/authstar/lookout.yaml, integration/config/authstar/portcullis.yaml, integration/config/authstar/steward.yaml, integration/config/authstar/web.yaml, scripts/kluster-deploy.sh, scripts/kluster-signet-push.mjs, herald/TESTING.md, keep/TESTING.md, chart/hook/src/policies.ts, integration/scripts/chronicle-tls-front.mjs, design/system/overview.md, docs/contributors/index.md]
 after: [T-0324]
+usage:
+  source: log
+  seconds: 257
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 58
+      output: 17970
+      cache_read: 5195986
+      cache_write: 96690
+      cost: 2.0098
 ---
 # T-0326 Kept scripts, configs, the smoke target, and the services' testing guides name no deleted static-path file, and make smoke runs against a cluster the kluster deploy made
 

@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 77.5084
-accrued_seconds: 9748
-tasks_completed: 56
-last_run: 2026-12-03T23:29:38Z
+accrued_cost: 79.4528
+accrued_seconds: 9967
+tasks_completed: 57
+last_run: 2026-12-05T19:39:38Z
 ---
 
 # Curator activity
@@ -459,3 +459,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0119, D-0129, D-0130, D-0131, D-0132
 - Seconds: 118
 - Cost: 1.4291 USD, estimated
+
+### 2026-12-05T19:39:38Z
+
+- Summary: I wrote four new digest entries, merged this run's findings into four existing ones, and marked one absorbed by the design. `flai digest compact` compacted nothing, and no question needed the operator.
+- Trigger: accepted S-0071
+- Items: D-0048, D-0102, D-0105, D-0115, D-0128, D-0129, D-0133, D-0134, D-0135, D-0136, D-0137
+- Seconds: 219
+- Cost: 1.9444 USD, estimated

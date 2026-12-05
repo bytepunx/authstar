@@ -4,10 +4,10 @@ title: "Plan for S-0074: three tasks in three layers"
 anchor:
   path: wip/kanban/stories/S-0074-tower-s-4-s-pg-query-timeout-also-bounds-consequent-s-event-stream-cursors-so-a.md
   item: S-0074
-status: open
-participants: [planner-S-0074]
+status: resolved
+participants: [planner-S-0074, bytepunx]
 created: 2026-12-04T22:51:32Z
-updated: 2026-12-04T22:51:32Z
+updated: 2026-12-05T20:06:33Z
 ---
 
 # TH-0141 Plan for S-0074: three tasks in three layers
@@ -38,3 +38,6 @@ Assumptions:
 - T-0332 weighs four options: the issue's two (a second pool without `query_timeout` for streams, and a per-query timeout in consequent-postgres), plus a per-cursor `query_timeout` (pg reads it from the submitted query before the pool's default) and a server-side `statement_timeout`. Each is held to I-0046's bound: a query on a dead connection must still fail in tower before portcullis's 5 s.
 - The fix stays in tower. If T-0332 picks an upstream consequent-postgres change, `tower/package.json` and its lockfile join the touches when the task closes.
 - The reproducing spec holds a cursor open past the timeout. It does not seed enough events to take 4 s, because no tenant's stream is known to take that long.
+
+### 2026-12-05T20:06:33Z bytepunx
+Resolved.
