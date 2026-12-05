@@ -6,7 +6,7 @@ title: Keep's Stripe webhook after its signet-coordinated restart still hangs pa
 status: backlog
 owner: bytepunx
 created: 2026-12-03T21:27:14Z
-updated: 2026-12-05T19:35:55Z
+updated: 2026-12-05T19:36:24Z
 transitions: []
 tags: [keep, kluster]
 touches: [keep/src/routes/webhooks.ts, keep/src/lib/webhook-deadline.ts, keep/spec/behavior/webhook-deadline.spec.ts, keep/spec/behavior/webhook-hung-call.spec.ts, keep/spec/lib/fake-stripe-client.ts, keep/spec/lib/test-app.ts, keep/src/lib/build-app.ts, keep/src/lib/stripe-client.ts, keep/spec/behavior/stripe-client.spec.ts, keep/TESTING.md, design/stories/keep/002-stripe-webhook-handling.md, design/issues/I-0068-keep-s-stripe-webhook-after-its-signet-coordinated-restart-still-hangs-past-s.md, design/issues/summary.md]
@@ -40,7 +40,6 @@ usage:
           cache_read: 639163
           cache_write: 95575
           cost: 0.7812
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -55,6 +54,9 @@ forecast:
   basis: "Its own forecast of 50m; 3rd in the pull order with an in-progress limit of 2, behind S-0072 and S-0074."
   by: flai
   at: 2026-12-05T19:35:55Z
+finalized:
+  by: bytepunx
+  at: 2026-12-05T19:36:24Z
 ---
 # S-0075 Keep's Stripe webhook after its signet-coordinated restart still hangs past S-0061's 10 s bound, so portcullis answers 502 and golden-path step 4c fails
 
