@@ -6,7 +6,7 @@ title: Two golden-path runs at once share fixed local ports, so one run's port-f
 status: backlog
 owner: bytepunx
 created: 2026-12-05T19:35:56Z
-updated: 2026-12-05T20:09:32Z
+updated: 2026-12-05T20:13:45Z
 transitions: []
 tags: [integration]
 touches: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, scripts/golden-path-port-forward.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, integration/README.md, design/issues/I-0075-two-golden-path-runs-at-once-share-fixed-local-ports-so-one-run-s-port-forwards.md, design/issues/summary.md]
@@ -40,7 +40,6 @@ usage:
           cache_read: 424391
           cache_write: 59215
           cost: 0.5166
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 45m
@@ -55,6 +54,9 @@ forecast:
   basis: "Its own forecast of 36m; 5th in the pull order with an in-progress limit of 2, behind S-0074, S-0075, S-0076, S-0077, S-0078 and S-0079."
   by: flai
   at: 2026-12-05T20:09:32Z
+finalized:
+  by: bytepunx
+  at: 2026-12-05T20:13:45Z
 ---
 # S-0080 Two golden-path runs at once share fixed local ports, so one run's port-forwards reach the other's namespace and it fails with 403s
 
