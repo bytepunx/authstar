@@ -178,6 +178,32 @@ down what keep decides across events:
   seeds a tenant-scoped and an account-scoped record and asserts that
   `npm run report:tenant-scope`'s query lists only the first and leaves both as they were.
 
+Three more specs pin down how long the webhook may wait (I-0056, I-0068; story 002's "Each
+Stripe event is handled once"):
+
+- **`webhook-hung-call.spec.ts`: a call that never settles still gets the webhook answered.**
+  Its app runs with a 50 ms per-call bound and a 200 ms whole-request deadline, passed through
+  `buildTestApp`'s options. S-0061's case hangs `stripeEvent.record`; the webhook answers 500,
+  and the redelivery is handled once. Nine cases, one per await the per-call bound does not
+  cover, hang that await on the first `checkout.session.completed`: the `isProcessed` fetch,
+  `getSubscription`, the finds and fetches of `customer`, `planMapping`, `subscription`, and
+  `trial`, and the `converted-to-paid` and `role-granted` publishes. Each expects a 500 with the
+  deadline's body within 1 s, and one deadline log line naming that await's step, the event id
+  and type, and `deadline_ms`. A last case hangs `getSubscription` on the first delivery only
+  and asserts that the redelivery answers 200, a third delivery is a duplicate, and there is one
+  subscription, one `converted-to-paid`, and one `role-granted` across them. The fake Stripe
+  client hangs the next call named in its state's `hangs` (`spec/lib/fake-stripe-client.ts`).
+- **`webhook-deadline.spec.ts`: the deadline module alone** (`src/lib/webhook-deadline.ts`).
+  The default is 20 s. Work that settles in time resolves or rejects as it would. A missed
+  deadline rejects naming the step the work last named, or `start`. The deadline counts from
+  the request's arrival, two requests at once keep their own steps, the timer does not hold the
+  process open, and a failure of abandoned work raises no unhandled rejection.
+- **`stripe-client.spec.ts`: a Stripe call gives up at its timeout, without retrying.** A local
+  server that takes each request and never answers stands in for Stripe, reached through
+  `createStripeClientFactory`'s host, port, and timeout options. `getSubscription` fails with
+  the SDK's timeout error and the server sees one request; `validateApiKey` answers false the
+  same way. It also pins the defaults: a 10 s timeout and no network retries.
+
 `webhooks.spec.ts` also fails any test that publishes an event whose scope has no account or
 organization id, and `checkout-sessions.spec.ts` and `trials.spec.ts` assert that a `{tenant}`
 scope is refused with a 400 that names it.

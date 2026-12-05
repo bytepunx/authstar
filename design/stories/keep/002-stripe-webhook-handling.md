@@ -1,6 +1,6 @@
 ---
 title: "Story 002: Stripe Webhook Handling"
-updated: 2026-11-29
+updated: 2026-12-05
 status: draft
 ---
 # Story 002 — Stripe Webhook Handling
@@ -98,6 +98,29 @@ loosely. Resolved here as **both, serving different purposes**, not alternatives
       the event. It was not recorded, so its handler runs again, and a subscription keep already
       records publishes nothing a second time. Before this bound, such a call left the webhook
       unanswered until portcullis gave up with a 502 (I-0056, I-0059).
+- [ ] The whole webhook request runs under one deadline, 20 s by default, counted from when the
+      request arrived. It is above the 10 s per-call bound and the 10 s Stripe call timeout, so a
+      single slow call fails on its own bound first. It is under portcullis's 30 s client
+      timeout, so keep answers before portcullis gives up with a 502. The per-call bound covers
+      only consequent commands; the deadline also covers the finds and fetches, the Stripe calls,
+      and the entitlement publishes, which have no bound of their own (I-0068).
+- [ ] Each await on the path names its step first, as a static string such as
+      `consequent.fetch stripeEvent`, `stripe.getSubscription`, or
+      `entitlements.publish entitlement.converted-to-paid`. A step never names a key, a tenant,
+      or a customer.
+- [ ] When the deadline passes first, the webhook answers 500 with
+      `{"error":"stripe webhook passed its deadline"}`. Keep logs one `error` line,
+      `stripe webhook passed its deadline`, with `stripe_event_id`, `event_type`, `step` (the
+      step it waited on), and `deadline_ms`. The step is in the log only, not in the answer.
+- [ ] The work the deadline abandons is not cancelled. It can never send a second answer, and a
+      failure after the deadline is ignored. The event was not recorded, so Stripe's redelivery
+      runs its handler again. A redelivery after a deadline answer converts the subscription to
+      paid once: one `converted-to-paid` and one set of `role-granted` across both deliveries.
+- [ ] Each Stripe API call keep makes gives up after 10 s and is not retried. The SDK's own
+      default waits 80 s and retries a timed-out call twice, so one call could outlast
+      portcullis's 30 s by itself, and even one retry would take it past the 20 s deadline.
+      Stripe redelivers a webhook keep answered 500, and a caller of the other routes sees the
+      error and can try again.
 
 ---
 
