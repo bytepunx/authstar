@@ -6,7 +6,7 @@ title: The chart's hook replaces each service's whole signet config and bundle o
 status: ready
 owner: bytepunx
 created: 2026-12-03T23:27:37Z
-updated: 2026-12-05T19:36:38Z
+updated: 2026-12-05T20:09:32Z
 transitions:
   - to: ready
     at: 2026-12-05T19:36:38Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-04T22:52:01Z
 forecast:
   duration: 40m
-  delivery: 2026-12-06T04:28:00Z
-  basis: "Its own forecast of 40m; 5th in the pull order with an in-progress limit of 2, behind S-0072, S-0074, S-0075 and S-0076."
+  delivery: 2026-12-06T01:15:00Z
+  basis: "Its own forecast of 40m; 2nd in the pull order with an in-progress limit of 2, behind S-0074, S-0075 and S-0076."
   by: flai
-  at: 2026-12-05T19:35:55Z
+  at: 2026-12-05T20:09:32Z
 finalized:
   by: bytepunx
   at: 2026-12-05T19:36:28Z

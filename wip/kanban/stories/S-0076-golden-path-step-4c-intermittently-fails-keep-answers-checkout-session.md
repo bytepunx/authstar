@@ -6,7 +6,7 @@ title: "Golden-path step 4c intermittently fails: keep answers checkout.session.
 status: ready
 owner: bytepunx
 created: 2026-12-03T22:12:29Z
-updated: 2026-12-05T19:36:37Z
+updated: 2026-12-05T20:09:32Z
 transitions:
   - to: ready
     at: 2026-12-05T19:36:37Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-04T22:52:34Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-06T18:00:00Z
-  basis: "Its own forecast of 1h30m; 4th in the pull order with an in-progress limit of 2, behind S-0072, S-0074 and S-0075."
+  delivery: 2026-12-06T17:47:00Z
+  basis: "Its own forecast of 1h30m; 1st in the pull order with an in-progress limit of 2, behind S-0074 and S-0075."
   by: flai
-  at: 2026-12-05T19:35:55Z
+  at: 2026-12-05T20:09:32Z
 finalized:
   by: bytepunx
   at: 2026-12-05T19:36:26Z
