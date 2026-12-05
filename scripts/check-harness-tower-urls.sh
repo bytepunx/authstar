@@ -2,24 +2,26 @@
 # Fails when an in-cluster tower URL in the harness is not https (I-0006).
 # Tower answers TLS only, and every service verifies its SVID (ADR-0113), so an
 # http:// towerBaseUrl, towerUrl, or TOWER_*_URL makes each call to tower fail.
-# Reads every file under the folders given, by default integration/config/authstar
-# and integration/manifests, and names the file and line of each URL whose host
-# is tower.<namespace>.svc and whose scheme is not https. Comment lines and
+# Reads every file given and every file under the folders given, by default the
+# harness's bundle config (integration/config/authstar), the chart values the
+# kluster deploy installs with (integration/values), and the chart's own
+# defaults (chart/values.yaml), and names the file and line of each URL whose
+# host is tower.<namespace>.svc and whose scheme is not https. Comment lines and
 # trailing comments are passed over; the browser's localhost URLs are not
 # in-cluster, so they never match.
-#   check-harness-tower-urls.sh [folder...]
+#   check-harness-tower-urls.sh [folder-or-file...]
 # Exits 0 when every such URL is https, 1 naming each that is not, and 2 when a
-# folder given does not exist. scripts/kluster-deploy.sh runs it before it
+# path given does not exist. scripts/kluster-deploy.sh runs it before it
 # deploys anything; scripts/check-harness-tower-urls.test.sh tests it.
 set -eu
 
 if [ "$#" -eq 0 ]; then
   cd "$(dirname "$0")/.."
-  set -- integration/config/authstar integration/manifests
+  set -- integration/config/authstar integration/values chart/values.yaml
 fi
 for dir in "$@"; do
-  [ -d "$dir" ] || {
-    echo "check-harness-tower-urls.sh: $dir is not a folder; name a folder of harness config or manifests" >&2
+  [ -e "$dir" ] || {
+    echo "check-harness-tower-urls.sh: $dir is not a folder or a file; name harness config or chart values" >&2
     exit 2
   }
 done

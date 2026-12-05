@@ -60,7 +60,6 @@ check_chart() {
   if grep -qE 'integration/manifests/(0|1[0-7])' "$out"; then
     fail "a manifest other than 18-ws-echo.yaml is named: $(grep -E 'integration/manifests/(0|1[0-7])' "$out" | head -n 1)"
   fi
-  [ ! -e "$state/rendered/10-tower.yaml" ] || fail "10-tower.yaml was rendered for apply"
   [ -s "$state/rendered/18-ws-echo.yaml" ] || fail "18-ws-echo.yaml was not rendered for apply"
   grep -q '^kind: ServiceAccount' "$out" && fail "a ServiceAccount is applied; the chart makes them"
   grep -q "create namespace $ns" "$state/rendered/namespace.yaml" || fail "the Namespace is not made from kubectl create namespace"

@@ -276,22 +276,34 @@ field() {
 }
 
 # check_cronjobs: the default render schedules keep's pricing sync and herald's
-# retention purge as the integration manifests do: the same schedule, time zone,
-# command, service account, and restart policy, on each service's released image.
+# retention purge as the static harness's CronJob manifests ran them, before
+# S-0072 deleted them and left the chart the one definition: the same schedule,
+# time zone, command, service account, restart policy, and backoff limit, on
+# each service's released image. Each expected value is written as field reads
+# it, unquoted.
 check_cronjobs() {
   render_default "$tmp/cron.yaml"
-  for pair in keep-pricing-sync:integration/manifests/11-keep-pricing-sync-cronjob.yaml \
-    herald-retention-purge:integration/manifests/12-herald-retention-purge-cronjob.yaml; do
-    name=${pair%%:*}
-    harness=${pair#*:}
+  for name in keep-pricing-sync herald-retention-purge; do
     cronjob "$tmp/cron.yaml" "$name" >"$tmp/$name.yaml"
     [ -s "$tmp/$name.yaml" ] || fail "the default render has no CronJob $name"
-    for key in schedule timeZone command serviceAccountName restartPolicy backoffLimit; do
-      want=$(field "$harness" "$key")
-      got=$(field "$tmp/$name.yaml" "$key")
-      [ "$got" = "$want" ] || fail "$name's $key is $got, not the integration manifest's $want"
-    done
   done
+  while IFS='|' read -r name key want; do
+    got=$(field "$tmp/$name.yaml" "$key")
+    [ "$got" = "$want" ] || fail "$name's $key is $got, not $want"
+  done <<'WANT'
+keep-pricing-sync|schedule|0 4 * * *
+keep-pricing-sync|timeZone|America/New_York
+keep-pricing-sync|command|[node, dist/sync-pricing.js]
+keep-pricing-sync|serviceAccountName|keep
+keep-pricing-sync|restartPolicy|OnFailure
+keep-pricing-sync|backoffLimit|2
+herald-retention-purge|schedule|0 5 * * *
+herald-retention-purge|timeZone|America/New_York
+herald-retention-purge|command|[node, dist/purge-retention.js]
+herald-retention-purge|serviceAccountName|herald
+herald-retention-purge|restartPolicy|OnFailure
+herald-retention-purge|backoffLimit|2
+WANT
   grep -q 'image: "bytepunx/authstar-keep:v' "$tmp/keep-pricing-sync.yaml" ||
     fail "keep-pricing-sync does not run keep's image at its imageTags release"
   grep -q 'image: "bytepunx/authstar-herald:v' "$tmp/herald-retention-purge.yaml" ||

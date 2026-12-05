@@ -10,7 +10,7 @@
 #
 # Variables of this library, each with its default:
 #   KLUSTER_DRY_RUN=1            print each cluster command instead of running it
-#   KLUSTER_DEFAULT_NAMESPACE    authstar: the namespace the manifests name, main's
+#   KLUSTER_DEFAULT_NAMESPACE    authstar: the namespace integration/manifests names, main's
 #   KLUSTER_PG_NAMESPACE/POD     postgres / postgresql-0
 #   KLUSTER_PG_PASSWORD          postgres
 #   KLUSTER_CH_NAMESPACE/POD     clickhouse / clickhouse-shard0-0
@@ -36,7 +36,7 @@ KLUSTER_RMQ_CONTAINER="${KLUSTER_RMQ_CONTAINER:-rabbitmq}"
 KLUSTER_RELEASE="${KLUSTER_RELEASE:-authstar}"
 KLUSTER_HELM_TIMEOUT="${KLUSTER_HELM_TIMEOUT:-5m}"
 
-# The eight services, in the order the manifests number them.
+# The eight services, in the order the chart and the kluster deploy list them.
 # shellcheck disable=SC2034 # read by the scripts that source this file
 KLUSTER_SERVICES="tower keep herald lookout chronicle steward web portcullis"
 
