@@ -1,4 +1,4 @@
-import Fastify, { type FastifyInstance } from 'fastify'
+import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify'
 import { authstarFastifyPlugin, perTenantJwksKeyProvider, type JWTVerifyGetKey } from '@bytepunx/authstar-fastify'
 import type { ConsequentApi } from './consequent-types.js'
 import type { StripeClientFactory } from './stripe-client.js'
@@ -40,7 +40,9 @@ export interface BuildAppOptions {
   // fall back to, so every caller (including every test builder) must supply
   // one explicitly.
   secretHasher: SecretHasher
-  logger?: boolean
+  // Fastify's logger: `true` in `server.ts`; specs that read the log pass
+  // options with their own stream.
+  logger?: FastifyServerOptions['logger']
   // Story 007's internal-JWT verification key -- keep has no Host to
   // resolve a tenant from itself (one shared deployment for every tenant,
   // ADR 0089), so this defaults to `perTenantJwksKeyProvider(resolveTenantDomain)`,
@@ -58,6 +60,11 @@ export interface BuildAppOptions {
   // webhook answers 500 (`lib/bounded-handle.ts`, I-0056); defaults to
   // `CONSEQUENT_CALL_TIMEOUT_MS`. Tests shorten it.
   consequentTimeoutMs?: number
+  // How long a whole Stripe webhook request may run, from when it arrived,
+  // before it answers 500 naming the step it waited on
+  // (`lib/webhook-deadline.ts`, I-0068); defaults to `WEBHOOK_DEADLINE_MS`.
+  // Tests shorten it.
+  webhookDeadlineMs?: number
 }
 
 // A single place to assemble the fastify instance so behavior/e2e/integration
@@ -124,7 +131,7 @@ export default async function buildApp(options: BuildAppOptions): Promise<Fastif
   await app.register(registerCheckoutSessionRoutes)
   await app.register(registerPortalSessionRoutes)
   await app.register(registerBillingReadRoutes)
-  await app.register(registerWebhookRoutes, { consequentTimeoutMs: options.consequentTimeoutMs })
+  await app.register(registerWebhookRoutes, { consequentTimeoutMs: options.consequentTimeoutMs, deadlineMs: options.webhookDeadlineMs })
   await app.register(registerTrialRoutes)
   await app.register(registerCouponRoutes)
   await app.register(registerUsageRoutes)

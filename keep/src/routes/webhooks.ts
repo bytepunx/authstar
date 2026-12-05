@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyPluginAsync } from 'fastify'
+import type { FastifyInstance, FastifyPluginAsync, FastifyRequest } from 'fastify'
 import { searchCriteria } from '../lib/consequent-types.js'
 import type { StripeWebhookEvent, StripeClient, StripeSubscriptionSummary } from '../lib/stripe-client.js'
 import type { CustomerState } from '../actors/customer_actor.js'
@@ -11,13 +11,15 @@ import generateId from '../lib/ids.js'
 import { scopesEqual, isValidScope, type Scope } from '../lib/scope.js'
 import { effectivePaymentFailureAttempts } from '../lib/stripe-config.js'
 import { CONSEQUENT_CALL_TIMEOUT_MS, handleWithin } from '../lib/bounded-handle.js'
+import { WEBHOOK_DEADLINE_MS, WebhookDeadlineError, atStep, runWithin } from '../lib/webhook-deadline.js'
 
-/** Options for the webhook routes: the bound on each consequent call. */
+/** Options for the webhook routes: the bound on each consequent call, and the whole request's deadline. */
 export interface WebhookRouteOptions {
   consequentTimeoutMs?: number
+  deadlineMs?: number
 }
 
-// The bound each instance of these routes was registered with, keyed by the
+// The bounds each instance of these routes was registered with, keyed by the
 // plugin's own instance, which every handler below is passed as `app`.
 const consequentTimeouts = new WeakMap<FastifyInstance, number>()
 
@@ -25,7 +27,35 @@ const consequentTimeouts = new WeakMap<FastifyInstance, number>()
 // call that never settles answers 500 for Stripe to redeliver instead of
 // hanging the request (I-0056, I-0059; `lib/bounded-handle.ts`).
 function handle(app: FastifyInstance, key: string, command: string, payload: Parameters<typeof handleWithin>[4]) {
+  atStep(`consequent.handle ${command}`)
   return handleWithin(app.consequent, consequentTimeouts.get(app) ?? CONSEQUENT_CALL_TIMEOUT_MS, key, command, payload)
+}
+
+// Each other await on the webhook path names its step first, so a request
+// that passes its deadline logs what it waited on (I-0068,
+// `lib/webhook-deadline.ts`). A step names the call and the actor or event
+// type: a static string, never a key, a tenant, or a customer.
+type ConsequentFind = FastifyInstance['consequent']['find']
+type EntitlementEventOf = Parameters<FastifyInstance['entitlements']['publish']>[0]
+
+function findActor(app: FastifyInstance, actorType: string, criteria: Parameters<ConsequentFind>[1]) {
+  atStep(`consequent.find ${actorType}`)
+  return app.consequent.find(actorType, criteria)
+}
+
+function fetchActor(app: FastifyInstance, actorType: string, key: string) {
+  atStep(`consequent.fetch ${actorType}`)
+  return app.consequent.fetch(actorType, key)
+}
+
+function nextSequence(app: FastifyInstance, tenant: string, scope: Scope) {
+  atStep('sequences.next')
+  return app.sequences.next(tenant, scope)
+}
+
+function publish(app: FastifyInstance, event: EntitlementEventOf) {
+  atStep(`entitlements.publish ${event.type}`)
+  return app.entitlements.publish(event)
 }
 
 // Per design/stories/keep/002-stripe-webhook-handling.md.
@@ -148,7 +178,7 @@ function storedScope(scope: unknown): Scope | undefined {
 }
 
 async function findCustomerByStripeId(app: FastifyInstance, tenant: string, stripeCustomerId: string): Promise<CustomerState | undefined> {
-  const instances = await app.consequent.find('customer', searchCriteria({ tenant, stripeCustomerId }))
+  const instances = await findActor(app, 'customer', searchCriteria({ tenant, stripeCustomerId }))
   return instances.map((i) => i.state as unknown as CustomerState)[0]
 }
 
@@ -157,7 +187,7 @@ async function findOrCreateCustomer(app: FastifyInstance, tenant: string, scope:
   if (existing) return existing
   const id = generateId()
   await handle(app, id, 'customer.create', { id, tenant, scope, stripeCustomerId })
-  const instance = await app.consequent.fetch('customer', id)
+  const instance = await fetchActor(app, 'customer', id)
   return instance!.state as unknown as CustomerState
 }
 
@@ -166,18 +196,18 @@ async function findPlanMappingByPriceId(app: FastifyInstance, tenant: string, st
   // `stripePriceId` -- an existing subscriber's renewal event still needs
   // to look up what plan they're on (Story 003) -- so this deliberately
   // does not filter by status the way the admin-facing list route does.
-  const instances = await app.consequent.find('planMapping', searchCriteria({ tenant, stripePriceId }))
+  const instances = await findActor(app, 'planMapping', searchCriteria({ tenant, stripePriceId }))
   return instances.map((i) => i.state as unknown as PlanMappingState)[0]
 }
 
 async function findSubscription(app: FastifyInstance, stripeSubscriptionId: string): Promise<SubscriptionState | undefined> {
-  const instance = await app.consequent.fetch('subscription', stripeSubscriptionId)
+  const instance = await fetchActor(app, 'subscription', stripeSubscriptionId)
   const state = instance!.state as unknown as SubscriptionState
   return state.createdAt ? state : undefined
 }
 
 async function findActiveTrial(app: FastifyInstance, tenant: string, scope: Scope): Promise<TrialState | undefined> {
-  const instances = await app.consequent.find('trial', searchCriteria({ tenant, status: 'active' }))
+  const instances = await findActor(app, 'trial', searchCriteria({ tenant, status: 'active' }))
   const trials = instances.map((i) => i.state as unknown as TrialState)
   return trials.find((t) => scopesEqual(t.scope, scope))
 }
@@ -204,8 +234,8 @@ function diffRoles(previous: GrantedRole[], next: GrantedRole[]): { granted: Gra
 // org-purchased entitlement off any individual member's own `account.roles`.
 async function publishRoleEvents(app: FastifyInstance, tenant: string, scope: Scope, roles: GrantedRole[], eventType: 'entitlement.role-granted' | 'entitlement.role-revoked') {
   for (const role of roles) {
-    const sequence = await app.sequences.next(tenant, scope)
-    await app.entitlements.publish({
+    const sequence = await nextSequence(app, tenant, scope)
+    await publish(app, {
       type: eventType,
       tenant,
       scope,
@@ -248,8 +278,8 @@ async function setEntitlement(app: FastifyInstance, tenant: string, stripeSubscr
 async function publishSeatLimitIfSet(app: FastifyInstance, tenant: string, scope: Scope, seatLimit: number | null) {
   // Seats belong to organizations (ADR 0100, ADR 0109); an account has none.
   if (seatLimit === null || !('organization' in scope)) return
-  const sequence = await app.sequences.next(tenant, scope)
-  await app.entitlements.publish({
+  const sequence = await nextSequence(app, tenant, scope)
+  await publish(app, {
     type: 'entitlement.seat-limit-changed',
     tenant,
     scope,
@@ -267,8 +297,8 @@ async function publishSeatLimitIfSet(app: FastifyInstance, tenant: string, scope
 // a non-null limit is the only gate needed.
 async function publishApiKeyLimitIfSet(app: FastifyInstance, tenant: string, scope: Scope, apiKeyLimit: number | null) {
   if (apiKeyLimit === null) return
-  const sequence = await app.sequences.next(tenant, scope)
-  await app.entitlements.publish({
+  const sequence = await nextSequence(app, tenant, scope)
+  await publish(app, {
     type: 'entitlement.api-key-limit-changed',
     tenant,
     scope,
@@ -279,8 +309,8 @@ async function publishApiKeyLimitIfSet(app: FastifyInstance, tenant: string, sco
 
 async function publishApiKeyRateLimitIfSet(app: FastifyInstance, tenant: string, scope: Scope, apiKeyRateLimit: { requestsPerMinute: number, burst?: number } | null) {
   if (apiKeyRateLimit === null) return
-  const sequence = await app.sequences.next(tenant, scope)
-  await app.entitlements.publish({
+  const sequence = await nextSequence(app, tenant, scope)
+  await publish(app, {
     type: 'entitlement.api-key-rate-limit-changed',
     tenant,
     scope,
@@ -333,9 +363,9 @@ async function onSubscriptionActivated(app: FastifyInstance, tenant: string, sub
   // conversion and grants went out then, so this activation publishes nothing.
   if (alreadyExists) return
 
-  const sequence = await app.sequences.next(tenant, scope)
+  const sequence = await nextSequence(app, tenant, scope)
   const roles = (mapping?.roles ?? []).map((role) => ({ name: role.role, scope: role.application }))
-  await app.entitlements.publish({ type: 'entitlement.converted-to-paid', tenant, scope, sequence, roles })
+  await publish(app, { type: 'entitlement.converted-to-paid', tenant, scope, sequence, roles })
 
   if (mapping) {
     await publishRoleEvents(app, tenant, scope, mapping.roles, 'entitlement.role-granted')
@@ -433,6 +463,7 @@ async function onInvoicePaymentFailed(app: FastifyInstance, tenant: string, invo
   const nextPaymentAttempt = typeof invoice.next_payment_attempt === 'number' ? new Date(invoice.next_payment_attempt * 1000).toISOString() : null
   await handle(app, invoice.subscription, 'subscription.recordPaymentFailure', { attemptCount, nextPaymentAttempt })
 
+  atStep('stripeConfig.paymentFailureAttempts')
   const threshold = await effectivePaymentFailureAttempts(app.stripeConfig, tenant)
   if (attemptCount >= threshold) {
     await setEntitlement(app, tenant, invoice.subscription, 'degraded')
@@ -454,6 +485,7 @@ async function onInvoicePaid(app: FastifyInstance, tenant: string, invoice: Stri
   if (entitlementOf(existing) !== 'degraded') return
 
   if (!RESTORABLE_STATUSES.includes(existing.status)) {
+    atStep('stripe.getSubscription')
     const current = await client.getSubscription(invoice.subscription)
     const status = mirroredStatus(app, tenant, current)
     if (!status) return
@@ -468,7 +500,7 @@ async function onChargeRefunded(app: FastifyInstance, tenant: string, charge: St
   const customer = await findCustomerByStripeId(app, tenant, charge.customer)
   // No account or organization scope: the refund is still recorded, with `null`.
   const scope = storedScope(customer?.scope) ?? readScope(charge.metadata) ?? null
-  const existing = await app.consequent.fetch('refund', refund.id)
+  const existing = await fetchActor(app, 'refund', refund.id)
   if ((existing!.state as unknown as { createdAt: string }).createdAt) return
   await handle(app, refund.id, 'refund.create', {
     stripeRefundId: refund.id,
@@ -487,7 +519,7 @@ async function onChargeRefunded(app: FastifyInstance, tenant: string, charge: St
 // A canceled or never-started (`incomplete_expired`) subscription has no
 // roles to take away (ADR 0107).
 async function findDisputedSubscription(app: FastifyInstance, tenant: string, scope: Scope): Promise<SubscriptionState | undefined> {
-  const instances = await app.consequent.find('subscription', searchCriteria({ tenant }))
+  const instances = await findActor(app, 'subscription', searchCriteria({ tenant }))
   const candidates = instances
     .map((i) => i.state as unknown as SubscriptionState)
     .filter((s) => scopesEqual(s.scope, scope) && s.status !== 'canceled' && s.status !== 'incomplete_expired')
@@ -507,11 +539,12 @@ async function findDisputedSubscription(app: FastifyInstance, tenant: string, sc
 // is not named: the dispute took nothing away, and a won dispute restores
 // nothing.
 async function onDisputeCreated(app: FastifyInstance, tenant: string, dispute: StripeDisputeObject, client: StripeClient) {
+  atStep('stripe.retrieveCharge')
   const charge = await client.retrieveCharge(dispute.charge)
   const customer = charge.customer ? await findCustomerByStripeId(app, tenant, charge.customer) : undefined
   const scope = storedScope(customer?.scope) ?? null
 
-  const existing = await app.consequent.fetch('dispute', dispute.id)
+  const existing = await fetchActor(app, 'dispute', dispute.id)
   const record = existing!.state as unknown as DisputeState
   if (!record.createdAt) {
     await handle(app, dispute.id, 'dispute.create', {
@@ -543,7 +576,7 @@ async function onDisputeClosed(app: FastifyInstance, tenant: string, dispute: St
   await handle(app, dispute.id, 'dispute.updateStatus', { status: dispute.status })
   if (dispute.status !== 'won') return
 
-  const fetched = await app.consequent.fetch('dispute', dispute.id)
+  const fetched = await fetchActor(app, 'dispute', dispute.id)
   const record = fetched!.state as unknown as DisputeState
   if (record.degradedSubscriptionId) {
     await setEntitlement(app, tenant, record.degradedSubscriptionId, 'granted')
@@ -552,7 +585,7 @@ async function onDisputeClosed(app: FastifyInstance, tenant: string, dispute: St
 
 // Whether keep has already handled this tenant's Stripe event.
 async function isProcessed(app: FastifyInstance, tenant: string, stripeEventId: string): Promise<boolean> {
-  const instance = await app.consequent.fetch('stripeEvent', stripeEventKey(tenant, stripeEventId))
+  const instance = await fetchActor(app, 'stripeEvent', stripeEventKey(tenant, stripeEventId))
   const state = instance!.state as unknown as StripeEventState
   return state.processedAt !== ''
 }
@@ -572,6 +605,7 @@ async function handleStripeEvent(app: FastifyInstance, tenant: string, event: St
       // action -- when both arrive for one subscription (the common
       // real-world case), the second call records nothing and publishes
       // nothing, via `onSubscriptionActivated`'s own existence check.
+      atStep('stripe.getSubscription')
       const sub = await client.getSubscription(session.subscription)
       await onSubscriptionActivated(app, tenant, { ...sub, metadata: (session.metadata as Record<string, string> | undefined) ?? sub.metadata })
       return
@@ -616,50 +650,90 @@ async function handleStripeEvent(app: FastifyInstance, tenant: string, event: St
   }
 }
 
+// What the webhook answers: a status and a body. The work returns it, and the
+// route alone sends it, so work abandoned at the deadline never replies twice.
+interface WebhookAnswer {
+  code: number
+  body: Record<string, unknown>
+}
+
+// The parts of the event a deadline's log line names, once the work has read
+// them: the Stripe event's id and type, never its payload.
+interface EventSeen {
+  id?: string
+  type?: string
+}
+
+async function receiveStripeEvent(app: FastifyInstance, request: FastifyRequest, seen: EventSeen): Promise<WebhookAnswer> {
+  const tenantSlug = request.headers['x-authstar-tenant-slug'] as string
+  const signature = request.headers['stripe-signature'] as string
+
+  atStep('stripeConfig.get')
+  const config = await app.stripeConfig.get(tenantSlug)
+  if (!config) {
+    return { code: 404, body: { error: 'tenant has no stripe configuration' } }
+  }
+
+  const client = app.stripeClients.dial(config.secretKey)
+  let event
+  try {
+    atStep('stripe.verifyWebhookEvent')
+    event = client.verifyWebhookEvent((request as unknown as { rawBody: Buffer }).rawBody, signature, config.webhookSecret)
+  } catch {
+    // Stripe's own webhook signature is the actual authentication for
+    // this route (Story 002) -- a mismatch is rejected outright, never
+    // processed.
+    return { code: 400, body: { error: 'invalid stripe-signature' } }
+  }
+  seen.id = typeof event.id === 'string' ? event.id : undefined
+  seen.type = typeof event.type === 'string' ? event.type : undefined
+
+  // Each Stripe event is handled once (S-0005). A redelivery of an event
+  // keep recorded answers 200 and runs no handler. The record is written
+  // only after the handler succeeds, so an event whose handler threw, or
+  // passed its deadline, is handled again when Stripe redelivers it.
+  // Stripe gives every event an id; one without an id cannot be told
+  // from its redelivery, and is refused rather than handled unguarded.
+  if (typeof event.id !== 'string' || event.id === '') {
+    return { code: 400, body: { error: 'stripe event has no id' } }
+  }
+  if (await isProcessed(app, tenantSlug, event.id)) {
+    return { code: 200, body: { received: true, duplicate: true } }
+  }
+  await handleStripeEvent(app, tenantSlug, event, client)
+  await handle(app, stripeEventKey(tenantSlug, event.id), 'stripeEvent.record', {
+    tenant: tenantSlug,
+    stripeEventId: event.id,
+    type: event.type,
+  })
+  return { code: 200, body: { received: true } }
+}
+
 const webhookRoutes: FastifyPluginAsync<WebhookRouteOptions> = async function (app: FastifyInstance, opts: WebhookRouteOptions) {
   consequentTimeouts.set(app, opts.consequentTimeoutMs ?? CONSEQUENT_CALL_TIMEOUT_MS)
+  const deadlineMs = opts.deadlineMs ?? WEBHOOK_DEADLINE_MS
   // A timed-out call rejects with `ConsequentCallTimeoutError` and reaches
   // fastify's error handler, which answers 500 and logs it once, with its
-  // `actorType` and `command` fields.
+  // `actorType` and `command` fields. A request that passes its deadline
+  // (I-0068) is answered and logged here, naming the step it waited on.
   app.post('/_authstar/webhooks/stripe', { schema: { headers: tenantHeaderSchema } }, async (request, reply) => {
-    const tenantSlug = request.headers['x-authstar-tenant-slug'] as string
-    const signature = request.headers['stripe-signature'] as string
-
-    const config = await app.stripeConfig.get(tenantSlug)
-    if (!config) {
-      return reply.code(404).send({ error: 'tenant has no stripe configuration' })
-    }
-
-    const client = app.stripeClients.dial(config.secretKey)
-    let event
+    const seen: EventSeen = {}
+    let answer: WebhookAnswer
     try {
-      event = client.verifyWebhookEvent((request as unknown as { rawBody: Buffer }).rawBody, signature, config.webhookSecret)
-    } catch {
-      // Stripe's own webhook signature is the actual authentication for
-      // this route (Story 002) -- a mismatch is rejected outright, never
-      // processed.
-      return reply.code(400).send({ error: 'invalid stripe-signature' })
+      // The deadline counts from when the request arrived, not from here.
+      answer = await runWithin(deadlineMs, () => receiveStripeEvent(app, request, seen), reply.elapsedTime)
+    } catch (err) {
+      if (!(err instanceof WebhookDeadlineError)) throw err
+      request.log.error({
+        component: 'stripe-webhook',
+        stripe_event_id: seen.id,
+        event_type: seen.type,
+        step: err.step,
+        deadline_ms: err.deadlineMs,
+      }, 'stripe webhook passed its deadline')
+      return reply.code(500).send({ error: 'stripe webhook passed its deadline' })
     }
-
-    // Each Stripe event is handled once (S-0005). A redelivery of an event
-    // keep recorded answers 200 and runs no handler. The record is written
-    // only after the handler succeeds, so an event whose handler threw is
-    // handled again when Stripe redelivers it.
-    // Stripe gives every event an id; one without an id cannot be told
-    // from its redelivery, and is refused rather than handled unguarded.
-    if (typeof event.id !== 'string' || event.id === '') {
-      return reply.code(400).send({ error: 'stripe event has no id' })
-    }
-    if (await isProcessed(app, tenantSlug, event.id)) {
-      return reply.code(200).send({ received: true, duplicate: true })
-    }
-    await handleStripeEvent(app, tenantSlug, event, client)
-    await handle(app, stripeEventKey(tenantSlug, event.id), 'stripeEvent.record', {
-      tenant: tenantSlug,
-      stripeEventId: event.id,
-      type: event.type,
-    })
-    return reply.code(200).send({ received: true })
+    return reply.code(answer.code).send(answer.body)
   })
 }
 
