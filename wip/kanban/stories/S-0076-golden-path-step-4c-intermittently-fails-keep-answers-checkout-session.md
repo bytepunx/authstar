@@ -6,7 +6,7 @@ title: "Golden-path step 4c intermittently fails: keep answers checkout.session.
 status: backlog
 owner: bytepunx
 created: 2026-12-03T22:12:29Z
-updated: 2026-12-05T19:35:55Z
+updated: 2026-12-05T19:36:26Z
 transitions: []
 tags: [keep, integration]
 topics: [keep, billing, node, testing, kluster, integration, docs]
@@ -41,7 +41,6 @@ usage:
           cache_read: 747978
           cache_write: 112221
           cost: 0.9148
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -56,6 +55,9 @@ forecast:
   basis: "Its own forecast of 1h30m; 4th in the pull order with an in-progress limit of 2, behind S-0072, S-0074 and S-0075."
   by: flai
   at: 2026-12-05T19:35:55Z
+finalized:
+  by: bytepunx
+  at: 2026-12-05T19:36:26Z
 ---
 # S-0076 Golden-path step 4c intermittently fails: keep answers checkout.session.completed with 500 "consequent call timed out and was abandoned", and tower never gets the plan role
 
