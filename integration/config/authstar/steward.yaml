@@ -1,6 +1,6 @@
 # Plain (non-secret) config for steward.
 #
-# manifests/15-steward.yaml sets SIGNET_ADDR, so steward runs in
+# The chart sets steward's SIGNET_ADDR (global.signet.addr), so steward runs in
 # Signet-Configured Mode (ADR 0102, src/lib/server/env.ts): its towerUrl
 # comes from this bundle and overrides the TOWER_URL env var. Tower answers
 # TLS only, so towerUrl is https, and steward verifies tower's SVID against

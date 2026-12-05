@@ -3,8 +3,7 @@
 // portcullis over plain HTTP, keeping method, path, headers (Host included),
 // and body. The kluster deploy makes ConfigMap chronicle-tls-front, key
 // front.mjs, from this file, its one source (S-0071); the chart runs it as the
-// tls-front sidecar the kluster values set. integration/manifests/14-chronicle.yaml
-// still embeds a copy for the static harness until S-0072 retires it.
+// tls-front sidecar the kluster values set. No other copy of it exists.
 import { readFileSync } from 'node:fs'
 import http from 'node:http'
 import https from 'node:https'

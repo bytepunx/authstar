@@ -16,8 +16,7 @@ export interface PolicyScope {
  * (design/adrs/0103-spiffe-scoped-signet-writes-retire-admin-tokens.md):
  * herald pushes its payload public key into tower's, keep's, and
  * portcullis's bundles, and tower authors portcullis's bundle. Each is `put`
- * on the target's whole bundle. The list matches POLICY_GRANTS in
- * integration/scripts/provision.sh.
+ * on the target's whole bundle. The hook is the one place that creates them.
  */
 export const POLICY_GRANTS: readonly { writer: "herald" | "tower"; target: "tower" | "keep" | "portcullis" }[] = [
   { writer: "herald", target: "tower" },

@@ -104,7 +104,7 @@ deploy_restart_marks() {
 # deploy_tls makes the harness CA and Secret authstar-tls.
 deploy_tls() {
   kluster_step "tls: harness CA and Secret authstar-tls in $ns"
-  # The in-pod TLS front (manifests/14-chronicle.yaml) serves the tenant's JWKS
+  # The in-pod TLS front (integration/values/kluster.yaml) serves the tenant's JWKS
   # host with this cert, and chronicle trusts its CA. The CA stays in the
   # namespace's state, so a redeploy applies the same Secret.
   integration/scripts/harness-tls.sh "$FLAI_KLUSTER_STATE/tls"

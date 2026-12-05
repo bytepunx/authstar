@@ -296,12 +296,13 @@ that repo's own TESTING.md):
   signet/Postgres startup sequence minus the fastify/RabbitMQ machinery, running the sweep once
   and exiting (0 on no errors, 1 otherwise). No test coverage of its own, same scope note every
   other authstar service's real entrypoint carries.
-- **Kubernetes wiring**: `~/git/authstar/integration/manifests/12-herald-retention-purge-
-  cronjob.yaml` — same shape as keep's own `11-keep-pricing-sync-cronjob.yaml` (confirmed against
-  kluster's `rabbitmqProvisionerCronJobManifest`, not re-derived), reuses herald's own image/
-  ServiceAccount, `command` override to `dist/purge-retention.js`, `restartPolicy: OnFailure` for
-  the same SPIRE per-Pod identity registration reasoning. Picked up automatically by
-  `integration/scripts/deploy.sh`'s existing glob.
+- **Kubernetes wiring**: the chart's CronJob `herald-retention-purge`
+  (`chart/templates/herald/retention-purge-cronjob.yaml`), scheduled by
+  `herald.retentionPurge.enabled`, `.schedule`, and `.timeZone` in `chart/values.yaml`; same shape
+  as keep's `keep-pricing-sync` (`chart/templates/keep/pricing-sync-cronjob.yaml`). It reuses
+  herald's own image and ServiceAccount, overrides `command` to `dist/purge-retention.js`, and
+  uses `restartPolicy: OnFailure` for the same SPIRE per-Pod identity registration reasoning
+  (confirmed against kluster's `rabbitmqProvisionerCronJobManifest`, not re-derived).
 
 **A real, significant, pre-existing bug found and fixed while building this — worth knowing well
 beyond this one feature.** `communication_actor.ts`'s `created` handler (and five other fields on

@@ -476,28 +476,23 @@ authstar service's own entrypoint already follows):
   Postgres/Stripe wiring only exercised for real through the injectable interfaces
   `pricing-sync.ts`'s own tests fake, or this repo's Postgres integration tier).
 
-**The Kubernetes wiring** — `~/git/authstar/integration/manifests/11-keep-pricing-sync-
-cronjob.yaml` (a sibling repo to this one) — confirmed directly against kluster's own
-`rabbitmqProvisionerCronJobManifest`/`rabbitmqProvisionerPodSpec` (`kluster-lib/profile/
-authstar.go`) before writing, not assumed: **no Helm chart exists anywhere in this workspace**
-for any authstar service — every deployment manifest, this new one included, is plain, applied-
-as-is Kubernetes YAML (`kubectl apply -f`), picked up automatically by `integration/scripts/
-deploy.sh`'s existing `manifests/1[0-7]-*.yaml` glob, no script changes needed. Reuses keep's own
-image, `serviceAccountName: keep`, and signet identity — unlike the RabbitMQ credential
-provisioner (which needs a separate narrow ServiceAccount with Kubernetes RBAC to create Secrets/
-CRDs directly), this job never touches the Kubernetes API, only signet/Postgres/Stripe, so
-keep's existing RBAC already covers it. The container `command` overrides the image's default
-`CMD ["node", "dist/server.js"]` to run `dist/sync-pricing.js` instead — no Dockerfile change,
-no second image. `restartPolicy: OnFailure` carries the exact same reasoning (and is corrected
-directly from) kluster's own CronJob: SPIRE registers a Pod's SPIFFE identity per-Pod, and a
-`restartPolicy: Never` retry would get a brand-new Pod that re-hits the same fresh-registration
-race every time; `OnFailure` retries in place, inside the already-registered Pod. **Schedule is
-a plain hardcoded `"0 4 * * *"`/`"America/New_York"`** (one hour after the RabbitMQ rotation
-job's own 3 AM slot, avoiding — not because it's load-bearing — the two jobs contending for
-resources at the same instant) — not exposed as configuration, matching every other manifest in
-that directory. **Not live-validated against a real cluster in this pass**, same scope note as
-every other manifest/entrypoint in this design; `kubectl apply --dry-run=client` confirms it's
-schema-valid.
+**The Kubernetes wiring** — the chart's CronJob `keep-pricing-sync`
+(`chart/templates/keep/pricing-sync-cronjob.yaml`), scheduled by `keep.pricingSync.enabled`,
+`.schedule`, and `.timeZone` in `chart/values.yaml`; the kluster deploy installs it with the chart.
+Its shape was confirmed against kluster's own `rabbitmqProvisionerCronJobManifest`/
+`rabbitmqProvisionerPodSpec` (`kluster-lib/profile/authstar.go`) before it was first written, not
+assumed. It reuses keep's own image, `serviceAccountName: keep`, and signet identity — unlike the
+RabbitMQ credential provisioner (which needs a separate narrow ServiceAccount with Kubernetes RBAC
+to create Secrets/CRDs directly), this job never touches the Kubernetes API, only
+signet/Postgres/Stripe, so keep's existing RBAC already covers it. The container `command`
+overrides the image's default `CMD ["node", "dist/server.js"]` to run `dist/sync-pricing.js`
+instead — no Dockerfile change, no second image. `restartPolicy: OnFailure` carries the exact same
+reasoning (and is corrected directly from) kluster's own CronJob: SPIRE registers a Pod's SPIFFE
+identity per-Pod, and a `restartPolicy: Never` retry would get a brand-new Pod that re-hits the
+same fresh-registration race every time; `OnFailure` retries in place, inside the
+already-registered Pod. **The schedule defaults to `"0 4 * * *"`/`"America/New_York"`** (one hour
+after the RabbitMQ rotation job's own 3 AM slot, avoiding — not because it's load-bearing — the
+two jobs contending for resources at the same instant).
 
 ## Six real gotchas this pilot found — worth knowing before writing more services' tests
 

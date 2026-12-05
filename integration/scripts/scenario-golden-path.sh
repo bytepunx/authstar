@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # The golden-path scenario: tenant provisioning -> portcullis auth -> tower
 # -> keep billing -> herald email -> chronicle analytics, scripted and
-# repeatable against a live cluster (scripts/up.sh + scripts/provision.sh +
-# scripts/deploy.sh or deploy-local.sh must have already run).
+# repeatable against a live namespace the kluster deploy made
+# (`flai kluster deploy S-nnnn`, scripts/kluster-deploy.sh, which installs
+# the chart with integration/values/kluster.yaml; or main promoted into
+# authstar).
 #
 # Every step here was driven by hand against a real cluster before being
 # captured in this script -- see README.md's "Golden-path scenario" section
@@ -36,7 +38,7 @@
 #     scheme, computable in bash via openssl -- no Stripe account needed)
 #   - the hosted upgrade page (step 4c, S-0007): step 2's session cookie
 #     through portcullis, so web verifies the forwarded token at the tenant's
-#     JWKS host (manifests/16-web.yaml's TLS front); with a Stripe test-mode
+#     JWKS host (web's TLS front, integration/values/kluster.yaml); with a Stripe test-mode
 #     key in STRIPE_LIVE_TEST_SECRET_KEY it also sets keep's Stripe key
 #     through web's billing settings form, waits for keep's
 #     signet-coordinated restart (lib.sh's wait_for_signet_restart), starts a
@@ -50,7 +52,7 @@
 #     Chronicle verifies only the ES256 internal JWT portcullis mints, per
 #     tenant against https://authstar.<domain>/.well-known/jwks.json (S-0009).
 #     Inside chronicle's pod that host is its TLS front, with the harness CA
-#     chronicle trusts (manifests/14-chronicle.yaml, S-0017): the step proves
+#     chronicle trusts (integration/values/kluster.yaml, S-0017): the step proves
 #     the trust from inside the pod, then reads the auth-funnel report
 #     through portcullis's chronicle application with step 2's session
 #     cookie, so chronicle verifies a genuine portcullis-forwarded token,
@@ -557,7 +559,7 @@ step "4c: hosted upgrade page -- portcullis /_authstar/upgrade -> web -> keep ->
 ##############################################################################
 # Through portcullis on the tenant's host with step 2's session cookie, so the
 # gate mints the internal JWT web verifies at the tenant's JWKS host
-# (manifests/16-web.yaml's tls-front). Web's form actions are posted with the
+# (web's tls-front in integration/values/kluster.yaml). Web's form actions are posted with the
 # Origin the browser would send, the tenant's https host: web takes its own
 # origin from portcullis's X-Forwarded-Host (HOST_HEADER), so SvelteKit's CSRF
 # check compares the two.
@@ -1083,7 +1085,7 @@ else
 fi
 
 # Chronicle fetches the tenant's JWKS from https://authstar.<domain>, which
-# inside its pod is the TLS front (manifests/14-chronicle.yaml). Fetch it
+# inside its pod is the TLS front (integration/values/kluster.yaml). Fetch it
 # from chronicle's own container with NODE_TLS_REJECT_UNAUTHORIZED unset,
 # so only the harness CA in NODE_EXTRA_CA_CERTS can make the cert trusted.
 jwks_url="https://authstar.${TENANT_DOMAIN}/.well-known/jwks.json"

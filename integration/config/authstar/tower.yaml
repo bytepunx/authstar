@@ -1,5 +1,6 @@
-# Plain (non-secret) config for tower, pushed from this checkout by
-# provision.sh as the bundle's config (this file is never SOPS-encrypted;
+# Plain (non-secret) config for tower, which scripts/kluster-signet-push.mjs
+# turns into the chart's tower.config, written by the chart's hook as the
+# bundle's config (this file is never SOPS-encrypted;
 # secrets come from integration/scripts/lib-secrets.sh). Field names/shape confirmed against
 # tower/src/server.ts (bundle.provisioning.*).
 #

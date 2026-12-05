@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Builds one kluster namespace's eight signet bundles and writes them as the
 // chart's values for scripts/kluster-chart-values.sh (KLUSTER_SIGNET_OUTPUT,
-// below), or pushes them for integration/scripts/provision.sh (push_bundles in
-// integration/scripts/lib.sh): each service's config from
+// below), which is how the kluster deploy uses it, or pushes them straight to
+// signet: each service's config from
 // integration/config/authstar/<service>.yaml and its secrets from
 // integration/scripts/lib-secrets.sh, with the namespace's own values
 // (S-0575's spec.sh rules):
@@ -28,9 +28,8 @@
 // secret's value, and pushes nothing.
 //
 // KLUSTER_SIGNET_SECRETS=checkout pushes every secret as lib-secrets.sh holds
-// it, for integration/scripts/provision.sh's harness in the default namespace
-// (I-0014): FLAI_KLUSTER_STATE, its amqp-url, and the operator tokens are then
-// neither needed nor read, and nothing is written.
+// it, in the default namespace (I-0014): FLAI_KLUSTER_STATE, its amqp-url, and
+// the operator tokens are then neither needed nor read, and nothing is written.
 //
 // KLUSTER_SIGNET_OUTPUT=<file> pushes nothing and writes, instead, the chart's
 // values for the namespace to <file>, for scripts/kluster-chart-values.sh: the
@@ -231,8 +230,8 @@ async function push(secrets, configs) {
   client.close()
 }
 
-// Each service's extraEnv in the namespace, as integration/manifests/1[0-7]-*.yaml
-// set it beside the SIGNET_* and SPIFFE_* variables the chart renders itself: it
+// Each service's extraEnv in the namespace, beside the SIGNET_* and SPIFFE_*
+// variables the chart renders itself: it
 // replaces the chart's defaults, which name the authstar-platform namespace and
 // Secrets the kluster lacks (chronicle-secrets, lookout-secrets). The services
 // read the rest from their signet bundles. NODE_EXTRA_CA_CERTS trusts the

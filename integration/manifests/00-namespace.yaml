@@ -1,7 +1,6 @@
 # All 8 authstar services deploy into this one namespace, on purpose: signet's
-# convention-first automatic-access rule (see scripts/provision.sh's own
-# comment) grants a workload access to its signet bundle purely from its
-# SPIFFE ID matching "ns/<signet-namespace>/sa/<signet-service>" — no policy
+# convention-first automatic-access rule grants a workload access to its
+# signet bundle purely from its SPIFFE ID matching "ns/<signet-namespace>/sa/<signet-service>" — no policy
 # object needed. Since every service's SIGNET_NAMESPACE is "authstar" (ADR
 # 0014), the Kubernetes namespace they actually run in must ALSO be literally
 # named "authstar", with a ServiceAccount named after the service itself —

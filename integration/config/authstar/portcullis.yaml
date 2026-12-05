@@ -77,8 +77,8 @@ tenants:
       web:
         hosts:
           - acme.authstar.app
-          # web's own INTERNAL_JWT_JWKS_URL (config/authstar/web.yaml,
-          # manifests/16-web.yaml) still names this host. Portcullis serves
+          # web's own INTERNAL_JWT_JWKS_URL (config/authstar/web.yaml)
+          # still names this host. Portcullis serves
           # /.well-known/jwks.json on any host of an active application of
           # the tenant (endpoints/jwks.rs reads only the tenant's internal
           # keys), so this host serves acme's JWKS too.
@@ -101,7 +101,7 @@ tenants:
       # a domain: https://authstar.<domain>/.well-known/jwks.json
       # (perTenantJwksKeyProvider, ADR 0086/0091). The golden path's step 1
       # gives acme the domain acme.authstar.app (S-0017), and chronicle's
-      # pod reaches this host through its TLS front (manifests/14-chronicle.yaml).
+      # pod reaches this host through its TLS front (integration/values/kluster.yaml).
       # Shaped as tower's registration writes `_admin`
       # (completeDomainDependentProvisioning in tower/src/routes/provisioning.ts),
       # but with web's upstream in this namespace. Setting the domain makes

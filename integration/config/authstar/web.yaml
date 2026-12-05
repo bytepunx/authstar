@@ -1,6 +1,6 @@
 # Plain (non-secret) config for web.
 #
-# manifests/16-web.yaml sets SIGNET_ADDR, so web runs in Signet-Configured
+# The chart sets web's SIGNET_ADDR (global.signet.addr), so web runs in Signet-Configured
 # Mode (ADR 0102, src/lib/server/config.ts): it reads towerBaseUrl,
 # keepBaseUrl, and internalJwtJwksUrl from this bundle alone, fails startup
 # when one is missing, and ignores the same values set as env vars.
@@ -15,7 +15,7 @@
 # (its acme `_admin` application, config/authstar/portcullis.yaml), and
 # inside web's pod hostAliases send the host to the tls-front sidecar, which
 # terminates TLS with the harness CA's cert and proxies to portcullis:3710
-# (manifests/16-web.yaml; README.md, "The tenant's JWKS host in-cluster").
+# (integration/values/kluster.yaml; README.md, "The tenant's JWKS host in-cluster").
 # A fixed URL makes web use jwksKeyProvider rather than resolving each
 # tenant's domain at tower, which is enough for the harness's one tenant.
 internalJwtJwksUrl: https://authstar.acme.authstar.app/.well-known/jwks.json
