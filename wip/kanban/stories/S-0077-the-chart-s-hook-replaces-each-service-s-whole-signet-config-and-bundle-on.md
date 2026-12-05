@@ -6,7 +6,7 @@ title: The chart's hook replaces each service's whole signet config and bundle o
 status: backlog
 owner: bytepunx
 created: 2026-12-03T23:27:37Z
-updated: 2026-12-05T19:35:55Z
+updated: 2026-12-05T19:36:28Z
 transitions: []
 tags: [hook]
 topics: [chart, signet]
@@ -41,7 +41,6 @@ usage:
           cache_read: 442178
           cache_write: 65347
           cost: 0.54
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -56,6 +55,9 @@ forecast:
   basis: "Its own forecast of 40m; 5th in the pull order with an in-progress limit of 2, behind S-0072, S-0074, S-0075 and S-0076."
   by: flai
   at: 2026-12-05T19:35:55Z
+finalized:
+  by: bytepunx
+  at: 2026-12-05T19:36:28Z
 ---
 # S-0077 The chart's hook replaces each service's whole signet config and bundle on every helm upgrade, so it may erase the tenants and keys tower wrote into portcullis's
 
