@@ -7,7 +7,7 @@ count: 2
 cost: 35m
 first_reported: 2026-12-05T19:18:45Z
 last_reported: 2026-12-05T19:30:15Z
-updated: 2026-12-05T19:30:15Z
+updated: 2026-12-05T20:09:36Z
 ---
 
 # I-0077 Keep's and tower's signet write clients hold the workload SVID they fetched at startup, so after it expires every Stripe-config push or tenant-secret push fails with "bad certificate"
@@ -26,3 +26,5 @@ Story: S-0071.
 S-0071, 2026-12-05: herald too. The operator rolled keep and tower in authstar and ran the golden path, which got 33 passed and 1 failed. The one failure was herald's key rotation (HTTP 502), on both keys: "14 UNAVAILABLE: No connection established. Last error: Error: unable to verify the first certificate". herald/src/lib/signet-admin.ts:97 calls dialWorkloadGitOps once at startup, and herald's pod had not been restarted. After the redeploy, whose hook writes restarted every service, the golden path passed 33/0 (bin/S-0071/authstar-golden-path-redeploy.log).
 
 ## Remediation
+
+Story S-0091 remediates this issue, created from it at 2026-12-05T20:09:36Z.
