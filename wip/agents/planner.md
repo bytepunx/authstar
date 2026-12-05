@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 139.4765
-accrued_seconds: 99399
-tasks_completed: 51
-last_run: 2026-12-05T19:44:57Z
+accrued_cost: 156.2989
+accrued_seconds: 99731
+tasks_completed: 60
+last_run: 2026-12-05T20:16:10Z
 ---
 
 # Planner activity
@@ -418,3 +418,75 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0079
 - Seconds: 347
 - Cost: 0.9107 USD, estimated
+
+### 2026-12-05T20:12:32Z
+
+- Summary: I planned S-0086: I created tasks T-0357 (fix keep's slow-request-log spec with a fake clock) and T-0358 (close I-0066, after T-0357), revisited no tasks, set the story's touches, a 15m forecast and a 12.50 USD/week cost of delay, and opened plan thread TH-0149, which suggests fixing tower's identical spec too.
+- Trigger: asked
+- Items: S-0086, T-0357, T-0358
+- Seconds: 114
+- Cost: 5.8553 USD, estimated
+
+### 2026-12-05T20:12:45Z
+
+- Summary: I left S-0079 unchanged and created and revisited no tasks: it still waits for the operator to choose between options A and B on TH-0146.
+- Trigger: asked
+- Items: S-0079
+- Seconds: 13
+- Cost: 0.9332 USD, estimated
+
+### 2026-12-05T20:13:04Z
+
+- Summary: Planned S-0085 (I found no earlier plan and no operator thread on it): created tasks T-0359 (shared helper that keeps a refused port bound), T-0360 (the three portcullis tests that used a freed port now use the helper, after T-0359) and T-0361 (TESTING.md and closing I-0065, after T-0360); revisited none; set S-0085's 7 file touches, a 29m forecast and a cost of delay of 25 USD/week; opened plan thread TH-0151.
+- Trigger: asked
+- Items: S-0085, T-0359, T-0360, T-0361
+- Seconds: 19
+- Cost: 1.0632 USD, estimated
+
+### 2026-12-05T20:14:00Z
+
+- Summary: Planned S-0087 (first plan; no earlier operator thread found): touches, 2h forecast and 5.00 USD/week cost of delay set, plan thread TH-0152 opened, tasks created T-0362 (reproduce) → T-0363 (fix) → T-0364 (TESTING.md + close I-0067), none revisited.
+- Trigger: asked
+- Items: S-0087, T-0362, T-0363, T-0364
+- Seconds: 56
+- Cost: 3.1375 USD, estimated
+
+### 2026-12-05T20:14:23Z
+
+- Summary: I planned S-0091 and created tasks T-0365, T-0366, T-0367, and T-0369. There were no tasks to revisit; the plan is summarised on thread TH-0153. The thread "asked" named in the start prompt does not exist, so I planned the story from scratch.
+- Trigger: asked
+- Items: S-0091, T-0365, T-0366, T-0367, T-0369
+- Seconds: 23
+- Cost: 1.4112 USD, estimated
+
+### 2026-12-05T20:14:48Z
+
+- Summary: I planned S-0090 from scratch: no thread named "asked" exists on it and it had no earlier plan, so I created tasks T-0368, T-0370 and T-0371, revised none, set the story's touches, a 1h forecast and 100 USD/week cost of delay, and opened TH-0154 with the plan.
+- Trigger: asked
+- Items: S-0090, T-0368, T-0370, T-0371
+- Seconds: 25
+- Cost: 1.6632 USD, estimated
+
+### 2026-12-05T20:15:12Z
+
+- Summary: Planned S-0081 with no previous plan to revisit (no thread named "asked" exists on it): created tasks T-0374 and T-0376 (layer 1), T-0378 (layer 2), T-0380 (layer 3) and T-0383 (layer 4), set 16 file touches, `after: S-0074`, a 2h30m forecast (flai said 39m), a cost of delay of 50 USD/week, and opened plan thread TH-0155.
+- Trigger: asked
+- Items: S-0081, T-0374, T-0376, T-0378, T-0380, T-0383
+- Seconds: 24
+- Cost: 1.2556 USD, estimated
+
+### 2026-12-05T20:15:29Z
+
+- Summary: I planned S-0084 from scratch, because the thread "asked" the prompt pointed to does not exist on it. I created tasks T-0372, T-0373, T-0375, T-0377, T-0379 and T-0382 in 5 layers, revised no tasks, wrote the story's touches, a 1h30m forecast and a 12.50 USD/week cost of delay, and summarised the plan on TH-0156.
+- Trigger: asked
+- Items: S-0084, T-0372, T-0373, T-0375, T-0377, T-0379, T-0382
+- Seconds: 17
+- Cost: 0.4367 USD, estimated
+
+### 2026-12-05T20:16:10Z
+
+- Summary: I enriched S-0088 and created tasks T-0381, T-0384, T-0385, T-0386 and T-0387, with nothing to revisit (no thread named "asked" exists); the plan and three questions for the operator are on TH-0157, which is unanswered, so I ended and flai serve starts me again on the answer.
+- Trigger: asked
+- Items: S-0088, T-0381, T-0384, T-0385, T-0386, T-0387
+- Seconds: 41
+- Cost: 1.0665 USD, estimated

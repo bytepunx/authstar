@@ -3,16 +3,37 @@ id: T-0334
 type: task
 nature: remediation
 title: Document the as-built fix and close I-0064
-status: backlog
+status: done
 parent: S-0074
 owner: bytepunx
 created: 2026-12-04T22:50:28Z
-updated: 2026-12-04T22:50:28Z
-transitions: []
+updated: 2026-12-05T20:15:21Z
+transitions:
+  - to: ready
+    at: 2026-12-05T20:15:02Z
+    by: agent-S-0074
+  - to: in-progress
+    at: 2026-12-05T20:15:02Z
+    by: agent-S-0074
+  - to: done
+    at: 2026-12-05T20:15:21Z
+    by: agent-S-0074
 stream: S-0074
 tags: [tower, docs]
 touches: [design/tech/tech-stack.md, tower/TESTING.md, design/issues/I-0064-tower-s-4-s-pg-query-timeout-also-bounds-consequent-s-event-stream-cursors-so-a.md, design/issues/summary.md]
 after: [T-0333]
+usage:
+  source: log
+  seconds: 19
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 7
+      output: 1294
+      cache_read: 564956
+      cache_write: 7886
+      cost: 0.199
 ---
 # T-0334 Document the as-built fix and close I-0064
 

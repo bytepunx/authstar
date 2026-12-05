@@ -3,16 +3,19 @@ id: S-0075
 type: story
 nature: remediation
 title: Keep's Stripe webhook after its signet-coordinated restart still hangs past S-0061's 10 s bound, so portcullis answers 502 and golden-path step 4c fails
-status: in-progress
+status: review
 owner: bytepunx
 created: 2026-12-03T21:27:14Z
-updated: 2026-12-05T20:02:46Z
+updated: 2026-12-05T20:37:36Z
 transitions:
   - to: ready
     at: 2026-12-05T19:36:35Z
     by: bytepunx
   - to: in-progress
     at: 2026-12-05T20:02:46Z
+    by: agent-S-0075
+  - to: review
+    at: 2026-12-05T20:37:36Z
     by: agent-S-0075
 tags: [keep, kluster]
 touches: [keep/src/routes/webhooks.ts, keep/src/lib/webhook-deadline.ts, keep/spec/behavior/webhook-deadline.spec.ts, keep/spec/behavior/webhook-hung-call.spec.ts, keep/spec/lib/fake-stripe-client.ts, keep/spec/lib/test-app.ts, keep/src/lib/build-app.ts, keep/src/lib/stripe-client.ts, keep/spec/behavior/stripe-client.spec.ts, keep/TESTING.md, design/stories/keep/002-stripe-webhook-handling.md, design/issues/I-0068-keep-s-stripe-webhook-after-its-signet-coordinated-restart-still-hangs-past-s.md, design/issues/summary.md]
@@ -23,19 +26,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 292
-  estimated: true
-  priced_by: estimate
+  seconds: 2103
+  priced_by: harness
   turns:
     - day: 2026-12-05
-      work: 11
+      ceremony: 2
+      work: 59
   models:
     - model: claude-opus-5-5
-      input: 86
-      output: 495
-      cache_read: 4642917
-      cache_write: 175496
-      cost: 1.8786
+      input: 256
+      output: 69603
+      cache_read: 19083331
+      cache_write: 332201
+      cost: 7.4839
   strategic:
     - kind: planner
       seconds: 37
@@ -48,15 +51,15 @@ usage:
           cache_write: 37912
           cost: 1.2051
     - kind: orchestrator
-      seconds: 49
+      seconds: 70
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 37
-          output: 279
-          cache_read: 1033271
-          cache_write: 144788
-          cost: 1.2547
+          input: 53
+          output: 383
+          cache_read: 1611135
+          cache_write: 220562
+          cost: 1.9531
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -82,8 +85,8 @@ finalized:
 This story remediates [I-0068](../../../design/issues/I-0068-keep-s-stripe-webhook-after-its-signet-coordinated-restart-still-hangs-past-s.md), "Keep's Stripe webhook after its signet-coordinated restart still hangs past S-0061's 10 s bound, so portcullis answers 502 and golden-path step 4c fails". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0068 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0068 is closed with `flai issue close I-0068 --reason` saying what fixed it
+- [x] The cause I-0068 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0068 is closed with `flai issue close I-0068 --reason` saying what fixed it
 
 ## Tasks
 - T-0341 Keep's webhook specs show that a hang in an unbounded await leaves checkout.session.completed unanswered

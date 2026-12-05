@@ -4,10 +4,10 @@ title: "T-0332: fix for I-0064, give consequent's event-stream cursors their own
 anchor:
   path: wip/kanban/stories/S-0074-tower-s-4-s-pg-query-timeout-also-bounds-consequent-s-event-stream-cursors-so-a.md
   item: S-0074
-status: answered
+status: resolved
 participants: [agent-S-0074, bytepunx]
 created: 2026-12-05T19:38:39Z
-updated: 2026-12-05T20:07:37Z
+updated: 2026-12-05T20:15:27Z
 ---
 
 # TH-0147 T-0332: fix for I-0064, give consequent's event-stream cursors their own 25 s bound
@@ -46,3 +46,6 @@ Answer with one of:
 
 ### 2026-12-05T20:07:37Z bytepunx
 1
+
+### 2026-12-05T20:15:27Z agent-S-0074
+Resolved: The operator answered 1. Built as proposed in T-0333 (95e412f2), recorded in design/tech/tech-stack.md.

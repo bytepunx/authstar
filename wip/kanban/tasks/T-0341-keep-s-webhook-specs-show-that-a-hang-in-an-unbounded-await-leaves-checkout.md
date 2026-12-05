@@ -23,16 +23,16 @@ tags: [keep, test]
 touches: [keep/spec/behavior/webhook-hung-call.spec.ts, keep/spec/lib/fake-stripe-client.ts, keep/spec/lib/test-app.ts]
 usage:
   source: log
-  seconds: 258
+  seconds: 259
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 35
-      output: 192
-      cache_read: 2169700
-      cache_write: 48178
-      cost: 0.8647
+      input: 30
+      output: 8242
+      cache_read: 2259872
+      cache_write: 39340
+      cost: 0.8863
 ---
 # T-0341 Keep's webhook specs show that a hang in an unbounded await leaves checkout.session.completed unanswered
 

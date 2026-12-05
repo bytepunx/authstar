@@ -6,20 +6,56 @@ title: "portcullis's answers_502_when_the_upstream_is_unreachable can get 404: t
 status: backlog
 owner: bytepunx
 created: 2026-12-05T20:09:34Z
-updated: 2026-12-05T20:09:34Z
+updated: 2026-12-05T20:12:40Z
 transitions: []
-tags: []
+tags: [portcullis, testing]
+topics: [testing]
+touches: [portcullis/crates/authstar-proxy/tests/common/mod.rs, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/crates/authstar-proxy/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/webhook_tests.rs, portcullis/TESTING.md, design/issues/I-0065-portcullis-s-answers-502-when-the-upstream-is-unreachable-can-get-404-the-port.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 19
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 45
+          output: 2788
+          cache_read: 2230400
+          cache_write: 44325
+          cost: 1.0632
+    - kind: orchestrator
+      seconds: 17
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 8
+          output: 59
+          cache_read: 223442
+          cache_write: 45719
+          cost: 0.2875
 draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
     by: flai
     at: 2026-12-05T20:09:34Z
+  value: 25
+  by: planner-S-0085
+  at: 2026-12-05T20:12:40Z
+forecast:
+  duration: 29m
+  delivery: 2026-12-06T06:05:00Z
+  basis: "flai forecast: median 192 s per unit of size over 9 done remediation stories on claude-opus-5-5, times size 9 (2 criteria, 7 touches), 10th in the pull order with an in-progress limit of 2; kept as given."
+  by: planner-S-0085
+  at: 2026-12-05T20:12:40Z
 ---
 # S-0085 portcullis's answers_502_when_the_upstream_is_unreachable can get 404: the port it frees can be taken by a parallel test's server
 
@@ -32,7 +68,33 @@ This story remediates [I-0065](../../../design/issues/I-0065-portcullis-s-answer
 - [ ] I-0065 is closed with `flai issue close I-0065 --reason` saying what fixed it
 
 ## Tasks
+- T-0359 A shared test helper gives an upstream address that refuses connections and holds its port so no parallel test can take it
+- T-0360 The three unreachable-upstream tests take their upstream from the shared helper instead of a freed port
+- T-0361 portcullis/TESTING.md names the refused-upstream helper, and I-0065 is closed with what fixed it
 
 ## Notes
 
 Cost of delay inputs set by flai from I-0065. time_lost_per_cycle 10m: 10m per occurrence × 1 occurrence ÷ 1 cycle of 168h (first reported 2026-12-02T17:30:52Z, 3.1 days before this story; under one cycle counts as one).
+
+### Planning
+
+Proposed fix, from I-0065's one instance and the code: three tests in `portcullis/crates/authstar-proxy/tests/` share the cause, not one. They are `answers_502_when_the_upstream_is_unreachable` in `websocket_tests.rs`, `upstream_unavailable_returns_502` in `integration_tests.rs`, and `keep_unreachable_is_502` in `webhook_tests.rs`. Each binds `127.0.0.1:0`, drops the listener, and uses the freed port. A shared helper in `tests/common/mod.rs` gives each an address whose port stays bound, through a socket bound but never listening, and so refuses connections. While the test runs, no parallel bind can be given that port. This needs no new dependency: tokio's `full` feature already gives `TcpSocket`. Of the issue's other options, a reserved unroutable address risks a timeout (504) rather than a refusal, and serial tests leave the race open across wiremock's servers.
+
+Touches, all files:
+
+| Touch | Source |
+|---|---|
+| `portcullis/crates/authstar-proxy/tests/websocket_tests.rs` | design: I-0065 names the test at line 435 |
+| `portcullis/crates/authstar-proxy/tests/integration_tests.rs`, `portcullis/crates/authstar-proxy/tests/webhook_tests.rs` | layout: the same bind-then-drop pattern, found by grep |
+| `portcullis/crates/authstar-proxy/tests/common/mod.rs` | layout: the new shared helper, a file no test binary has yet |
+| `portcullis/TESTING.md` | co-change (2 of 14 commits on the three test files) and the documentation convention: it lists the tests and their counts |
+| `design/issues/I-0065-…md`, `design/issues/summary.md` | criterion 2: `flai issue close` writes both |
+
+`flai touches suggest` listed source files under `src/` and `Cargo.toml` as co-changes. None is kept: the fix is test-only and adds no dependency.
+
+Figures:
+
+- Forecast 29m, delivery 2026-12-06T06:05:00Z, as `flai forecast` gives them with the seven touches. Kept: the change is small, but the portcullis tier's close-out, with its 62-second WebSocket test, is in that median.
+- Cost of delay 25.00 USD a week, as `flai cod` works it out from flai's input of 10m lost per 168h cycle at 150 USD an hour. Kept: one occurrence so far. Each one stops the close-out of any story whose paths select the portcullis tier, as S-0054's did.
+
+No `after`: the story reads no other story's output.

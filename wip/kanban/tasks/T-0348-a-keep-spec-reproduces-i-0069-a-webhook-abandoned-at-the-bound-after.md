@@ -7,11 +7,11 @@ status: backlog
 parent: S-0076
 owner: bytepunx
 created: 2026-12-04T22:53:03Z
-updated: 2026-12-04T22:53:03Z
+updated: 2026-12-05T20:40:29Z
 transitions: []
 stream: S-0076
 tags: [keep, billing, testing]
-touches: [keep/src/routes/webhooks.ts, keep/src/lib/bounded-handle.ts, keep/spec/behavior/webhook-partial-activation.spec.ts, keep/spec/behavior/webhook-hung-call.spec.ts]
+touches: [keep/src/routes/webhooks.ts, keep/src/lib/bounded-handle.ts, keep/spec/behavior/webhook-partial-activation.spec.ts, keep/spec/behavior/webhook-hung-call.spec.ts, keep/src/actors/subscription_actor.ts]
 after: [T-0345]
 ---
 # T-0348 A keep spec reproduces I-0069, a webhook abandoned at the bound after subscription.create, and keep's chosen fix grants the plan's roles on redelivery

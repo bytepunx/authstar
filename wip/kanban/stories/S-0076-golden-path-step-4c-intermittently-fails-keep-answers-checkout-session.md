@@ -3,26 +3,43 @@ id: S-0076
 type: story
 nature: remediation
 title: "Golden-path step 4c intermittently fails: keep answers checkout.session.completed with 500 \"consequent call timed out and was abandoned\", and tower never gets the plan role"
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-03T22:12:29Z
-updated: 2026-12-05T20:09:32Z
+updated: 2026-12-05T20:40:47Z
 transitions:
   - to: ready
     at: 2026-12-05T19:36:37Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-05T20:36:30Z
+    by: agent-S-0076
+blocked:
+  - from: 2026-12-05T20:40:47Z
+    reason: awaiting the operator on TH-0145
 tags: [keep, integration]
 topics: [keep, billing, node, testing, kluster, integration, docs]
-touches: [keep/src/routes/webhooks.ts, keep/src/lib/bounded-handle.ts, keep/spec/behavior/webhook-partial-activation.spec.ts, keep/spec/behavior/webhook-hung-call.spec.ts, keep/TESTING.md, design/stories/keep/002-stripe-webhook-handling.md, integration/scripts/scenario-golden-path.sh]
+touches: [keep/src/routes/webhooks.ts, keep/src/lib/bounded-handle.ts, keep/spec/behavior/webhook-partial-activation.spec.ts, keep/spec/behavior/webhook-hung-call.spec.ts, keep/TESTING.md, design/stories/keep/002-stripe-webhook-handling.md, integration/scripts/scenario-golden-path.sh, keep/src/actors/subscription_actor.ts]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 258
+  priced_by: harness
+  turns:
+    - day: 2026-12-05
+      ceremony: 2
+      work: 20
+  models:
+    - model: claude-opus-5-5
+      input: 50
+      output: 13303
+      cache_read: 2747228
+      cache_write: 146397
+      cost: 1.9869
   strategic:
     - kind: planner
       seconds: 9
@@ -35,15 +52,15 @@ usage:
           cache_write: 4425
           cost: 0.1352
     - kind: orchestrator
-      seconds: 35
+      seconds: 51
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 23
-          output: 194
-          cache_read: 747978
-          cache_write: 112221
-          cost: 0.9148
+          input: 35
+          output: 283
+          cache_read: 1052520
+          cache_write: 159772
+          cost: 1.291
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m

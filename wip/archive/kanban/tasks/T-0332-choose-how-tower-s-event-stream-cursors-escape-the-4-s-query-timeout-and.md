@@ -23,16 +23,16 @@ tags: [tower, postgres]
 touches: [design/tech/tech-stack.md]
 usage:
   source: log
-  seconds: 155
+  seconds: 177
   estimated: true
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 39
-      output: 10468
-      cache_read: 1922517
-      cache_write: 106202
-      cost: 1.4436
+      input: 34
+      output: 6388
+      cache_read: 2789145
+      cache_write: 38930
+      cost: 0.9826
 ---
 # T-0332 Choose how tower's event-stream cursors escape the 4 s query timeout, and propose it before building
 

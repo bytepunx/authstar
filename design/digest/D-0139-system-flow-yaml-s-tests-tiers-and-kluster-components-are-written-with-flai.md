@@ -1,0 +1,23 @@
+---
+id: D-0139
+title: system-flow.yaml's tests tiers and kluster.components are written with flai manifest set, by the story's agent, not by a task sub-agent or by hand
+kind: decision
+sources: [S-0072, S-0071]
+topics: [kluster, workflow, all]
+paths: [system-flow.yaml]
+date: 2026-12-05
+status: active
+absorbed_by: ""
+asked_again: []
+cited: []
+---
+
+# D-0139 system-flow.yaml's tests tiers and kluster.components are written with flai manifest set, by the story's agent, not by a task sub-agent or by hand
+
+`flai manifest set` now takes the `tests` key and `kluster.components`, beside the strategic settings and the agent image: its `--help` lists `tests (tests)` and `kluster.components (components)`. So a story that changes a test tier's paths or adds a kluster component writes them with `flai manifest set`, not by hand. This replaces D-0137, which S-0071 wrote while the command did not cover those keys.
+
+S-0072's narrative records under Decisions: "system-flow.yaml is flai's to write: any tier path change is made by the story's agent with flai manifest set, not by a task sub-agent." It did so when `scripts/check-harness-tower-urls.sh` began reading `chart/values.yaml`: "the scripts tier selects chart/values.yaml for it (flai manifest set)."
+
+Keep the change with the story's agent, in the story's worktree, so that task sub-agents running in parallel do not write the manifest at once. Run `flai check --strict` after it. A component added there reaches a story's own deploy only once it is on main (D-0130).
+
+Source: S-0072 (`wip/archive/agents/S-0072.md` § Decisions); S-0071 (D-0137).

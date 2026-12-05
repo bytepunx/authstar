@@ -3,16 +3,37 @@ id: T-0349
 type: task
 nature: remediation
 title: Golden-path step 4c passes on a fresh kluster deploy of S-0075 and its rerun, then I-0068 is closed
-status: backlog
+status: done
 parent: S-0075
 owner: bytepunx
 created: 2026-12-04T22:53:06Z
-updated: 2026-12-04T22:53:06Z
-transitions: []
+updated: 2026-12-05T20:36:04Z
+transitions:
+  - to: ready
+    at: 2026-12-05T20:15:06Z
+    by: agent-S-0075
+  - to: in-progress
+    at: 2026-12-05T20:15:07Z
+    by: agent-S-0075
+  - to: done
+    at: 2026-12-05T20:36:04Z
+    by: agent-S-0075
 stream: S-0075
 tags: [keep, kluster]
 touches: [design/issues/I-0068-keep-s-stripe-webhook-after-its-signet-coordinated-restart-still-hangs-past-s.md, design/issues/summary.md]
 after: [T-0343, T-0346]
+usage:
+  source: log
+  seconds: 1257
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 68
+      output: 18617
+      cache_read: 5104398
+      cache_write: 88857
+      cost: 2.0018
 ---
 # T-0349 Golden-path step 4c passes on a fresh kluster deploy of S-0075 and its rerun, then I-0068 is closed
 

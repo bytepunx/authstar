@@ -23,16 +23,16 @@ tags: [keep]
 touches: [keep/src/lib/stripe-client.ts, keep/spec/behavior/stripe-client.spec.ts]
 usage:
   source: log
-  seconds: 258
+  seconds: 263
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 33
-      output: 222
-      cache_read: 1890935
-      cache_write: 21689
-      cost: 0.7457
+      input: 28
+      output: 7612
+      cache_read: 2087099
+      cache_write: 36332
+      cost: 0.8185
 ---
 # T-0343 Keep's Stripe client gives up on a Stripe API call after 10 s instead of the SDK's 80 s
 

@@ -20,15 +20,21 @@ usage:
   models: []
   strategic:
     - kind: planner
-      seconds: 347
+      seconds: 360
       estimated: true
       models:
+        - model: claude-haiku-5-5
+          input: 2
+          output: 8
+          cache_read: 99791
+          cache_write: 4094
+          cost: 0.006
         - model: claude-opus-5-5
-          input: 50
-          output: 5466
-          cache_read: 2271162
-          cache_write: 43364
-          cost: 0.9107
+          input: 91
+          output: 7416
+          cache_read: 4273564
+          cache_write: 99588
+          cost: 1.8379
     - kind: orchestrator
       seconds: 11
       estimated: true

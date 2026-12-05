@@ -3,10 +3,10 @@ id: S-0074
 type: story
 nature: improvement
 title: Tower's 4 s pg query timeout also bounds consequent's event-stream cursors, so a stream read longer than 4 s fails
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-02T17:45:50Z
-updated: 2026-12-05T20:07:49Z
+updated: 2026-12-05T23:39:34Z
 transitions:
   - to: ready
     at: 2026-12-05T19:36:04Z
@@ -14,12 +14,18 @@ transitions:
   - to: in-progress
     at: 2026-12-05T19:36:09Z
     by: agent-S-0074
+  - to: review
+    at: 2026-12-05T20:36:23Z
+    by: agent-S-0074
+  - to: done
+    at: 2026-12-05T23:39:34Z
+    by: bytepunx
 blocked:
   - from: 2026-12-05T19:38:58Z
     until: 2026-12-05T20:07:49Z
     reason: awaiting the operator on TH-0147
 tags: [tower, postgres]
-touches: [tower/src/lib/pg-pool.ts, tower/src/server.ts, tower/spec/behavior/pg-pool.spec.ts, tower/spec/integration/event-stream-timeout.integration.spec.ts, design/tech/tech-stack.md, tower/TESTING.md, design/issues/I-0064-tower-s-4-s-pg-query-timeout-also-bounds-consequent-s-event-stream-cursors-so-a.md, design/issues/summary.md]
+touches: [tower/src/lib/pg-pool.ts, tower/spec/behavior/pg-pool.spec.ts, tower/spec/integration/event-stream-timeout.integration.spec.ts, design/tech/tech-stack.md, tower/TESTING.md, design/issues/I-0064-tower-s-4-s-pg-query-timeout-also-bounds-consequent-s-event-stream-cursors-so-a.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -27,19 +33,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 171
+  seconds: 1887
   priced_by: harness
   turns:
     - day: 2026-12-05
-      ceremony: 1
-      work: 19
+      ceremony: 3
+      hand_edits: 1
+      work: 69
   models:
     - model: claude-opus-5-5
-      input: 46
-      output: 12317
-      cache_read: 2262037
-      cache_write: 124957
-      cost: 1.6986
+      input: 202
+      output: 37509
+      cache_read: 16378108
+      cache_write: 228602
+      cost: 5.7698
   strategic:
     - kind: planner
       seconds: 72561
@@ -52,15 +59,15 @@ usage:
           cache_write: 95694
           cost: 3.4951
     - kind: orchestrator
-      seconds: 149
+      seconds: 167
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 105
-          output: 669
-          cache_read: 3087608
-          cache_write: 464447
-          cost: 3.7767
+          input: 119
+          output: 759
+          cache_read: 3495953
+          cache_write: 521198
+          cost: 4.2736
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -83,8 +90,8 @@ finalized:
 This story remediates [I-0064](../../../design/issues/I-0064-tower-s-4-s-pg-query-timeout-also-bounds-consequent-s-event-stream-cursors-so-a.md), "Tower's 4 s pg query timeout also bounds consequent's event-stream cursors, so a stream read longer than 4 s fails". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0064 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0064 is closed with `flai issue close I-0064 --reason` saying what fixed it
+- [x] The cause I-0064 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0064 is closed with `flai issue close I-0064 --reason` saying what fixed it
 
 ## Tasks
 - T-0332 Choose how tower's event-stream cursors escape the 4 s query timeout, and propose it before building

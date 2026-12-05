@@ -3,15 +3,33 @@ id: T-0345
 type: task
 nature: research
 title: Name the call I-0069's webhook stalled on and choose how a grant lost to the bound is completed, proposed on a thread before building
-status: backlog
+status: in-progress
 parent: S-0076
 owner: bytepunx
 created: 2026-12-04T22:52:53Z
-updated: 2026-12-04T22:52:53Z
-transitions: []
+updated: 2026-12-05T20:39:45Z
+transitions:
+  - to: ready
+    at: 2026-12-05T20:39:45Z
+    by: agent-S-0076
+  - to: in-progress
+    at: 2026-12-05T20:39:45Z
+    by: agent-S-0076
 stream: S-0076
 tags: [keep, billing]
 touches: [design/stories/keep/002-stripe-webhook-handling.md]
+usage:
+  source: log
+  seconds: 62
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 19
+      output: 5014
+      cache_read: 1035391
+      cache_write: 55175
+      cost: 0.7488
 ---
 # T-0345 Name the call I-0069's webhook stalled on and choose how a grant lost to the bound is completed, proposed on a thread before building
 

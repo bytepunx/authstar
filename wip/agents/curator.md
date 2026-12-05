@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 79.4528
-accrued_seconds: 9967
-tasks_completed: 57
-last_run: 2026-12-05T19:39:38Z
+accrued_cost: 80.6699
+accrued_seconds: 10211
+tasks_completed: 58
+last_run: 2026-12-05T20:13:40Z
 ---
 
 # Curator activity
@@ -467,3 +467,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0048, D-0102, D-0105, D-0115, D-0128, D-0129, D-0133, D-0134, D-0135, D-0136, D-0137
 - Seconds: 219
 - Cost: 1.9444 USD, estimated
+
+### 2026-12-05T20:13:40Z
+
+- Summary: Wrote D-0139; merged S-0072 (T-0356) into D-0036, TH-0147's substance into D-0138, and marked D-0137 as replaced by D-0139; absorbed none; `flai digest compact` compacted none.
+- Trigger: accepted S-0072
+- Items: D-0036, D-0137, D-0138, D-0139
+- Seconds: 244
+- Cost: 1.2171 USD, estimated
