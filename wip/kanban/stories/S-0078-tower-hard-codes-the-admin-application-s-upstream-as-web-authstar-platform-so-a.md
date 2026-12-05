@@ -6,7 +6,7 @@ title: Tower hard-codes the _admin application's upstream as web.authstar-platfo
 status: backlog
 owner: bytepunx
 created: 2026-12-03T23:27:37Z
-updated: 2026-12-04T22:52:46Z
+updated: 2026-12-05T19:35:55Z
 transitions: []
 tags: [tower, chart]
 topics: [helm, signet, kluster]
@@ -58,10 +58,10 @@ cost_of_delay:
   at: 2026-12-04T22:52:46Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-05T10:16:00Z
-  basis: flai forecast's 44m (129 s per unit over 15 done remediation stories, size 20) raised by 46m for one or two kluster deploy and checks rounds of about 10m each, the chart render test, and the close-out.
-  by: planner-S-0078
-  at: 2026-12-04T22:52:46Z
+  delivery: 2026-12-06T16:53:00Z
+  basis: "Its own forecast of 1h30m; 6th in the pull order with an in-progress limit of 2, behind S-0072, S-0074, S-0075, S-0076 and S-0077."
+  by: flai
+  at: 2026-12-05T19:35:55Z
 ---
 # S-0078 Tower hard-codes the _admin application's upstream as web.authstar-platform, so a release in any other namespace gets an admin console that points at no service
 

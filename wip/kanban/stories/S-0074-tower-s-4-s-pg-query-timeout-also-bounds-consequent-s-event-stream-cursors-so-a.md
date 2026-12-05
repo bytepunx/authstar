@@ -6,7 +6,7 @@ title: Tower's 4 s pg query timeout also bounds consequent's event-stream cursor
 status: backlog
 owner: bytepunx
 created: 2026-12-02T17:45:50Z
-updated: 2026-12-04T22:51:22Z
+updated: 2026-12-05T19:35:55Z
 transitions: []
 tags: [tower, postgres]
 touches: [tower/src/lib/pg-pool.ts, tower/src/server.ts, tower/spec/behavior/pg-pool.spec.ts, tower/spec/integration/event-stream-timeout.integration.spec.ts, design/tech/tech-stack.md, tower/TESTING.md, design/issues/I-0064-tower-s-4-s-pg-query-timeout-also-bounds-consequent-s-event-stream-cursors-so-a.md, design/issues/summary.md]
@@ -42,10 +42,10 @@ usage:
           cost: 3.5702
 forecast:
   duration: 1h30m
-  delivery: 2026-12-07T17:00:00Z
-  basis: flai forecast's 18m (107 s per unit over 9 improvement stories, size 10) raised for a design choice, a real-Postgres integration spec, and a 5-minute close-out, plus an operator answer mid-story
-  by: planner-S-0074
-  at: 2026-12-04T22:51:22Z
+  delivery: 2026-12-06T04:54:00Z
+  basis: "Its own forecast of 1h30m; 2nd in the pull order with an in-progress limit of 2, behind S-0072."
+  by: flai
+  at: 2026-12-05T19:35:55Z
 finalized:
   by: bytepunx
   at: 2026-12-02T18:54:11Z
