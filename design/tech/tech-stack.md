@@ -154,11 +154,15 @@ What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this 
   The pool also sets `keepAlive`, a 2 s connect timeout, and a 4 s query timeout, both under
   portcullis's 5 s identity-resolution timeout, so a query on a dead connection fails in tower
   first. A pg-cursor, which consequent-postgres's `getEventStreamFor` opens for each event
-  stream, gets its own 25 s bound instead (I-0064, chosen on TH-0147). The reason: pg starts
-  the query timer when a cursor is submitted, and pg-cursor never clears it. So the 4 s bound
-  would fail any stream read still open at 4 s, such as the activity feed's
-  (`tower/src/lib/activity-feed.ts`). Streams can take the longer bound because no stream is
-  on the identity-resolution path, where consequent's actor fetch uses plain queries. 25 s is
+  stream, gets its own 25 s bound instead, `PG_STREAM_TIMEOUT_MS` (I-0064, chosen on TH-0147).
+  The pool's `Client` is `StreamBoundClient`. Its `query()` sets that bound on a submittable
+  that has no `query_timeout` of its own, and pg reads it there before the pool's default.
+  The reason: pg starts the query timer when a cursor is submitted, and pg-cursor never
+  clears it. With 4 s alone, a stream still open at 4 s ended early, with no error, so the
+  activity feed (`tower/src/lib/activity-feed.ts`) would list too few events.
+  `tower/spec/integration/event-stream-timeout.integration.spec.ts` reproduces it. Streams
+  can take the longer bound because no stream is on the identity-resolution path, where
+  consequent's actor fetch uses plain queries. 25 s is
   under portcullis's 30 s default upstream timeout, so a cursor on a dead connection still
   fails in tower first. Four options were rejected. A second pool with no timeout fails
   twice: consequent-postgres takes one pool, and an unbounded cursor hangs on a dead

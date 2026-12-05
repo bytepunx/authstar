@@ -209,6 +209,12 @@ the erasure cascade. Same three-tier convention as above; new suites:
 - `spec/integration/pg-connection-loss.integration.spec.ts`: I-0046's dropped connection
   reproduced with `pg_terminate_backend` against `createPgPool` (`src/lib/pg-pool.ts`): the
   pool logs the drop at `warn` instead of crashing, recovers, and fails a query past its timeout.
+- `spec/integration/event-stream-timeout.integration.spec.ts`: I-0064 reproduced through
+  consequent-postgres's `getEventStreamFor` on `createPgPool`. It pauses a stream past
+  `PG_QUERY_TIMEOUT_MS` between rows and expects every event, because a cursor carries its own
+  `PG_STREAM_TIMEOUT_MS`. Without that bound, the stream ended early with no error. It also
+  shows that a plain `pg_sleep` query past the query timeout still fails with
+  `Query read timeout` within it (I-0046).
 
 **Malformed entitlement scope ([ADR-0109](../design/adrs/0109-entitlement-scopes-are-accounts-and-organizations-the-tenant-scope-is-retired.md))**:
 the entitlement scopes are `{account}` and `{organization}`; the `{tenant}` scope is retired.

@@ -2,11 +2,11 @@
 id: I-0064
 title: Tower's 4 s pg query timeout also bounds consequent's event-stream cursors, so a stream read longer than 4 s fails
 class: impression
-status: open
+status: closed
 count: 1
 first_reported: 2026-12-02T17:18:45Z
 last_reported: 2026-12-02T17:18:45Z
-updated: 2026-12-02T17:45:50Z
+updated: 2026-12-05T20:15:12Z
 ---
 
 # I-0064 Tower's 4 s pg query timeout also bounds consequent's event-stream cursors, so a stream read longer than 4 s fails
@@ -23,3 +23,4 @@ S-0049 gives consequent-postgres 2.1.0 tower's createPgPool pool, whose query_ti
 ## Remediation
 
 Story S-0074 remediates this issue, created from it at 2026-12-02T17:45:50Z.
+Closed 2026-12-05T20:15:12Z: S-0074 fixed it. tower's createPgPool passes pg.Pool a StreamBoundClient (tower/src/lib/pg-pool.ts), which gives a pg-cursor with no query_timeout of its own PG_STREAM_TIMEOUT_MS = 25 s. That is under portcullis's 30 s upstream timeout. Plain queries keep the 4 s bound I-0046 needs. Before the fix, the stream ended early with no error rather than failing: pg's timer moved the cursor to done, and getEventStreamFor reported the stream finished. tower/spec/integration/event-stream-timeout.integration.spec.ts reproduces this against a real Postgres. It reads a stream paused past the query timeout, and it checks that a plain query still fails within 4 s.
