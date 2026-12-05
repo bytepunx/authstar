@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 98
-      output: 42784
-      cache_read: 9827968
-      cache_write: 143797
-      cost: 3.7753
+      input: 527
+      output: 28037
+      cache_read: 9589617
+      cache_write: 157534
+      cost: 3.6747
 ---
 # T-0309 The chart gains, as values options, what the harness manifests run that the chart lacks, such as chronicle's in-pod TLS front
 

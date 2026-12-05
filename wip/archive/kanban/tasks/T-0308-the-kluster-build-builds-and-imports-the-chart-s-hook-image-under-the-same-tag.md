@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 4
-      output: 1854
-      cache_read: 425895
-      cache_write: 6231
-      cost: 0.1636
+      input: 23
+      output: 1215
+      cache_read: 415566
+      cache_write: 6827
+      cost: 0.1592
 ---
 # T-0308 The kluster build builds and imports the chart's hook image under the same tag as the eight services
 

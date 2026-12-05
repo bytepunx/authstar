@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 120.9630
-accrued_seconds: 26021
-tasks_completed: 43
-last_run: 2026-12-02T20:30:12Z
+accrued_cost: 135.1451
+accrued_seconds: 98879
+tasks_completed: 48
+last_run: 2026-12-05T19:03:13Z
 ---
 
 # Planner activity
@@ -354,3 +354,43 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0072, T-0324, T-0325, T-0326, T-0327, T-0315
 - Seconds: 807
 - Cost: 2.0870 USD, estimated
+
+### 2026-12-04T22:53:00Z
+
+- Summary: Planned S-0078 as a first plan, since no "asked" thread or earlier plan existed: created tasks T-0335 (tower, layer 1), T-0336 (chart, layer 1) and T-0337 (docs and closing I-0073, after both); revisited none; wrote 18 file touches, a 1h30m forecast and a 37.50 USD/week cost of delay; plan and proposed fix are on TH-0142.
+- Trigger: asked
+- Items: S-0078, T-0335, T-0336, T-0337
+- Seconds: 245
+- Cost: 9.0279 USD, estimated
+
+### 2026-12-04T22:53:06Z
+
+- Summary: Planned S-0077 (TH-0143): enriched it with 13 file touches, tag `hook`, topics `chart` and `signet`, a 40m forecast, a 37.50 USD/week cost-of-delay value and Planning notes, and created tasks T-0338, T-0339, T-0340, T-0342 and T-0344; no tasks revisited, since S-0077 had none and no earlier plan or "asked" thread exists.
+- Trigger: asked
+- Items: S-0077, T-0338, T-0339, T-0340, T-0342, T-0344
+- Seconds: 6
+- Cost: 0.3188 USD, estimated
+
+### 2026-12-04T22:53:43Z
+
+- Summary: Planned S-0075 (still a draft in backlog), no earlier plan or "asked" thread found: wrote 13 file touches, a 50m forecast (flai said 33m) and a 37.50 USD/week cost of delay; created tasks T-0341, T-0343, T-0346, T-0347 and T-0349 in three layers, revisited none, and summarised the plan on TH-0144, which proposes merging S-0076 into S-0075.
+- Trigger: asked
+- Items: S-0075, T-0341, T-0343, T-0346, T-0347, T-0349
+- Seconds: 37
+- Cost: 1.2051 USD, estimated
+
+### 2026-12-04T22:53:52Z
+
+- Summary: Planned S-0076 (7 file touches, forecast 1h30m, cost of delay 37.50 USD/week, plan on TH-0145) and created tasks T-0345, T-0348, T-0350 and T-0351 in three layers; there were no existing tasks to revisit, and no thread named "asked" exists.
+- Trigger: asked
+- Items: S-0076, T-0345, T-0348, T-0350, T-0351
+- Seconds: 9
+- Cost: 0.1352 USD, estimated
+
+### 2026-12-05T19:03:13Z
+
+- Summary: I planned S-0074 with three tasks, but its cost of delay is still unset: the operator has not answered TH-0140 after about 17 hours, so I'm ending the run without it.
+- Trigger: asked
+- Items: S-0074, T-0332, T-0333, T-0334
+- Seconds: 72561
+- Cost: 3.4951 USD, estimated

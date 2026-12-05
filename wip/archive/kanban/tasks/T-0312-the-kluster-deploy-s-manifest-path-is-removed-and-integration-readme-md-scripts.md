@@ -3,11 +3,11 @@ id: T-0312
 type: task
 nature: improvement
 title: The kluster deploy's manifest path is removed, and integration/README.md, scripts/README.md, and design/tech/helm.md say the harness installs the chart
-status: in-progress
+status: done
 parent: S-0071
 owner: bytepunx
 created: 2026-11-29T13:48:20Z
-updated: 2026-12-03T22:33:12Z
+updated: 2026-12-04T00:04:06Z
 transitions:
   - to: ready
     at: 2026-12-03T22:33:08Z
@@ -15,22 +15,25 @@ transitions:
   - to: in-progress
     at: 2026-12-03T22:33:08Z
     by: agent-S-0071
+  - to: done
+    at: 2026-12-04T00:04:06Z
+    by: agent-S-0071
 stream: S-0071
 tags: [integration]
-touches: [scripts/kluster-deploy.sh, scripts/kluster-deploy.test.sh, integration/README.md, scripts/README.md, design/tech/helm.md, system-flow.yaml]
+touches: [scripts/kluster-deploy.sh, scripts/kluster-deploy.test.sh, integration/README.md, scripts/README.md, design/tech/helm.md, system-flow.yaml, integration/values/kluster.yaml, scripts/harness-config.test.mjs, scripts/kluster-chart-values.sh, scripts/kluster-signet-push.mjs, scripts/kluster-signet.sh, scripts/lib-kluster.sh]
 after: [T-0310]
 usage:
   source: log
-  seconds: 139
+  seconds: 3202
   estimated: true
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 39
-      output: 17281
-      cache_read: 3969758
-      cache_write: 58083
-      cost: 1.5249
+      input: 750
+      output: 39892
+      cache_read: 13644332
+      cache_write: 224143
+      cost: 5.2284
 ---
 # T-0312 The kluster deploy's manifest path is removed, and integration/README.md, scripts/README.md, and design/tech/helm.md say the harness installs the chart
 

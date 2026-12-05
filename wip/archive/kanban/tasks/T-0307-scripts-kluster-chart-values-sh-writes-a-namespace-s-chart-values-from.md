@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 56
-      output: 24475
-      cache_read: 5622163
-      cache_write: 82260
-      cost: 2.1597
+      input: 302
+      output: 16039
+      cache_read: 5485813
+      cache_write: 90118
+      cost: 2.1021
 ---
 # T-0307 scripts/kluster-chart-values.sh writes a namespace's chart values from integration/values/kluster.yaml and the harness's fresh secrets, with its test
 

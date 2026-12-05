@@ -1,18 +1,17 @@
 ---
 title: Active streams
-updated: 2026-12-03T23:27:37Z
+updated: 2026-12-05T19:35:55Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
-| [S-0071](S-0071.md) | The kluster deploy installs authstar from the chart, so the golden path proves the artifact a consumer installs | in-progress | agent-S-0071 | 2026-12-03T22:35:16Z |
 
 ## Strategic agents
 
 | Agent | Activities | Cost | Seconds | Last run |
 |-------|------------|------|---------|----------|
-| [planner](planner.md) | 43 | 120.9630 USD | 26021 | 2026-12-02T20:30:12Z |
-| [orchestrator](orchestrator.md) | 758 | 237.0034 USD | 14131 | 2026-12-03T23:14:16Z |
-| [curator](curator.md) | 55 | 76.0793 USD | 9630 | 2026-12-03T22:15:12Z |
+| [planner](planner.md) | 48 | 135.1451 USD | 98879 | 2026-12-05T19:03:13Z |
+| [orchestrator](orchestrator.md) | 796 | 246.8416 USD | 14712 | 2026-12-05T19:19:57Z |
+| [curator](curator.md) | 56 | 77.5084 USD | 9748 | 2026-12-03T23:29:38Z |

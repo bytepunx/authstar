@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 22
-      output: 9789
-      cache_read: 2248684
-      cache_write: 32901
-      cost: 0.8638
+      input: 121
+      output: 6415
+      cache_read: 2194148
+      cache_write: 36044
+      cost: 0.8408
 ---
 # T-0311 scripts/kluster-teardown.sh uninstalls the namespace's Helm release before it removes the namespace, with its test
 
@@ -46,3 +46,9 @@ Make `scripts/kluster-teardown.sh` run `helm uninstall authstar --namespace <ns>
 - A teardown of a story's namespace after a chart deploy leaves no release and no hook Job, recorded in this task's Notes
 
 ## Notes
+
+Teardown of `s-0071` after chart deploys, at 1561d35a (report `.flai-cache/kluster/teardowns/s-0071-20261203T234307Z.log`):
+- The first step was `helm: release authstar in s-0071 was present, uninstalled`.
+- It then removed the vhost and user, the `s0071_*` databases, the 4 policies, and the bundles.
+- flai deleted the namespace, which took the hook Jobs with it: the provision Job keeps Helm's default policy, so `helm uninstall` leaves it.
+- The next deploy installed helm REVISION 1, so no release was left.

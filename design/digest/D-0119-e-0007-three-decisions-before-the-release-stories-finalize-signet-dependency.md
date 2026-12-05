@@ -9,7 +9,7 @@ date: 2026-12-02
 status: absorbed
 absorbed_by: "design/system/release.md#chart"
 asked_again: []
-cited: []
+cited: [S-0073]
 ---
 
 # D-0119 E-0007: three decisions before the release stories finalize (signet dependency, registry, chart version): I would rather push things to Docker Hub, *not* github when it comes to docker images
