@@ -1,6 +1,6 @@
 ---
 title: Tech Stack Reference
-updated: 2026-12-02
+updated: 2026-12-05
 status: active
 topics: [all]
 ---
@@ -153,8 +153,18 @@ What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this 
   pool, which tower could not reach.
   The pool also sets `keepAlive`, a 2 s connect timeout, and a 4 s query timeout, both under
   portcullis's 5 s identity-resolution timeout, so a query on a dead connection fails in tower
-  first. The query timeout also bounds how long one of consequent's event-stream cursors can
-  stay open (I-0064).
+  first. A pg-cursor, which consequent-postgres's `getEventStreamFor` opens for each event
+  stream, gets its own 25 s bound instead (I-0064, chosen on TH-0147). The reason: pg starts
+  the query timer when a cursor is submitted, and pg-cursor never clears it. So the 4 s bound
+  would fail any stream read still open at 4 s, such as the activity feed's
+  (`tower/src/lib/activity-feed.ts`). Streams can take the longer bound because no stream is
+  on the identity-resolution path, where consequent's actor fetch uses plain queries. 25 s is
+  under portcullis's 30 s default upstream timeout, so a cursor on a dead connection still
+  fails in tower first. Four options were rejected. A second pool with no timeout fails
+  twice: consequent-postgres takes one pool, and an unbounded cursor hangs on a dead
+  connection. A per-query timeout in consequent-postgres needs an upstream release. A
+  server-side `statement_timeout` goes unanswered on a dead connection. A bound set on
+  `Cursor.prototype` mutates the module for the whole process.
 - **JWT** (internal-JWT verification where a Node service independently re-verifies the
   portcullis-forwarded token, per ADR 0030's "defense in depth" pattern): `jose` — modern,
   ESM-native, strong native `kid`/JWKS-set support, a better fit than `jsonwebtoken` for a
