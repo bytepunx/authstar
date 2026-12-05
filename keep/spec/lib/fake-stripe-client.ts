@@ -40,7 +40,14 @@ export interface FakeStripeState {
   charges: Map<string, StripeChargeSummary>
   checkoutSessions: CheckoutSessionParams[]
   portalSessions: PortalSessionParams[]
+  // Stripe calls whose next call never settles, as a Stripe API call that
+  // never answers (I-0068). Each name is taken out when its call hangs, so
+  // the call after it, as a redelivery's, answers.
+  hangs: Set<HangingStripeCall>
 }
+
+/** The Stripe calls on keep's webhook path a spec can make hang. */
+export type HangingStripeCall = 'getSubscription' | 'retrieveCharge'
 
 export function createFakeStripeState(): FakeStripeState {
   return {
@@ -51,11 +58,17 @@ export function createFakeStripeState(): FakeStripeState {
     charges: new Map(),
     checkoutSessions: [],
     portalSessions: [],
+    hangs: new Set(),
   }
 }
 
 class FakeStripeClient implements StripeClient {
   constructor(private readonly apiKey: string, private readonly state: FakeStripeState) {}
+
+  // Whether this call is one the state says hangs, taking it out if so.
+  private hangs(call: HangingStripeCall): boolean {
+    return this.state.hangs.delete(call)
+  }
 
   async getPrice(stripePriceId: string): Promise<StripePrice> {
     const price = this.state.prices.get(stripePriceId)
@@ -84,12 +97,14 @@ class FakeStripeClient implements StripeClient {
   }
 
   async getSubscription(stripeSubscriptionId: string): Promise<StripeSubscriptionSummary> {
+    if (this.hangs('getSubscription')) return new Promise(() => {})
     const sub = this.state.subscriptions.get(stripeSubscriptionId)
     if (!sub) throw new Error(`no such subscription: ${stripeSubscriptionId}`)
     return sub
   }
 
   async retrieveCharge(stripeChargeId: string): Promise<StripeChargeSummary> {
+    if (this.hangs('retrieveCharge')) return new Promise(() => {})
     const charge = this.state.charges.get(stripeChargeId)
     if (!charge) throw new Error(`no such charge: ${stripeChargeId}`)
     return charge

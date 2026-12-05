@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify'
-import buildApp from '../../src/lib/build-app.js'
+import buildApp, { type BuildAppOptions } from '../../src/lib/build-app.js'
 import buildInMemoryConsequent from './in-memory-consequent.js'
 import type { ConsequentApi } from '../../src/lib/consequent-types.js'
 import { createFakeStripeClientFactory, createFakeStripeState, type FakeStripeState } from './fake-stripe-client.js'
@@ -38,7 +38,11 @@ export interface TestApp {
   headers(overrides?: InternalTokenOverrides): Promise<{ authorization: string }>
 }
 
-export default async function buildTestApp(roleSnapshot: RoleReferenceSnapshot = defaultRoleSnapshot): Promise<TestApp> {
+// The options a spec may set on the app beyond the wiring below, such as the
+// webhook's bounds, which a spec shortens.
+export type TestAppOptions = Partial<Omit<BuildAppOptions, 'consequent' | 'stripeClients' | 'stripeConfig' | 'roleCache' | 'entitlements' | 'sequences' | 'authstarGetKey' | 'secretHasher'>>
+
+export default async function buildTestApp(roleSnapshot: RoleReferenceSnapshot = defaultRoleSnapshot, options: TestAppOptions = {}): Promise<TestApp> {
   const consequent = await buildInMemoryConsequent()
   const stripeState = createFakeStripeState()
   const stripeConfig = createInMemoryStripeConfigStore()
@@ -55,6 +59,7 @@ export default async function buildTestApp(roleSnapshot: RoleReferenceSnapshot =
     sequences: createInMemorySequenceProvider(),
     authstarGetKey: jwt.getKey,
     secretHasher: createSecretHasher('test-credential-salt'),
+    ...options,
   })
 
   return {

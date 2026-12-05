@@ -1,14 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { FastifyInstance } from 'fastify'
-import buildApp from '../../src/lib/build-app.js'
-import { searchCriteria, type ConsequentApi } from '../../src/lib/consequent-types.js'
-import buildInMemoryConsequent from '../lib/in-memory-consequent.js'
-import { createFakeStripeClientFactory, createFakeStripeState, type FakeStripeState } from '../lib/fake-stripe-client.js'
-import { createInMemoryStripeConfigStore } from '../../src/lib/stripe-config.js'
-import { createRoleReferenceCache } from '../../src/lib/role-reference-cache.js'
-import { createInMemoryEntitlementPublisher, createInMemorySequenceProvider, type EntitlementEvent } from '../../src/lib/entitlement-publisher.js'
-import { createInternalJwtFixture, bearer } from '../lib/internal-jwt.js'
-import { createSecretHasher } from '../../src/lib/hash.js'
+import type { LightMyRequestResponse } from 'fastify'
+import { searchCriteria } from '../../src/lib/consequent-types.js'
+import type { EntitlementEvent } from '../../src/lib/entitlement-publisher.js'
+import buildTestApp, { type TestApp } from '../lib/test-app.js'
 
 // Behavior tier, I-0056: keep's first checkout.session.completed after a
 // restart never answered, so portcullis gave up with a 502 and nothing in
@@ -18,44 +12,53 @@ import { createSecretHasher } from '../../src/lib/hash.js'
 // redelivery of the same event must then be handled once, publishing the
 // conversion once across both deliveries. Without the bound the first post
 // hangs, and the test's own timeout fails it.
+//
+// I-0068: the same hang came back past that bound, which wraps only
+// `consequent.handle`. Every other await on the checkout path has none: the
+// `isProcessed` fetch, each `find` and `fetch`, the Stripe call, and each
+// publish. Each case below hangs one of them on the first delivery and
+// expects a 500 within the test's deadline. They fail until the webhook
+// bounds the whole request (S-0075).
 
 const BOUND_MS = 50
+const TEST_DEADLINE_MS = 1000
 const PLAN_ROLES = [{ application: 'demo-app', role: 'member' }]
 
-describe('stripe webhook -- a consequent call that never settles', () => {
-  let app: FastifyInstance
-  let consequent: ConsequentApi
-  let stripeState: FakeStripeState
-  let publisher: { published: EntitlementEvent[] }
+const CHECKOUT = JSON.stringify({
+  id: 'evt_hung_checkout',
+  type: 'checkout.session.completed',
+  data: { object: { id: 'cs_hung', customer: 'cus_hung', subscription: 'sub_hung' } },
+})
+
+// What a case makes hang, and whether the request reached it.
+interface Hang {
+  reached(): boolean
+}
+
+// Resolves with the response, or rejects once `ms` pass with no answer.
+function within(response: Promise<LightMyRequestResponse>, ms: number): Promise<LightMyRequestResponse> {
+  let timer: NodeJS.Timeout | undefined
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`webhook gave no answer within ${ms} ms`)), ms)
+  })
+  return Promise.race([response, deadline]).finally(() => clearTimeout(timer))
+}
+
+describe('stripe webhook -- a call that never settles', () => {
+  let t: TestApp
 
   beforeEach(async () => {
-    consequent = await buildInMemoryConsequent()
-    stripeState = createFakeStripeState()
-    const stripeConfig = createInMemoryStripeConfigStore()
-    publisher = createInMemoryEntitlementPublisher()
-    const jwt = await createInternalJwtFixture()
-    app = await buildApp({
-      consequent,
-      stripeClients: createFakeStripeClientFactory(stripeState),
-      stripeConfig,
-      roleCache: createRoleReferenceCache({ acme: { 'demo-app': ['member'] } }),
-      entitlements: publisher,
-      sequences: createInMemorySequenceProvider(),
-      authstarGetKey: jwt.getKey,
-      secretHasher: createSecretHasher('test-credential-salt'),
-      consequentTimeoutMs: BOUND_MS,
-    })
-    await stripeConfig.set('acme', { secretKey: 'sk_test_acme', webhookSecret: 'whsec_acme' })
-    stripeState.prices.set('price_basic', { unitAmount: 1000, currency: 'usd', interval: 'month' })
-    const manage = bearer(await jwt.signToken({ permissions: ['billing:manage'] }))
-    const mapping = await app.inject({
+    t = await buildTestApp(undefined, { consequentTimeoutMs: BOUND_MS })
+    await t.stripeConfig.set('acme', { secretKey: 'sk_test_acme', webhookSecret: 'whsec_acme' })
+    t.stripeState.prices.set('price_basic', { unitAmount: 1000, currency: 'usd', interval: 'month' })
+    const mapping = await t.app.inject({
       method: 'POST',
       url: '/tenants/acme/plan-mappings',
-      headers: manage,
+      headers: await t.headers({ permissions: ['billing:manage'] }),
       payload: { stripePriceId: 'price_basic', name: 'Basic', roles: PLAN_ROLES },
     })
     expect(mapping.statusCode).toBe(201)
-    stripeState.subscriptions.set('sub_hung', {
+    t.stripeState.subscriptions.set('sub_hung', {
       id: 'sub_hung',
       customer: 'cus_hung',
       status: 'active',
@@ -67,11 +70,11 @@ describe('stripe webhook -- a consequent call that never settles', () => {
 
   afterEach(async () => {
     vi.restoreAllMocks()
-    await app.close()
+    await t.app.close()
   })
 
   function post(payload: string) {
-    return app.inject({
+    return t.app.inject({
       method: 'POST',
       url: '/_authstar/webhooks/stripe',
       headers: { 'x-authstar-tenant-slug': 'acme', 'stripe-signature': 'valid:whsec_acme', 'content-type': 'application/json' },
@@ -79,34 +82,85 @@ describe('stripe webhook -- a consequent call that never settles', () => {
     })
   }
 
+  // The first `consequent.<method>` call on `actorType` never settles.
+  function hangConsequent(method: 'fetch' | 'find', actorType: string): Hang {
+    let reached = false
+    const original = t.consequent[method].bind(t.consequent) as (...args: unknown[]) => Promise<unknown>
+    vi.spyOn(t.consequent, method).mockImplementation(((type: string, ...rest: unknown[]) => {
+      if (type === actorType && !reached) {
+        reached = true
+        return new Promise(() => {})
+      }
+      return original(type, ...rest)
+    }) as never)
+    return { reached: () => reached }
+  }
+
+  // The first publish of an event of `eventType` never settles.
+  function hangPublish(eventType: EntitlementEvent['type']): Hang {
+    let reached = false
+    const publisher = t.app.entitlements
+    const publish = publisher.publish.bind(publisher)
+    vi.spyOn(publisher, 'publish').mockImplementation((event) => {
+      if (event.type === eventType && !reached) {
+        reached = true
+        return new Promise(() => {})
+      }
+      return publish(event)
+    })
+    return { reached: () => reached }
+  }
+
+  // The first `getSubscription` call to Stripe never answers.
+  function hangStripe(): Hang {
+    t.stripeState.hangs.add('getSubscription')
+    return { reached: () => !t.stripeState.hangs.has('getSubscription') }
+  }
+
   it('answers 500 within the bound, and the redelivery is handled once', async () => {
-    const original = consequent.handle.bind(consequent)
+    const original = t.consequent.handle.bind(t.consequent)
     let recordCalls = 0
-    vi.spyOn(consequent, 'handle').mockImplementation((id, topic, message) => {
+    vi.spyOn(t.consequent, 'handle').mockImplementation((id, topic, message) => {
       if (topic === 'stripeEvent.record' && ++recordCalls === 1) return new Promise(() => {})
       return original(id, topic, message)
     })
-    const payload = JSON.stringify({
-      id: 'evt_hung_checkout',
-      type: 'checkout.session.completed',
-      data: { object: { id: 'cs_hung', customer: 'cus_hung', subscription: 'sub_hung' } },
-    })
 
     const started = Date.now()
-    const first = await post(payload)
+    const first = await post(CHECKOUT)
     expect(first.statusCode).toBe(500)
     expect(Date.now() - started).toBeLessThan(1000)
 
-    const second = await post(payload)
+    const second = await post(CHECKOUT)
     expect(second.statusCode).toBe(200)
     expect(second.json()).toEqual({ received: true })
 
-    const conversions = publisher.published.filter((e) => e.type === 'entitlement.converted-to-paid')
+    const conversions = t.publisher.published.filter((e) => e.type === 'entitlement.converted-to-paid')
     expect(conversions).toHaveLength(1)
-    const subscriptions = await consequent.find('subscription', searchCriteria({ tenant: 'acme' }))
+    const subscriptions = await t.consequent.find('subscription', searchCriteria({ tenant: 'acme' }))
     expect(subscriptions).toHaveLength(1)
 
-    const third = await post(payload)
+    const third = await post(CHECKOUT)
     expect(third.json()).toEqual({ received: true, duplicate: true })
+  }, 3000)
+
+  // One case per await on checkout.session.completed's path that no bound
+  // covers, in the order the webhook reaches them.
+  const unbounded: Array<{ name: string, arm: () => Hang }> = [
+    { name: 'the isProcessed fetch of stripeEvent', arm: () => hangConsequent('fetch', 'stripeEvent') },
+    { name: 'the Stripe getSubscription call', arm: () => hangStripe() },
+    { name: 'the find of customer', arm: () => hangConsequent('find', 'customer') },
+    { name: 'the fetch of the created customer', arm: () => hangConsequent('fetch', 'customer') },
+    { name: 'the find of planMapping', arm: () => hangConsequent('find', 'planMapping') },
+    { name: 'the fetch of subscription', arm: () => hangConsequent('fetch', 'subscription') },
+    { name: 'the find of trial', arm: () => hangConsequent('find', 'trial') },
+    { name: 'the converted-to-paid publish', arm: () => hangPublish('entitlement.converted-to-paid') },
+    { name: 'the role-granted publish', arm: () => hangPublish('entitlement.role-granted') },
+  ]
+
+  it.fails.each(unbounded)('answers 500 within the deadline when $name never settles', async ({ arm }) => {
+    const hang = arm()
+    const first = await within(post(CHECKOUT), TEST_DEADLINE_MS)
+    expect(first.statusCode).toBe(500)
+    expect(hang.reached()).toBe(true)
   }, 3000)
 })
