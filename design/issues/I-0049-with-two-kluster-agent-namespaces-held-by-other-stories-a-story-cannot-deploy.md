@@ -7,7 +7,7 @@ count: 2
 cost: 13m
 first_reported: 2026-11-28T00:37:45Z
 last_reported: 2026-11-28T22:53:16Z
-updated: 2026-11-28T22:53:16Z
+updated: 2026-12-05T23:39:35Z
 ---
 
 # I-0049 With two kluster agent namespaces held by other stories, a story cannot deploy before review
@@ -26,3 +26,5 @@ Story: S-0058.
 S-0058's kluster_deploy was refused twice (22:52Z, 22:54Z): S-0060 and S-0061 held both agent namespaces, S-0061 while blocked awaiting the operator on TH-0119. S-0058's golden-path step 2b, its criteria 1-3 and 5, can only be proven against a namespace, so its close-out ran while it waited.
 
 ## Remediation
+
+Story S-0092 remediates this issue, created from it at 2026-12-05T23:39:35Z.
