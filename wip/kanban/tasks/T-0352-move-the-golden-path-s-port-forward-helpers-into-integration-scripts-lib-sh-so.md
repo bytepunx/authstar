@@ -3,15 +3,36 @@ id: T-0352
 type: task
 nature: improvement
 title: Move the golden path's port-forward helpers into integration/scripts/lib.sh so a test can source them
-status: backlog
+status: done
 parent: S-0080
 owner: bytepunx
 created: 2026-12-05T19:37:58Z
-updated: 2026-12-05T19:37:58Z
-transitions: []
+updated: 2026-12-06T05:24:31Z
+transitions:
+  - to: ready
+    at: 2026-12-06T05:23:57Z
+    by: agent-S-0080
+  - to: in-progress
+    at: 2026-12-06T05:23:57Z
+    by: agent-S-0080
+  - to: done
+    at: 2026-12-06T05:24:31Z
+    by: agent-S-0080
 stream: S-0080
 tags: [integration]
 touches: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh]
+usage:
+  source: log
+  seconds: 34
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 6
+      output: 1745
+      cache_read: 394286
+      cache_write: 10247
+      cost: 0.1917
 ---
 # T-0352 Move the golden path's port-forward helpers into integration/scripts/lib.sh so a test can source them
 

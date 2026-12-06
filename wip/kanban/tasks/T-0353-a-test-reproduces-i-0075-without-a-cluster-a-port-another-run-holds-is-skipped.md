@@ -3,16 +3,37 @@ id: T-0353
 type: task
 nature: remediation
 title: "A test reproduces I-0075 without a cluster: a port another run holds is skipped, and only kubectl's own line counts as forwarding"
-status: backlog
+status: done
 parent: S-0080
 owner: bytepunx
 created: 2026-12-05T19:38:07Z
-updated: 2026-12-05T19:38:07Z
-transitions: []
+updated: 2026-12-06T05:28:02Z
+transitions:
+  - to: ready
+    at: 2026-12-06T05:24:41Z
+    by: agent-S-0080
+  - to: in-progress
+    at: 2026-12-06T05:24:41Z
+    by: agent-S-0080
+  - to: done
+    at: 2026-12-06T05:28:02Z
+    by: agent-S-0080
 stream: S-0080
 tags: [integration, testing]
 touches: [scripts/golden-path-port-forward.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, integration/README.md]
 after: [T-0352]
+usage:
+  source: log
+  seconds: 201
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 29
+      output: 8199
+      cache_read: 1852704
+      cache_write: 48147
+      cost: 0.9007
 ---
 # T-0353 A test reproduces I-0075 without a cluster: a port another run holds is skipped, and only kubectl's own line counts as forwarding
 

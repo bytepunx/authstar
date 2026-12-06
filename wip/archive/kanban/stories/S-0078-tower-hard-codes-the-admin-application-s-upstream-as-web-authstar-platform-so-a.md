@@ -3,10 +3,10 @@ id: S-0078
 type: story
 nature: remediation
 title: Tower hard-codes the _admin application's upstream as web.authstar-platform, so a release in any other namespace gets an admin console that points at no service
-status: review
+status: done
 owner: bytepunx
 created: 2026-12-03T23:27:37Z
-updated: 2026-12-06T00:28:05Z
+updated: 2026-12-06T06:31:52Z
 transitions:
   - to: ready
     at: 2026-12-05T19:36:47Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-06T00:28:05Z
     by: agent-S-0078
+  - to: done
+    at: 2026-12-06T06:31:52Z
+    by: bytepunx
 tags: [tower, chart]
 topics: [helm, signet, kluster]
 touches: [tower/src/routes/provisioning.ts, tower/src/routes/admin-console.ts, tower/src/lib/signet-bundle-config.ts, tower/src/lib/build-app.ts, tower/spec/behavior/signet-bundle-config.spec.ts, tower/spec/behavior/provisioning.spec.ts, tower/spec/behavior/admin-console.spec.ts, tower/spec/e2e/tenant-provisioning-and-login.e2e.spec.ts, tower/spec/integration/provisioning.integration.spec.ts, integration/config/authstar/tower.yaml, chart/templates/hook-configmap.yaml, chart/values.yaml, chart/tests/render.test.sh, chart/tests/baseline.yaml, chart/README.md, docs/operators/install.md, design/issues/I-0073-tower-hard-codes-the-admin-application-s-upstream-as-web-authstar-platform-so-a.md, design/issues/summary.md]
@@ -59,15 +62,15 @@ usage:
           cache_write: 452980
           cost: 9.056
     - kind: orchestrator
-      seconds: 47
+      seconds: 52
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 36
-          output: 243
-          cache_read: 1155675
-          cache_write: 181739
-          cost: 1.4272
+          input: 41
+          output: 271
+          cache_read: 1308816
+          cache_write: 203866
+          cost: 1.6147
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m

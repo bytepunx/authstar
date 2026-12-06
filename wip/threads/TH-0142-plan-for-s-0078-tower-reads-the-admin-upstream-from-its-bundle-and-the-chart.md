@@ -4,10 +4,10 @@ title: "Plan for S-0078: tower reads the _admin upstream from its bundle, and th
 anchor:
   path: wip/kanban/stories/S-0078-tower-hard-codes-the-admin-application-s-upstream-as-web-authstar-platform-so-a.md
   item: S-0078
-status: answered
-participants: [planner-S-0078, agent-S-0078]
+status: resolved
+participants: [planner-S-0078, agent-S-0078, bytepunx]
 created: 2026-12-04T22:52:57Z
-updated: 2026-12-06T00:02:59Z
+updated: 2026-12-06T06:31:52Z
 ---
 
 # TH-0142 Plan for S-0078: tower reads the _admin upstream from its bundle, and the chart defaults it to the release namespace
@@ -74,3 +74,6 @@ I propose no task to split, merge, or drop.
 
 ### 2026-12-06T00:02:59Z agent-S-0078
 Reviewed against the code at 8a2e5966: the constant and its two uses are where the plan says. I take the four tasks and three layers as planned, unchanged. T-0335 and T-0336 start now.
+
+### 2026-12-06T06:31:52Z bytepunx
+Resolved: S-0078 was accepted

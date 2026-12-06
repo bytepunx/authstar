@@ -3,14 +3,20 @@ id: S-0080
 type: story
 nature: remediation
 title: Two golden-path runs at once share fixed local ports, so one run's port-forwards reach the other's namespace and it fails with 403s
-status: ready
+status: review
 owner: bytepunx
 created: 2026-12-05T19:35:56Z
-updated: 2026-12-06T05:23:18Z
+updated: 2026-12-06T05:38:46Z
 transitions:
   - to: ready
     at: 2026-12-05T20:13:48Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-06T05:23:22Z
+    by: agent-S-0080
+  - to: review
+    at: 2026-12-06T05:38:46Z
+    by: agent-S-0080
 tags: [integration]
 touches: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, scripts/golden-path-port-forward.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, integration/README.md, design/issues/I-0075-two-golden-path-runs-at-once-share-fixed-local-ports-so-one-run-s-port-forwards.md, design/issues/summary.md]
 agent:
@@ -19,9 +25,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 930
+  priced_by: harness
+  turns:
+    - day: 2026-12-06
+      ceremony: 1
+      work: 38
+  models:
+    - model: claude-opus-5-5
+      input: 110
+      output: 30830
+      cache_read: 6966843
+      cache_write: 181051
+      cost: 3.3868
   strategic:
     - kind: planner
       seconds: 164
@@ -34,15 +51,15 @@ usage:
           cache_write: 251996
           cost: 3.2115
     - kind: orchestrator
-      seconds: 18
+      seconds: 54
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 13
-          output: 80
-          cache_read: 424391
-          cache_write: 59215
-          cost: 0.5166
+          input: 41
+          output: 267
+          cache_read: 1341679
+          cache_write: 213878
+          cost: 1.6631
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 45m
@@ -68,8 +85,8 @@ finalized:
 This story remediates [I-0075](../../../design/issues/I-0075-two-golden-path-runs-at-once-share-fixed-local-ports-so-one-run-s-port-forwards.md), "Two golden-path runs at once share fixed local ports, so one run's port-forwards reach the other's namespace and it fails with 403s". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0075 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0075 is closed with `flai issue close I-0075 --reason` saying what fixed it
+- [x] The cause I-0075 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0075 is closed with `flai issue close I-0075 --reason` saying what fixed it
 
 ## Tasks
 - T-0352 Move the golden path's port-forward helpers into integration/scripts/lib.sh so a test can source them
