@@ -6,7 +6,7 @@ title: Portcullis's answers_502_when_the_upstream_is_unreachable reuses a freed 
 status: backlog
 owner: bytepunx
 created: 2026-12-05T20:09:32Z
-updated: 2026-12-05T20:09:32Z
+updated: 2026-12-06T07:22:42Z
 transitions: []
 tags: []
 agent:
@@ -14,12 +14,14 @@ agent:
   model: claude-opus-5-5
   config:
     effort: high
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
     by: flai
     at: 2026-12-05T20:09:32Z
+finalized:
+  by: bytepunx
+  at: 2026-12-06T07:22:42Z
 ---
 # S-0082 Portcullis's answers_502_when_the_upstream_is_unreachable reuses a freed port, so another test's listener can take it and the test gets 404
 
