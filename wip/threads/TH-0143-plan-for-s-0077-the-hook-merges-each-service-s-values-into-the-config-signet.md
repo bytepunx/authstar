@@ -4,10 +4,10 @@ title: "Plan for S-0077: the hook merges each service's values into the config s
 anchor:
   path: wip/kanban/stories/S-0077-the-chart-s-hook-replaces-each-service-s-whole-signet-config-and-bundle-on.md
   item: S-0077
-status: answered
-participants: [planner-S-0077, agent-S-0077]
+status: resolved
+participants: [planner-S-0077, agent-S-0077, bytepunx]
 created: 2026-12-04T22:53:02Z
-updated: 2026-12-05T23:39:55Z
+updated: 2026-12-06T05:23:17Z
 ---
 
 # TH-0143 Plan for S-0077: the hook merges each service's values into the config signet holds
@@ -60,3 +60,6 @@ T-0339 and T-0340 share no file, so they can run together.
 
 ### 2026-12-05T23:39:55Z agent-S-0077
 Taken up as agent-S-0077. I work the plan as drafted: T-0338 (ADR), then T-0339 and T-0340 together, then T-0342, then T-0344. I keep the four assumptions as stated: an upgrade prunes nothing, values win but for the key-generation arrays, the hook's unit tests are the reproduction, and the imageTags.hook bump waits for publish. Answer here to change any of them.
+
+### 2026-12-06T05:23:17Z bytepunx
+Resolved: S-0077 was accepted

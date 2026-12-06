@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 105
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 32
-      output: 229
-      cache_read: 2166268
-      cache_write: 32387
-      cost: 0.8577
+      input: 31
+      output: 7152
+      cache_read: 2251564
+      cache_write: 32976
+      cost: 0.8276
 ---
 # T-0338 An ADR decides how the hook merges each service's values into the config signet holds, and records that SyncBundle deletes no secret
 

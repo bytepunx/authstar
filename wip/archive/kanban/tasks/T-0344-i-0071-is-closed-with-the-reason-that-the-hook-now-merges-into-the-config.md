@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 6
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 2
-      output: 67
-      cache_read: 171680
-      cache_write: 1228
-      cost: 0.0675
+      output: 562
+      cache_read: 177068
+      cache_write: 2593
+      cost: 0.0651
 ---
 # T-0344 I-0071 is closed with the reason that the hook now merges into the config signet holds and SyncBundle deletes no secret
 

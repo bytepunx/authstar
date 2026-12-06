@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 100
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 23
-      output: 218
-      cache_read: 1615050
-      cache_write: 24661
-      cost: 0.6397
+      output: 5334
+      cache_read: 1679167
+      cache_write: 24593
+      cost: 0.6172
 ---
 # T-0340 The chart README, the install guide, and the overview say an upgrade keeps what tower wrote into portcullis's config
 

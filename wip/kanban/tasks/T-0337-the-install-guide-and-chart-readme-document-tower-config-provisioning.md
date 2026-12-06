@@ -3,16 +3,37 @@ id: T-0337
 type: task
 nature: remediation
 title: The install guide and chart README document tower.config.provisioning.adminUpstreamBase and drop the authstar-platform workaround, and I-0073 is closed
-status: backlog
+status: done
 parent: S-0078
 owner: bytepunx
 created: 2026-12-04T22:52:05Z
-updated: 2026-12-05T19:38:26Z
-transitions: []
+updated: 2026-12-06T00:17:32Z
+transitions:
+  - to: ready
+    at: 2026-12-06T00:17:00Z
+    by: agent-S-0078
+  - to: in-progress
+    at: 2026-12-06T00:17:00Z
+    by: agent-S-0078
+  - to: done
+    at: 2026-12-06T00:17:32Z
+    by: agent-S-0078
 stream: S-0078
 tags: [chart, docs]
 touches: [docs/operators/install.md, chart/README.md, design/issues/I-0073-tower-hard-codes-the-admin-application-s-upstream-as-web-authstar-platform-so-a.md, design/issues/summary.md]
 after: [T-0335, T-0336, T-0355]
+usage:
+  source: log
+  seconds: 32
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 15
+      output: 2940
+      cache_read: 1036223
+      cache_write: 20798
+      cost: 0.4176
 ---
 # T-0337 The install guide and chart README document tower.config.provisioning.adminUpstreamBase and drop the authstar-platform workaround, and I-0073 is closed
 

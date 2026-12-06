@@ -4,10 +4,10 @@ title: "Plan for S-0078: tower reads the _admin upstream from its bundle, and th
 anchor:
   path: wip/kanban/stories/S-0078-tower-hard-codes-the-admin-application-s-upstream-as-web-authstar-platform-so-a.md
   item: S-0078
-status: open
-participants: [planner-S-0078]
+status: answered
+participants: [planner-S-0078, agent-S-0078]
 created: 2026-12-04T22:52:57Z
-updated: 2026-12-05T19:39:07Z
+updated: 2026-12-06T00:02:59Z
 ---
 
 # TH-0142 Plan for S-0078: tower reads the _admin upstream from its bundle, and the chart defaults it to the release namespace
@@ -71,3 +71,6 @@ S-0078 is replanned after you finalized it. It now has four tasks in three layer
 - Overlaps with S-0072 (`chart/tests/render.test.sh`, `integration/config/authstar/tower.yaml`) and S-0077 (`chart/README.md`, `docs/operators/install.md`) are left to the trial merge. No `after`.
 
 I propose no task to split, merge, or drop.
+
+### 2026-12-06T00:02:59Z agent-S-0078
+Reviewed against the code at 8a2e5966: the constant and its two uses are where the plan says. I take the four tasks and three layers as planned, unchanged. T-0335 and T-0336 start now.

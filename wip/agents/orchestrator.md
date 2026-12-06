@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 258.0366
-accrued_seconds: 15354
-tasks_completed: 826
-last_run: 2026-12-05T23:40:51Z
+accrued_cost: 260.0379
+accrued_seconds: 15446
+tasks_completed: 832
+last_run: 2026-12-06T00:29:08Z
 ---
 
 # Orchestrator activity
@@ -5793,6 +5793,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 17
 - Cost: 0.0783 USD, estimated
+
+### 2026-12-05T23:52:07Z
+
+- Summary: Release-due on S-0075's acceptance: did not publish. system-flow.yaml has no orchestration block, so publish is off by default. Pending batch, as the prime pack reported it under policy judgement: 6 stories (S-0068, S-0071, S-0072, S-0073, S-0074, S-0075), 381.1 USD/week, S-0074 unvalued. Publishing is the operator's.
+- Items: S-0075
+- Seconds: 21
+- Cost: 0.4521 USD, estimated
+
+### 2026-12-05T23:52:20Z
+
+- Summary: I did not publish a release after S-0075 was accepted. The orchestrator's `publish` permission is off, so releasing is up to you.
+- Items: none
+- Seconds: 13
+- Cost: 0.0683 USD, estimated
+
+### 2026-12-06T00:03:21Z
+
+- Summary: Left S-0077 in review and TH-0142 unanswered: system-flow.yaml has no orchestration block, so accept_reviews and answer_threads are off. S-0077's close-out passed at its head 67297d58 and its kluster deploy passed there; the queue lists TH-0143 open on it. Acceptance is the operator's.
+- Items: S-0077, TH-0142, S-0078
+- Seconds: 16
+- Cost: 0.6240 USD, estimated
+
+### 2026-12-06T00:03:34Z
+
+- Summary: I took no action on S-0077 or TH-0142. `system-flow.yaml` has no `orchestration` block, so every permission is off, including `accept_reviews` and `answer_threads`.
+- Items: none
+- Seconds: 13
+- Cost: 0.1338 USD, estimated
+
+### 2026-12-06T00:28:55Z
+
+- Summary: Took no action on S-0078 (moved to review): system-flow.yaml has no orchestration block, so accept_reviews and every other permission are off; acceptance is the operator's.
+- Items: S-0078
+- Seconds: 16
+- Cost: 0.5396 USD, estimated
+
+### 2026-12-06T00:29:08Z
+
+- Summary: I didn't accept S-0078, and it's still in review. `system-flow.yaml` has no `orchestration` block, so `accept_reviews` and every other orchestrator permission is off. Accepting it is your call. I logged this in `wip/agents/orchestrator.md`.
+- Items: none
+- Seconds: 13
+- Cost: 0.1835 USD, estimated
 
 ## Refusals
 

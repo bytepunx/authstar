@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 97
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 31
-      output: 261
-      cache_read: 2199147
-      cache_write: 16737
-      cost: 0.8644
+      output: 7208
+      cache_read: 2269204
+      cache_write: 33235
+      cost: 0.834
 ---
 # T-0339 merge.ts merges a service's values into the config signet holds, keeping what only signet holds and tower's key generations
 

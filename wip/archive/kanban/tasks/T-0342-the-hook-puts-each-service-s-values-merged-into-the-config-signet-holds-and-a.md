@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 147
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 40
-      output: 377
-      cache_read: 3315939
-      cache_write: 27357
-      cost: 1.3042
+      input: 47
+      output: 10876
+      cache_read: 3423741
+      cache_write: 50144
+      cost: 1.2584
 ---
 # T-0342 The hook puts each service's values merged into the config signet holds, and a test shows an upgrade keeps a tenant tower wrote
 

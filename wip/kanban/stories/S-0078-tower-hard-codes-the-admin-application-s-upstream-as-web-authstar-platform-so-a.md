@@ -3,14 +3,20 @@ id: S-0078
 type: story
 nature: remediation
 title: Tower hard-codes the _admin application's upstream as web.authstar-platform, so a release in any other namespace gets an admin console that points at no service
-status: ready
+status: review
 owner: bytepunx
 created: 2026-12-03T23:27:37Z
-updated: 2026-12-05T23:51:14Z
+updated: 2026-12-06T00:28:05Z
 transitions:
   - to: ready
     at: 2026-12-05T19:36:47Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-06T00:02:36Z
+    by: agent-S-0078
+  - to: review
+    at: 2026-12-06T00:28:05Z
+    by: agent-S-0078
 tags: [tower, chart]
 topics: [helm, signet, kluster]
 touches: [tower/src/routes/provisioning.ts, tower/src/routes/admin-console.ts, tower/src/lib/signet-bundle-config.ts, tower/src/lib/build-app.ts, tower/spec/behavior/signet-bundle-config.spec.ts, tower/spec/behavior/provisioning.spec.ts, tower/spec/behavior/admin-console.spec.ts, tower/spec/e2e/tenant-provisioning-and-login.e2e.spec.ts, tower/spec/integration/provisioning.integration.spec.ts, integration/config/authstar/tower.yaml, chart/templates/hook-configmap.yaml, chart/values.yaml, chart/tests/render.test.sh, chart/tests/baseline.yaml, chart/README.md, docs/operators/install.md, design/issues/I-0073-tower-hard-codes-the-admin-application-s-upstream-as-web-authstar-platform-so-a.md, design/issues/summary.md]
@@ -20,9 +26,21 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1538
+  priced_by: harness
+  turns:
+    - day: 2026-12-06
+      ceremony: 2
+      hand_edits: 1
+      work: 43
+  models:
+    - model: claude-opus-5-5
+      input: 162
+      output: 32146
+      cache_read: 11331758
+      cache_write: 227442
+      cost: 4.5669
   strategic:
     - kind: planner
       seconds: 254
@@ -41,15 +59,15 @@ usage:
           cache_write: 452980
           cost: 9.056
     - kind: orchestrator
-      seconds: 23
+      seconds: 47
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 15
-          output: 111
-          cache_read: 466455
-          cache_write: 73815
-          cost: 0.5756
+          input: 36
+          output: 243
+          cache_read: 1155675
+          cache_write: 181739
+          cost: 1.4272
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -75,8 +93,8 @@ finalized:
 This story remediates [I-0073](../../../design/issues/I-0073-tower-hard-codes-the-admin-application-s-upstream-as-web-authstar-platform-so-a.md), "Tower hard-codes the _admin application's upstream as web.authstar-platform, so a release in any other namespace gets an admin console that points at no service". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0073 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0073 is closed with `flai issue close I-0073 --reason` saying what fixed it
+- [x] The cause I-0073 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0073 is closed with `flai issue close I-0073 --reason` saying what fixed it
 
 ## Tasks
 - T-0335 Tower writes the _admin application's upstream from its bundle's provisioning.adminUpstreamBase, in place of the hard-coded web.authstar-platform

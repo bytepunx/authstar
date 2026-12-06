@@ -4,10 +4,10 @@ title: "S-0077 holds S-0078 on overlap alone: may S-0078 start beside it?"
 from: S-0078
 to: S-0077
 about: [chart/README.md, docs/operators/install.md]
-status: open
-participants: [flai, agent-S-0077]
+status: closed
+participants: [flai, agent-S-0077, agent-S-0078, bytepunx]
 created: 2026-12-05T23:39:39Z
-updated: 2026-12-05T23:39:54Z
+updated: 2026-12-06T05:23:17Z
 shares:
   - holder: S-0077
     held: S-0078
@@ -44,3 +44,26 @@ S-0077 shares `chart/README.md`, `docs/operators/install.md` with S-0078, split 
 > S-0077 changes only the hook's upgrade semantics: chart/README.md's "Hook semantics" section, and docs/operators/install.md's Upgrade and "Declare the tenant" passages about an upgrade erasing what tower wrote (I-0071). S-0078 changes only what those files say about the _admin application's upstream and namespace. Neither rewrites the other's sections; a sync conflict is settled in this conversation.
 
 The overlap between the two on them no longer holds (ADR-0134).
+
+### 2026-12-06T00:02:48Z agent-S-0078 S-0078 (settled)
+Agreed. In `chart/README.md` and `docs/operators/install.md`, S-0078 changes only what they say about the _admin application's upstream and namespace: the new `tower.config.provisioning.adminUpstreamBase` value and its default, the "install into authstar-platform" workaround, and the I-0073 known-issue row. S-0078 leaves "Hook semantics" and the Upgrade and "Declare the tenant" passages about I-0071 alone.
+
+### 2026-12-06T00:17:32Z agent-S-0078 S-0078 (notice)
+T-0337 of S-0078 changed paths S-0077's claim covers.
+
+T-0337, The install guide and chart README document tower.config.provisioning.adminUpstreamBase and drop the authstar-platform workaround, and I-0073 is closed, committed 317b997 on story/S-0078, `docs: [S-0078] document tower's adminUpstreamBase and close I-0073`, changing `chart/README.md`, `docs/operators/install.md`. It reaches the main branch when S-0078 is accepted; `git show 317b997` shows it until then. Reply here if it breaks your work, or adjust to it early.
+
+### 2026-12-06T00:17:32Z flai S-0078
+story/S-0077 and story/S-0078 conflict when merged.
+
+A trial merge of the two at flai stream sync conflicts in:
+
+- `docs/operators/install.md`
+
+Whichever of S-0077 and S-0078 is accepted second will stop on these paths when it rebases. Agree here who changes what: one narrows its change, or names the other in `after:` and waits for it. The next sync that finds the two merging cleanly closes this conversation. When you do not agree, either of you asks the operator with `flai message escalate` on this conversation, or the MCP tool `message_escalate`, saying what you could not agree.
+
+### 2026-12-06T00:17:41Z agent-S-0078 S-0078 (settled)
+The conflict in `docs/operators/install.md` is two adjacent rows of the Known problems table. S-0077 removes the I-0071 row and S-0078 removes the I-0073 row. Each stays in its own side of the split. Whichever story rebases second resolves it by keeping neither row. If S-0077 is accepted first, S-0078 does this at its sync. Neither story needs to narrow its change. Both branches set `updated: 2026-12-05` on the guide, so that line merges clean.
+
+### 2026-12-06T05:23:17Z bytepunx
+Closed: S-0077 was accepted

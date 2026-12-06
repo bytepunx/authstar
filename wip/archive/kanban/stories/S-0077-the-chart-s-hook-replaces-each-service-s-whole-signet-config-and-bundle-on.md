@@ -3,10 +3,10 @@ id: S-0077
 type: story
 nature: improvement
 title: The chart's hook replaces each service's whole signet config and bundle on every helm upgrade, so it may erase the tenants and keys tower wrote into portcullis's
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-03T23:27:37Z
-updated: 2026-12-05T23:46:54Z
+updated: 2026-12-06T05:23:17Z
 transitions:
   - to: ready
     at: 2026-12-05T19:36:38Z
@@ -14,6 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-12-05T23:39:39Z
     by: agent-S-0077
+  - to: review
+    at: 2026-12-06T00:02:31Z
+    by: agent-S-0077
+  - to: done
+    at: 2026-12-06T05:23:17Z
+    by: bytepunx
 tags: [hook]
 topics: [chart, signet]
 touches: [design/adrs/README.md, chart/hook/src/merge.ts, chart/hook/src/merge.test.ts, chart/hook/src/provision.ts, chart/hook/src/provision.test.ts, chart/hook/src/testing/fakeGitOpsClient.ts, chart/README.md, docs/operators/install.md, design/system/overview.md, design/issues/I-0071-the-chart-s-hook-replaces-each-service-s-whole-signet-config-and-bundle-on.md, design/issues/summary.md, design/adrs/0120-the-chart-s-hook-merges-each-service-s-values-into-the-config-signet-holds.md]
@@ -24,20 +30,21 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 431
-  estimated: true
-  priced_by: estimate
+  seconds: 1382
+  priced_by: harness
   turns:
     - day: 2026-12-05
-      ceremony: 2
-      work: 32
+      ceremony: 3
+      work: 53
+    - day: 2026-12-06
+      work: 2
   models:
     - model: claude-opus-5-5
-      input: 180
-      output: 1516
-      cache_read: 12190408
-      cache_write: 235831
-      cost: 4.8476
+      input: 240
+      output: 55496
+      cache_read: 17470566
+      cache_write: 255874
+      cost: 6.4213
   strategic:
     - kind: planner
       seconds: 6
@@ -50,15 +57,15 @@ usage:
           cache_write: 11572
           cost: 0.3188
     - kind: orchestrator
-      seconds: 35
+      seconds: 43
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 24
-          output: 159
-          cache_read: 720176
-          cache_write: 100713
-          cost: 0.8748
+          input: 31
+          output: 206
+          cache_read: 970097
+          cache_write: 142912
+          cost: 1.1868
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
