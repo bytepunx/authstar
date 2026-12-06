@@ -1,6 +1,6 @@
 ---
 title: Install authstar beside signet
-updated: 2026-12-05
+updated: 2026-12-06
 status: active
 ---
 
@@ -675,16 +675,18 @@ curl -sk -X PATCH "$TOWER_URL/tenants/<tenant-slug>/domain" \
   -d '{"domain":"<tenant-domain>"}'
 ```
 
-tower and portcullis each restart once, within a minute or two, to load what tower wrote to their bundles. Each logs `acquired restart lock` or `restart lock acquired` when it begins. portcullis's container exits and starts again, so its pod's `RESTARTS` count rises. tower's server starts again inside the same container ([ADR-0117](../../design/adrs/0117-tower-herald-and-keep-run-a-restart-supervisor-as-pid-1-that-starts-the-server.md)), and logs its listening line when it is back. Wait for both before you sign in:
+tower and portcullis each restart once, within a minute or two, to load what tower wrote to their bundles. Each logs `acquired restart lock` or `restart lock acquired` when it begins. Each server starts again inside its own container, under a restart supervisor that is the container's PID 1 ([ADR-0117](../../design/adrs/0117-tower-herald-and-keep-run-a-restart-supervisor-as-pid-1-that-starts-the-server.md), [ADR-0121](../../design/adrs/0121-chronicle-and-portcullis-run-a-restart-supervisor-as-pid-1-too-so-neither.md)), so neither pod's `RESTARTS` count rises. Each logs a line containing `listening on` when it is back. Wait for both before you sign in:
 
 ```sh
 kubectl -n <release-namespace> logs deployment/tower -f
-kubectl -n <release-namespace> get pods -l app=portcullis -w
+kubectl -n <release-namespace> logs deployment/portcullis -f
 ```
+
+portcullis logs at info only when its `RUST_LOG` allows it, such as `RUST_LOG=info`.
 
 Start the `kubectl port-forward` to tower again if it ended.
 
-**Run by the golden path on kluster**: step 1 of [`integration/scripts/scenario-golden-path.sh`](../../integration/scripts/scenario-golden-path.sh) sends this `POST /tenants`, then the `PATCH` when the tenant has no domain, and waits for both restarts by these log lines, restart counts, and readiness.
+**Run by the golden path on kluster**: step 1 of [`integration/scripts/scenario-golden-path.sh`](../../integration/scripts/scenario-golden-path.sh) sends this `POST /tenants`, then the `PATCH` when the tenant has no domain, and waits for both restarts by these log lines and readiness.
 
 ### Register the application in tower
 
@@ -744,7 +746,6 @@ These are open on 2026-12-03, and an operator meets them on day one:
 | --- | --- |
 | [I-0057](../../design/issues/I-0057-herald-crash-loops-at-boot-after-its-signet-coordinated-restart-consequent-s.md) | herald crash-loops at boot after a signet-coordinated restart |
 | [I-0061](../../design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md) | portcullis does not restart after tower rotates a tenant's identity-hash key, so it keeps the old key until you restart it |
-| [I-0062](../../design/issues/I-0062-chronicle-and-portcullis-still-exit-their-containers-on-a-signet-restart-so-the.md) | chronicle and portcullis exit their containers on a signet restart, so a second restart soon after can leave a pod in back-off for minutes |
 | [I-0070](../../design/issues/I-0070-chart-0-1-0-s-default-images-for-portcullis-steward-web-and-the-hook-cannot-be.md) | chart 0.1.0's portcullis, steward, web, and hook images cannot be pulled |
 
 [I-0046](../../design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md), tower crashing when Postgres drops its connection, is fixed.
