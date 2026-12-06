@@ -4,6 +4,7 @@ import { dialWorkload, waitForRestart } from '@bytepunx/signet-client'
 import { initialize as initializePostgresAdapters } from 'consequent-postgres'
 import initializeConsequent from 'consequent'
 import amqplib from 'amqplib'
+import pino from 'pino'
 import buildApp from './lib/build-app.js'
 import buildCommsConsumer, { type Consumer as CommsConsumer } from './lib/build-comms-consumer.js'
 import buildContactLifecycleConsumer, { type Consumer as ContactLifecycleConsumer } from './lib/build-contact-lifecycle-consumer.js'
@@ -13,6 +14,9 @@ import { UnsubscribeKeyring, type PersistedUnsubscribeKeyGeneration } from './li
 import { createSignetAdmin } from './lib/signet-admin.js'
 import { requireBundleSecret } from './lib/bundle-secrets.js'
 import { seedBuiltInTemplates } from './lib/seed-templates.js'
+import { bootConsequent } from './lib/boot-consequent.js'
+import type { ConsequentApi } from './lib/consequent-types.js'
+import { createPgPool } from './lib/pg-pool.js'
 import { towerFetchFor } from './lib/tower-tls.js'
 import { RESTART_EXIT_CODE, shutDownForRestart } from './lib/restart-on-bundle-change.js'
 
@@ -167,22 +171,38 @@ async function main(): Promise<void> {
   const payloadKeyring = loadPayloadKeyring(secrets, bootLog)
   const unsubscribeKeyring = loadUnsubscribeKeyring(secrets, bootLog)
 
-  const pgAdapters = initializePostgresAdapters({ connectionString: dbConnectionString })
-  // Same structural-vs-nominal `consequent-postgres`/`consequent` adapter
-  // type friction tower's own `server.ts` casts at this one boundary --
-  // see that file's comment for the fuller explanation, unchanged here.
-  const consequent = await initializeConsequent({
-    actors: actorsPath,
-    actorStore: pgAdapters.actor as never,
-    eventStore: pgAdapters.event as never,
-    searchAdapter: pgAdapters.search as never,
-    logging: { level: 'info' },
-  })
+  // I-0046/I-0057: a dropped connection is logged at warn, not an unhandled
+  // 'error' exit, and a dead one times out. consequent-postgres 2.1.0 takes
+  // the one pool and leaves it open on close(): herald ends it below.
+  const pgPoolLog = pino({ level: process.env.LOG_LEVEL ?? 'info' }).child({ component: 'pg-pool' })
+  const pgPool = createPgPool(dbConnectionString, pgPoolLog)
 
-  // Story 003's own "operational/deployment concern, not an API route" --
-  // idempotent across restarts, see seed-templates.ts's own header.
-  // eslint-disable-next-line no-console
-  await seedBuiltInTemplates(consequent, (msg) => console.log(msg))
+  // I-0057: consequent caches a store adapter that failed to initialize, so
+  // a connection dropped while seeding creates the `template` store leaves
+  // that consequent unusable. Each attempt builds fresh adapters on the one
+  // pool (initialize opens no connection, so this is cheap) and a fresh
+  // consequent, and seeds the built-in templates (Story 003's
+  // "operational/deployment concern, not an API route" -- idempotent across
+  // restarts, see seed-templates.ts's own header). Same structural-vs-nominal
+  // `consequent-postgres`/`consequent` adapter type friction tower's own
+  // `server.ts` casts at this one boundary -- see that file's comment for
+  // the fuller explanation, unchanged here.
+  const bootLogger = pino({ level: process.env.LOG_LEVEL ?? 'info' }).child({ component: 'boot' })
+  const consequent = await bootConsequent({
+    build: async (): Promise<ConsequentApi> => {
+      const pgAdapters = initializePostgresAdapters({ pool: pgPool })
+      return initializeConsequent({
+        actors: actorsPath,
+        actorStore: pgAdapters.actor as never,
+        eventStore: pgAdapters.event as never,
+        searchAdapter: pgAdapters.search as never,
+        logging: { level: 'info' },
+      })
+    },
+    // eslint-disable-next-line no-console
+    seed: (built) => seedBuiltInTemplates(built, (msg) => console.log(msg)),
+    log: bootLogger,
+  })
 
   // A dedicated connection/channel for herald's own outbound publishing
   // (`contact.purge.acknowledged`, ADR 0026) -- kept separate from the two
@@ -276,7 +296,7 @@ async function main(): Promise<void> {
   await contactLifecycleConsumer.close()
   await publisherChannel.close()
   await publisherConnection.close()
-  await pgAdapters.close()
+  await pgPool.end()
   workload.close()
   process.exit(exitCode)
 }

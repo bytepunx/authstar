@@ -76,7 +76,8 @@ describe('bootConsequent', () => {
 
     expect(builds).toBe(BOOT_ATTEMPTS)
     expect(slept).toEqual([...BOOT_RETRY_DELAYS_MS])
-    expect(warnings.map((w) => w.attempt)).toEqual([1, 2, 3, 4, 5])
+    // The last attempt's error is thrown, not warned: the caller logs it once (logging.md).
+    expect(warnings.map((w) => w.attempt)).toEqual([1, 2, 3, 4])
   })
 
   it('retries a build that throws, as when consequent itself cannot be initialized', async () => {

@@ -3,7 +3,9 @@ import path from 'node:path'
 import { dialWorkload } from '@bytepunx/signet-client'
 import { initialize as initializePostgresAdapters } from 'consequent-postgres'
 import initializeConsequent from 'consequent'
+import pino from 'pino'
 import { purgeExpiredPayloads } from './lib/retention-purge.js'
+import { createPgPool } from './lib/pg-pool.js'
 
 // Standalone entrypoint for the retention purge CronJob (ADR 0029: "the
 // same operational shape as ADR 0012's provisioner CronJob"). Runs the
@@ -67,7 +69,14 @@ async function main(): Promise<void> {
   const dbConnectionString = (bundle.dbConnectionString as string | undefined) ?? secrets.dbConnectionString
   if (!dbConnectionString) throw new Error('signet bundle missing dbConnectionString')
 
-  const pgAdapters = initializePostgresAdapters({ connectionString: dbConnectionString })
+  // I-0046/I-0057: the same pool `server.ts` builds, which logs a dropped
+  // connection at warn and times out a dead one. The sweep seeds nothing, so
+  // it needs no boot retry: a failed run fails the Job, and the CronJob's
+  // next firing runs it again. consequent-postgres leaves a pool it was given
+  // open on close(): the job ends it below.
+  const pgPoolLog = pino({ level: process.env.LOG_LEVEL ?? 'info' }).child({ component: 'pg-pool' })
+  const pgPool = createPgPool(dbConnectionString, pgPoolLog)
+  const pgAdapters = initializePostgresAdapters({ pool: pgPool })
   // Same structural-vs-nominal adapter type friction `server.ts` casts at
   // this identical boundary -- see that file's own comment.
   const consequent = await initializeConsequent({
@@ -88,6 +97,7 @@ async function main(): Promise<void> {
   }
 
   await pgAdapters.close()
+  await pgPool.end()
   workload.close()
 
   // A per-communication error is collected and logged above, not fatal to

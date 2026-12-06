@@ -61,7 +61,10 @@ export async function bootConsequent(opts: BootConsequentOptions): Promise<Conse
       return consequent
     } catch (err) {
       lastError = err
-      opts.log.warn({ err, attempt, attempts }, 'herald boot store or template seeding failed')
+      // The last attempt's error is thrown, for the caller to log once.
+      if (attempt < attempts) {
+        opts.log.warn({ err, attempt, attempts }, 'herald boot store or template seeding failed, retrying')
+      }
     }
   }
   throw lastError
