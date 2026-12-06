@@ -23,6 +23,8 @@ crates/
                          the auth gate, exempt-route matching, CORS, /oauth2/providers + /select
   authstar-proxy/       the `portcullis` binary: wires signet -> runtime state -> axum app,
                          prefix-based reverse-proxy forwarding, graceful restart-lock shutdown
+  authstar-supervisor/  the `portcullis-supervisor` binary, the image's PID 1: runs `portcullis`
+                         and starts it again when it exits 75 for a signet restart (ADR-0121)
 ```
 
 `authstar-config` has no HTTP-framework dependency at all — it only knows signet. `authstar-
@@ -30,7 +32,8 @@ middleware` knows nothing about reverse proxying — it's a reusable axum auth l
 the same way ref-proxy's own `authstar-middleware` crate was (a library a consumer's router
 merges in), just now built around a real signet-fetched multi-tenant/multi-application bundle
 instead of `serde_yaml`. `authstar-proxy` is the one crate that knows about upstream forwarding
-and is the only crate with a `main.rs`.
+and the only crate with a `main.rs` besides `authstar-supervisor`, which knows nothing of
+portcullis but the program it runs.
 
 ## Configuration
 

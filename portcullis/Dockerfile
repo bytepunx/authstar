@@ -27,9 +27,15 @@ FROM chef AS builder
 COPY --from=planner /app/recipe.json recipe.json
 RUN cargo chef cook --release --recipe-path recipe.json
 COPY . .
-RUN cargo build --release -p authstar-proxy
+RUN cargo build --release -p authstar-proxy -p authstar-supervisor
 
 FROM gcr.io/distroless/cc-debian12
 COPY --from=builder /app/target/release/portcullis /portcullis
+COPY --from=builder /app/target/release/portcullis-supervisor /portcullis-supervisor
 EXPOSE 3710
-ENTRYPOINT ["/portcullis"]
+# PID 1 is the restart supervisor (crates/authstar-supervisor, ADR-0121), not portcullis itself.
+# It runs /portcullis as a child and starts it again when it exits 75 for a signet restart, so
+# the container never exits for one and the kubelet never backs off a second restart within
+# minutes (I-0062); any other exit ends the container with portcullis's code. The image has no
+# shell or Node, so the supervisor is a Rust binary.
+ENTRYPOINT ["/portcullis-supervisor", "/portcullis"]

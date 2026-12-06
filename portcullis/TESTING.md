@@ -229,6 +229,21 @@ The two `403` cases fail against `cors.rs` as it was before S-0056, which forwar
 
 ---
 
+### Restart supervisor (S-0084, ADR-0121)
+
+A signet restart keeps portcullis's container. On a bundle change `main.rs` shuts down, releases
+the restart lock, and exits 75 (`RESTART_EXIT_CODE`); every other path exits as before. The
+image's PID 1 is `portcullis-supervisor` (`crates/authstar-supervisor`), which starts
+`/portcullis` again on 75, ends with the child's code on any other exit (128 plus the signal's
+number for a signal), forwards SIGTERM and SIGINT and then exits with the child's code, and ends
+with 75 after more than 5 restarts within 60s ([I-0062](../design/issues/I-0062-chronicle-and-portcullis-still-exit-their-containers-on-a-signet-restart-so-the.md)).
+
+`crates/authstar-supervisor/tests/supervisor_tests.rs` covers each rule three ways: on
+`RestartPolicy` alone, on the `supervise` loop with a fake launcher, and on real `/bin/sh`
+children, through the library and through the built `portcullis-supervisor` binary. The listening
+line reads `portcullis listening on`, which the golden path's `relisten_logged`
+(`integration/scripts/lib.sh`) reads as the end of an in-container restart.
+
 ## Real signet integration
 
 This was **actually run**, not just written and left unverified. Summary of what was done and

@@ -7,8 +7,10 @@
 //! 3. Serve traffic.
 //! 4. Concurrently, wait for signet to report a bundle change AND this replica to acquire the
 //!    fleet-wide restart lock.
-//! 5. On that resolving (or SIGTERM/SIGINT): graceful shutdown, release the lock, exit(0).
-//!    Kubernetes restarts the pod; the new process repeats from step 1 with the new bundle.
+//! 5. On SIGTERM/SIGINT: graceful shutdown, exit(0). On a bundle change: graceful shutdown,
+//!    release the lock, exit with `RESTART_EXIT_CODE`. `portcullis-supervisor`, the image's
+//!    PID 1 (`crates/authstar-supervisor`, ADR-0121), starts this binary again in the same
+//!    container, and the new process repeats from step 1 with the new bundle.
 
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -32,6 +34,10 @@ const LISTEN_PORT: u16 = 3710;
 
 const RESTART_LOCK_TTL: Duration = Duration::from_secs(30);
 const RESTART_DEBOUNCE: Duration = Duration::from_secs(5);
+
+/// The exit code of a restart-lock exit, which `portcullis-supervisor` answers by starting
+/// portcullis again (ADR-0121): EX_TEMPFAIL, which no other path exits with.
+const RESTART_EXIT_CODE: i32 = 75;
 
 #[tokio::main]
 async fn main() {
@@ -234,7 +240,10 @@ async fn main() {
             std::process::exit(1);
         }
     };
-    tracing::info!(%addr, "listening");
+    // "listening on": the golden path's restart wait (`relisten_logged`,
+    // integration/scripts/lib.sh) reads this line after the restart-lock line as the end of an
+    // in-container restart (ADR-0121).
+    tracing::info!(%addr, "portcullis listening on");
 
     let server_cancel = cancel.clone();
     let server = axum::serve(
@@ -247,6 +256,7 @@ async fn main() {
 
     let restart_wait = source.wait_for_restart(RESTART_LOCK_TTL, RESTART_DEBOUNCE, cancel.clone());
 
+    let mut exit_code = 0;
     tokio::select! {
         result = server => {
             if let Err(e) = result {
@@ -261,6 +271,7 @@ async fn main() {
                     if let Err(e) = lock.release().await {
                         tracing::warn!(error = %e, "lock release failed (it will still expire via TTL)");
                     }
+                    exit_code = RESTART_EXIT_CODE;
                 }
                 Err(e) => {
                     tracing::error!(error = %e, "restart-wait failed");
@@ -270,8 +281,8 @@ async fn main() {
         }
     }
 
-    tracing::info!("shutdown complete");
-    std::process::exit(0);
+    tracing::info!(exit_code, "shutdown complete");
+    std::process::exit(exit_code);
 }
 
 fn install_signal_handler(cancel: CancellationToken) {
