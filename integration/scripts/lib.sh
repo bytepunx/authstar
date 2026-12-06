@@ -187,9 +187,10 @@ restart_lock_logged() {
 }
 
 # relisten_logged succeeds when the deployment's log since <since> (RFC 3339)
-# holds a server's listening line ("tower listening on :8080 ...") after its
-# restart-lock line. tower, herald, and keep run a restart supervisor as PID 1
-# (I-0041), which starts the server again in the same container, so their
+# holds a server's listening line ("tower listening on :8080 ...", "portcullis
+# listening on") after its restart-lock line. tower, herald, keep, chronicle,
+# and portcullis run a restart supervisor as PID 1 (I-0041, I-0062,
+# ADR-0121), which starts the server again in the same container, so their
 # restart changes neither the pod's name nor its restart count; this line is
 # what shows the restart ended.
 relisten_logged() {
@@ -209,10 +210,11 @@ relisten_logged() {
 #   2. Once it has begun, it waits for SIGNET_RESTART_TIMEOUT_SECONDS (120 by
 #      default) until the restart has ended and every container is Ready,
 #      and dies naming the deployment and its last marker if that never comes.
-#      The restart has ended when the marker has changed, as for portcullis,
-#      whose container exits, or when the log holds a listening line after the
-#      restart-lock line, as for tower, herald, and keep, whose restart
-#      supervisor starts the server again in the same container (I-0041).
+#      The restart has ended when the log holds a listening line after the
+#      restart-lock line, as for every service that takes the lock, whose
+#      restart supervisor starts the server again in the same container
+#      (I-0041, I-0062), or when the marker has changed, as when a container
+#      exits instead.
 #   3. When no restart begins within the window, the step set none off, as on
 #      a rerun that changes no bundle, and it returns 0.
 # A fifth argument, required, is for a step certain to change the bundle, such
