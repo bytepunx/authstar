@@ -454,6 +454,7 @@ What each choice is for:
 | `keepBaseUrl`, `keepUpstream` are `http://` | keep has no TLS listener ([ADR-0111](../../design/adrs/0111-portcullis-forwards-authstar-me-to-keep-over-its-plain-http-client-until-keep.md)) |
 | `portcullis.config.tenants: {}` | portcullis needs the key; tower writes each tenant into it when you provision one |
 | `tower.config.provisioning` | the identity provider every new tenant starts with ([ADR-0067](../../design/adrs/0067-tenant-creation-and-provisioning.md)); `default-provider-client-secret` is its client secret. `baseDomain` is the domain new tenants' hosts are made under. |
+| `tower.config.provisioning.adminUpstreamBase`, left unset | where portcullis forwards each tenant's admin console, the `_admin` application tower writes. Left unset, the chart fills it with web's Service in the release namespace, `http://web.<release-namespace>.svc.cluster.local:<web.port>`. Set it only when web is served from somewhere else. Tower refuses to start without it ([ADR-0102](../../design/adrs/0102-signet-precedence-and-fallback-scope.md)). |
 | `web.config.internalJwtJwksUrl` | web verifies portcullis's tokens with this one tenant's keys, at `authstar.<tenant-domain>`, the domain you give your first tenant |
 | `dbConnectionString` users | the Database Job makes only the databases. Each service's user must already exist and own, or be granted all on, its database. |
 
@@ -613,7 +614,7 @@ portcullis:
             server:
               publicUrl: https://authstar.<tenant-domain>
             upstream:
-              base: http://web.authstar-platform.svc.cluster.local:3000
+              base: http://web.<release-namespace>.svc.cluster.local:3000
             auth:
               loginUrl: /oauth2/select
             providers: [<provider-name>]
@@ -636,7 +637,7 @@ portcullis:
 | `applications._admin` | the tenant's admin surface on `authstar.<tenant-domain>`, as tower writes it; it also serves the tenant's JWKS, which services verify portcullis's tokens with ([ADR-0086](../../design/adrs/0086-jwks-endpoint-for-internal-jwt-verification.md)) |
 | `applications.<app-slug>` | your application: the hosts portcullis answers for it, its public URL, where portcullis forwards its requests, and the providers its users may sign in with |
 
-tower writes the `_admin` application with web's upstream in the namespace `authstar-platform`, whatever namespace you installed into (`tower/src/routes/provisioning.ts`). Install into `authstar-platform`, the chart's default signet namespace, and the two agree ([I-0073](../../design/issues/I-0073-tower-hard-codes-the-admin-application-s-upstream-as-web-authstar-platform-so-a.md)).
+Tower writes the `_admin` application's `upstream.base` from `tower.config.provisioning.adminUpstreamBase`. Left unset, that is web in the release namespace, as the [values file](#the-values-file) says.
 
 Apply it with an upgrade, minting a fresh token first as [Upgrade](#upgrade) says. The upgrade merges these keys into what signet holds, so it keeps anything tower already wrote, and tower's key generations win over `identityHashKeyGenerations` here once signet holds them.
 
@@ -745,7 +746,6 @@ These are open on 2026-12-03, and an operator meets them on day one:
 | [I-0061](../../design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md) | portcullis does not restart after tower rotates a tenant's identity-hash key, so it keeps the old key until you restart it |
 | [I-0062](../../design/issues/I-0062-chronicle-and-portcullis-still-exit-their-containers-on-a-signet-restart-so-the.md) | chronicle and portcullis exit their containers on a signet restart, so a second restart soon after can leave a pod in back-off for minutes |
 | [I-0070](../../design/issues/I-0070-chart-0-1-0-s-default-images-for-portcullis-steward-web-and-the-hook-cannot-be.md) | chart 0.1.0's portcullis, steward, web, and hook images cannot be pulled |
-| [I-0073](../../design/issues/I-0073-tower-hard-codes-the-admin-application-s-upstream-as-web-authstar-platform-so-a.md) | in a release outside `authstar-platform`, the tenant's admin console on `authstar.<tenant-domain>` answers no page |
 
 [I-0046](../../design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md), tower crashing when Postgres drops its connection, is fixed.
 

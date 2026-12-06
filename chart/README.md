@@ -330,6 +330,7 @@ See [Database Job](#database-job-pre-install--pre-upgrade) for what it does.
 | `<service>.extraContainers` / `.extraVolumes` / `.extraVolumeMounts` | list | Empty by default. Rendered verbatim after the service's own container, after the SPIFFE volume, and after the SPIFFE mount of the service's own container. The CronJobs take none of them. |
 | `<service>.config` | map | This service's plain config, pushed via the hook's `PutServiceConfig` call. Mirrors what this service's own signet bundle should contain per its own stories. |
 | `<service>.secrets` | map | Same, for secret fields, pushed via the hook's `SyncBundle` call. |
+| `tower.config.provisioning.adminUpstreamBase` | string, optional | The upstream tower writes for each tenant's `_admin` application, the admin console web serves. Empty or unset, the hook's config fills it with the chart's web Service in the release namespace, `http://web.<release namespace>.svc.cluster.local:<web.port>`, leaving `.Values` as given. Set it when web is served from elsewhere. |
 
 ### `keep.pricingSync.*` and `herald.retentionPurge.*` -- the scheduled jobs
 
