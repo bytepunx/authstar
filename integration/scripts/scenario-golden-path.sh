@@ -511,6 +511,13 @@ UPGRADE_ROLE_APPLICATION="${UPGRADE_ROLE_APPLICATION:-chronicle}"
 # How long keep's reference cache may take to accept the role, and tower to
 # grant or revoke it, before the check fails.
 UPGRADE_ROLE_WAIT_SECONDS="${UPGRADE_ROLE_WAIT_SECONDS:-90}"
+# Stripe redelivers an event its endpoint answered with a 5xx; step 4c does
+# the same for a 500 (keep's per-call bound or whole-request deadline, I-0069):
+# at most this many more tries, this long apart, none begun once the window
+# since the first 500 has passed.
+STRIPE_REDELIVERY_TRIES="${STRIPE_REDELIVERY_TRIES:-3}"
+STRIPE_REDELIVERY_PAUSE_SECONDS="${STRIPE_REDELIVERY_PAUSE_SECONDS:-5}"
+STRIPE_REDELIVERY_WINDOW_SECONDS="${STRIPE_REDELIVERY_WINDOW_SECONDS:-60}"
 
 # web_page PATH prints the body of GET PATH through portcullis, then its HTTP
 # status on a line of its own.
@@ -827,12 +834,29 @@ import hashlib, json, os
 print(json.dumps({"id": "evt_" + hashlib.sha256(("completed:" + os.environ["CS"]).encode()).hexdigest()[:24], "object": "event", "type": "checkout.session.completed",
   "data": {"object": {"id": os.environ["CS"], "object": "checkout.session", "mode": "subscription",
     "customer": os.environ["CUS"], "subscription": os.environ["SUB"], "metadata": {"scope": os.environ["SCOPE"]}}}}, separators=(",", ":")))')"
+      # A 500 is redelivered, as Stripe does, with the same event, re-signed:
+      # keep records an event only once its handler succeeds, so a redelivery
+      # runs the handler again and completes a grant the failure cut off
+      # (I-0069). Every 500 is logged as a NOTE, so the stall stays visible.
+      # Any other answer, a 502 included, is not redelivered.
       completed_response="$(deliver_stripe_event "$completed_payload")"
       completed_status="$(echo "$completed_response" | tail -1)"
-      if [[ "$completed_status" == "200" ]] && ! grep -q '"duplicate"' <<<"$completed_response"; then
-        pass "checkout.session.completed for ${checkout_session} through portcullis's webhook route (signature verified, handled)"
+      completed_try=1
+      redelivery_deadline=$((SECONDS + STRIPE_REDELIVERY_WINDOW_SECONDS))
+      while [[ "$completed_status" == "500" ]] && ((completed_try <= STRIPE_REDELIVERY_TRIES)) && ((SECONDS < redelivery_deadline)); do
+        log "NOTE: checkout.session.completed try ${completed_try} answered HTTP 500: $(echo "$completed_response" | head -1); redelivering in ${STRIPE_REDELIVERY_PAUSE_SECONDS}s, as Stripe does"
+        sleep "$STRIPE_REDELIVERY_PAUSE_SECONDS"
+        completed_try=$((completed_try + 1))
+        completed_response="$(deliver_stripe_event "$completed_payload")"
+        completed_status="$(echo "$completed_response" | tail -1)"
+      done
+      # The first try's duplicate means an earlier run handled this session's
+      # event; a redelivery's means the handler the 500 abandoned finished and
+      # recorded it, so tower's role check below decides.
+      if [[ "$completed_status" == "200" ]] && { ((completed_try > 1)) || ! grep -q '"duplicate"' <<<"$completed_response"; }; then
+        pass "checkout.session.completed for ${checkout_session} through portcullis's webhook route (signature verified, handled on try ${completed_try})"
       else
-        fail "checkout.session.completed through portcullis (HTTP $completed_status): $(echo "$completed_response" | head -1)"
+        fail "checkout.session.completed through portcullis (HTTP $completed_status on try ${completed_try}): $(echo "$completed_response" | head -1)"
       fi
 
       # Keep recorded this run's subscription for the account: the widget
