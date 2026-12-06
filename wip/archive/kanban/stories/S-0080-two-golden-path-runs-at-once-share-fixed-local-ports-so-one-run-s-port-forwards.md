@@ -3,10 +3,10 @@ id: S-0080
 type: story
 nature: remediation
 title: Two golden-path runs at once share fixed local ports, so one run's port-forwards reach the other's namespace and it fails with 403s
-status: review
+status: done
 owner: bytepunx
 created: 2026-12-05T19:35:56Z
-updated: 2026-12-06T05:38:46Z
+updated: 2026-12-06T06:32:06Z
 transitions:
   - to: ready
     at: 2026-12-05T20:13:48Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-06T05:38:46Z
     by: agent-S-0080
+  - to: done
+    at: 2026-12-06T06:32:06Z
+    by: bytepunx
 tags: [integration]
 touches: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, scripts/golden-path-port-forward.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, integration/README.md, design/issues/I-0075-two-golden-path-runs-at-once-share-fixed-local-ports-so-one-run-s-port-forwards.md, design/issues/summary.md]
 agent:

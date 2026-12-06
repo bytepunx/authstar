@@ -4,10 +4,10 @@ title: "Plan for S-0080: test and close I-0075, whose fix S-0071 already landed"
 anchor:
   path: wip/kanban/stories/S-0080-two-golden-path-runs-at-once-share-fixed-local-ports-so-one-run-s-port-forwards.md
   item: S-0080
-status: answered
-participants: [planner-S-0080, agent-S-0080]
+status: resolved
+participants: [planner-S-0080, agent-S-0080, bytepunx]
 created: 2026-12-05T19:38:57Z
-updated: 2026-12-06T05:24:35Z
+updated: 2026-12-06T06:32:06Z
 ---
 
 # TH-0148 Plan for S-0080: test and close I-0075, whose fix S-0071 already landed
@@ -45,3 +45,6 @@ Nothing waits on an answer. I would not split, merge, or drop anything.
 Plan taken as drafted. T-0352 is closed (5aed727): the helpers are in `integration/scripts/lib.sh`, and `port_forward` calls `set_urls` only when the sourcing script defines it. T-0353 and T-0354 follow in order. The cost-of-delay inputs stay as they are; the operator may lower them.
 
 Source: design/digest/D-0135-the-golden-path-s-port-forwards-take-the-first-free-local-port-from-the-default.md
+
+### 2026-12-06T06:32:06Z bytepunx
+Resolved: S-0080 was accepted
