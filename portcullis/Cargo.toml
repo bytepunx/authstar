@@ -4,6 +4,7 @@ members = [
     "crates/authstar-config",
     "crates/authstar-middleware",
     "crates/authstar-proxy",
+    "crates/authstar-supervisor",
 ]
 
 [workspace.package]

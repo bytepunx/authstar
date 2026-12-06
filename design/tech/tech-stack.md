@@ -80,6 +80,14 @@ Per `claude.md`, follows the Rust reference implementation (`ref-proxy`) — its
   versions `authstar-middleware`'s tests use. tokio's `test-util` feature (S-0057) gives the
   relay's unit tests in `src/proxy/websocket.rs` a paused clock, so the idle-timeout tests over
   in-memory pipes wait no real time. It adds no package.
+- **Restart supervisor** (`crates/authstar-supervisor`, S-0084,
+  [ADR-0121](../adrs/0121-chronicle-and-portcullis-run-a-restart-supervisor-as-pid-1-too-so-neither.md)):
+  its `portcullis-supervisor` binary is the image's PID 1 and runs `/portcullis` as a child,
+  starting it again when it exits 75 for a signet restart. It uses tokio's `process`, `signal`,
+  and `sync`, `tracing`, `tracing-subscriber`, and `libc` 0.2 for `kill(2)`, since tokio's
+  `Child` sends no signal but SIGKILL; all were already in the lock, so it adds no package.
+  Alternatives considered: `nix`, a new package for one call; tini, which never starts a child
+  again.
 
 What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this doc closes):
 
