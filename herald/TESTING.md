@@ -6,7 +6,9 @@ together (`npm run test:all`). All three build `src/` to `dist/` first (`pretest
 even under `tsx` — so every tier runs against the same compiled artifact the real server would
 load, not a test-only path. Same convention tower's own pilot established; nothing new here.
 
-Current status: **102 tests passing** across 14 files — 76 behavior, 16 e2e, 10 integration. (An
+Current status, counted from the spec files after S-0081: **196 tests** across 28 files — 161
+behavior in 20 files, 16 e2e in 4, 19 integration in 4. The per-pass counts in the sections below
+are as each pass left them. (An
 earlier pass of this suite carried 3 `it.fails` tests in the Postgres integration file, documenting
 a then-confirmed upstream `consequent.find()` bug — that bug is now fixed upstream, see "Bugs found
 in previous passes, now fixed upstream" below; all tests in this suite are plain `it` again.)
@@ -735,3 +737,34 @@ check whether this is still an open issue.
 - `spec/behavior/restart-supervisor.spec.ts` (10) drives `superviseServer`
   (`src/lib/restart-supervisor.ts`) over fake children. The module and spec are copied from
   tower's, which [tower's TESTING.md](../tower/TESTING.md) describes under "Restart supervisor".
+
+## Postgres connection loss at boot (I-0057)
+
+- **The crash**: herald's consequent-postgres pool had no `'error'` listener and no timeouts, and
+  consequent caches a store adapter that failed to initialize, answering no instance for the life
+  of that consequent. When the shared Postgres dropped a connection while seeding created the
+  `template` store, `seedBuiltInTemplates` called `handle` into a null instance and herald exited
+  with `TypeError: Cannot read properties of null (reading 'actor')`, past golden-path step 5's
+  120 s restart wait.
+- **The fix**: `src/lib/pg-pool.ts`'s `createPgPool`, copied from tower's, logs a dropped connection
+  at `warn` and times out a dead one. `seedBuiltInTemplates` throws `TemplateStoreUnavailableError`
+  when the store answers no instance. `src/lib/boot-consequent.ts`'s `bootConsequent` builds fresh
+  adapters on the one pool and a fresh consequent for each attempt, and seeds again, 5 attempts over
+  15 s, before `server.ts` exits 1 with the last error.
+- **New tests**:
+  - `spec/behavior/pg-pool.spec.ts` (6): the pool's options and bounds, its pool and client
+    `'error'` listeners, and the 25 s cursor bound, copied from tower's.
+  - `spec/behavior/boot-consequent.spec.ts` (6): recovery on a later build with one seed, giving up
+    after the bound with the named error, a build that throws, and the delays.
+  - `spec/behavior/seed-templates.spec.ts` (2 of its 7): on a real consequent whose store creation
+    rejects, seeding throws the named error rather than a TypeError, and the same consequent fails
+    again because the failed adapter stays cached.
+  - `spec/integration/pg-connection-loss.integration.spec.ts` (5): tower's spec against herald's
+    pool, with `pg_terminate_backend` dropping idle, checked-out, and consequent-postgres
+    connections, and the query timeout.
+  - `spec/integration/boot-seed-pg-loss.integration.spec.ts` (3): the reproduction against a real
+    Postgres. An event trigger in the test's own database ends the backend that runs `CREATE TABLE`
+    of `template_snapshot`, so the drop lands on the template store's creation every time, with no
+    timing. One consequent then cannot seed, `handle` throws I-0057's TypeError, and it still fails
+    once the trigger is dropped; `bootConsequent` with `server.ts`'s factory boots on attempt 2 and
+    seeds `seed-invite-sent-v1` once, and a store that stays down ends in the named error.
