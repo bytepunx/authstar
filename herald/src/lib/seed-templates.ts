@@ -44,10 +44,28 @@ export const BUILT_IN_TEMPLATES: BuiltInTemplate[] = [
   },
 ]
 
+/** The template store could not be loaded, so a built-in template was neither read nor seeded. */
+export class TemplateStoreUnavailableError extends Error {
+  constructor(templateId: string) {
+    super(
+      `herald could not load the template store to seed built-in template "${templateId}": ` +
+      'consequent returned no instance, which it does when its actor store adapter failed to initialize ' +
+      '(I-0057); build a fresh consequent and seed again, and check that Postgres is reachable',
+    )
+    this.name = 'TemplateStoreUnavailableError'
+  }
+}
+
+/** Creates each built-in global-default template not yet seeded; throws TemplateStoreUnavailableError when the template store cannot be loaded. */
 export async function seedBuiltInTemplates(consequent: ConsequentApi, log: (msg: string) => void): Promise<void> {
   for (const builtIn of BUILT_IN_TEMPLATES) {
     const instance = await consequent.fetch('template', builtIn.templateId)
-    const state = instance?.state as { createdAt?: string } | undefined
+    // consequent answers an instance with empty state for an id never
+    // stored, and nothing at all when its store adapter failed to
+    // initialize (I-0057): calling `handle` then dispatches into a null
+    // instance and throws reading 'actor' of null.
+    if (!instance) throw new TemplateStoreUnavailableError(builtIn.templateId)
+    const state = instance.state as { createdAt?: string } | undefined
     if (state?.createdAt) continue // already seeded in an earlier boot -- idempotent, not re-created
 
     await consequent.handle(builtIn.templateId, 'template.create', {
