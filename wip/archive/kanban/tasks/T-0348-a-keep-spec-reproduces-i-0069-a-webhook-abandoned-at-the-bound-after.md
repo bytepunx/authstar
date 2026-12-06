@@ -3,16 +3,37 @@ id: T-0348
 type: task
 nature: remediation
 title: A keep spec reproduces I-0069, a webhook abandoned at the bound after subscription.create, and keep's chosen fix grants the plan's roles on redelivery
-status: backlog
+status: done
 parent: S-0076
 owner: bytepunx
 created: 2026-12-04T22:53:03Z
-updated: 2026-12-05T20:40:29Z
-transitions: []
+updated: 2026-12-06T07:33:06Z
+transitions:
+  - to: ready
+    at: 2026-12-06T07:28:36Z
+    by: agent-S-0076
+  - to: in-progress
+    at: 2026-12-06T07:28:36Z
+    by: agent-S-0076
+  - to: done
+    at: 2026-12-06T07:33:06Z
+    by: agent-S-0076
 stream: S-0076
 tags: [keep, billing, testing]
-touches: [keep/src/routes/webhooks.ts, keep/src/lib/bounded-handle.ts, keep/spec/behavior/webhook-partial-activation.spec.ts, keep/spec/behavior/webhook-hung-call.spec.ts, keep/src/actors/subscription_actor.ts]
+touches: [keep/src/routes/webhooks.ts, keep/spec/behavior/webhook-partial-activation.spec.ts, keep/src/actors/subscription_actor.ts]
 after: [T-0345]
+usage:
+  source: log
+  seconds: 270
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 45
+      output: 9293
+      cache_read: 4124755
+      cache_write: 83073
+      cost: 1.6513
 ---
 # T-0348 A keep spec reproduces I-0069, a webhook abandoned at the bound after subscription.create, and keep's chosen fix grants the plan's roles on redelivery
 

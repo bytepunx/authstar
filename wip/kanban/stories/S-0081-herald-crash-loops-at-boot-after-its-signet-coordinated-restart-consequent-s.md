@@ -3,11 +3,20 @@ id: S-0081
 type: story
 nature: remediation
 title: "Herald crash-loops at boot after its signet-coordinated restart: consequent's dispatch throws reading 'actor' of null in seedBuiltInTemplates, so golden-path step 5's restart wait times out"
-status: backlog
+status: review
 owner: bytepunx
 created: 2026-12-05T20:09:32Z
-updated: 2026-12-06T07:22:40Z
-transitions: []
+updated: 2026-12-06T07:55:55Z
+transitions:
+  - to: ready
+    at: 2026-12-06T07:23:25Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-12-06T07:23:30Z
+    by: agent-S-0081
+  - to: review
+    at: 2026-12-06T07:55:55Z
+    by: agent-S-0081
 tags: [herald]
 topics: [postgres, boot, restart]
 touches: [herald/src/lib/pg-pool.ts, herald/spec/behavior/pg-pool.spec.ts, herald/spec/integration/pg-connection-loss.integration.spec.ts, herald/package.json, herald/package-lock.json, herald/src/server.ts, herald/src/purge-retention.ts, herald/src/lib/seed-templates.ts, herald/src/lib/boot-consequent.ts, herald/spec/behavior/seed-templates.spec.ts, herald/spec/behavior/boot-consequent.spec.ts, herald/spec/integration/boot-seed-pg-loss.integration.spec.ts, herald/TESTING.md, design/tech/tech-stack.md, design/issues/I-0057-herald-crash-loops-at-boot-after-its-signet-coordinated-restart-consequent-s.md, design/issues/summary.md]
@@ -18,9 +27,21 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1956
+  priced_by: harness
+  turns:
+    - day: 2026-12-06
+      ceremony: 1
+      hand_edits: 1
+      work: 50
+  models:
+    - model: claude-opus-5-5
+      input: 230
+      output: 58092
+      cache_read: 17508419
+      cache_write: 286713
+      cost: 6.6909
   strategic:
     - kind: planner
       seconds: 24
@@ -33,15 +54,15 @@ usage:
           cache_write: 54081
           cost: 1.2556
     - kind: orchestrator
-      seconds: 9
+      seconds: 38
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 5
-          output: 23
-          cache_read: 220962
-          cache_write: 17804
-          cost: 0.2554
+          input: 27
+          output: 168
+          cache_read: 938383
+          cache_write: 98230
+          cost: 1.1085
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m
@@ -67,8 +88,8 @@ finalized:
 This story remediates [I-0057](../../../design/issues/I-0057-herald-crash-loops-at-boot-after-its-signet-coordinated-restart-consequent-s.md), "Herald crash-loops at boot after its signet-coordinated restart: consequent's dispatch throws reading 'actor' of null in seedBuiltInTemplates, so golden-path step 5's restart wait times out". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0057 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0057 is closed with `flai issue close I-0057 --reason` saying what fixed it
+- [x] The cause I-0057 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0057 is closed with `flai issue close I-0057 --reason` saying what fixed it
 
 ## Tasks
 - T-0374 Herald's pg pool logs a dropped connection instead of exiting, and times out a dead one

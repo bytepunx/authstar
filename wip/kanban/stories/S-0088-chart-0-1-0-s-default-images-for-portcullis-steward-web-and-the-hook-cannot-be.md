@@ -3,11 +3,14 @@ id: S-0088
 type: story
 nature: remediation
 title: Chart 0.1.0's default images for portcullis, steward, web, and the hook cannot be pulled from Docker Hub, so the published chart does not install
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:35Z
-updated: 2026-12-06T07:22:56Z
-transitions: []
+updated: 2026-12-06T07:23:53Z
+transitions:
+  - to: ready
+    at: 2026-12-06T07:23:53Z
+    by: bytepunx
 tags: [chart, release]
 topics: [release]
 touches: [chart/tools/aggregate-manifest.mjs, scripts/aggregate-manifest.test.sh, scripts/test.sh, system-flow.yaml, chart/README.md, scripts/chart-package.sh, scripts/chart-package.test.sh, ".github/workflows/release-chart.yml", design/system/release.md, docs/operators/install.md, design/issues/I-0070-chart-0-1-0-s-default-images-for-portcullis-steward-web-and-the-hook-cannot-be.md, design/issues/summary.md]

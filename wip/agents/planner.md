@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 156.2989
-accrued_seconds: 99731
-tasks_completed: 60
-last_run: 2026-12-05T20:16:10Z
+accrued_cost: 168.6968
+accrued_seconds: 100268
+tasks_completed: 67
+last_run: 2026-12-06T07:32:32Z
 ---
 
 # Planner activity
@@ -490,3 +490,59 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0088, T-0381, T-0384, T-0385, T-0386, T-0387
 - Seconds: 41
 - Cost: 1.0665 USD, estimated
+
+### 2026-12-06T07:25:20Z
+
+- Summary: S-0082 is planned as a follow-up that waits for S-0085, because it duplicates it. I created one task, T-0393, revisited no existing tasks, and opened thread TH-0161 recommending the two stories be merged.
+- Trigger: asked
+- Items: S-0082, T-0393
+- Seconds: 105
+- Cost: 6.2437 USD, estimated
+
+### 2026-12-06T07:25:42Z
+
+- Summary: Planned S-0093 and created tasks T-0392, T-0394 and T-0396, one per layer, each waiting on the one before. Set file touches, a forecast of 1h30m due 2026-12-06T16:44Z (raised from flai's 15m), a cost of delay of 75 USD/week and topic testing. Plan thread is TH-0162. I found no earlier thread with the operator's entry, so I planned it fresh and revisited no tasks.
+- Trigger: asked
+- Items: S-0093, T-0392, T-0394, T-0396
+- Seconds: 22
+- Cost: 1.3369 USD, estimated
+
+### 2026-12-06T07:26:17Z
+
+- Summary: I planned S-0092 and created tasks T-0398, T-0400, T-0402 and T-0406; it had no earlier tasks to revisit, and the plan is summarised on thread TH-0164. The fix keeps the in-progress limit within `kluster.agent_namespaces`: the deploy refusals stopped once that limit went from 4 to 2 on 2026-11-29, and a new check fails if it is raised again; S-0092 also has 7 file touches, a 45m forecast and a cost of delay of 60 USD/week.
+- Trigger: asked
+- Items: S-0092, T-0398, T-0400, T-0402, T-0406
+- Seconds: 35
+- Cost: 1.9692 USD, estimated
+
+### 2026-12-06T07:26:27Z
+
+- Summary: I planned S-0094 and opened plan thread TH-0165; I created tasks T-0395, T-0397 and T-0399 and revisited none, since the story had no tasks.
+- Trigger: asked
+- Items: S-0094, T-0395, T-0397, T-0399
+- Seconds: 10
+- Cost: 0.4902 USD, estimated
+
+### 2026-12-06T07:26:38Z
+
+- Summary: I enriched S-0095 and created tasks T-0407, T-0408 and T-0409 (no tasks to revisit), with no `asked` thread to plan from, and opened plan thread TH-0166 — S-0095 stays a backlog draft.
+- Trigger: asked
+- Items: S-0095, T-0407, T-0408
+- Seconds: 11
+- Cost: 0.3968 USD, estimated
+
+### 2026-12-06T07:31:54Z
+
+- Summary: S-0079 still has no tasks: the operator hasn't answered TH-0146, and the tasks depend on that answer. I found no operator entry on S-0079, I-0072 or TH-0146 since the last plan, although this run was started because the operator had written there.
+- Trigger: asked
+- Items: S-0079
+- Seconds: 316
+- Cost: 1.8941 USD, estimated
+
+### 2026-12-06T07:32:32Z
+
+- Summary: S-0089 still isn't planned: the operator has not answered TH-0150, and the tasks and forecast depend on that answer. I changed no items this run.
+- Trigger: asked
+- Items: S-0089
+- Seconds: 38
+- Cost: 0.0670 USD, estimated

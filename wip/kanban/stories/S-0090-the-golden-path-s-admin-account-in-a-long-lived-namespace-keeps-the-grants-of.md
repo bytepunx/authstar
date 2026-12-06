@@ -3,11 +3,14 @@ id: S-0090
 type: story
 nature: remediation
 title: The golden path's admin account in a long-lived namespace keeps the grants of its first login, so authstar's acme accounts held none and billing and analytics steps failed
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:36Z
-updated: 2026-12-06T07:23:02Z
-transitions: []
+updated: 2026-12-06T07:23:57Z
+transitions:
+  - to: ready
+    at: 2026-12-06T07:23:57Z
+    by: bytepunx
 tags: [integration]
 topics: [integration]
 touches: [integration/scripts/lib-admin-grants.sh, integration/scripts/scenario-golden-path.sh, integration/README.md, scripts/golden-path-admin-grants.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/issues/I-0076-the-golden-path-s-admin-account-in-a-long-lived-namespace-keeps-the-grants-of.md, design/issues/summary.md]

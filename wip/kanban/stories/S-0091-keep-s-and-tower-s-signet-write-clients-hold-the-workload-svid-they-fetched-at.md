@@ -3,11 +3,14 @@ id: S-0091
 type: story
 nature: remediation
 title: "Keep's and tower's signet write clients hold the workload SVID they fetched at startup, so after it expires every Stripe-config push or tenant-secret push fails with \"bad certificate\""
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:36Z
-updated: 2026-12-06T07:23:04Z
-transitions: []
+updated: 2026-12-06T07:23:59Z
+transitions:
+  - to: ready
+    at: 2026-12-06T07:23:59Z
+    by: bytepunx
 tags: [keep, tower, herald, signet]
 touches: [keep/src/lib/signet-stripe-config-store.ts, keep/spec/behavior/signet-stripe-config-store.spec.ts, keep/TESTING.md, tower/src/lib/signet-admin.ts, tower/spec/behavior/signet-admin.spec.ts, tower/TESTING.md, herald/src/lib/signet-admin.ts, herald/spec/behavior/signet-admin.spec.ts, herald/TESTING.md, design/system/overview.md, design/issues/I-0077-keep-s-and-tower-s-signet-write-clients-hold-the-workload-svid-they-fetched-at.md, design/issues/summary.md]
 agent:

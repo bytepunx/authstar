@@ -3,11 +3,14 @@ id: S-0086
 type: story
 nature: remediation
 title: "keep's slow-request-log spec fails under host load: a /fast request crosses its 50 ms threshold and is logged as slow"
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:34Z
-updated: 2026-12-06T07:22:51Z
-transitions: []
+updated: 2026-12-06T07:23:50Z
+transitions:
+  - to: ready
+    at: 2026-12-06T07:23:50Z
+    by: bytepunx
 tags: [keep, tests]
 topics: [testing]
 touches: [keep/spec/behavior/slow-request-log.spec.ts, design/issues/I-0066-keep-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md, design/issues/summary.md]

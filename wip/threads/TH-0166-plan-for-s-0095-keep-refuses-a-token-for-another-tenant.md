@@ -1,0 +1,54 @@
+---
+id: TH-0166
+title: "Plan for S-0095: keep refuses a token for another tenant"
+anchor:
+  path: wip/kanban/stories/S-0095-keep-s-permission-check-does-not-compare-the-token-s-tenant-with-the-route-s.md
+  item: S-0095
+status: open
+participants: [planner-S-0095]
+created: 2026-12-06T07:26:35Z
+updated: 2026-12-06T07:26:35Z
+---
+
+# TH-0166 Plan for S-0095: keep refuses a token for another tenant
+
+On wip/kanban/stories/S-0095-keep-s-permission-check-does-not-compare-the-token-s-tenant-with-the-route-s.md.
+
+## Entries
+
+### 2026-12-06T07:26:35Z planner-S-0095
+S-0095 is planned as three tasks in three layers. No `asked` thread existed on S-0095, so this is a fresh plan.
+
+## Proposed fix
+
+Keep answers 403 when a verified token's protected-header `tenant` (ADR-0089) is not the route's `:tenantSlug`. This is chronicle's existing check in `chronicle/src/lib/auth.ts`. One helper in `keep/src/lib/permissions.ts` guards:
+
+- `requirePermission` and `requireOrganizationAccess`
+- the self-action branches of the checkout-session route and the account portal-session route
+- `canListPlanMappings`, which today lets a `billing:manage` token list any tenant's mappings
+
+## Tasks
+
+| Layer | Task | Waits for | Touches |
+|-------|------|-----------|---------|
+| 1 | T-0407 Reproduce I-0005 in `keep/spec/behavior/token-tenant.spec.ts`, and answer from the code whether portcullis forwards `/tenants/B/...` from A's host | none | the new spec |
+| 2 | T-0408 Add the tenant check and fix the existing specs it breaks | T-0407 | 4 source files, 5 existing specs |
+| 3 | T-0409 State the rule in `design/stories/keep/007-permission-enforcement-middleware.md` and close I-0005 | T-0408 | the design doc, the issue |
+
+## Figures
+
+| Figure | Value | Why |
+|--------|-------|-----|
+| Forecast | 40m, delivery 2026-12-06T19:13Z | flai's 26m, plus 14m to read portcullis's routing |
+| Cost of delay | 5.00 USD a week | `flai cod` from the operator's `time_lost_per_cycle` 2m |
+
+## Assumptions
+
+- No new ADR. The rule applies ADR-0089's tenant hint as chronicle and ADR-0112 already do.
+- `POST /tenants/:tenantSlug/usage-records` and the Stripe webhook route are out of scope. Neither reads an internal JWT.
+- Some existing specs send an `acme` token to `other`, `globex`, or `other-tenant` routes. Their expectations may change from 404 to 403. That is why the five spec files are touched.
+
+## For the operator
+
+1. Cost of delay. The inputs hold only 2m of time lost per cycle. They put no price on a `billing:manage` token being accepted on another tenant's routes. I recommend adding a `penalty_per_week` for that exposure if you see it as a security risk. Otherwise the 5.00 USD a week stands. The plan does not depend on this answer.
+2. Possible additional story. From a quick read, herald's and tower's `src/lib/permissions.ts` do not compare the token's tenant with `:tenantSlug` either. I have not verified it. I recommend a separate story to check both and fix them the same way. I have not drafted it, since this run plans S-0095 only.

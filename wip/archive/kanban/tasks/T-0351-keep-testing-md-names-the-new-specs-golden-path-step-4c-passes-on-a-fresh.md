@@ -3,16 +3,37 @@ id: T-0351
 type: task
 nature: remediation
 title: keep/TESTING.md names the new specs, golden-path step 4c passes on a fresh kluster deploy of S-0076 and its rerun, and I-0069 is closed
-status: backlog
+status: done
 parent: S-0076
 owner: bytepunx
 created: 2026-12-04T22:53:17Z
-updated: 2026-12-04T22:53:17Z
-transitions: []
+updated: 2026-12-06T07:58:45Z
+transitions:
+  - to: ready
+    at: 2026-12-06T07:34:23Z
+    by: agent-S-0076
+  - to: in-progress
+    at: 2026-12-06T07:34:23Z
+    by: agent-S-0076
+  - to: done
+    at: 2026-12-06T07:58:45Z
+    by: agent-S-0076
 stream: S-0076
 tags: [keep, kluster, docs]
 touches: [keep/TESTING.md]
 after: [T-0348, T-0350]
+usage:
+  source: log
+  seconds: 1462
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 85
+      output: 17610
+      cache_read: 7815938
+      cache_write: 157413
+      cost: 3.129
 ---
 # T-0351 keep/TESTING.md names the new specs, golden-path step 4c passes on a fresh kluster deploy of S-0076 and its rerun, and I-0069 is closed
 

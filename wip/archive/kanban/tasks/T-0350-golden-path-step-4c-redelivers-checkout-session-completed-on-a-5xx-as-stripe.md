@@ -3,16 +3,37 @@ id: T-0350
 type: task
 nature: remediation
 title: Golden-path step 4c redelivers checkout.session.completed on a 5xx as Stripe does, and fails only when no redelivery grants tower the role
-status: backlog
+status: done
 parent: S-0076
 owner: bytepunx
 created: 2026-12-04T22:53:09Z
-updated: 2026-12-04T22:53:09Z
-transitions: []
+updated: 2026-12-06T07:33:10Z
+transitions:
+  - to: ready
+    at: 2026-12-06T07:28:36Z
+    by: agent-S-0076
+  - to: in-progress
+    at: 2026-12-06T07:28:36Z
+    by: agent-S-0076
+  - to: done
+    at: 2026-12-06T07:33:10Z
+    by: agent-S-0076
 stream: S-0076
 tags: [integration, testing, billing]
 touches: [integration/scripts/scenario-golden-path.sh]
 after: [T-0345]
+usage:
+  source: log
+  seconds: 274
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 23
+      output: 4750
+      cache_read: 2108424
+      cache_write: 42464
+      cost: 0.8441
 ---
 # T-0350 Golden-path step 4c redelivers checkout.session.completed on a 5xx as Stripe does, and fails only when no redelivery grants tower the role
 

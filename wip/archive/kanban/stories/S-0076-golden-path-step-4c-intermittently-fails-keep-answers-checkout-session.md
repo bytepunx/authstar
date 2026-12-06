@@ -3,10 +3,10 @@ id: S-0076
 type: story
 nature: remediation
 title: "Golden-path step 4c intermittently fails: keep answers checkout.session.completed with 500 \"consequent call timed out and was abandoned\", and tower never gets the plan role"
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-03T22:12:29Z
-updated: 2026-12-05T20:40:47Z
+updated: 2026-12-06T08:08:01Z
 transitions:
   - to: ready
     at: 2026-12-05T19:36:37Z
@@ -14,12 +14,19 @@ transitions:
   - to: in-progress
     at: 2026-12-05T20:36:30Z
     by: agent-S-0076
+  - to: review
+    at: 2026-12-06T08:00:08Z
+    by: agent-S-0076
+  - to: done
+    at: 2026-12-06T08:08:01Z
+    by: bytepunx
 blocked:
   - from: 2026-12-05T20:40:47Z
+    until: 2026-12-06T07:27:52Z
     reason: awaiting the operator on TH-0145
 tags: [keep, integration]
 topics: [keep, billing, node, testing, kluster, integration, docs]
-touches: [keep/src/routes/webhooks.ts, keep/src/lib/bounded-handle.ts, keep/spec/behavior/webhook-partial-activation.spec.ts, keep/spec/behavior/webhook-hung-call.spec.ts, keep/TESTING.md, design/stories/keep/002-stripe-webhook-handling.md, integration/scripts/scenario-golden-path.sh, keep/src/actors/subscription_actor.ts]
+touches: [keep/src/routes/webhooks.ts, keep/spec/behavior/webhook-partial-activation.spec.ts, keep/TESTING.md, design/stories/keep/002-stripe-webhook-handling.md, integration/scripts/scenario-golden-path.sh, keep/src/actors/subscription_actor.ts, design/issues/I-0069-golden-path-step-4c-intermittently-fails-keep-answers-checkout-session.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -27,19 +34,22 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 258
+  seconds: 2195
   priced_by: harness
   turns:
     - day: 2026-12-05
       ceremony: 2
       work: 20
+    - day: 2026-12-06
+      ceremony: 3
+      work: 53
   models:
     - model: claude-opus-5-5
-      input: 50
-      output: 13303
-      cache_read: 2747228
-      cache_write: 146397
-      cost: 1.9869
+      input: 226
+      output: 46580
+      cache_read: 20674056
+      cache_write: 416376
+      cost: 8.2766
   strategic:
     - kind: planner
       seconds: 9
@@ -52,15 +62,15 @@ usage:
           cache_write: 4425
           cost: 0.1352
     - kind: orchestrator
-      seconds: 56
+      seconds: 72
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 40
-          output: 312
-          cache_read: 1205662
-          cache_write: 181900
-          cost: 1.4785
+          input: 52
+          output: 416
+          cache_read: 1552650
+          cache_write: 244320
+          cost: 1.9166
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -86,8 +96,8 @@ finalized:
 This story remediates [I-0069](../../../design/issues/I-0069-golden-path-step-4c-intermittently-fails-keep-answers-checkout-session.md), "Golden-path step 4c intermittently fails: keep answers checkout.session.completed with 500 "consequent call timed out and was abandoned", and tower never gets the plan role". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0069 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0069 is closed with `flai issue close I-0069 --reason` saying what fixed it
+- [x] The cause I-0069 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0069 is closed with `flai issue close I-0069 --reason` saying what fixed it
 
 ## Tasks
 - T-0345 Name the call I-0069's webhook stalled on and choose how a grant lost to the bound is completed, proposed on a thread before building

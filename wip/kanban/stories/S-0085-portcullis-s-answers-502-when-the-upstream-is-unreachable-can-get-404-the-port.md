@@ -3,11 +3,14 @@ id: S-0085
 type: story
 nature: remediation
 title: "portcullis's answers_502_when_the_upstream_is_unreachable can get 404: the port it frees can be taken by a parallel test's server"
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:34Z
-updated: 2026-12-06T07:22:49Z
-transitions: []
+updated: 2026-12-06T07:23:49Z
+transitions:
+  - to: ready
+    at: 2026-12-06T07:23:49Z
+    by: bytepunx
 tags: [portcullis, testing]
 topics: [testing]
 touches: [portcullis/crates/authstar-proxy/tests/common/mod.rs, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/crates/authstar-proxy/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/webhook_tests.rs, portcullis/TESTING.md, design/issues/I-0065-portcullis-s-answers-502-when-the-upstream-is-unreachable-can-get-404-the-port.md, design/issues/summary.md]

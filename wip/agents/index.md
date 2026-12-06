@@ -1,18 +1,19 @@
 ---
 title: Active streams
-updated: 2026-12-06T07:23:04Z
+updated: 2026-12-06T08:08:01Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
-| [S-0076](S-0076.md) | Golden-path step 4c intermittently fails: keep answers checkout.session.completed with 500 "consequent call timed out and was abandoned", and tower never gets the plan role | in-progress | agent-S-0076 | 2026-12-05T20:40:38Z |
+| [S-0081](S-0081.md) | Herald crash-loops at boot after its signet-coordinated restart: consequent's dispatch throws reading 'actor' of null in seedBuiltInTemplates, so golden-path step 5's restart wait times out | review | agent-S-0081 | 2026-12-06T07:55:55Z |
+| [S-0083](S-0083.md) | Portcullis begins no signet-coordinated restart after tower's identity-hash rotation changes its bundle | in-progress | agent-S-0083 | 2026-12-06T08:03:23Z |
 
 ## Strategic agents
 
 | Agent | Activities | Cost | Seconds | Last run |
 |-------|------------|------|---------|----------|
-| [planner](planner.md) | 60 | 156.2989 USD | 99731 | 2026-12-05T20:16:10Z |
-| [orchestrator](orchestrator.md) | 843 | 263.1369 USD | 15647 | 2026-12-06T06:32:55Z |
+| [planner](planner.md) | 67 | 168.6968 USD | 100268 | 2026-12-06T07:32:32Z |
+| [orchestrator](orchestrator.md) | 859 | 268.6339 USD | 15945 | 2026-12-06T08:01:12Z |
 | [curator](curator.md) | 63 | 85.4134 USD | 10519 | 2026-12-06T06:33:32Z |

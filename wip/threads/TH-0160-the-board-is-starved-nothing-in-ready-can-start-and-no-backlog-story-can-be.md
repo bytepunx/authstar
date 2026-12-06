@@ -3,10 +3,10 @@ id: TH-0160
 title: "The board is starved: nothing in ready can start and no backlog story can be promoted"
 anchor:
   path: wip/kanban/board.md
-status: open
+status: resolved
 participants: [flai serve]
 created: 2026-12-06T05:54:06Z
-updated: 2026-12-06T05:54:06Z
+updated: 2026-12-06T07:37:48Z
 ---
 
 # TH-0160 The board is starved: nothing in ready can start and no backlog story can be promoted
@@ -39,3 +39,6 @@ Each backlog story, in the pull order, and the decision it waits on:
 - S-0094 A story's agent cannot write or remove a file under a .cargo folder in its worktree without an operator's approval: a draft; finalize it.
 - S-0095 Keep's permission check does not compare the token's tenant with the route's tenantSlug: a draft; finalize it.
 - S-0096 No test tier type-checks web or steward: scripts/test.sh runs vitest only, never svelte-check: a draft; finalize it.
+
+### 2026-12-06T07:37:48Z flai serve
+Resolved: Every in-progress lane is taken, so the board is no longer starved.

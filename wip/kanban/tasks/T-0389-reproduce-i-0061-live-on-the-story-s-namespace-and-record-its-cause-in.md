@@ -3,12 +3,18 @@ id: T-0389
 type: task
 nature: research
 title: Reproduce I-0061 live on the story's namespace and record its cause in portcullis/TESTING.md
-status: backlog
+status: in-progress
 parent: S-0083
 owner: bytepunx
 created: 2026-12-05T20:15:23Z
-updated: 2026-12-05T20:15:23Z
-transitions: []
+updated: 2026-12-06T08:03:26Z
+transitions:
+  - to: ready
+    at: 2026-12-06T08:03:26Z
+    by: agent-S-0083
+  - to: in-progress
+    at: 2026-12-06T08:03:26Z
+    by: agent-S-0083
 stream: S-0083
 tags: [portcullis, signet]
 touches: [portcullis/TESTING.md]

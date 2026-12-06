@@ -3,11 +3,17 @@ id: S-0083
 type: story
 nature: remediation
 title: Portcullis begins no signet-coordinated restart after tower's identity-hash rotation changes its bundle
-status: backlog
+status: in-progress
 owner: bytepunx
 created: 2026-12-05T20:09:33Z
-updated: 2026-12-06T07:22:45Z
-transitions: []
+updated: 2026-12-06T07:56:00Z
+transitions:
+  - to: ready
+    at: 2026-12-06T07:23:44Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-12-06T07:56:00Z
+    by: agent-S-0083
 tags: [portcullis, signet]
 topics: [signet, restart]
 touches: [portcullis/crates/authstar-config/src/client.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/README.md, docs/operators/install.md, design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md, design/issues/summary.md]
@@ -17,20 +23,31 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 445
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-06
+      work: 25
+  models:
+    - model: claude-opus-5-5
+      input: 70
+      output: 299
+      cache_read: 3858779
+      cache_write: 164701
+      cost: 1.5707
   strategic:
     - kind: orchestrator
-      seconds: 18
+      seconds: 22
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 12
-          output: 66
-          cache_read: 480680
-          cache_write: 62232
-          cost: 0.5802
+          input: 18
+          output: 106
+          cache_read: 593404
+          cache_write: 123783
+          cost: 0.7665
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m

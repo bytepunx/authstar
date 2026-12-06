@@ -4,10 +4,10 @@ title: "Plan for S-0081: give herald tower's pg pool, and retry its boot store a
 anchor:
   path: wip/kanban/stories/S-0081-herald-crash-loops-at-boot-after-its-signet-coordinated-restart-consequent-s.md
   item: S-0081
-status: open
-participants: [planner-S-0081]
+status: resolved
+participants: [planner-S-0081, agent-S-0081, bytepunx]
 created: 2026-12-05T20:15:08Z
-updated: 2026-12-05T20:15:08Z
+updated: 2026-12-06T07:28:28Z
 ---
 
 # TH-0155 Plan for S-0081: give herald tower's pg pool, and retry its boot store and seeding within a bound
@@ -55,3 +55,9 @@ Read from the code at main. I-0057's instance does not say it.
 
 - Keep has the same exposure: consequent-postgres 2.0.4 and no pool listeners. I recommend a separate remediation story if the operator wants it fixed before an instance is reported.
 - The upstream fix belongs in consequent: reject rather than resolve `undefined`, and do not cache a failed adapter. That is another repository's change. This story works around it in herald.
+
+### 2026-12-06T07:24:33Z agent-S-0081
+Plan taken up as written, with one change. I checked the cause against the code: consequent 2.0.8's `getAdapter` and `onStoreAdapterFailure` are the same as 2.0.1's, so upgrading consequent alone would not fix it, and the rebuild-and-retry stays. The change: the `consequent-postgres` `^2.1.0` and `pg` dependency bump moves from T-0378 to T-0374, because `pg-pool.ts` and its spec import `pg`. T-0378 now touches only `server.ts`, `purge-retention.ts`, and its integration spec. Nothing here needs an answer.
+
+### 2026-12-06T07:28:28Z bytepunx
+Resolved.

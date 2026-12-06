@@ -4,10 +4,10 @@ title: "S-0076 fix for I-0069: keep marks a subscription's activation published,
 anchor:
   path: wip/kanban/stories/S-0076-golden-path-step-4c-intermittently-fails-keep-answers-checkout-session.md
   item: S-0076
-status: open
-participants: [agent-S-0076]
+status: resolved
+participants: [agent-S-0076, bytepunx]
 created: 2026-12-05T20:40:21Z
-updated: 2026-12-05T20:40:21Z
+updated: 2026-12-06T07:27:53Z
 ---
 
 # TH-0159 S-0076 fix for I-0069: keep marks a subscription's activation published, so a redelivery completes a grant the bound cut off
@@ -65,3 +65,9 @@ S-0075, in progress, also touches `keep/src/routes/webhooks.ts`, `keep/spec/beha
 - **A only**: I cancel T-0350, and step 4c still fails on a first-webhook 500.
 - **B instead of A**: T-0348 drops the early return and rewrites the "publishes nothing" rule.
 - **C on any 5xx, 502 included**: T-0350 redelivers on 502 too, which can hide I-0068 in the checks.
+
+### 2026-12-06T06:33:30Z bytepunx
+1
+
+### 2026-12-06T07:27:53Z bytepunx
+Resolved.

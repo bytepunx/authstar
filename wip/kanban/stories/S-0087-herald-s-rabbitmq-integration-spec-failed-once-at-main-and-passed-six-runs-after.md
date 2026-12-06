@@ -3,11 +3,14 @@ id: S-0087
 type: story
 nature: improvement
 title: Herald's RabbitMQ integration spec failed once at main and passed six runs after
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:34Z
-updated: 2026-12-06T07:22:54Z
-transitions: []
+updated: 2026-12-06T07:23:52Z
+transitions:
+  - to: ready
+    at: 2026-12-06T07:23:52Z
+    by: bytepunx
 tags: []
 topics: [testing, integration, herald]
 touches: [herald/spec/integration/rabbitmq.integration.spec.ts, herald/spec/lib/rabbitmq-broker.ts, herald/spec/behavior/rabbitmq-broker.spec.ts, herald/vitest.config.ts, herald/TESTING.md, design/issues/I-0067-herald-s-rabbitmq-integration-spec-failed-once-at-main-and-passed-six-runs-after.md, design/issues/summary.md]

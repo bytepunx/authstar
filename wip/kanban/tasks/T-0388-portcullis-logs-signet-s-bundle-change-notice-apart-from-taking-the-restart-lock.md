@@ -3,15 +3,36 @@ id: T-0388
 type: task
 nature: remediation
 title: Portcullis logs signet's bundle-change notice apart from taking the restart lock
-status: backlog
+status: done
 parent: S-0083
 owner: bytepunx
 created: 2026-12-05T20:15:15Z
-updated: 2026-12-05T20:15:15Z
-transitions: []
+updated: 2026-12-06T08:03:23Z
+transitions:
+  - to: ready
+    at: 2026-12-06T07:57:50Z
+    by: agent-S-0083
+  - to: in-progress
+    at: 2026-12-06T07:57:50Z
+    by: agent-S-0083
+  - to: done
+    at: 2026-12-06T08:03:23Z
+    by: agent-S-0083
 stream: S-0083
 tags: [portcullis, signet]
-touches: [portcullis/crates/authstar-config/src/client.rs, portcullis/crates/authstar-proxy/src/main.rs]
+touches: [portcullis/crates/authstar-config/src/client.rs]
+usage:
+  source: log
+  seconds: 333
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 20
+      output: 57
+      cache_read: 1435841
+      cache_write: 29246
+      cost: 0.5719
 ---
 # T-0388 Portcullis logs signet's bundle-change notice apart from taking the restart lock
 
