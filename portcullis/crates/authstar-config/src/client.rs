@@ -1,21 +1,37 @@
 //! Thin wrapper over `signet-client`'s workload API, scoped to exactly what portcullis needs:
 //! dial once over SPIFFE mTLS, fetch the single-scope bundle, and later wait for the
 //! coordinated-restart handoff. See Story 001 and the `signet-client` crate's own README for the
-//! protocol this implements — this module adds no protocol logic of its own, just portcullis's
-//! bundle-shape decoding on top.
+//! protocol this implements.
+//!
+//! The restart wait is portcullis's own composition of signet's primitives rather than
+//! `signet_client::wait_for_restart`: it watches the bundle with its own loop, debounces, then
+//! calls `signet_client::acquire_lock`. It behaves as `wait_for_restart` does, but logs each
+//! stage (the change notice, the end of the debounce, and every time the watch stream ends), so
+//! a notice signet never delivered and a wait in the restart-lock queue no longer look the same
+//! in portcullis's log (I-0061). The open of the watch stream is raced against cancellation too.
 
+use std::future::Future;
 use std::time::Duration;
 
 use signet_client::signet::v1::secrets_service_client::SecretsServiceClient;
-use signet_client::signet::v1::GetServiceBundleRequest;
-use signet_client::{dial_workload, wait_for_restart, ClientError, Lock, RestartError};
+use signet_client::signet::v1::watch_service_bundle_response::EventType;
+use signet_client::signet::v1::{
+    GetServiceBundleRequest, WatchServiceBundleRequest, WatchServiceBundleResponse,
+};
+use signet_client::{acquire_lock, dial_workload, ClientError, Lock, RestartError};
 use tokio_util::sync::CancellationToken;
+use tonic::codec::Streaming;
 use tonic::transport::Channel;
 
 use crate::bundle::Bundle;
 use crate::env::BootstrapEnv;
 use crate::secrets::{RawSecrets, SecretsError};
 use crate::struct_json::struct_to_json;
+
+/// First wait before reopening a bundle watch that ended; doubled on each further end.
+const WATCH_BACKOFF_MIN: Duration = Duration::from_secs(1);
+/// Longest wait before reopening a bundle watch that ended.
+const WATCH_BACKOFF_MAX: Duration = Duration::from_secs(30);
 
 #[derive(Debug, thiserror::Error)]
 pub enum SignetError {
@@ -95,26 +111,411 @@ impl SignetSource {
         })
     }
 
-    /// Blocks until signet reports a bundle change AND this replica has acquired the
-    /// fleet-wide restart lock. Consumes `self` (matches `signet-client`'s own
-    /// `wait_for_restart` signature, which takes the gRPC client by value) — by design, per the
-    /// crate's own contract, this does *not* refetch the bundle; the caller's own graceful
-    /// shutdown + process exit is what hands off to a fresh process that fetches anew.
+    /// Blocks until signet reports a bundle change, the changes settle for `debounce`, AND this
+    /// replica has acquired the fleet-wide restart lock. Consumes `self`, as
+    /// `signet_client::acquire_lock` takes the gRPC client by value. It does *not* refetch the
+    /// bundle; the caller's own graceful shutdown + process exit is what hands off to a fresh
+    /// process that fetches anew.
+    ///
+    /// Fails with `RestartError::WatchStopped` when `cancel` fires before the first change, and
+    /// with `RestartError::Cancelled` when it fires during the debounce.
     pub async fn wait_for_restart(
         self,
         ttl: Duration,
         debounce: Duration,
         cancel: CancellationToken,
     ) -> Result<Lock, SignetError> {
-        let lock = wait_for_restart(
-            self.client,
-            self.namespace,
-            self.service,
-            ttl,
+        let mut opener = GrpcWatchOpener {
+            client: self.client.clone(),
+            namespace: self.namespace.clone(),
+            service: self.service.clone(),
+        };
+        wait_for_settled_change(
+            &mut opener,
+            &self.namespace,
+            &self.service,
             debounce,
-            cancel,
+            &cancel,
         )
         .await?;
+        let lock = acquire_lock(self.client, self.namespace, self.service, ttl).await?;
         Ok(lock)
+    }
+}
+
+/// One open `WatchServiceBundle` stream.
+trait WatchStream: Send {
+    /// The next event: `Ok(Some(true))` for a change, `Ok(Some(false))` for any other event,
+    /// `Ok(None)` when the stream ended cleanly, `Err` when it broke.
+    fn recv(&mut self) -> impl Future<Output = Result<Option<bool>, String>> + Send;
+}
+
+/// Opens a `WatchServiceBundle` stream for one namespace/service.
+trait WatchOpener: Send {
+    type Stream: WatchStream;
+
+    /// Opens a fresh stream, or says why it could not.
+    fn open(&mut self) -> impl Future<Output = Result<Self::Stream, String>> + Send;
+}
+
+/// The live gRPC-backed [`WatchOpener`].
+struct GrpcWatchOpener {
+    client: SecretsServiceClient<Channel>,
+    namespace: String,
+    service: String,
+}
+
+impl WatchOpener for GrpcWatchOpener {
+    type Stream = Streaming<WatchServiceBundleResponse>;
+
+    async fn open(&mut self) -> Result<Self::Stream, String> {
+        self.client
+            .watch_service_bundle(WatchServiceBundleRequest {
+                namespace: self.namespace.clone(),
+                service: self.service.clone(),
+            })
+            .await
+            .map(tonic::Response::into_inner)
+            .map_err(|status| status.to_string())
+    }
+}
+
+impl WatchStream for Streaming<WatchServiceBundleResponse> {
+    async fn recv(&mut self) -> Result<Option<bool>, String> {
+        self.message()
+            .await
+            .map(|event| event.map(|e| e.event_type == EventType::Changed as i32))
+            .map_err(|status| status.to_string())
+    }
+}
+
+/// Portcullis's bundle watch: keeps one stream open, reopening it with backoff whenever it
+/// ends, and logging each end.
+struct BundleWatch<'a, O: WatchOpener> {
+    opener: &'a mut O,
+    stream: Option<O::Stream>,
+    backoff: Duration,
+    namespace: &'a str,
+    service: &'a str,
+}
+
+impl<'a, O: WatchOpener> BundleWatch<'a, O> {
+    fn new(opener: &'a mut O, namespace: &'a str, service: &'a str) -> Self {
+        Self {
+            opener,
+            stream: None,
+            backoff: WATCH_BACKOFF_MIN,
+            namespace,
+            service,
+        }
+    }
+
+    /// Waits for the next change notice. Returns `false` once `cancel` fires.
+    async fn next_change(&mut self, cancel: &CancellationToken) -> bool {
+        loop {
+            let Some(stream) = self.stream.as_mut() else {
+                let opened = tokio::select! {
+                    () = cancel.cancelled() => return false,
+                    opened = self.opener.open() => opened,
+                };
+                match opened {
+                    Ok(stream) => self.stream = Some(stream),
+                    Err(err) => {
+                        if !self.ended_then_back_off(&err, cancel).await {
+                            return false;
+                        }
+                    }
+                }
+                continue;
+            };
+
+            let received = tokio::select! {
+                () = cancel.cancelled() => return false,
+                received = stream.recv() => received,
+            };
+            match received {
+                Ok(Some(changed)) => {
+                    self.backoff = WATCH_BACKOFF_MIN;
+                    if changed {
+                        return true;
+                    }
+                }
+                Ok(None) => {
+                    self.stream = None;
+                    if !self.ended_then_back_off("stream ended", cancel).await {
+                        return false;
+                    }
+                }
+                Err(err) => {
+                    self.stream = None;
+                    if !self.ended_then_back_off(&err, cancel).await {
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+
+    /// Logs that the watch ended, then waits out the backoff and doubles it. Returns `false`
+    /// when `cancel` fires during the wait.
+    async fn ended_then_back_off(&mut self, err: &str, cancel: &CancellationToken) -> bool {
+        tracing::warn!(
+            namespace = self.namespace,
+            service = self.service,
+            err,
+            backoff_ms = u64::try_from(self.backoff.as_millis()).unwrap_or(u64::MAX),
+            "signet bundle watch ended"
+        );
+        let waited = tokio::select! {
+            () = cancel.cancelled() => false,
+            () = tokio::time::sleep(self.backoff) => true,
+        };
+        self.backoff = (self.backoff * 2).min(WATCH_BACKOFF_MAX);
+        waited
+    }
+}
+
+/// Waits for the first bundle change, then for the changes to settle: each further change
+/// within `debounce` starts the debounce again. Zero `debounce` acts on the first change.
+async fn wait_for_settled_change<O: WatchOpener>(
+    opener: &mut O,
+    namespace: &str,
+    service: &str,
+    debounce: Duration,
+    cancel: &CancellationToken,
+) -> Result<(), RestartError> {
+    let mut watch = BundleWatch::new(opener, namespace, service);
+
+    if !watch.next_change(cancel).await {
+        return Err(RestartError::WatchStopped);
+    }
+    tracing::info!(namespace, service, "signet bundle change noticed");
+
+    if !debounce.is_zero() {
+        let sleep = tokio::time::sleep(debounce);
+        tokio::pin!(sleep);
+        loop {
+            tokio::select! {
+                changed = watch.next_change(cancel) => {
+                    if !changed {
+                        return Err(RestartError::Cancelled);
+                    }
+                    sleep.as_mut().reset(tokio::time::Instant::now() + debounce);
+                }
+                () = &mut sleep => break,
+            }
+        }
+    }
+
+    tracing::info!(namespace, service, "waiting for signet restart lock");
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::VecDeque;
+    use tokio::sync::mpsc;
+    use tokio::time::Instant;
+
+    const NS: &str = "authstar";
+    const SVC: &str = "portcullis";
+    const DEBOUNCE: Duration = Duration::from_secs(5);
+
+    /// A scripted stream: each item sent is the next `recv`; dropping the sender ends it cleanly.
+    struct FakeStream(mpsc::UnboundedReceiver<Result<bool, String>>);
+
+    impl WatchStream for FakeStream {
+        async fn recv(&mut self) -> Result<Option<bool>, String> {
+            match self.0.recv().await {
+                Some(Ok(changed)) => Ok(Some(changed)),
+                Some(Err(err)) => Err(err),
+                None => Ok(None),
+            }
+        }
+    }
+
+    fn fake_stream() -> (mpsc::UnboundedSender<Result<bool, String>>, FakeStream) {
+        let (tx, rx) = mpsc::unbounded_channel();
+        (tx, FakeStream(rx))
+    }
+
+    /// Answers each open with the next scripted result; once they run out, every open hangs.
+    #[derive(Default)]
+    struct FakeOpener {
+        script: VecDeque<Result<FakeStream, String>>,
+        opens: usize,
+    }
+
+    impl WatchOpener for FakeOpener {
+        type Stream = FakeStream;
+
+        async fn open(&mut self) -> Result<FakeStream, String> {
+            self.opens += 1;
+            match self.script.pop_front() {
+                Some(result) => result,
+                None => std::future::pending().await,
+            }
+        }
+    }
+
+    fn opener(script: Vec<Result<FakeStream, String>>) -> FakeOpener {
+        FakeOpener {
+            script: script.into(),
+            opens: 0,
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn settles_one_debounce_after_the_first_change() {
+        let (tx, stream) = fake_stream();
+        let mut opener = opener(vec![Ok(stream)]);
+        tx.send(Ok(true)).unwrap();
+        let cancel = CancellationToken::new();
+        let start = Instant::now();
+
+        wait_for_settled_change(&mut opener, NS, SVC, DEBOUNCE, &cancel)
+            .await
+            .unwrap();
+
+        assert_eq!(start.elapsed().as_secs(), 5);
+        drop(tx);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_later_change_restarts_the_debounce() {
+        let (tx, stream) = fake_stream();
+        let mut opener = opener(vec![Ok(stream)]);
+        tx.send(Ok(true)).unwrap();
+        let feeder = tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(3)).await;
+            tx.send(Ok(true)).unwrap();
+            tx
+        });
+        let cancel = CancellationToken::new();
+        let start = Instant::now();
+
+        wait_for_settled_change(&mut opener, NS, SVC, DEBOUNCE, &cancel)
+            .await
+            .unwrap();
+
+        assert_eq!(start.elapsed().as_secs(), 8, "3 s to the second change, then 5 s");
+        drop(feeder.await.unwrap());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_event_that_is_not_a_change_is_ignored() {
+        let (tx, stream) = fake_stream();
+        let mut opener = opener(vec![Ok(stream)]);
+        tx.send(Ok(false)).unwrap();
+        let feeder = tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(2)).await;
+            tx.send(Ok(true)).unwrap();
+            tx
+        });
+        let cancel = CancellationToken::new();
+        let start = Instant::now();
+
+        wait_for_settled_change(&mut opener, NS, SVC, Duration::ZERO, &cancel)
+            .await
+            .unwrap();
+
+        assert_eq!(start.elapsed().as_secs(), 2);
+        drop(feeder.await.unwrap());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn cancel_during_the_debounce_is_cancelled() {
+        let (tx, stream) = fake_stream();
+        let mut opener = opener(vec![Ok(stream)]);
+        tx.send(Ok(true)).unwrap();
+        let cancel = CancellationToken::new();
+        let canceller = cancel.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(2)).await;
+            canceller.cancel();
+        });
+        let start = Instant::now();
+
+        let result = wait_for_settled_change(&mut opener, NS, SVC, DEBOUNCE, &cancel).await;
+
+        assert!(matches!(result, Err(RestartError::Cancelled)), "{result:?}");
+        assert_eq!(start.elapsed().as_secs(), 2);
+        drop(tx);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn cancel_during_a_hung_open_stops_the_watch() {
+        let mut opener = FakeOpener::default();
+        let cancel = CancellationToken::new();
+        let canceller = cancel.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            canceller.cancel();
+        });
+        let start = Instant::now();
+
+        let result = wait_for_settled_change(&mut opener, NS, SVC, DEBOUNCE, &cancel).await;
+
+        assert!(matches!(result, Err(RestartError::WatchStopped)), "{result:?}");
+        assert_eq!(start.elapsed().as_secs(), 1);
+        assert_eq!(opener.opens, 1);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_broken_stream_is_reopened_after_the_backoff() {
+        let (broken_tx, broken) = fake_stream();
+        broken_tx.send(Err("transport error".to_string())).unwrap();
+        let (tx, stream) = fake_stream();
+        tx.send(Ok(true)).unwrap();
+        let mut opener = opener(vec![Ok(broken), Ok(stream)]);
+        let cancel = CancellationToken::new();
+        let start = Instant::now();
+
+        wait_for_settled_change(&mut opener, NS, SVC, Duration::ZERO, &cancel)
+            .await
+            .unwrap();
+
+        assert_eq!(opener.opens, 2);
+        assert_eq!(start.elapsed().as_secs(), 1, "one 1 s backoff");
+        drop((broken_tx, tx));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_cleanly_ended_stream_is_reopened() {
+        let (ended_tx, ended) = fake_stream();
+        drop(ended_tx);
+        let (tx, stream) = fake_stream();
+        tx.send(Ok(true)).unwrap();
+        let mut opener = opener(vec![Ok(ended), Ok(stream)]);
+        let cancel = CancellationToken::new();
+
+        wait_for_settled_change(&mut opener, NS, SVC, Duration::ZERO, &cancel)
+            .await
+            .unwrap();
+
+        assert_eq!(opener.opens, 2);
+        drop(tx);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn failed_opens_back_off_doubling() {
+        let (tx, stream) = fake_stream();
+        tx.send(Ok(true)).unwrap();
+        let mut opener = opener(vec![
+            Err("unavailable".to_string()),
+            Err("unavailable".to_string()),
+            Ok(stream),
+        ]);
+        let cancel = CancellationToken::new();
+        let start = Instant::now();
+
+        wait_for_settled_change(&mut opener, NS, SVC, Duration::ZERO, &cancel)
+            .await
+            .unwrap();
+
+        assert_eq!(opener.opens, 3);
+        assert_eq!(start.elapsed().as_secs(), 3, "1 s, then 2 s");
+        drop(tx);
     }
 }
