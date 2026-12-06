@@ -6,7 +6,7 @@ title: Portcullis begins no signet-coordinated restart after tower's identity-ha
 status: backlog
 owner: bytepunx
 created: 2026-12-05T20:09:33Z
-updated: 2026-12-06T06:32:06Z
+updated: 2026-12-06T07:22:45Z
 transitions: []
 tags: [portcullis, signet]
 topics: [signet, restart]
@@ -31,7 +31,6 @@ usage:
           cache_read: 480680
           cache_write: 62232
           cost: 0.5802
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m
@@ -46,6 +45,9 @@ forecast:
   basis: "Its own forecast of 1h; 4th in the pull order with an in-progress limit of 2, behind S-0076, S-0079, S-0081 and S-0082."
   by: flai
   at: 2026-12-06T06:32:06Z
+finalized:
+  by: bytepunx
+  at: 2026-12-06T07:22:45Z
 ---
 # S-0083 Portcullis begins no signet-coordinated restart after tower's identity-hash rotation changes its bundle
 
