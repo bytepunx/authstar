@@ -357,11 +357,15 @@ async function onSubscriptionActivated(app: FastifyInstance, tenant: string, sub
     await handle(app, trial.id, 'trial.convert', {})
   }
 
-  // A subscription keep already records was activated before, by another
-  // event with its own id: `customer.subscription.created` and
-  // `checkout.session.completed` both arrive for one subscription. Its
-  // conversion and grants went out then, so this activation publishes nothing.
-  if (alreadyExists) return
+  // A subscription keep already records was activated before: by another
+  // event with its own id, as `customer.subscription.created` and
+  // `checkout.session.completed` both arrive for one subscription, or by an
+  // earlier delivery of this event that failed part-way. Its conversion and
+  // grants are published again only while its `activationPending` mark is
+  // set, so a delivery cut off after `subscription.create` is completed by
+  // the next one (I-0069). A record from before the mark has none, and a
+  // degraded subscription is not granted again by a late activation.
+  if (alreadyExists && !(alreadyExists.activationPending === true && entitlementOf(alreadyExists) === 'granted')) return
 
   const sequence = await nextSequence(app, tenant, scope)
   const roles = (mapping?.roles ?? []).map((role) => ({ name: role.role, scope: role.application }))
@@ -373,6 +377,11 @@ async function onSubscriptionActivated(app: FastifyInstance, tenant: string, sub
     await publishApiKeyLimitIfSet(app, tenant, scope, mapping.apiKeyLimit)
     await publishApiKeyRateLimitIfSet(app, tenant, scope, mapping.apiKeyRateLimit)
   }
+
+  // Recorded after the publishes, so a failure before here leaves the mark
+  // set and a redelivery publishes again; tower's grants are set operations,
+  // so a repeat is harmless (ADR 0031).
+  await handle(app, sub.id, 'subscription.recordActivation', {})
 }
 
 // A status-only update, with no change of price, writes the status Stripe
@@ -604,7 +613,8 @@ async function handleStripeEvent(app: FastifyInstance, tenant: string, event: St
       // `customer.subscription.created` as the paired trigger for this same
       // action -- when both arrive for one subscription (the common
       // real-world case), the second call records nothing and publishes
-      // nothing, via `onSubscriptionActivated`'s own existence check.
+      // nothing once the first has cleared the subscription's
+      // `activationPending` mark (`onSubscriptionActivated`).
       atStep('stripe.getSubscription')
       const sub = await client.getSubscription(session.subscription)
       await onSubscriptionActivated(app, tenant, { ...sub, metadata: (session.metadata as Record<string, string> | undefined) ?? sub.metadata })

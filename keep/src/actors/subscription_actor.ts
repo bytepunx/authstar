@@ -39,6 +39,10 @@ export interface SubscriptionState {
   // it (ISO 8601), until an invoice is paid; null when none is failing.
   lastFailedAttempt: number | null
   nextPaymentAttempt: string | null
+  // True from `subscription.created` until activation's `converted-to-paid`
+  // and grants are published and recorded (I-0069). Unset on a record whose
+  // events predate it, which counts as published.
+  activationPending?: boolean
   createdAt: string
 }
 
@@ -85,6 +89,8 @@ function create(_subscription: SubscriptionState, command: CreateCommand) {
     currentPeriodEnd: command.currentPeriodEnd,
     // Activation grants the plan's roles (ADR 0107).
     entitlement: 'granted',
+    // Its grants are not yet published; `recordActivation` clears this (I-0069).
+    activationPending: true,
   }
 }
 
@@ -117,7 +123,11 @@ function restore(_subscription: SubscriptionState) {
   return { type: 'subscription.restored' }
 }
 
-function created(subscription: SubscriptionState, event: CreateCommand & { entitlement?: SubscriptionEntitlement }) {
+function recordActivation(_subscription: SubscriptionState) {
+  return { type: 'subscription.activationRecorded' }
+}
+
+function created(subscription: SubscriptionState, event: CreateCommand & { entitlement?: SubscriptionEntitlement, activationPending?: boolean }) {
   subscription.stripeSubscriptionId = event.stripeSubscriptionId
   subscription.tenant = event.tenant
   subscription.scope = event.scope
@@ -125,6 +135,7 @@ function created(subscription: SubscriptionState, event: CreateCommand & { entit
   subscription.status = event.status
   subscription.currentPeriodEnd = event.currentPeriodEnd
   if (event.entitlement) subscription.entitlement = event.entitlement
+  if (event.activationPending) subscription.activationPending = true
   subscription.createdAt = new Date(0).toISOString() // replaced by consequent's own event timestamp on read
 }
 
@@ -150,6 +161,10 @@ function degraded(subscription: SubscriptionState) {
 
 function restored(subscription: SubscriptionState) {
   subscription.entitlement = 'granted'
+}
+
+function activationRecorded(subscription: SubscriptionState) {
+  subscription.activationPending = false
 }
 
 export default function subscriptionActor() {
@@ -178,6 +193,7 @@ export default function subscriptionActor() {
       recordPayment,
       degrade,
       restore,
+      recordActivation,
     },
     events: {
       created,
@@ -186,6 +202,7 @@ export default function subscriptionActor() {
       paid,
       degraded,
       restored,
+      activationRecorded,
     },
   }
 }
