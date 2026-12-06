@@ -2,7 +2,8 @@
 # Shared helpers for the golden path (scenario-golden-path.sh), which sources
 # this file, and for scripts/kluster-deploy.sh, which sources it for
 # restart_mark and wait_for_signet_restart. scripts/harness-config.test.mjs
-# tests its step and trap_step_failure.
+# tests its step and trap_step_failure, and
+# scripts/golden-path-port-forward.test.sh its port-forward helpers.
 # shellcheck disable=SC2034 # its constants are read by the scripts that source it
 set -euo pipefail
 
@@ -61,6 +62,98 @@ kube() {
   else
     kubectl "$@"
   fi
+}
+
+# The golden path's port-forwards. Two runs at once, the operator's into
+# authstar and flai's checks into a story's namespace, would otherwise share
+# the default local ports, and the second run's probes would reach the first
+# run's services in another namespace, which answer its tokens with 403s
+# (I-0075). scripts/golden-path-port-forward.test.sh tests these helpers.
+# port_forward disowns each kubectl, so `jobs -p` no longer lists them: their
+# PIDs are kept in PF_PIDS for the caller's EXIT trap to stop, and PF_NAMES
+# holds each one's service, at the same index, for refresh_port_forward.
+PF_PIDS=()
+PF_NAMES=()
+
+# port_open reports whether a local port answers, with bash's own /dev/tcp, not
+# nc, which not every host has. The connect is bounded: on a WSL2 host with
+# mirrored networking a closed loopback port drops the SYN rather than
+# refusing it, so an unbounded connect waits out the kernel's SYN retries,
+# about two minutes, each time.
+port_open() {
+  timeout 2 bash -c "exec 3<>/dev/tcp/127.0.0.1/$1" 2>/dev/null
+}
+
+# port_free reports whether nothing listens on a local port: it binds it and
+# lets it go.
+port_free() {
+  python3 -I -c 'import socket, sys; socket.socket().bind(("127.0.0.1", int(sys.argv[1])))' "$1" 2>/dev/null
+}
+
+# port_forward <svc> <port_var> <remote_port> [namespace] runs kubectl
+# port-forward on KLUSTER_KUBE_CONTEXT when it is set, as kube does, on the
+# first free local port from the one the variable named by port_var holds. It
+# writes the port it took back to that variable, calls set_urls when the
+# sourcing script defines it, and waits for kubectl to say it forwards from
+# that port. It waits for kubectl's own line, not for the port to answer,
+# since another process may answer on it. It stops at once, with kubectl's own
+# output, when kubectl exits: a wrong context or a service with no ready pod
+# ends kubectl. kubectl's output goes to $WORKDIR/pf-<svc>.log; the caller
+# sets WORKDIR. The namespace defaults to AUTHSTAR_NAMESPACE.
+port_forward() {
+  local svc="$1" port_var="$2" remote_port="$3" namespace="${4:-$AUTHSTAR_NAMESPACE}" pid local_port tries=0
+  local_port="${!port_var}"
+  until port_free "$local_port"; do
+    (( ++tries <= 50 )) || die "no free local port for $svc from ${!port_var} to ${local_port}"
+    local_port=$((local_port + 1))
+  done
+  if [[ "$local_port" != "${!port_var}" ]]; then
+    log "local port ${!port_var} is in use; port-forward to $svc on ${local_port}"
+    printf -v "$port_var" '%s' "$local_port"
+  fi
+  if declare -F set_urls >/dev/null; then
+    set_urls
+  fi
+  : >"$WORKDIR/pf-${svc}.log"
+  # kubectl itself, not kube: a shell function in the background is a
+  # subshell, $! would be its PID, and the EXIT trap's kill would leave kubectl
+  # running, holding the port, after the run.
+  kubectl ${KLUSTER_KUBE_CONTEXT:+--context "$KLUSTER_KUBE_CONTEXT"} \
+    port-forward -n "$namespace" "svc/$svc" "${local_port}:${remote_port}" \
+    >>"$WORKDIR/pf-${svc}.log" 2>&1 &
+  pid="$!"
+  PF_PIDS+=("$pid")
+  PF_NAMES+=("$svc")
+  disown
+  for _ in $(seq 1 20); do
+    grep -q "^Forwarding from 127.0.0.1:${local_port} " "$WORKDIR/pf-${svc}.log" && kill -0 "$pid" 2>/dev/null && return 0
+    if ! kill -0 "$pid" 2>/dev/null; then
+      log "kubectl port-forward to $namespace/svc/$svc exited: $(tail -5 "$WORKDIR/pf-${svc}.log" 2>/dev/null | tr '\n' ' ')"
+      die "port-forward to $svc:$remote_port ended before it forwarded from local port ${local_port}"
+    fi
+    sleep 0.5
+  done
+  log "kubectl port-forward to $namespace/svc/$svc: $(tail -5 "$WORKDIR/pf-${svc}.log" 2>/dev/null | tr '\n' ' ')"
+  die "port-forward to $svc:$remote_port never forwarded from local port ${local_port}"
+}
+
+# refresh_port_forward <svc> <port_var> <remote_port> [namespace] starts the
+# port-forward to a service again when its kubectl has exited or its local
+# port no longer answers. A signet-coordinated restart restarts the container
+# in place, and kubectl port-forward may exit on a connection the restart
+# refused.
+refresh_port_forward() {
+  local svc="$1" port_var="$2" remote_port="$3" namespace="${4:-$AUTHSTAR_NAMESPACE}" i pid=""
+  for i in "${!PF_NAMES[@]}"; do
+    [[ "${PF_NAMES[$i]}" == "$svc" ]] && pid="${PF_PIDS[$i]}"
+  done
+  if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null \
+    && port_open "${!port_var}"; then
+    return 0
+  fi
+  log "port-forward to $svc is gone after its restart; starting it again"
+  [[ -z "$pid" ]] || kill "$pid" 2>/dev/null || true
+  port_forward "$svc" "$port_var" "$remote_port" "$namespace"
 }
 
 # restart_mark prints a marker of a deployment's pods: each pod's name and its
