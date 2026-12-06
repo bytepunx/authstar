@@ -36,10 +36,19 @@ cargo clippy --workspace --all-targets -- -D warnings
 
 **Test counts, all green** (as `cargo test --workspace -- --list` lists them):
 `authstar-config` 27 unit + 3 real-transport mTLS integration tests; `authstar-middleware` 88
-unit + 78 integration tests; `authstar-proxy` 11 unit + 37 integration tests
-(`integration_tests.rs` 9, `me_tests.rs` 6, `webhook_tests.rs` 6, `websocket_tests.rs` 16).
-**244 tests total.** Clean `cargo build --workspace` and clean `cargo clippy --workspace
---all-targets -- -D warnings` (zero warnings, not just zero errors).
+unit + 78 integration tests; `authstar-proxy` 11 unit + 39 integration tests
+(`integration_tests.rs` 9, `me_tests.rs` 6, `refused_upstream_tests.rs` 2, `webhook_tests.rs` 6,
+`websocket_tests.rs` 16). **246 tests total.** Clean `cargo build --workspace` and clean `cargo
+clippy --workspace --all-targets -- -D warnings` (zero warnings, not just zero errors).
+
+**Unreachable upstreams.** A test that needs an upstream that refuses connections takes it from
+`common::refused_upstream()` in `crates/authstar-proxy/tests/common/mod.rs`, never from a port it
+binds and frees: a parallel test's server, or wiremock's `MockServer`, can be given a freed port
+and answer, as it once answered 404 where 502 was expected (I-0065). The helper's socket is bound
+but never listens, so its port stays taken while the returned guard lives and a connect to it is
+refused at once, which the proxy answers with 502 rather than a 504 timeout. Its guarantee is
+tested in `refused_upstream_tests.rs`. `answers_502_when_the_upstream_is_unreachable`,
+`upstream_unavailable_returns_502`, and `keep_unreachable_is_502` use it.
 
 ---
 

@@ -2,12 +2,12 @@
 id: I-0065
 title: "portcullis's answers_502_when_the_upstream_is_unreachable can get 404: the port it frees can be taken by a parallel test's server"
 class: defect
-status: open
+status: closed
 count: 1
 cost: 10m
 first_reported: 2026-12-02T17:30:52Z
 last_reported: 2026-12-02T17:30:52Z
-updated: 2026-12-05T20:09:34Z
+updated: 2026-12-06T09:25:31Z
 ---
 
 # I-0065 portcullis's answers_502_when_the_upstream_is_unreachable can get 404: the port it frees can be taken by a parallel test's server
@@ -24,3 +24,4 @@ S-0054's close-out at 28c63e1 stopped at the portcullis tier: crates/authstar-pr
 ## Remediation
 
 Story S-0085 remediates this issue, created from it at 2026-12-05T20:09:34Z.
+Closed 2026-12-06T09:25:31Z: Fixed by S-0085: portcullis's three unreachable-upstream tests (answers_502_when_the_upstream_is_unreachable, upstream_unavailable_returns_502, keep_unreachable_is_502) take their upstream from common::refused_upstream() in crates/authstar-proxy/tests/common/mod.rs, a socket bound but never listening, so its port stays taken while the test runs and a connect to it is refused. No parallel test's server can be given the port any more; refused_upstream_tests.rs tests that guarantee.
