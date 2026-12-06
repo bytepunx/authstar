@@ -424,6 +424,10 @@ tower:
   extraContainers: []
   extraVolumes: []
   extraVolumeMounts: []
+  # provisioning.adminUpstreamBase, the upstream tower writes for each tenant's
+  # _admin application, is filled by the hook's ConfigMap when left unset:
+  # http://web.<release namespace>.svc.cluster.local:<web.port>, the chart's
+  # own web Service. Set it here when web is served from elsewhere.
   config: {}
   secrets: {}
 

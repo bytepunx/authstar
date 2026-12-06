@@ -430,7 +430,29 @@ check_hook_inputs() {
   done
 }
 
+# check_admin_upstream: tower's hook config names web's Service in the release
+# namespace as provisioning.adminUpstreamBase when the values leave it unset,
+# in any namespace (I-0073), with web's port; a value set in tower.config is
+# kept, and the rest of tower's provisioning block with it.
+check_admin_upstream() {
+  helm template authstar chart --namespace other-ns --show-only templates/hook-configmap.yaml >"$tmp/admin-ns.yaml"
+  grep -q '"tower":{"config":{"provisioning":{"adminUpstreamBase":"http://web.other-ns.svc.cluster.local:3000"}}' "$tmp/admin-ns.yaml" ||
+    fail "in namespace other-ns, tower's hook config does not name web in other-ns as provisioning.adminUpstreamBase"
+  render "$tmp/admin-port.yaml" --show-only templates/hook-configmap.yaml --set web.port=4000
+  grep -q '"adminUpstreamBase":"http://web.authstar-platform.svc.cluster.local:4000"' "$tmp/admin-port.yaml" ||
+    fail "tower's default provisioning.adminUpstreamBase does not take web.port"
+  render "$tmp/admin-set.yaml" --show-only templates/hook-configmap.yaml \
+    --set tower.config.provisioning.adminUpstreamBase=http://web.elsewhere.example:8080 \
+    --set tower.config.provisioning.selfServiceEnabled=true
+  grep -q '"tower":{"config":{"provisioning":{"adminUpstreamBase":"http://web.elsewhere.example:8080","selfServiceEnabled":true}}' "$tmp/admin-set.yaml" ||
+    fail "a provisioning.adminUpstreamBase set in tower.config is not kept as given"
+  render "$tmp/admin-merge.yaml" --show-only templates/hook-configmap.yaml --set tower.config.provisioning.selfServiceEnabled=true
+  grep -q '"tower":{"config":{"provisioning":{"adminUpstreamBase":"http://web.authstar-platform.svc.cluster.local:3000","selfServiceEnabled":true}}' "$tmp/admin-merge.yaml" ||
+    fail "the default provisioning.adminUpstreamBase drops the rest of tower's provisioning config"
+}
+
 check_baseline
+check_admin_upstream
 check_old_values
 check_override
 check_required

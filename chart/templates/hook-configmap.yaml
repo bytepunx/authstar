@@ -26,7 +26,17 @@ data:
     {{- $result := dict }}
     {{- range $name := list "chronicle" "herald" "keep" "lookout" "portcullis" "steward" "tower" "web" }}
     {{- $svc := index $.Values $name }}
-    {{- $entry := dict "signetNamespace" (include "authstar.signet" (list $ $name "namespace")) "signetService" $name "config" $svc.config }}
+    {{- $config := $svc.config }}
+    {{- if eq $name "tower" }}
+    {{- /* tower writes the _admin application's upstream from provisioning.adminUpstreamBase (I-0073): unset, it is web's Service in the release namespace. A copy, so .Values stays as given */}}
+    {{- $config = deepCopy ($svc.config | default dict) }}
+    {{- if not (dig "provisioning" "adminUpstreamBase" "" $config) }}
+    {{- $provisioning := get $config "provisioning" | default dict }}
+    {{- $noop := set $provisioning "adminUpstreamBase" (printf "http://web.%s.svc.cluster.local:%v" $.Release.Namespace $.Values.web.port) }}
+    {{- $noop = set $config "provisioning" $provisioning }}
+    {{- end }}
+    {{- end }}
+    {{- $entry := dict "signetNamespace" (include "authstar.signet" (list $ $name "namespace")) "signetService" $name "config" $config }}
     {{- $noop := set $result $name $entry }}
     {{- end }}
     {{- /* hook.checks.rabbitmq: absent is on; `default` would turn an explicit false into true, so hasKey decides */}}
