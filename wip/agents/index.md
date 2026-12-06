@@ -1,14 +1,14 @@
 ---
 title: Active streams
-updated: 2026-12-06T08:08:01Z
+updated: 2026-12-06T08:08:10Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
-| [S-0081](S-0081.md) | Herald crash-loops at boot after its signet-coordinated restart: consequent's dispatch throws reading 'actor' of null in seedBuiltInTemplates, so golden-path step 5's restart wait times out | review | agent-S-0081 | 2026-12-06T07:55:55Z |
 | [S-0083](S-0083.md) | Portcullis begins no signet-coordinated restart after tower's identity-hash rotation changes its bundle | in-progress | agent-S-0083 | 2026-12-06T08:03:23Z |
+| [S-0084](S-0084.md) | chronicle and portcullis still exit their containers on a signet restart, so the kubelet can back off a second one within minutes | in-progress | agent-S-0084 | 2026-12-06T08:08:06Z |
 
 ## Strategic agents
 

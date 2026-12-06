@@ -3,14 +3,17 @@ id: S-0084
 type: story
 nature: improvement
 title: chronicle and portcullis still exit their containers on a signet restart, so the kubelet can back off a second one within minutes
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-05T20:09:33Z
-updated: 2026-12-06T08:08:01Z
+updated: 2026-12-06T08:08:06Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:47Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-06T08:08:06Z
+    by: agent-S-0084
 tags: [chronicle, portcullis]
 topics: [signet, kluster, testing]
 touches: [design/adrs/0121-chronicle-and-portcullis-run-a-restart-supervisor-as-pid-1-too.md, design/adrs/README.md, chronicle/src/lib/restart-on-bundle-change.ts, chronicle/src/lib/restart-supervisor.ts, chronicle/src/restart-supervisor.ts, chronicle/src/server.ts, chronicle/Dockerfile, chronicle/spec/behavior/restart-on-bundle-change.spec.ts, chronicle/spec/behavior/restart-supervisor.spec.ts, chronicle/TESTING.md, portcullis/crates/authstar-supervisor/Cargo.toml, portcullis/crates/authstar-supervisor/src/lib.rs, portcullis/crates/authstar-supervisor/src/main.rs, portcullis/crates/authstar-supervisor/tests/supervisor_tests.rs, portcullis/Cargo.toml, portcullis/Cargo.lock, design/tech/tech-stack.md, portcullis/crates/authstar-proxy/src/main.rs, portcullis/Dockerfile, portcullis/TESTING.md, portcullis/README.md, integration/scripts/lib.sh, integration/README.md, docs/operators/install.md, design/system/overview.md, design/issues/I-0062-chronicle-and-portcullis-still-exit-their-containers-on-a-signet-restart-so-the.md, design/issues/summary.md]

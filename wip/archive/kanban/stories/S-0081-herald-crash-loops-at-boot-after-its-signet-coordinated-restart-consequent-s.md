@@ -3,10 +3,10 @@ id: S-0081
 type: story
 nature: remediation
 title: "Herald crash-loops at boot after its signet-coordinated restart: consequent's dispatch throws reading 'actor' of null in seedBuiltInTemplates, so golden-path step 5's restart wait times out"
-status: review
+status: done
 owner: bytepunx
 created: 2026-12-05T20:09:32Z
-updated: 2026-12-06T07:55:55Z
+updated: 2026-12-06T08:08:10Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:25Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-06T07:55:55Z
     by: agent-S-0081
+  - to: done
+    at: 2026-12-06T08:08:10Z
+    by: bytepunx
 tags: [herald]
 topics: [postgres, boot, restart]
 touches: [herald/src/lib/pg-pool.ts, herald/spec/behavior/pg-pool.spec.ts, herald/spec/integration/pg-connection-loss.integration.spec.ts, herald/package.json, herald/package-lock.json, herald/src/server.ts, herald/src/purge-retention.ts, herald/src/lib/seed-templates.ts, herald/src/lib/boot-consequent.ts, herald/spec/behavior/seed-templates.spec.ts, herald/spec/behavior/boot-consequent.spec.ts, herald/spec/integration/boot-seed-pg-loss.integration.spec.ts, herald/TESTING.md, design/tech/tech-stack.md, design/issues/I-0057-herald-crash-loops-at-boot-after-its-signet-coordinated-restart-consequent-s.md, design/issues/summary.md]
