@@ -1,6 +1,6 @@
 ---
 title: "Story 002: Stripe Webhook Handling"
-updated: 2026-12-05
+updated: 2026-12-06
 status: draft
 ---
 # Story 002 — Stripe Webhook Handling
@@ -75,8 +75,16 @@ loosely. Resolved here as **both, serving different purposes**, not alternatives
       a single sequence space a consumer can detect gaps against, not one per event type.
 - [ ] Every scope is `{account}` or `{organization}`. An object with neither, in its metadata
       or on the customer keep holds, is recorded nowhere and publishes nothing (ADR 0109).
-- [ ] A second activation of a subscription keep already records, such as
-      `checkout.session.completed` after `customer.subscription.created`, publishes nothing.
+- [ ] A subscription keep records afresh carries `activationPending: true` on its
+      `subscription.created` event. Activation publishes `converted-to-paid` and the grants
+      above while that mark is set, then clears it with `subscription.recordActivation`: it
+      publishes before it records, so a failure part-way leaves the mark set (I-0069).
+- [ ] An activation that finds the subscription already recorded publishes only while its
+      mark is still set and its entitlement is `granted`. So a redelivery, or the paired
+      `checkout.session.completed` and `customer.subscription.created`, completes an activation
+      a failure cut off, and once the mark is cleared a second activation publishes nothing. A
+      record from before the mark has no `activationPending` and counts as published, and a
+      degraded subscription is never granted again by a late activation.
 
 ## Degrade and restore
 
@@ -95,8 +103,8 @@ loosely. Resolved here as **both, serving different purposes**, not alternatives
 - [ ] Each consequent command on the webhook path, the entitlement sequence's increment included,
       waits at most 10 s. If one has not settled by then, it is abandoned and the webhook answers
       500, and keep logs one error naming the actor type and the command. Stripe then redelivers
-      the event. It was not recorded, so its handler runs again, and a subscription keep already
-      records publishes nothing a second time. Before this bound, such a call left the webhook
+      the event. It was not recorded, so its handler runs again, and an activation the failure
+      cut off publishes what it had not, by its `activationPending` mark above. Before this bound, such a call left the webhook
       unanswered until portcullis gave up with a 502 (I-0056, I-0059).
 - [ ] The whole webhook request runs under one deadline, 20 s by default, counted from when the
       request arrived. It is above the 10 s per-call bound and the 10 s Stripe call timeout, so a
