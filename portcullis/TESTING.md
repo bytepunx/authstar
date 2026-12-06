@@ -360,6 +360,42 @@ caller that awaits `wait_for_restart` directly with no sibling future racing the
 cancellation — which portcullis's `main.rs` deliberately doesn't do, precisely because it always
 races both under the same `select!`.
 
+S-0083 found the likely reason. Signet sends a server stream's response headers only with its
+first message. `WatchServiceBundle` sends none before the first change, and tonic's call waits
+for those headers, so `watch_bundle`'s open blocks until a change comes. signet-client 0.6.0 does
+not race that open against cancellation. Portcullis's own watch (`authstar-config/src/client.rs`,
+S-0083's T-0388) does.
+
+### Anomaly #3 — portcullis never acquires the restart lock (I-0061)
+
+Tower's identity-hash rotation changes portcullis's bundle, but portcullis began no restart
+(I-0061). S-0083 reproduced this on its kluster namespace at `b82fd3a`. That commit adds the
+stage logs in `client.rs` and makes portcullis log at info when `RUST_LOG` is unset; before it,
+`EnvFilter::from_default_env` let only errors through, so portcullis logged no lifecycle line in
+the cluster. Portcullis's log during the deploy and golden path:
+
+```text
+08:27:09 INFO signet bundle change noticed namespace="s-0083" service="portcullis"
+08:27:14 INFO waiting for signet restart lock namespace="s-0083" service="portcullis"
+```
+
+Nothing followed. Keep, herald, and tower each took the restart lock and restarted at 08:30.
+Golden-path step 6b's rotation at 08:30:48 changed the bundle again, and portcullis still did not
+restart: it was no longer watching, only waiting for the lock. Its pod showed 0 restarts at the end.
+
+The cause is an ordering deadlock in `signet_client::acquire_lock` (0.6.0, unchanged on signet's
+main):
+
+1. It opens the `AcquireRestartLock` bidi stream with an empty request channel and awaits the
+   call. Tonic resolves that call only when the response headers arrive.
+2. Only then does it send the first `AcquireRestartLockRequest`.
+3. Signet's handler (`server/internal/api/locks.go`) begins with `stream.Recv()` and sends
+   nothing, headers included, until that request arrives.
+
+So each side waits for the other, and portcullis waits forever. The Node services use
+`@bytepunx/signet-client`, whose call returns at once, and are not affected. So portcullis has
+never restarted under signet's lock: the restarts seen after deploys (I-0040) were rollouts.
+
 ### Cleanup
 
 The live registration was reverted after this pass to leave `signet-smoke-test`'s cluster and
