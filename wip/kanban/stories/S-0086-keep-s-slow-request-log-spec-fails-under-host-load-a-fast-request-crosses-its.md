@@ -6,7 +6,7 @@ title: "keep's slow-request-log spec fails under host load: a /fast request cros
 status: backlog
 owner: bytepunx
 created: 2026-12-05T20:09:34Z
-updated: 2026-12-06T06:32:06Z
+updated: 2026-12-06T07:22:51Z
 transitions: []
 tags: [keep, tests]
 topics: [testing]
@@ -31,7 +31,6 @@ usage:
           cache_read: 223442
           cache_write: 45719
           cost: 0.2875
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -46,6 +45,9 @@ forecast:
   basis: "Its own forecast of 15m; 7th in the pull order with an in-progress limit of 2, behind S-0076, S-0079, S-0081, S-0082, S-0083, S-0084 and S-0085."
   by: flai
   at: 2026-12-06T06:32:06Z
+finalized:
+  by: bytepunx
+  at: 2026-12-06T07:22:51Z
 ---
 # S-0086 keep's slow-request-log spec fails under host load: a /fast request crosses its 50 ms threshold and is logged as slow
 
