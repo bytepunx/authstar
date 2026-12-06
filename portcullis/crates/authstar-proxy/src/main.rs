@@ -41,8 +41,13 @@ const RESTART_EXIT_CODE: i32 = 75;
 
 #[tokio::main]
 async fn main() {
+    // `RUST_LOG` overrides; without it, info. `from_default_env` alone falls back to error, which
+    // hid every lifecycle line, the signet restart stages among them (I-0061).
     tracing_subscriber::fmt()
-        .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info")),
+        )
         .init();
 
     let env = match BootstrapEnv::from_env() {
