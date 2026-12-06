@@ -1,6 +1,6 @@
 ---
 title: Tech Stack Reference
-updated: 2026-12-05
+updated: 2026-12-06
 status: active
 topics: [all]
 ---
@@ -169,6 +169,22 @@ What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this 
   connection. A per-query timeout in consequent-postgres needs an upstream release. A
   server-side `statement_timeout` goes unanswered on a dead connection. A bound set on
   `Cursor.prototype` mutates the module for the whole process.
+  herald asks for `consequent-postgres` `^2.1.0` and `pg` too, and opens one pool built by its
+  own `createPgPool` (`herald/src/lib/pg-pool.ts`), a copy of tower's with the same listeners
+  and bounds; `server.ts` and the retention purge hand it to consequent-postgres. Herald has no
+  portcullis resolve path, so the bounds are kept equal to tower's: they fail a dead connection
+  in seconds, well inside golden-path step 5's 120 s restart wait.
+  consequent (2.0.1 in herald, unchanged through 2.0.8) creates a type's store on its first use
+  and caches that adapter promise per type. When the store fails to initialize, as when
+  Postgres drops the connection then, it logs the failure, resolves no instance, and keeps the
+  failed adapter for the life of that consequent. Seeding the built-in templates is
+  `template`'s first use, so herald crashed at boot reading `actor` of null (I-0057). So
+  `seedBuiltInTemplates` throws `TemplateStoreUnavailableError` when it gets no instance, and
+  `bootConsequent` (`herald/src/lib/boot-consequent.ts`) builds fresh adapters and a fresh
+  consequent and seeds again, 5 attempts with waits of 1, 2, 4, and 8 s, before herald exits
+  non-zero. A retry inside one consequent cannot get past the cached adapter. The fix that
+  belongs upstream, in consequent, is to reject rather than resolve no instance, and not to
+  cache a failed adapter.
 - **JWT** (internal-JWT verification where a Node service independently re-verifies the
   portcullis-forwarded token, per ADR 0030's "defense in depth" pattern): `jose` — modern,
   ESM-native, strong native `kid`/JWKS-set support, a better fit than `jsonwebtoken` for a
