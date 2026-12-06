@@ -2,6 +2,8 @@
 //! forwarding handler that relays Stripe webhook deliveries to keep -- see
 //! `authstar-middleware/src/webhooks.rs`'s own header comment for the design.
 
+mod common;
+
 use std::sync::Arc;
 
 use authstar_config::bundle::{CookieConfig, TenantJwtConfig, TenantStatus, UpstreamConfig};
@@ -228,11 +230,9 @@ async fn no_keep_upstream_configured_is_503() {
 
 #[tokio::test]
 async fn keep_unreachable_is_502() {
-    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    let addr = listener.local_addr().unwrap();
-    drop(listener);
+    let upstream = common::refused_upstream();
 
-    let state = test_state(format!("http://{addr}"));
+    let state = test_state(format!("http://{}", upstream.addr));
     let app = app(state);
 
     let req = Request::builder()

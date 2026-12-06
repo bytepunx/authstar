@@ -6,6 +6,8 @@
 //! both ends with tungstenite's blocking API on threads of their own, which reads and sends
 //! messages without a futures crate.
 
+mod common;
+
 use std::net::SocketAddr;
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
@@ -426,10 +428,8 @@ async fn relays_an_upstream_403_unchanged() {
 
 #[tokio::test]
 async fn answers_502_when_the_upstream_is_unreachable() {
-    let closed = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let upstream = format!("http://{}", closed.local_addr().unwrap());
-    drop(closed);
-    let addr = serve_portcullis(upstream, 2).await;
+    let refused = common::refused_upstream();
+    let addr = serve_portcullis(format!("http://{}", refused.addr), 2).await;
 
     let response = send_handshake(addr).await;
     assert_eq!(response.status(), 502);

@@ -2,6 +2,8 @@
 //! auth gate (that's covered in authstar-middleware's own integration tests) — a `ForwardContext`
 //! is inserted directly into the request extensions, exactly as the gate would have done.
 
+mod common;
+
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
@@ -293,14 +295,11 @@ async fn prefix_route_strips_matched_prefix() {
 
 #[tokio::test]
 async fn upstream_unavailable_returns_502() {
-    // Bind then immediately drop a listener to get a real connection-refused, matching
-    // ref-proxy's own documented reasoning for this exact pattern (some environments silently
-    // drop connections instead of refusing them, which would produce a timeout, not a refusal).
-    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    let addr = listener.local_addr().unwrap();
-    drop(listener);
+    // A refused address whose port stays held while the test runs, so no parallel test's server
+    // can take it and answer (I-0065).
+    let upstream = common::refused_upstream();
 
-    let application = test_application(format!("http://{addr}"), IndexMap::new());
+    let application = test_application(format!("http://{}", upstream.addr), IndexMap::new());
     let state = build_state(application);
     let app = app_with_forward_context(state, None);
 
