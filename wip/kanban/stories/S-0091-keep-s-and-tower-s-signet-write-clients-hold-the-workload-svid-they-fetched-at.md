@@ -6,7 +6,7 @@ title: "Keep's and tower's signet write clients hold the workload SVID they fetc
 status: backlog
 owner: bytepunx
 created: 2026-12-05T20:09:36Z
-updated: 2026-12-05T23:51:14Z
+updated: 2026-12-06T05:23:18Z
 transitions: []
 tags: [keep, tower, herald, signet]
 touches: [keep/src/lib/signet-stripe-config-store.ts, keep/spec/behavior/signet-stripe-config-store.spec.ts, keep/TESTING.md, tower/src/lib/signet-admin.ts, tower/spec/behavior/signet-admin.spec.ts, tower/TESTING.md, herald/src/lib/signet-admin.ts, herald/spec/behavior/signet-admin.spec.ts, herald/TESTING.md, design/system/overview.md, design/issues/I-0077-keep-s-and-tower-s-signet-write-clients-hold-the-workload-svid-they-fetched-at.md, design/issues/summary.md]
@@ -51,10 +51,10 @@ cost_of_delay:
   at: 2026-12-05T20:13:04Z
 forecast:
   duration: 45m
-  delivery: 2026-12-06T13:58:00Z
-  basis: "Its own forecast of 45m; 14th in the pull order with an in-progress limit of 2, behind S-0076, S-0077, S-0078, S-0080, S-0079, S-0081, S-0082, S-0083, S-0084, S-0085, S-0086, S-0087, S-0088, S-0089 and S-0090."
+  delivery: 2026-12-06T18:29:00Z
+  basis: "Its own forecast of 45m; 13th in the pull order with an in-progress limit of 2, behind S-0076, S-0080, S-0079, S-0081, S-0082, S-0083, S-0084, S-0085, S-0086, S-0087, S-0088, S-0089 and S-0090."
   by: flai
-  at: 2026-12-05T23:51:14Z
+  at: 2026-12-06T05:23:18Z
 ---
 # S-0091 Keep's and tower's signet write clients hold the workload SVID they fetched at startup, so after it expires every Stripe-config push or tenant-secret push fails with "bad certificate"
 

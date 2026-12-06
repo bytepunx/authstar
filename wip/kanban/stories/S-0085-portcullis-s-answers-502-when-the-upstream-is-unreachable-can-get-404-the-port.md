@@ -6,7 +6,7 @@ title: "portcullis's answers_502_when_the_upstream_is_unreachable can get 404: t
 status: backlog
 owner: bytepunx
 created: 2026-12-05T20:09:34Z
-updated: 2026-12-05T23:39:35Z
+updated: 2026-12-06T05:23:18Z
 transitions: []
 tags: [portcullis, testing]
 topics: [testing]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-05T20:12:40Z
 forecast:
   duration: 29m
-  delivery: 2026-12-06T10:16:00Z
-  basis: "Its own forecast of 29m; 9th in the pull order with an in-progress limit of 2, behind S-0076, S-0077, S-0078, S-0080, S-0079, S-0081, S-0082, S-0083 and S-0084."
+  delivery: 2026-12-06T14:44:00Z
+  basis: "Its own forecast of 29m; 7th in the pull order with an in-progress limit of 2, behind S-0076, S-0080, S-0079, S-0081, S-0082, S-0083 and S-0084."
   by: flai
-  at: 2026-12-05T23:39:35Z
+  at: 2026-12-06T05:23:18Z
 ---
 # S-0085 portcullis's answers_502_when_the_upstream_is_unreachable can get 404: the port it frees can be taken by a parallel test's server
 
