@@ -6,7 +6,7 @@ title: With two kluster agent namespaces held by other stories, a story cannot d
 status: backlog
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-06T07:26:00Z
+updated: 2026-12-06T08:08:01Z
 transitions: []
 tags: []
 topics: [kluster, workflow, testing]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-06T07:25:09Z
 forecast:
   duration: 45m
-  delivery: 2026-12-06T16:10:00Z
-  basis: "flai forecast's 17m (107 s per unit over 13 done improvement stories, size 9) raised to 45m for the close-out and the namespace deploy D-0057 requires, which do not scale with size; delivery moved by the same 28m from flai's 15:41Z, 12th in the pull order"
-  by: planner-S-0092
-  at: 2026-12-06T07:25:09Z
+  delivery: 2026-12-06T18:38:00Z
+  basis: "Its own forecast of 45m; 11th in the pull order with an in-progress limit of 2, behind S-0083, S-0084, S-0085, S-0086, S-0087, S-0088, S-0090, S-0091, S-0079, S-0082 and S-0089."
+  by: flai
+  at: 2026-12-06T08:08:01Z
 ---
 # S-0092 With two kluster agent namespaces held by other stories, a story cannot deploy before review
 

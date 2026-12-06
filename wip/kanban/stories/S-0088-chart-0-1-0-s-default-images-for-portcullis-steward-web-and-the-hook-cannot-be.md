@@ -6,7 +6,7 @@ title: Chart 0.1.0's default images for portcullis, steward, web, and the hook c
 status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:35Z
-updated: 2026-12-06T07:23:53Z
+updated: 2026-12-06T08:08:01Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:53Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-05T20:14:12Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-07T03:48:00Z
-  basis: "Its own forecast of 1h30m; 9th in the pull order with an in-progress limit of 2, behind S-0076, S-0079, S-0081, S-0082, S-0083, S-0084, S-0085, S-0086 and S-0087."
+  delivery: 2026-12-07T03:57:00Z
+  basis: "Its own forecast of 1h30m; 5th in the pull order with an in-progress limit of 2, behind S-0083, S-0084, S-0085, S-0086 and S-0087."
   by: flai
-  at: 2026-12-06T06:31:53Z
+  at: 2026-12-06T08:08:01Z
 finalized:
   by: bytepunx
   at: 2026-12-06T07:22:56Z

@@ -6,7 +6,7 @@ title: chronicle and portcullis still exit their containers on a signet restart,
 status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:33Z
-updated: 2026-12-06T07:23:47Z
+updated: 2026-12-06T08:08:01Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:47Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-05T20:15:12Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-06T22:24:00Z
-  basis: "Its own forecast of 1h30m; 5th in the pull order with an in-progress limit of 2, behind S-0076, S-0079, S-0081, S-0082 and S-0083."
+  delivery: 2026-12-06T22:50:00Z
+  basis: "Its own forecast of 1h30m; 1st in the pull order with an in-progress limit of 2, behind S-0083."
   by: flai
-  at: 2026-12-06T06:32:06Z
+  at: 2026-12-06T08:08:01Z
 finalized:
   by: bytepunx
   at: 2026-12-06T07:22:47Z

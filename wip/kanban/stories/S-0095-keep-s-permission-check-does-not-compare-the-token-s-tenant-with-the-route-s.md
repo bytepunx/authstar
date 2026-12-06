@@ -6,7 +6,7 @@ title: Keep's permission check does not compare the token's tenant with the rout
 status: backlog
 owner: bytepunx
 created: 2026-12-05T23:51:14Z
-updated: 2026-12-06T07:26:20Z
+updated: 2026-12-06T08:08:01Z
 transitions: []
 tags: [keep]
 topics: [authorization]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-06T07:25:47Z
 forecast:
   duration: 40m
-  delivery: 2026-12-06T19:13:00Z
-  basis: "flai forecast's 26m (107 s per unit of size over 11 done improvement stories on claude-opus-5-5, size 14) plus 14m for reading portcullis's routing that no touch counts; delivery is flai's 18:59Z at 15th in the pull order moved by the same 14m."
-  by: planner-S-0095
-  at: 2026-12-06T07:25:47Z
+  delivery: 2026-12-06T22:27:00Z
+  basis: "Its own forecast of 40m; 14th in the pull order with an in-progress limit of 2, behind S-0083, S-0084, S-0085, S-0086, S-0087, S-0088, S-0090, S-0091, S-0079, S-0082, S-0089, S-0092, S-0093 and S-0094."
+  by: flai
+  at: 2026-12-06T08:08:01Z
 ---
 # S-0095 Keep's permission check does not compare the token's tenant with the route's tenantSlug
 

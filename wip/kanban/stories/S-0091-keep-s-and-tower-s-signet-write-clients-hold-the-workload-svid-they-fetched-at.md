@@ -6,7 +6,7 @@ title: "Keep's and tower's signet write clients hold the workload SVID they fetc
 status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:36Z
-updated: 2026-12-06T07:23:59Z
+updated: 2026-12-06T08:08:01Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:59Z
@@ -53,10 +53,10 @@ cost_of_delay:
   at: 2026-12-05T20:13:04Z
 forecast:
   duration: 45m
-  delivery: 2026-12-06T20:36:00Z
-  basis: "Its own forecast of 45m; 12th in the pull order with an in-progress limit of 2, behind S-0076, S-0079, S-0081, S-0082, S-0083, S-0084, S-0085, S-0086, S-0087, S-0088, S-0089 and S-0090."
+  delivery: 2026-12-06T20:47:00Z
+  basis: "Its own forecast of 45m; 7th in the pull order with an in-progress limit of 2, behind S-0083, S-0084, S-0085, S-0086, S-0087, S-0088 and S-0090."
   by: flai
-  at: 2026-12-06T06:32:06Z
+  at: 2026-12-06T08:08:01Z
 finalized:
   by: bytepunx
   at: 2026-12-06T07:23:04Z

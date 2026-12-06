@@ -6,7 +6,7 @@ title: Portcullis's answers_502_when_the_upstream_is_unreachable reuses a freed 
 status: backlog
 owner: bytepunx
 created: 2026-12-05T20:09:32Z
-updated: 2026-12-06T07:25:00Z
+updated: 2026-12-06T08:08:01Z
 transitions: []
 tags: [portcullis, testing]
 topics: [testing]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-06T07:24:46Z
 forecast:
   duration: 15m
-  delivery: 2026-12-06T16:32:00Z
-  basis: "flai forecast's 10m (140 s per unit over 33 remediation stories, size 4) raised to 15m for a run of the portcullis tier; 10th in the pull order, after S-0085, whose fix it reads."
-  by: planner-S-0082
-  at: 2026-12-06T07:24:46Z
+  delivery: 2026-12-06T18:48:00Z
+  basis: "Its own forecast of 15m; 9th in the pull order with an in-progress limit of 2, behind S-0083, S-0084, S-0085, S-0086, S-0087, S-0088, S-0090, S-0091 and S-0079."
+  by: flai
+  at: 2026-12-06T08:08:01Z
 finalized:
   by: bytepunx
   at: 2026-12-06T07:22:42Z

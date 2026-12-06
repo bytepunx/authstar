@@ -6,7 +6,7 @@ title: A story's agent cannot write or remove a file under a .cargo folder in it
 status: backlog
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-06T07:26:06Z
+updated: 2026-12-06T08:08:01Z
 transitions: []
 tags: []
 topics: [tooling, rust, authstar-client]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-06T07:26:06Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-06T16:00:00Z
-  basis: "Planner's adjustment of flai forecast's 4m (107 s per size unit × size 2, 0 touches): one reproduction, one operator thread, edits to four files, a delete, and two container cargo runs take about 1h30m of agent time; delivery is flai's 14:19Z moved by that difference."
-  by: planner-S-0094
-  at: 2026-12-06T07:26:06Z
+  delivery: 2026-12-07T02:41:00Z
+  basis: "Its own forecast of 1h30m; 13th in the pull order with an in-progress limit of 2, behind S-0083, S-0084, S-0085, S-0086, S-0087, S-0088, S-0090, S-0091, S-0079, S-0082, S-0089, S-0092 and S-0093."
+  by: flai
+  at: 2026-12-06T08:08:01Z
 ---
 # S-0094 A story's agent cannot write or remove a file under a .cargo folder in its worktree without an operator's approval
 

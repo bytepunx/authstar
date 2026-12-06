@@ -6,7 +6,7 @@ title: "portcullis's answers_502_when_the_upstream_is_unreachable can get 404: t
 status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:34Z
-updated: 2026-12-06T07:23:49Z
+updated: 2026-12-06T08:08:01Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:49Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-05T20:12:40Z
 forecast:
   duration: 29m
-  delivery: 2026-12-06T13:34:00Z
-  basis: "Its own forecast of 29m; 6th in the pull order with an in-progress limit of 2, behind S-0076, S-0079, S-0081, S-0082, S-0083 and S-0084."
+  delivery: 2026-12-06T15:40:00Z
+  basis: "Its own forecast of 29m; 2nd in the pull order with an in-progress limit of 2, behind S-0083 and S-0084."
   by: flai
-  at: 2026-12-06T06:32:06Z
+  at: 2026-12-06T08:08:01Z
 finalized:
   by: bytepunx
   at: 2026-12-06T07:22:49Z
