@@ -6,7 +6,7 @@ title: chronicle and portcullis still exit their containers on a signet restart,
 status: backlog
 owner: bytepunx
 created: 2026-12-05T20:09:33Z
-updated: 2026-12-06T06:31:53Z
+updated: 2026-12-06T06:32:06Z
 transitions: []
 tags: [chronicle, portcullis]
 topics: [signet, kluster, testing]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-05T20:15:12Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-06T22:26:00Z
+  delivery: 2026-12-06T22:24:00Z
   basis: "Its own forecast of 1h30m; 5th in the pull order with an in-progress limit of 2, behind S-0076, S-0079, S-0081, S-0082 and S-0083."
   by: flai
-  at: 2026-12-06T06:31:53Z
+  at: 2026-12-06T06:32:06Z
 ---
 # S-0084 chronicle and portcullis still exit their containers on a signet restart, so the kubelet can back off a second one within minutes
 
