@@ -178,8 +178,8 @@ down what keep decides across events:
   seeds a tenant-scoped and an account-scoped record and asserts that
   `npm run report:tenant-scope`'s query lists only the first and leaves both as they were.
 
-Three more specs pin down how long the webhook may wait (I-0056, I-0068; story 002's "Each
-Stripe event is handled once"):
+Four more specs pin down how long the webhook may wait, and what a redelivery completes after
+it gives up (I-0056, I-0068, I-0069; story 002's "Each Stripe event is handled once"):
 
 - **`webhook-hung-call.spec.ts`: a call that never settles still gets the webhook answered.**
   Its app runs with a 50 ms per-call bound and a 200 ms whole-request deadline, passed through
@@ -193,6 +193,18 @@ Stripe event is handled once"):
   and asserts that the redelivery answers 200, a third delivery is a duplicate, and there is one
   subscription, one `converted-to-paid`, and one `role-granted` across them. The fake Stripe
   client hangs the next call named in its state's `hangs` (`spec/lib/fake-stripe-client.ts`).
+- **`webhook-partial-activation.spec.ts`: a redelivery completes an activation cut off after
+  `subscription.create`** (I-0069). Its app runs with a 50 ms per-call bound. Three cases cut
+  the first `checkout.session.completed` off after the subscription is recorded: the create
+  abandoned at the bound and landing late, the `converted-to-paid` sequence increment timing
+  out, and that publish failing. Each expects a 500 with nothing published and the subscription
+  still `activationPending`. The redelivery then answers 200 and publishes one
+  `converted-to-paid` and one `role-granted` per plan role, and clears the mark. Four more cases
+  check that the mark works both ways:
+  - the paired `customer.subscription.created` publishes nothing once the activation went out;
+  - that event completes a cut-off activation itself;
+  - a record from before the mark, which has no `activationPending`, publishes nothing;
+  - a pending subscription that was degraded is not granted again.
 - **`webhook-deadline.spec.ts`: the deadline module alone** (`src/lib/webhook-deadline.ts`).
   The default is 20 s. Work that settles in time resolves or rejects as it would. A missed
   deadline rejects naming the step the work last named, or `start`. The deadline counts from
