@@ -31,7 +31,6 @@ const DEFAULT_ORGANIZATION_ROLES: ReadonlyArray<{ name: string, description: str
 // reserved word: no tenant or application may use it as a slug, since it's
 // now also a hostname label every tenant's admin host shares.
 export const RESERVED_ADMIN_APPLICATION_SLUG = '_admin'
-export const WEB_UPSTREAM_BASE = 'http://web.authstar-platform.svc.cluster.local:3000'
 
 // Per design/stories/tower/012-tenant-creation-and-provisioning.md, ADR 0067,
 // and ADR 0091/0093 -- the full provisioning sequence: validate slug ->
@@ -69,6 +68,10 @@ export interface ProvisioningConfig {
   operatorToken: string
   defaultProvider: { name: string, clientId: string, discoveryUrl: string, scope: string[] }
   defaultProviderClientSecret: string
+  // The `_admin` application's upstream: web's service, in the namespace the
+  // installation runs in (I-0073). The chart fills it from the release
+  // namespace when the operator leaves it unset.
+  adminUpstreamBase: string
 }
 
 // The elevated-bootstrap permission set ADR 0067's first-admin invite
@@ -184,7 +187,7 @@ async function completeDomainDependentProvisioning(
     const adminApplication = {
       hosts: [adminHost],
       server: { publicUrl: `https://${adminHost}` },
-      upstream: { base: WEB_UPSTREAM_BASE },
+      upstream: { base: config.adminUpstreamBase },
       auth: { loginUrl: '/oauth2/select' },
       providers: [config.defaultProvider.name],
     }

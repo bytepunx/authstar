@@ -41,6 +41,7 @@ const defaultProvisioningConfig: ProvisioningConfig = {
   operatorToken: '',
   defaultProvider: { name: 'default', clientId: '', discoveryUrl: '', scope: [] },
   defaultProviderClientSecret: '',
+  adminUpstreamBase: 'http://web:3000',
 }
 
 export interface BuildAppOptions {

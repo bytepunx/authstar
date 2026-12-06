@@ -36,6 +36,9 @@ const provisioningConfig: ProvisioningConfig = {
     name: 'dex', clientId: 'client-1', discoveryUrl: 'https://dex.example/.well-known', scope: ['openid', 'email'],
   },
   defaultProviderClientSecret: 'provider-secret-value',
+  // I-0073: a namespace other than authstar-platform, so a hard-coded web
+  // host cannot pass for the configured one.
+  adminUpstreamBase: 'http://web.other-ns.svc.cluster.local:3000',
 }
 
 async function buildProvisioningApp(config: ProvisioningConfig = provisioningConfig) {
@@ -182,7 +185,7 @@ describe('POST /tenants -- provisioning', () => {
     expect(op.value.cookie).toMatchObject({ domain: 'acme.io', httpOnly: true, secure: true })
     expect(op.value.jwt).toMatchObject({ issuer: 'https://acme.io', audience: 'acme' })
     expect(op.value.applications).toMatchObject({
-      _admin: { hosts: ['authstar.acme.io'], upstream: { base: expect.any(String) } },
+      _admin: { hosts: ['authstar.acme.io'], upstream: { base: provisioningConfig.adminUpstreamBase } },
     })
 
     // The identity-hash generation the patch wrote is in the tenant's own
@@ -525,7 +528,10 @@ describe('domain-pending provisioning (ADR 0093)', () => {
       expect(tenant.applications.web).toEqual(configuredTenant.applications.web)
       expect(tenant.applications.chronicle).toEqual(configuredTenant.applications.chronicle)
       expect(tenant.applications._admin).toMatchObject({
-        hosts: ['authstar.pending-co.io'], auth: { loginUrl: '/oauth2/select' }, providers: ['dex'],
+        hosts: ['authstar.pending-co.io'],
+        upstream: { base: provisioningConfig.adminUpstreamBase },
+        auth: { loginUrl: '/oauth2/select' },
+        providers: ['dex'],
       })
       expect(tenant.cookie).toEqual(configuredTenant.cookie)
       expect(tenant.jwt).toEqual(configuredTenant.jwt)

@@ -22,6 +22,7 @@ const validProvisioning = {
     discoveryUrl: 'https://idp.example.test/.well-known/openid-configuration',
     scope: ['openid', 'email'],
   },
+  adminUpstreamBase: 'http://web.other-ns.svc.cluster.local:3000',
 }
 
 const validSecrets: Record<string, string> = {
@@ -37,6 +38,7 @@ describe('resolveProvisioningConfig', () => {
       operatorToken: 'op-tok',
       defaultProvider: validProvisioning.defaultProvider,
       defaultProviderClientSecret: 'provider-secret',
+      adminUpstreamBase: 'http://web.other-ns.svc.cluster.local:3000',
     })
   })
 
@@ -95,5 +97,19 @@ describe('resolveProvisioningConfig', () => {
     const { 'default-provider-client-secret': _drop, ...secretsWithoutClientSecret } = validSecrets
     expect(() => resolveProvisioningConfig({ provisioning: validProvisioning }, secretsWithoutClientSecret))
       .toThrow(/default-provider-client-secret/)
+  })
+
+  // I-0073: the `_admin` upstream is configuration, never a literal host.
+  it('throws naming "provisioning.adminUpstreamBase" when it is missing', () => {
+    const { adminUpstreamBase: _drop, ...rest } = validProvisioning
+    expect(() => resolveProvisioningConfig({ provisioning: rest }, validSecrets))
+      .toThrow(/provisioning\.adminUpstreamBase/)
+  })
+
+  it('throws naming "provisioning.adminUpstreamBase" when it is empty', () => {
+    expect(() => resolveProvisioningConfig(
+      { provisioning: { ...validProvisioning, adminUpstreamBase: '' } },
+      validSecrets,
+    )).toThrow(/provisioning\.adminUpstreamBase/)
   })
 })

@@ -55,10 +55,19 @@ export function resolveProvisioningConfig(
   const defaultProviderClientSecret = secrets['default-provider-client-secret']
   if (!defaultProviderClientSecret) throw missingFieldError('default-provider-client-secret secret')
 
+  // I-0073: the `_admin` application's upstream is web's service in the
+  // namespace the installation runs in, so it is configuration, never a
+  // literal host. The chart fills it from the release namespace.
+  const adminUpstreamBase = provisioning.adminUpstreamBase
+  if (typeof adminUpstreamBase !== 'string' || adminUpstreamBase === '') {
+    throw missingFieldError('provisioning.adminUpstreamBase')
+  }
+
   return {
     selfServiceEnabled,
     operatorToken,
     defaultProvider,
     defaultProviderClientSecret,
+    adminUpstreamBase,
   }
 }

@@ -20,6 +20,9 @@ const provisioningConfig: ProvisioningConfig = {
   operatorToken: 'op-secret',
   defaultProvider: { name: 'dex', clientId: 'client-1', discoveryUrl: 'https://dex.example/.well-known', scope: ['openid'] },
   defaultProviderClientSecret: 'provider-secret-value',
+  // I-0073: a namespace other than authstar-platform, so a hard-coded web
+  // host cannot pass for the configured one.
+  adminUpstreamBase: 'http://web.other-ns.svc.cluster.local:3000',
 }
 
 const adoptBody = {
@@ -90,8 +93,11 @@ describe('POST /operator/tenants/:tenantSlug/admin-console', () => {
     expect(patch.operations).toHaveLength(1)
     expect(patch.operations[0].op).toBe('add')
     expect(patch.operations[0].path).toBe('/tenants/bytepunx/applications/_admin')
-    const value = patch.operations[0].value as { hosts: string[], providers: string[] }
+    const value = patch.operations[0].value as { hosts: string[], providers: string[], upstream: { base: string } }
     expect(value.hosts).toEqual(['authstar.bytepunx.com'])
+    // I-0073: web's upstream as the installation configures it, never a
+    // host fixed to one namespace.
+    expect(value.upstream).toEqual({ base: provisioningConfig.adminUpstreamBase })
     // The tenant's own registered provider ("google", from `adopt`) -- not
     // provisioningConfig.defaultProvider, which this fixture deliberately
     // sets to something else below to prove the distinction.

@@ -47,6 +47,7 @@ const provisioningConfig: ProvisioningConfig = {
   operatorToken: 'op-secret',
   defaultProvider: { name: 'dex', clientId: 'c1', discoveryUrl: 'https://dex/.well-known', scope: ['openid'] },
   defaultProviderClientSecret: 'secret',
+  adminUpstreamBase: 'http://web:3000',
 }
 
 describe('tenant provisioning -> first-admin login -> enrichment -> entitlement update, end to end', () => {

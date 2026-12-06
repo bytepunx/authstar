@@ -6,7 +6,7 @@ import type { ProviderState } from '../actors/provider_actor.js'
 import { isOperatorRequest } from '../lib/operator-auth.js'
 import { fetchState } from '../lib/tenant-validation.js'
 import { searchCriteria } from '../lib/consequent-types.js'
-import { RESERVED_ADMIN_APPLICATION_SLUG, WEB_UPSTREAM_BASE } from './provisioning.js'
+import { RESERVED_ADMIN_APPLICATION_SLUG } from './provisioning.js'
 
 // ADR 0096: completes the `_admin` console for a tenant adopted via
 // `POST /operator/tenants/:tenantSlug/adopt` (ADR 0094), which deliberately
@@ -92,7 +92,7 @@ const adminConsoleRoutes: FastifyPluginAsync = async function (app: FastifyInsta
         jsonPatchAdd(`/tenants/${tenantSlug}/applications/${RESERVED_ADMIN_APPLICATION_SLUG}`, {
           hosts: [adminHost],
           server: { publicUrl: `https://${adminHost}` },
-          upstream: { base: WEB_UPSTREAM_BASE },
+          upstream: { base: app.provisioningConfig.adminUpstreamBase },
           auth: { loginUrl: '/oauth2/select' },
           providers: providerNames,
         }),

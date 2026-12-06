@@ -26,3 +26,7 @@ provisioning:
     # A list: resolveProvisioningConfig (tower/src/lib/signet-bundle-config.ts)
     # refuses a scope that is not an array, and tower crash-loops on it.
     scope: [openid, email]
+  # adminUpstreamBase is deliberately unset: the chart's hook fills it with
+  # web's service in the release namespace (chart/templates/hook-configmap.yaml),
+  # so the deploy in each story's namespace runs on the chart's default, as a
+  # consumer installs it (I-0073). Tower refuses to start without it.

@@ -30,6 +30,7 @@ const provisioningConfig: ProvisioningConfig = {
   operatorToken: '',
   defaultProvider: { name: 'dex', clientId: 'c1', discoveryUrl: 'https://dex/.well-known', scope: ['openid'] },
   defaultProviderClientSecret: 'secret',
+  adminUpstreamBase: 'http://web:3000',
 }
 
 describe('provisioning + contacts -- real Postgres', () => {
