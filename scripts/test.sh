@@ -3,7 +3,7 @@
 # Each npm project's own `npm test` is its behavior and e2e tiers; portcullis and clients/rust
 # run cargo test and clippy;
 # `scripts` runs the shell scripts' own tests, which need no node_modules and no Docker.
-# `harness` runs the integration harness's own test, which needs neither either.
+# `harness` runs the integration harness's own tests, which need neither either.
 # Usage: scripts/test.sh [project...]
 #   With no argument, every project, `scripts` first. With arguments, only those: each
 #   a path in NODE_PROJECTS (scripts/lib-projects.sh), `portcullis`, `clients/rust`, or
@@ -52,6 +52,8 @@ for p in "$@"; do
   elif [ "$p" = harness ]; then
     echo "test.sh: scripts/harness-config.test.mjs" >&2
     node --test scripts/harness-config.test.mjs
+    echo "test.sh: scripts/golden-path-port-forward.test.sh" >&2
+    bash scripts/golden-path-port-forward.test.sh
   elif [ "$p" = portcullis ]; then
     run_in portcullis cargo test --workspace
     run_in portcullis cargo clippy --workspace --all-targets -- -D warnings

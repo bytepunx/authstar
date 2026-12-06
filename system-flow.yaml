@@ -98,7 +98,7 @@ tests:
     format: plain
   - name: harness
     command: [scripts/test.sh, harness]
-    paths: [scripts/harness-config.test.mjs, scripts/kluster-signet-push.mjs, "integration/scripts/**", "integration/config/authstar/**", scripts/test.sh, scripts/lib-projects.sh]
+    paths: [scripts/harness-config.test.mjs, scripts/golden-path-port-forward.test.sh, scripts/kluster-signet-push.mjs, "integration/scripts/**", "integration/config/authstar/**", scripts/test.sh, scripts/lib-projects.sh]
     format: plain
   - name: hook
     command: [scripts/test.sh, chart/hook]

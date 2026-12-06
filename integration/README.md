@@ -395,6 +395,10 @@ databases, not asserted:
   forward doesn't error loudly, it just refuses new connections. The scenario script
   establishes its own forwards fresh on every run rather than assuming any are already up.
 
+### Its local ports
+
+Each port-forward starts from its default local port, such as `TOWER_LOCAL_PORT` (19443), and takes the first free port from there, writing it back to the variable and the service's URL. It counts as ready only when kubectl's own log says `Forwarding from 127.0.0.1:<port>`, never because the port answers, since another run's forward may answer there. When kubectl exits, the run stops with kubectl's error. So two runs at once, such as the operator's into `authstar` and flai's checks into a story's namespace, never test each other's namespace ([I-0075](../design/issues/I-0075-two-golden-path-runs-at-once-share-fixed-local-ports-so-one-run-s-port-forwards.md)). The helpers, `port_forward` and `refresh_port_forward`, are in [`scripts/lib.sh`](scripts/lib.sh), and [`scripts/golden-path-port-forward.test.sh`](../scripts/golden-path-port-forward.test.sh) tests them without a cluster.
+
 ### Waiting for the restarts the golden path sets off
 
 Four steps change signet bundles, and each workload whose bundle changes restarts under signet's fleet-wide restart lock. A step that ran inside such a restart failed: the login's callback answered 500, chronicle's report answered 401, or tower encrypted the invite with a key herald no longer held ([I-0035](../design/issues/I-0035-golden-path-s-login-races-tower-s-restart-after-tenant-provisioning-changes-its.md)). So the scenario waits for each restart it sets off before the next step:
