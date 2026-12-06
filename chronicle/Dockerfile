@@ -28,8 +28,11 @@ COPY --chown=node:node package.json ./
 
 USER node
 EXPOSE 3000
-# Real entrypoint per src/server.ts -- compiles to dist/server.js (tsc mirrors src/'s layout).
-# Production config (ClickHouse, RabbitMQ, JWT secret, retention) is read via src/lib/config.ts's
-# loadConfig() from plain env vars today; no signet-client wiring exists yet, so this CMD needs
-# no signet flags.
-CMD ["node", "dist/server.js"]
+# The image's entrypoint is the restart supervisor (src/restart-supervisor.ts, ADR-0121), as
+# PID 1. It runs the real server, dist/server.js, as a child and starts it again when it exits
+# for a signet restart, so the container never exits for one and the kubelet never backs off
+# (I-0062); any other exit ends the container with the server's code.
+# The server listens on PORT (default 3000). With SIGNET_ADDR set it fetches its config and
+# secrets bundle from signet at startup (src/server.ts); without it, it reads plain env vars
+# (src/lib/config.ts's loadEnvConfig). No config or secret values are baked into the image.
+CMD ["node", "dist/restart-supervisor.js"]

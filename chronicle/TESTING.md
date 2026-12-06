@@ -76,6 +76,31 @@ still the right default.
   container pull + start can genuinely take a while on a cold image cache, and the ClickHouse
   image in particular is large.
 
+## Restart on a signet bundle change
+
+- **The defect** (I-0062): chronicle's image ran `node dist/server.js` as PID 1, and its restart
+  branch called `process.exit(0)` before `lock.release()`. Each signet restart therefore ended the
+  container without releasing the lock itself, and the kubelet backed off a second exit within
+  10 minutes, as I-0041 found for tower.
+- **The fix** (ADR-0121, following ADR-0117): the image's `CMD` is `dist/restart-supervisor.js`
+  (`src/restart-supervisor.ts`), which runs `dist/server.js` as a child. The restart branch calls
+  `restartForBundleChange` (`src/lib/restart-on-bundle-change.ts`): it closes the app, the
+  consumer, and ClickHouse, releases the lock within `RESTART_LOCK_RELEASE_TIMEOUT_MS` (2s,
+  I-0039), closes the signet connection, and exits with `RESTART_EXIT_CODE` (75). The supervisor
+  starts the server again at once, so the container and its restart count stay. Any other exit
+  ends the container with the server's code; SIGTERM and SIGINT go on to the server, which still
+  exits 0. More than `RESTART_LIMIT` (5) restarts within `RESTART_WINDOW_MS` (60s) end the
+  container with 75. The server logs `chronicle listening on :<port>`, which the golden path's
+  restart wait reads as the end of an in-container restart.
+- **Tests**: `spec/behavior/restart-on-bundle-change.spec.ts` (7) drives signet-client's real
+  `Lock` over a fake stream that never ends after `closeSend()`, as signet's does: the release
+  alone never settles, `shutDownForRestart` returns within its bound, and `restartForBundleChange`
+  closes, releases, closes signet, and exits 75 in that order (the I-0062 reproduction).
+  `spec/behavior/restart-supervisor.spec.ts` (10) drives `superviseServer`
+  (`src/lib/restart-supervisor.ts`) over fake children: restart exits start the server again
+  without ending the container, a crash, a clean exit, and a kill end it with the right code, a
+  forwarded signal stops the restarts, and the restart limit counts only restarts in its window.
+
 ## Real bugs this pass found -- worth knowing before touching ClickHouse code here
 
 1. **Fastify's default AJV options set `removeAdditional: true`** -- same bug the tower pilot

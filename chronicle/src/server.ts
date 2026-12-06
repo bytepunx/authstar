@@ -4,6 +4,7 @@ import buildApp from './lib/build-app.js'
 import buildConsumer from './consumer/build-consumer.js'
 import RealClickHouseClient from './lib/clickhouse-client.js'
 import { loadEnvConfig, type ChronicleConfig } from './lib/config.js'
+import { restartForBundleChange } from './lib/restart-on-bundle-change.js'
 import { decodeBundleSecrets, resolveConfigFromBundle } from './lib/signet-bundle-config.js'
 import { towerFetchFor } from './lib/tower-tls.js'
 
@@ -131,16 +132,28 @@ async function main(): Promise<void> {
   const app = await buildApp({ clickhouse, config, resolveTenantDomain, logger: true })
   const port = Number.parseInt(process.env.PORT ?? '3000', 10)
   await app.listen({ port, host: '0.0.0.0' })
-  logger.info({ port, signetConfigured: Boolean(signet) }, 'chronicle listening')
+  // "listening on": the golden path's restart wait (`relisten_logged`,
+  // integration/scripts/lib.sh) reads this line after the restart-lock line
+  // as the end of an in-container restart (ADR-0121).
+  logger.info({ port, signetConfigured: Boolean(signet) }, `chronicle listening on :${port}`)
 
-  let shuttingDown = false
+  // Closes everything but the signet connection, once: a bundle-change
+  // restart can race an operator-issued SIGTERM.
+  let closing: Promise<void> | undefined
+  const closeOnce = (): Promise<void> => {
+    closing ??= (async () => {
+      await app.close()
+      await consumer.close()
+      await clickhouse.close()
+    })()
+    return closing
+  }
+
+  let restarting = false
   const shutdown = async (signal: string): Promise<void> => {
-    if (shuttingDown) return
-    shuttingDown = true
+    if (restarting) return
     logger.info({ signal }, 'chronicle shutting down')
-    await app.close()
-    await consumer.close()
-    await clickhouse.close()
+    await closeOnce()
     signet?.workload.close()
     process.exit(0)
   }
@@ -148,16 +161,24 @@ async function main(): Promise<void> {
   process.on('SIGINT', () => void shutdown('SIGINT'))
 
   // Signet-Configured Mode only: same coordinated-restart-on-bundle-change
-  // posture keep/herald/tower use -- a bundle change triggers a clean
-  // shutdown and lets Kubernetes restart into a fresh fetch. `shutdown`
-  // above is already idempotent (the `shuttingDown` guard), so this can
-  // safely race an operator-issued SIGTERM without extra coordination.
+  // posture keep/herald/tower use. A bundle change closes the server,
+  // releases the restart lock within its bound (I-0039), and exits with
+  // RESTART_EXIT_CODE, so the restart supervisor (`restart-supervisor.ts`,
+  // the image's entrypoint) starts this file again in the same container
+  // (I-0062, ADR-0121). A SIGTERM that lands during it is left to the
+  // supervisor, which has already passed it on and exits once this does.
   if (signet) {
     waitForRestart(signet.workload.client, signet.namespace, signet.service, 30, 10_000)
       .then(async (lock) => {
-        logger.info('signet bundle changed -- acquired restart lock, shutting down for Kubernetes to restart')
-        await shutdown('signet-bundle-change')
-        await lock.release()
+        restarting = true
+        logger.info('signet bundle changed -- acquired restart lock, shutting down for the restart supervisor to start chronicle again')
+        await restartForBundleChange({
+          close: closeOnce,
+          lock,
+          log: logger,
+          closeSignet: () => signet.workload.close(),
+          exit: (code) => process.exit(code),
+        })
       })
       .catch((err) => {
         logger.error({ err }, 'waitForRestart failed')
