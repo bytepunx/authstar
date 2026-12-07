@@ -76,7 +76,8 @@ function requireImages(images, waitSeconds) {
           execFileSync("crane", ["digest", ref], { env, stdio: ["ignore", "pipe", "pipe"], timeout: 30_000 });
           return false;
         } catch (err) {
-          errors.set(ref, (err.stderr?.toString().trim() || err.message).split("\n")[0]);
+          // crane's last line is its error; earlier ones are retries it logs on the way.
+          errors.set(ref, (err.stderr?.toString().trim() || err.message).split("\n").pop());
           return true;
         }
       });
