@@ -644,6 +644,24 @@ ids ordered by wall time in specs that compare them; it no longer guards against
   (`src/lib/restart-supervisor.ts`) over fake children. The module and spec are copied from
   tower's, which [tower's TESTING.md](../tower/TESTING.md) describes under "Restart supervisor".
 
+## Postgres connection loss (I-0079)
+
+- **The crash**: keep handed consequent-postgres only a connection string, so its pool had no
+  `'error'` listener and no timeouts. After keep's signet restart for the Stripe-key push
+  (golden-path step 4c), its first request hung on a dead connection, and when the shared Postgres
+  dropped it, pg raised `Connection terminated unexpectedly` as an unhandled `'error'` event and
+  keep exited, so the plan mapping got 500.
+- **The fix**: `src/lib/pg-pool.ts`'s `createPgPool`, copied from herald's and tower's, logs a
+  dropped connection at `warn` and times out a dead one (2 s connect, 4 s query, 25 s cursor).
+  consequent-postgres 2.1.0 takes that pool with `initialize({ pool })` in `src/server.ts`,
+  `src/sync-pricing.ts`, and `src/report-tenant-scope.ts`, each of which ends it once.
+- **New tests**:
+  - `spec/behavior/pg-pool.spec.ts` (6): the pool's options and bounds, its pool and client
+    `'error'` listeners, and the 25 s cursor bound, copied from herald's.
+  - `spec/integration/pg-connection-loss.integration.spec.ts` (5): herald's spec against keep's
+    pool, with `pg_terminate_backend` dropping idle, checked-out, and consequent-postgres
+    connections, and the query timeout. All 5 cases fail against a plain `pg.Pool`.
+
 ## A related, non-bug design quirk worth knowing
 
 `scope` (`{ account: string } | { tenant: string }`) appears in several actors' `searchableBy`
