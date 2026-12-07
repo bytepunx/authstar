@@ -6,8 +6,8 @@ together (`npm run test:all`). All three build `src/` to `dist/` first (`pretest
 even under `tsx` — so every tier runs against the same compiled artifact the real server would
 load, not a test-only path. Same convention tower's own pilot established; nothing new here.
 
-Current status, counted from the spec files after S-0081: **196 tests** across 28 files — 161
-behavior in 20 files, 16 e2e in 4, 19 integration in 4. The per-pass counts in the sections below
+Current status, counted from the spec files after S-0087: **199 tests** across 29 files — 164
+behavior in 21 files, 16 e2e in 4, 19 integration in 4. The per-pass counts in the sections below
 are as each pass left them. (An
 earlier pass of this suite carried 3 `it.fails` tests in the Postgres integration file, documenting
 a then-confirmed upstream `consequent.find()` bug — that bug is now fixed upstream, see "Bugs found
@@ -123,6 +123,15 @@ left uncovered" for why that path itself has no test coverage.
   `consequent` deliberately (isolates broker-wiring correctness from Postgres correctness, already
   covered by `herald.integration.spec.ts` — same reasoning chronicle's own RabbitMQ integration
   spec gives for using a fake ClickHouse client).
+- The RabbitMQ file starts its broker through `spec/lib/rabbitmq-broker.ts` (S-0087, I-0067).
+  `@testcontainers/rabbitmq` waits only 30 s for the broker's "Server startup complete" log line.
+  RabbitMQ takes 17–21 s to start alone, and 25–32 s when the Postgres files' containers start
+  alongside it, so that 30 s bound failed the file's `beforeAll` in 2 of 21 runs on a loaded host.
+  The helper's `startRabbitMQ()` waits up to `BROKER_STARTUP_TIMEOUT_MS` (90 s) instead, and the hook's
+  bound is `BROKER_HOOK_TIMEOUT_MS` (120 s), leaving room to connect and build the consumers.
+  `spec/behavior/rabbitmq-broker.spec.ts` (3 tests, no Docker) pins both against the package's own
+  30 s default. It reads testcontainers' protected `startupTimeoutMs` field, so a testcontainers
+  upgrade that renames that field fails it.
 
 ## What's deliberately left uncovered
 
