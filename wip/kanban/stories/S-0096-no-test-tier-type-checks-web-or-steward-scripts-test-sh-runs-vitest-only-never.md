@@ -6,7 +6,7 @@ title: "No test tier type-checks web or steward: scripts/test.sh runs vitest onl
 status: ready
 owner: bytepunx
 created: 2026-12-05T23:51:14Z
-updated: 2026-12-07T20:01:47Z
+updated: 2026-12-07T21:49:14Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:51Z
@@ -44,10 +44,10 @@ cost_of_delay:
   at: 2026-12-06T07:25:18Z
 forecast:
   duration: 1h
-  delivery: 2026-12-08T14:58:00Z
-  basis: "Its own forecast of 1h; 7th in the pull order with an in-progress limit of 2, behind S-0083, S-0089, S-0090, S-0092, S-0079, S-0088, S-0093 and S-0094."
+  delivery: 2026-12-08T15:01:00Z
+  basis: "Its own forecast of 1h; 6th in the pull order with an in-progress limit of 2, behind S-0083, S-0090, S-0092, S-0079, S-0088, S-0093 and S-0094."
   by: flai
-  at: 2026-12-07T20:01:47Z
+  at: 2026-12-07T21:49:14Z
 finalized:
   by: alex
   at: 2026-12-07T01:32:51Z

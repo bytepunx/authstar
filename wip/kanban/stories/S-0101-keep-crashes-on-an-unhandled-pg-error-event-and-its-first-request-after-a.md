@@ -6,7 +6,7 @@ title: Keep crashes on an unhandled pg 'error' event, and its first request afte
 status: backlog
 owner: alex
 created: 2026-12-07T04:40:05Z
-updated: 2026-12-07T20:02:04Z
+updated: 2026-12-07T21:49:14Z
 transitions: []
 tags: []
 topics: [keep, postgres, node]
@@ -51,10 +51,10 @@ cost_of_delay:
   at: 2026-12-07T04:41:35Z
 forecast:
   duration: 35m
-  delivery: 2026-12-08T08:37:00Z
-  basis: "Its own forecast of 35m; 13th in the pull order with an in-progress limit of 2, behind S-0083, S-0089, S-0090, S-0092, S-0079, S-0088, S-0093, S-0094, S-0096, S-0097, S-0098, S-0099 and S-0100."
+  delivery: 2026-12-08T10:01:00Z
+  basis: "Its own forecast of 35m; 11th in the pull order with an in-progress limit of 2, behind S-0083, S-0090, S-0092, S-0079, S-0088, S-0093, S-0094, S-0096, S-0097, S-0098, S-0099 and S-0100."
   by: flai
-  at: 2026-12-07T19:54:56Z
+  at: 2026-12-07T21:49:14Z
 finalized:
   by: bytepunx
   at: 2026-12-07T20:02:04Z

@@ -6,7 +6,7 @@ title: With two kluster agent namespaces held by other stories, a story cannot d
 status: ready
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-07T20:01:47Z
+updated: 2026-12-07T21:49:14Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:49Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-06T07:25:09Z
 forecast:
   duration: 45m
-  delivery: 2026-12-08T03:15:00Z
-  basis: "Its own forecast of 45m; 2nd in the pull order with an in-progress limit of 2, behind S-0083, S-0089 and S-0090."
+  delivery: 2026-12-08T04:24:00Z
+  basis: "Its own forecast of 45m; 1st in the pull order with an in-progress limit of 2, behind S-0083 and S-0090."
   by: flai
-  at: 2026-12-07T20:01:47Z
+  at: 2026-12-07T21:49:14Z
 finalized:
   by: alex
   at: 2026-12-07T01:32:49Z
