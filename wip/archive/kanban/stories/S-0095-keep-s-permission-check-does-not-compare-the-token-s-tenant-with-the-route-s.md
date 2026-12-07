@@ -3,26 +3,49 @@ id: S-0095
 type: story
 nature: improvement
 title: Keep's permission check does not compare the token's tenant with the route's tenantSlug
-status: ready
+status: done
 owner: bytepunx
 created: 2026-12-05T23:51:14Z
-updated: 2026-12-07T01:39:59Z
+updated: 2026-12-07T04:40:40Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:51Z
     by: alex
+  - to: in-progress
+    at: 2026-12-07T02:00:10Z
+    by: agent-S-0095
+  - to: review
+    at: 2026-12-07T02:44:45Z
+    by: agent-S-0095
+  - to: done
+    at: 2026-12-07T04:40:40Z
+    by: alex
 tags: [keep]
 topics: [authorization]
-touches: [keep/src/lib/permissions.ts, keep/src/routes/plan-mappings.ts, keep/src/routes/checkout-sessions.ts, keep/src/routes/portal-sessions.ts, keep/spec/behavior/token-tenant.spec.ts, keep/spec/behavior/billing-reads.spec.ts, keep/spec/behavior/coupons.spec.ts, keep/spec/behavior/plan-mappings.spec.ts, keep/spec/behavior/plan-mappings-role-backfill-wiring.spec.ts, keep/spec/behavior/stripe-prices.spec.ts, design/stories/keep/007-permission-enforcement-middleware.md, design/issues/I-0005-keep-s-permission-check-does-not-compare-the-token-s-tenant-with-the-route-s.md]
+touches: [keep/src/lib/permissions.ts, keep/src/routes/plan-mappings.ts, keep/src/routes/checkout-sessions.ts, keep/src/routes/portal-sessions.ts, keep/spec/behavior/token-tenant.spec.ts, keep/spec/behavior/billing-reads.spec.ts, keep/spec/behavior/coupons.spec.ts, keep/spec/behavior/plan-mappings.spec.ts, keep/spec/behavior/plan-mappings-role-backfill-wiring.spec.ts, design/stories/keep/007-permission-enforcement-middleware.md, design/issues/I-0005-keep-s-permission-check-does-not-compare-the-token-s-tenant-with-the-route-s.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 2685
+  priced_by: harness
+  empty_wakes: 1
+  turns:
+    - day: 2026-12-07
+      ceremony: 2
+      empty_wakes: 1
+      hand_edits: 1
+      work: 39
+  models:
+    - model: claude-opus-5-5
+      input: 174
+      output: 35952
+      cache_read: 11604006
+      cache_write: 226969
+      cost: 4.6558
   strategic:
     - kind: planner
       seconds: 112
@@ -41,15 +64,15 @@ usage:
           cache_write: 176833
           cost: 5.6334
     - kind: orchestrator
-      seconds: 23
+      seconds: 58
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 14
-          output: 85
-          cache_read: 506007
-          cache_write: 73464
-          cost: 0.6201
+          input: 36
+          output: 198
+          cache_read: 1486929
+          cache_write: 165515
+          cost: 1.7722
 cost_of_delay:
   inputs:
     penalty_per_week: 500
@@ -76,8 +99,8 @@ finalized:
 This story remediates [I-0005](../../../design/issues/I-0005-keep-s-permission-check-does-not-compare-the-token-s-tenant-with-the-route-s.md), "Keep's permission check does not compare the token's tenant with the route's tenantSlug". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0005 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0005 is closed with `flai issue close I-0005 --reason` saying what fixed it
+- [x] The cause I-0005 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0005 is closed with `flai issue close I-0005 --reason` saying what fixed it
 
 ## Tasks
 - T-0407 Reproduce I-0005: a behavior spec sends a token for one tenant to another tenant's keep routes

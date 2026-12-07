@@ -4,10 +4,10 @@ title: "S-0100 has no cost of delay inputs: time lost per cycle 2m?"
 anchor:
   path: wip/kanban/stories/S-0100-chronicle-s-and-keep-s-rabbitmq-integration-specs-connect-at-once-as-herald-s.md
   item: S-0100
-status: open
-participants: [planner-S-0100]
+status: answered
+participants: [planner-S-0100, alex]
 created: 2026-12-07T01:33:51Z
-updated: 2026-12-07T01:33:51Z
+updated: 2026-12-07T04:39:55Z
 ---
 
 # TH-0172 S-0100 has no cost of delay inputs: time lost per cycle 2m?
@@ -29,3 +29,6 @@ Alternatives:
 Command: `flai edit S-0100 --time-lost-per-cycle 2m`.
 
 I am planning the tasks, touches, and forecast meanwhile. Once the input is set, I will write the value.
+
+### 2026-12-07T04:39:55Z alex
+Yes: time_lost_per_cycle 2m.

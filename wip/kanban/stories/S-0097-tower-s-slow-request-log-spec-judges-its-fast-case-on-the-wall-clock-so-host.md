@@ -6,7 +6,7 @@ title: tower's slow-request-log spec judges its fast case on the wall clock, so 
 status: backlog
 owner: alex
 created: 2026-12-07T01:31:35Z
-updated: 2026-12-07T01:39:59Z
+updated: 2026-12-07T04:40:16Z
 transitions: []
 tags: [tower, tests]
 topics: [testing]
@@ -21,23 +21,43 @@ usage:
   seconds: 0
   models: []
   strategic:
-    - kind: orchestrator
-      seconds: 9
+    - kind: planner
+      seconds: 10
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 6
-          output: 52
-          cache_read: 172060
-          cache_write: 32177
-          cost: 0.2187
-draft: true
+          input: 9
+          output: 227
+          cache_read: 705893
+          cache_write: 2414
+          cost: 0.2795
+    - kind: orchestrator
+      seconds: 27
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 17
+          output: 125
+          cache_read: 528874
+          cache_write: 101643
+          cost: 0.676
+cost_of_delay:
+  inputs:
+    time_lost_per_cycle: 5m
+    by: alex
+    at: 2026-12-07T04:39:54Z
+  value: 12.5
+  by: agent
+  at: 2026-12-07T04:40:00Z
 forecast:
   duration: 15m
   delivery: 2026-12-07T10:48:00Z
   basis: "Its own forecast of 15m; 11th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0095, S-0091, S-0089, S-0090, S-0092, S-0079, S-0088, S-0093, S-0094 and S-0096."
   by: flai
   at: 2026-12-07T01:39:59Z
+finalized:
+  by: alex
+  at: 2026-12-07T04:40:16Z
 ---
 # S-0097 tower's slow-request-log spec judges its fast case on the wall clock, so host load can make a /fast request slow
 
@@ -58,7 +78,7 @@ Raised by the operator on TH-0149 from S-0086's planner's proposed addition.
 
 ### Planning
 
-The fix copies S-0086's commit 15ebab5 to tower. The fast case runs on vitest fake timers for `setTimeout`, `clearTimeout`, and `Date`. A new route busy-waits past the 50 ms threshold on the real clock and logs nothing on the fake one. `tower/src/lib/slow-request-log.ts` needs no change. The fallback, as in keep, is a threshold far above any in-process request for the fast case.
+The fix copies S-0086's change to keep's spec, commit 1846a027 on main, to tower. The fast case runs on vitest fake timers for `setTimeout`, `clearTimeout`, and `Date`. A new route busy-waits past the 50 ms threshold on the real clock and logs nothing on the fake one. `tower/src/lib/slow-request-log.ts` needs no change. The fallback, as in keep, is a threshold far above any in-process request for the fast case.
 
 Touches:
 
@@ -66,11 +86,11 @@ Touches:
 
 The story declared no touches before this plan. It has no folder touch. No issue records tower's case, so no issue file is touched. `tower/TESTING.md` is left out: keep's fix did not change keep's `TESTING.md`.
 
-It has no `after`. It reads the approach from S-0086's commit 15ebab5 and from TH-0149, both written already. It needs no file S-0086 changes on main.
+It has no `after`. It follows the approach of S-0086, which is done, and TH-0149.
 
 Figures:
 
-- Forecast 15m, delivery 2026-12-07T09:10:00Z. `flai forecast` gives 7m: 135 s per unit of size times size 3. It is raised to S-0086's 15m for the same change in keep, since the tower tier is run in full. Delivery is flai's 09:00 moved by the 8 minutes added.
-- Cost of delay: not set. The story has no inputs and no epic, so `flai cod` cannot work out a value. The input is asked for on this story's plan thread.
+- Forecast 15m. `flai forecast` gives 7m: 135 s per unit of size times size 3. It is raised to S-0086's 15m for the same change in keep, since the tower tier is run in full. flai's replan sets the delivery from the pull order.
+- Cost of delay: not set. The story has no inputs and no epic, so `flai cod` cannot work out a value. The input is asked for on TH-0171.
 
 Tasks: T-0414 (layer 1, alone) makes the spec change and runs the tower tier.

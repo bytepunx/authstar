@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 177.1131
-accrued_seconds: 100688
-tasks_completed: 70
-last_run: 2026-12-07T01:36:33Z
+accrued_cost: 202.0069
+accrued_seconds: 104809
+tasks_completed: 74
+last_run: 2026-12-07T02:45:14Z
 ---
 
 # Planner activity
@@ -570,3 +570,35 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0095
 - Seconds: 101
 - Cost: 5.2438 USD, estimated
+
+### 2026-12-07T02:45:00Z
+
+- Summary: I planned S-0100 and created two tasks, T-0415 and T-0416. It has no cost of delay value yet, because its cost of delay inputs are the operator's and TH-0172, where I asked for them, is unanswered. I waited about 45 minutes with no reply, so I'm ending this run here. Setting the input should start the planner again, which then writes the value.
+- Trigger: asked
+- Items: S-0100, T-0415, T-0416
+- Seconds: 4107
+- Cost: 24.5028 USD, estimated
+
+### 2026-12-07T02:45:10Z
+
+- Summary: S-0097 is planned except for its cost of delay, which waits on your answer on TH-0171. I'm ending the run so flai serve can start me again once you answer, as it did for the planners of S-0095 and S-0100.
+- Trigger: asked
+- Items: S-0097, T-0414
+- Seconds: 10
+- Cost: 0.2795 USD, estimated
+
+### 2026-12-07T02:45:12Z
+
+- Summary: S-0099 is planned, apart from its cost of delay value, which waits on your answer on TH-0173. I waited about 70 minutes with no answer. The other planners end at this point too, and flai serve starts the planner again once the inputs are set. So I'm ending this run.
+- Trigger: asked
+- Items: S-0099, T-0417, T-0418, T-0419, T-0420, T-0421
+- Seconds: 2
+- Cost: 0.0557 USD, estimated
+
+### 2026-12-07T02:45:14Z
+
+- Summary: I'm stopping here. S-0098 is fully planned except its cost of delay, which waits on the operator in TH-0170. Other planners waiting on an answer have ended the same way, and flai serve restarts the planner once the thread is answered.
+- Trigger: asked
+- Items: S-0098, T-0422, T-0423, T-0424, T-0425
+- Seconds: 2
+- Cost: 0.0558 USD, estimated

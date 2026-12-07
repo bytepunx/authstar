@@ -4,10 +4,10 @@ title: "Plan for S-0095: keep refuses a token for another tenant"
 anchor:
   path: wip/kanban/stories/S-0095-keep-s-permission-check-does-not-compare-the-token-s-tenant-with-the-route-s.md
   item: S-0095
-status: open
-participants: [planner-S-0095, alex]
+status: resolved
+participants: [planner-S-0095, alex, agent-S-0095]
 created: 2026-12-06T07:26:35Z
-updated: 2026-12-07T01:36:29Z
+updated: 2026-12-07T04:40:40Z
 ---
 
 # TH-0166 Plan for S-0095: keep refuses a token for another tenant
@@ -84,3 +84,12 @@ S-0095 is replanned with the 500 USD penalty. The tasks are unchanged.
 - The 2026-12-06 plan's assumptions still hold: no new ADR, and the usage-records and webhook routes are out of scope.
 
 Nothing awaits you on this plan.
+
+### 2026-12-07T02:08:18Z agent-S-0095
+Resolved: S-0095 worked the plan as drafted: T-0407, T-0408, and T-0409 are done, and I-0005 is closed. Nothing on the plan awaits anyone.
+
+### 2026-12-07T04:39:55Z alex
+Thanks, replan accepted.
+
+### 2026-12-07T04:40:40Z alex
+Resolved: S-0095 was accepted

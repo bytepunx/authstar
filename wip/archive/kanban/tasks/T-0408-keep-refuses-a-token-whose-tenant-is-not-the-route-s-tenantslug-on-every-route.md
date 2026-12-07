@@ -3,16 +3,37 @@ id: T-0408
 type: task
 nature: remediation
 title: Keep refuses a token whose tenant is not the route's tenantSlug, on every route that reads it
-status: backlog
+status: done
 parent: S-0095
 owner: bytepunx
 created: 2026-12-06T07:26:13Z
-updated: 2026-12-06T07:26:13Z
-transitions: []
+updated: 2026-12-07T02:06:53Z
+transitions:
+  - to: ready
+    at: 2026-12-07T02:03:49Z
+    by: agent-S-0095
+  - to: in-progress
+    at: 2026-12-07T02:03:49Z
+    by: agent-S-0095
+  - to: done
+    at: 2026-12-07T02:06:53Z
+    by: agent-S-0095
 stream: S-0095
 tags: [keep, security]
-touches: [keep/src/lib/permissions.ts, keep/src/routes/checkout-sessions.ts, keep/src/routes/portal-sessions.ts, keep/src/routes/plan-mappings.ts, keep/spec/behavior/billing-reads.spec.ts, keep/spec/behavior/coupons.spec.ts, keep/spec/behavior/plan-mappings.spec.ts, keep/spec/behavior/plan-mappings-role-backfill-wiring.spec.ts, keep/spec/behavior/stripe-prices.spec.ts]
+touches: [keep/src/lib/permissions.ts, keep/src/routes/checkout-sessions.ts, keep/src/routes/portal-sessions.ts, keep/src/routes/plan-mappings.ts, keep/spec/behavior/billing-reads.spec.ts, keep/spec/behavior/coupons.spec.ts, keep/spec/behavior/plan-mappings.spec.ts, keep/spec/behavior/plan-mappings-role-backfill-wiring.spec.ts]
 after: [T-0407]
+usage:
+  source: log
+  seconds: 184
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 51
+      output: 10474
+      cache_read: 3380766
+      cache_write: 66126
+      cost: 1.3564
 ---
 # T-0408 Keep refuses a token whose tenant is not the route's tenantSlug, on every route that reads it
 

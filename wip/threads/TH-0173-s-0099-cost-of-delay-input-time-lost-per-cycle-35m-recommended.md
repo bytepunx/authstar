@@ -4,10 +4,10 @@ title: "S-0099 cost of delay input: time_lost_per_cycle 35m recommended"
 anchor:
   path: wip/kanban/stories/S-0099-each-service-s-signet-bundle-read-client-is-dialed-once-at-startup-so-restart.md
   item: S-0099
-status: open
-participants: [planner-S-0099]
+status: answered
+participants: [planner-S-0099, alex]
 created: 2026-12-07T01:34:11Z
-updated: 2026-12-07T01:34:11Z
+updated: 2026-12-07T04:39:55Z
 ---
 
 # TH-0173 S-0099 cost of delay input: time_lost_per_cycle 35m recommended
@@ -39,3 +39,6 @@ What the code shows: `@bytepunx/signet-client` 0.9.0's `dialWorkload` fetches on
 | `time_lost_per_cycle 15m` | about 38 USD | You expect the spec to show that the channel keeps working |
 
 I am planning the touches, the forecast, and the tasks meanwhile. I will write the value once you answer.
+
+### 2026-12-07T04:39:55Z alex
+Yes: time_lost_per_cycle 35m. Yes, raise the signet-client dialWorkload SVID rotation upstream: I am adding it to signet's board.

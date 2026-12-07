@@ -1,0 +1,29 @@
+---
+id: D-0149
+title: A slow-request-log spec judges its under-threshold cases on vitest fake timers for setTimeout, clearTimeout, and Date, so host load cannot make a fast request cross the threshold
+kind: decision
+sources: [S-0086, I-0066, TH-0149]
+topics: [testing, keep, tower, node]
+paths: [keep/spec/behavior/slow-request-log.spec.ts, tower/spec/behavior/slow-request-log.spec.ts, keep/src/lib/slow-request-log.ts]
+date: 2026-12-07
+status: active
+absorbed_by: ""
+asked_again: []
+cited: []
+---
+
+# D-0149 A slow-request-log spec judges its under-threshold cases on vitest fake timers for setTimeout, clearTimeout, and Date, so host load cannot make a fast request cross the threshold
+
+keep's slow-request-log spec judged its "logs nothing for a request under the threshold" case on the wall clock with a 50 ms threshold. Under host load an in-process `app.inject` took longer, and the case found one slow-request line (I-0066, on S-0054's close-out).
+
+S-0086 (accepted 2026-12-07) fixed it. I-0066's close reason: "keep/spec/behavior/slow-request-log.spec.ts judges the fast cases on vitest fake timers for setTimeout, clearTimeout, and Date, so a request's real duration under host load no longer counts. A /loaded route busy-waits past the 50 ms threshold in real time: on the real clock it is logged as completed, reproducing I-0066's cause; on the fake clock it logs nothing."
+
+What S-0086's agent found on the way, from TH-0149 and its narrative's Decisions:
+
+- Fastify's `inject` completes with only those three faked, since it runs on `setImmediate` and `process.nextTick`, so the fallback of a far higher threshold was not needed.
+- `keep/src/lib/slow-request-log.ts` needed no change: the fake timers reach its `Date.now()` and `setTimeout`.
+- The held-open case stays on the real clock: load only lengthens it, so it cannot fail from load.
+
+`tower/spec/behavior/slow-request-log.spec.ts` has the same 50 ms wall-clock fast case. The operator answered on TH-0149 (2026-12-07): "Tower gets a story of its own for the same fake-clock fix to tower/spec/behavior/slow-request-log.spec.ts." That story is S-0097.
+
+Source: S-0086 (`wip/archive/agents/S-0086.md` § Decisions), I-0066, TH-0149.

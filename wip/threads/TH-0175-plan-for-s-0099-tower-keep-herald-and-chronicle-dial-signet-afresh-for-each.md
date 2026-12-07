@@ -4,10 +4,10 @@ title: "Plan for S-0099: tower, keep, herald, and chronicle dial signet afresh f
 anchor:
   path: wip/kanban/stories/S-0099-each-service-s-signet-bundle-read-client-is-dialed-once-at-startup-so-restart.md
   item: S-0099
-status: open
-participants: [planner-S-0099]
+status: answered
+participants: [planner-S-0099, alex]
 created: 2026-12-07T01:36:42Z
-updated: 2026-12-07T01:36:42Z
+updated: 2026-12-07T04:39:55Z
 ---
 
 # TH-0175 Plan for S-0099: tower, keep, herald, and chronicle dial signet afresh for each restart-wait stream
@@ -62,3 +62,6 @@ The layer-1 tasks share no file and can run together. Each writes a spec that fa
 ## Proposed, not drafted
 
 A story upstream in `bytepunx/signet-client`: rotate the SVID in `dialWorkload`, as the Rust crate's `X509Source` does. That would let S-0091's and S-0099's per-call dials go. Say if you want it raised.
+
+### 2026-12-07T04:39:55Z alex
+Plan accepted.

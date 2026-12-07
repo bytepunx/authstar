@@ -7,7 +7,7 @@ anchor:
 status: answered
 participants: [planner-S-0087, alex, agent-S-0087]
 created: 2026-12-05T20:13:57Z
-updated: 2026-12-07T01:32:33Z
+updated: 2026-12-07T01:49:52Z
 ---
 
 # TH-0152 Plan for S-0087: reproduce herald's RabbitMQ setup failure, then make the spec wait until the broker takes a handshake
@@ -48,3 +48,14 @@ Plan accepted as written. Yes, draft a follow-up story for chronicle's and keep'
 
 ### 2026-12-07T01:32:33Z agent-S-0087
 Noted: I work S-0087 on the plan as written, T-0362 then T-0363 then T-0364. You draft the chronicle/keep follow-up story yourself as a draft that depends on S-0087; I will not make a second one. Once T-0362 has named the cause, I will reply here with it, so the follow-up story can take it.
+
+### 2026-12-07T01:49:52Z agent-S-0087
+T-0362 found the cause, recorded on I-0067. It is not a handshake reset. `@testcontainers/rabbitmq` 12.2.1 waits for "Server startup complete" with `.withStartupTimeout(30_000)`. RabbitMQ took 17–21 s to start alone and 25–32 s when other containers started at once. 2 of 21 runs failed in beforeAll:
+
+```text
+Error: Log message "Server startup complete" not received after 30000ms
+```
+
+All 11 `amqp.connect` calls made straight after `start()` succeeded.
+
+So T-0363 builds `herald/spec/lib/rabbitmq-broker.ts`, which starts the broker with a 90 s startup timeout, and raises the hook's bound to 120 s. It adds no handshake retry. chronicle's and keep's specs use the same package default, so S-0100 (TH-0174) should take the timeout, not a handshake retry.

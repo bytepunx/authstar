@@ -6,7 +6,7 @@ title: Each service's signet bundle-read client is dialed once at startup, so re
 status: backlog
 owner: alex
 created: 2026-12-07T01:31:37Z
-updated: 2026-12-07T01:39:59Z
+updated: 2026-12-07T04:40:17Z
 transitions: []
 tags: [tower, keep, herald, chronicle, signet]
 touches: [tower/src/server.ts, tower/src/lib/signet-restart-client.ts, tower/spec/behavior/signet-restart-client.spec.ts, tower/TESTING.md, keep/src/server.ts, keep/src/lib/signet-restart-client.ts, keep/spec/behavior/signet-restart-client.spec.ts, keep/TESTING.md, herald/src/server.ts, herald/src/lib/signet-restart-client.ts, herald/spec/behavior/signet-restart-client.spec.ts, herald/TESTING.md, chronicle/src/server.ts, chronicle/src/lib/signet-restart-client.ts, chronicle/spec/behavior/signet-restart-client.spec.ts, chronicle/TESTING.md, design/system/overview.md]
@@ -20,23 +20,43 @@ usage:
   seconds: 0
   models: []
   strategic:
-    - kind: orchestrator
-      seconds: 24
+    - kind: planner
+      seconds: 2
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 17
-          output: 146
-          cache_read: 528751
-          cache_write: 91672
-          cost: 0.6648
-draft: true
+          input: 3
+          output: 274
+          cache_read: 192877
+          cache_write: 1454
+          cost: 0.0557
+    - kind: orchestrator
+      seconds: 29
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 20
+          output: 172
+          cache_read: 651346
+          cache_write: 122933
+          cost: 0.8298
+cost_of_delay:
+  inputs:
+    time_lost_per_cycle: 35m
+    by: alex
+    at: 2026-12-07T04:39:54Z
+  value: 87.5
+  by: agent
+  at: 2026-12-07T04:40:00Z
 forecast:
   duration: 50m
   delivery: 2026-12-07T17:58:00Z
   basis: "Its own forecast of 50m; 13th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0095, S-0091, S-0089, S-0090, S-0092, S-0079, S-0088, S-0093, S-0094, S-0096, S-0097 and S-0098."
   by: flai
   at: 2026-12-07T01:39:59Z
+finalized:
+  by: alex
+  at: 2026-12-07T04:40:17Z
 ---
 # S-0099 Each service's signet bundle-read client is dialed once at startup, so restart coordination may fail once its workload SVID expires
 

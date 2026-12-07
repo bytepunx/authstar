@@ -4,10 +4,10 @@ title: "Plan for S-0098: herald and tower refuse a token for another tenant, fou
 anchor:
   path: wip/kanban/stories/S-0098-herald-s-and-tower-s-permission-checks-may-not-compare-the-token-s-tenant-with.md
   item: S-0098
-status: open
-participants: [planner-S-0098]
+status: answered
+participants: [planner-S-0098, alex]
 created: 2026-12-07T01:38:06Z
-updated: 2026-12-07T01:38:06Z
+updated: 2026-12-07T04:39:55Z
 ---
 
 # TH-0176 Plan for S-0098: herald and tower refuse a token for another tenant, four tasks in three layers
@@ -47,3 +47,6 @@ T-0424 waits for T-0422 because every herald spec signs an `acme` token for a `u
 ## Noticed, out of scope
 
 Herald's `PATCH` communications route (`herald/src/routes/communications.ts` line 178) is gated by `communications:read`, a read grant on a write route. I propose a separate story if that is not intended.
+
+### 2026-12-07T04:39:55Z alex
+Plan accepted. Yes, the herald PATCH communications route's read grant gets a separate story; I am drafting it.

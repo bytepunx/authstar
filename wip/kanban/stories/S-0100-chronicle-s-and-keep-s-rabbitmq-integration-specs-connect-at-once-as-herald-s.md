@@ -6,11 +6,11 @@ title: chronicle's and keep's RabbitMQ integration specs connect at once, as her
 status: backlog
 owner: alex
 created: 2026-12-07T01:31:37Z
-updated: 2026-12-07T01:35:22Z
+updated: 2026-12-07T04:40:17Z
 transitions: []
 tags: [chronicle, keep]
 topics: [testing, integration, chronicle, keep]
-touches: [chronicle/spec/lib/rabbitmq-broker.ts, chronicle/spec/behavior/rabbitmq-broker.spec.ts, chronicle/spec/integration/rabbitmq.integration.spec.ts, chronicle/vitest.config.ts, chronicle/TESTING.md, keep/spec/lib/rabbitmq-broker.ts, keep/spec/behavior/rabbitmq-broker.spec.ts, keep/spec/integration/entitlement-publishing.integration.spec.ts, keep/vitest.config.ts, keep/TESTING.md]
+touches: [chronicle/spec/lib/rabbitmq-broker.ts, chronicle/spec/behavior/rabbitmq-broker.spec.ts, chronicle/spec/integration/rabbitmq.integration.spec.ts, chronicle/TESTING.md, keep/spec/lib/rabbitmq-broker.ts, keep/spec/behavior/rabbitmq-broker.spec.ts, keep/spec/integration/entitlement-publishing.integration.spec.ts, keep/TESTING.md]
 after: [S-0087]
 agent:
   harness: claude-code
@@ -22,23 +22,43 @@ usage:
   seconds: 0
   models: []
   strategic:
-    - kind: orchestrator
-      seconds: 20
+    - kind: planner
+      seconds: 4107
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 15
-          output: 109
-          cache_read: 444709
-          cache_write: 77796
-          cost: 0.5597
-draft: true
+          input: 819
+          output: 36875
+          cache_read: 61849240
+          cache_write: 266110
+          cost: 24.5028
+    - kind: orchestrator
+      seconds: 52
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 36
+          output: 230
+          cache_read: 1127196
+          cache_write: 181389
+          cost: 1.4036
+cost_of_delay:
+  inputs:
+    time_lost_per_cycle: 2m
+    by: alex
+    at: 2026-12-07T04:39:55Z
+  value: 5
+  by: agent
+  at: 2026-12-07T04:40:00Z
 forecast:
   duration: 1h30m
   delivery: 2026-12-08T08:13:00Z
   basis: "Its own forecast of 1h30m; 14th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088, S-0090, S-0091, S-0079, S-0089, S-0092, S-0093, S-0094, S-0095, S-0096, S-0097, S-0098 and S-0099."
   by: flai
   at: 2026-12-07T01:35:03Z
+finalized:
+  by: alex
+  at: 2026-12-07T04:40:17Z
 ---
 # S-0100 chronicle's and keep's RabbitMQ integration specs connect at once, as herald's did before S-0087
 
@@ -51,8 +71,8 @@ S-0087 makes herald's RabbitMQ integration spec wait until the broker accepts a 
 - [ ] the chronicle and keep tiers pass
 
 ## Tasks
-- T-0415 chronicle's RabbitMQ integration spec waits until the broker takes a handshake before it connects
-- T-0416 keep's entitlement-publishing integration spec waits until the broker takes a handshake before it connects
+- T-0415 chronicle's RabbitMQ integration spec starts the broker through a helper with S-0087's longer startup timeout
+- T-0416 keep's entitlement-publishing integration spec starts the broker through a helper with S-0087's longer startup timeout
 
 ## Notes
 
@@ -60,40 +80,40 @@ Raised by the operator on TH-0152. Waits for S-0087, whose T-0362 confirms the c
 
 ### Planning
 
-`after` S-0087: this story reads three things S-0087 writes. They are the cause its T-0362 records on I-0067 and TH-0152, the broker helper and behavior spec its T-0363 writes under `herald/spec/`, and any `herald/vitest.config.ts` change made for that cause. The operator set this `after` on TH-0152.
+`after` S-0087: this story reads two things S-0087 writes. The first is the cause its T-0362 found, which S-0087's narrative `## Decisions` and I-0067 record. The second is the broker helper and behavior spec its T-0363 writes under `herald/spec/`. The operator set this `after` on TH-0152.
 
-Only two specs start a RabbitMQ container:
+The cause T-0362 found, in 21 runs with 2 failures: `@testcontainers/rabbitmq` 12.2.1 waits at most 30 s for "Server startup complete". RabbitMQ takes 17–21 s to start alone and 25–32 s with other containers starting at once. Every immediate connect succeeded, so it was not a handshake reset. herald's fix starts the container with a 90 s startup timeout through `herald/spec/lib/rabbitmq-broker.ts`, and raises the `beforeAll` bound to 120 s. `herald/vitest.config.ts` stays unchanged.
 
-- `chronicle/spec/integration/rabbitmq.integration.spec.ts`: `beforeAll` calls `amqp.connect` and `buildConsumer` straight after `start()`.
-- `keep/spec/integration/entitlement-publishing.integration.spec.ts`: `beforeAll` calls `amqplib.connect` twice after `start()`.
+Only two specs start a RabbitMQ container, both with the default startup timeout and a 90 s hook:
 
-Neither has a retry. The repository has no shared test package, and the layout allows no new top-level folder. So each service gets its own copy of herald's helper under its `spec/lib/`.
+- `chronicle/spec/integration/rabbitmq.integration.spec.ts`
+- `keep/spec/integration/entitlement-publishing.integration.spec.ts`
+
+The repository has no shared test package, and the layout allows no new top-level folder. So each service gets its own copy of herald's helper under its `spec/lib/`.
 
 The tasks form one layer, and they share no path:
 
 | Layer | Task | after |
 |-------|------|-------|
-| 1 | T-0415 chronicle's spec waits for the broker's handshake | — |
-| 1 | T-0416 keep's spec waits for the broker's handshake | — |
+| 1 | T-0415 chronicle's spec starts the broker through the helper | — |
+| 1 | T-0416 keep's spec starts the broker through the helper | — |
 
 Touches, and where each came from. `flai touches suggest` had nothing to start from, because the story declared no touches. Given the two specs and the two TESTING.md files, it listed only files changed with keep's feature work, such as `keep/src/server.ts`, so none of them is taken.
 
 | Path | Source | Why |
 |------|--------|-----|
-| chronicle/spec/integration/rabbitmq.integration.spec.ts | layout | chronicle's connect-at-once spec |
+| chronicle/spec/integration/rabbitmq.integration.spec.ts | layout | chronicle's spec, started with the default timeout |
 | chronicle/spec/lib/rabbitmq-broker.ts | design | New: chronicle's copy of S-0087's helper |
-| chronicle/spec/behavior/rabbitmq-broker.spec.ts | design | New: the reproduction S-0087 used; criterion 1 |
-| chronicle/vitest.config.ts | layout | Only if S-0087 changes herald's for the same cause |
+| chronicle/spec/behavior/rabbitmq-broker.spec.ts | design | New: adapted from S-0087's behavior spec; criterion 1 |
 | chronicle/TESTING.md | layout | Describes the integration tier |
-| keep/spec/integration/entitlement-publishing.integration.spec.ts | layout | keep's connect-at-once spec |
+| keep/spec/integration/entitlement-publishing.integration.spec.ts | layout | keep's spec, started with the default timeout |
 | keep/spec/lib/rabbitmq-broker.ts | design | New: keep's copy of S-0087's helper |
-| keep/spec/behavior/rabbitmq-broker.spec.ts | design | New: the reproduction S-0087 used; criterion 1 |
-| keep/vitest.config.ts | layout | Only if S-0087 changes herald's for the same cause |
+| keep/spec/behavior/rabbitmq-broker.spec.ts | design | New: adapted from S-0087's behavior spec; criterion 1 |
 | keep/TESTING.md | layout | Describes the integration spec |
 
-The design source here is S-0087's plan, which names herald's helper and behavior spec. No folder touches.
+The design source here is S-0087's narrative, which names herald's helper and behavior spec. I dropped `chronicle/vitest.config.ts` and `keep/vitest.config.ts` once T-0362 showed the hook bound was not the cause. No folder touches.
 
 Figures:
 
-- Forecast: `flai forecast` gave 23m, from 111 s × size 12 (2 criteria, 10 touches). I raised the duration to 1h30m. Each task adapts S-0087's helper and its behavior spec, then runs its integration tier at least 5 times in a row. With fix runs, that is at least 10 runs at about 1 min each. The story needs no reproduction runs, because S-0087 does that. flai sets the delivery from the duration and the story's place in the pull order.
+- Forecast: `flai forecast` gave 23m, from 111 s × size 12, when the story had 10 touches. It now has 8. I raised the duration to 1h30m. Each task adapts S-0087's helper and its behavior spec, then runs its integration tier at least 5 times in a row, some under load. With fix runs, that is at least 10 runs at about 1 min each. The story needs no reproduction runs, because S-0087 did them. flai sets the delivery from the duration and the story's place in the pull order.
 - Cost of delay: S-0100 has no inputs and no epic, so `flai cod` cannot compute a value. I asked the operator on TH-0172, recommending `time_lost_per_cycle` 2m, the figure I-0067 gave herald's spec.

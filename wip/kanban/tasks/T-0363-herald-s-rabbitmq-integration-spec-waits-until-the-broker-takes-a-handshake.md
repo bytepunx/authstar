@@ -3,16 +3,37 @@ id: T-0363
 type: task
 nature: remediation
 title: Herald's RabbitMQ integration spec waits until the broker takes a handshake before it connects
-status: backlog
+status: done
 parent: S-0087
 owner: bytepunx
 created: 2026-12-05T20:12:59Z
-updated: 2026-12-05T20:12:59Z
-transitions: []
+updated: 2026-12-07T01:58:02Z
+transitions:
+  - to: ready
+    at: 2026-12-07T01:50:01Z
+    by: agent-S-0087
+  - to: in-progress
+    at: 2026-12-07T01:50:01Z
+    by: agent-S-0087
+  - to: done
+    at: 2026-12-07T01:58:02Z
+    by: agent-S-0087
 stream: S-0087
 tags: [herald, testing]
-touches: [herald/spec/lib/rabbitmq-broker.ts, herald/spec/behavior/rabbitmq-broker.spec.ts, herald/spec/integration/rabbitmq.integration.spec.ts, herald/vitest.config.ts]
+touches: [herald/spec/lib/rabbitmq-broker.ts, herald/spec/behavior/rabbitmq-broker.spec.ts, herald/spec/integration/rabbitmq.integration.spec.ts]
 after: [T-0362]
+usage:
+  source: log
+  seconds: 481
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 41
+      output: 8814
+      cache_read: 2583552
+      cache_write: 59056
+      cost: 1.1339
 ---
 # T-0363 Herald's RabbitMQ integration spec waits until the broker takes a handshake before it connects
 

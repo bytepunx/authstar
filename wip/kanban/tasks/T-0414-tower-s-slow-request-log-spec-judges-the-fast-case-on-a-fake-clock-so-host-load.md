@@ -7,7 +7,7 @@ status: backlog
 parent: S-0097
 owner: bytepunx
 created: 2026-12-07T01:33:08Z
-updated: 2026-12-07T01:33:08Z
+updated: 2026-12-07T01:40:09Z
 transitions: []
 stream: S-0097
 tags: [tower, tests]
@@ -17,7 +17,7 @@ touches: [tower/spec/behavior/slow-request-log.spec.ts]
 
 ## Work
 
-Give `tower/spec/behavior/slow-request-log.spec.ts` the fix S-0086 gave keep's spec in commit 15ebab5 (`git show 15ebab5`), as TH-0149 asks.
+Give `tower/spec/behavior/slow-request-log.spec.ts` the fix S-0086 gave `keep/spec/behavior/slow-request-log.spec.ts` in commit 1846a027 on main (`git show 1846a027`), as TH-0149 asks.
 
 - Run the case that logs nothing for a request under the threshold on vitest fake timers, faking `setTimeout`, `clearTimeout`, and `Date` only, so only the time the test advances counts. Fastify's `inject` completed with those three faked in keep.
 - Add a route that busy-waits past the 50 ms threshold on the real clock. On the fake clock it logs nothing.

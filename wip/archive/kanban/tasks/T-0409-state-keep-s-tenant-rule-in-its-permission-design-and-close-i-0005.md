@@ -3,16 +3,37 @@ id: T-0409
 type: task
 nature: remediation
 title: State keep's tenant rule in its permission design and close I-0005
-status: backlog
+status: done
 parent: S-0095
 owner: bytepunx
 created: 2026-12-06T07:26:20Z
-updated: 2026-12-06T07:26:20Z
-transitions: []
+updated: 2026-12-07T02:08:13Z
+transitions:
+  - to: ready
+    at: 2026-12-07T02:07:38Z
+    by: agent-S-0095
+  - to: in-progress
+    at: 2026-12-07T02:07:38Z
+    by: agent-S-0095
+  - to: done
+    at: 2026-12-07T02:08:12Z
+    by: agent-S-0095
 stream: S-0095
 tags: [keep, docs]
-touches: [design/stories/keep/007-permission-enforcement-middleware.md, design/issues/I-0005-keep-s-permission-check-does-not-compare-the-token-s-tenant-with-the-route-s.md]
+touches: [design/stories/keep/007-permission-enforcement-middleware.md, design/issues/I-0005-keep-s-permission-check-does-not-compare-the-token-s-tenant-with-the-route-s.md, design/issues/summary.md]
 after: [T-0408]
+usage:
+  source: log
+  seconds: 34
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 17
+      output: 3421
+      cache_read: 1104112
+      cache_write: 21596
+      cost: 0.443
 ---
 # T-0409 State keep's tenant rule in its permission design and close I-0005
 

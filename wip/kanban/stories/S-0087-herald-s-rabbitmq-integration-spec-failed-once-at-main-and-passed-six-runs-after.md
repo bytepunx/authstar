@@ -3,10 +3,10 @@ id: S-0087
 type: story
 nature: improvement
 title: Herald's RabbitMQ integration spec failed once at main and passed six runs after
-status: in-progress
+status: review
 owner: bytepunx
 created: 2026-12-05T20:09:34Z
-updated: 2026-12-07T01:32:06Z
+updated: 2026-12-07T02:00:05Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:52Z
@@ -14,29 +14,44 @@ transitions:
   - to: in-progress
     at: 2026-12-07T01:32:06Z
     by: agent-S-0087
+  - to: review
+    at: 2026-12-07T02:00:05Z
+    by: agent-S-0087
 tags: []
 topics: [testing, integration, herald]
-touches: [herald/spec/integration/rabbitmq.integration.spec.ts, herald/spec/lib/rabbitmq-broker.ts, herald/spec/behavior/rabbitmq-broker.spec.ts, herald/vitest.config.ts, herald/TESTING.md, design/issues/I-0067-herald-s-rabbitmq-integration-spec-failed-once-at-main-and-passed-six-runs-after.md, design/issues/summary.md]
+touches: [herald/spec/integration/rabbitmq.integration.spec.ts, herald/spec/lib/rabbitmq-broker.ts, herald/spec/behavior/rabbitmq-broker.spec.ts, herald/TESTING.md, design/issues/I-0067-herald-s-rabbitmq-integration-spec-failed-once-at-main-and-passed-six-runs-after.md, design/issues/summary.md, design/issues/I-0080-herald-s-boot-seed-pg-loss-integration-spec-can-fail-when-boot-takes-a-third.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1686
+  priced_by: harness
+  turns:
+    - day: 2026-12-07
+      ceremony: 2
+      test_runs: 1
+      work: 32
+  models:
+    - model: claude-opus-5-5
+      input: 144
+      output: 30939
+      cache_read: 9068344
+      cache_write: 207290
+      cost: 3.9799
   strategic:
     - kind: orchestrator
-      seconds: 22
+      seconds: 45
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 11
-          output: 73
-          cache_read: 387786
-          cache_write: 59081
-          cost: 0.4781
+          input: 28
+          output: 207
+          cache_read: 885215
+          cache_write: 164282
+          cost: 1.1251
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2m
@@ -62,8 +77,8 @@ finalized:
 This story remediates [I-0067](../../../design/issues/I-0067-herald-s-rabbitmq-integration-spec-failed-once-at-main-and-passed-six-runs-after.md), "Herald's RabbitMQ integration spec failed once at main and passed six runs after". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0067 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0067 is closed with `flai issue close I-0067 --reason` saying what fixed it
+- [x] The cause I-0067 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0067 is closed with `flai issue close I-0067 --reason` saying what fixed it
 
 ## Tasks
 - T-0362 Reproduce herald's RabbitMQ integration failure and record its error text on I-0067

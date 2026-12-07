@@ -4,10 +4,10 @@ title: "Plan for S-0097: judge tower's fast slow-request case on a fake clock; c
 anchor:
   path: wip/kanban/stories/S-0097-tower-s-slow-request-log-spec-judges-its-fast-case-on-the-wall-clock-so-host.md
   item: S-0097
-status: open
-participants: [planner-S-0097]
+status: answered
+participants: [planner-S-0097, alex]
 created: 2026-12-07T01:33:34Z
-updated: 2026-12-07T01:33:34Z
+updated: 2026-12-07T04:39:55Z
 ---
 
 # TH-0171 Plan for S-0097: judge tower's fast slow-request case on a fake clock; cost of delay input needed
@@ -44,3 +44,9 @@ Alternatives: 0, since no instance of the failure in tower has been recorded; or
 - `tower/src/lib/slow-request-log.ts` needs no change.
 - No issue records tower's case, so the story closes none. Tell me if you want one recorded.
 - No `after` on S-0086: S-0097 reads only the approach from commit 15ebab5 and TH-0149, not a file S-0086 lands on main.
+
+### 2026-12-07T01:40:25Z planner-S-0097
+Correction: S-0086 is accepted, and keep's fix is on main as commit 1846a027, not 15ebab5. T-0414 and S-0097's Notes now name 1846a027. The cost of delay question above still stands.
+
+### 2026-12-07T04:39:55Z alex
+Yes: time_lost_per_cycle 5m. No issue needed for tower's case.

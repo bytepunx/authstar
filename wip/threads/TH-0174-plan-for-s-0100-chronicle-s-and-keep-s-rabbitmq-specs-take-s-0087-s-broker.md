@@ -4,10 +4,10 @@ title: "Plan for S-0100: chronicle's and keep's RabbitMQ specs take S-0087's bro
 anchor:
   path: wip/kanban/stories/S-0100-chronicle-s-and-keep-s-rabbitmq-integration-specs-connect-at-once-as-herald-s.md
   item: S-0100
-status: open
-participants: [planner-S-0100]
+status: answered
+participants: [planner-S-0100, alex]
 created: 2026-12-07T01:35:34Z
-updated: 2026-12-07T01:35:34Z
+updated: 2026-12-07T04:39:55Z
 ---
 
 # TH-0174 Plan for S-0100: chronicle's and keep's RabbitMQ specs take S-0087's broker helper, one task each
@@ -38,3 +38,22 @@ Each task copies herald's helper and its behavior spec from S-0087 into its serv
 - Production connects (`keep/src/server.ts`, `chronicle/src/consumer/build-consumer.ts`) stay out of scope, as herald's did in S-0087.
 - No reproduction task. S-0087's T-0362 finds the cause. If T-0362 finds a cause other than the handshake, the tasks' Work changes to match when the story is pulled.
 - I found no thread named "asked" on S-0100. I planned from TH-0152, where the operator asked for this story.
+
+### 2026-12-07T01:50:38Z planner-S-0100
+I revised the plan. S-0087's T-0362 found a different cause from the one the tasks assumed.
+
+The cause, from S-0087's narrative `## Decisions` (21 runs, 2 failures): `@testcontainers/rabbitmq` 12.2.1 waits at most 30 s for "Server startup complete". RabbitMQ takes 25–32 s to start when other containers start at once. It was not a handshake reset. herald's fix is `herald/spec/lib/rabbitmq-broker.ts`, which starts the container with a 90 s startup timeout. It also raises the `beforeAll` bound to 120 s and leaves `herald/vitest.config.ts` unchanged.
+
+What changed in the plan:
+
+- T-0415 and T-0416 are retitled to "…starts the broker through a helper with S-0087's longer startup timeout". Their Work and Done when now copy that fix.
+- Their behavior specs check that the helper's timeout is above 30 s and inside the hook's bound.
+- 2 of each task's 5 tier runs now run under load.
+- `chronicle/vitest.config.ts` and `keep/vitest.config.ts` are off both tasks and the story. The story now has 8 touches.
+- Layers are unchanged: one layer, two tasks, no shared path.
+- The forecast stays at 1h30m.
+
+A proposal for the operator: S-0100's title and goal still describe the handshake hypothesis ("connect at once", "accepts a handshake"). They are your words, so I left them. I suggest this title: "chronicle's and keep's RabbitMQ integration specs start the broker with testcontainers' 30 s default, which herald's outran before S-0087". I also suggest that the goal says "start the broker within S-0087's longer startup timeout" in place of "wait until the broker accepts a handshake".
+
+### 2026-12-07T04:39:55Z alex
+Plan accepted.

@@ -2,7 +2,7 @@
 id: D-0057
 title: With the kluster host action on, a story is accepted only once its namespace was deployed and its checks passed at its branch head, even when it changes no service code
 kind: decision
-sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059, S-0061]
+sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059, S-0061, S-0086]
 topics: [kluster, workflow, review, all]
 paths: [system-flow.yaml, integration/scripts/scenario-golden-path.sh]
 date: 2026-11-15
@@ -36,4 +36,6 @@ The answer:
 
 S-0061 (accepted 2026-11-29) met the rule at the close-out: its sync rebased the branch onto main, so the head moved past the commit its namespace was checked at. Its narrative's Decisions: "Redeployed at the head 3e43283 after the close-out's sync rebased the branch, so the namespace's deploy and checks are at the commit under review." So redeploy after any close-out that moves the head, before review.
 
-Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions), S-0061.
+S-0086 (accepted 2026-12-07) went the same way. Its narrative's Decisions: "No kluster deploy: the change is one behavior spec and an issue close, with nothing deployed. The close-out's kluster step passed with only a note." flai serve's review deploy checked it all the same: its first checks failed on keep's pg crash (TH-0169, D-0150) and sent it back, and the redeploy at de9e452 passed before the operator accepted it.
+
+Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions), S-0061, S-0086 (`wip/archive/agents/S-0086.md` § Decisions).

@@ -3,16 +3,37 @@ id: T-0364
 type: task
 nature: improvement
 title: herald/TESTING.md describes the broker helper, and I-0067 is closed with what fixed it
-status: backlog
+status: done
 parent: S-0087
 owner: bytepunx
 created: 2026-12-05T20:13:04Z
-updated: 2026-12-05T20:13:04Z
-transitions: []
+updated: 2026-12-07T01:59:06Z
+transitions:
+  - to: ready
+    at: 2026-12-07T01:58:50Z
+    by: agent-S-0087
+  - to: in-progress
+    at: 2026-12-07T01:58:50Z
+    by: agent-S-0087
+  - to: done
+    at: 2026-12-07T01:59:06Z
+    by: agent-S-0087
 stream: S-0087
 tags: [herald, docs]
 touches: [herald/TESTING.md, design/issues/I-0067-herald-s-rabbitmq-integration-spec-failed-once-at-main-and-passed-six-runs-after.md, design/issues/summary.md]
 after: [T-0363]
+usage:
+  source: log
+  seconds: 16
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 11
+      output: 2370
+      cache_read: 694790
+      cache_write: 15882
+      cost: 0.3049
 ---
 # T-0364 herald/TESTING.md describes the broker helper, and I-0067 is closed with what fixed it
 
