@@ -1,6 +1,6 @@
 ---
 title: Tech Stack Reference
-updated: 2026-12-06
+updated: 2026-12-07
 status: active
 topics: [all]
 ---
@@ -184,6 +184,12 @@ What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this 
   and bounds; `server.ts` and the retention purge hand it to consequent-postgres. Herald has no
   portcullis resolve path, so the bounds are kept equal to tower's: they fail a dead connection
   in seconds, well inside golden-path step 5's 120 s restart wait.
+  keep asks for `consequent-postgres` `^2.1.0` and `pg` too (I-0079), and opens one pool built by
+  its own `createPgPool` (`keep/src/lib/pg-pool.ts`), a copy of tower's with the same listeners
+  and bounds; `server.ts` and the two one-shot jobs, `sync-pricing.ts` and
+  `report-tenant-scope.ts`, hand it to consequent-postgres and end it once. Keep has no boot
+  retry: its failure was a crash and a hang at runtime, after its signet restart in golden-path
+  step 4c, not at boot.
   consequent (2.0.1 in herald, unchanged through 2.0.8) creates a type's store on its first use
   and caches that adapter promise per type. When the store fails to initialize, as when
   Postgres drops the connection then, it logs the failure, resolves no instance, and keeps the
