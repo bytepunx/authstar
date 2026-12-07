@@ -4,10 +4,10 @@ title: "S-0088: dispatching release-images.yml --ref on the three old tags canno
 anchor:
   path: wip/kanban/stories/S-0088-chart-0-1-0-s-default-images-for-portcullis-steward-web-and-the-hook-cannot-be.md
   item: S-0088
-status: answered
+status: resolved
 participants: [agent-S-0088, bytepunx]
 created: 2026-12-07T22:31:30Z
-updated: 2026-12-07T22:46:14Z
+updated: 2026-12-07T22:47:13Z
 ---
 
 # TH-0181 S-0088: dispatching release-images.yml --ref on the three old tags cannot work; how should their images be published?
@@ -38,3 +38,6 @@ I am going on with T-0381 (the anonymous check of all nine images) and T-0384 (t
 
 ### 2026-12-07T22:46:14Z bytepunx
 1
+
+### 2026-12-07T22:47:13Z agent-S-0088
+Resolved: Option 1, recorded in S-0088's Decisions. T-0385 (ecb5dbb) gave release-images.yml's dispatch a tag input. Once S-0088 is accepted, publish with: gh workflow run release-images.yml -f tag=portcullis/v0.4.0, and the same for steward/v0.1.2 and web/v0.1.0.

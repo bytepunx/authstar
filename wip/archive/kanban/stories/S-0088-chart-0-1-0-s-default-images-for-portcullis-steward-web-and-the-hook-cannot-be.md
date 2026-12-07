@@ -3,10 +3,10 @@ id: S-0088
 type: story
 nature: remediation
 title: Chart 0.1.0's default images for portcullis, steward, web, and the hook cannot be pulled from Docker Hub, so the published chart does not install
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-05T20:09:35Z
-updated: 2026-12-07T22:46:15Z
+updated: 2026-12-07T23:09:37Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:53Z
@@ -14,13 +14,19 @@ transitions:
   - to: in-progress
     at: 2026-12-07T22:30:13Z
     by: agent-S-0088
+  - to: review
+    at: 2026-12-07T22:58:24Z
+    by: agent-S-0088
+  - to: done
+    at: 2026-12-07T23:09:37Z
+    by: bytepunx
 blocked:
   - from: 2026-12-07T22:36:20Z
     until: 2026-12-07T22:46:15Z
     reason: awaiting the operator on TH-0181
 tags: [chart, release]
 topics: [release]
-touches: [chart/tools/aggregate-manifest.mjs, scripts/aggregate-manifest.test.sh, scripts/test.sh, system-flow.yaml, chart/README.md, scripts/chart-package.sh, scripts/chart-package.test.sh, ".github/workflows/release-chart.yml", design/system/release.md, docs/operators/install.md, design/issues/I-0070-chart-0-1-0-s-default-images-for-portcullis-steward-web-and-the-hook-cannot-be.md, design/issues/summary.md]
+touches: [chart/tools/aggregate-manifest.mjs, scripts/aggregate-manifest.test.sh, scripts/test.sh, system-flow.yaml, chart/README.md, scripts/chart-package.sh, scripts/chart-package.test.sh, ".github/workflows/release-chart.yml", design/system/release.md, docs/operators/install.md, design/issues/I-0070-chart-0-1-0-s-default-images-for-portcullis-steward-web-and-the-hook-cannot-be.md, design/issues/summary.md, ".github/workflows/release-images.yml"]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -28,18 +34,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 368
+  seconds: 1102
   priced_by: harness
   turns:
     - day: 2026-12-07
-      work: 40
+      ceremony: 2
+      hand_edits: 1
+      work: 80
   models:
     - model: claude-opus-5-5
-      input: 88
-      output: 30738
-      cache_read: 5813679
-      cache_write: 187593
-      cost: 3.2786
+      input: 176
+      output: 45229
+      cache_read: 16126668
+      cache_write: 237688
+      cost: 6.0321
   strategic:
     - kind: planner
       seconds: 41
@@ -52,15 +60,15 @@ usage:
           cache_write: 60645
           cost: 1.0665
     - kind: orchestrator
-      seconds: 36
+      seconds: 65
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 26
-          output: 154
-          cache_read: 910192
-          cache_write: 133641
-          cost: 1.119
+          input: 44
+          output: 310
+          cache_read: 1529581
+          cache_write: 199393
+          cost: 1.8574
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -86,13 +94,13 @@ finalized:
 This story remediates [I-0070](../../../design/issues/I-0070-chart-0-1-0-s-default-images-for-portcullis-steward-web-and-the-hook-cannot-be.md), "Chart 0.1.0's default images for portcullis, steward, web, and the hook cannot be pulled from Docker Hub, so the published chart does not install". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0070 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0070 is closed with `flai issue close I-0070 --reason` saying what fixed it
+- [x] The cause I-0070 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0070 is closed with `flai issue close I-0070 --reason` saying what fixed it
 
 ## Tasks
 - T-0381 aggregate-manifest --require-images reads every default image, the hook's included, anonymously and before any skip
 - T-0384 A chart release waits, bounded, for its default images instead of packaging while they build
-- T-0385 Publish the portcullis, steward, and web images chart 0.1.0 names, and confirm all nine default images pull anonymously
+- T-0385 release-images.yml publishes any release tag given as a dispatch input, so the three old tags can be published after acceptance
 - T-0386 release.md and the install guide say the chart release checks every default image anonymously and waits for it
 - T-0387 Close I-0070 with the reason naming the guard fix and the published images
 
@@ -136,3 +144,9 @@ Figures:
 
 - Forecast: `flai forecast` gave 6m with no touches, then 31m with the twelve touches (129 s per unit of size over 15 done remediation stories, size 14). Set to 1h30m, delivery 2026-12-06T08:00:00Z: about 1h more for three image builds of up to 6 minutes each and a step that waits on the operator's Docker Hub change.
 - Cost of delay: `flai cod` gave 75 USD a week, from the operator's input of 30m lost per 168h cycle at 150 USD an hour. Kept: the input is the operator's. Until a fixed chart version is published, no operator can install authstar from the published chart, so the issue's single occurrence may understate it.
+
+### Verification
+
+- Criterion 1: `scripts/aggregate-manifest.test.sh` fails against main's `aggregate-manifest.mjs` and passes on the branch. On 2026-12-07, `scripts/chart-package.sh` with crane and yq installed in a scratch folder ran the guard against Docker Hub: it named exactly `portcullis:v0.4.0`, `steward:v0.1.2`, and `web:v0.1.0`, and read the other six images anonymously, the hook's included. The close-out passed every tier at cad3d3a.
+- The three images are published after acceptance, by the operator's choice on TH-0181: `gh workflow run release-images.yml -f tag=portcullis/v0.4.0`, then the same for `steward/v0.1.2` and `web/v0.1.0`, on main. Until then the guard fails a chart release, naming them, so no chart can ship them unpublished.
+- No kluster deploy was made: the story changes no chart template, value, or service image, only release tooling, workflows, and documents, so a deploy of the namespace would not exercise it.

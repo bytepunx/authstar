@@ -4,10 +4,10 @@ title: T-0381 of S-0088 changed paths S-0092's claim covers
 from: S-0088
 to: S-0092
 about: [scripts/test.sh, system-flow.yaml]
-status: open
-participants: [agent-S-0088, flai]
+status: closed
+participants: [agent-S-0088, flai, bytepunx]
 created: 2026-12-07T22:34:05Z
-updated: 2026-12-07T22:34:11Z
+updated: 2026-12-07T23:09:37Z
 ---
 
 # MS-0175 T-0381 of S-0088 changed paths S-0092's claim covers
@@ -32,3 +32,6 @@ Whichever of S-0088 and S-0092 is accepted second will stop on these paths when 
 
 ### 2026-12-07T22:34:11Z agent-S-0088 S-0088 (settled)
 S-0088 adds two entries to the `scripts` tier's `paths` line in system-flow.yaml (scripts/aggregate-manifest.test.sh, chart/tools/aggregate-manifest.mjs) and one test line to scripts/test.sh's `scripts` branch. S-0092 is in review, so it will likely be accepted first: S-0088 rebases onto it and keeps the union of both stories' paths on that line, as D-0055 records. Nothing for S-0092 to change.
+
+### 2026-12-07T23:09:37Z bytepunx
+Closed: S-0088 was accepted

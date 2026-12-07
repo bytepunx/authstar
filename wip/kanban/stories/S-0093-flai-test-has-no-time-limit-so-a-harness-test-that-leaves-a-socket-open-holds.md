@@ -3,10 +3,10 @@ id: S-0093
 type: story
 nature: improvement
 title: flai test has no time limit, so a harness test that leaves a socket open holds the call until the MCP tool times out
-status: in-progress
+status: review
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-07T22:43:35Z
+updated: 2026-12-07T23:03:51Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:50Z
@@ -14,18 +14,32 @@ transitions:
   - to: in-progress
     at: 2026-12-07T22:43:35Z
     by: agent-S-0093
+  - to: review
+    at: 2026-12-07T23:03:51Z
+    by: agent-S-0093
 tags: []
 topics: [testing]
-touches: [scripts/test-bounded.sh, scripts/test-bounded.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/issues/I-0058-flai-test-has-no-time-limit-so-a-harness-test-that-leaves-a-socket-open-holds.md]
+touches: [scripts/test-bounded.sh, scripts/test-bounded.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/issues/I-0058-flai-test-has-no-time-limit-so-a-harness-test-that-leaves-a-socket-open-holds.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1225
+  priced_by: harness
+  turns:
+    - day: 2026-12-07
+      ceremony: 1
+      work: 63
+  models:
+    - model: claude-opus-5-5
+      input: 174
+      output: 35494
+      cache_read: 12389627
+      cache_write: 199944
+      cost: 4.712
   strategic:
     - kind: planner
       seconds: 22
@@ -38,15 +52,15 @@ usage:
           cache_write: 39722
           cost: 1.3369
     - kind: orchestrator
-      seconds: 14
+      seconds: 33
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 9
-          output: 61
-          cache_read: 277010
-          cache_write: 46669
-          cost: 0.3462
+          input: 23
+          output: 192
+          cache_read: 716170
+          cache_write: 111663
+          cost: 0.8887
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -72,8 +86,8 @@ finalized:
 This story remediates [I-0058](../../../design/issues/I-0058-flai-test-has-no-time-limit-so-a-harness-test-that-leaves-a-socket-open-holds.md), "flai test has no time limit, so a harness test that leaves a socket open holds the call until the MCP tool times out". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0058 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0058 is closed with `flai issue close I-0058 --reason` saying what fixed it
+- [x] The cause I-0058 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0058 is closed with `flai issue close I-0058 --reason` saying what fixed it
 
 ## Tasks
 - T-0392 Add scripts/test-bounded.sh and a test that reproduces I-0058's hang against it

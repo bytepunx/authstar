@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 11
-      output: 3723
-      cache_read: 704187
-      cache_write: 22722
-      cost: 0.3971
+      input: 8
+      output: 2009
+      cache_read: 716354
+      cache_write: 10558
+      cost: 0.2679
 ---
 # T-0384 A chart release waits, bounded, for its default images instead of packaging while they build
 

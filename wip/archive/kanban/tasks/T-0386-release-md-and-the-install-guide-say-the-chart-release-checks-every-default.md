@@ -3,16 +3,37 @@ id: T-0386
 type: task
 nature: remediation
 title: release.md and the install guide say the chart release checks every default image anonymously and waits for it
-status: backlog
+status: done
 parent: S-0088
 owner: bytepunx
 created: 2026-12-05T20:14:49Z
-updated: 2026-12-05T20:14:49Z
-transitions: []
+updated: 2026-12-07T22:47:36Z
+transitions:
+  - to: ready
+    at: 2026-12-07T22:47:15Z
+    by: agent-S-0088
+  - to: in-progress
+    at: 2026-12-07T22:47:15Z
+    by: agent-S-0088
+  - to: done
+    at: 2026-12-07T22:47:36Z
+    by: agent-S-0088
 stream: S-0088
 tags: [chart, release, docs]
 touches: [design/system/release.md, docs/operators/install.md]
 after: [T-0384, T-0385]
+usage:
+  source: log
+  seconds: 21
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 10
+      output: 2510
+      cache_read: 895108
+      cache_write: 13193
+      cost: 0.3348
 ---
 # T-0386 release.md and the install guide say the chart release checks every default image anonymously and waits for it
 

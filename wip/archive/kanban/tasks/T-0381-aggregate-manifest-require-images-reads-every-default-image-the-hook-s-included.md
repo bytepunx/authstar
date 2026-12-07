@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 29
-      output: 10173
-      cache_read: 1924168
-      cache_write: 62088
-      cost: 1.0851
+      input: 21
+      output: 5490
+      cache_read: 1957414
+      cache_write: 28850
+      cost: 0.7322
 ---
 # T-0381 aggregate-manifest --require-images reads every default image, the hook's included, anonymously and before any skip
 

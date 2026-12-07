@@ -3,16 +3,37 @@ id: T-0394
 type: task
 nature: remediation
 title: Run the harness tier's tests under the bound and the new test in the scripts tier
-status: backlog
+status: done
 parent: S-0093
 owner: bytepunx
 created: 2026-12-06T07:25:05Z
-updated: 2026-12-06T07:25:05Z
-transitions: []
+updated: 2026-12-07T22:53:09Z
+transitions:
+  - to: ready
+    at: 2026-12-07T22:50:23Z
+    by: agent-S-0093
+  - to: in-progress
+    at: 2026-12-07T22:50:23Z
+    by: agent-S-0093
+  - to: done
+    at: 2026-12-07T22:53:09Z
+    by: agent-S-0093
 stream: S-0093
 tags: [scripts, harness, testing]
 touches: [scripts/test.sh, system-flow.yaml, scripts/README.md]
 after: [T-0392]
+usage:
+  source: log
+  seconds: 166
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 17
+      output: 3440
+      cache_read: 1200833
+      cache_write: 19379
+      cost: 0.4567
 ---
 # T-0394 Run the harness tier's tests under the bound and the new test in the scripts tier
 
