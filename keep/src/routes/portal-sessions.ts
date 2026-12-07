@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyPluginAsync } from 'fastify'
 import { searchCriteria } from '../lib/consequent-types.js'
 import type { CustomerState } from '../actors/customer_actor.js'
 import { scopesEqual } from '../lib/scope.js'
-import { requireOrganizationAccess } from '../lib/permissions.js'
+import { isTokenForTenant, requireOrganizationAccess } from '../lib/permissions.js'
 
 const accountParamsSchema = {
   type: 'object',
@@ -51,7 +51,8 @@ async function findOrganizationCustomer(app: FastifyInstance, tenantSlug: string
 }
 
 const portalSessionRoutes: FastifyPluginAsync = async function (app: FastifyInstance) {
-  // ADR 0070 self-action: an account can open a portal session for itself.
+  // ADR 0070 self-action: an account can open a portal session for itself,
+  // with a token for the route's tenant (ADR 0089, I-0005).
   app.post(
     '/tenants/:tenantSlug/accounts/:accountId/portal-sessions',
     { schema: { params: accountParamsSchema, body: accountPortalBodySchema } },
@@ -60,6 +61,7 @@ const portalSessionRoutes: FastifyPluginAsync = async function (app: FastifyInst
       const { returnUrl } = request.body as { returnUrl: string }
 
       const claims = request.authstar
+      if (!isTokenForTenant(claims, tenantSlug)) return reply.code(403).send({ error: 'forbidden' })
       const isSelfAction = claims?.accountId === accountId
       if (!isSelfAction) {
         const authorized = claims?.enrichmentStatus === 'ok' && claims.permissions.includes('billing:manage')

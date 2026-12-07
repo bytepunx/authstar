@@ -25,12 +25,13 @@ describe('plan-mappings route -- role reference backfill wiring (ADR 0047)', () 
   let ensureFreshCalls: string[]
   let headers: { authorization: string }
   let stripeState: FakeStripeState
+  let jwt: Awaited<ReturnType<typeof createInternalJwtFixture>>
 
   beforeEach(async () => {
     consequent = await buildInMemoryConsequent()
     stripeState = createFakeStripeState()
     const roleCache = createRoleReferenceCache()
-    const jwt = await createInternalJwtFixture()
+    jwt = await createInternalJwtFixture()
     headers = bearer(await jwt.signToken({ permissions: ['billing:manage'] }))
     ensureFreshCalls = []
 
@@ -83,7 +84,7 @@ describe('plan-mappings route -- role reference backfill wiring (ADR 0047)', () 
     await app.inject({
       method: 'POST',
       url: '/tenants/other-tenant/plan-mappings',
-      headers,
+      headers: bearer(await jwt.signToken({ tenant: 'other-tenant', permissions: ['billing:manage'] })),
       payload: { stripePriceId: 'price_basic', name: 'Basic', grantedRoles: [{ application: 'billing', role: 'member' }] },
     })
 

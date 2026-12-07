@@ -35,7 +35,8 @@ describe('coupons -- API contract', () => {
 
     it('the same code may be reused across different tenants', async () => {
       const first = await t.app.inject({ method: 'POST', url: '/tenants/acme/coupons', payload: { code: 'LAUNCH50' }, headers })
-      const second = await t.app.inject({ method: 'POST', url: '/tenants/other/coupons', payload: { code: 'LAUNCH50' }, headers })
+      const otherHeaders = await t.headers({ tenant: 'other', permissions: ['billing:manage'] })
+      const second = await t.app.inject({ method: 'POST', url: '/tenants/other/coupons', payload: { code: 'LAUNCH50' }, headers: otherHeaders })
 
       expect(first.statusCode).toBe(201)
       expect(second.statusCode).toBe(201)
@@ -104,7 +105,9 @@ describe('coupons -- API contract', () => {
     it('lists coupons for the tenant only', async () => {
       await t.app.inject({ method: 'POST', url: '/tenants/acme/coupons', payload: { code: 'A' }, headers })
       await t.app.inject({ method: 'POST', url: '/tenants/acme/coupons', payload: { code: 'B' }, headers })
-      await t.app.inject({ method: 'POST', url: '/tenants/other/coupons', payload: { code: 'C' }, headers })
+      const otherHeaders = await t.headers({ tenant: 'other', permissions: ['billing:manage'] })
+      const other = await t.app.inject({ method: 'POST', url: '/tenants/other/coupons', payload: { code: 'C' }, headers: otherHeaders })
+      expect(other.statusCode).toBe(201)
 
       const response = await t.app.inject({ method: 'GET', url: '/tenants/acme/coupons', headers })
       expect(response.json()).toHaveLength(2)

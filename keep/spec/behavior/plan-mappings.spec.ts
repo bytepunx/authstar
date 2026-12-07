@@ -82,7 +82,7 @@ describe('plan mappings -- API contract', () => {
       const response = await t.app.inject({
         method: 'POST',
         url: '/tenants/unconfigured/plan-mappings',
-        headers,
+        headers: await t.headers({ tenant: 'unconfigured', permissions: ['billing:manage'] }),
         payload: { stripePriceId: 'price_basic', name: 'Basic' },
       })
 
@@ -153,12 +153,14 @@ describe('plan mappings -- API contract', () => {
 
     it('scopes results to the requesting tenant only', async () => {
       await createMapping('Acme Plan')
-      await t.app.inject({
+      await t.stripeConfig.set('other', { secretKey: 'sk_test_other', webhookSecret: 'whsec_other' })
+      const other = await t.app.inject({
         method: 'POST',
         url: '/tenants/other/plan-mappings',
-        headers,
+        headers: await t.headers({ tenant: 'other', permissions: ['billing:manage'] }),
         payload: { stripePriceId: 'price_basic', name: 'Other Plan' },
       })
+      expect(other.statusCode).toBe(201)
 
       const response = await t.app.inject({ method: 'GET', url: '/tenants/acme/plan-mappings', headers })
       expect(response.json()).toHaveLength(1)
@@ -229,7 +231,21 @@ describe('plan mappings -- API contract', () => {
       expect(response.statusCode).toBe(404)
     })
 
-    it('returns 404 when the mapping belongs to a different tenant (cross-tenant is 404, not 403)', async () => {
+    it('returns 404 for another tenant\'s mapping id on the caller\'s own route (404, not 403)', async () => {
+      const created = await t.app.inject({
+        method: 'POST',
+        url: '/tenants/acme/plan-mappings',
+        headers,
+        payload: { stripePriceId: 'price_basic', name: 'Basic' },
+      })
+      const { id } = created.json()
+
+      const otherHeaders = await t.headers({ tenant: 'other', permissions: ['billing:manage'] })
+      const response = await t.app.inject({ method: 'GET', url: `/tenants/other/plan-mappings/${id}`, headers: otherHeaders })
+      expect(response.statusCode).toBe(404)
+    })
+
+    it('refuses (403) a token for another tenant than the route\'s, before looking the id up', async () => {
       const created = await t.app.inject({
         method: 'POST',
         url: '/tenants/acme/plan-mappings',
@@ -239,7 +255,7 @@ describe('plan mappings -- API contract', () => {
       const { id } = created.json()
 
       const response = await t.app.inject({ method: 'GET', url: `/tenants/other/plan-mappings/${id}`, headers })
-      expect(response.statusCode).toBe(404)
+      expect(response.statusCode).toBe(403)
     })
   })
 

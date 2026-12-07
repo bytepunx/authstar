@@ -1,4 +1,5 @@
 import type { preHandlerHookHandler } from 'fastify'
+import type { InternalClaims } from '@bytepunx/authstar-fastify'
 
 // Permission-enforcement middleware (Story 007, ADR 0018/0030/0051) --
 // identical mechanism to tower's own `src/lib/permissions.ts` (Story 014),
@@ -6,12 +7,24 @@ import type { preHandlerHookHandler } from 'fastify'
 // this repo just doesn't have its own self-action-exemption concept (keep
 // has no account/identity model of its own -- ADR 0070 is a tower-only
 // concern).
+//
+// Tenant rule (ADR 0089, I-0005): build-app.ts verifies the internal JWT
+// with the key of the tenant its own protected header names, so a token
+// signed for tenant A verifies on any route. Every check here, and every
+// route that decides access inline, first refuses a token whose `tenant` is
+// not the route's `:tenantSlug`, with the same generic 403 -- the same check
+// chronicle's `requirePermission` makes.
+
+/** Whether the verified token was minted for the route's tenant. */
+export function isTokenForTenant(claims: InternalClaims | undefined, tenantSlug: string | undefined): claims is InternalClaims {
+  return claims !== undefined && tenantSlug !== undefined && claims.tenant === tenantSlug
+}
 
 /**
  * `requirePermission('billing:manage')` as a route `preHandler`. Fails
  * closed on every non-`ok` case with one generic 403 -- no distinction
- * between "no token", "invalid token", "degraded token", and "valid token,
- * wrong grant".
+ * between "no token", "invalid token", "token for another tenant",
+ * "degraded token", and "valid token, wrong grant".
  *
  * `enrichmentStatus: "degraded"` is treated as no permissions *regardless*
  * of what `permissions` actually contains -- portcullis never fabricates
@@ -22,7 +35,9 @@ import type { preHandlerHookHandler } from 'fastify'
 export function requirePermission(grant: string): preHandlerHookHandler {
   return async (request, reply) => {
     const claims = request.authstar
-    const authorized = claims?.enrichmentStatus === 'ok' && claims.permissions.includes(grant)
+    const { tenantSlug } = request.params as { tenantSlug?: string }
+    const authorized = isTokenForTenant(claims, tenantSlug) &&
+      claims?.enrichmentStatus === 'ok' && claims.permissions.includes(grant)
     if (!authorized) {
       return reply.code(403).send({ error: 'forbidden' })
     }
@@ -37,13 +52,13 @@ export function requirePermission(grant: string): preHandlerHookHandler {
  * checks it holds `billingAdmin` (full control) or `billingViewer`
  * (read-only, admitted here too since a view-only Billing Portal surface
  * doesn't exist yet to gate more narrowly -- the role is seeded regardless,
- * ready for that later).
+ * ready for that later). A token for another tenant is refused first.
  */
 export function requireOrganizationAccess(paramName = 'organizationId'): preHandlerHookHandler {
   return async (request, reply) => {
     const claims = request.authstar
     const params = request.params as Record<string, string>
-    const membership = claims?.enrichmentStatus === 'ok'
+    const membership = isTokenForTenant(claims, params.tenantSlug) && claims?.enrichmentStatus === 'ok'
       ? claims.organizationMemberships.find((m) => m.organizationId === params[paramName])
       : undefined
     const authorized = Boolean(membership && (membership.roles.includes('billingAdmin') || membership.roles.includes('billingViewer')))

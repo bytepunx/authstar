@@ -63,8 +63,8 @@ describe('billing read surfaces -- API contract', () => {
   })
 
   describe('GET /tenants/:tenantSlug/subscriptions/:id', () => {
-    it('returns 404 for a cross-tenant subscription id (404, not 403)', async () => {
-      const headers = await t.headers({ permissions: ['billing:read'] })
+    it('returns 404 for another tenant\'s subscription id on the caller\'s own route (404, not 403)', async () => {
+      const headers = await t.headers({ tenant: 'other', permissions: ['billing:read'] })
       await t.consequent.handle('sub_3', 'subscription.create', {
         stripeSubscriptionId: 'sub_3', tenant: 'acme', scope: { account: 'acct_1' },
         stripePriceId: 'price_1', status: 'active', currentPeriodEnd: '2026-01-01T00:00:00.000Z',

@@ -3,7 +3,7 @@ import type { InternalClaims } from '@bytepunx/authstar-fastify'
 import { searchCriteria } from '../lib/consequent-types.js'
 import type { PlanMappingState, GrantedRole, ApiKeyRateLimit } from '../actors/plan_mapping_actor.js'
 import generateId from '../lib/ids.js'
-import { requirePermission } from '../lib/permissions.js'
+import { isTokenForTenant, requirePermission } from '../lib/permissions.js'
 
 // Per design/stories/keep/003-plan-mappings-checkout-and-billing-reads.md.
 //
@@ -100,13 +100,13 @@ async function fetchMapping(app: FastifyInstance, id: string): Promise<PlanMappi
 
 /**
  * Whether the caller may list the tenant's plan mappings with this status filter.
- * `billing:manage` lists any status; any other signed-in caller of the route's
- * tenant lists only `status=active`, the plans the hosted upgrade page offers.
+ * Only a token for the route's tenant lists them (ADR 0089, I-0005):
+ * `billing:manage` lists any status; any other signed-in caller lists only
+ * `status=active`, the plans the hosted upgrade page offers (ADR 0112).
  */
 function canListPlanMappings(claims: InternalClaims | undefined, tenantSlug: string, status: string | undefined): boolean {
-  if (claims?.enrichmentStatus !== 'ok') return false
-  if (claims.permissions.includes('billing:manage')) return true
-  return status === 'active' && claims.tenant === tenantSlug
+  if (!isTokenForTenant(claims, tenantSlug) || claims?.enrichmentStatus !== 'ok') return false
+  return claims.permissions.includes('billing:manage') || status === 'active'
 }
 
 function toResponse(state: PlanMappingState) {

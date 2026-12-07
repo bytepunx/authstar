@@ -3,7 +3,7 @@ import { searchCriteria } from '../lib/consequent-types.js'
 import type { PlanMappingState } from '../actors/plan_mapping_actor.js'
 import type { CustomerState } from '../actors/customer_actor.js'
 import { refuseTenantScope, scopesEqual, type Scope } from '../lib/scope.js'
-import { requirePermission } from '../lib/permissions.js'
+import { isTokenForTenant } from '../lib/permissions.js'
 
 
 // Per design/stories/keep/003-plan-mappings-checkout-and-billing-reads.md
@@ -62,11 +62,13 @@ async function findExistingCustomer(app: FastifyInstance, tenantSlug: string, sc
 const checkoutSessionRoutes: FastifyPluginAsync = async function (app: FastifyInstance) {
   // ADR 0070 self-action: an account can create a checkout session scoped to
   // itself without `billing:manage`. Org-scoped checkouts still require it.
+  // Either way the token must be for the route's tenant (ADR 0089, I-0005).
   app.post('/tenants/:tenantSlug/checkout-sessions', { schema: { params: tenantParamsSchema, body: createBodySchema }, preValidation: refuseTenantScope }, async (request, reply) => {
     const { tenantSlug } = request.params as { tenantSlug: string }
     const body = request.body as { planMappingId: string, scope: Scope, customerEmail?: string, successUrl: string, cancelUrl: string }
 
     const claims = request.authstar
+    if (!isTokenForTenant(claims, tenantSlug)) return reply.code(403).send({ error: 'forbidden' })
     const isSelfAction = 'account' in body.scope && claims?.accountId === body.scope.account
     if (!isSelfAction) {
       const authorized = claims?.enrichmentStatus === 'ok' && claims.permissions.includes('billing:manage')
