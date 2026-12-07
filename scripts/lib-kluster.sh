@@ -152,8 +152,10 @@ kluster_require() {
 
 # kluster_heal_port points KUBECONFIG at a copy under FLAI_KLUSTER_STATE naming
 # the API port k3d's server load balancer publishes now, leaving the kept
-# kubeconfig as it is; it fails, with why in _kh_why, when it cannot.
+# kubeconfig as it is, and warns that flai's own later steps still read the
+# kept one (I-0074); it fails, with why in _kh_why, when it cannot.
 kluster_heal_port() {
+  _kh_kept="$KUBECONFIG"
   case "$FLAI_KLUSTER_CONTEXT" in
     k3d-?*) ;;
     *) _kh_why="context $FLAI_KLUSTER_CONTEXT is not a k3d one, so its load balancer cannot be found"; return 1 ;;
@@ -192,6 +194,9 @@ kluster_heal_port() {
     || { _kh_why="could not set server $_kh_new in $_kh_copy: ${_kh_err:-no message}"; return 1; }
   export KUBECONFIG="$_kh_copy"
   kluster_log "the kluster's API moved from $_kh_server to $_kh_new; using $_kh_copy, not the kept kubeconfig"
+  # flai's own steps after the deploy read the kept file, not this copy, so
+  # they still fail until flai heals it (I-0074, transferred to system-flow).
+  kluster_log "warning: the kept kubeconfig $_kh_kept still names $_kh_server; flai's own steps after this script, such as making the ServiceAccount flai-agent, read it and may fail a deploy that passed (I-0074); the operator's flai kluster up writes it again"
 }
 
 # kc runs kubectl on FLAI_KLUSTER_CONTEXT; a dry run prints it, and its stdin when an argument is "-".

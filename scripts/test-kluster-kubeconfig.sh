@@ -2,7 +2,8 @@
 # Tests that kluster_require (scripts/lib-kluster.sh) follows a moved k3d API
 # port (I-0023): when the kept kubeconfig names a port nothing listens on, it
 # reads the port k3d's server load balancer publishes now and goes on with a
-# kubeconfig copy under FLAI_KLUSTER_STATE, never writing the kept file.
+# kubeconfig copy under FLAI_KLUSTER_STATE, never writing the kept file, and
+# warns that flai's own later steps still read the kept file (I-0074).
 # It needs no cluster: a fake kubectl and a fake docker stand in on PATH.
 #
 # Usage, from the checkout's root: sh scripts/test-kluster-kubeconfig.sh
@@ -172,6 +173,12 @@ mode_600() {
   [ -n "$(find "$1" -prune -perm 600 2>/dev/null)" ]
 }
 
+# no_kept_warning is true when kluster_require warned nothing of the kept kubeconfig.
+# shellcheck disable=SC2317 # run through expect
+no_kept_warning() {
+  ! grep -q "warning: the kept kubeconfig" "$scratch/err"
+}
+
 # 1. I-0023: the kept kubeconfig names the dead port; the load balancer publishes another.
 reset "$dead_port"
 run_require
@@ -181,6 +188,13 @@ expect "the copy does not name port $live_port" grep -qs "^    server: https://0
 expect "the copy is not mode 600" mode_600 "$copy"
 expect "the kept kubeconfig changed" cmp -s "$kept" "$scratch/kept.orig"
 report "moved API port: kluster_require follows the port k3d publishes, in a copy"
+
+# 1b. I-0074: the same heal warns that flai's own later steps read the stale kept file.
+expect "stderr does not warn of the kept kubeconfig $kept" grep -qF "warning: the kept kubeconfig $kept still names https://0.0.0.0:$dead_port" "$scratch/err"
+expect "the warning does not name flai-agent" grep -q "warning: .*ServiceAccount flai-agent" "$scratch/err"
+expect "the warning does not name I-0074" grep -q "warning: .*(I-0074)" "$scratch/err"
+expect "the warning does not name flai kluster up" grep -q "warning: .*flai kluster up writes it again" "$scratch/err"
+report "moved API port: kluster_require warns that flai's own steps still read the kept kubeconfig"
 
 # 2. The port moved, but no load balancer is found.
 reset "$dead_port"
@@ -201,6 +215,7 @@ expect "exit $rc, not 0" [ "$rc" = 0 ]
 expect "KUBECONFIG is not the kept file" out_is "$kept"
 expect "a copy was written" [ ! -e "$copy" ]
 expect "the kept kubeconfig changed" cmp -s "$kept" "$scratch/kept.orig"
-report "live port: kluster_require keeps KUBECONFIG and writes no copy"
+expect "stderr warns of the kept kubeconfig" no_kept_warning
+report "live port: kluster_require keeps KUBECONFIG, writes no copy, and warns of nothing"
 
 exit "$failed"
