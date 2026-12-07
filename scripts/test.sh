@@ -8,7 +8,10 @@
 #   With no argument, every project, `scripts` first. With arguments, only those: each
 #   a path in NODE_PROJECTS (scripts/lib-projects.sh), `portcullis`, `clients/rust`, or
 #   `scripts`, as the manifest's per-project test tiers call it.
-#   `harness` is a known name too, and runs first.
+#   `harness` is a known name too, and runs first. Each of its tests runs under
+#   scripts/test-bounded.sh, so one that never ends fails named instead of holding the
+#   caller (I-0058). Limits in seconds: HARNESS_CONFIG_TEST_LIMIT (default 60),
+#   PORT_FORWARD_TEST_LIMIT (default 120), ADMIN_GRANTS_TEST_LIMIT (default 60).
 set -eu
 cd "$(dirname "$0")/.."
 . scripts/lib-projects.sh
@@ -51,13 +54,15 @@ for p in "$@"; do
     sh scripts/chart-package.test.sh
     echo "test.sh: scripts/aggregate-manifest.test.sh" >&2
     sh scripts/aggregate-manifest.test.sh
+    echo "test.sh: scripts/test-bounded.test.sh" >&2
+    sh scripts/test-bounded.test.sh
   elif [ "$p" = harness ]; then
     echo "test.sh: scripts/harness-config.test.mjs" >&2
-    node --test scripts/harness-config.test.mjs
+    sh scripts/test-bounded.sh "${HARNESS_CONFIG_TEST_LIMIT:-60}" node --test scripts/harness-config.test.mjs
     echo "test.sh: scripts/golden-path-port-forward.test.sh" >&2
-    bash scripts/golden-path-port-forward.test.sh
+    sh scripts/test-bounded.sh "${PORT_FORWARD_TEST_LIMIT:-120}" bash scripts/golden-path-port-forward.test.sh
     echo "test.sh: scripts/golden-path-admin-grants.test.sh" >&2
-    bash scripts/golden-path-admin-grants.test.sh
+    sh scripts/test-bounded.sh "${ADMIN_GRANTS_TEST_LIMIT:-60}" bash scripts/golden-path-admin-grants.test.sh
   elif [ "$p" = portcullis ]; then
     run_in portcullis cargo test --workspace
     run_in portcullis cargo clippy --workspace --all-targets -- -D warnings
