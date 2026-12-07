@@ -3,8 +3,10 @@ import path from 'node:path'
 import { dialWorkload } from '@bytepunx/signet-client'
 import { initialize as initializePostgresAdapters } from 'consequent-postgres'
 import initializeConsequent from 'consequent'
+import pino from 'pino'
 import { searchCriteria, type ConsequentApi } from './lib/consequent-types.js'
 import { isTenantScope } from './lib/scope.js'
+import { createPgPool } from './lib/pg-pool.js'
 
 // ADR 0109's one-off report: lists the records in keep's store that still
 // carry the retired `{tenant}` scope, and changes none of them. Same
@@ -99,7 +101,12 @@ async function main(): Promise<void> {
   const dbConnectionString = (bundle.dbConnectionString as string | undefined) ?? secrets.dbConnectionString
   if (!dbConnectionString) throw new Error(`signet bundle ${namespace}/${service} has no dbConnectionString: check keep's bundle`)
 
-  const pgAdapters = initializePostgresAdapters({ connectionString: dbConnectionString })
+  // I-0079: the same pool `server.ts` builds, which logs a dropped connection
+  // at warn and times out a dead one. consequent-postgres leaves a pool it was
+  // given open on close(): the report ends it below.
+  const pgPoolLog = pino({ level: process.env.LOG_LEVEL ?? 'info' }).child({ component: 'pg-pool' })
+  const pgPool = createPgPool(dbConnectionString, pgPoolLog)
+  const pgAdapters = initializePostgresAdapters({ pool: pgPool })
   // Same structural-vs-nominal adapter type cast `server.ts` and `sync-pricing.ts` make here.
   const consequent = await initializeConsequent({
     actors: actorsPath,
@@ -116,7 +123,7 @@ async function main(): Promise<void> {
   }
   process.stderr.write(`${JSON.stringify({ ts: new Date().toISOString(), level: 'info', component: 'keep.report-tenant-scope', msg: 'tenant-scoped records listed', tenants: tenants.length, records: records.length })}\n`)
 
-  await pgAdapters.close()
+  await pgPool.end()
 }
 
 // Runs only when executed directly, so the behavior tier can import the functions above.

@@ -4,7 +4,9 @@ import { dialWorkload, waitForRestart } from '@bytepunx/signet-client'
 import { initialize as initializePostgresAdapters } from 'consequent-postgres'
 import initializeConsequent from 'consequent'
 import amqplib from 'amqplib'
+import pino from 'pino'
 import buildApp from './lib/build-app.js'
+import { createPgPool } from './lib/pg-pool.js'
 import { createStripeClientFactory } from './lib/stripe-client.js'
 import { createSignetStripeConfigStore } from './lib/signet-stripe-config-store.js'
 import { createRoleReferenceCache } from './lib/role-reference-cache.js'
@@ -106,7 +108,13 @@ async function main(): Promise<void> {
   const credentialSalt = requireBundleSecret(bundle, secrets, 'credentialSalt')
   const secretHasher = createSecretHasher(credentialSalt)
 
-  const pgAdapters = initializePostgresAdapters({ connectionString: dbConnectionString })
+  // I-0079: a dropped connection is logged at warn, not an unhandled 'error'
+  // exit, and a dead one times out, as in tower and herald. consequent-postgres
+  // 2.1.0 takes the one pool and leaves it open on close(): keep ends it below.
+  // app.log does not exist yet here, so the pool logs through its own pino.
+  const pgPoolLog = pino({ level: process.env.LOG_LEVEL ?? 'info' }).child({ component: 'pg-pool' })
+  const pgPool = createPgPool(dbConnectionString, pgPoolLog)
+  const pgAdapters = initializePostgresAdapters({ pool: pgPool })
   // `consequent-postgres`'s own adapter types (`ActorStore`/`EventStore`/
   // `SearchAdapter`, concrete `string`-keyed) are structurally compatible
   // at runtime with `consequent`'s own looser `unknown`-keyed adapter
@@ -240,9 +248,9 @@ async function main(): Promise<void> {
   ])
 
   clearInterval(roleReferenceRefreshTimer)
-  await pgAdapters.close()
   await amqpChannel.close()
   await amqpConnection.close()
+  await pgPool.end()
   workload.close()
   process.exit(exitCode)
 }
