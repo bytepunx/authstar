@@ -3,16 +3,37 @@ id: T-0384
 type: task
 nature: remediation
 title: A chart release waits, bounded, for its default images instead of packaging while they build
-status: backlog
+status: done
 parent: S-0088
 owner: bytepunx
 created: 2026-12-05T20:14:37Z
-updated: 2026-12-05T20:14:37Z
-transitions: []
+updated: 2026-12-07T22:35:15Z
+transitions:
+  - to: ready
+    at: 2026-12-07T22:34:13Z
+    by: agent-S-0088
+  - to: in-progress
+    at: 2026-12-07T22:34:14Z
+    by: agent-S-0088
+  - to: done
+    at: 2026-12-07T22:35:15Z
+    by: agent-S-0088
 stream: S-0088
 tags: [chart, release, ci]
 touches: [scripts/chart-package.sh, scripts/chart-package.test.sh, ".github/workflows/release-chart.yml"]
 after: [T-0381]
+usage:
+  source: log
+  seconds: 61
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 11
+      output: 3723
+      cache_read: 704187
+      cache_write: 22722
+      cost: 0.3971
 ---
 # T-0384 A chart release waits, bounded, for its default images instead of packaging while they build
 

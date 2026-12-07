@@ -3,20 +3,37 @@ id: T-0413
 type: task
 nature: remediation
 title: Transfer I-0072 to system-flow and close it as transferred, as D-0107 records
-status: backlog
+status: done
 parent: S-0079
 owner: bytepunx
 created: 2026-12-06T08:41:32Z
-updated: 2026-12-06T08:41:32Z
-transitions: []
+updated: 2026-12-07T22:31:18Z
+transitions:
+  - to: ready
+    at: 2026-12-07T22:30:51Z
+    by: agent-S-0079
+  - to: in-progress
+    at: 2026-12-07T22:30:51Z
+    by: agent-S-0079
+  - to: done
+    at: 2026-12-07T22:31:18Z
+    by: agent-S-0079
 stream: S-0079
 tags: [kluster, issues]
 touches: [design/issues/I-0072-flai-kluster-deploy-reads-kluster-components-from-main-s-manifest-so-a-story.md, design/issues/summary.md]
 after: [T-0412]
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 27
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 11
+      output: 1534
+      cache_read: 717909
+      cache_write: 14200
+      cost: 0.2811
   strategic:
     - kind: orchestrator
       seconds: 10

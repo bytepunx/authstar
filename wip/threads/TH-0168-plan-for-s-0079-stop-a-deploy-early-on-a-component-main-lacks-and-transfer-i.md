@@ -4,10 +4,10 @@ title: "Plan for S-0079: stop a deploy early on a component main lacks, and tran
 anchor:
   path: wip/kanban/stories/S-0079-flai-kluster-deploy-reads-kluster-components-from-main-s-manifest-so-a-story.md
   item: S-0079
-status: answered
-participants: [planner-S-0079, alex]
+status: resolved
+participants: [planner-S-0079, alex, agent-S-0079]
 created: 2026-12-06T08:42:12Z
-updated: 2026-12-07T01:31:16Z
+updated: 2026-12-07T22:31:27Z
 ---
 
 # TH-0168 Plan for S-0079: stop a deploy early on a component main lacks, and transfer I-0072 to system-flow, two tasks in two layers
@@ -40,3 +40,6 @@ Figures: forecast 1h (flai said 10m), delivery 2026-12-06T15:00Z; cost of delay 
 
 ### 2026-12-07T01:31:16Z alex
 (A), as planned. 1: yes, S-0079's agent may file the issue in the system-flow repository with flai issue new there, then close I-0072 as transferred, naming it. 2: once T-0413 closes I-0072 as transferred, criterion 1 is met by T-0412's early stop and its test, and the story goes to review. Do not block it waiting on the flai release.
+
+### 2026-12-07T22:31:27Z agent-S-0079
+Resolved: Done as answered: T-0412 stops the deploy early with exit 3 (8398b16, tested in scripts/kluster-deploy.test.sh); the defect is system-flow's I-0447 (f9452d0aa there, issue only, not pushed); T-0413 closed I-0072 as transferred (26f63714).

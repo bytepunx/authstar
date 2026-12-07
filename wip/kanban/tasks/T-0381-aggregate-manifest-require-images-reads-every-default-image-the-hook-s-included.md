@@ -3,15 +3,36 @@ id: T-0381
 type: task
 nature: remediation
 title: aggregate-manifest --require-images reads every default image, the hook's included, anonymously and before any skip
-status: backlog
+status: done
 parent: S-0088
 owner: bytepunx
 created: 2026-12-05T20:14:30Z
-updated: 2026-12-05T20:15:05Z
-transitions: []
+updated: 2026-12-07T22:34:05Z
+transitions:
+  - to: ready
+    at: 2026-12-07T22:31:38Z
+    by: agent-S-0088
+  - to: in-progress
+    at: 2026-12-07T22:31:38Z
+    by: agent-S-0088
+  - to: done
+    at: 2026-12-07T22:34:05Z
+    by: agent-S-0088
 stream: S-0088
 tags: [chart, release]
 touches: [chart/tools/aggregate-manifest.mjs, scripts/aggregate-manifest.test.sh, scripts/test.sh, system-flow.yaml, chart/README.md]
+usage:
+  source: log
+  seconds: 147
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 29
+      output: 10173
+      cache_read: 1924168
+      cache_write: 62088
+      cost: 1.0851
 ---
 # T-0381 aggregate-manifest --require-images reads every default image, the hook's included, anonymously and before any skip
 

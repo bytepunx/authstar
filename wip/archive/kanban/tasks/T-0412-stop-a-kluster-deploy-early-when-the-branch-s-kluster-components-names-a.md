@@ -3,11 +3,11 @@ id: T-0412
 type: task
 nature: remediation
 title: Stop a kluster deploy early when the branch's kluster.components names a component main's manifest lacks
-status: in-progress
+status: done
 parent: S-0079
 owner: bytepunx
 created: 2026-12-06T08:41:25Z
-updated: 2026-12-07T22:28:44Z
+updated: 2026-12-07T22:30:37Z
 transitions:
   - to: ready
     at: 2026-12-07T22:28:43Z
@@ -15,13 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-12-07T22:28:44Z
     by: agent-S-0079
+  - to: done
+    at: 2026-12-07T22:30:37Z
+    by: agent-S-0079
 stream: S-0079
 tags: [kluster, scripts]
 touches: [scripts/kluster-deploy.sh, scripts/kluster-deploy.test.sh, scripts/README.md, integration/README.md]
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 113
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 33
+      output: 4739
+      cache_read: 2218420
+      cache_write: 43881
+      cost: 0.8686
   strategic:
     - kind: orchestrator
       seconds: 10

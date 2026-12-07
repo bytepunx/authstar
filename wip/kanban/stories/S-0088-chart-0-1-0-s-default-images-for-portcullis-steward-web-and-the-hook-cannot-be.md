@@ -3,14 +3,20 @@ id: S-0088
 type: story
 nature: remediation
 title: Chart 0.1.0's default images for portcullis, steward, web, and the hook cannot be pulled from Docker Hub, so the published chart does not install
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-05T20:09:35Z
-updated: 2026-12-07T22:30:07Z
+updated: 2026-12-07T22:36:20Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:53Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-07T22:30:13Z
+    by: agent-S-0088
+blocked:
+  - from: 2026-12-07T22:36:20Z
+    reason: awaiting the operator on TH-0181
 tags: [chart, release]
 topics: [release]
 touches: [chart/tools/aggregate-manifest.mjs, scripts/aggregate-manifest.test.sh, scripts/test.sh, system-flow.yaml, chart/README.md, scripts/chart-package.sh, scripts/chart-package.test.sh, ".github/workflows/release-chart.yml", design/system/release.md, docs/operators/install.md, design/issues/I-0070-chart-0-1-0-s-default-images-for-portcullis-steward-web-and-the-hook-cannot-be.md, design/issues/summary.md]
@@ -20,9 +26,19 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 368
+  priced_by: harness
+  turns:
+    - day: 2026-12-07
+      work: 40
+  models:
+    - model: claude-opus-5-5
+      input: 88
+      output: 30738
+      cache_read: 5813679
+      cache_write: 187593
+      cost: 3.2786
   strategic:
     - kind: planner
       seconds: 41
@@ -35,15 +51,15 @@ usage:
           cache_write: 60645
           cost: 1.0665
     - kind: orchestrator
-      seconds: 21
+      seconds: 36
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 14
-          output: 77
-          cache_read: 556536
-          cache_write: 75151
-          cost: 0.6752
+          input: 26
+          output: 154
+          cache_read: 910192
+          cache_write: 133641
+          cost: 1.119
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m

@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 301.3617
-accrued_seconds: 17764
-tasks_completed: 954
-last_run: 2026-12-07T22:29:25Z
+accrued_cost: 304.1165
+accrued_seconds: 17903
+tasks_completed: 962
+last_run: 2026-12-07T22:41:40Z
 ---
 
 # Orchestrator activity
@@ -6689,6 +6689,62 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 13
 - Cost: 0.1101 USD, estimated
+
+### 2026-12-07T22:30:13Z
+
+- Summary: S-0092 moved to review; left it there untouched: system-flow.yaml has no orchestration block, so accept_reviews (and every other permission) is off and its acceptance is the operator's. For the operator: its last verify passed at the branch head 654e5110, but its kluster namespace s-0092 was last deployed at d585e992, before clients/rust/Cargo.lock changed, so a deploy at the head is still owed.
+- Items: S-0092
+- Seconds: 28
+- Cost: 0.7091 USD, estimated
+
+### 2026-12-07T22:30:29Z
+
+- Summary: S-0092 is still in review. I took no action on it because the orchestrator isn't allowed to accept stories in this project. `system-flow.yaml` has no `orchestration:` block, so every orchestrator permission is off, including accepting stories (`accept_reviews`). Accepting S-0092 is yours to do.
+- Items: none
+- Seconds: 16
+- Cost: 0.1200 USD, estimated
+
+### 2026-12-07T22:30:56Z
+
+- Summary: Release-due after S-0090's acceptance: did not publish because system-flow.yaml has no orchestration block, so publish is off. The release policy is judgement, which the evaluation does not meet by itself: 20 accepted stories are unreleased, worth 1641.1 USD/week, and S-0074 has no value. Releasing is the operator's call.
+- Items: S-0090
+- Seconds: 15
+- Cost: 0.3547 USD, estimated
+
+### 2026-12-07T22:31:09Z
+
+- Summary: I didn't publish a release. The `publish` permission is off: `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off.
+- Items: none
+- Seconds: 13
+- Cost: 0.1886 USD, estimated
+
+### 2026-12-07T22:32:18Z
+
+- Summary: TH-0181 (S-0088, how to publish the images of portcullis/v0.4.0, steward/v0.1.2, web/v0.1.0) left for the operator: system-flow.yaml has no orchestration block, so answer_threads and every other permission are off; no reply, no recommendation.
+- Items: S-0088
+- Seconds: 15
+- Cost: 0.4438 USD, estimated
+
+### 2026-12-07T22:32:32Z
+
+- Summary: I didn't reply to TH-0181, and it still needs your answer. `system-flow.yaml` has no `orchestration` block, so `answer_threads` and all my other permissions are off.
+- Items: none
+- Seconds: 14
+- Cost: 0.1015 USD, estimated
+
+### 2026-12-07T22:41:25Z
+
+- Summary: S-0079 in review: took no action because system-flow.yaml has no orchestration section, so accept_reviews and every other permission is off. The verify at head 26f637145306 passed, the kluster deploy and checks passed at head, and both criteria are ticked; acceptance is the operator's.
+- Items: S-0079
+- Seconds: 23
+- Cost: 0.7345 USD, estimated
+
+### 2026-12-07T22:41:40Z
+
+- Summary: I didn't accept S-0079 and left it in review for you. `system-flow.yaml` has no `orchestration` section, so every orchestrator permission is off, `accept_reviews` included.
+- Items: none
+- Seconds: 15
+- Cost: 0.1026 USD, estimated
 
 ## Refusals
 

@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 96.9574
-accrued_seconds: 11534
-tasks_completed: 73
-last_run: 2026-12-07T22:17:29Z
+accrued_cost: 98.2395
+accrued_seconds: 11644
+tasks_completed: 74
+last_run: 2026-12-07T22:32:02Z
 ---
 
 # Curator activity
@@ -595,3 +595,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0044, D-0060, D-0102, D-0145, D-0149, D-0155, D-0156
 - Seconds: 116
 - Cost: 1.2306 USD, estimated
+
+### 2026-12-07T22:32:02Z
+
+- Summary: This run wrote no new entries, merged S-0090's decisions and I-0081 into D-0048 and D-0149, absorbed none, and `flai digest compact` compacted none.
+- Trigger: accepted S-0090
+- Items: D-0044, D-0048, D-0072, D-0149
+- Seconds: 110
+- Cost: 1.2821 USD, estimated

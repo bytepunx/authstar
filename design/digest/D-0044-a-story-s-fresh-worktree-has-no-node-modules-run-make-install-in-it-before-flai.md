@@ -9,7 +9,7 @@ date: 2026-11-14
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0027, S-0090]
+cited: [S-0027]
 ---
 
 # D-0044 A story's fresh worktree has no node_modules: run make install in it before flai test, whose tier stops on a project with none
