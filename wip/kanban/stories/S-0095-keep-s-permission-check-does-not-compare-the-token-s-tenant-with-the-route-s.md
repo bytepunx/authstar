@@ -3,11 +3,14 @@ id: S-0095
 type: story
 nature: improvement
 title: Keep's permission check does not compare the token's tenant with the route's tenantSlug
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-05T23:51:14Z
-updated: 2026-12-07T01:32:01Z
-transitions: []
+updated: 2026-12-07T01:35:03Z
+transitions:
+  - to: ready
+    at: 2026-12-07T01:32:51Z
+    by: alex
 tags: [keep]
 topics: [authorization]
 touches: [keep/src/lib/permissions.ts, keep/src/routes/plan-mappings.ts, keep/src/routes/checkout-sessions.ts, keep/src/routes/portal-sessions.ts, keep/spec/behavior/token-tenant.spec.ts, keep/spec/behavior/billing-reads.spec.ts, keep/spec/behavior/coupons.spec.ts, keep/spec/behavior/plan-mappings.spec.ts, keep/spec/behavior/plan-mappings-role-backfill-wiring.spec.ts, keep/spec/behavior/stripe-prices.spec.ts, design/stories/keep/007-permission-enforcement-middleware.md, design/issues/I-0005-keep-s-permission-check-does-not-compare-the-token-s-tenant-with-the-route-s.md]
@@ -32,30 +35,33 @@ usage:
           cache_write: 11783
           cost: 0.3968
     - kind: orchestrator
-      seconds: 13
+      seconds: 16
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 7
-          output: 47
-          cache_read: 276213
-          cache_write: 35857
-          cost: 0.3338
-draft: true
+          input: 9
+          output: 56
+          cache_read: 352070
+          cache_write: 48775
+          cost: 0.4288
 cost_of_delay:
   inputs:
+    penalty_per_week: 500
     time_lost_per_cycle: 2m
-    by: flai
-    at: 2026-12-05T23:51:14Z
-  value: 5
-  by: planner-S-0095
-  at: 2026-12-06T07:25:47Z
+    by: agent
+    at: 2026-12-07T01:34:47Z
+  value: 505
+  by: agent
+  at: 2026-12-07T01:34:56Z
 forecast:
   duration: 40m
-  delivery: 2026-12-07T14:44:00Z
-  basis: "Its own forecast of 40m; 11th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088, S-0090, S-0091, S-0079, S-0082, S-0089, S-0092, S-0093 and S-0094."
+  delivery: 2026-12-07T14:32:00Z
+  basis: "Its own forecast of 40m; 9th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088, S-0090, S-0091, S-0079, S-0089, S-0092, S-0093 and S-0094."
   by: flai
-  at: 2026-12-07T01:32:01Z
+  at: 2026-12-07T01:35:03Z
+finalized:
+  by: alex
+  at: 2026-12-07T01:32:50Z
 ---
 # S-0095 Keep's permission check does not compare the token's tenant with the route's tenantSlug
 

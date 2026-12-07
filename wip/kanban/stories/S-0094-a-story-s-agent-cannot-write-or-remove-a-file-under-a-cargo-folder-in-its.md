@@ -3,11 +3,14 @@ id: S-0094
 type: story
 nature: improvement
 title: A story's agent cannot write or remove a file under a .cargo folder in its worktree without an operator's approval
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-07T01:32:01Z
-transitions: []
+updated: 2026-12-07T01:35:03Z
+transitions:
+  - to: ready
+    at: 2026-12-07T01:32:50Z
+    by: alex
 tags: []
 topics: [tooling, rust, authstar-client]
 touches: [clients/rust/.cargo/config.toml, scripts/test.sh, scripts/install.sh, scripts/README.md, ".github/workflows/ci.yml", design/tech/tech-stack.md, design/issues/I-0063-a-story-s-agent-cannot-write-or-remove-a-file-under-a-cargo-folder-in-its.md, design/issues/summary.md]
@@ -32,16 +35,15 @@ usage:
           cache_write: 12835
           cost: 0.4902
     - kind: orchestrator
-      seconds: 9
+      seconds: 12
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 5
-          output: 28
-          cache_read: 179385
-          cache_write: 20745
-          cost: 0.2141
-draft: true
+          input: 7
+          output: 46
+          cache_read: 240912
+          cache_write: 32852
+          cost: 0.2929
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -52,10 +54,13 @@ cost_of_delay:
   at: 2026-12-06T07:26:06Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-07T18:56:00Z
-  basis: "Its own forecast of 1h30m; 10th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088, S-0090, S-0091, S-0079, S-0082, S-0089, S-0092 and S-0093."
+  delivery: 2026-12-07T18:57:00Z
+  basis: "Its own forecast of 1h30m; 8th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088, S-0090, S-0091, S-0079, S-0089, S-0092 and S-0093."
   by: flai
-  at: 2026-12-07T01:32:01Z
+  at: 2026-12-07T01:35:03Z
+finalized:
+  by: alex
+  at: 2026-12-07T01:32:50Z
 ---
 # S-0094 A story's agent cannot write or remove a file under a .cargo folder in its worktree without an operator's approval
 

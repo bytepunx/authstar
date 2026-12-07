@@ -3,11 +3,14 @@ id: S-0079
 type: story
 nature: remediation
 title: flai kluster deploy reads kluster.components from main's manifest, so a story that adds a component cannot build or load it before acceptance
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-05T19:35:55Z
-updated: 2026-12-07T01:32:01Z
-transitions: []
+updated: 2026-12-07T01:35:03Z
+transitions:
+  - to: ready
+    at: 2026-12-07T01:32:40Z
+    by: alex
 tags: [kluster]
 topics: [kluster, issues]
 touches: [design/issues/I-0072-flai-kluster-deploy-reads-kluster-components-from-main-s-manifest-so-a-story.md, design/issues/summary.md, scripts/kluster-deploy.sh, scripts/kluster-deploy.test.sh, scripts/README.md, integration/README.md]
@@ -38,16 +41,15 @@ usage:
           cache_write: 348529
           cost: 6.786
     - kind: orchestrator
-      seconds: 127
+      seconds: 130
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 62
-          output: 378
-          cache_read: 2126387
-          cache_write: 219130
-          cost: 2.507
-draft: true
+          input: 64
+          output: 387
+          cache_read: 2202244
+          cache_write: 232048
+          cost: 2.602
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -58,10 +60,13 @@ cost_of_delay:
   at: 2026-12-05T19:38:03Z
 forecast:
   duration: 1h
-  delivery: 2026-12-07T19:28:00Z
-  basis: "Its own forecast of 1h; 5th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088, S-0090 and S-0091."
+  delivery: 2026-12-07T19:31:00Z
+  basis: "Its own forecast of 1h; 4th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088, S-0090 and S-0091."
   by: flai
-  at: 2026-12-07T01:32:01Z
+  at: 2026-12-07T01:35:03Z
+finalized:
+  by: alex
+  at: 2026-12-07T01:32:39Z
 ---
 # S-0079 flai kluster deploy reads kluster.components from main's manifest, so a story that adds a component cannot build or load it before acceptance
 
@@ -70,8 +75,8 @@ forecast:
 This story remediates [I-0072](../../../design/issues/I-0072-flai-kluster-deploy-reads-kluster-components-from-main-s-manifest-so-a-story.md), "flai kluster deploy reads kluster.components from main's manifest, so a story that adds a component cannot build or load it before acceptance". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0072 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0072 is closed with `flai issue close I-0072 --reason` saying what fixed it
+- [ ] The defect I-0072 describes is recorded as an issue in the system-flow project, and until an installed flai fixes it, a deploy of a story that adds a kluster component main lacks stops early saying why, with a test that reproduces it (operator, TH-0168)
+- [ ] I-0072 is closed as transferred with `flai issue close I-0072 --reason`, naming system-flow's issue and the early stop
 
 ## Tasks
 - T-0412 Stop a kluster deploy early when the branch's kluster.components names a component main's manifest lacks

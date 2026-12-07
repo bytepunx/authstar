@@ -6,7 +6,7 @@ title: Chart 0.1.0's default images for portcullis, steward, web, and the hook c
 status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:35Z
-updated: 2026-12-07T01:32:01Z
+updated: 2026-12-07T01:35:03Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:53Z
@@ -35,15 +35,15 @@ usage:
           cache_write: 60645
           cost: 1.0665
     - kind: orchestrator
-      seconds: 18
+      seconds: 21
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 12
-          output: 67
-          cache_read: 480679
-          cache_write: 62233
-          cost: 0.5802
+          input: 14
+          output: 77
+          cache_read: 556536
+          cache_write: 75151
+          cost: 0.6752
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-05T20:14:12Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-07T17:10:00Z
-  basis: "Its own forecast of 1h30m; 2nd in the pull order with an in-progress limit of 2, behind S-0083 and S-0087."
+  delivery: 2026-12-07T17:13:00Z
+  basis: "Its own forecast of 1h30m; 1st in the pull order with an in-progress limit of 2, behind S-0083 and S-0087."
   by: flai
-  at: 2026-12-07T01:32:01Z
+  at: 2026-12-07T01:35:03Z
 finalized:
   by: bytepunx
   at: 2026-12-06T07:22:56Z

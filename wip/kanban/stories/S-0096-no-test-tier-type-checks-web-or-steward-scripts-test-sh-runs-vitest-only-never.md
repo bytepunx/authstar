@@ -3,11 +3,14 @@ id: S-0096
 type: story
 nature: remediation
 title: "No test tier type-checks web or steward: scripts/test.sh runs vitest only, never svelte-check"
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-05T23:51:14Z
-updated: 2026-12-07T01:32:01Z
-transitions: []
+updated: 2026-12-07T01:35:03Z
+transitions:
+  - to: ready
+    at: 2026-12-07T01:32:51Z
+    by: alex
 tags: [web, steward]
 topics: [testing]
 touches: [web/package.json, steward/package.json, scripts/check-type-tiers.sh, scripts/check-type-tiers.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, design/tech/sveltekit.md, design/issues/I-0009-no-test-tier-type-checks-web-or-steward-scripts-test-sh-runs-vitest-only-never.md, design/issues/summary.md]
@@ -22,16 +25,15 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 36
+      seconds: 39
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 22
-          output: 164
-          cache_read: 766007
-          cache_write: 116741
-          cost: 0.9439
-draft: true
+          input: 24
+          output: 181
+          cache_read: 827534
+          cache_write: 128848
+          cost: 1.0227
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1m
@@ -42,10 +44,13 @@ cost_of_delay:
   at: 2026-12-06T07:25:18Z
 forecast:
   duration: 1h
-  delivery: 2026-12-07T22:43:00Z
-  basis: "Its own forecast of 1h; 12th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088, S-0090, S-0091, S-0079, S-0082, S-0089, S-0092, S-0093, S-0094 and S-0095."
+  delivery: 2026-12-07T22:41:00Z
+  basis: "Its own forecast of 1h; 10th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088, S-0090, S-0091, S-0079, S-0089, S-0092, S-0093, S-0094 and S-0095."
   by: flai
-  at: 2026-12-07T01:32:01Z
+  at: 2026-12-07T01:35:03Z
+finalized:
+  by: alex
+  at: 2026-12-07T01:32:51Z
 ---
 # S-0096 No test tier type-checks web or steward: scripts/test.sh runs vitest only, never svelte-check
 

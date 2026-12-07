@@ -3,11 +3,14 @@ id: S-0089
 type: story
 nature: remediation
 title: After the k3d API port moves, flai kluster deploy's flai-agent ServiceAccount step uses the stale kept kubeconfig and fails a deploy that passed
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:35Z
-updated: 2026-12-07T01:32:01Z
-transitions: []
+updated: 2026-12-07T01:35:03Z
+transitions:
+  - to: ready
+    at: 2026-12-07T01:32:40Z
+    by: alex
 tags: [kluster, shell, scripts]
 topics: [kluster, tooling, issues]
 touches: [scripts/lib-kluster.sh, scripts/test-kluster-kubeconfig.sh, integration/README.md, scripts/README.md, design/issues/I-0074-after-the-k3d-api-port-moves-flai-kluster-deploy-s-flai-agent-serviceaccount.md, design/issues/summary.md]
@@ -32,16 +35,15 @@ usage:
           cache_write: 8916
           cost: 0.1855
     - kind: orchestrator
-      seconds: 57
+      seconds: 61
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 32
-          output: 241
-          cache_read: 1197444
-          cache_write: 174770
-          cost: 1.4663
-draft: true
+          input: 34
+          output: 251
+          cache_read: 1273301
+          cache_write: 187689
+          cost: 1.5613
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 40m
@@ -52,10 +54,13 @@ cost_of_delay:
   at: 2026-12-05T20:12:32Z
 forecast:
   duration: 45m
-  delivery: 2026-12-07T16:07:00Z
-  basis: "Its own forecast of 45m; 7th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088, S-0090, S-0091, S-0079 and S-0082."
+  delivery: 2026-12-07T15:52:00Z
+  basis: "Its own forecast of 45m; 5th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088, S-0090, S-0091 and S-0079."
   by: flai
-  at: 2026-12-07T01:32:01Z
+  at: 2026-12-07T01:35:03Z
+finalized:
+  by: alex
+  at: 2026-12-07T01:32:40Z
 ---
 # S-0089 After the k3d API port moves, flai kluster deploy's flai-agent ServiceAccount step uses the stale kept kubeconfig and fails a deploy that passed
 
@@ -64,8 +69,8 @@ forecast:
 This story remediates [I-0074](../../../design/issues/I-0074-after-the-k3d-api-port-moves-flai-kluster-deploy-s-flai-agent-serviceaccount.md), "After the k3d API port moves, flai kluster deploy's flai-agent ServiceAccount step uses the stale kept kubeconfig and fails a deploy that passed". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0074 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0074 is closed with `flai issue close I-0074 --reason` saying what fixed it
+- [ ] The defect I-0074 describes is recorded as an issue in the system-flow project, and until an installed flai fixes it, the deploy warns of it when it heals a moved port, with a test (operator, TH-0150)
+- [ ] I-0074 is closed as transferred with `flai issue close I-0074 --reason`, naming system-flow's issue and the warning
 
 ## Tasks
 - T-0410 When kluster_heal_port heals a moved API port, warn that flai's own later deploy steps still read the stale kept kubeconfig

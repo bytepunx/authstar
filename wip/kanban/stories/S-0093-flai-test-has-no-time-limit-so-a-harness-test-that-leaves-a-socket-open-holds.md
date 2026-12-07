@@ -3,11 +3,14 @@ id: S-0093
 type: story
 nature: improvement
 title: flai test has no time limit, so a harness test that leaves a socket open holds the call until the MCP tool times out
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-07T01:32:01Z
-transitions: []
+updated: 2026-12-07T01:35:03Z
+transitions:
+  - to: ready
+    at: 2026-12-07T01:32:50Z
+    by: alex
 tags: []
 topics: [testing]
 touches: [scripts/test-bounded.sh, scripts/test-bounded.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/issues/I-0058-flai-test-has-no-time-limit-so-a-harness-test-that-leaves-a-socket-open-holds.md]
@@ -32,16 +35,15 @@ usage:
           cache_write: 39722
           cost: 1.3369
     - kind: orchestrator
-      seconds: 10
+      seconds: 14
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 7
-          output: 43
-          cache_read: 215482
-          cache_write: 34562
-          cost: 0.2674
-draft: true
+          input: 9
+          output: 61
+          cache_read: 277010
+          cache_write: 46669
+          cost: 0.3462
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -52,10 +54,13 @@ cost_of_delay:
   at: 2026-12-06T07:25:13Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-07T18:26:00Z
-  basis: "Its own forecast of 1h30m; 9th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088, S-0090, S-0091, S-0079, S-0082, S-0089 and S-0092."
+  delivery: 2026-12-07T18:14:00Z
+  basis: "Its own forecast of 1h30m; 7th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088, S-0090, S-0091, S-0079, S-0089 and S-0092."
   by: flai
-  at: 2026-12-07T01:32:01Z
+  at: 2026-12-07T01:35:03Z
+finalized:
+  by: alex
+  at: 2026-12-07T01:32:49Z
 ---
 # S-0093 flai test has no time limit, so a harness test that leaves a socket open holds the call until the MCP tool times out
 
