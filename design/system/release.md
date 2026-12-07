@@ -1,6 +1,6 @@
 ---
 title: Release artifacts
-updated: 2026-12-02
+updated: 2026-12-07
 status: active
 topics: [release, ci, helm]
 ---
@@ -29,7 +29,13 @@ A version may carry a semver pre-release suffix (`v1.0.0-rc.1`). A tag of one of
 
 A tag of any other component publishes no image, and the workflow ends green: `integration/v*` and `typescript/v*` (the npm packages publish from their own workflows, such as `core-v*` from `publish-core.yml`), and `chart/v*`, whose artifact is the chart described under [Chart](#chart).
 
-Re-running the workflow for a tag, or dispatching it with `--ref <tag>`, builds and pushes that tag's image again under the same version, and changes no other tag.
+Re-running the workflow for a tag builds and pushes that tag's image again under the same version, and changes no other tag. So does dispatching it on `main` with the tag as its `tag` input, for any tag, including one older than the workflow:
+
+```sh
+gh workflow run release-images.yml -f tag=tower/v0.0.9
+```
+
+The run maps the tag with `main`'s `scripts/release-image.sh` and builds the tag's own source, checked out beside it. A dispatch with no `tag` publishes the ref it was dispatched on (TH-0181).
 
 ## Images on main
 
@@ -62,12 +68,12 @@ Each service's and the hook's `image.tag` in `chart/values.yaml` is empty. An em
 - A component with no such tag fails the package, naming the component.
 - The committed `imageTags` are the newest tags when they were last written. They are what a chart rendered from the checkout pulls.
 
-The package step then regenerates `manifest.json` from the stamped images with `chart/tools/aggregate-manifest.mjs --require-images`. That fails, naming the image, when an image cannot be read. So every default image must be published before its chart release.
+Before it regenerates `manifest.json`, the package step reads each of the nine default images, the eight services' and the hook's, with no registry credentials, as an operator with no Docker Hub login pulls them (I-0070). It does so with `chart/tools/aggregate-manifest.mjs --require-images`:
 
-The newest component tags at the time of writing predate `release-images.yml`, so their versioned images are not on Docker Hub. Before the first chart release, publish each one by dispatching the images workflow on its tag:
+- It reads every image before deciding which services `manifest.json` lists, so a service with no `signet.namespace` is still checked.
+- An image it cannot read, whether its tag is unpublished or its repository is private, is retried every 15 s for up to `CHART_PACKAGE_IMAGE_WAIT` seconds. `release-chart.yml` sets 1200, since `flai release --pending` pushes the chart's tag with the image tags whose images are still building. The default is 0.
+- Once the wait is over, the package fails, naming every image still unreadable.
 
-```sh
-gh workflow run release-images.yml --ref tower/v0.0.9
-```
+So every default image must be published, to a public repository, by the time its chart release packages.
 
-Do the same for each component's newest tag in `chart/values.yaml`'s `imageTags`. The `hook/v*` image above is the one the chart's provisioning hook runs.
+`portcullis/v0.4.0`, `steward/v0.1.2`, and `web/v0.1.0` predate `release-images.yml`, and chart 0.1.0 shipped with their images unpublished. They are published by dispatching the workflow with each as its `tag` input, as [Images](#images) shows. Until they are, a chart release fails naming them.

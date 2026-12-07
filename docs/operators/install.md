@@ -1,6 +1,6 @@
 ---
 title: Install authstar beside signet
-updated: 2026-12-06
+updated: 2026-12-07
 status: active
 ---
 
@@ -291,7 +291,7 @@ helm show values oci://registry-1.docker.io/bytepunx/authstar --version 0.1.0
 
 | Problem in 0.1.0 | Effect | Fixed by |
 | --- | --- | --- |
-| `bytepunx/authstar-portcullis:v0.4.0`, `bytepunx/authstar-steward:v0.1.2`, and `bytepunx/authstar-web:v0.1.0` were not on Docker Hub, and `bytepunx/authstar-chart-hook:v0.1.0` could not be pulled anonymously | those pods and the hook stay in `ImagePullBackOff` | publishing each tag's image ([`design/system/release.md` § Default image tags](../../design/system/release.md#default-image-tags)); tracked as [I-0070](../../design/issues/I-0070-chart-0-1-0-s-default-images-for-portcullis-steward-web-and-the-hook-cannot-be.md) |
+| `bytepunx/authstar-portcullis:v0.4.0`, `bytepunx/authstar-steward:v0.1.2`, and `bytepunx/authstar-web:v0.1.0` were not on Docker Hub, and `bytepunx/authstar-chart-hook:v0.1.0` could not be pulled anonymously | those pods and the hook stay in `ImagePullBackOff` | S-0088 ([I-0070](../../design/issues/I-0070-chart-0-1-0-s-default-images-for-portcullis-steward-web-and-the-hook-cannot-be.md)): the hook's repository is public, the three images are published from their tags, and a chart release now fails, naming the image, unless all nine default images pull with no login ([`design/system/release.md` § Default image tags](../../design/system/release.md#default-image-tags)) |
 | The hook's ConfigMap and Secret are ordinary release resources, made only after the pre-install hook runs | on a first install the hook's pod cannot mount them, and the install times out; on an upgrade the hook reads the previous release's values | S-0071, which makes them hooks that run first |
 | No Database Job and no CronJobs | the services' databases must exist before you install, and keep's pricing sync and herald's retention purge do not run | S-0068, accepted after 0.1.0 |
 
