@@ -6,7 +6,7 @@ title: Keep's permission check does not compare the token's tenant with the rout
 status: ready
 owner: bytepunx
 created: 2026-12-05T23:51:14Z
-updated: 2026-12-07T01:36:17Z
+updated: 2026-12-07T01:39:59Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:51Z
@@ -61,10 +61,10 @@ cost_of_delay:
   at: 2026-12-07T01:34:56Z
 forecast:
   duration: 40m
-  delivery: 2026-12-07T09:32:00Z
+  delivery: 2026-12-07T09:37:00Z
   basis: "Its own forecast of 40m; 1st in the pull order with an in-progress limit of 2, behind S-0083 and S-0087."
   by: flai
-  at: 2026-12-07T01:35:05Z
+  at: 2026-12-07T01:39:59Z
 finalized:
   by: alex
   at: 2026-12-07T01:32:50Z

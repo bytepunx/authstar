@@ -6,7 +6,7 @@ title: Each service's signet bundle-read client is dialed once at startup, so re
 status: backlog
 owner: alex
 created: 2026-12-07T01:31:37Z
-updated: 2026-12-07T01:36:28Z
+updated: 2026-12-07T01:39:59Z
 transitions: []
 tags: [tower, keep, herald, chronicle, signet]
 touches: [tower/src/server.ts, tower/src/lib/signet-restart-client.ts, tower/spec/behavior/signet-restart-client.spec.ts, tower/TESTING.md, keep/src/server.ts, keep/src/lib/signet-restart-client.ts, keep/spec/behavior/signet-restart-client.spec.ts, keep/TESTING.md, herald/src/server.ts, herald/src/lib/signet-restart-client.ts, herald/spec/behavior/signet-restart-client.spec.ts, herald/TESTING.md, chronicle/src/server.ts, chronicle/src/lib/signet-restart-client.ts, chronicle/spec/behavior/signet-restart-client.spec.ts, chronicle/TESTING.md, design/system/overview.md]
@@ -33,10 +33,10 @@ usage:
 draft: true
 forecast:
   duration: 50m
-  delivery: 2026-12-07T14:59:00Z
-  basis: "flai forecast gave 36m (111 s per unit of size over 12 done improvement stories, size 19); raised to 50m because the close-out runs four services' behavior tiers and each task first writes a failing spec."
-  by: planner-S-0099
-  at: 2026-12-07T01:36:28Z
+  delivery: 2026-12-07T17:58:00Z
+  basis: "Its own forecast of 50m; 13th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0095, S-0091, S-0089, S-0090, S-0092, S-0079, S-0088, S-0093, S-0094, S-0096, S-0097 and S-0098."
+  by: flai
+  at: 2026-12-07T01:39:59Z
 ---
 # S-0099 Each service's signet bundle-read client is dialed once at startup, so restart coordination may fail once its workload SVID expires
 

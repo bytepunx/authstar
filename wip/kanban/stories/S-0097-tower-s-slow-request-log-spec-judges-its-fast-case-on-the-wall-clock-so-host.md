@@ -6,7 +6,7 @@ title: tower's slow-request-log spec judges its fast case on the wall clock, so 
 status: backlog
 owner: alex
 created: 2026-12-07T01:31:35Z
-updated: 2026-12-07T01:35:05Z
+updated: 2026-12-07T01:39:59Z
 transitions: []
 tags: [tower, tests]
 topics: [testing]
@@ -34,10 +34,10 @@ usage:
 draft: true
 forecast:
   duration: 15m
-  delivery: 2026-12-07T10:40:00Z
+  delivery: 2026-12-07T10:48:00Z
   basis: "Its own forecast of 15m; 11th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0095, S-0091, S-0089, S-0090, S-0092, S-0079, S-0088, S-0093, S-0094 and S-0096."
   by: flai
-  at: 2026-12-07T01:35:05Z
+  at: 2026-12-07T01:39:59Z
 ---
 # S-0097 tower's slow-request-log spec judges its fast case on the wall clock, so host load can make a /fast request slow
 

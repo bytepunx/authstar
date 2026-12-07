@@ -6,7 +6,7 @@ title: Herald's and tower's permission checks may not compare the token's tenant
 status: backlog
 owner: alex
 created: 2026-12-07T01:31:36Z
-updated: 2026-12-07T01:37:59Z
+updated: 2026-12-07T01:39:59Z
 transitions: []
 tags: [herald, tower]
 topics: [authorization]
@@ -34,10 +34,10 @@ usage:
 draft: true
 forecast:
   duration: 56m
-  delivery: 2026-12-07T18:55:00Z
-  basis: "flai forecast's 56m as it stands: 111 s per unit of size over 12 done improvement stories, times size 30 (2 criteria, 28 touches); 12th in the pull order with an in-progress limit of 2."
-  by: planner-S-0098
-  at: 2026-12-07T01:37:59Z
+  delivery: 2026-12-07T18:58:00Z
+  basis: "Its own forecast of 56m; 12th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0095, S-0091, S-0089, S-0090, S-0092, S-0079, S-0088, S-0093, S-0094, S-0096 and S-0097."
+  by: flai
+  at: 2026-12-07T01:39:59Z
 ---
 # S-0098 Herald's and tower's permission checks may not compare the token's tenant with the route's tenantSlug
 
