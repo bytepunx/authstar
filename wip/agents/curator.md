@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 90.8798
-accrued_seconds: 10974
-tasks_completed: 68
-last_run: 2026-12-07T01:41:51Z
+accrued_cost: 92.0382
+accrued_seconds: 11059
+tasks_completed: 69
+last_run: 2026-12-07T04:42:09Z
 ---
 
 # Curator activity
@@ -555,3 +555,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0057, D-0149, D-0150
 - Seconds: 104
 - Cost: 1.1405 USD, estimated
+
+### 2026-12-07T04:42:09Z
+
+- Summary: I wrote D-0151, merged nothing, absorbed nothing, and `flai digest compact` compacted no entry. All five candidates came from S-0095 and I-0005; four needed no entry because `design/stories/keep/007-permission-enforcement-middleware.md` § Tenant rule now holds the tenant rule or because they record only progress or reuse of D-0057, and D-0151 keeps the S-0095 cross-tenant spec rewrites that S-0098 will meet in herald and tower.
+- Trigger: accepted S-0095
+- Items: D-0057, D-0109, D-0110, D-0134, D-0144, D-0151
+- Seconds: 85
+- Cost: 1.1584 USD, estimated

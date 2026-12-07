@@ -9,7 +9,7 @@ date: 2026-12-06
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [T-0427]
 ---
 
 # D-0144 Herald's server and retention purge log the pg pool and the boot retry through pino child loggers (component pg-pool, boot), as tower does, because fastify's app.log does not exist yet at boot

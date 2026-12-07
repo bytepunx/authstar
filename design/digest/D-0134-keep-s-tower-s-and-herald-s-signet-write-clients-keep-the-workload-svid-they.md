@@ -9,7 +9,7 @@ date: 2026-12-05
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0091]
 ---
 
 # D-0134 Keep's, tower's, and herald's signet write clients keep the workload SVID they fetched at startup, so in a pod older than that certificate a Stripe-config push or key rotation fails with bad certificate: restart them before the golden path (I-0077)

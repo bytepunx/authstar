@@ -9,7 +9,7 @@ date: 2026-12-02
 status: absorbed
 absorbed_by: "design/tech/tech-stack.md#tower-keep-herald-node--event-sourced-services"
 asked_again: []
-cited: []
+cited: [S-0101]
 ---
 
 # D-0109 S-0049: where does the fix to consequent-postgres's own pg pool land: I have published the patch but npm is lagging significantly, can you set up a watch for the version to show 2.1.0 then proceed…

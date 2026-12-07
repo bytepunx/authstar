@@ -3,13 +3,22 @@ id: S-0091
 type: story
 nature: remediation
 title: "Keep's and tower's signet write clients hold the workload SVID they fetched at startup, so after it expires every Stripe-config push or tenant-secret push fails with \"bad certificate\""
-status: ready
+status: done
 owner: bytepunx
 created: 2026-12-05T20:09:36Z
-updated: 2026-12-07T04:40:40Z
+updated: 2026-12-07T19:54:56Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:59Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-12-07T04:40:46Z
+    by: agent-S-0091
+  - to: review
+    at: 2026-12-07T04:56:59Z
+    by: agent-S-0091
+  - to: done
+    at: 2026-12-07T19:54:56Z
     by: bytepunx
 tags: [keep, tower, herald, signet]
 touches: [keep/src/lib/signet-stripe-config-store.ts, keep/spec/behavior/signet-stripe-config-store.spec.ts, keep/TESTING.md, tower/src/lib/signet-admin.ts, tower/spec/behavior/signet-admin.spec.ts, tower/TESTING.md, herald/src/lib/signet-admin.ts, herald/spec/behavior/signet-admin.spec.ts, herald/TESTING.md, design/system/overview.md, design/issues/I-0077-keep-s-and-tower-s-signet-write-clients-hold-the-workload-svid-they-fetched-at.md, design/issues/summary.md]
@@ -19,9 +28,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 982
+  priced_by: harness
+  turns:
+    - day: 2026-12-07
+      ceremony: 2
+      work: 36
+  models:
+    - model: claude-opus-5-5
+      input: 122
+      output: 36184
+      cache_read: 7656816
+      cache_write: 215531
+      cost: 3.8577
   strategic:
     - kind: planner
       seconds: 23
@@ -34,15 +54,15 @@ usage:
           cache_write: 67021
           cost: 1.4112
     - kind: orchestrator
-      seconds: 8
+      seconds: 30
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 4
-          output: 27
-          cache_read: 157091
-          cache_write: 30079
-          cost: 0.2001
+          input: 20
+          output: 143
+          cache_read: 718361
+          cache_write: 102406
+          cost: 0.8811
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1h10m
@@ -68,8 +88,8 @@ finalized:
 This story remediates [I-0077](../../../design/issues/I-0077-keep-s-and-tower-s-signet-write-clients-hold-the-workload-svid-they-fetched-at.md), "Keep's and tower's signet write clients hold the workload SVID they fetched at startup, so after it expires every Stripe-config push or tenant-secret push fails with "bad certificate"". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0077 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0077 is closed with `flai issue close I-0077 --reason` saying what fixed it
+- [x] The cause I-0077 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0077 is closed with `flai issue close I-0077 --reason` saying what fixed it
 
 ## Tasks
 - T-0365 Keep's signet Stripe-config store dials its workload GitOps client per push, so a push after the startup SVID expires presents a fresh one

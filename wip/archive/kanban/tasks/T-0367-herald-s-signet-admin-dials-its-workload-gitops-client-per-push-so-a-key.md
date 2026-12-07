@@ -3,15 +3,36 @@ id: T-0367
 type: task
 nature: remediation
 title: Herald's signet admin dials its workload GitOps client per push, so a key rotation after the startup SVID expires presents a fresh one
-status: backlog
+status: done
 parent: S-0091
 owner: bytepunx
 created: 2026-12-05T20:13:29Z
-updated: 2026-12-05T20:13:29Z
-transitions: []
+updated: 2026-12-07T04:46:48Z
+transitions:
+  - to: ready
+    at: 2026-12-07T04:41:18Z
+    by: agent-S-0091
+  - to: in-progress
+    at: 2026-12-07T04:41:19Z
+    by: agent-S-0091
+  - to: done
+    at: 2026-12-07T04:46:48Z
+    by: agent-S-0091
 stream: S-0091
 tags: [herald, signet]
 touches: [herald/src/lib/signet-admin.ts, herald/spec/behavior/signet-admin.spec.ts]
+usage:
+  source: log
+  seconds: 329
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 20
+      output: 5873
+      cache_read: 1242726
+      cache_write: 34981
+      cost: 0.6261
 ---
 # T-0367 Herald's signet admin dials its workload GitOps client per push, so a key rotation after the startup SVID expires presents a fresh one
 

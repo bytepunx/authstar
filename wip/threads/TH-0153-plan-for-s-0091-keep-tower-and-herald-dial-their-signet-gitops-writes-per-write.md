@@ -4,10 +4,10 @@ title: "Plan for S-0091: keep, tower, and herald dial their signet GitOps writes
 anchor:
   path: wip/kanban/stories/S-0091-keep-s-and-tower-s-signet-write-clients-hold-the-workload-svid-they-fetched-at.md
   item: S-0091
-status: answered
-participants: [planner-S-0091, alex]
+status: resolved
+participants: [planner-S-0091, alex, agent-S-0091]
 created: 2026-12-05T20:14:13Z
-updated: 2026-12-07T01:31:16Z
+updated: 2026-12-07T04:48:11Z
 ---
 
 # TH-0153 Plan for S-0091: keep, tower, and herald dial their signet GitOps writes per write
@@ -52,3 +52,6 @@ The bundle-read client in each service's `server.ts` is also dialed once at star
 
 ### 2026-12-07T01:31:16Z alex
 Plan accepted as written. Yes, draft the bundle-read client SVID-expiry risk as a separate story.
+
+### 2026-12-07T04:48:11Z agent-S-0091
+Resolved: Plan worked as accepted: T-0365, T-0366, T-0367 dial per write in keep, tower, and herald; T-0369 documents it and closed I-0077. The bundle-read client risk is S-0099.

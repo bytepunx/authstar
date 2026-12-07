@@ -3,16 +3,37 @@ id: T-0369
 type: task
 nature: remediation
 title: The overview and the three services' TESTING.md say signet writes dial per push, and I-0077 is closed with what fixed it
-status: backlog
+status: done
 parent: S-0091
 owner: bytepunx
 created: 2026-12-05T20:13:37Z
-updated: 2026-12-05T20:13:37Z
-transitions: []
+updated: 2026-12-07T04:48:02Z
+transitions:
+  - to: ready
+    at: 2026-12-07T04:46:55Z
+    by: agent-S-0091
+  - to: in-progress
+    at: 2026-12-07T04:46:55Z
+    by: agent-S-0091
+  - to: done
+    at: 2026-12-07T04:48:02Z
+    by: agent-S-0091
 stream: S-0091
 tags: [keep, tower, herald, docs]
 touches: [design/system/overview.md, keep/TESTING.md, tower/TESTING.md, herald/TESTING.md, design/issues/I-0077-keep-s-and-tower-s-signet-write-clients-hold-the-workload-svid-they-fetched-at.md, design/issues/summary.md]
 after: [T-0365, T-0366, T-0367]
+usage:
+  source: log
+  seconds: 67
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 11
+      output: 3347
+      cache_read: 708201
+      cache_write: 19935
+      cost: 0.3568
 ---
 # T-0369 The overview and the three services' TESTING.md say signet writes dial per push, and I-0077 is closed with what fixed it
 

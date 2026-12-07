@@ -3,15 +3,36 @@ id: T-0365
 type: task
 nature: remediation
 title: Keep's signet Stripe-config store dials its workload GitOps client per push, so a push after the startup SVID expires presents a fresh one
-status: backlog
+status: done
 parent: S-0091
 owner: bytepunx
 created: 2026-12-05T20:13:18Z
-updated: 2026-12-05T20:13:18Z
-transitions: []
+updated: 2026-12-07T04:46:42Z
+transitions:
+  - to: ready
+    at: 2026-12-07T04:41:18Z
+    by: agent-S-0091
+  - to: in-progress
+    at: 2026-12-07T04:41:18Z
+    by: agent-S-0091
+  - to: done
+    at: 2026-12-07T04:46:42Z
+    by: agent-S-0091
 stream: S-0091
 tags: [keep, signet]
 touches: [keep/src/lib/signet-stripe-config-store.ts, keep/spec/behavior/signet-stripe-config-store.spec.ts]
+usage:
+  source: log
+  seconds: 324
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 20
+      output: 5844
+      cache_read: 1236554
+      cache_write: 34808
+      cost: 0.623
 ---
 # T-0365 Keep's signet Stripe-config store dials its workload GitOps client per push, so a push after the startup SVID expires presents a fresh one
 

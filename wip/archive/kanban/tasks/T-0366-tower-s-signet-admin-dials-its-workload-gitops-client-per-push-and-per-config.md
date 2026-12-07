@@ -3,15 +3,36 @@ id: T-0366
 type: task
 nature: remediation
 title: Tower's signet admin dials its workload GitOps client per push and per config patch, so a write after the startup SVID expires presents a fresh one
-status: backlog
+status: done
 parent: S-0091
 owner: bytepunx
 created: 2026-12-05T20:13:24Z
-updated: 2026-12-05T20:13:41Z
-transitions: []
+updated: 2026-12-07T04:46:46Z
+transitions:
+  - to: ready
+    at: 2026-12-07T04:41:18Z
+    by: agent-S-0091
+  - to: in-progress
+    at: 2026-12-07T04:41:18Z
+    by: agent-S-0091
+  - to: done
+    at: 2026-12-07T04:46:46Z
+    by: agent-S-0091
 stream: S-0091
 tags: [tower, signet]
 touches: [tower/src/lib/signet-admin.ts, tower/spec/behavior/signet-admin.spec.ts]
+usage:
+  source: log
+  seconds: 328
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 17
+      output: 5141
+      cache_read: 1087910
+      cache_write: 30623
+      cost: 0.5481
 ---
 # T-0366 Tower's signet admin dials its workload GitOps client per push and per config patch, so a write after the startup SVID expires presents a fresh one
 
