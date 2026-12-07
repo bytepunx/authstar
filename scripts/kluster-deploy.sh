@@ -21,8 +21,13 @@
 # idempotent, so a deploy at a new commit updates the namespace in place. In the
 # default namespace the prefix is empty, so main keeps the profile's names.
 #
-# It first runs scripts/check-harness-tower-urls.sh, and stops when a harness
-# file calls tower over http (I-0006).
+# It first stops, with exit 3, when this checkout's kluster.components names a
+# component the main checkout's system-flow.yaml lacks: flai kluster deploy
+# builds and loads only main's components, so the chart would wait out its
+# timeout on an image that never reached the cluster (I-0072). The component
+# lands on main first (D-0130). KLUSTER_MAIN_MANIFEST names another file to
+# compare with, for the test. Then it runs scripts/check-harness-tower-urls.sh,
+# and stops when a harness file calls tower over http (I-0006).
 # KLUSTER_DRY_RUN=1 prints each cluster command instead of running it.
 # KLUSTER_HELM_DEPLOY_TIMEOUT (default 15m) bounds helm upgrade --install, its
 # hook Jobs and rollouts included; KLUSTER_ROLLOUT_TIMEOUT (default 300s) bounds
@@ -31,6 +36,49 @@
 set -eu
 cd "$(dirname "$0")/.."
 . scripts/lib-kluster.sh
+
+# kluster_component_names <manifest> prints the names under the kluster:
+# block's components, one per line.
+kluster_component_names() {
+  awk '
+    /^[^[:space:]#]/ { in_kluster = ($0 ~ /^kluster:/); in_components = 0; next }
+    !in_kluster { next }
+    /^  components:/ { in_components = 1; next }
+    /^  [^[:space:]-]/ { in_components = 0; next }
+    in_components && /^[[:space:]]*-[[:space:]]*name:/ {
+      sub(/^[[:space:]]*-[[:space:]]*name:[[:space:]]*/, "")
+      sub(/[[:space:]]+#.*$/, "")
+      gsub(/["\047]/, "")
+      sub(/[[:space:]]+$/, "")
+      print
+    }
+  ' "$1"
+}
+
+# Before anything is deployed: every component this checkout names must be in
+# the main checkout's manifest, the one flai builds and loads from (I-0072).
+kluster_step "components: every kluster component is in the main checkout's manifest"
+main_manifest="${KLUSTER_MAIN_MANIFEST:-$(kluster_main_checkout)/system-flow.yaml}"
+[ -f system-flow.yaml ] || kluster_die "no system-flow.yaml in $(pwd); run from the checkout"
+[ -f "$main_manifest" ] || kluster_die "no main manifest at $main_manifest; set KLUSTER_MAIN_MANIFEST or run from a checkout of the repository"
+if [ "$(cd "$(dirname "$main_manifest")" && pwd -P)/${main_manifest##*/}" != "$(pwd -P)/system-flow.yaml" ]; then
+  main_components="$(kluster_component_names "$main_manifest")"
+  missing=""
+  for component in $(kluster_component_names system-flow.yaml); do
+    if ! printf '%s\n' "$main_components" | grep -qxF "$component"; then
+      missing="$missing $component"
+    fi
+  done
+  if [ -n "$missing" ]; then
+    {
+      printf '%s: this checkout'"'"'s kluster.components names%s, which the main checkout'"'"'s %s lacks.\n' \
+        "${0##*/}" "$missing" "$main_manifest"
+      printf 'flai kluster deploy builds and loads only the main checkout'"'"'s components, so this deploy cannot load the image of each (I-0072).\n'
+      printf 'Land the component, its scripts/kluster-build.sh case, and its test on main first, the manifest written with flai manifest set (D-0130, D-0139), then sync and deploy again.\n'
+    } >&2
+    exit 3
+  fi
+fi
 
 # Before anything is deployed: no harness file may call tower over http (I-0006).
 kluster_step "harness: every in-cluster tower URL is https"

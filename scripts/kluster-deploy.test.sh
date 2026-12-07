@@ -5,7 +5,9 @@
 # helm upgrade --install over integration/values/kluster.yaml and the
 # namespace's values, applies no service manifest but 18-ws-echo.yaml, makes
 # no database itself, and makes Secrets authstar-database-admin and
-# authstar-hook-signet-token without printing a password. Needs sh, node,
+# authstar-hook-signet-token without printing a password. And when the main
+# manifest lacks a component this checkout's names, the deploy stops with
+# exit 3 before any cluster command, naming it (I-0072). Needs sh, node,
 # openssl, and bash; no helm, kubectl, or cluster.
 #   kluster-deploy.test.sh [script]
 # The script under test defaults to scripts/kluster-deploy.sh; give another
@@ -26,14 +28,21 @@ fail() { echo "FAIL $case_name: $*"; failed=1; }
 pg_password=pg-secret-7f3a91
 ch_password=ch-secret-2b8c44
 
-# run <namespace> <prefix> runs a dry-run deploy into a fresh
-# state, leaving its exit code in $code, its output in $out, and its state in $state.
+# The checkout's own manifest is the main one for the chart cases, so they pass
+# whatever the main checkout's manifest holds.
+checkout_manifest="$(cd "$(dirname "$script")/.." && pwd)/system-flow.yaml"
+main_manifest="$checkout_manifest"
+
+# run <namespace> <prefix> runs a dry-run deploy into a fresh state, compared
+# with $main_manifest, leaving its exit code in $code, its output in $out, and
+# its state in $state.
 run() {
   state="$work/$1"
   out="$work/$1.out"
   rm -rf "$state"
   set +e
-  KLUSTER_DRY_RUN=1 FLAI_KLUSTER_NAMESPACE="$1" FLAI_KLUSTER_PREFIX="$2" \
+  KLUSTER_DRY_RUN=1 KLUSTER_MAIN_MANIFEST="$main_manifest" \
+    FLAI_KLUSTER_NAMESPACE="$1" FLAI_KLUSTER_PREFIX="$2" \
     FLAI_KLUSTER_TAG=t-0071 FLAI_KLUSTER_STATE="$state" \
     KLUSTER_PG_PASSWORD="$pg_password" KLUSTER_CH_PASSWORD="$ch_password" \
     sh "$script" > "$out" 2>&1
@@ -104,7 +113,37 @@ check_chart() {
   return 0
 }
 
+# check_component_on_main_only reproduces I-0072: the main manifest lacks the
+# checkout's hook component, as main's did while S-0071 added it.
+check_component_on_main_only() {
+  main_manifest="$work/main-system-flow.yaml"
+  awk '
+    /^    - name: hook$/ { skip = 1; next }
+    skip && /^      / { next }
+    { skip = 0; print }
+  ' "$checkout_manifest" > "$main_manifest"
+  run s-0079 s_0079_
+
+  case_name="I-0072: a component main's manifest lacks stops the deploy with exit 3"
+  [ "$code" -eq 3 ] || fail "exit $code, want 3: $(tail -n 5 "$out")"
+  [ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+  case_name="I-0072: the stop names the component, I-0072, and the land-on-main rule"
+  grep -q 'names hook,' "$out" || fail "the component hook is not named: $(head -n 5 "$out")"
+  grep -qF 'I-0072' "$out" || fail "I-0072 is not named"
+  grep -qF 'on main first' "$out" || fail "the land-on-main rule is not given"
+  [ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+  case_name="I-0072: no cluster command runs before the stop"
+  grep -q '^+ ' "$out" && fail "a cluster command is printed: $(grep '^+ ' "$out" | head -n 1)"
+  [ ! -e "$state" ] || fail "the deploy wrote its state $state"
+  [ "$failed" -eq 0 ] && echo "ok   $case_name"
+  main_manifest="$checkout_manifest"
+  return 0
+}
+
 check_chart s-0071 s_0071_
 check_chart authstar ""
+check_component_on_main_only
 
 exit "$failed"
