@@ -143,47 +143,51 @@ export interface SignetStripeConfigStoreOptions {
 }
 
 export async function createSignetStripeConfigStore(opts: SignetStripeConfigStoreOptions): Promise<StripeConfigStore> {
-  // dialWorkloadGitOps binds keep's own workload SVID (fetched from the
-  // local SPIFFE Workload API) to a GitOpsServiceClient via real mTLS --
-  // there is no plaintext concept on this path (unlike the retired
-  // token-based `gitOpsClient` dial, mTLS is always in effect here), so the
-  // loopback/TLS heuristic that used to govern `plaintext: true` no longer
-  // applies.
-  const { client } = await dialWorkloadGitOps({ address: opts.address, trustDomain: opts.trustDomain })
   const secrets = new Map<string, string>(Object.entries(opts.initialSecrets))
 
   // Pushes every entry in one SyncBundle, so keep's bundle changes once.
   async function pushSecrets(entries: Array<[string, string]>): Promise<void> {
-    // Fetched fresh on every call rather than cached -- infrequent calls
-    // (an operator setting Stripe config), and a stale cached key would
-    // encrypt to a recipient signetd's already rotated away from, same
-    // reasoning as tower's own `pushSecret`.
-    const sopsKey = await new Promise<string>((resolve, reject) => {
-      client.getSopsPublicKey({}, (err, response) => (err ? reject(err) : resolve(response.publicKey)))
-    })
-    const encrypted: Array<[string, Uint8Array]> = []
-    for (const [key, value] of entries) encrypted.push([key, await encryptForSecret(sopsKey, value)])
-    const archive = buildSecretArchive(opts.namespace, opts.service, encrypted)
-    const keys = entries.map(([key]) => key).join(', ')
-
-    await new Promise<void>((resolve, reject) => {
-      const call = client.syncBundle((err, response) => {
-        if (err) {
-          reject(err)
-          return
-        }
-        if (response.errors.length > 0) {
-          reject(new Error(`signet rejected stripe-config push for ${keys}: ${response.errors.join('; ')}`))
-        } else {
-          resolve()
-        }
+    // Dialed per push, never at startup (I-0077): dialWorkloadGitOps binds
+    // keep's workload SVID, fetched once per dial with no rotation, to a
+    // GitOpsServiceClient over mTLS. A client held from startup presents
+    // that SVID after it expires, and signet refuses it with "bad
+    // certificate"; a dial per push presents a fresh one. Pushes are rare (an
+    // operator setting Stripe config), so the dial costs nothing that matters.
+    const connection = await dialWorkloadGitOps({ address: opts.address, trustDomain: opts.trustDomain })
+    try {
+      const { client } = connection
+      // Fetched fresh on every call rather than cached -- a stale cached key
+      // would encrypt to a recipient signetd's already rotated away from,
+      // same reasoning as tower's own `pushSecret`.
+      const sopsKey = await new Promise<string>((resolve, reject) => {
+        client.getSopsPublicKey({}, (err, response) => (err ? reject(err) : resolve(response.publicKey)))
       })
-      call.write({
-        header: { secretsPath: 'secrets/', headSha: '', configPath: '' },
-      } as never)
-      call.write({ data: archive } as never)
-      call.end()
-    })
+      const encrypted: Array<[string, Uint8Array]> = []
+      for (const [key, value] of entries) encrypted.push([key, await encryptForSecret(sopsKey, value)])
+      const archive = buildSecretArchive(opts.namespace, opts.service, encrypted)
+      const keys = entries.map(([key]) => key).join(', ')
+
+      await new Promise<void>((resolve, reject) => {
+        const call = client.syncBundle((err, response) => {
+          if (err) {
+            reject(err)
+            return
+          }
+          if (response.errors.length > 0) {
+            reject(new Error(`signet rejected stripe-config push for ${keys}: ${response.errors.join('; ')}`))
+          } else {
+            resolve()
+          }
+        })
+        call.write({
+          header: { secretsPath: 'secrets/', headSha: '', configPath: '' },
+        } as never)
+        call.write({ data: archive } as never)
+        call.end()
+      })
+    } finally {
+      connection.close()
+    }
   }
 
   return {

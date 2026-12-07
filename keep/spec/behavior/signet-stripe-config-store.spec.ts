@@ -96,7 +96,7 @@ describe('createSignetStripeConfigStore', () => {
     vi.restoreAllMocks()
   })
 
-  it('dials via dialWorkloadGitOps with address and trustDomain -- no token field, ADR 0103', async () => {
+  it('dials nothing when the store is created, I-0077', async () => {
     await createSignetStripeConfigStore({
       address: 'signet.internal:8443',
       trustDomain: 'authstar.example',
@@ -105,8 +105,112 @@ describe('createSignetStripeConfigStore', () => {
       initialSecrets: {},
     })
 
+    expect(dialWorkloadGitOps).not.toHaveBeenCalled()
+  })
+
+  it('a push dials via dialWorkloadGitOps with address and trustDomain -- no token field, ADR 0103', async () => {
+    const store = await createSignetStripeConfigStore({
+      address: 'signet.internal:8443',
+      trustDomain: 'authstar.example',
+      namespace: 'authstar',
+      service: 'keep',
+      initialSecrets: {},
+    })
+
+    const setPromise = store.setPaymentFailureAttempts('acme', 2)
+    await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(1))
+    resolveSyncBundleSuccess()
+    await setPromise
+
     expect(dialWorkloadGitOps).toHaveBeenCalledTimes(1)
     expect(dialWorkloadGitOps).toHaveBeenCalledWith({ address: 'signet.internal:8443', trustDomain: 'authstar.example' })
+  })
+
+  // I-0077: dialWorkloadGitOps fetches the workload SVID once per dial, with
+  // no rotation. A connection dialed at startup presented that SVID after it
+  // expired, and signet refused every later push with "bad certificate".
+  it('each push dials afresh, so a push after the first connection\'s SVID expired still succeeds, I-0077', async () => {
+    const expiredGetSopsPublicKey = vi.fn((_req: unknown, callback: (err: Error | null, response: { publicKey: string }) => void) => {
+      callback(new Error('14 UNAVAILABLE: ssl/tls alert bad certificate'), { publicKey: '' })
+    })
+    const firstClose = vi.fn()
+    let firstUses = 0
+    // The first connection works once, then its SVID has expired.
+    dialWorkloadGitOps.mockImplementationOnce(async () => ({
+      client: {
+        getSopsPublicKey: (req: unknown, callback: (err: Error | null, response: { publicKey: string }) => void) =>
+          firstUses++ === 0 ? getSopsPublicKey(req, callback) : expiredGetSopsPublicKey(req, callback),
+        syncBundle,
+      } as never,
+      close: firstClose,
+    }))
+
+    const store = await createSignetStripeConfigStore({
+      address: 'signet.internal:8443',
+      trustDomain: 'authstar.example',
+      namespace: 'authstar',
+      service: 'keep',
+      initialSecrets: {},
+    })
+
+    const first = store.setPaymentFailureAttempts('acme', 2)
+    await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(1))
+    resolveSyncBundleSuccess()
+    await first
+
+    const second = store.set('acme', { secretKey: 'sk_live_later', webhookSecret: 'whsec_later' })
+    await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(2))
+    resolveSyncBundleSuccess()
+    await second
+
+    expect(expiredGetSopsPublicKey).not.toHaveBeenCalled()
+    expect(dialWorkloadGitOps).toHaveBeenCalledTimes(2)
+    expect(firstClose).toHaveBeenCalledTimes(1)
+    await expect(store.get('acme')).resolves.toEqual({ secretKey: 'sk_live_later', webhookSecret: 'whsec_later' })
+  })
+
+  it('closes each push\'s connection when the push succeeds, I-0077', async () => {
+    const store = await createSignetStripeConfigStore({
+      address: 'signet.internal:8443',
+      trustDomain: 'authstar.example',
+      namespace: 'authstar',
+      service: 'keep',
+      initialSecrets: {},
+    })
+
+    const setPromise = store.set('acme', { secretKey: 'sk_live_new', webhookSecret: 'whsec_new' })
+    await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(1))
+    expect(close).not.toHaveBeenCalled()
+    resolveSyncBundleSuccess()
+    await setPromise
+
+    expect(close).toHaveBeenCalledTimes(1)
+  })
+
+  it('closes the push\'s connection when the push fails, I-0077', async () => {
+    getSopsPublicKey.mockImplementation((_req: unknown, callback: (err: Error | null, response: { publicKey: string }) => void) => {
+      callback(new Error('14 UNAVAILABLE: ssl/tls alert bad certificate'), { publicKey: '' })
+    })
+    const store = await createSignetStripeConfigStore({
+      address: 'signet.internal:8443',
+      trustDomain: 'authstar.example',
+      namespace: 'authstar',
+      service: 'keep',
+      initialSecrets: {},
+    })
+
+    await expect(store.setPaymentFailureAttempts('acme', 2)).rejects.toThrow(/bad certificate/)
+    expect(close).toHaveBeenCalledTimes(1)
+
+    // A rejected syncBundle closes its connection too.
+    getSopsPublicKey.mockImplementation((_req: unknown, callback: (err: Error | null, response: { publicKey: string }) => void) => {
+      callback(null, { publicKey: 'age1testkey' })
+    })
+    const setPromise = store.set('acme', { secretKey: 'sk_live_new', webhookSecret: 'whsec_new' })
+    await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(1))
+    syncBundleCallback?.(null, { errors: ['path rejected'] })
+    await expect(setPromise).rejects.toThrow(/signet rejected stripe-config push/)
+    expect(close).toHaveBeenCalledTimes(2)
   })
 
   it('does not forward a legacy token field even if a caller supplies one -- nothing left to source it from', async () => {
@@ -123,7 +227,11 @@ describe('createSignetStripeConfigStore', () => {
       initialSecrets: {},
     } as unknown as Parameters<typeof createSignetStripeConfigStore>[0]
 
-    await createSignetStripeConfigStore(legacyOpts)
+    const store = await createSignetStripeConfigStore(legacyOpts)
+    const setPromise = store.setPaymentFailureAttempts('acme', 2)
+    await vi.waitFor(() => expect(syncBundle).toHaveBeenCalledTimes(1))
+    resolveSyncBundleSuccess()
+    await setPromise
 
     expect(dialWorkloadGitOps).toHaveBeenCalledWith({ address: 'signet.internal:8443', trustDomain: 'authstar.example' })
     const dialArgs = dialWorkloadGitOps.mock.calls[0]?.[0] as Record<string, unknown>
