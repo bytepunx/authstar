@@ -6,7 +6,7 @@ title: "Herald's boot-seed-pg-loss integration spec can fail when boot takes a t
 status: backlog
 owner: bytepunx
 created: 2026-12-07T20:01:47Z
-updated: 2026-12-07T20:01:47Z
+updated: 2026-12-07T20:02:08Z
 transitions: []
 tags: []
 agent:
@@ -14,12 +14,14 @@ agent:
   model: claude-opus-5-5
   config:
     effort: high
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
     by: flai
     at: 2026-12-07T20:01:47Z
+finalized:
+  by: bytepunx
+  at: 2026-12-07T20:02:08Z
 ---
 # S-0103 Herald's boot-seed-pg-loss integration spec can fail when boot takes a third attempt: its sleep drops an event trigger already dropped
 
