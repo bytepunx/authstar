@@ -1,11 +1,11 @@
 import { Writable } from 'node:stream'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import Fastify, { type FastifyInstance } from 'fastify'
 import { registerSlowRequestLog } from '../../src/lib/slow-request-log.js'
 
 // Behavior tier for keep's slow-request log (I-0056): a request slower than
 // the threshold logs one `warn` line while it is still open; a fast one logs
-// nothing.
+// nothing. The fast cases run on a fake clock (I-0066).
 
 const THRESHOLD_MS = 50
 
@@ -15,6 +15,7 @@ describe('slow-request log', () => {
   let app: FastifyInstance | undefined
 
   afterEach(async () => {
+    vi.useRealTimers()
     await app?.close()
     app = undefined
   })
@@ -34,6 +35,13 @@ describe('slow-request log', () => {
     // Routes in their own plugin, registered after the hooks, as build-app.ts does.
     await instance.register(async (scoped) => {
       scoped.get('/fast', async () => ({ ok: true }))
+      // Stands in for a loaded host: holds the event loop past the threshold
+      // in real time. performance.now() is never faked.
+      scoped.get('/loaded', async () => {
+        const until = performance.now() + THRESHOLD_MS * 1.5
+        while (performance.now() < until) { /* busy: the host is loaded */ }
+        return { ok: true }
+      })
       scoped.post('/held/:id', async () => {
         await held
         return { ok: true }
@@ -45,11 +53,39 @@ describe('slow-request log', () => {
 
   const slowLines = (lines: Record<string, unknown>[]) => lines.filter((l) => l.msg === 'slow request')
 
+  // I-0066: under host load a /fast request took longer than 50 ms of real
+  // time and was logged as slow. The fast cases judge the request on a fake
+  // clock, so only the time the test advances counts, never the host's.
+  // performance.now() is left real, so a busy-wait can stand in for that load.
+  const useFakeClock = () => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+
   it('logs nothing for a request under the threshold', async () => {
     const { app, lines } = await appWithLog()
+    await app.ready()
+    useFakeClock()
     const res = await app.inject({ method: 'GET', url: '/fast' })
     expect(res.statusCode).toBe(200)
-    await sleep(THRESHOLD_MS * 2)
+    vi.advanceTimersByTime(THRESHOLD_MS * 2)
+    expect(slowLines(lines)).toHaveLength(0)
+  })
+
+  it('logs a request the host holds past the threshold on the real clock, as I-0066 saw', async () => {
+    const { app, lines } = await appWithLog()
+    const res = await app.inject({ method: 'GET', url: '/loaded' })
+    expect(res.statusCode).toBe(200)
+    const logged = slowLines(lines)
+    expect(logged).toHaveLength(1)
+    expect(logged[0].route).toBe('/loaded')
+    expect(logged[0].phase).toBe('completed')
+  })
+
+  it('logs nothing on the fake clock for a request the host holds past the threshold in real time', async () => {
+    const { app, lines } = await appWithLog()
+    await app.ready()
+    useFakeClock()
+    const res = await app.inject({ method: 'GET', url: '/loaded' })
+    expect(res.statusCode).toBe(200)
+    vi.advanceTimersByTime(THRESHOLD_MS * 2)
     expect(slowLines(lines)).toHaveLength(0)
   })
 
