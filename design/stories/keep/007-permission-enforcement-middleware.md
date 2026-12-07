@@ -1,6 +1,6 @@
 ---
 title: "Story 007: Permission Enforcement Middleware"
-updated: 2026-08-14
+updated: 2026-12-07
 status: draft
 ---
 # Story 007 — Permission Enforcement Middleware
@@ -39,6 +39,39 @@ one keep-specific point:
 - [ ] Keep has no self-service self-action exemption equivalent to ADR 0070's (that's a tower
       concept, tied to tower's own account/identity model) — every keep route in the table below
       requires its grant unconditionally, no self-action carve-out.
+
+## Tenant rule
+
+Keep verifies the internal JWT with the key of the tenant its own protected header names
+([ADR 0089](../../adrs/0089-internal-jwt-carries-its-own-tenant-hint.md)), so a token minted for
+tenant A verifies on any route. Portcullis never forwards a `/tenants/{tenantSlug}/...` path to
+keep, but anything that reaches keep's internal address can send one, so keep checks the tenant
+itself ([I-0005](../../issues/I-0005-keep-s-permission-check-does-not-compare-the-token-s-tenant-with-the-route-s.md)).
+
+- [x] Keep refuses with its generic 403 `{ error: 'forbidden' }` a token whose protected-header
+      `tenant` is not the route's `:tenantSlug`, before any grant, membership, or self-action
+      check. One helper, `isTokenForTenant` in `keep/src/lib/permissions.ts`, decides it. It is
+      the check chronicle's `requirePermission` makes (`chronicle/src/lib/auth.ts`).
+
+It covers every `/tenants/:tenantSlug/...` route that reads the internal JWT:
+
+- every route gated by `requirePermission` or `requireOrganizationAccess`
+- the self-action branches of `POST /tenants/:tenantSlug/checkout-sessions` and
+  `POST /tenants/:tenantSlug/accounts/:accountId/portal-sessions`
+- the plan-mapping list, for `billing:manage` and the active-only read of
+  [ADR 0112](../../adrs/0112-any-signed-in-caller-of-a-tenant-may-list-its-active-plan-mappings-every-other.md) alike
+
+Two routes are left out, because neither reads `request.authstar` to authorize the caller:
+
+| Route | Authenticated by |
+|---|---|
+| `POST /tenants/:tenantSlug/usage-records` | its two ingress paths, portcullis's application context and the batched usage credential ([005](../keep/005-usage-records-and-credentials.md), ADR 0079), neither a tenant admin's token |
+| `POST /_authstar/webhooks/stripe` | Stripe's signature, with the tenant from portcullis's header (ADR 0095) |
+
+`GET /me/subscription` has no `:tenantSlug`: it reads the token's own tenant.
+
+`keep/spec/behavior/token-tenant.spec.ts` sends a token for one tenant to each route family
+under another tenant and expects 403.
 
 ## Route → permission mapping
 
