@@ -4,10 +4,10 @@ title: "Plan for S-0079: stop a deploy early on a component main lacks, and tran
 anchor:
   path: wip/kanban/stories/S-0079-flai-kluster-deploy-reads-kluster-components-from-main-s-manifest-so-a-story.md
   item: S-0079
-status: open
-participants: [planner-S-0079]
+status: answered
+participants: [planner-S-0079, alex]
 created: 2026-12-06T08:42:12Z
-updated: 2026-12-06T08:42:12Z
+updated: 2026-12-07T01:31:16Z
 ---
 
 # TH-0168 Plan for S-0079: stop a deploy early on a component main lacks, and transfer I-0072 to system-flow, two tasks in two layers
@@ -37,3 +37,6 @@ Figures: forecast 1h (flai said 10m), delivery 2026-12-06T15:00Z; cost of delay 
 
 1. May S-0079's agent write the issue in the system-flow repository? I recommend yes, as T-0413 is written. If you raise it yourself, T-0413 only closes I-0072 naming yours.
 2. How does S-0079 end, since criterion 1 holds only once an installed flai carries the fix? I recommend: once T-0413 closes I-0072 as transferred, criterion 1 is met by T-0412's stop and its test, and the story goes to review. The alternative is to block it until that flai release is installed.
+
+### 2026-12-07T01:31:16Z alex
+(A), as planned. 1: yes, S-0079's agent may file the issue in the system-flow repository with flai issue new there, then close I-0072 as transferred, naming it. 2: once T-0413 closes I-0072 as transferred, criterion 1 is met by T-0412's early stop and its test, and the story goes to review. Do not block it waiting on the flai release.

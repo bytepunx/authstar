@@ -2,7 +2,7 @@
 id: D-0071
 title: "A planned ADR's number is the one flai adr new gives when the task runs, not the planner's guess: correct the task's and story's touches to the file it writes"
 kind: decision
-sources: [S-0026, T-0146, S-0008, S-0029, T-0151, S-0042]
+sources: [S-0026, T-0146, S-0008, S-0029, T-0151, S-0042, S-0084]
 topics: [planning, code]
 paths: [design/adrs/README.md]
 date: 2026-11-27
@@ -24,4 +24,6 @@ S-0029 met it again. Its planner predicted ADR-0113, which was already taken on 
 
 S-0042 met it a fourth time. Its planner named ADR 0115 in T-0221's title and touches. Its narrative's Decisions: "The ADR number comes from flai adr new: 0115 is taken. The planner's 0115 path is removed from the touches." The ADR became ADR-0117.
 
-Source: S-0026 (`wip/archive/agents/S-0026.md` § Decisions), T-0146; S-0008 (`wip/archive/agents/S-0008.md` § Decisions); S-0029 (`wip/archive/agents/S-0029.md` § Decisions), T-0151; S-0042 (`wip/archive/agents/S-0042.md` § Decisions).
+S-0084 met it a fifth time, and `task_done` did the correction: "ADR-0121's number replaced the predicted 0121 slug; the task's and story's touches were narrowed by task_done." Even when the number matches, the planner's predicted slug does not, so the touch still needs correcting.
+
+Source: S-0026 (`wip/archive/agents/S-0026.md` § Decisions), T-0146; S-0008 (`wip/archive/agents/S-0008.md` § Decisions); S-0029 (`wip/archive/agents/S-0029.md` § Decisions), T-0151; S-0042 (`wip/archive/agents/S-0042.md` § Decisions); S-0084 (`wip/archive/agents/S-0084.md` § Decisions).

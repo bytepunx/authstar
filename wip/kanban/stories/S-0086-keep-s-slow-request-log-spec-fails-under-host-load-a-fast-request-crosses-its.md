@@ -3,37 +3,64 @@ id: S-0086
 type: story
 nature: remediation
 title: "keep's slow-request-log spec fails under host load: a /fast request crosses its 50 ms threshold and is logged as slow"
-status: ready
+status: review
 owner: bytepunx
 created: 2026-12-05T20:09:34Z
-updated: 2026-12-07T00:29:33Z
+updated: 2026-12-07T01:31:44Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:50Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-07T00:29:38Z
+    by: agent-S-0086
+  - to: review
+    at: 2026-12-07T00:32:07Z
+    by: agent-S-0086
+  - to: in-progress
+    at: 2026-12-07T00:59:05Z
+    by: flai
+  - to: review
+    at: 2026-12-07T01:31:44Z
+    by: agent-S-0086
+blocked:
+  - from: 2026-12-07T01:00:42Z
+    until: 2026-12-07T01:31:16Z
+    reason: awaiting the operator on TH-0149
 tags: [keep, tests]
 topics: [testing]
-touches: [keep/spec/behavior/slow-request-log.spec.ts, design/issues/I-0066-keep-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md, design/issues/summary.md]
+touches: [keep/spec/behavior/slow-request-log.spec.ts, design/issues/I-0066-keep-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md, design/issues/summary.md, design/issues/I-0079-keep-crashes-on-an-unhandled-pg-error-event-and-its-first-request-after-a.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 280
+  priced_by: harness
+  turns:
+    - day: 2026-12-07
+      ceremony: 3
+      work: 53
+  models:
+    - model: claude-opus-5-5
+      input: 126
+      output: 20678
+      cache_read: 8254856
+      cache_write: 168395
+      cost: 3.4122
   strategic:
     - kind: orchestrator
-      seconds: 17
+      seconds: 79
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 8
-          output: 59
-          cache_read: 223442
-          cache_write: 45719
-          cost: 0.2875
+          input: 56
+          output: 495
+          cache_read: 1750571
+          cache_write: 294430
+          cost: 2.188
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -59,8 +86,8 @@ finalized:
 This story remediates [I-0066](../../../design/issues/I-0066-keep-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md), "keep's slow-request-log spec fails under host load: a /fast request crosses its 50 ms threshold and is logged as slow". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0066 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0066 is closed with `flai issue close I-0066 --reason` saying what fixed it
+- [x] The cause I-0066 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0066 is closed with `flai issue close I-0066 --reason` saying what fixed it
 
 ## Tasks
 - T-0357 keep's slow-request-log spec judges the fast case on a fake clock, so host load cannot make a /fast request slow
@@ -87,3 +114,4 @@ Figures:
 - Cost of delay 12.50 USD a week: `flai cod` from the operator's input, 5m lost per 168h cycle at 150 USD an hour. It stands.
 
 Tasks: T-0357 (layer 1) fixes the spec. T-0358 (layer 2, after T-0357) closes I-0066, naming that fix's commit.
+- 2026-12-07T00:59:05Z: moved to in-progress: flai serve's checks of S-0086 against its kluster namespace ended failed, at the check golden-path, at commit 53a9892505ef

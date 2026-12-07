@@ -4,10 +4,10 @@ title: "Plan for S-0095: keep refuses a token for another tenant"
 anchor:
   path: wip/kanban/stories/S-0095-keep-s-permission-check-does-not-compare-the-token-s-tenant-with-the-route-s.md
   item: S-0095
-status: open
-participants: [planner-S-0095]
+status: answered
+participants: [planner-S-0095, alex]
 created: 2026-12-06T07:26:35Z
-updated: 2026-12-06T07:26:35Z
+updated: 2026-12-07T01:31:16Z
 ---
 
 # TH-0166 Plan for S-0095: keep refuses a token for another tenant
@@ -52,3 +52,6 @@ Keep answers 403 when a verified token's protected-header `tenant` (ADR-0089) is
 
 1. Cost of delay. The inputs hold only 2m of time lost per cycle. They put no price on a `billing:manage` token being accepted on another tenant's routes. I recommend adding a `penalty_per_week` for that exposure if you see it as a security risk. Otherwise the 5.00 USD a week stands. The plan does not depend on this answer.
 2. Possible additional story. From a quick read, herald's and tower's `src/lib/permissions.ts` do not compare the token's tenant with `:tenantSlug` either. I have not verified it. I recommend a separate story to check both and fix them the same way. I have not drafted it, since this run plans S-0095 only.
+
+### 2026-12-07T01:31:16Z alex
+Yes to the additional story: check herald's and tower's permissions for the token-tenant vs :tenantSlug comparison, and fix them the same way. I'll have it drafted. Cost of delay: open question, answered separately.

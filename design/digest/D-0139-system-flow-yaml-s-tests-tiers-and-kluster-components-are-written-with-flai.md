@@ -9,7 +9,7 @@ date: 2026-12-05
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0092, S-0093, T-0394, T-0400, TH-0164]
+cited: [S-0092, S-0093, T-0394, T-0400, T-0412, TH-0164]
 ---
 
 # D-0139 system-flow.yaml's tests tiers and kluster.components are written with flai manifest set, by the story's agent, not by a task sub-agent or by hand

@@ -4,10 +4,10 @@ title: "Where I-0074's fix lives: flai heals its own kept kubeconfig, or authsta
 anchor:
   path: wip/kanban/stories/S-0089-after-the-k3d-api-port-moves-flai-kluster-deploy-s-flai-agent-serviceaccount.md
   item: S-0089
-status: open
-participants: [planner-S-0089]
+status: answered
+participants: [planner-S-0089, alex]
 created: 2026-12-05T20:12:31Z
-updated: 2026-12-06T08:40:53Z
+updated: 2026-12-07T01:31:16Z
 ---
 
 # TH-0150 Where I-0074's fix lives: flai heals its own kept kubeconfig, or authstar's deploy script writes it
@@ -65,3 +65,6 @@ Forecast 45m, delivery 2026-12-06T18:45:00Z (flai's 26m, raised for the transfer
 3. If you want (B) instead, the workaround in authstar, say so. I will rewrite T-0410 to replace the kept kubeconfig and drop T-0411's transfer.
 
 Source: design/digest/D-0107-a-defect-in-flai-or-signet-is-fixed-in-that-project-not-here-its-issue-here-is.md
+
+### 2026-12-07T01:31:16Z alex
+(A), as planned. 1: yes, S-0089's agent may record the issue in system-flow with flai issue new there. 2: reword criterion 1 to say flai's defect is recorded in system-flow and the deploy warns of it until then. Once T-0411 closes I-0074 as transferred, the story goes to review. Do not cancel it.

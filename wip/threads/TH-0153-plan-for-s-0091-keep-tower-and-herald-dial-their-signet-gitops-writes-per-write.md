@@ -4,10 +4,10 @@ title: "Plan for S-0091: keep, tower, and herald dial their signet GitOps writes
 anchor:
   path: wip/kanban/stories/S-0091-keep-s-and-tower-s-signet-write-clients-hold-the-workload-svid-they-fetched-at.md
   item: S-0091
-status: open
-participants: [planner-S-0091]
+status: answered
+participants: [planner-S-0091, alex]
 created: 2026-12-05T20:14:13Z
-updated: 2026-12-05T20:14:13Z
+updated: 2026-12-07T01:31:16Z
 ---
 
 # TH-0153 Plan for S-0091: keep, tower, and herald dial their signet GitOps writes per write
@@ -49,3 +49,6 @@ The three layer-1 tasks share no file and can run together. T-0369 waits for all
 ## Proposed addition, not drafted
 
 The bundle-read client in each service's `server.ts` is also dialed once at startup. `waitForRestart` keeps polling on it every 10 s. If that channel reconnects after its SVID expires, restart coordination may fail in the same way. I-0077 does not record this happening, so I left it out of S-0091. If you want it covered, say so and I will draft it as a separate story, or add it here.
+
+### 2026-12-07T01:31:16Z alex
+Plan accepted as written. Yes, draft the bundle-read client SVID-expiry risk as a separate story.

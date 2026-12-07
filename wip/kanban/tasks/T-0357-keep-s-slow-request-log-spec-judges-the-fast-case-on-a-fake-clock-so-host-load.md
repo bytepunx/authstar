@@ -3,15 +3,36 @@ id: T-0357
 type: task
 nature: remediation
 title: keep's slow-request-log spec judges the fast case on a fake clock, so host load cannot make a /fast request slow
-status: backlog
+status: done
 parent: S-0086
 owner: bytepunx
 created: 2026-12-05T20:11:49Z
-updated: 2026-12-05T20:11:49Z
-transitions: []
+updated: 2026-12-07T00:31:20Z
+transitions:
+  - to: ready
+    at: 2026-12-07T00:30:04Z
+    by: agent-S-0086
+  - to: in-progress
+    at: 2026-12-07T00:30:04Z
+    by: agent-S-0086
+  - to: done
+    at: 2026-12-07T00:31:20Z
+    by: agent-S-0086
 stream: S-0086
 tags: [keep, tests]
 touches: [keep/spec/behavior/slow-request-log.spec.ts]
+usage:
+  source: log
+  seconds: 76
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 15
+      output: 2432
+      cache_read: 970706
+      cache_write: 19802
+      cost: 0.4012
 ---
 # T-0357 keep's slow-request-log spec judges the fast case on a fake clock, so host load cannot make a /fast request slow
 

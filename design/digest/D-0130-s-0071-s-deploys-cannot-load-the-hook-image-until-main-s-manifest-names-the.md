@@ -9,7 +9,7 @@ date: 2026-12-03
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0079, T-0412, TH-0146, TH-0168]
 ---
 
 # D-0130 s-0071's deploys cannot load the hook image until main's manifest names the hook component: let's go with a and I would like for the agent to do it

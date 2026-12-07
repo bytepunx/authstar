@@ -4,10 +4,10 @@ title: "Where I-0072's fix lives: in flai (system-flow) or in authstar's deploy 
 anchor:
   path: wip/kanban/stories/S-0079-flai-kluster-deploy-reads-kluster-components-from-main-s-manifest-so-a-story.md
   item: S-0079
-status: open
-participants: [planner-S-0079]
+status: resolved
+participants: [planner-S-0079, alex]
 created: 2026-12-05T19:38:02Z
-updated: 2026-12-06T08:42:15Z
+updated: 2026-12-07T01:31:16Z
 ---
 
 # TH-0146 Where I-0072's fix lives: in flai (system-flow) or in authstar's deploy script
@@ -50,3 +50,6 @@ Source: design/digest/D-0130-s-0071-s-deploys-cannot-load-the-hook-image-until-m
 I have planned S-0079 for (A) on D-0107, your rule that a flai defect is fixed in system-flow. The plan and the two questions still open are on TH-0168: whether S-0079's agent may write to system-flow, and how the story ends before flai's fix is installed. Answer there; an answer here choosing (B) instead would make me plan it again.
 
 Source: design/digest/D-0107-a-defect-in-flai-or-signet-is-fixed-in-that-project-not-here-its-issue-here-is.md
+
+### 2026-12-07T01:31:16Z alex
+Resolved: Answered on TH-0168: (A), the agent files the defect in system-flow, and the story goes to review after the transfer.

@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 276.0141
-accrued_seconds: 16434
-tasks_completed: 879
-last_run: 2026-12-06T09:28:44Z
+accrued_cost: 279.1228
+accrued_seconds: 16595
+tasks_completed: 889
+last_run: 2026-12-07T01:01:24Z
 ---
 
 # Orchestrator activity
@@ -6165,6 +6165,76 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 16
 - Cost: 0.1945 USD, estimated
 
+### 2026-12-07T00:30:20Z
+
+- Summary: Release-due on S-0084's acceptance: no action. system-flow.yaml sets no orchestration block, so publish is off; I neither evaluated nor published. Pending per flai: 12 accepted stories unreleased, 668.6 USD/week, policy judgement (not met by itself).
+- Items: S-0084
+- Seconds: 14
+- Cost: 0.4016 USD, estimated
+
+### 2026-12-07T00:30:39Z
+
+- Summary: I made no release for S-0084's acceptance, because publishing is not turned on for me. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off, including `publish`. With it off, I'm not allowed to evaluate a release or publish one.
+- Items: none
+- Seconds: 19
+- Cost: 0.1474 USD, estimated
+
+### 2026-12-07T00:32:22Z
+
+- Summary: TH-0149 (S-0086 plan thread, now awaiting the operator after agent-S-0086's report): left alone. system-flow.yaml has no orchestration block, so answer_threads, plan_backlog_stories, and accept_reviews are all off; the thread, which keeps S-0086 out of the merge queue (thread_open), and the tower follow-up question are the operator's.
+- Items: S-0086
+- Seconds: 14
+- Cost: 0.3689 USD, estimated
+
+### 2026-12-07T00:32:38Z
+
+- Summary: I made no changes on TH-0149. `system-flow.yaml` has no `orchestration` block, so every permission is off, including `answer_threads`, `plan_backlog_stories` and `accept_reviews`. I logged that decision against S-0086 in the orchestrator's activity log.
+- Items: none
+- Seconds: 16
+- Cost: 0.2163 USD, estimated
+
+### 2026-12-07T00:33:20Z
+
+- Summary: review:S-0086: took no action. system-flow.yaml has no orchestration block, so accept_reviews (and answer_threads, publish) are off; S-0086 stays in review for the operator. Its last verify passed at the branch head 53a98925; the merge queue lists it ineligible while TH-0149 (agent-S-0086's report, tower follow-up question) is open and awaits the operator.
+- Items: S-0086
+- Seconds: 28
+- Cost: 0.9823 USD, estimated
+
+### 2026-12-07T00:33:35Z
+
+- Summary: I didn't accept S-0086, and it stays in review for you. `system-flow.yaml` has no `orchestration` block, so every permission I have is off, including `accept_reviews`.
+- Items: none
+- Seconds: 15
+- Cost: 0.0859 USD, estimated
+
+### 2026-12-07T00:59:45Z
+
+- Summary: TH-0169 (flai serve's notice that S-0086's golden-path check failed in namespace s-0086 at 53a9892) left alone: its last entry is flai serve's, not a story's agent's or a planner's, so it is not mine to answer. flai serve has sent S-0086 back to in-progress and restarted agent-S-0086 on the thread.
+- Items: S-0086
+- Seconds: 6
+- Cost: 0.1824 USD, estimated
+
+### 2026-12-07T01:00:00Z
+
+- Summary: I didn't reply on TH-0169. The thread is a notice that flai serve posted itself, not a question from S-0086's agent or a planner, and those are left alone.
+- Items: none
+- Seconds: 15
+- Cost: 0.1745 USD, estimated
+
+### 2026-12-07T01:01:04Z
+
+- Summary: TH-0169 (S-0086 kluster checks failed; agent-S-0086 says the cause is outside the story, I-0079, keep lacks createPgPool) left for the operator: system-flow.yaml has no orchestration block, so answer_threads and every other permission are off. No reply, no move.
+- Items: S-0086
+- Seconds: 14
+- Cost: 0.3669 USD, estimated
+
+### 2026-12-07T01:01:24Z
+
+- Summary: I didn't reply on TH-0169 and didn't move S-0086, because I'm not permitted to. `system-flow.yaml` has no `orchestration` block, so `answer_threads` and all my other permissions are off. The thread is still waiting for you.
+- Items: none
+- Seconds: 20
+- Cost: 0.1825 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -6890,4 +6960,14 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-12-06T08:43:15Z
 
 - Call: `flai config get orchestration`
+- Needs: none
+
+### 2026-12-07T00:30:17Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-07T00:33:05Z
+
+- Call: `flai manifest get orchestration`
 - Needs: none

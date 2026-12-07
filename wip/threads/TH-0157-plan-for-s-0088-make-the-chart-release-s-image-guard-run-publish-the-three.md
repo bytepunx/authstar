@@ -4,10 +4,10 @@ title: "Plan for S-0088: make the chart release's image guard run, publish the t
 anchor:
   path: wip/kanban/stories/S-0088-chart-0-1-0-s-default-images-for-portcullis-steward-web-and-the-hook-cannot-be.md
   item: S-0088
-status: open
-participants: [planner-S-0088]
+status: answered
+participants: [planner-S-0088, alex]
 created: 2026-12-05T20:15:28Z
-updated: 2026-12-05T20:15:28Z
+updated: 2026-12-07T01:31:16Z
 ---
 
 # TH-0157 Plan for S-0088: make the chart release's image guard run, publish the three missing images, open the hook's repository
@@ -42,3 +42,6 @@ Figures: forecast 1h30m, delivery 2026-12-06T08:00:00Z, which is flai's 31m plus
 - `manifest.json` stays as it is. The namespace skip also means `manifest.json` lists no services. That may be a separate defect, and it is out of this story's scope.
 - A fixed chart version reaches Docker Hub with the next `flai release --pending`, since T-0381 changes `chart/`. This story does not publish one.
 - No `after` on another story. S-0077 and S-0078 also touch `chart/README.md` and `docs/operators/install.md`, and a trial merge settles that.
+
+### 2026-12-07T01:31:16Z alex
+Yes to all three. 1: I will make docker.io/bytepunx/authstar-chart-hook public on Docker Hub. T-0385 stays blocked until that is done. 2: yes, the guard reads anonymously, because a published chart's default images must pull with no login. 3: yes, the story's agent dispatches release-images.yml for the three tags.

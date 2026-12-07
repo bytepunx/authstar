@@ -4,10 +4,10 @@ title: "Plan for S-0087: reproduce herald's RabbitMQ setup failure, then make th
 anchor:
   path: wip/kanban/stories/S-0087-herald-s-rabbitmq-integration-spec-failed-once-at-main-and-passed-six-runs-after.md
   item: S-0087
-status: open
-participants: [planner-S-0087]
+status: answered
+participants: [planner-S-0087, alex]
 created: 2026-12-05T20:13:57Z
-updated: 2026-12-05T20:13:57Z
+updated: 2026-12-07T01:31:16Z
 ---
 
 # TH-0152 Plan for S-0087: reproduce herald's RabbitMQ setup failure, then make the spec wait until the broker takes a handshake
@@ -42,3 +42,6 @@ A behavior spec reproduces the reset against a local socket, with no Docker. If 
 - The fix stays in herald's spec code. Herald's production consumer is unchanged: if it fails to connect at boot, the pod restarts.
 - chronicle's and keep's RabbitMQ specs use the same connect-at-once pattern. I propose them as a follow-up story, if the operator wants one, once T-0362 confirms the cause. I have not drafted that story.
 - I found no thread on S-0087 from before this run. This is the story's first plan.
+
+### 2026-12-07T01:31:16Z alex
+Plan accepted as written. Yes, draft a follow-up story for chronicle's and keep's RabbitMQ specs once T-0362 confirms the cause. Until then, I'll draft it now as a draft depending on S-0087.

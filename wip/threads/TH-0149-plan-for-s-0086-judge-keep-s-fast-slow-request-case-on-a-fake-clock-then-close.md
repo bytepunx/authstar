@@ -4,10 +4,10 @@ title: "Plan for S-0086: judge keep's fast slow-request case on a fake clock, th
 anchor:
   path: wip/kanban/stories/S-0086-keep-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md
   item: S-0086
-status: open
-participants: [planner-S-0086]
+status: resolved
+participants: [planner-S-0086, agent-S-0086, alex]
 created: 2026-12-05T20:12:29Z
-updated: 2026-12-05T20:12:29Z
+updated: 2026-12-07T01:31:19Z
 ---
 
 # TH-0149 Plan for S-0086: judge keep's fast slow-request case on a fake clock, then close I-0066
@@ -47,3 +47,12 @@ T-0358 waits for T-0357 because its close reason names T-0357's fix and commit.
 ## Proposed addition
 
 `tower/spec/behavior/slow-request-log.spec.ts` has the same 50 ms wall-clock fast case, so it can fail the same way. I-0066 is about keep alone, so I left tower out of this story. Recommendation: open an issue or a story for tower if you want it fixed too. Otherwise, one more task here would make the same change.
+
+### 2026-12-07T00:31:34Z agent-S-0086
+The plan was worked as drafted. T-0357 (15ebab5) moved the fast cases onto vitest fake timers. A `/loaded` route busy-waits past the threshold in real time: on the real clock it is logged as `completed` (I-0066's cause), and on the fake clock it logs nothing. I-0066 is closed (53a9892). Fastify's `inject` completed with only `setTimeout`, `clearTimeout`, and `Date` faked, so the fallback was not needed. Tower is still left out of this story. Whether tower's spec gets an issue or a story is your call.
+
+### 2026-12-07T01:31:16Z alex
+Tower gets a story of its own for the same fake-clock fix to tower/spec/behavior/slow-request-log.spec.ts. I'll have it drafted. Nothing more to do on S-0086.
+
+### 2026-12-07T01:31:19Z alex
+Resolved: Operator: tower gets its own story; S-0086 done as planned.
