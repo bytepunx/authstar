@@ -86,6 +86,8 @@
 # during re-verification -- see README.md's "A fourth issue" section.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+# Step 2's grant top-up for its admin account (I-0076).
+source "$(dirname "${BASH_SOURCE[0]}")/lib-admin-grants.sh"
 
 # flai's checks, and `flai kluster exec`, run this with the story namespace's
 # FLAI_KLUSTER_* variables: take the namespace, prefix, and tokens from them
@@ -187,6 +189,21 @@ set_urls() {
 # reads the restart-lock line from.
 restart_since() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 
+# tower_operator METHOD PATH [BODY] calls tower's operator tree with the
+# operator token, and prints the body, then the HTTP status on a line of its
+# own.
+tower_operator() {
+  local method="$1" path="$2" body="${3:-}"
+  if [[ -n "$body" ]]; then
+    curl -sk -X "$method" "${TOWER_URL}/operator/tenants/${TENANT_SLUG}${path}" \
+      -H "Authorization: Bearer ${TOWER_OPERATOR_TOKEN}" -H "X-Operator-Actor: scenario-script" \
+      -H "Content-Type: application/json" -d "$body" -w '\n%{http_code}'
+  else
+    curl -sk -X "$method" "${TOWER_URL}/operator/tenants/${TENANT_SLUG}${path}" \
+      -H "Authorization: Bearer ${TOWER_OPERATOR_TOKEN}" -H "X-Operator-Actor: scenario-script" -w '\n%{http_code}'
+  fi
+}
+
 log "starting port-forwards"
 port_forward tower TOWER_LOCAL_PORT 8080
 port_forward portcullis PORTCULLIS_LOCAL_PORT 3710
@@ -263,7 +280,13 @@ step "2/6: portcullis + Dex login (real OAuth2/PKCE, no browser)"
 # from the callback. Its token is tower's createInviteToken
 # (routes/provisioning.ts): the first 40 hex characters of
 # sha256("<slug>:<contactId>:admin-invite"). A run after the first finds it
-# redeemed already, and the account keeps what it granted.
+# redeemed already, so the login grants nothing, and an account whose first
+# login got none of its grants would keep none (I-0076). So once the login
+# passes, ensure_admin_grants (lib-admin-grants.sh) reads the invite through
+# tower's operator API and, when it is accepted, grants the login's account
+# each permission and role it carries that the account lacks. A pending
+# invite gets nothing: that is this login's own redemption failing (I-0054),
+# which step 6 must still report.
 invite_contact_id="$(kube exec -n postgres statefulset/postgresql -- env PGPASSWORD=postgres psql -U postgres -d "${DB_PREFIX}tower" -tA -c \
   "select id from contacts where tenant = '${TENANT_SLUG}' and email = '${DEX_LOGIN}' limit 1;" 2>/dev/null || echo "")"
 invite_query=""
@@ -323,6 +346,18 @@ else
       callback_status="$(grep -i '^HTTP/' "$callback_headers" | tail -1)"
       fail "login step 6 (portcullis callback, $callback_status) -- no jwt cookie in response"
     fi
+  fi
+fi
+
+# The grant top-up (I-0076), once the login has passed with the first-admin
+# invite: the login's account is the one whose contact is DEX_LOGIN.
+if [[ -n "${session_jwt:-}" && -n "${invite_token:-}" ]]; then
+  if ! admin_account="$(login_account_id "$DEX_LOGIN")"; then
+    fail "admin grant top-up -- could not find the login's account in tower"
+  elif ensure_admin_grants "$invite_token" "$admin_account"; then
+    pass "admin grant top-up -- ${ADMIN_GRANTS_MADE} grant(s) made from the first-admin invite"
+  else
+    fail "admin grant top-up -- tower refused a read or a grant (see the line above)"
   fi
 fi
 
@@ -554,21 +589,6 @@ try:
     print('' if v is None else v)
 except Exception:
     print('')"
-}
-
-# tower_operator METHOD PATH [BODY] calls tower's operator tree with step 1's
-# operator token, and prints the body, then the HTTP status on a line of its
-# own.
-tower_operator() {
-  local method="$1" path="$2" body="${3:-}"
-  if [[ -n "$body" ]]; then
-    curl -sk -X "$method" "${TOWER_URL}/operator/tenants/${TENANT_SLUG}${path}" \
-      -H "Authorization: Bearer ${TOWER_OPERATOR_TOKEN}" -H "X-Operator-Actor: scenario-script" \
-      -H "Content-Type: application/json" -d "$body" -w '\n%{http_code}'
-  else
-    curl -sk -X "$method" "${TOWER_URL}/operator/tenants/${TENANT_SLUG}${path}" \
-      -H "Authorization: Bearer ${TOWER_OPERATOR_TOKEN}" -H "X-Operator-Actor: scenario-script" -w '\n%{http_code}'
-  fi
 }
 
 # account_holds_role ACCOUNT exits 0 when tower's account ACCOUNT holds

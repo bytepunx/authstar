@@ -64,6 +64,9 @@ manifests/
 scripts/
   lib.sh                 helpers the golden path and the deploy share: step
                          logging and the signet restart waits
+  lib-admin-grants.sh    golden-path step 2's grant top-up for its admin
+                         account, ensure_admin_grants (see "Golden-path
+                         scenario" below)
   lib-secrets.sh         the plaintext source of record for every
                          placeholder secret value (see below)
   harness-tls.sh         the harness CA and the JWKS host's cert (see "The
@@ -468,7 +471,7 @@ S-0007).
 The golden path uses all of it:
 
 - Step 1 gives `acme` the domain `acme.authstar.app`. Tower then adds its `_admin` application to the acme that `portcullis.yaml` already configures, and leaves the rest alone.
-- Step 2 logs in with the first-admin invite, which grants `analytics:read`.
+- Step 2 logs in with the first-admin invite, which grants `analytics:read`. Tower redeems an invite once, so in a long-lived namespace such as `authstar` a later login grants nothing. Once the login passes, `ensure_admin_grants` in [`scripts/lib-admin-grants.sh`](scripts/lib-admin-grants.sh) reads the invite through tower's operator API and, when it is accepted, grants the login's account each permission and role it carries that the account lacks, logging each grant and their count ([I-0076](../design/issues/I-0076-the-golden-path-s-admin-account-in-a-long-lived-namespace-keeps-the-grants-of.md)). A pending invite gets nothing: that is the login's own redemption failing ([I-0054](../design/issues/I-0054-tower-s-redeeminvite-accepts-the-invite-before-it-grants-its-roles-and.md)), which step 6 still reports. So such a namespace needs neither a teardown nor a hand repair for its admin's grants.
 - Step 4c opens the hosted upgrade page through portcullis, so web verifies the forwarded token at the JWKS host.
 - Step 6 checks from chronicle's own container, with `NODE_TLS_REJECT_UNAUTHORIZED` unset, that the JWKS host's cert is trusted. It then reads the auth-funnel report through portcullis on `chronicle.acme.authstar.app` with step 2's session cookie.
 
