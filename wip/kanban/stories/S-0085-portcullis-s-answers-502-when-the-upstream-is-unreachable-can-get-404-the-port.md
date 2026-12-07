@@ -3,26 +3,43 @@ id: S-0085
 type: story
 nature: remediation
 title: "portcullis's answers_502_when_the_upstream_is_unreachable can get 404: the port it frees can be taken by a parallel test's server"
-status: ready
+status: review
 owner: bytepunx
 created: 2026-12-05T20:09:34Z
-updated: 2026-12-06T08:08:01Z
+updated: 2026-12-06T09:27:33Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:49Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-06T09:17:54Z
+    by: agent-S-0085
+  - to: review
+    at: 2026-12-06T09:27:33Z
+    by: agent-S-0085
 tags: [portcullis, testing]
 topics: [testing]
-touches: [portcullis/crates/authstar-proxy/tests/common/mod.rs, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/crates/authstar-proxy/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/webhook_tests.rs, portcullis/TESTING.md, design/issues/I-0065-portcullis-s-answers-502-when-the-upstream-is-unreachable-can-get-404-the-port.md, design/issues/summary.md]
+touches: [portcullis/crates/authstar-proxy/tests/common/mod.rs, portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/crates/authstar-proxy/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/webhook_tests.rs, portcullis/TESTING.md, design/issues/I-0065-portcullis-s-answers-502-when-the-upstream-is-unreachable-can-get-404-the-port.md, design/issues/summary.md, portcullis/crates/authstar-proxy/tests/refused_upstream_tests.rs]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 587
+  priced_by: harness
+  turns:
+    - day: 2026-12-06
+      ceremony: 2
+      work: 29
+  models:
+    - model: claude-opus-5-5
+      input: 96
+      output: 18241
+      cache_read: 5480647
+      cache_write: 162232
+      cost: 2.7227
   strategic:
     - kind: planner
       seconds: 19
@@ -35,15 +52,15 @@ usage:
           cache_write: 44325
           cost: 1.0632
     - kind: orchestrator
-      seconds: 17
+      seconds: 47
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 8
-          output: 59
-          cache_read: 223442
-          cache_write: 45719
-          cost: 0.2875
+          input: 30
+          output: 210
+          cache_read: 902452
+          cache_write: 180271
+          cost: 1.1572
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -69,8 +86,8 @@ finalized:
 This story remediates [I-0065](../../../design/issues/I-0065-portcullis-s-answers-502-when-the-upstream-is-unreachable-can-get-404-the-port.md), "portcullis's answers_502_when_the_upstream_is_unreachable can get 404: the port it frees can be taken by a parallel test's server". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0065 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0065 is closed with `flai issue close I-0065 --reason` saying what fixed it
+- [x] The cause I-0065 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0065 is closed with `flai issue close I-0065 --reason` saying what fixed it
 
 ## Tasks
 - T-0359 A shared test helper gives an upstream address that refuses connections and holds its port so no parallel test can take it

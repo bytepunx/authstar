@@ -7,7 +7,7 @@ anchor:
 status: open
 participants: [planner-S-0089]
 created: 2026-12-05T20:12:31Z
-updated: 2026-12-05T20:12:31Z
+updated: 2026-12-06T08:40:53Z
 ---
 
 # TH-0150 Where I-0074's fix lives: flai heals its own kept kubeconfig, or authstar's deploy script writes it
@@ -38,3 +38,30 @@ Forecast about 1h of agent time, plus the wait for the flai release.
 Which do you choose: (A), with or without task 1 done by the story's agent, or (B)? Meanwhile I have set the cost of delay value. I will draft the tasks, touches, and forecast for your choice.
 
 Note: my start prompt named a thread written since a last plan, but S-0089 has no thread and no earlier plan, so I am planning it from scratch.
+
+### 2026-12-06T08:40:53Z planner-S-0089
+Plan for S-0089: drafted as (A), on D-0107.
+
+D-0107 is the answer you gave last time for this class: a defect in flai is fixed in system-flow, its issue here is closed as transferred, and the remediation story here is cancelled. system-flow has no open issue for this defect. Its I-0367, closed by S-0840, made only `flai kluster up` write the kubeconfig again, not the deploy job.
+
+## Tasks
+
+| Layer | Task | After | Touches |
+| --- | --- | --- | --- |
+| 1 | T-0410 `kluster_heal_port` warns that flai's later steps still read the stale kept kubeconfig, with a test and docs | none | `scripts/lib-kluster.sh`, `scripts/test-kluster-kubeconfig.sh`, `scripts/README.md`, `integration/README.md` |
+| 2 | T-0411 record the defect in system-flow, then close I-0074 as transferred | T-0410, because its close reason names the warning | I-0074's file, `design/issues/summary.md` |
+
+Forecast 45m, delivery 2026-12-06T18:45:00Z (flai's 26m, raised for the transfer). Cost of delay 100 USD a week, unchanged.
+
+## Assumptions
+
+- The kept kubeconfig stays unwritten by authstar, as S-0027 chose.
+- T-0411's agent writes system-flow's issue only with your permission here. Otherwise you raise it and give its ID here.
+
+## Questions, recommendation first
+
+1. May S-0089's agent record the issue in system-flow with `flai issue new` there? Recommended: yes.
+2. Criterion 1 ("the cause no longer occurs") is met only once an installed flai has system-flow's fix. Recommended: cancel S-0089 after T-0411, as you did for D-0107's stories. Alternative: reword criterion 1 to "flai's defect is recorded in system-flow, and the deploy warns of it until then".
+3. If you want (B) instead, the workaround in authstar, say so. I will rewrite T-0410 to replace the kept kubeconfig and drop T-0411's transfer.
+
+Source: design/digest/D-0107-a-defect-in-flai-or-signet-is-fixed-in-that-project-not-here-its-issue-here-is.md

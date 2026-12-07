@@ -3,10 +3,10 @@ id: S-0084
 type: story
 nature: improvement
 title: chronicle and portcullis still exit their containers on a signet restart, so the kubelet can back off a second one within minutes
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-05T20:09:33Z
-updated: 2026-12-06T08:08:06Z
+updated: 2026-12-07T00:29:32Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:47Z
@@ -14,18 +14,41 @@ transitions:
   - to: in-progress
     at: 2026-12-06T08:08:06Z
     by: agent-S-0084
+  - to: review
+    at: 2026-12-06T09:17:49Z
+    by: agent-S-0084
+  - to: done
+    at: 2026-12-07T00:29:32Z
+    by: bytepunx
 tags: [chronicle, portcullis]
 topics: [signet, kluster, testing]
-touches: [design/adrs/0121-chronicle-and-portcullis-run-a-restart-supervisor-as-pid-1-too.md, design/adrs/README.md, chronicle/src/lib/restart-on-bundle-change.ts, chronicle/src/lib/restart-supervisor.ts, chronicle/src/restart-supervisor.ts, chronicle/src/server.ts, chronicle/Dockerfile, chronicle/spec/behavior/restart-on-bundle-change.spec.ts, chronicle/spec/behavior/restart-supervisor.spec.ts, chronicle/TESTING.md, portcullis/crates/authstar-supervisor/Cargo.toml, portcullis/crates/authstar-supervisor/src/lib.rs, portcullis/crates/authstar-supervisor/src/main.rs, portcullis/crates/authstar-supervisor/tests/supervisor_tests.rs, portcullis/Cargo.toml, portcullis/Cargo.lock, design/tech/tech-stack.md, portcullis/crates/authstar-proxy/src/main.rs, portcullis/Dockerfile, portcullis/TESTING.md, portcullis/README.md, integration/scripts/lib.sh, integration/README.md, docs/operators/install.md, design/system/overview.md, design/issues/I-0062-chronicle-and-portcullis-still-exit-their-containers-on-a-signet-restart-so-the.md, design/issues/summary.md]
+touches: [design/adrs/README.md, chronicle/src/lib/restart-on-bundle-change.ts, chronicle/src/lib/restart-supervisor.ts, chronicle/src/restart-supervisor.ts, chronicle/src/server.ts, chronicle/Dockerfile, chronicle/spec/behavior/restart-on-bundle-change.spec.ts, chronicle/spec/behavior/restart-supervisor.spec.ts, chronicle/TESTING.md, portcullis/crates/authstar-supervisor/Cargo.toml, portcullis/crates/authstar-supervisor/src/lib.rs, portcullis/crates/authstar-supervisor/src/main.rs, portcullis/crates/authstar-supervisor/tests/supervisor_tests.rs, portcullis/Cargo.toml, portcullis/Cargo.lock, design/tech/tech-stack.md, portcullis/crates/authstar-proxy/src/main.rs, portcullis/Dockerfile, portcullis/TESTING.md, portcullis/README.md, integration/scripts/lib.sh, integration/README.md, docs/operators/install.md, design/system/overview.md, design/issues/I-0062-chronicle-and-portcullis-still-exit-their-containers-on-a-signet-restart-so-the.md, design/issues/summary.md, design/adrs/0121-chronicle-and-portcullis-run-a-restart-supervisor-as-pid-1-too-so-neither.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 4197
+  priced_by: harness
+  turns:
+    - day: 2026-12-06
+      ceremony: 2
+      work: 145
+  models:
+    - model: claude-haiku-5-5
+      input: 10
+      output: 4598
+      cache_read: 178270
+      cache_write: 73349
+      cost: 0.0133
+    - model: claude-opus-5-5
+      input: 368
+      output: 72101
+      cache_read: 35018010
+      cache_write: 305619
+      cost: 10.7367
   strategic:
     - kind: planner
       seconds: 17
@@ -38,15 +61,15 @@ usage:
           cache_write: 22709
           cost: 0.4367
     - kind: orchestrator
-      seconds: 8
+      seconds: 40
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 5
-          output: 23
-          cache_read: 220962
-          cache_write: 17804
-          cost: 0.2554
+          input: 33
+          output: 231
+          cache_read: 1172585
+          cache_write: 166159
+          cost: 1.4308
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -72,8 +95,8 @@ finalized:
 This story remediates [I-0062](../../../design/issues/I-0062-chronicle-and-portcullis-still-exit-their-containers-on-a-signet-restart-so-the.md), "chronicle and portcullis still exit their containers on a signet restart, so the kubelet can back off a second one within minutes". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0062 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0062 is closed with `flai issue close I-0062 --reason` saying what fixed it
+- [x] The cause I-0062 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0062 is closed with `flai issue close I-0062 --reason` saying what fixed it
 
 ## Tasks
 - T-0372 Record in an ADR that chronicle and portcullis run a restart supervisor as PID 1 too

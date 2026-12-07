@@ -6,7 +6,7 @@ title: Portcullis begins no signet-coordinated restart after tower's identity-ha
 status: in-progress
 owner: bytepunx
 created: 2026-12-05T20:09:33Z
-updated: 2026-12-06T07:56:00Z
+updated: 2026-12-06T08:39:58Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:44Z
@@ -14,9 +14,15 @@ transitions:
   - to: in-progress
     at: 2026-12-06T07:56:00Z
     by: agent-S-0083
+blocked:
+  - from: 2026-12-06T08:33:52Z
+    until: 2026-12-06T08:39:08Z
+    reason: awaiting the operator on TH-0167
+  - from: 2026-12-06T08:39:58Z
+    reason: "waiting for a signet client-rust release that fixes acquire_lock's deadlock (I-0078); the operator chose to fix it in signet first (TH-0167)"
 tags: [portcullis, signet]
 topics: [signet, restart]
-touches: [portcullis/crates/authstar-config/src/client.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/README.md, docs/operators/install.md, design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md, design/issues/summary.md]
+touches: [portcullis/crates/authstar-config/src/client.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/README.md, docs/operators/install.md, design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md, design/issues/summary.md, design/issues/I-0078-signet-client-0-6-0-s-acquire-lock-deadlocks-against-signet-it-awaits-the.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -24,30 +30,30 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 445
-  estimated: true
-  priced_by: estimate
+  seconds: 2255
+  priced_by: harness
   turns:
     - day: 2026-12-06
-      work: 25
+      ceremony: 1
+      work: 71
   models:
     - model: claude-opus-5-5
-      input: 70
-      output: 299
-      cache_read: 3858779
-      cache_write: 164701
-      cost: 1.5707
+      input: 176
+      output: 49861
+      cache_read: 13397487
+      cache_write: 233912
+      cost: 5.4853
   strategic:
     - kind: orchestrator
-      seconds: 22
+      seconds: 60
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 18
-          output: 106
-          cache_read: 593404
-          cache_write: 123783
-          cost: 0.7665
+          input: 32
+          output: 234
+          cache_read: 979527
+          cache_write: 171445
+          cost: 1.2305
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m

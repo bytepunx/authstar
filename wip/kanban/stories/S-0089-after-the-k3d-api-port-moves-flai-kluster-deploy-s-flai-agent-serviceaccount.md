@@ -6,10 +6,10 @@ title: After the k3d API port moves, flai kluster deploy's flai-agent ServiceAcc
 status: backlog
 owner: bytepunx
 created: 2026-12-05T20:09:35Z
-updated: 2026-12-05T20:13:55Z
+updated: 2026-12-06T08:40:44Z
 transitions: []
 tags: [kluster, shell, scripts]
-topics: [kluster, tooling]
+topics: [kluster, tooling, issues]
 touches: [scripts/lib-kluster.sh, scripts/test-kluster-kubeconfig.sh, integration/README.md, scripts/README.md, design/issues/I-0074-after-the-k3d-api-port-moves-flai-kluster-deploy-s-flai-agent-serviceaccount.md, design/issues/summary.md]
 agent:
   harness: claude-code
@@ -22,25 +22,25 @@ usage:
   models: []
   strategic:
     - kind: planner
-      seconds: 38
+      seconds: 52
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 5
-          output: 276
-          cache_read: 212902
-          cache_write: 2363
-          cost: 0.067
+          input: 10
+          output: 1369
+          cache_read: 433714
+          cache_write: 8916
+          cost: 0.1855
     - kind: orchestrator
-      seconds: 4
+      seconds: 57
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 2
-          output: 17
-          cache_read: 81234
-          cache_write: 17160
-          cost: 0.1051
+          input: 32
+          output: 241
+          cache_read: 1197444
+          cache_write: 174770
+          cost: 1.4663
 draft: true
 cost_of_delay:
   inputs:
@@ -50,6 +50,12 @@ cost_of_delay:
   value: 100
   by: planner-S-0089
   at: 2026-12-05T20:12:32Z
+forecast:
+  duration: 45m
+  delivery: 2026-12-06T18:45:00Z
+  basis: flai forecast's 26m (median of 11 remediation stories, size 8) raised to 45m for T-0411's transfer to system-flow, which waits on the operator's permission on TH-0150.
+  by: planner-S-0089
+  at: 2026-12-06T08:40:44Z
 ---
 # S-0089 After the k3d API port moves, flai kluster deploy's flai-agent ServiceAccount step uses the stale kept kubeconfig and fails a deploy that passed
 
@@ -62,6 +68,8 @@ This story remediates [I-0074](../../../design/issues/I-0074-after-the-k3d-api-p
 - [ ] I-0074 is closed with `flai issue close I-0074 --reason` saying what fixed it
 
 ## Tasks
+- T-0410 When kluster_heal_port heals a moved API port, warn that flai's own later deploy steps still read the stale kept kubeconfig
+- T-0411 Transfer I-0074 to system-flow and close it as transferred, as D-0107 records
 
 ## Notes
 
@@ -69,19 +77,32 @@ Cost of delay inputs set by flai from I-0074. time_lost_per_cycle 40m: 40m per o
 
 ### Planning
 
-Where the fix lives is open on TH-0150: (A) flai heals its own kept kubeconfig, with authstar raising the defect in system-flow, or (B) `scripts/lib-kluster.sh` writes the healed port into the kept kubeconfig itself. The tasks and the forecast follow the operator's answer.
+Where the fix lives was asked on TH-0150: (A) flai heals its own kept kubeconfig, fixed in system-flow, or (B) `scripts/lib-kluster.sh` writes the healed port into the kept kubeconfig. The operator has not answered. D-0107 is the answer they gave last time for this class: a defect in flai is fixed in system-flow, its issue here is closed as transferred, and the remediation story here is cancelled. The plan follows it, as (A). The failing step is flai's own, and system-flow has no open issue for it: its I-0367, closed by S-0840, made only `flai kluster up` write the kubeconfig again.
+
+Tasks, in two layers:
+
+| Layer | Task | After | Why it waits |
+| --- | --- | --- | --- |
+| 1 | T-0410 warn, on a healed port, that flai's later steps read the stale kept kubeconfig | none | first layer |
+| 2 | T-0411 transfer I-0074 to system-flow and close it as transferred | T-0410 | its close reason names T-0410's warning |
+
+Criterion 1 is met only once an installed flai carries system-flow's fix. TH-0150 asks the operator whether S-0089 is then cancelled, as D-0107's stories were, or kept with criterion 1 reworded.
 
 Touches, each a file:
 
 | Touch | Source | Why |
 | --- | --- | --- |
-| `scripts/lib-kluster.sh` | design | `kluster_heal_port` writes the healed copy; (A) logs that flai's later steps still read the kept file, (B) replaces the kept file |
-| `scripts/test-kluster-kubeconfig.sh` | co-change | the test of `kluster_heal_port`, which asserts the kept file is never written |
+| `scripts/lib-kluster.sh` | design | `kluster_heal_port` logs the warning (T-0410) |
+| `scripts/test-kluster-kubeconfig.sh` | co-change | the test of `kluster_heal_port` asserts the warning and that the kept file stays unwritten |
 | `integration/README.md` | layout | documents the kept kubeconfig and the moved port (I-0023) |
 | `scripts/README.md` | layout | documents the kluster scripts and the moved port |
-| `design/issues/I-0074-…` | design | closed by criterion 2 |
+| `design/issues/I-0074-…` | design | closed as transferred (T-0411) |
 | `design/issues/summary.md` | co-change | changes with every issue close |
 
-`flai touches suggest` listed nothing: the story declared no touches.
+`flai touches suggest` ranked only paths that co-change with the integration harness, none of which this plan changes; every touch the story declared stays.
 
-Cost of delay value 100 USD a week, as `flai cod` worked it out from the input flai set from I-0074 (40m lost per 168h cycle at 150 USD an hour). It stands: one occurrence in one cycle, and the scripts already heal every step but flai's own.
+Topic `issues` added: T-0411 closes an issue as D-0107 says.
+
+Forecast 45m, delivery 2026-12-06T18:45:00Z. `flai forecast` gave 26m: the median 192 s per unit of size over 11 done remediation stories, times size 8. Raised for T-0411, whose transfer depends on the operator's permission to write system-flow.
+
+Cost of delay value 100 USD a week, as `flai cod` works it out from the input flai set from I-0074 (40m lost per 168h cycle at 150 USD an hour). It stands: one occurrence in one cycle, and the scripts already heal every step but flai's own.

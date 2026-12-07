@@ -9,7 +9,7 @@ date: 2026-11-29
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0083]
 ---
 
 # D-0107 A defect in flai or signet is fixed in that project, not here: its issue here is closed as transferred, naming the other project's issue and draft story, and its remediation story here is cancelled

@@ -3,16 +3,37 @@ id: T-0375
 type: task
 nature: improvement
 title: Add the authstar-supervisor crate, whose portcullis-supervisor binary starts portcullis again on a restart exit
-status: backlog
+status: done
 parent: S-0084
 owner: bytepunx
 created: 2026-12-05T20:14:09Z
-updated: 2026-12-05T20:14:09Z
-transitions: []
+updated: 2026-12-06T08:18:18Z
+transitions:
+  - to: ready
+    at: 2026-12-06T08:09:36Z
+    by: agent-S-0084
+  - to: in-progress
+    at: 2026-12-06T08:09:36Z
+    by: agent-S-0084
+  - to: done
+    at: 2026-12-06T08:18:18Z
+    by: agent-S-0084
 stream: S-0084
 tags: [portcullis]
 touches: [portcullis/crates/authstar-supervisor/Cargo.toml, portcullis/crates/authstar-supervisor/src/lib.rs, portcullis/crates/authstar-supervisor/src/main.rs, portcullis/crates/authstar-supervisor/tests/supervisor_tests.rs, portcullis/Cargo.toml, portcullis/Cargo.lock, design/tech/tech-stack.md]
 after: [T-0372]
+usage:
+  source: log
+  seconds: 522
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 25
+      output: 4923
+      cache_read: 2391024
+      cache_write: 20868
+      cost: 0.7331
 ---
 # T-0375 Add the authstar-supervisor crate, whose portcullis-supervisor binary starts portcullis again on a restart exit
 

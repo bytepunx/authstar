@@ -3,15 +3,36 @@ id: T-0359
 type: task
 nature: remediation
 title: A shared test helper gives an upstream address that refuses connections and holds its port so no parallel test can take it
-status: backlog
+status: done
 parent: S-0085
 owner: bytepunx
 created: 2026-12-05T20:11:58Z
-updated: 2026-12-05T20:12:08Z
-transitions: []
+updated: 2026-12-06T09:22:37Z
+transitions:
+  - to: ready
+    at: 2026-12-06T09:18:36Z
+    by: agent-S-0085
+  - to: in-progress
+    at: 2026-12-06T09:18:36Z
+    by: agent-S-0085
+  - to: done
+    at: 2026-12-06T09:22:37Z
+    by: agent-S-0085
 stream: S-0085
 tags: [portcullis, testing]
-touches: [portcullis/crates/authstar-proxy/tests/common/mod.rs]
+touches: [portcullis/crates/authstar-proxy/tests/common/mod.rs, portcullis/crates/authstar-proxy/tests/refused_upstream_tests.rs]
+usage:
+  source: log
+  seconds: 241
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 21
+      output: 4058
+      cache_read: 1219213
+      cache_write: 36090
+      cost: 0.6057
 ---
 # T-0359 A shared test helper gives an upstream address that refuses connections and holds its port so no parallel test can take it
 

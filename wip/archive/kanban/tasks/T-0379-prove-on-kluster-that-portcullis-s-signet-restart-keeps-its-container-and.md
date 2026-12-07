@@ -3,16 +3,43 @@ id: T-0379
 type: task
 nature: improvement
 title: Prove on kluster that portcullis's signet restart keeps its container, and update the restart wait's description
-status: backlog
+status: done
 parent: S-0084
 owner: bytepunx
 created: 2026-12-05T20:14:25Z
-updated: 2026-12-05T20:14:25Z
-transitions: []
+updated: 2026-12-06T09:08:48Z
+transitions:
+  - to: ready
+    at: 2026-12-06T08:23:36Z
+    by: agent-S-0084
+  - to: in-progress
+    at: 2026-12-06T08:23:36Z
+    by: agent-S-0084
+  - to: done
+    at: 2026-12-06T09:08:48Z
+    by: agent-S-0084
 stream: S-0084
 tags: [integration, portcullis, chronicle]
 touches: [integration/scripts/lib.sh, integration/README.md]
 after: [T-0373, T-0377]
+usage:
+  source: log
+  seconds: 2712
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-haiku-5-5
+      input: 10
+      output: 4598
+      cache_read: 178270
+      cache_write: 73349
+      cost: 0.0133
+    - model: claude-opus-5-5
+      input: 226
+      output: 44286
+      cache_read: 21508708
+      cache_write: 187717
+      cost: 6.5947
 ---
 # T-0379 Prove on kluster that portcullis's signet restart keeps its container, and update the restart wait's description
 

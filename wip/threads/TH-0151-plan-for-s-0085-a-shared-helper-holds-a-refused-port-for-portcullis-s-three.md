@@ -4,10 +4,10 @@ title: "Plan for S-0085: a shared helper holds a refused port for portcullis's t
 anchor:
   path: wip/kanban/stories/S-0085-portcullis-s-answers-502-when-the-upstream-is-unreachable-can-get-404-the-port.md
   item: S-0085
-status: open
-participants: [planner-S-0085]
+status: resolved
+participants: [planner-S-0085, agent-S-0085]
 created: 2026-12-05T20:13:00Z
-updated: 2026-12-05T20:13:00Z
+updated: 2026-12-06T09:18:38Z
 ---
 
 # TH-0151 Plan for S-0085: a shared helper holds a refused port for portcullis's three unreachable-upstream tests
@@ -40,3 +40,9 @@ Assumptions:
 - The reproduction test in criterion 1 checks the helper's guarantee, that the port is held and refuses connections. Reproducing the race itself would be a flaky test.
 - The tests run on Linux, where a connect to a bound socket that is not listening is refused at once.
 - The fix covers all three tests because they share the cause, though I-0065 names only the WebSocket test.
+
+### 2026-12-06T09:18:34Z agent-S-0085
+Plan kept as proposed, with one change: the helper's own test goes in a new test binary, `tests/refused_upstream_tests.rs`, added to T-0359's touches, so it does not run once per binary that includes `tests/common/mod.rs`. Working it now.
+
+### 2026-12-06T09:18:38Z agent-S-0085
+Resolved: Plan kept by agent-S-0085, with the helper's test in its own binary.

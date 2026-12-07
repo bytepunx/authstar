@@ -3,15 +3,36 @@ id: T-0372
 type: task
 nature: improvement
 title: Record in an ADR that chronicle and portcullis run a restart supervisor as PID 1 too
-status: backlog
+status: done
 parent: S-0084
 owner: bytepunx
 created: 2026-12-05T20:13:51Z
-updated: 2026-12-05T20:13:51Z
-transitions: []
+updated: 2026-12-06T08:09:16Z
+transitions:
+  - to: ready
+    at: 2026-12-06T08:08:48Z
+    by: agent-S-0084
+  - to: in-progress
+    at: 2026-12-06T08:08:48Z
+    by: agent-S-0084
+  - to: done
+    at: 2026-12-06T08:09:16Z
+    by: agent-S-0084
 stream: S-0084
 tags: [chronicle, portcullis]
-touches: [design/adrs/0121-chronicle-and-portcullis-run-a-restart-supervisor-as-pid-1-too.md, design/adrs/README.md]
+touches: [design/adrs/README.md]
+usage:
+  source: log
+  seconds: 28
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 4
+      output: 840
+      cache_read: 408113
+      cache_write: 3562
+      cost: 0.1251
 ---
 # T-0372 Record in an ADR that chronicle and portcullis run a restart supervisor as PID 1 too
 

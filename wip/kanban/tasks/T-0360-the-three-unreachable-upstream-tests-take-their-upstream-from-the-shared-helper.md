@@ -3,16 +3,37 @@ id: T-0360
 type: task
 nature: remediation
 title: The three unreachable-upstream tests take their upstream from the shared helper instead of a freed port
-status: backlog
+status: done
 parent: S-0085
 owner: bytepunx
 created: 2026-12-05T20:12:14Z
-updated: 2026-12-05T20:12:14Z
-transitions: []
+updated: 2026-12-06T09:25:07Z
+transitions:
+  - to: ready
+    at: 2026-12-06T09:22:41Z
+    by: agent-S-0085
+  - to: in-progress
+    at: 2026-12-06T09:22:41Z
+    by: agent-S-0085
+  - to: done
+    at: 2026-12-06T09:25:07Z
+    by: agent-S-0085
 stream: S-0085
 tags: [portcullis, testing]
 touches: [portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/crates/authstar-proxy/tests/integration_tests.rs, portcullis/crates/authstar-proxy/tests/webhook_tests.rs]
 after: [T-0359]
+usage:
+  source: log
+  seconds: 146
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 20
+      output: 3840
+      cache_read: 1153626
+      cache_write: 34148
+      cost: 0.5731
 ---
 # T-0360 The three unreachable-upstream tests take their upstream from the shared helper instead of a freed port
 

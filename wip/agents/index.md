@@ -1,19 +1,19 @@
 ---
 title: Active streams
-updated: 2026-12-06T08:08:11Z
+updated: 2026-12-07T00:29:32Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
-| [S-0083](S-0083.md) | Portcullis begins no signet-coordinated restart after tower's identity-hash rotation changes its bundle | in-progress | agent-S-0083 | 2026-12-06T08:03:23Z |
-| [S-0084](S-0084.md) | chronicle and portcullis still exit their containers on a signet restart, so the kubelet can back off a second one within minutes | in-progress | agent-S-0084 | 2026-12-06T08:08:06Z |
+| [S-0083](S-0083.md) | Portcullis begins no signet-coordinated restart after tower's identity-hash rotation changes its bundle | in-progress | agent-S-0083 | 2026-12-06T08:39:58Z |
+| [S-0085](S-0085.md) | portcullis's answers_502_when_the_upstream_is_unreachable can get 404: the port it frees can be taken by a parallel test's server | review | agent-S-0085 | 2026-12-06T09:27:30Z |
 
 ## Strategic agents
 
 | Agent | Activities | Cost | Seconds | Last run |
 |-------|------------|------|---------|----------|
-| [planner](planner.md) | 67 | 168.6968 USD | 100268 | 2026-12-06T07:32:32Z |
-| [orchestrator](orchestrator.md) | 859 | 268.6339 USD | 15945 | 2026-12-06T08:01:12Z |
-| [curator](curator.md) | 63 | 85.4134 USD | 10519 | 2026-12-06T06:33:32Z |
+| [planner](planner.md) | 69 | 171.8693 USD | 100587 | 2026-12-06T08:42:41Z |
+| [orchestrator](orchestrator.md) | 879 | 276.0141 USD | 16434 | 2026-12-06T09:28:44Z |
+| [curator](curator.md) | 65 | 87.5972 USD | 10681 | 2026-12-06T08:10:57Z |

@@ -3,16 +3,37 @@ id: T-0377
 type: task
 nature: improvement
 title: Make portcullis exit 75 on a restart and run it under portcullis-supervisor in its image
-status: backlog
+status: done
 parent: S-0084
 owner: bytepunx
 created: 2026-12-05T20:14:16Z
-updated: 2026-12-05T20:14:16Z
-transitions: []
+updated: 2026-12-06T08:23:29Z
+transitions:
+  - to: ready
+    at: 2026-12-06T08:20:59Z
+    by: agent-S-0084
+  - to: in-progress
+    at: 2026-12-06T08:20:59Z
+    by: agent-S-0084
+  - to: done
+    at: 2026-12-06T08:23:29Z
+    by: agent-S-0084
 stream: S-0084
 tags: [portcullis]
 touches: [portcullis/crates/authstar-proxy/src/main.rs, portcullis/Dockerfile, portcullis/TESTING.md, portcullis/README.md]
 after: [T-0375]
+usage:
+  source: log
+  seconds: 150
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 8
+      output: 1511
+      cache_read: 733969
+      cache_write: 6406
+      cost: 0.225
 ---
 # T-0377 Make portcullis exit 75 on a restart and run it under portcullis-supervisor in its image
 

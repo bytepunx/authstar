@@ -3,11 +3,11 @@ id: T-0389
 type: task
 nature: research
 title: Reproduce I-0061 live on the story's namespace and record its cause in portcullis/TESTING.md
-status: in-progress
+status: done
 parent: S-0083
 owner: bytepunx
 created: 2026-12-05T20:15:23Z
-updated: 2026-12-06T08:03:26Z
+updated: 2026-12-06T08:32:17Z
 transitions:
   - to: ready
     at: 2026-12-06T08:03:26Z
@@ -15,10 +15,25 @@ transitions:
   - to: in-progress
     at: 2026-12-06T08:03:26Z
     by: agent-S-0083
+  - to: done
+    at: 2026-12-06T08:32:17Z
+    by: agent-S-0083
 stream: S-0083
 tags: [portcullis, signet]
-touches: [portcullis/TESTING.md]
+touches: [portcullis/TESTING.md, portcullis/crates/authstar-proxy/src/main.rs]
 after: [T-0388]
+usage:
+  source: log
+  seconds: 1731
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 92
+      output: 26160
+      cache_read: 7029172
+      cache_write: 122725
+      cost: 2.8779
 ---
 # T-0389 Reproduce I-0061 live on the story's namespace and record its cause in portcullis/TESTING.md
 

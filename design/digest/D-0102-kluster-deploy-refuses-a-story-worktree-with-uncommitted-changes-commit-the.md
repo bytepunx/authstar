@@ -2,7 +2,7 @@
 id: D-0102
 title: "kluster_deploy refuses a story worktree with uncommitted changes: commit the task's work and close it before the deploy, so a live run is a task of its own after the tasks it deploys"
 kind: decision
-sources: [S-0058, T-0249, T-0275, S-0029, T-0169, S-0071, T-0310, T-0312]
+sources: [S-0058, T-0249, T-0275, S-0029, T-0169, S-0071, T-0310, T-0312, S-0076, T-0351]
 topics: [kluster, workflow, integration, planning, all]
 paths: [integration/README.md]
 date: 2026-11-28
@@ -24,4 +24,6 @@ S-0029 met it in its live task T-0169, whose scenario change had to be on the br
 
 S-0071 did the same for T-0310's deploy script and T-0312's docs: "T-0310's script and T-0312's docs are committed by hand on the story branch before their tasks close: the kluster deploy needs a clean, committed head, and the tasks close only after the live runs."
 
-Source: S-0058 (`wip/archive/agents/S-0058.md` § Decisions), T-0249, T-0275; S-0029 (`wip/archive/agents/S-0029.md` § Decisions), T-0169; S-0071 (`wip/archive/agents/S-0071.md` § Decisions), T-0310, T-0312.
+S-0076 did the same for T-0351: "`keep/TESTING.md` was committed with a plain git commit before T-0351 closed, because the kluster deploy refuses a worktree with uncommitted changes."
+
+Source: S-0058 (`wip/archive/agents/S-0058.md` § Decisions), T-0249, T-0275; S-0029 (`wip/archive/agents/S-0029.md` § Decisions), T-0169; S-0071 (`wip/archive/agents/S-0071.md` § Decisions), T-0310, T-0312; S-0076 (`wip/archive/agents/S-0076.md` § Decisions), T-0351.

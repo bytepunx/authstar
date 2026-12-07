@@ -3,16 +3,37 @@ id: T-0382
 type: task
 nature: improvement
 title: Update the operator and system docs for chronicle's and portcullis's supervisors, and close I-0062
-status: backlog
+status: done
 parent: S-0084
 owner: bytepunx
 created: 2026-12-05T20:14:30Z
-updated: 2026-12-05T20:14:30Z
-transitions: []
+updated: 2026-12-06T09:09:13Z
+transitions:
+  - to: ready
+    at: 2026-12-06T09:08:53Z
+    by: agent-S-0084
+  - to: in-progress
+    at: 2026-12-06T09:08:53Z
+    by: agent-S-0084
+  - to: done
+    at: 2026-12-06T09:09:13Z
+    by: agent-S-0084
 stream: S-0084
 tags: [docs, chronicle, portcullis]
 touches: [docs/operators/install.md, design/system/overview.md, design/issues/I-0062-chronicle-and-portcullis-still-exit-their-containers-on-a-signet-restart-so-the.md, design/issues/summary.md]
 after: [T-0379]
+usage:
+  source: log
+  seconds: 20
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 8
+      output: 1593
+      cache_read: 773685
+      cache_write: 6752
+      cost: 0.2372
 ---
 # T-0382 Update the operator and system docs for chronicle's and portcullis's supervisors, and close I-0062
 

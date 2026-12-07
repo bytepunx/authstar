@@ -9,7 +9,7 @@ date: 2026-12-02
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0094, T-0399]
 ---
 
 # D-0113 Check authstar-client's Rust 1.78 floor locally in a rust:1.78 container with its cargo home and target under the git-ignored bin/<story>/, never by installing a toolchain on the host

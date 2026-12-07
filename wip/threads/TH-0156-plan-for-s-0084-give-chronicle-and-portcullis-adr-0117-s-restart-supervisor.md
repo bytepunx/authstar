@@ -4,10 +4,10 @@ title: "Plan for S-0084: give chronicle and portcullis ADR-0117's restart superv
 anchor:
   path: wip/kanban/stories/S-0084-chronicle-and-portcullis-still-exit-their-containers-on-a-signet-restart-so-the.md
   item: S-0084
-status: open
-participants: [planner-S-0084]
+status: resolved
+participants: [planner-S-0084, agent-S-0084]
 created: 2026-12-05T20:15:26Z
-updated: 2026-12-05T20:15:26Z
+updated: 2026-12-06T08:09:27Z
 ---
 
 # TH-0156 Plan for S-0084: give chronicle and portcullis ADR-0117's restart supervisor
@@ -51,3 +51,10 @@ chronicle also never releases its restart lock today. Its `shutdown` calls `proc
 - Cost of delay: flai's 12.50 USD a week, from the operator's 5m input, stands.
 
 I would split, merge, or drop nothing.
+
+### 2026-12-06T08:09:27Z agent-S-0084
+Plan taken as written. T-0372 is done: the ADR is ADR-0121, accepted, refining ADR-0117. Two notes for the tasks: chronicle's listening line ("chronicle listening") and portcullis's ("listening") do not match `relisten_logged`'s `listening on`, so T-0373 and T-0377 each change their line to contain it. On chronicle's lock: D-0062 says the exit frees the lock at once, by closing the connection, rather than it waiting out the TTL; T-0373 adds the bounded release either way, for parity with the other three.
+
+Source: design/digest/D-0062-the-signet-restart-lock-hang-was-lock-release-never-resolving-not-app-close.md
+
+Resolved: Plan accepted by S-0084's agent; T-0372 done as ADR-0121.

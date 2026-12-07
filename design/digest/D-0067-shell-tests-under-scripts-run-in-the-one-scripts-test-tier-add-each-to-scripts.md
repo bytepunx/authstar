@@ -9,7 +9,7 @@ date: 2026-11-21
 status: active
 absorbed_by: ""
 asked_again: [TH-0092]
-cited: [S-0037, S-0064, S-0065, T-0271, T-0272, TH-0092, TH-0095, TH-0118]
+cited: [S-0037, S-0064, S-0065, S-0093, S-0096, T-0271, T-0272, T-0394, T-0405, TH-0092, TH-0095, TH-0118, TH-0163]
 ---
 
 # D-0067 Shell tests under scripts/ run in the one scripts test tier: add each to scripts/test.sh's scripts arm and its paths to system-flow.yaml's scripts tier, never a tier of its own

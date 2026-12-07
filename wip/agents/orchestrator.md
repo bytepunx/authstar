@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 268.6339
-accrued_seconds: 15945
-tasks_completed: 859
-last_run: 2026-12-06T08:01:12Z
+accrued_cost: 276.0141
+accrued_seconds: 16434
+tasks_completed: 879
+last_run: 2026-12-06T09:28:44Z
 ---
 
 # Orchestrator activity
@@ -6025,6 +6025,146 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 14
 - Cost: 0.1108 USD, estimated
 
+### 2026-12-06T08:08:58Z
+
+- Summary: Release-due on S-0076 and S-0081 (accepted by bytepunx): took no release action. system-flow.yaml has no orchestration block, so publish is off by default; I neither evaluated nor published. The pack's figures, for the operator: judgement policy, not met, 11 accepted stories unreleased, 656.1 USD/week, S-0074 unvalued.
+- Items: S-0076, S-0081
+- Seconds: 24
+- Cost: 0.5923 USD, estimated
+
+### 2026-12-06T08:09:12Z
+
+- Summary: I didn't publish a release for S-0076 or S-0081. I'm not allowed to: `system-flow.yaml` has no `orchestration` block, so every permission, `publish` included, is off by default.
+- Items: none
+- Seconds: 14
+- Cost: 0.1063 USD, estimated
+
+### 2026-12-06T08:10:14Z
+
+- Summary: TH-0156 (plan for S-0084) needed nothing: S-0084's agent resolved it at 2026-12-06T08:09:27Z, taking the plan as written with T-0372 done as ADR-0121. system-flow.yaml has no orchestration block, so every permission is off; no action taken.
+- Items: S-0084
+- Seconds: 14
+- Cost: 0.5576 USD, estimated
+
+### 2026-12-06T08:10:27Z
+
+- Summary: I took no action because the thread had already been settled. TH-0156 needed nothing from me or from you.
+- Items: none
+- Seconds: 13
+- Cost: 0.0985 USD, estimated
+
+### 2026-12-06T08:34:33Z
+
+- Summary: Left TH-0167 (S-0083: work around signet-client 0.6.0's acquire_lock deadlock in portcullis vs. fix it in signet first) for the operator: system-flow.yaml has no orchestration block, so answer_threads is off and I may neither answer nor recommend.
+- Items: S-0083
+- Seconds: 38
+- Cost: 0.4640 USD, estimated
+
+### 2026-12-06T08:35:09Z
+
+- Summary: TH-0167 needs your answer. I didn't reply to it or post a recommendation, because `system-flow.yaml` has no `orchestration` block. That means every permission is off, including `answer_threads`, so the thread is yours to answer.
+- Items: none
+- Seconds: 36
+- Cost: 0.0746 USD, estimated
+
+### 2026-12-06T08:39:37Z
+
+- Summary: TH-0146 (S-0079, where I-0072's fix lives) awaits the operator: left unanswered, since system-flow.yaml sets no orchestration block, so answer_threads is off (default) and every permission is off; the choice between (A) with/without step 1 and (B) is the operator's.
+- Items: S-0079
+- Seconds: 58
+- Cost: 0.4879 USD, estimated
+
+### 2026-12-06T08:40:32Z
+
+- Summary: I didn't reply on TH-0146, and nothing changed on it. Your manifest doesn't let me answer threads, so the decision is yours.
+- Items: none
+- Seconds: 55
+- Cost: 0.0831 USD, estimated
+
+### 2026-12-06T08:41:56Z
+
+- Summary: No action on draft S-0089 or thread TH-0150: system-flow.yaml has no orchestration block, so finalize_drafts and answer_threads are off by default. S-0089 stays a draft; TH-0150 (planner-S-0089's plan on D-0107, three questions) awaits the operator.
+- Items: S-0089
+- Seconds: 37
+- Cost: 0.9157 USD, estimated
+
+### 2026-12-06T08:42:19Z
+
+- Summary: I left both of my reasons untouched. `system-flow.yaml` has no `orchestration` block, so every permission is off, including `finalize_drafts` and `answer_threads`. I logged that decision against S-0089, and flai says my reasons are done, so I'm ending.
+- Items: none
+- Seconds: 23
+- Cost: 0.1767 USD, estimated
+
+### 2026-12-06T08:43:27Z
+
+- Summary: Took no action on S-0079's draft edit, its plan (T-0412, T-0413), TH-0168, or TH-0146: system-flow.yaml has no orchestration block, so finalize_drafts, plan_backlog_stories, and answer_threads are off and the draft and both threads stay with the operator.
+- Items: S-0079, T-0412, T-0413
+- Seconds: 31
+- Cost: 1.1534 USD, estimated
+
+### 2026-12-06T08:43:48Z
+
+- Summary: I took no action on S-0079 or its two threads. `system-flow.yaml` has no `orchestration` block, so every permission is off.
+- Items: none
+- Seconds: 21
+- Cost: 0.0844 USD, estimated
+
+### 2026-12-06T08:44:12Z
+
+- Summary: Reason planned:S-0089 (planner wrote T-0410, T-0411; plan on TH-0150): took no action. system-flow.yaml has no orchestration block, so every permission is off: plan_backlog_stories off means TH-0150's three questions (system-flow write permission, how S-0089 ends, A or B) are the operator's; answer_threads off; finalize_drafts off, so S-0089 stays a draft.
+- Items: S-0089, T-0410, T-0411
+- Seconds: 16
+- Cost: 0.4455 USD, estimated
+
+### 2026-12-06T08:44:28Z
+
+- Summary: I did nothing for S-0089, because none of my permissions is turned on. `system-flow.yaml` has no `orchestration` block, so every permission is off by default.
+- Items: none
+- Seconds: 16
+- Cost: 0.1506 USD, estimated
+
+### 2026-12-06T09:18:41Z
+
+- Summary: review:S-0084: took no action. system-flow.yaml sets no orchestration.permissions, so accept_reviews (and publish) are off; S-0084 stays in review for the operator. Its last verify passed at the branch head 17fc784a, but its kluster deploy/checks record is at 45f04454, not the head.
+- Items: S-0084
+- Seconds: 18
+- Cost: 0.6178 USD, estimated
+
+### 2026-12-06T09:18:54Z
+
+- Summary: I took no action on S-0084, and it is still in review. Accepting it is yours: `system-flow.yaml` has no `orchestration` block, so every permission, including `accept_reviews` and `publish`, is off.
+- Items: none
+- Seconds: 13
+- Cost: 0.1337 USD, estimated
+
+### 2026-12-06T09:19:17Z
+
+- Summary: TH-0151 (plan for S-0085) needs nothing: agent-S-0085 kept the plan, with the helper's test in its own binary, and resolved the thread at 2026-12-06T09:18:38Z; S-0085 is in progress.
+- Items: S-0085
+- Seconds: 7
+- Cost: 0.1825 USD, estimated
+
+### 2026-12-06T09:19:33Z
+
+- Summary: TH-0151 needed no action. S-0085's agent had already resolved it before this run reached it.
+- Items: none
+- Seconds: 16
+- Cost: 0.1739 USD, estimated
+
+### 2026-12-06T09:28:28Z
+
+- Summary: S-0085 moved to review, close-out passed at the branch head 3125307b. Left it in review for the operator: system-flow.yaml has no orchestration block, so accept_reviews is off. No action taken.
+- Items: S-0085
+- Seconds: 23
+- Cost: 0.6872 USD, estimated
+
+### 2026-12-06T09:28:44Z
+
+- Summary: I left S-0085 in review for you to accept. I can't accept it because `system-flow.yaml` has no `orchestration` block, so `accept_reviews` and every other orchestrator permission is off.
+- Items: none
+- Seconds: 16
+- Cost: 0.1945 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -6741,3 +6881,13 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 
 - Call: `flai accept S-0081 --by orchestrator --verified 9725c9bfc8a5d29f188b90b7c91ebb8f3e9a9a66 --dry-run`
 - Needs: orchestration.permissions.accept_reviews
+
+### 2026-12-06T08:08:48Z
+
+- Call: `flai manifest show`
+- Needs: none
+
+### 2026-12-06T08:43:15Z
+
+- Call: `flai config get orchestration`
+- Needs: none

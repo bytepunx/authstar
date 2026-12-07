@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 333
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 20
-      output: 57
-      cache_read: 1435841
-      cache_write: 29246
-      cost: 0.5719
+      input: 19
+      output: 5428
+      cache_read: 1458585
+      cache_write: 25466
+      cost: 0.5972
 ---
 # T-0388 Portcullis logs signet's bundle-change notice apart from taking the restart lock
 

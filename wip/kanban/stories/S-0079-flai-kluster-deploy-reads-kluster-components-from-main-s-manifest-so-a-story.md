@@ -6,10 +6,11 @@ title: flai kluster deploy reads kluster.components from main's manifest, so a s
 status: backlog
 owner: bytepunx
 created: 2026-12-05T19:35:55Z
-updated: 2026-12-06T07:23:27Z
+updated: 2026-12-06T08:41:58Z
 transitions: []
-tags: []
-touches: [design/issues/I-0072-flai-kluster-deploy-reads-kluster-components-from-main-s-manifest-so-a-story.md, design/issues/summary.md]
+tags: [kluster]
+topics: [kluster, issues]
+touches: [design/issues/I-0072-flai-kluster-deploy-reads-kluster-components-from-main-s-manifest-so-a-story.md, design/issues/summary.md, scripts/kluster-deploy.sh, scripts/kluster-deploy.test.sh, scripts/README.md, integration/README.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -21,7 +22,7 @@ usage:
   models: []
   strategic:
     - kind: planner
-      seconds: 676
+      seconds: 981
       estimated: true
       models:
         - model: claude-haiku-5-5
@@ -31,21 +32,21 @@ usage:
           cache_write: 4094
           cost: 0.006
         - model: claude-opus-5-5
-          input: 188
-          output: 11448
-          cache_read: 9292712
-          cache_write: 142045
-          cost: 3.732
+          input: 318
+          output: 28014
+          cache_read: 14803445
+          cache_write: 348529
+          cost: 6.786
     - kind: orchestrator
-      seconds: 38
+      seconds: 127
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 24
-          output: 164
-          cache_read: 724132
-          cache_write: 85467
-          cost: 0.8656
+          input: 62
+          output: 378
+          cache_read: 2126387
+          cache_write: 219130
+          cost: 2.507
 draft: true
 cost_of_delay:
   inputs:
@@ -55,6 +56,12 @@ cost_of_delay:
   value: 75
   by: planner-S-0079
   at: 2026-12-05T19:38:03Z
+forecast:
+  duration: 1h
+  delivery: 2026-12-06T15:00:00Z
+  basis: "flai forecast gives 10m from size 4; raised to 1h for a deploy-script check with its dry-run test and docs (T-0412, like S-0089's T-0410) and a transfer to system-flow (T-0413); delivery is flai's, 7th in the pull order, moved by the added 50m."
+  by: planner-S-0079
+  at: 2026-12-06T08:41:58Z
 ---
 # S-0079 flai kluster deploy reads kluster.components from main's manifest, so a story that adds a component cannot build or load it before acceptance
 
@@ -67,6 +74,8 @@ This story remediates [I-0072](../../../design/issues/I-0072-flai-kluster-deploy
 - [ ] I-0072 is closed with `flai issue close I-0072 --reason` saying what fixed it
 
 ## Tasks
+- T-0412 Stop a kluster deploy early when the branch's kluster.components names a component main's manifest lacks
+- T-0413 Transfer I-0072 to system-flow and close it as transferred, as D-0107 records
 
 ## Notes
 
@@ -74,13 +83,22 @@ Cost of delay inputs set by flai from I-0072. time_lost_per_cycle 30m: 30m per o
 
 ### Planning
 
-The plan waits on the operator's choice on TH-0146: (A) fix it in flai and write the interim rule in authstar's docs, or (B) make `scripts/kluster-deploy.sh` build and load the components main's manifest lacks. The tasks, the rest of the touches, and the forecast follow that choice.
+Planned for option (A) on TH-0146: the fix is flai's, in system-flow. The operator has not answered TH-0146, but D-0107 records their rule that a defect in flai is fixed in system-flow, its issue here closed as transferred; D-0130 records the interim rule, a new component lands on main first, and that TH-0136 declined an authstar copy of flai's image load (option B). TH-0146 still asks two things: whether the story's agent may write to system-flow, and how criterion 1 is met while the fix waits on a flai release.
 
-Touches so far, needed by either choice:
+Tasks, in two layers:
 
-- `design/issues/I-0072-flai-kluster-deploy-reads-kluster-components-from-main-s-manifest-so-a-story.md`: declared by the goal and criterion 2, which close I-0072.
-- `design/issues/summary.md`: layout; `flai issue close` keeps the summary current.
+1. T-0412: `scripts/kluster-deploy.sh` stops before any cluster command when the branch's `kluster.components` names a component the main checkout's manifest lacks, naming the rule; a dry-run case in `scripts/kluster-deploy.test.sh` reproduces I-0072; the two READMEs say so.
+2. T-0413, after T-0412: transfer I-0072 to system-flow and close it, naming T-0412's stop.
+
+Touches:
+
+- `design/issues/I-0072-flai-kluster-deploy-reads-kluster-components-from-main-s-manifest-so-a-story.md`: declared; the goal and criterion 2 close I-0072 (T-0413).
+- `design/issues/summary.md`: declared; `flai issue close` regenerates it (T-0413).
+- `scripts/kluster-deploy.sh`, `scripts/kluster-deploy.test.sh`: layout; the deploy script flai runs and its dry-run test (T-0412).
+- `scripts/README.md`, `integration/README.md`: design; both describe `kluster-deploy.sh` and the build per component (T-0412).
+
+`flai touches suggest` lists only other issue files that changed with the declared ones, none of which this story changes.
 
 Cost of delay: 75 USD a week stands, as `flai cod` works it out from the operator's input of 30m lost per 168h cycle at 150 USD an hour.
 
-Forecast: not written yet. `flai forecast` gives 5m, from size 2 with no touches, which is too low for either choice; it is set once TH-0146 is answered.
+Forecast: 1h, raised from `flai forecast`'s 10m (median 140 s per unit of size over 35 remediation stories, size 4). A script check with its test and two docs, as S-0089's T-0410, takes about 45m; the transfer about 15m. The wait for a flai release that carries the fix is not in it. Delivery is flai's 14:12Z moved by the added 50m.
