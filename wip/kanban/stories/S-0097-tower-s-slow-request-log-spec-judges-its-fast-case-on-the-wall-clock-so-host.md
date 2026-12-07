@@ -6,7 +6,7 @@ title: tower's slow-request-log spec judges its fast case on the wall clock, so 
 status: ready
 owner: alex
 created: 2026-12-07T01:31:35Z
-updated: 2026-12-07T22:43:31Z
+updated: 2026-12-07T23:09:38Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:41Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-07T04:40:00Z
 forecast:
   duration: 15m
-  delivery: 2026-12-08T04:22:00Z
-  basis: "Its own forecast of 15m; 4th in the pull order with an in-progress limit of 2, behind S-0088, S-0093, S-0094 and S-0096."
+  delivery: 2026-12-08T03:13:00Z
+  basis: "Its own forecast of 15m; 3rd in the pull order with an in-progress limit of 2, behind S-0092, S-0094 and S-0096."
   by: flai
-  at: 2026-12-07T22:43:31Z
+  at: 2026-12-07T23:09:38Z
 finalized:
   by: alex
   at: 2026-12-07T04:40:16Z

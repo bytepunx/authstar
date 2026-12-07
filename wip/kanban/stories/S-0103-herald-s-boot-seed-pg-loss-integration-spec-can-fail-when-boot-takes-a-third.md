@@ -6,7 +6,7 @@ title: "Herald's boot-seed-pg-loss integration spec can fail when boot takes a t
 status: backlog
 owner: bytepunx
 created: 2026-12-07T20:01:47Z
-updated: 2026-12-07T22:43:31Z
+updated: 2026-12-07T23:09:38Z
 transitions: []
 tags: []
 topics: [testing]
@@ -51,10 +51,10 @@ cost_of_delay:
   at: 2026-12-07T22:17:33Z
 forecast:
   duration: 45m
-  delivery: 2026-12-08T12:28:00Z
-  basis: "Its own forecast of 45m; 10th in the pull order with an in-progress limit of 2, behind S-0088, S-0093, S-0094, S-0096, S-0097, S-0098, S-0099, S-0100, S-0101 and S-0102."
+  delivery: 2026-12-08T11:19:00Z
+  basis: "Its own forecast of 45m; 9th in the pull order with an in-progress limit of 2, behind S-0092, S-0094, S-0096, S-0097, S-0098, S-0099, S-0100, S-0101 and S-0102."
   by: flai
-  at: 2026-12-07T22:43:31Z
+  at: 2026-12-07T23:09:38Z
 finalized:
   by: bytepunx
   at: 2026-12-07T20:02:08Z
