@@ -1119,8 +1119,9 @@ step "6b: tower rotates the tenant's identity-hash key and prunes with no config
 # generations array provisioning writes. The rotation pushes a new secret and
 # generation to portcullis's bundle, so portcullis should restart under
 # signet's restart lock; it is the last step, and it waits for that restart
-# so a rerun starts on a settled portcullis. The wait keeps the settle
-# window, not required: live, portcullis began no restart (I-0061).
+# so a rerun starts on a settled portcullis. The wait is required: the
+# rotation always changes portcullis's bundle. Before signet-client 0.7.2,
+# portcullis never took the restart lock and began no restart (I-0061).
 rotate_hash_since="$(restart_since)"
 portcullis_mark="$(restart_mark "$AUTHSTAR_NAMESPACE" portcullis)"
 refresh_port_forward tower TOWER_LOCAL_PORT 8080
@@ -1146,7 +1147,7 @@ if [[ "$rotate_hash_status" == "200" && " ${rotated_keys} " == *" identity-hash 
   else
     pass "tower's log since the rotation holds no prune failure and no GetServiceConfig"
   fi
-  wait_for_signet_restart "$AUTHSTAR_NAMESPACE" portcullis "$portcullis_mark" "$rotate_hash_since"
+  wait_for_signet_restart "$AUTHSTAR_NAMESPACE" portcullis "$portcullis_mark" "$rotate_hash_since" required
 else
   fail "tower identity-hash rotation (HTTP ${rotate_hash_status}, rotated: '${rotated_keys}'): $(echo "$rotate_hash_body" | head -c 300)"
 fi

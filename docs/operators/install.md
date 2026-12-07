@@ -745,10 +745,9 @@ These are open on 2026-12-03, and an operator meets them on day one:
 | Issue | What you see |
 | --- | --- |
 | [I-0057](../../design/issues/I-0057-herald-crash-loops-at-boot-after-its-signet-coordinated-restart-consequent-s.md) | herald crash-loops at boot after a signet-coordinated restart |
-| [I-0061](../../design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md) | portcullis does not restart after tower rotates a tenant's identity-hash key, so it keeps the old key until you restart it |
 | [I-0070](../../design/issues/I-0070-chart-0-1-0-s-default-images-for-portcullis-steward-web-and-the-hook-cannot-be.md) | chart 0.1.0's portcullis, steward, web, and hook images cannot be pulled |
 
-[I-0046](../../design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md), tower crashing when Postgres drops its connection, is fixed.
+[I-0046](../../design/issues/I-0046-tower-crashes-on-an-unhandled-pg-error-event-when-the-shared-postgres-drops-its.md), tower crashing when Postgres drops its connection, is fixed. So is [I-0061](../../design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md): portcullis restarts after tower rotates a tenant's identity-hash key, since it depends on signet-client 0.7.2.
 
 ## Out of scope
 
