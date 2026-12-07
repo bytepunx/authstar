@@ -12,8 +12,16 @@ on:
   push:
     tags:
       - "*/v*"
-  # Re-publishes an existing tag's image: dispatch with --ref <tag>.
-  workflow_dispatch: {}
+  # Publishes an existing tag's image: dispatch on main with -f tag=<name>/vX.Y.Z.
+  # The run maps the tag with the dispatched ref's scripts/release-image.sh and
+  # builds the tag's own source, so a tag older than this workflow can be published
+  # too (TH-0181). With no tag it publishes the ref it was dispatched on.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish, <name>/vX.Y.Z; empty publishes the dispatched ref"
+        required: false
+        default: ""
 
 # Images go to Docker Hub alone (TH-0131), with the organisation's Docker Hub
 # secrets, as ci.yml pushes; the token needs no write permission of its own.
@@ -21,7 +29,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-images-${{ github.ref }}
+  group: release-images-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -34,7 +42,7 @@ jobs:
       - id: map
         name: Map the tag to its image
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         # A malformed version exits 2 here and fails the run, naming the tag.
         run: |
           out="$(scripts/release-image.sh "$TAG")"
@@ -43,6 +51,22 @@ jobs:
           else
             printf '%s\n' "$out" | tee -a "$GITHUB_OUTPUT"
           fi
+          echo "tag=$TAG" >>"$GITHUB_OUTPUT"
+
+      # A dispatch given a tag builds that tag's source, beside this checkout; a
+      # push of a tag has it checked out already.
+      - if: steps.map.outputs.image != '' && inputs.tag != ''
+        uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ steps.map.outputs.tag }}
+          path: tag-source
+      - id: source
+        if: steps.map.outputs.image != ''
+        env:
+          FROM_INPUT: ${{ inputs.tag != '' }}
+        run: |
+          if [ "$FROM_INPUT" = true ]; then root=./tag-source; else root=.; fi
+          echo "root=$root" >>"$GITHUB_OUTPUT"
 
       # GitHub-hosted runners are amd64-only; arm64 images need QEMU. Portcullis is
       # amd64 alone, as in ci.yml, and its platforms say so.
@@ -66,8 +90,8 @@ jobs:
       - if: steps.map.outputs.image != ''
         uses: docker/build-push-action@v6
         with:
-          context: ./${{ steps.map.outputs.context }}
-          file: ./${{ steps.map.outputs.dockerfile }}
+          context: ${{ steps.source.outputs.root }}/${{ steps.map.outputs.context }}
+          file: ${{ steps.source.outputs.root }}/${{ steps.map.outputs.dockerfile }}
           platforms: ${{ steps.map.outputs.platforms }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
