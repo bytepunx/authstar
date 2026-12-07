@@ -1,5 +1,5 @@
 import { gzipSync } from 'node:zlib'
-import { dialWorkloadGitOps, encryptForSecret, type adminv1 } from '@bytepunx/signet-client'
+import { dialWorkloadGitOps, encryptForSecret, type adminv1, type GitOpsServiceClient } from '@bytepunx/signet-client'
 
 // ADR 0067's tenant-provisioning flow needs tower to push four secrets
 // (session signing key, internal signing key, `identity-hash-key`
@@ -119,56 +119,72 @@ export async function createSignetAdmin(opts: SignetAdminOptions): Promise<Signe
   // retired admin-token dial path, there's no plaintext/TLS heuristic to get
   // wrong here. The workload listener admits no GetServiceConfig, so this
   // client offers no read (I-0025, ADR 0116).
-  const { client } = await dialWorkloadGitOps({ address: opts.address, trustDomain: opts.trustDomain })
+  //
+  // Dialed per write, never once at startup: dialWorkloadGitOps fetches the
+  // SVID once per dial and never rotates it, so a client held from startup
+  // presents an expired SVID ("bad certificate") once the process outlives
+  // the SVID's TTL (I-0077). Each write dials, presenting a fresh SVID, and
+  // closes its connection when it ends. Writes are rare, so the dial costs
+  // nothing that matters.
+  async function withGitOps<T>(fn: (client: GitOpsServiceClient) => Promise<T>): Promise<T> {
+    const conn = await dialWorkloadGitOps({ address: opts.address, trustDomain: opts.trustDomain })
+    try {
+      return await fn(conn.client)
+    } finally {
+      conn.close()
+    }
+  }
 
   return {
-    async pushSecret(targetService, key, value) {
-      // The SOPS public key changes only on an operator-issued rotation
-      // (`RotateSOPSKey`) -- fetched fresh on every call rather than
-      // cached, since pushSecret calls are infrequent (tenant
-      // provisioning, key rotation) and a stale cached key would encrypt
-      // to a recipient signetd's already rotated away from, silently
-      // reintroducing the same "appears to succeed, never actually
-      // readable" failure mode this whole file exists to avoid.
-      const sopsKey = await new Promise<string>((resolve, reject) => {
-        client.getSopsPublicKey({}, (err, response) => (err ? reject(err) : resolve(response.publicKey)))
-      })
-      const encrypted = await encryptForSecret(sopsKey, value)
-
-      await new Promise<void>((resolve, reject) => {
-        // `err` is only a transport/RPC-level failure -- signetd reports a
-        // rejected (unrecognised-path-shape) secret as a *successful* RPC
-        // with the problem described in `response.errors` instead (see
-        // `buildSecretArchive`'s own comment for why this matters: this
-        // exact blind spot let a real path-building bug silently no-op
-        // every push for as long as this code went unexercised).
-        const call = client.syncBundle((err, response) => {
-          if (err) {
-            reject(err)
-            return
-          }
-          const failure = syncBundleFailure(response)
-          if (failure) {
-            reject(new Error(`signet rejected pushSecret(${targetService}, ${key}): ${failure}`))
-          } else {
-            resolve()
-          }
+    pushSecret(targetService, key, value) {
+      return withGitOps(async (client) => {
+        // The SOPS public key changes only on an operator-issued rotation
+        // (`RotateSOPSKey`) -- fetched fresh on every call rather than
+        // cached, since pushSecret calls are infrequent (tenant
+        // provisioning, key rotation) and a stale cached key would encrypt
+        // to a recipient signetd's already rotated away from, silently
+        // reintroducing the same "appears to succeed, never actually
+        // readable" failure mode this whole file exists to avoid.
+        const sopsKey = await new Promise<string>((resolve, reject) => {
+          client.getSopsPublicKey({}, (err, response) => (err ? reject(err) : resolve(response.publicKey)))
         })
-        call.write({
-          header: { secretsPath: 'secrets/', headSha: '', configPath: '' },
-        } as never)
-        const archive = buildSecretArchive(opts.namespace, targetService, key, encrypted)
-        call.write({ data: archive } as never)
-        call.end()
+        const encrypted = await encryptForSecret(sopsKey, value)
+
+        await new Promise<void>((resolve, reject) => {
+          // `err` is only a transport/RPC-level failure -- signetd reports a
+          // rejected (unrecognised-path-shape) secret as a *successful* RPC
+          // with the problem described in `response.errors` instead (see
+          // `buildSecretArchive`'s own comment for why this matters: this
+          // exact blind spot let a real path-building bug silently no-op
+          // every push for as long as this code went unexercised).
+          const call = client.syncBundle((err, response) => {
+            if (err) {
+              reject(err)
+              return
+            }
+            const failure = syncBundleFailure(response)
+            if (failure) {
+              reject(new Error(`signet rejected pushSecret(${targetService}, ${key}): ${failure}`))
+            } else {
+              resolve()
+            }
+          })
+          call.write({
+            header: { secretsPath: 'secrets/', headSha: '', configPath: '' },
+          } as never)
+          const archive = buildSecretArchive(opts.namespace, targetService, key, encrypted)
+          call.write({ data: archive } as never)
+          call.end()
+        })
       })
     },
     patchConfig(targetService, operations) {
-      return new Promise<void>((resolve, reject) => {
+      return withGitOps((client) => new Promise<void>((resolve, reject) => {
         client.patchServiceConfig(
           { namespace: opts.namespace, service: targetService, operations },
           (err) => (err ? reject(err) : resolve()),
         )
-      })
+      }))
     },
   }
 }

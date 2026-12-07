@@ -117,6 +117,20 @@ describe('createSignetAdmin', () => {
     }
   }
 
+  // A client whose SVID has expired: signet refuses every RPC at the TLS
+  // handshake, as I-0077's keep log showed.
+  function expiredGitOpsClient() {
+    const badCert = Object.assign(new Error('14 UNAVAILABLE: ssl/tls alert bad certificate'), { code: 14 })
+    return {
+      getSopsPublicKey: vi.fn((_req: unknown, cb: (err: Error) => void) => cb(badCert)),
+      syncBundle: vi.fn((cb: (err: Error) => void) => ({
+        write: vi.fn(),
+        end: vi.fn(() => cb(badCert)),
+      })),
+      patchServiceConfig: vi.fn((_req: unknown, cb: (err: Error) => void) => cb(badCert)),
+    }
+  }
+
   beforeEach(() => {
     vi.mocked(dialWorkloadGitOps).mockReset()
     vi.mocked(encryptForSecret).mockReset()
@@ -127,7 +141,8 @@ describe('createSignetAdmin', () => {
     const client = fakeGitOpsClient()
     vi.mocked(dialWorkloadGitOps).mockResolvedValue({ client: client as never, close: vi.fn() })
 
-    await createSignetAdmin(opts)
+    const admin = await createSignetAdmin(opts)
+    await admin.pushSecret('tower', 'contactHashPepper', 'plaintext-value')
 
     expect(dialWorkloadGitOps).toHaveBeenCalledTimes(1)
     expect(dialWorkloadGitOps).toHaveBeenCalledWith({ address: opts.address, trustDomain: opts.trustDomain })
@@ -149,7 +164,8 @@ describe('createSignetAdmin', () => {
     // literal) that the field was actually removed from the type, not just
     // left unused at runtime. `npm run typecheck` fails if this stops being
     // a type error (an unused @ts-expect-error is itself a tsc error).
-    await createSignetAdmin({ address: opts.address, trustDomain: opts.trustDomain, namespace: opts.namespace, token: 'leftover-token' })
+    const admin = await createSignetAdmin({ address: opts.address, trustDomain: opts.trustDomain, namespace: opts.namespace, token: 'leftover-token' })
+    await admin.patchConfig('portcullis', [])
 
     // Even granting a caller that still passes a stray token through some
     // other route (e.g. `as SignetAdminOptions`), nothing token-shaped ever
@@ -169,19 +185,68 @@ describe('createSignetAdmin', () => {
     expect(client.syncBundle).toHaveBeenCalledTimes(1)
   })
 
-  it('patchConfig reuses the same dialed client as pushSecret -- one dial, not one per method', async () => {
-    const client = fakeGitOpsClient()
-    vi.mocked(dialWorkloadGitOps).mockResolvedValue({ client: client as never, close: vi.fn() })
+  it('creating the admin dials nothing: the first dial is the first write', async () => {
+    await createSignetAdmin(opts)
+
+    expect(dialWorkloadGitOps).not.toHaveBeenCalled()
+  })
+
+  it('dials its own connection for each write and closes it when the write ends', async () => {
+    const first = fakeGitOpsClient()
+    const second = fakeGitOpsClient()
+    const closeFirst = vi.fn()
+    const closeSecond = vi.fn()
+    vi.mocked(dialWorkloadGitOps)
+      .mockResolvedValueOnce({ client: first as never, close: closeFirst })
+      .mockResolvedValueOnce({ client: second as never, close: closeSecond })
 
     const admin = await createSignetAdmin(opts)
     await admin.pushSecret('portcullis', 'tenant-acme-session-key', 'pem')
     await admin.patchConfig('portcullis', [])
 
-    expect(dialWorkloadGitOps).toHaveBeenCalledTimes(1)
-    expect(client.patchServiceConfig).toHaveBeenCalledWith(
+    expect(dialWorkloadGitOps).toHaveBeenCalledTimes(2)
+    expect(first.syncBundle).toHaveBeenCalledTimes(1)
+    expect(second.patchServiceConfig).toHaveBeenCalledWith(
       { namespace: opts.namespace, service: 'portcullis', operations: [] },
       expect.any(Function),
     )
+    expect(closeFirst).toHaveBeenCalledTimes(1)
+    expect(closeSecond).toHaveBeenCalledTimes(1)
+  })
+
+  it('closes the connection when the write fails', async () => {
+    const client = expiredGitOpsClient()
+    const close = vi.fn()
+    vi.mocked(dialWorkloadGitOps).mockResolvedValue({ client: client as never, close })
+
+    const admin = await createSignetAdmin(opts)
+    await expect(admin.pushSecret('tower', 'contactHashPepper', 'v')).rejects.toThrow(/bad certificate/)
+    await expect(admin.patchConfig('portcullis', [])).rejects.toThrow(/bad certificate/)
+
+    expect(close).toHaveBeenCalledTimes(2)
+  })
+
+  // I-0077: dialWorkloadGitOps fetches the SVID once per dial and never
+  // rotates it. A client dialed at startup presented that SVID on every
+  // later write, so once it expired every push and patch failed with
+  // "bad certificate". The first connection here stands for that client
+  // after its SVID expired; each later write must dial a fresh one.
+  it('a write after the first connection\'s SVID expired presents a fresh one (I-0077)', async () => {
+    const expired = expiredGitOpsClient()
+    const freshPush = fakeGitOpsClient()
+    const freshPatch = fakeGitOpsClient()
+    vi.mocked(dialWorkloadGitOps)
+      .mockResolvedValueOnce({ client: expired as never, close: vi.fn() })
+      .mockResolvedValueOnce({ client: freshPush as never, close: vi.fn() })
+      .mockResolvedValueOnce({ client: freshPatch as never, close: vi.fn() })
+
+    const admin = await createSignetAdmin(opts)
+    await expect(admin.pushSecret('tower', 'contactHashPepper', 'v')).rejects.toThrow(/bad certificate/)
+
+    await expect(admin.pushSecret('portcullis', 'tenant-acme-session-key', 'pem')).resolves.toBeUndefined()
+    await expect(admin.patchConfig('portcullis', [])).resolves.toBeUndefined()
+    expect(freshPush.syncBundle).toHaveBeenCalledTimes(1)
+    expect(freshPatch.patchServiceConfig).toHaveBeenCalledTimes(1)
   })
 
   // I-0025: signet refuses GetServiceConfig on the workload listener this
