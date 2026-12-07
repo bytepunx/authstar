@@ -2,12 +2,12 @@
 id: I-0076
 title: The golden path's admin account in a long-lived namespace keeps the grants of its first login, so authstar's acme accounts held none and billing and analytics steps failed
 class: defect
-status: open
+status: closed
 count: 1
 cost: 40m
 first_reported: 2026-12-04T23:12:05Z
 last_reported: 2026-12-04T23:12:05Z
-updated: 2026-12-05T20:09:36Z
+updated: 2026-12-07T21:42:46Z
 ---
 
 # I-0076 The golden path's admin account in a long-lived namespace keeps the grants of its first login, so authstar's acme accounts held none and billing and analytics steps failed
@@ -24,3 +24,4 @@ S-0071, 2026-12-04: the operator's golden-path run into authstar on the chart in
 ## Remediation
 
 Story S-0090 remediates this issue, created from it at 2026-12-05T20:09:36Z.
+Closed 2026-12-07T21:42:46Z: S-0090: the golden path now grants its admin what the accepted first-admin invite holds and the account lacks, after step 2's login (ensure_admin_grants in integration/scripts/lib-admin-grants.sh, through tower's operator API). A pending invite still gets nothing, so step 6 reports I-0054. scripts/golden-path-admin-grants.test.sh, in the harness tier, reproduces the account holding none of the invite's 21 grants against a fake tower. A long-lived namespace such as authstar needs neither a teardown nor a hand repair for this any longer.
