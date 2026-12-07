@@ -13,9 +13,14 @@
 #     releases only: a pre-release tag is never a default. A component with no
 #     such tag fails the package (exit 2), naming it;
 #   - regenerates manifest.json from the stamped images with
-#     `node tools/aggregate-manifest.mjs --require-images`, which fails naming an
-#     image it cannot read. CHART_PACKAGE_AGGREGATE replaces that command (run
-#     with sh -c in the copy's chart folder), as the test does to stay offline;
+#     `node tools/aggregate-manifest.mjs --require-images --wait <seconds>`, which
+#     first reads all nine default images anonymously and fails naming each one
+#     it cannot read once <seconds> have passed (I-0070). The seconds are
+#     CHART_PACKAGE_IMAGE_WAIT, a whole number, default 0: release-chart.yml sets
+#     it so a release waits for the images its tags are still building.
+#     CHART_PACKAGE_AGGREGATE replaces that command (run with sh -c in the copy's
+#     chart folder, given --require-images --wait <seconds> as "$@"), as the test
+#     does to stay offline;
 # then runs helm package into <out-dir> (default: the current directory) and
 # prints the package's path on stdout. Progress goes to stderr.
 # Needs git, helm, and, for the default aggregation, node, yq, and crane.
@@ -35,6 +40,11 @@ if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || [ -z "$1" ]; then
 fi
 version="${1#v}"
 out="${2:-.}"
+wait="${CHART_PACKAGE_IMAGE_WAIT:-0}"
+
+case "$wait" in
+  '' | *[!0-9]*) die 2 "CHART_PACKAGE_IMAGE_WAIT \"$wait\" is not a whole number of seconds" ;;
+esac
 
 # MAJOR.MINOR.PATCH, numbers without leading zeros, then an optional pre-release.
 if ! printf '%s\n' "$version" |
@@ -81,7 +91,11 @@ for c in $components; do
 done
 
 echo "chart-package.sh: regenerating manifest.json" >&2
-(cd "$chart" && sh -c "${CHART_PACKAGE_AGGREGATE:-node tools/aggregate-manifest.mjs --require-images}") >&2 ||
+# The command takes its arguments as "$@", so a replacement sees them too.
+# shellcheck disable=SC2016
+aggregate="${CHART_PACKAGE_AGGREGATE:-}"
+[ -n "$aggregate" ] || aggregate='node tools/aggregate-manifest.mjs "$@"'
+(cd "$chart" && sh -c "$aggregate" aggregate --require-images --wait "$wait") >&2 ||
   die 1 "regenerating manifest.json failed; see above"
 
 helm package "$chart" --destination "$out" >&2

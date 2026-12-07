@@ -4,8 +4,11 @@ name: Release chart
 # packages chart/ as authstar-X.Y.Z.tgz and pushes it as an OCI artifact.
 # scripts/chart-package.sh stamps the chart's version and appVersion and each
 # image's default tag, the newest `<name>/vX.Y.Z` reachable from the tagged
-# commit, and regenerates manifest.json from those images, failing when one is
-# not published. design/system/release.md describes the artifact.
+# commit, and regenerates manifest.json from those images. Before that it reads
+# all nine default images anonymously, waiting up to CHART_PACKAGE_IMAGE_WAIT
+# seconds for those release-images.yml is still building from the same push,
+# and fails naming any an operator with no login cannot pull (I-0070).
+# design/system/release.md describes the artifact.
 # Re-running the workflow for a tag pushes that one version again.
 
 on:
@@ -35,6 +38,8 @@ jobs:
   chart:
     name: Package and push the chart
     runs-on: ubuntu-latest
+    # Above the package step's 20-minute wait for the images.
+    timeout-minutes: 30
     steps:
       # Full history and tags: the package step reads each component's newest
       # release tag reachable from this commit.
@@ -74,8 +79,8 @@ jobs:
         with:
           version: v0.20.2
 
-      # crane reads the released images with these credentials when it
-      # regenerates manifest.json.
+      # crane extracts each image's signet-manifest.json with these credentials;
+      # the package step's image check reads anonymously all the same.
       - uses: docker/login-action@v3
         with:
           registry: docker.io
@@ -86,6 +91,9 @@ jobs:
         name: Package the chart
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          # The images of the tags pushed with this one build alongside it; the
+          # slowest seen took 5m29s (herald, 2026-12-03).
+          CHART_PACKAGE_IMAGE_WAIT: "1200"
         run: |
           package="$(scripts/chart-package.sh "$VERSION" "$RUNNER_TEMP/chart")"
           echo "package=$package" >>"$GITHUB_OUTPUT"

@@ -5,7 +5,9 @@
 # image at its newest tag; a newer tag on a branch HEAD does not contain, and a
 # newer pre-release tag, are not taken; a leading v on the version is dropped; a
 # component with no release tag, or only a pre-release, fails naming it; a bad
-# version exits 2. Aggregation is stubbed with CHART_PACKAGE_AGGREGATE, so it
+# version exits 2; the aggregation is given --require-images and --wait with
+# CHART_PACKAGE_IMAGE_WAIT's seconds, default 0, and a wait that is not a whole
+# number exits 2. Aggregation is stubbed with CHART_PACKAGE_AGGREGATE, so it
 # needs git and helm but no network, node, yq, or crane.
 #   chart-package.test.sh
 # CHART_PACKAGE_SCRIPT runs another copy of the script.
@@ -28,8 +30,9 @@ fail() {
   failures=$((failures + 1))
 }
 
-# The stub stands in for aggregate-manifest.mjs and records that it ran.
-stub='echo "{\"stub\": true}" > manifest.json'
+# The stub stands in for aggregate-manifest.mjs, records that it ran, and keeps
+# the arguments it was given.
+stub="echo \"\$*\" >'$scratch/agg-args'; echo '{\"stub\": true}' > manifest.json"
 
 # new_repo <dir> makes a git repository at <dir> with chart/ committed.
 new_repo() {
@@ -101,6 +104,21 @@ else
 fi
 # The checkout's own chart is untouched.
 git -C "$repo" diff --quiet || fail "full set: the script changed the checkout's chart/"
+
+# --- the image check reads every image, waiting CHART_PACKAGE_IMAGE_WAIT seconds.
+[ "$(cat "$scratch/agg-args" 2>/dev/null)" = "--require-images --wait 0" ] ||
+  fail "full set: aggregation given \"$(cat "$scratch/agg-args" 2>/dev/null)\", want \"--require-images --wait 0\""
+_status=0
+(cd "$repo" && CHART_PACKAGE_AGGREGATE="$stub" CHART_PACKAGE_IMAGE_WAIT=1200 sh "$script" 0.1.0 "$scratch/pkg-wait") \
+  >/dev/null 2>"$scratch/err" </dev/null || _status=$?
+[ "$_status" = 0 ] || fail "CHART_PACKAGE_IMAGE_WAIT=1200: exited $_status"
+[ "$(cat "$scratch/agg-args" 2>/dev/null)" = "--require-images --wait 1200" ] ||
+  fail "CHART_PACKAGE_IMAGE_WAIT=1200: aggregation given \"$(cat "$scratch/agg-args" 2>/dev/null)\""
+_status=0
+(cd "$repo" && CHART_PACKAGE_AGGREGATE="$stub" CHART_PACKAGE_IMAGE_WAIT=20m sh "$script" 0.1.0 "$scratch/pkg-wait") \
+  >/dev/null 2>"$scratch/err" </dev/null || _status=$?
+[ "$_status" = 2 ] && grep -q 'CHART_PACKAGE_IMAGE_WAIT' "$scratch/err" ||
+  fail "CHART_PACKAGE_IMAGE_WAIT=20m: want exit 2 naming it, got $_status"
 
 # --- a pre-release chart version is accepted as it is.
 run "$repo" 1.3.0-rc.1 "$scratch/pkg"
