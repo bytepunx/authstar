@@ -6,7 +6,7 @@ title: Herald's and tower's permission checks may not compare the token's tenant
 status: backlog
 owner: alex
 created: 2026-12-07T01:31:36Z
-updated: 2026-12-07T21:49:14Z
+updated: 2026-12-07T22:15:29Z
 transitions: []
 tags: [herald, tower]
 topics: [authorization]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-07T04:40:00Z
 forecast:
   duration: 56m
-  delivery: 2026-12-08T11:01:00Z
-  basis: "Its own forecast of 56m; 8th in the pull order with an in-progress limit of 2, behind S-0083, S-0090, S-0092, S-0079, S-0088, S-0093, S-0094, S-0096 and S-0097."
+  delivery: 2026-12-08T11:16:00Z
+  basis: "Its own forecast of 56m; 7th in the pull order with an in-progress limit of 2, behind S-0090, S-0092, S-0079, S-0088, S-0093, S-0094, S-0096 and S-0097."
   by: flai
-  at: 2026-12-07T21:49:14Z
+  at: 2026-12-07T22:15:29Z
 finalized:
   by: alex
   at: 2026-12-07T04:40:16Z
