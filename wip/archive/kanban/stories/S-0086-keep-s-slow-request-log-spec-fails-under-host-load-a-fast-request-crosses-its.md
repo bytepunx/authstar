@@ -3,10 +3,10 @@ id: S-0086
 type: story
 nature: remediation
 title: "keep's slow-request-log spec fails under host load: a /fast request crosses its 50 ms threshold and is logged as slow"
-status: review
+status: done
 owner: bytepunx
 created: 2026-12-05T20:09:34Z
-updated: 2026-12-07T01:31:44Z
+updated: 2026-12-07T01:39:57Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:50Z
@@ -23,6 +23,9 @@ transitions:
   - to: review
     at: 2026-12-07T01:31:44Z
     by: agent-S-0086
+  - to: done
+    at: 2026-12-07T01:39:57Z
+    by: alex
 blocked:
   - from: 2026-12-07T01:00:42Z
     until: 2026-12-07T01:31:16Z
