@@ -9,6 +9,10 @@
 //! stage (the change notice, the end of the debounce, and every time the watch stream ends), so
 //! a notice signet never delivered and a wait in the restart-lock queue no longer look the same
 //! in portcullis's log (I-0061). The open of the watch stream is raced against cancellation too.
+//!
+//! `acquire_lock` needs signet-client 0.7.2 or later. 0.6.0 awaited the `AcquireRestartLock` call
+//! before sending its first request, and signet sends no response headers until it reads that
+//! request, so portcullis waited for the lock forever and never restarted (I-0061, I-0078).
 
 use std::future::Future;
 use std::time::Duration;

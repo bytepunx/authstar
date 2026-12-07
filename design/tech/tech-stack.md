@@ -91,7 +91,9 @@ Per `claude.md`, follows the Rust reference implementation (`ref-proxy`) — its
 
 What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this doc closes):
 
-- **Signet/config**: `signet-client` crate, `spiffe-workload` feature enabled — gives
+- **Signet/config**: `signet-client` crate 0.7.2 or later, `spiffe-workload` feature enabled
+  (0.6.0's `acquire_lock` deadlocked against signet, so portcullis never took the restart lock:
+  I-0061, I-0078) — gives
   `dial_admin` and `dial_workload` directly; no custom gRPC/mTLS code needed. Replaces
   `ref-proxy`'s plain `serde_yaml`+`dotenvy` config loading entirely — the bundle comes from
   signet, not a local file, per every ADR since 0004.

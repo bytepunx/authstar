@@ -2729,9 +2729,9 @@ dependencies = [
 
 [[package]]
 name = "signet-client"
-version = "0.6.0"
+version = "0.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bda2dff4799693267c01849d312d2706afaeb9cb6da11bf146f4525a3d3830af"
+checksum = "b0642166f9b165c294d2d9bee6ad58b053ef44a034d304056e98848daf4c84b1"
 dependencies = [
  "aes-gcm",
  "age",

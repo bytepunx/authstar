@@ -396,6 +396,9 @@ So each side waits for the other, and portcullis waits forever. The Node service
 `@bytepunx/signet-client`, whose call returns at once, and are not affected. So portcullis has
 never restarted under signet's lock: the restarts seen after deploys (I-0040) were rollouts.
 
+signet fixed `acquire_lock` in signet-client 0.7.2 (I-0078): it queues the first request before
+it awaits the call. Portcullis depends on 0.7.2 since S-0083's T-0390.
+
 ### Cleanup
 
 The live registration was reverted after this pass to leave `signet-smoke-test`'s cluster and
