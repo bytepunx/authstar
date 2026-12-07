@@ -93,40 +93,49 @@ export function syncBundleFailure(response: { errors: string[] }): string | null
 // mTLS, so there's no `plaintext`/loopback heuristic to carry over from
 // the old bearer-token dial path -- that was specific to gitOpsClient's
 // token-based dial, not applicable here.
+//
+// One dial per push, closed when the push ends (I-0077): dialWorkloadGitOps
+// fetches the SVID once per dial and never rotates it, so a client held from
+// startup presents an expired SVID once the pod outlives the SVID's TTL, and
+// every key rotation then failed with "unable to verify the first
+// certificate". A dial per push presents a fresh SVID; pushes are rare.
 export async function createSignetAdmin(opts: SignetAdminOptions): Promise<SignetAdmin> {
-  const { client } = await dialWorkloadGitOps({ address: opts.address, trustDomain: opts.trustDomain })
-
   return {
     async pushSecret(targetService, key, value) {
-      // Fetched fresh on every call, not cached -- see tower's own
-      // signet-admin.ts for why (a stale cached key across a SOPS key
-      // rotation would silently reintroduce the same "appears to
-      // succeed, never actually readable" failure mode).
-      const sopsKey = await new Promise<string>((resolve, reject) => {
-        client.getSopsPublicKey({}, (err, response) => (err ? reject(err) : resolve(response.publicKey)))
-      })
-      const encrypted = await encryptForSecret(sopsKey, value)
-
-      await new Promise<void>((resolve, reject) => {
-        const call = client.syncBundle((err, response) => {
-          if (err) {
-            reject(err)
-            return
-          }
-          const failure = syncBundleFailure(response)
-          if (failure) {
-            reject(new Error(`signet rejected pushSecret(${targetService}, ${key}): ${failure}`))
-          } else {
-            resolve()
-          }
+      const { client, close } = await dialWorkloadGitOps({ address: opts.address, trustDomain: opts.trustDomain })
+      try {
+        // Fetched fresh on every call, not cached -- see tower's own
+        // signet-admin.ts for why (a stale cached key across a SOPS key
+        // rotation would silently reintroduce the same "appears to
+        // succeed, never actually readable" failure mode).
+        const sopsKey = await new Promise<string>((resolve, reject) => {
+          client.getSopsPublicKey({}, (err, response) => (err ? reject(err) : resolve(response.publicKey)))
         })
-        call.write({
-          header: { secretsPath: 'secrets/', headSha: '', configPath: '' },
-        } as never)
-        const archive = buildSecretArchive(opts.namespace, targetService, key, encrypted)
-        call.write({ data: archive } as never)
-        call.end()
-      })
+        const encrypted = await encryptForSecret(sopsKey, value)
+
+        await new Promise<void>((resolve, reject) => {
+          const call = client.syncBundle((err, response) => {
+            if (err) {
+              reject(err)
+              return
+            }
+            const failure = syncBundleFailure(response)
+            if (failure) {
+              reject(new Error(`signet rejected pushSecret(${targetService}, ${key}): ${failure}`))
+            } else {
+              resolve()
+            }
+          })
+          call.write({
+            header: { secretsPath: 'secrets/', headSha: '', configPath: '' },
+          } as never)
+          const archive = buildSecretArchive(opts.namespace, targetService, key, encrypted)
+          call.write({ data: archive } as never)
+          call.end()
+        })
+      } finally {
+        close()
+      }
     },
   }
 }

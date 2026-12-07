@@ -37,8 +37,24 @@ describe('createSignetAdmin -- SPIFFE-mTLS dial, no admin token (ADR 0103)', () 
     close.mockClear()
   })
 
+  it('dials nothing when created (I-0077)', async () => {
+    const { createSignetAdmin } = await import('../../src/lib/signet-admin.js')
+
+    await createSignetAdmin({ address: 'signet.internal:8443', trustDomain: 'authstar.internal', namespace: 'authstar' })
+
+    expect(dialWorkloadGitOps).not.toHaveBeenCalled()
+  })
+
   it('dials via dialWorkloadGitOps using address + trustDomain, with no token in SignetAdminOptions', async () => {
     const { createSignetAdmin } = await import('../../src/lib/signet-admin.js')
+
+    getSopsPublicKey.mockImplementation((_req: unknown, cb: (err: null, resp: { publicKey: string }) => void) =>
+      cb(null, { publicKey: 'age1c6yjh0jkjz0s3ldjh96nl4f8z4pdug7yz9z2ttnafkf7zzlfl96qsadpsu' })
+    )
+    syncBundle.mockImplementation((cb: (err: null, resp: { errors: string[] }) => void) => ({
+      write: () => {},
+      end: () => cb(null, { errors: [] }),
+    }))
 
     // This object literal is the actual proof: `SignetAdminOptions` no
     // longer has a `token` field at all (removed, not made optional) --
@@ -48,7 +64,8 @@ describe('createSignetAdmin -- SPIFFE-mTLS dial, no admin token (ADR 0103)', () 
     // clean is what "no longer requires or accepts a token" means at the
     // type level; the runtime assertions below confirm the dial itself
     // never sees one either.
-    await createSignetAdmin({ address: 'signet.internal:8443', trustDomain: 'authstar.internal', namespace: 'authstar' })
+    const admin = await createSignetAdmin({ address: 'signet.internal:8443', trustDomain: 'authstar.internal', namespace: 'authstar' })
+    await admin.pushSecret('tower', 'heraldPayloadPublicKey', '{"version":1}')
 
     expect(dialWorkloadGitOps).toHaveBeenCalledTimes(1)
     const dialOpts = dialWorkloadGitOps.mock.calls[0][0] as Record<string, unknown>
@@ -93,6 +110,75 @@ describe('createSignetAdmin -- SPIFFE-mTLS dial, no admin token (ADR 0103)', () 
 
     const admin = await createSignetAdmin({ address: 'signet.internal:8443', trustDomain: 'authstar.internal', namespace: 'authstar' })
     await expect(admin.pushSecret('keep', 'someKey', 'value')).rejects.toThrow(/unrecognised path shape/)
+    expect(close).toHaveBeenCalledTimes(1)
+  })
+
+  it('dials once per push and closes each connection', async () => {
+    const { createSignetAdmin } = await import('../../src/lib/signet-admin.js')
+
+    getSopsPublicKey.mockImplementation((_req: unknown, cb: (err: null, resp: { publicKey: string }) => void) =>
+      cb(null, { publicKey: 'age1c6yjh0jkjz0s3ldjh96nl4f8z4pdug7yz9z2ttnafkf7zzlfl96qsadpsu' })
+    )
+    syncBundle.mockImplementation((cb: (err: null, resp: { errors: string[] }) => void) => ({
+      write: () => {},
+      end: () => cb(null, { errors: [] }),
+    }))
+
+    const admin = await createSignetAdmin({ address: 'signet.internal:8443', trustDomain: 'authstar.internal', namespace: 'authstar' })
+    await admin.pushSecret('herald', 'payloadKeyGenerations', '[]')
+    await admin.pushSecret('tower', 'heraldPayloadPublicKey', '{"version":1}')
+
+    expect(dialWorkloadGitOps).toHaveBeenCalledTimes(2)
+    expect(close).toHaveBeenCalledTimes(2)
+  })
+
+  it('closes the connection when the push fails at the transport', async () => {
+    const { createSignetAdmin } = await import('../../src/lib/signet-admin.js')
+
+    getSopsPublicKey.mockImplementation((_req: unknown, cb: (err: Error) => void) => cb(new Error('14 UNAVAILABLE')))
+
+    const admin = await createSignetAdmin({ address: 'signet.internal:8443', trustDomain: 'authstar.internal', namespace: 'authstar' })
+    await expect(admin.pushSecret('keep', 'someKey', 'value')).rejects.toThrow(/UNAVAILABLE/)
+    expect(close).toHaveBeenCalledTimes(1)
+  })
+
+  // I-0077: dialWorkloadGitOps fetches the SVID once per dial and never
+  // rotates it. Each fake connection here carries the SVID issued at its
+  // dial, and its RPCs fail as signet's TLS handshake did once that SVID
+  // is past its TTL. A client dialed at startup and held fails a push made
+  // after the TTL; a push that dials again succeeds.
+  it('a push after the startup SVID expires presents a fresh SVID and succeeds (I-0077)', async () => {
+    const { createSignetAdmin } = await import('../../src/lib/signet-admin.js')
+
+    const svidTtlMs = 4 * 60 * 60 * 1000
+    let now = 0
+    dialWorkloadGitOps.mockImplementation(async () => {
+      const notAfter = now + svidTtlMs
+      const expired = () => now > notAfter
+      const certError = () => new Error('unable to verify the first certificate')
+      return {
+        client: {
+          getSopsPublicKey: (_req: unknown, cb: (err: Error | null, resp?: { publicKey: string }) => void) =>
+            expired() ? cb(certError()) : cb(null, { publicKey: 'age1c6yjh0jkjz0s3ldjh96nl4f8z4pdug7yz9z2ttnafkf7zzlfl96qsadpsu' }),
+          syncBundle: (cb: (err: Error | null, resp?: { errors: string[] }) => void) => ({
+            write: () => {},
+            end: () => (expired() ? cb(certError()) : cb(null, { errors: [] })),
+          }),
+        } as never,
+        close,
+      }
+    })
+
+    try {
+      const admin = await createSignetAdmin({ address: 'signet.internal:8443', trustDomain: 'authstar.internal', namespace: 'authstar' })
+      now += svidTtlMs + 1
+      await expect(admin.pushSecret('tower', 'heraldPayloadPublicKey', '{"version":2}')).resolves.toBeUndefined()
+    } finally {
+      dialWorkloadGitOps.mockImplementation(async () => ({
+        client: { getSopsPublicKey, syncBundle } as never,
+        close,
+      }))
+    }
   })
 })
 
