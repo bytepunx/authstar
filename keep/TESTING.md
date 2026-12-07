@@ -315,7 +315,13 @@ brings behavior to 71, for 80 total (see its own section below).
   `spec/behavior/signet-stripe-config-store.spec.ts` reads every tar entry name of each
   faked `syncBundle` push, pins the path for `set()` and `setPaymentFailureAttempts()`, pins
   one push holding both secrets for `set()`, and shows a rejected push leaves `get()` as it
-  was. Secrets are SOPS-encrypted with `encryptForSecret`.
+  was. Secrets are SOPS-encrypted with `encryptForSecret`. Each push dials its own
+  `dialWorkloadGitOps` connection and closes it when the push ends. `dialWorkloadGitOps`
+  fetches the workload SVID once per dial and never renews it, so a connection dialed at
+  startup presented an expired SVID once the pod outlived its TTL, and every push failed with
+  "bad certificate" (I-0077, S-0091). The spec shows that creating the store dials nothing,
+  that a push after the first connection's SVID expired still succeeds on a fresh dial, and
+  that each connection is closed, also when the push fails.
 - **`spec/integration/entitlement-publishing.integration.spec.ts`** — the new real-RabbitMQ
   integration coverage (`@testcontainers/rabbitmq`, matching the exact devDependency version
   chronicle's own RabbitMQ integration tier pins). `consequent` stays in-memory and Stripe

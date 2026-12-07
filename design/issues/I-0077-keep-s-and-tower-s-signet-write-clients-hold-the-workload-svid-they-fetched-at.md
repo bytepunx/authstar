@@ -2,12 +2,12 @@
 id: I-0077
 title: "Keep's and tower's signet write clients hold the workload SVID they fetched at startup, so after it expires every Stripe-config push or tenant-secret push fails with \"bad certificate\""
 class: defect
-status: open
+status: closed
 count: 2
 cost: 35m
 first_reported: 2026-12-05T19:18:45Z
 last_reported: 2026-12-05T19:30:15Z
-updated: 2026-12-05T20:09:36Z
+updated: 2026-12-07T04:47:59Z
 ---
 
 # I-0077 Keep's and tower's signet write clients hold the workload SVID they fetched at startup, so after it expires every Stripe-config push or tenant-secret push fails with "bad certificate"
@@ -28,3 +28,4 @@ S-0071, 2026-12-05: herald too. The operator rolled keep and tower in authstar a
 ## Remediation
 
 Story S-0091 remediates this issue, created from it at 2026-12-05T20:09:36Z.
+Closed 2026-12-07T04:47:59Z: Fixed by S-0091: keep's Stripe-config store, tower's signet admin, and herald's signet admin no longer dial dialWorkloadGitOps once at startup. Each signet GitOps write dials its own connection, presenting an SVID fetched at that moment, and closes it when the write ends, so no write outlives its certificate. Each service's spec/behavior spec reproduces an expired first connection and fails against the startup dial. The bundle-read clients' startup dial is S-0099's.

@@ -183,6 +183,13 @@ so every tier runs against the same compiled artifact the real server loads, not
    multiple bundle changes and confirming a single clean restart instead of a loop. The restart
    branch still hung on `lock.release()` after that fix (I-0029); see "Bounded restart-lock
    release" below.
+   **Update 4**: `createSignetAdmin` dialed `dialWorkloadGitOps` once at startup and held the
+   connection. That dial fetches the workload SVID once and never renews it, so once the pod
+   outlived the SVID's TTL every `pushSecret` and `patchConfig` failed with "bad certificate"
+   (I-0077). Each write now dials its own connection and closes it when the write ends
+   (S-0091). `spec/behavior/signet-admin.spec.ts` shows that creating the admin dials nothing,
+   that a push and a patch after the first connection's SVID expired still succeed on fresh
+   dials, and that each connection is closed, also when the write fails.
 
 ## Scope covered by this pass (tower's four target cross-service flows)
 

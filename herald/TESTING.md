@@ -184,6 +184,15 @@ loadable — not a live cross-repo integration test, same tier boundary this pro
 everywhere else (each service's own signet-bundle wiring has no test coverage, only the
 library code it depends on does). 8 new tests (`operator-rotate-keys.spec.ts`) -- 115 tests
 total, up from 107.
+
+The real `createSignetAdmin` (`src/lib/signet-admin.ts`) dials `dialWorkloadGitOps` for each
+push and closes the connection when the push ends. It used to dial once at startup; that dial
+fetches the workload SVID once and never renews it, so once the pod outlived the SVID's TTL
+every key rotation failed with "unable to verify the first certificate" (I-0077, S-0091).
+`spec/behavior/signet-admin.spec.ts` gives each fake connection an SVID with a 4h TTL on a fake
+clock, and shows that a push after that TTL still succeeds on a fresh dial, that creating the
+admin dials nothing, and that each connection is closed, also when the push fails.
+
 - **Real RabbitMQ/amqplib wiring — now built.** `src/lib/build-comms-consumer.ts` and
   `src/lib/build-contact-lifecycle-consumer.ts` connect via real `amqplib`, assert a durable topic
   exchange (`authstar`) and durable queues, and bind the routing keys each consumer cares about
