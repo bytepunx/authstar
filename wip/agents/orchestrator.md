@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 294.2322
-accrued_seconds: 17391
-tasks_completed: 932
-last_run: 2026-12-07T09:59:48Z
+accrued_cost: 295.3839
+accrued_seconds: 17452
+tasks_completed: 936
+last_run: 2026-12-07T19:58:53Z
 ---
 
 # Orchestrator activity
@@ -6535,6 +6535,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 13
 - Cost: 0.1170 USD, estimated
+
+### 2026-12-07T19:55:48Z
+
+- Summary: Release-due after S-0091's acceptance: took no action. system-flow.yaml has no orchestration block, so publish is off, and without it the orchestrator neither evaluates nor publishes. The pack's evaluation, for the record: judgement policy, not met, 16 accepted stories unreleased, 1386.1 USD/week. Publishing is the operator's.
+- Items: S-0091
+- Seconds: 18
+- Cost: 0.4132 USD, estimated
+
+### 2026-12-07T19:56:06Z
+
+- Summary: I didn't publish a release after S-0091's acceptance, because I'm not allowed to. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off, including `publish`. With `publish` off I can neither evaluate nor publish.
+- Items: none
+- Seconds: 18
+- Cost: 0.1444 USD, estimated
+
+### 2026-12-07T19:58:39Z
+
+- Summary: Reason thread:TH-0150: no action. The thread is already resolved by agent-S-0089 (answered (A) by alex; system-flow I-0446 recorded, I-0074 closed as transferred). system-flow.yaml has no orchestration block, so answer_threads and every other permission are off.
+- Items: S-0089
+- Seconds: 11
+- Cost: 0.4125 USD, estimated
+
+### 2026-12-07T19:58:53Z
+
+- Summary: I took no action on TH-0150: it was already closed by the time I started.
+- Items: none
+- Seconds: 14
+- Cost: 0.1816 USD, estimated
 
 ## Refusals
 

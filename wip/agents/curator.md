@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 92.0382
-accrued_seconds: 11059
-tasks_completed: 69
-last_run: 2026-12-07T04:42:09Z
+accrued_cost: 93.3313
+accrued_seconds: 11207
+tasks_completed: 70
+last_run: 2026-12-07T19:57:28Z
 ---
 
 # Curator activity
@@ -563,3 +563,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0057, D-0109, D-0110, D-0134, D-0144, D-0151
 - Seconds: 85
 - Cost: 1.1584 USD, estimated
+
+### 2026-12-07T19:57:28Z
+
+- Summary: Curated the five candidates from S-0091 and I-0077. Merged them into D-0134 and D-0044, wrote no new entries, absorbed D-0134 into design/system/overview.md § Cross-cutting, and `flai digest compact` compacted nothing.
+- Trigger: accepted S-0091
+- Items: D-0044, D-0110, D-0134, D-0144
+- Seconds: 148
+- Cost: 1.2931 USD, estimated

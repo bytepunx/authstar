@@ -3,12 +3,21 @@ id: T-0410
 type: task
 nature: remediation
 title: When kluster_heal_port heals a moved API port, warn that flai's own later deploy steps still read the stale kept kubeconfig
-status: backlog
+status: done
 parent: S-0089
 owner: bytepunx
 created: 2026-12-06T08:40:06Z
-updated: 2026-12-06T08:40:06Z
-transitions: []
+updated: 2026-12-07T19:56:44Z
+transitions:
+  - to: ready
+    at: 2026-12-07T19:55:37Z
+    by: agent-S-0089
+  - to: in-progress
+    at: 2026-12-07T19:55:37Z
+    by: agent-S-0089
+  - to: done
+    at: 2026-12-07T19:56:44Z
+    by: agent-S-0089
 stream: S-0089
 tags: [kluster, shell, scripts]
 touches: [scripts/lib-kluster.sh, scripts/test-kluster-kubeconfig.sh, scripts/README.md, integration/README.md]

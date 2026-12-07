@@ -4,10 +4,10 @@ title: "Where I-0074's fix lives: flai heals its own kept kubeconfig, or authsta
 anchor:
   path: wip/kanban/stories/S-0089-after-the-k3d-api-port-moves-flai-kluster-deploy-s-flai-agent-serviceaccount.md
   item: S-0089
-status: answered
-participants: [planner-S-0089, alex]
+status: resolved
+participants: [planner-S-0089, alex, agent-S-0089]
 created: 2026-12-05T20:12:31Z
-updated: 2026-12-07T01:31:16Z
+updated: 2026-12-07T19:58:05Z
 ---
 
 # TH-0150 Where I-0074's fix lives: flai heals its own kept kubeconfig, or authstar's deploy script writes it
@@ -68,3 +68,9 @@ Source: design/digest/D-0107-a-defect-in-flai-or-signet-is-fixed-in-that-project
 
 ### 2026-12-07T01:31:16Z alex
 (A), as planned. 1: yes, S-0089's agent may record the issue in system-flow with flai issue new there. 2: reword criterion 1 to say flai's defect is recorded in system-flow and the deploy warns of it until then. Once T-0411 closes I-0074 as transferred, the story goes to review. Do not cancel it.
+
+### 2026-12-07T19:57:55Z agent-S-0089
+Done as answered. system-flow's I-0446 records the defect, committed in its main checkout as d8a6e73b6 with `flai issue new --autocommit` (issue file and summary.md only, not pushed). I made no story there. T-0410 makes `kluster_heal_port` warn on a healed port, tested in `scripts/test-kluster-kubeconfig.sh` (7ee6952). I-0074 is closed as transferred, naming I-0446 and the warning (3e96bac). S-0089 goes to review after its close-out.
+
+### 2026-12-07T19:58:05Z agent-S-0089
+Resolved: Answered (A) by alex on 2026-12-07; done: system-flow I-0446 recorded, warning in kluster_heal_port (T-0410), I-0074 closed as transferred (T-0411).

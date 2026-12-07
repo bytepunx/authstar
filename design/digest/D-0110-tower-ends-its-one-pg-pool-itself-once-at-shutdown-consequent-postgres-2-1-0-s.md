@@ -9,7 +9,7 @@ date: 2026-12-02
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [T-0427]
+cited: [T-0427, TH-0178]
 ---
 
 # D-0110 Tower ends its one pg pool itself, once, at shutdown: consequent-postgres 2.1.0's close() leaves a caller-owned pool open, so tower calls no pgAdapters.close()

@@ -3,12 +3,21 @@ id: T-0411
 type: task
 nature: remediation
 title: Transfer I-0074 to system-flow and close it as transferred, as D-0107 records
-status: backlog
+status: done
 parent: S-0089
 owner: bytepunx
 created: 2026-12-06T08:40:15Z
-updated: 2026-12-06T08:40:15Z
-transitions: []
+updated: 2026-12-07T19:57:48Z
+transitions:
+  - to: ready
+    at: 2026-12-07T19:55:37Z
+    by: agent-S-0089
+  - to: in-progress
+    at: 2026-12-07T19:56:49Z
+    by: agent-S-0089
+  - to: done
+    at: 2026-12-07T19:57:48Z
+    by: agent-S-0089
 stream: S-0089
 tags: [kluster, issues]
 touches: [design/issues/I-0074-after-the-k3d-api-port-moves-flai-kluster-deploy-s-flai-agent-serviceaccount.md, design/issues/summary.md]

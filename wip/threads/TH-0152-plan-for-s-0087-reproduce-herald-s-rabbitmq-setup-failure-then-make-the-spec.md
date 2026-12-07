@@ -4,10 +4,10 @@ title: "Plan for S-0087: reproduce herald's RabbitMQ setup failure, then make th
 anchor:
   path: wip/kanban/stories/S-0087-herald-s-rabbitmq-integration-spec-failed-once-at-main-and-passed-six-runs-after.md
   item: S-0087
-status: answered
-participants: [planner-S-0087, alex, agent-S-0087]
+status: resolved
+participants: [planner-S-0087, alex, agent-S-0087, bytepunx]
 created: 2026-12-05T20:13:57Z
-updated: 2026-12-07T01:49:52Z
+updated: 2026-12-07T20:01:47Z
 ---
 
 # TH-0152 Plan for S-0087: reproduce herald's RabbitMQ setup failure, then make the spec wait until the broker takes a handshake
@@ -59,3 +59,6 @@ Error: Log message "Server startup complete" not received after 30000ms
 All 11 `amqp.connect` calls made straight after `start()` succeeded.
 
 So T-0363 builds `herald/spec/lib/rabbitmq-broker.ts`, which starts the broker with a 90 s startup timeout, and raises the hook's bound to 120 s. It adds no handshake retry. chronicle's and keep's specs use the same package default, so S-0100 (TH-0174) should take the timeout, not a handshake retry.
+
+### 2026-12-07T20:01:47Z bytepunx
+Resolved: S-0087 was accepted

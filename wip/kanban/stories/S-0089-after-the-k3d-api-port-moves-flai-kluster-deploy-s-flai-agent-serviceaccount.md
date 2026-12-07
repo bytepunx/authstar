@@ -3,14 +3,17 @@ id: S-0089
 type: story
 nature: remediation
 title: After the k3d API port moves, flai kluster deploy's flai-agent ServiceAccount step uses the stale kept kubeconfig and fails a deploy that passed
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-05T20:09:35Z
-updated: 2026-12-07T19:54:56Z
+updated: 2026-12-07T19:57:53Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:40Z
     by: alex
+  - to: in-progress
+    at: 2026-12-07T19:55:02Z
+    by: agent-S-0089
 tags: [kluster, shell, scripts]
 topics: [kluster, tooling, issues]
 touches: [scripts/lib-kluster.sh, scripts/test-kluster-kubeconfig.sh, integration/README.md, scripts/README.md, design/issues/I-0074-after-the-k3d-api-port-moves-flai-kluster-deploy-s-flai-agent-serviceaccount.md, design/issues/summary.md]
@@ -35,15 +38,15 @@ usage:
           cache_write: 8916
           cost: 0.1855
     - kind: orchestrator
-      seconds: 61
+      seconds: 72
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 34
-          output: 251
-          cache_read: 1273301
-          cache_write: 187689
-          cost: 1.5613
+          input: 46
+          output: 319
+          cache_read: 1598109
+          cache_write: 246228
+          cost: 1.9738
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 40m
@@ -69,8 +72,8 @@ finalized:
 This story remediates [I-0074](../../../design/issues/I-0074-after-the-k3d-api-port-moves-flai-kluster-deploy-s-flai-agent-serviceaccount.md), "After the k3d API port moves, flai kluster deploy's flai-agent ServiceAccount step uses the stale kept kubeconfig and fails a deploy that passed". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The defect I-0074 describes is recorded as an issue in the system-flow project, and until an installed flai fixes it, the deploy warns of it when it heals a moved port, with a test (operator, TH-0150)
-- [ ] I-0074 is closed as transferred with `flai issue close I-0074 --reason`, naming system-flow's issue and the warning
+- [x] The defect I-0074 describes is recorded as an issue in the system-flow project, and until an installed flai fixes it, the deploy warns of it when it heals a moved port, with a test (operator, TH-0150)
+- [x] I-0074 is closed as transferred with `flai issue close I-0074 --reason`, naming system-flow's issue and the warning
 
 ## Tasks
 - T-0410 When kluster_heal_port heals a moved API port, warn that flai's own later deploy steps still read the stale kept kubeconfig
