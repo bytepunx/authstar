@@ -54,6 +54,8 @@ for p in "$@"; do
     node --test scripts/harness-config.test.mjs
     echo "test.sh: scripts/golden-path-port-forward.test.sh" >&2
     bash scripts/golden-path-port-forward.test.sh
+    echo "test.sh: scripts/golden-path-admin-grants.test.sh" >&2
+    bash scripts/golden-path-admin-grants.test.sh
   elif [ "$p" = portcullis ]; then
     run_in portcullis cargo test --workspace
     run_in portcullis cargo clippy --workspace --all-targets -- -D warnings
