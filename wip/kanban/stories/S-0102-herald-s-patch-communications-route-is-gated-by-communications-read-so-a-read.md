@@ -6,7 +6,7 @@ title: "Herald's PATCH communications route is gated by communications:read, so 
 status: backlog
 owner: alex
 created: 2026-12-07T04:40:05Z
-updated: 2026-12-07T09:58:44Z
+updated: 2026-12-07T20:02:06Z
 transitions: []
 tags: [herald]
 topics: [authorization]
@@ -40,7 +40,9 @@ usage:
           cache_read: 706540
           cache_write: 122655
           cost: 0.8911
-draft: true
+finalized:
+  by: bytepunx
+  at: 2026-12-07T20:02:06Z
 ---
 # S-0102 Herald's PATCH communications route is gated by communications:read, so a read grant can change a communication
 
