@@ -6,7 +6,7 @@ title: "No test tier type-checks web or steward: scripts/test.sh runs vitest onl
 status: backlog
 owner: bytepunx
 created: 2026-12-05T23:51:14Z
-updated: 2026-12-07T00:29:33Z
+updated: 2026-12-07T01:32:01Z
 transitions: []
 tags: [web, steward]
 topics: [testing]
@@ -42,10 +42,10 @@ cost_of_delay:
   at: 2026-12-06T07:25:18Z
 forecast:
   duration: 1h
-  delivery: 2026-12-07T20:21:00Z
-  basis: "Its own forecast of 1h; 13th in the pull order with an in-progress limit of 2, behind S-0083, S-0086, S-0087, S-0088, S-0090, S-0091, S-0079, S-0082, S-0089, S-0092, S-0093, S-0094 and S-0095."
+  delivery: 2026-12-07T22:43:00Z
+  basis: "Its own forecast of 1h; 12th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088, S-0090, S-0091, S-0079, S-0082, S-0089, S-0092, S-0093, S-0094 and S-0095."
   by: flai
-  at: 2026-12-07T00:29:33Z
+  at: 2026-12-07T01:32:01Z
 ---
 # S-0096 No test tier type-checks web or steward: scripts/test.sh runs vitest only, never svelte-check
 

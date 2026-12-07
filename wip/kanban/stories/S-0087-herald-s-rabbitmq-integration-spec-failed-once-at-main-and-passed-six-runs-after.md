@@ -6,7 +6,7 @@ title: Herald's RabbitMQ integration spec failed once at main and passed six run
 status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:34Z
-updated: 2026-12-07T00:29:33Z
+updated: 2026-12-07T01:32:01Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:52Z
@@ -44,10 +44,10 @@ cost_of_delay:
   at: 2026-12-05T20:13:36Z
 forecast:
   duration: 2h
-  delivery: 2026-12-07T18:02:00Z
-  basis: "Its own forecast of 2h; 2nd in the pull order with an in-progress limit of 2, behind S-0083 and S-0086."
+  delivery: 2026-12-07T19:04:00Z
+  basis: "Its own forecast of 2h; 1st in the pull order with an in-progress limit of 2, behind S-0083."
   by: flai
-  at: 2026-12-07T00:29:33Z
+  at: 2026-12-07T01:32:01Z
 finalized:
   by: bytepunx
   at: 2026-12-06T07:22:54Z
