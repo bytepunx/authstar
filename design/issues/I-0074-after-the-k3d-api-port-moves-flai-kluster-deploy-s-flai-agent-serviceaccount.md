@@ -2,12 +2,12 @@
 id: I-0074
 title: After the k3d API port moves, flai kluster deploy's flai-agent ServiceAccount step uses the stale kept kubeconfig and fails a deploy that passed
 class: blocker
-status: open
+status: closed
 count: 1
 cost: 40m
 first_reported: 2026-12-04T21:08:44Z
 last_reported: 2026-12-04T21:08:44Z
-updated: 2026-12-05T20:09:35Z
+updated: 2026-12-07T19:57:46Z
 ---
 
 # I-0074 After the k3d API port moves, flai kluster deploy's flai-agent ServiceAccount step uses the stale kept kubeconfig and fails a deploy that passed
@@ -24,3 +24,4 @@ S-0071, 2026-12-04: the k3d API moved from 127.0.0.1:40820 to 41154 (I-0023). sc
 ## Remediation
 
 Story S-0089 remediates this issue, created from it at 2026-12-05T20:09:35Z.
+Closed 2026-12-07T19:57:46Z: Transferred to the system-flow project on 2026-12-07 as its I-0446, carrying this issue's instance and its I-0367's unbuilt suggestion that flai write the kept kubeconfig again before a kluster job. The defect is in flai, so it is fixed there, not here (D-0107; operator on TH-0150). Until an installed flai heals it, S-0089's T-0410 makes kluster_heal_port in scripts/lib-kluster.sh warn, whenever it heals a moved port, that flai's own later steps, such as making the ServiceAccount flai-agent, still read the stale kept kubeconfig and that the operator's flai kluster up writes it again; scripts/test-kluster-kubeconfig.sh tests the warning.
