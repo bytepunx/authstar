@@ -6,7 +6,7 @@ title: Keep crashes on an unhandled pg 'error' event, and its first request afte
 status: backlog
 owner: alex
 created: 2026-12-07T04:40:05Z
-updated: 2026-12-07T19:54:56Z
+updated: 2026-12-07T20:02:04Z
 transitions: []
 tags: []
 topics: [keep, postgres, node]
@@ -41,7 +41,6 @@ usage:
           cache_read: 850462
           cache_write: 139586
           cost: 1.0642
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m
@@ -56,6 +55,9 @@ forecast:
   basis: "Its own forecast of 35m; 13th in the pull order with an in-progress limit of 2, behind S-0083, S-0089, S-0090, S-0092, S-0079, S-0088, S-0093, S-0094, S-0096, S-0097, S-0098, S-0099 and S-0100."
   by: flai
   at: 2026-12-07T19:54:56Z
+finalized:
+  by: bytepunx
+  at: 2026-12-07T20:02:04Z
 ---
 # S-0101 Keep crashes on an unhandled pg 'error' event, and its first request after a signet restart hangs on Postgres, so golden-path step 4c's plan mapping gets 500
 
