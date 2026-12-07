@@ -6,7 +6,7 @@ title: After the k3d API port moves, flai kluster deploy's flai-agent ServiceAcc
 status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:35Z
-updated: 2026-12-07T01:35:03Z
+updated: 2026-12-07T01:35:05Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:40Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-05T20:12:32Z
 forecast:
   duration: 45m
-  delivery: 2026-12-07T15:52:00Z
-  basis: "Its own forecast of 45m; 5th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088, S-0090, S-0091 and S-0079."
+  delivery: 2026-12-07T14:35:00Z
+  basis: "Its own forecast of 45m; 3rd in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0095 and S-0091."
   by: flai
-  at: 2026-12-07T01:35:03Z
+  at: 2026-12-07T01:35:05Z
 finalized:
   by: alex
   at: 2026-12-07T01:32:40Z

@@ -6,7 +6,7 @@ title: "Keep's and tower's signet write clients hold the workload SVID they fetc
 status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:36Z
-updated: 2026-12-07T01:32:01Z
+updated: 2026-12-07T01:35:05Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:59Z
@@ -34,15 +34,15 @@ usage:
           cache_write: 67021
           cost: 1.4112
     - kind: orchestrator
-      seconds: 4
+      seconds: 8
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 2
-          output: 17
-          cache_read: 81234
-          cache_write: 17160
-          cost: 0.1051
+          input: 4
+          output: 27
+          cache_read: 157091
+          cache_write: 30079
+          cost: 0.2001
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1h10m
@@ -53,10 +53,10 @@ cost_of_delay:
   at: 2026-12-05T20:13:04Z
 forecast:
   duration: 45m
-  delivery: 2026-12-07T11:21:00Z
-  basis: "Its own forecast of 45m; 4th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088 and S-0090."
+  delivery: 2026-12-07T10:04:00Z
+  basis: "Its own forecast of 45m; 2nd in the pull order with an in-progress limit of 2, behind S-0083, S-0087 and S-0095."
   by: flai
-  at: 2026-12-07T01:32:01Z
+  at: 2026-12-07T01:35:05Z
 finalized:
   by: bytepunx
   at: 2026-12-06T07:23:04Z

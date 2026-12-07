@@ -3,11 +3,14 @@ id: S-0092
 type: story
 nature: improvement
 title: With two kluster agent namespaces held by other stories, a story cannot deploy before review
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-07T01:32:01Z
-transitions: []
+updated: 2026-12-07T01:35:05Z
+transitions:
+  - to: ready
+    at: 2026-12-07T01:32:49Z
+    by: alex
 tags: []
 topics: [kluster, workflow, testing]
 touches: [scripts/check-kluster-namespace-room.sh, scripts/check-kluster-namespace-room.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, integration/README.md, design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md]
@@ -32,16 +35,15 @@ usage:
           cache_write: 53338
           cost: 1.9692
     - kind: orchestrator
-      seconds: 20
+      seconds: 23
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 11
-          output: 71
-          cache_read: 394867
-          cache_write: 55306
-          cost: 0.4815
-draft: true
+          input: 13
+          output: 89
+          cache_read: 456395
+          cache_write: 67413
+          cost: 0.5603
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 24m
@@ -52,10 +54,13 @@ cost_of_delay:
   at: 2026-12-06T07:25:09Z
 forecast:
   duration: 45m
-  delivery: 2026-12-07T11:37:00Z
-  basis: "Its own forecast of 45m; 8th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0088, S-0090, S-0091, S-0079, S-0082 and S-0089."
+  delivery: 2026-12-07T10:20:00Z
+  basis: "Its own forecast of 45m; 5th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0095, S-0091, S-0089 and S-0090."
   by: flai
-  at: 2026-12-07T01:32:01Z
+  at: 2026-12-07T01:35:05Z
+finalized:
+  by: alex
+  at: 2026-12-07T01:32:49Z
 ---
 # S-0092 With two kluster agent namespaces held by other stories, a story cannot deploy before review
 
