@@ -3,15 +3,36 @@ id: T-0398
 type: task
 nature: improvement
 title: check-kluster-namespace-room.sh fails when the board's in-progress limit exceeds kluster.agent_namespaces, with a test reproducing I-0049
-status: backlog
+status: done
 parent: S-0092
 owner: bytepunx
 created: 2026-12-06T07:25:28Z
-updated: 2026-12-06T07:25:28Z
-transitions: []
+updated: 2026-12-07T22:16:52Z
+transitions:
+  - to: ready
+    at: 2026-12-07T22:15:53Z
+    by: agent-S-0092
+  - to: in-progress
+    at: 2026-12-07T22:15:53Z
+    by: agent-S-0092
+  - to: done
+    at: 2026-12-07T22:16:52Z
+    by: agent-S-0092
 stream: S-0092
 tags: [kluster, scripts, testing]
 touches: [scripts/check-kluster-namespace-room.sh, scripts/check-kluster-namespace-room.test.sh]
+usage:
+  source: log
+  seconds: 59
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 14
+      output: 2261
+      cache_read: 1039342
+      cache_write: 16581
+      cost: 0.3788
 ---
 # T-0398 check-kluster-namespace-room.sh fails when the board's in-progress limit exceeds kluster.agent_namespaces, with a test reproducing I-0049
 

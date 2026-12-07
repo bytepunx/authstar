@@ -3,11 +3,14 @@ id: S-0098
 type: story
 nature: improvement
 title: Herald's and tower's permission checks may not compare the token's tenant with the route's tenantSlug
-status: backlog
+status: ready
 owner: alex
 created: 2026-12-07T01:31:36Z
-updated: 2026-12-07T22:15:29Z
-transitions: []
+updated: 2026-12-07T22:15:43Z
+transitions:
+  - to: ready
+    at: 2026-12-07T22:15:43Z
+    by: bytepunx
 tags: [herald, tower]
 topics: [authorization]
 touches: [herald/src/lib/permissions.ts, herald/spec/behavior/token-tenant.spec.ts, herald/spec/behavior/communication-types.spec.ts, herald/spec/behavior/communications.spec.ts, herald/spec/behavior/opt-outs.spec.ts, herald/spec/behavior/sending-config.spec.ts, herald/spec/behavior/suppressions.spec.ts, herald/spec/behavior/templates.spec.ts, herald/spec/behavior/unsubscribe.spec.ts, herald/spec/e2e/comms-ingestion-and-delivery.spec.ts, herald/spec/e2e/template-versioning-flow.spec.ts, herald/spec/e2e/unsubscribe-and-suppression-flow.spec.ts, herald/spec/integration/herald.integration.spec.ts, herald/TESTING.md, tower/src/lib/permissions.ts, tower/src/routes/organizations.ts, tower/spec/behavior/token-tenant.spec.ts, tower/spec/behavior/accounts.spec.ts, tower/spec/behavior/accounts-management.spec.ts, tower/spec/behavior/activity.spec.ts, tower/spec/behavior/applications.spec.ts, tower/spec/behavior/invite-codes.spec.ts, tower/spec/behavior/invites.spec.ts, tower/spec/behavior/providers.spec.ts, tower/spec/behavior/role-definitions.spec.ts, tower/TESTING.md, design/stories/herald/006-permission-enforcement-middleware.md, design/stories/tower/014-permission-enforcement-middleware.md]

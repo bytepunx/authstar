@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 247
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 28
-      output: 275
-      cache_read: 1307799
-      cache_write: 15835
-      cost: 0.5308
+      input: 23
+      output: 2540
+      cache_read: 1306588
+      cache_write: 17051
+      cost: 0.4486
 ---
 # T-0390 Fix I-0061's cause so portcullis restarts after tower's identity-hash rotation
 

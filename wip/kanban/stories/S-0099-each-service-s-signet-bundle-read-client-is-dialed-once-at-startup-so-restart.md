@@ -3,11 +3,14 @@ id: S-0099
 type: story
 nature: improvement
 title: Each service's signet bundle-read client is dialed once at startup, so restart coordination may fail once its workload SVID expires
-status: backlog
+status: ready
 owner: alex
 created: 2026-12-07T01:31:37Z
-updated: 2026-12-07T22:15:29Z
-transitions: []
+updated: 2026-12-07T22:15:45Z
+transitions:
+  - to: ready
+    at: 2026-12-07T22:15:45Z
+    by: bytepunx
 tags: [tower, keep, herald, chronicle, signet]
 touches: [tower/src/server.ts, tower/src/lib/signet-restart-client.ts, tower/spec/behavior/signet-restart-client.spec.ts, tower/TESTING.md, keep/src/server.ts, keep/src/lib/signet-restart-client.ts, keep/spec/behavior/signet-restart-client.spec.ts, keep/TESTING.md, herald/src/server.ts, herald/src/lib/signet-restart-client.ts, herald/spec/behavior/signet-restart-client.spec.ts, herald/TESTING.md, chronicle/src/server.ts, chronicle/src/lib/signet-restart-client.ts, chronicle/spec/behavior/signet-restart-client.spec.ts, chronicle/TESTING.md, design/system/overview.md]
 agent:

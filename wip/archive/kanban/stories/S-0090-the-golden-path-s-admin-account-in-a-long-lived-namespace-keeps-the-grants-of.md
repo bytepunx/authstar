@@ -3,10 +3,10 @@ id: S-0090
 type: story
 nature: remediation
 title: The golden path's admin account in a long-lived namespace keeps the grants of its first login, so authstar's acme accounts held none and billing and analytics steps failed
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-05T20:09:36Z
-updated: 2026-12-07T21:47:55Z
+updated: 2026-12-07T22:30:07Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:57Z
@@ -14,6 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-12-07T21:36:41Z
     by: agent-S-0090
+  - to: review
+    at: 2026-12-07T22:28:17Z
+    by: agent-S-0090
+  - to: done
+    at: 2026-12-07T22:30:07Z
+    by: bytepunx
 tags: [integration]
 topics: [integration]
 touches: [integration/scripts/lib-admin-grants.sh, integration/scripts/scenario-golden-path.sh, integration/README.md, scripts/golden-path-admin-grants.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/issues/I-0076-the-golden-path-s-admin-account-in-a-long-lived-namespace-keeps-the-grants-of.md, design/issues/summary.md, design/issues/I-0081-tower-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md]
@@ -24,19 +30,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 370
-  estimated: true
-  priced_by: estimate
+  seconds: 3107
+  priced_by: harness
   turns:
     - day: 2026-12-07
-      work: 20
+      ceremony: 2
+      work: 126
   models:
     - model: claude-opus-5-5
-      input: 106
-      output: 655
-      cache_read: 5953903
-      cache_write: 218159
-      cost: 2.4128
+      input: 332
+      output: 45127
+      cache_read: 27173834
+      cache_write: 285228
+      cost: 8.3863
   strategic:
     - kind: planner
       seconds: 25
@@ -49,15 +55,15 @@ usage:
           cache_write: 63674
           cost: 1.6632
     - kind: orchestrator
-      seconds: 8
+      seconds: 29
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 4
-          output: 23
-          cache_read: 220961
-          cache_write: 17803
-          cost: 0.2554
+          input: 20
+          output: 126
+          cache_read: 814650
+          cache_write: 96014
+          cost: 0.9787
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 40m
@@ -83,8 +89,8 @@ finalized:
 This story remediates [I-0076](../../../design/issues/I-0076-the-golden-path-s-admin-account-in-a-long-lived-namespace-keeps-the-grants-of.md), "The golden path's admin account in a long-lived namespace keeps the grants of its first login, so authstar's acme accounts held none and billing and analytics steps failed". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0076 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0076 is closed with `flai issue close I-0076 --reason` saying what fixed it
+- [x] The cause I-0076 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0076 is closed with `flai issue close I-0076 --reason` saying what fixed it
 
 ## Tasks
 - T-0368 The golden path grants its admin what the accepted first-admin invite holds and the account lacks, after step 2's login

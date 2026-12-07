@@ -3,11 +3,14 @@ id: S-0097
 type: story
 nature: remediation
 title: tower's slow-request-log spec judges its fast case on the wall clock, so host load can make a /fast request slow
-status: backlog
+status: ready
 owner: alex
 created: 2026-12-07T01:31:35Z
-updated: 2026-12-07T22:15:29Z
-transitions: []
+updated: 2026-12-07T22:15:41Z
+transitions:
+  - to: ready
+    at: 2026-12-07T22:15:41Z
+    by: bytepunx
 tags: [tower, tests]
 topics: [testing]
 touches: [tower/spec/behavior/slow-request-log.spec.ts]

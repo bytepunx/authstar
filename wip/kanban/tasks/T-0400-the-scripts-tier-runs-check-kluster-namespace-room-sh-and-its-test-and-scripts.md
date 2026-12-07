@@ -3,16 +3,37 @@ id: T-0400
 type: task
 nature: improvement
 title: The scripts tier runs check-kluster-namespace-room.sh and its test, and scripts/README.md lists them
-status: backlog
+status: done
 parent: S-0092
 owner: bytepunx
 created: 2026-12-06T07:25:34Z
-updated: 2026-12-06T07:25:53Z
-transitions: []
+updated: 2026-12-07T22:18:19Z
+transitions:
+  - to: ready
+    at: 2026-12-07T22:17:01Z
+    by: agent-S-0092
+  - to: in-progress
+    at: 2026-12-07T22:17:01Z
+    by: agent-S-0092
+  - to: done
+    at: 2026-12-07T22:18:19Z
+    by: agent-S-0092
 stream: S-0092
 tags: [kluster, scripts, testing]
 touches: [scripts/test.sh, scripts/README.md, system-flow.yaml]
 after: [T-0398]
+usage:
+  source: log
+  seconds: 78
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 13
+      output: 2110
+      cache_read: 969793
+      cache_write: 15471
+      cost: 0.3534
 ---
 # T-0400 The scripts tier runs check-kluster-namespace-room.sh and its test, and scripts/README.md lists them
 

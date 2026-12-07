@@ -3,16 +3,37 @@ id: T-0402
 type: task
 nature: improvement
 title: integration/README.md states that the in-progress limit stays at most kluster.agent_namespaces, and the check that holds it
-status: backlog
+status: done
 parent: S-0092
 owner: bytepunx
 created: 2026-12-06T07:25:42Z
-updated: 2026-12-06T07:25:49Z
-transitions: []
+updated: 2026-12-07T22:18:23Z
+transitions:
+  - to: ready
+    at: 2026-12-07T22:17:01Z
+    by: agent-S-0092
+  - to: in-progress
+    at: 2026-12-07T22:17:01Z
+    by: agent-S-0092
+  - to: done
+    at: 2026-12-07T22:18:23Z
+    by: agent-S-0092
 stream: S-0092
 tags: [kluster, docs]
 touches: [integration/README.md]
 after: [T-0398]
+usage:
+  source: log
+  seconds: 82
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 17
+      output: 2776
+      cache_read: 1275956
+      cache_write: 20355
+      cost: 0.465
 ---
 # T-0402 integration/README.md states that the in-progress limit stays at most kluster.agent_namespaces, and the check that holds it
 

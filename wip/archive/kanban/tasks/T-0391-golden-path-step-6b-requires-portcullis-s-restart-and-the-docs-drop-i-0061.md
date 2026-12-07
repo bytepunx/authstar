@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 51
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 12
-      output: 89
-      cache_read: 669032
-      cache_write: 8652
-      cost: 0.2717
+      output: 1301
+      cache_read: 668954
+      cache_write: 8730
+      cost: 0.2297
 ---
 # T-0391 Golden-path step 6b requires portcullis's restart and the docs drop I-0061
 

@@ -3,16 +3,37 @@ id: T-0406
 type: task
 nature: improvement
 title: Close I-0049 with the reason that the in-progress limit now stays within the namespace limit, after the story's namespace deploys
-status: backlog
+status: done
 parent: S-0092
 owner: bytepunx
 created: 2026-12-06T07:26:00Z
-updated: 2026-12-06T07:26:00Z
-transitions: []
+updated: 2026-12-07T22:23:29Z
+transitions:
+  - to: ready
+    at: 2026-12-07T22:18:51Z
+    by: agent-S-0092
+  - to: in-progress
+    at: 2026-12-07T22:18:51Z
+    by: agent-S-0092
+  - to: done
+    at: 2026-12-07T22:23:29Z
+    by: agent-S-0092
 stream: S-0092
 tags: [kluster, issues]
 touches: [design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md]
 after: [T-0400, T-0402]
+usage:
+  source: log
+  seconds: 278
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 81
+      output: 12982
+      cache_read: 5967834
+      cache_write: 95205
+      cost: 2.1749
 ---
 # T-0406 Close I-0049 with the reason that the in-progress limit now stays within the namespace limit, after the story's namespace deploys
 

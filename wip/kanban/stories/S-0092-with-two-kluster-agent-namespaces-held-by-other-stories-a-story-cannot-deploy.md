@@ -3,10 +3,10 @@ id: S-0092
 type: story
 nature: improvement
 title: With two kluster agent namespaces held by other stories, a story cannot deploy before review
-status: in-progress
+status: review
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-07T22:15:27Z
+updated: 2026-12-07T22:29:12Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:49Z
@@ -14,18 +14,33 @@ transitions:
   - to: in-progress
     at: 2026-12-07T22:15:27Z
     by: agent-S-0092
-tags: []
+  - to: review
+    at: 2026-12-07T22:29:12Z
+    by: agent-S-0092
+tags: [integration]
 topics: [kluster, workflow, testing]
-touches: [scripts/check-kluster-namespace-room.sh, scripts/check-kluster-namespace-room.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, integration/README.md, design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md]
+touches: [scripts/check-kluster-namespace-room.sh, scripts/check-kluster-namespace-room.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, integration/README.md, design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, design/issues/I-0082-clients-rust-cargo-lock-still-pins-signet-client-0-6-0-after-s-0083-moved.md, design/issues/summary.md, clients/rust/Cargo.lock]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 834
+  priced_by: harness
+  turns:
+    - day: 2026-12-07
+      ceremony: 3
+      hand_edits: 3
+      work: 67
+  models:
+    - model: claude-opus-5-5
+      input: 194
+      output: 30923
+      cache_read: 14215161
+      cache_write: 226776
+      cost: 5.1805
   strategic:
     - kind: planner
       seconds: 35
@@ -72,14 +87,15 @@ finalized:
 This story remediates [I-0049](../../../design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md), "With two kluster agent namespaces held by other stories, a story cannot deploy before review". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0049 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0049 is closed with `flai issue close I-0049 --reason` saying what fixed it
+- [x] The cause I-0049 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0049 is closed with `flai issue close I-0049 --reason` saying what fixed it
 
 ## Tasks
 - T-0398 check-kluster-namespace-room.sh fails when the board's in-progress limit exceeds kluster.agent_namespaces, with a test reproducing I-0049
 - T-0400 The scripts tier runs check-kluster-namespace-room.sh and its test, and scripts/README.md lists them
 - T-0402 integration/README.md states that the in-progress limit stays at most kluster.agent_namespaces, and the check that holds it
 - T-0406 Close I-0049 with the reason that the in-progress limit now stays within the namespace limit, after the story's namespace deploys
+- T-0434 clients/rust/Cargo.lock takes signet-client 0.7.2, as portcullis's authstar-config asks since S-0083 (I-0082)
 
 ## Notes
 
@@ -107,3 +123,15 @@ Figures:
 
 - Forecast 45m, up from flai's 17m. flai's figure is 107 s per unit of size over 13 done improvement stories, times size 9. The close-out (S-0080's took 6m45s) and the namespace deploy D-0057 requires before acceptance take about as long whatever the size, so they are added. The delivery moves by the same 28m.
 - Cost of delay 60 USD a week, as `flai cod S-0092` works it out from the operator's input: 24m lost per 168h cycle at 150 USD an hour. It stands, though no refusal has occurred since 2026-11-29: it is what each week costs once the in-progress limit is raised past the namespace limit again, which the check is there to stop.
+
+### Live check
+
+T-0406 asked for s-0092's deploy with `kluster_deploy` at 2026-12-07T22:18:53Z while S-0090 was in progress and held s-0090. It was queued, not refused, and job S-0092-deploy-20261207T221853Z passed at d585e992 at 22:23:00Z. `flai kluster deployments` printed under its table:
+
+```text
+story namespaces live: 2 of 2, kluster.agent_namespaces (S-0090, S-0092); last refused: S-0063's deploy, asked by agent-S-0063 at 2026-11-28T22:55:36Z
+```
+
+`flai kluster deployments --json --with-limit` keeps 10 refusals, the latest at 2026-11-28T22:55:36Z: none since the in-progress limit went from 4 to 2.
+
+T-0434 is outside the plan: `scripts/install.sh` in the worktree rewrote `clients/rust/Cargo.lock`, stale on main since S-0083, so the story commits the regenerated lock and closes I-0082, which it recorded. S-0090 commits the same two lines (MS-0173).

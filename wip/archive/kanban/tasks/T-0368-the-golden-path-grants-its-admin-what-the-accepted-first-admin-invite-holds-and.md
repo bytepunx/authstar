@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 189
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 50
-      output: 341
-      cache_read: 3264512
-      cache_write: 69408
-      cost: 1.3033
+      input: 41
+      output: 5545
+      cache_read: 3339263
+      cache_write: 35050
+      cost: 1.0306
 ---
 # T-0368 The golden path grants its admin what the accepted first-admin invite holds and the account lacks, after step 2's login
 

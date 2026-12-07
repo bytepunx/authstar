@@ -24,16 +24,16 @@ touches: [design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-a
 after: [T-0391]
 usage:
   source: log
-  seconds: 1611
+  seconds: 1612
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 92
-      output: 1410
-      cache_read: 5920283
-      cache_write: 20936
-      cost: 2.3826
+      input: 103
+      output: 11401
+      cache_read: 5864672
+      cache_write: 76536
+      cost: 2.0137
 ---
 
 # T-0430 Deploy and check s-0083 to show portcullis restarting under the lock, then close I-0061 and I-0078

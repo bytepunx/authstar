@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 8
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 8
-      output: 38
-      cache_read: 460728
-      cache_write: 4552
-      cost: 0.1819
+      input: 6
+      output: 774
+      cache_read: 466027
+      cache_write: 4892
+      cost: 0.1438
 ---
 # T-0371 Close I-0076, naming the golden path's grant top-up and its test
 

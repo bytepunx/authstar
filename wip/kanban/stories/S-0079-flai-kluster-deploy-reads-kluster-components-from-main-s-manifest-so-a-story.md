@@ -3,14 +3,17 @@ id: S-0079
 type: story
 nature: remediation
 title: flai kluster deploy reads kluster.components from main's manifest, so a story that adds a component cannot build or load it before acceptance
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-05T19:35:55Z
-updated: 2026-12-07T22:15:29Z
+updated: 2026-12-07T22:28:22Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:40Z
     by: alex
+  - to: in-progress
+    at: 2026-12-07T22:28:22Z
+    by: agent-S-0079
 tags: [kluster]
 topics: [kluster, issues]
 touches: [design/issues/I-0072-flai-kluster-deploy-reads-kluster-components-from-main-s-manifest-so-a-story.md, design/issues/summary.md, scripts/kluster-deploy.sh, scripts/kluster-deploy.test.sh, scripts/README.md, integration/README.md]

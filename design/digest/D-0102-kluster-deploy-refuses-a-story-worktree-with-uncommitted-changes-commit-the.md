@@ -2,7 +2,7 @@
 id: D-0102
 title: "kluster_deploy refuses a story worktree with uncommitted changes: commit the task's work and close it before the deploy, so a live run is a task of its own after the tasks it deploys"
 kind: decision
-sources: [S-0058, T-0249, T-0275, S-0029, T-0169, S-0071, T-0310, T-0312, S-0076, T-0351]
+sources: [S-0058, T-0249, T-0275, S-0029, T-0169, S-0071, T-0310, T-0312, S-0076, T-0351, S-0083, T-0391, T-0430]
 topics: [kluster, workflow, integration, planning, all]
 paths: [integration/README.md]
 date: 2026-11-28
@@ -26,4 +26,6 @@ S-0071 did the same for T-0310's deploy script and T-0312's docs: "T-0310's scri
 
 S-0076 did the same for T-0351: "`keep/TESTING.md` was committed with a plain git commit before T-0351 closed, because the kluster deploy refuses a worktree with uncommitted changes."
 
-Source: S-0058 (`wip/archive/agents/S-0058.md` § Decisions), T-0249, T-0275; S-0029 (`wip/archive/agents/S-0029.md` § Decisions), T-0169; S-0071 (`wip/archive/agents/S-0071.md` § Decisions), T-0310, T-0312; S-0076 (`wip/archive/agents/S-0076.md` § Decisions), T-0351.
+S-0083 split its last task the same way: "Split T-0391: closing I-0061 needs the live deploy and checks, which need T-0391's commit first. T-0391 keeps the golden-path and docs change; new T-0430 (after T-0391) deploys, checks, and closes I-0061 and I-0078." So closing an issue whose fix is proven live belongs in the live-run task too.
+
+Source: S-0058 (`wip/archive/agents/S-0058.md` § Decisions), T-0249, T-0275; S-0029 (`wip/archive/agents/S-0029.md` § Decisions), T-0169; S-0071 (`wip/archive/agents/S-0071.md` § Decisions), T-0310, T-0312; S-0076 (`wip/archive/agents/S-0076.md` § Decisions), T-0351; S-0083 (`wip/archive/agents/S-0083.md` § Decisions), T-0391, T-0430.

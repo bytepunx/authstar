@@ -1,19 +1,19 @@
 ---
 title: Active streams
-updated: 2026-12-07T22:15:29Z
+updated: 2026-12-07T22:30:07Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
-| [S-0090](S-0090.md) | The golden path's admin account in a long-lived namespace keeps the grants of its first login, so authstar's acme accounts held none and billing and analytics steps failed | in-progress | agent-S-0090 | 2026-12-07T22:00:07Z |
-| [S-0092](S-0092.md) | With two kluster agent namespaces held by other stories, a story cannot deploy before review | in-progress | agent-S-0092 | 2026-12-07T22:15:27Z |
+| [S-0079](S-0079.md) | flai kluster deploy reads kluster.components from main's manifest, so a story that adds a component cannot build or load it before acceptance | in-progress | agent-S-0079 | 2026-12-07T22:28:49Z |
+| [S-0092](S-0092.md) | With two kluster agent namespaces held by other stories, a story cannot deploy before review | review | agent-S-0092 | 2026-12-07T22:29:12Z |
 
 ## Strategic agents
 
 | Agent | Activities | Cost | Seconds | Last run |
 |-------|------------|------|---------|----------|
-| [planner](planner.md) | 76 | 206.7537 USD | 125793 | 2026-12-07T10:30:04Z |
-| [orchestrator](orchestrator.md) | 946 | 298.3978 USD | 17638 | 2026-12-07T21:50:24Z |
-| [curator](curator.md) | 72 | 95.7268 USD | 11418 | 2026-12-07T21:50:52Z |
+| [planner](planner.md) | 77 | 208.7609 USD | 125925 | 2026-12-07T22:18:09Z |
+| [orchestrator](orchestrator.md) | 954 | 301.3617 USD | 17764 | 2026-12-07T22:29:25Z |
+| [curator](curator.md) | 73 | 96.9574 USD | 11534 | 2026-12-07T22:17:29Z |

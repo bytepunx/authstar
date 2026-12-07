@@ -3,11 +3,14 @@ id: S-0101
 type: story
 nature: remediation
 title: Keep crashes on an unhandled pg 'error' event, and its first request after a signet restart hangs on Postgres, so golden-path step 4c's plan mapping gets 500
-status: backlog
+status: ready
 owner: alex
 created: 2026-12-07T04:40:05Z
-updated: 2026-12-07T22:15:29Z
-transitions: []
+updated: 2026-12-07T22:15:49Z
+transitions:
+  - to: ready
+    at: 2026-12-07T22:15:49Z
+    by: bytepunx
 tags: []
 topics: [keep, postgres, node]
 touches: [keep/src/lib/pg-pool.ts, keep/spec/behavior/pg-pool.spec.ts, keep/package.json, keep/package-lock.json, keep/src/server.ts, keep/src/sync-pricing.ts, keep/src/report-tenant-scope.ts, keep/spec/integration/pg-connection-loss.integration.spec.ts, keep/TESTING.md, design/tech/tech-stack.md, design/issues/I-0079-keep-crashes-on-an-unhandled-pg-error-event-and-its-first-request-after-a.md, design/issues/summary.md]

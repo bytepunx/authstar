@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 110
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 28
-      output: 197
-      cache_read: 1573664
-      cache_write: 32999
-      cost: 0.6281
+      input: 20
+      output: 2672
+      cache_read: 1609242
+      cache_write: 16891
+      cost: 0.4966
 ---
 # T-0370 A test reproduces I-0076 without a cluster: an account holding none of an accepted invite's grants gets each one, and no other case grants anything
 
