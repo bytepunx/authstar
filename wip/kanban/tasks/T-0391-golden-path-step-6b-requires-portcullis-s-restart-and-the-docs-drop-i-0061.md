@@ -2,19 +2,40 @@
 id: T-0391
 type: task
 nature: remediation
-title: Golden-path step 6b requires portcullis's restart, the docs drop I-0061, and I-0061 is closed
-status: backlog
+title: Golden-path step 6b requires portcullis's restart and the docs drop I-0061
+status: done
 parent: S-0083
 owner: bytepunx
 created: 2026-12-05T20:15:38Z
-updated: 2026-12-05T20:15:38Z
-transitions: []
+updated: 2026-12-07T21:35:23Z
+transitions:
+  - to: ready
+    at: 2026-12-07T21:34:31Z
+    by: agent-S-0083
+  - to: in-progress
+    at: 2026-12-07T21:34:32Z
+    by: agent-S-0083
+  - to: done
+    at: 2026-12-07T21:35:23Z
+    by: agent-S-0083
 stream: S-0083
 tags: [integration, portcullis]
-touches: [integration/scripts/scenario-golden-path.sh, integration/README.md, docs/operators/install.md, design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md, design/issues/summary.md]
+touches: [integration/scripts/scenario-golden-path.sh, integration/README.md, docs/operators/install.md]
 after: [T-0390]
+usage:
+  source: log
+  seconds: 51
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 12
+      output: 89
+      cache_read: 669032
+      cache_write: 8652
+      cost: 0.2717
 ---
-# T-0391 Golden-path step 6b requires portcullis's restart, the docs drop I-0061, and I-0061 is closed
+# T-0391 Golden-path step 6b requires portcullis's restart and the docs drop I-0061
 
 ## Work
 

@@ -3,16 +3,37 @@ id: T-0390
 type: task
 nature: remediation
 title: Fix I-0061's cause so portcullis restarts after tower's identity-hash rotation
-status: backlog
+status: done
 parent: S-0083
 owner: bytepunx
 created: 2026-12-05T20:15:30Z
-updated: 2026-12-05T20:15:30Z
-transitions: []
+updated: 2026-12-07T21:34:27Z
+transitions:
+  - to: ready
+    at: 2026-12-07T21:30:20Z
+    by: agent-S-0083
+  - to: in-progress
+    at: 2026-12-07T21:30:20Z
+    by: agent-S-0083
+  - to: done
+    at: 2026-12-07T21:34:27Z
+    by: agent-S-0083
 stream: S-0083
 tags: [portcullis, signet]
-touches: [portcullis/crates/authstar-config/src/client.rs, portcullis/crates/authstar-proxy/src/main.rs]
+touches: [portcullis/crates/authstar-config/src/client.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/crates/authstar-config/Cargo.toml, portcullis/Cargo.lock, portcullis/TESTING.md, design/tech/tech-stack.md]
 after: [T-0389]
+usage:
+  source: log
+  seconds: 247
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 28
+      output: 275
+      cache_read: 1307799
+      cache_write: 15835
+      cost: 0.5308
 ---
 # T-0390 Fix I-0061's cause so portcullis restarts after tower's identity-hash rotation
 

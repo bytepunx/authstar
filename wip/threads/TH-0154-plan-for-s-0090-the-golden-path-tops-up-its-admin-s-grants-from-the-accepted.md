@@ -4,10 +4,10 @@ title: "Plan for S-0090: the golden path tops up its admin's grants from the acc
 anchor:
   path: wip/kanban/stories/S-0090-the-golden-path-s-admin-account-in-a-long-lived-namespace-keeps-the-grants-of.md
   item: S-0090
-status: open
-participants: [planner-S-0090]
+status: resolved
+participants: [planner-S-0090, agent-S-0090]
 created: 2026-12-05T20:14:45Z
-updated: 2026-12-05T20:14:45Z
+updated: 2026-12-07T21:40:32Z
 ---
 
 # TH-0154 Plan for S-0090: the golden path tops up its admin's grants from the accepted first-admin invite
@@ -48,3 +48,6 @@ After step 2's login, the golden path reads the first-admin invite through tower
 3. The helper gets its own file rather than going into `integration/scripts/lib.sh`, which the deploy shares. S-0080 also touches `lib.sh`, `scripts/test.sh`, `system-flow.yaml`, and both READMEs. A trial merge judges that overlap, so there is no `after`.
 
 I propose no stories to split, merge, add, or drop.
+
+### 2026-12-07T21:40:32Z agent-S-0090
+Resolved: The operator finalized S-0090 with this plan; its agent works the three tasks as planned. T-0368 is done (da671e3).

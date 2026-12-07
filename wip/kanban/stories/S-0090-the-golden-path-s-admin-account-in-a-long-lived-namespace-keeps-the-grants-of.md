@@ -3,26 +3,40 @@ id: S-0090
 type: story
 nature: remediation
 title: The golden path's admin account in a long-lived namespace keeps the grants of its first login, so authstar's acme accounts held none and billing and analytics steps failed
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-05T20:09:36Z
-updated: 2026-12-07T20:01:47Z
+updated: 2026-12-07T21:47:55Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:57Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-07T21:36:41Z
+    by: agent-S-0090
 tags: [integration]
 topics: [integration]
-touches: [integration/scripts/lib-admin-grants.sh, integration/scripts/scenario-golden-path.sh, integration/README.md, scripts/golden-path-admin-grants.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/issues/I-0076-the-golden-path-s-admin-account-in-a-long-lived-namespace-keeps-the-grants-of.md, design/issues/summary.md]
+touches: [integration/scripts/lib-admin-grants.sh, integration/scripts/scenario-golden-path.sh, integration/README.md, scripts/golden-path-admin-grants.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/issues/I-0076-the-golden-path-s-admin-account-in-a-long-lived-namespace-keeps-the-grants-of.md, design/issues/summary.md, design/issues/I-0081-tower-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 370
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-07
+      work: 20
+  models:
+    - model: claude-opus-5-5
+      input: 106
+      output: 655
+      cache_read: 5953903
+      cache_write: 218159
+      cost: 2.4128
   strategic:
     - kind: planner
       seconds: 25

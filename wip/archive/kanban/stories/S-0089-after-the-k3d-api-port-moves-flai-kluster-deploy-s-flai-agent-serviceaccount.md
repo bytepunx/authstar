@@ -3,10 +3,10 @@ id: S-0089
 type: story
 nature: remediation
 title: After the k3d API port moves, flai kluster deploy's flai-agent ServiceAccount step uses the stale kept kubeconfig and fails a deploy that passed
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-05T20:09:35Z
-updated: 2026-12-07T19:57:53Z
+updated: 2026-12-07T21:49:13Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:40Z
@@ -14,6 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-12-07T19:55:02Z
     by: agent-S-0089
+  - to: review
+    at: 2026-12-07T21:36:35Z
+    by: agent-S-0089
+  - to: done
+    at: 2026-12-07T21:49:13Z
+    by: bytepunx
 tags: [kluster, shell, scripts]
 topics: [kluster, tooling, issues]
 touches: [scripts/lib-kluster.sh, scripts/test-kluster-kubeconfig.sh, integration/README.md, scripts/README.md, design/issues/I-0074-after-the-k3d-api-port-moves-flai-kluster-deploy-s-flai-agent-serviceaccount.md, design/issues/summary.md]
@@ -23,9 +29,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1646
+  priced_by: harness
+  turns:
+    - day: 2026-12-07
+      ceremony: 5
+      work: 79
+  models:
+    - model: claude-opus-5-5
+      input: 178
+      output: 25808
+      cache_read: 14197720
+      cache_write: 375083
+      cost: 6.3571
   strategic:
     - kind: planner
       seconds: 52
@@ -38,15 +55,15 @@ usage:
           cache_write: 8916
           cost: 0.1855
     - kind: orchestrator
-      seconds: 72
+      seconds: 95
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 46
-          output: 319
-          cache_read: 1598109
-          cache_write: 246228
-          cost: 1.9738
+          input: 62
+          output: 405
+          cache_read: 2148792
+          cache_write: 315861
+          cost: 2.6416
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 40m

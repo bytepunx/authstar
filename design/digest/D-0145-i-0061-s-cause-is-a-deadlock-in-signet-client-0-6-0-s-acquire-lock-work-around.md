@@ -34,4 +34,12 @@ please create a remediation story in signet's project and report the story back 
 
 Until that release, portcullis begins no restart under signet's lock. S-0084 (ADR-0121) gave portcullis a restart supervisor but could not show its restart live for this reason; its narrative's Decisions: "portcullis's restart could not be shown live: its signet client never acquires the restart lock (I-0061, I-0078; S-0083 blocked on a signet release)."
 
+The operator, bytepunx, answered TH-0167 again at 2026-12-07T21:28:39Z.
+
+The answer:
+
+```text
+check now
+```
+
 Source: TH-0167; S-0084 (`wip/archive/agents/S-0084.md` § Decisions).

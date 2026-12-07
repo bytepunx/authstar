@@ -3,16 +3,37 @@ id: T-0370
 type: task
 nature: remediation
 title: "A test reproduces I-0076 without a cluster: an account holding none of an accepted invite's grants gets each one, and no other case grants anything"
-status: backlog
+status: done
 parent: S-0090
 owner: bytepunx
 created: 2026-12-05T20:13:43Z
-updated: 2026-12-05T20:13:43Z
-transitions: []
+updated: 2026-12-07T21:42:20Z
+transitions:
+  - to: ready
+    at: 2026-12-07T21:40:29Z
+    by: agent-S-0090
+  - to: in-progress
+    at: 2026-12-07T21:40:30Z
+    by: agent-S-0090
+  - to: done
+    at: 2026-12-07T21:42:20Z
+    by: agent-S-0090
 stream: S-0090
 tags: [integration]
 touches: [scripts/golden-path-admin-grants.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md]
 after: [T-0368]
+usage:
+  source: log
+  seconds: 110
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 28
+      output: 197
+      cache_read: 1573664
+      cache_write: 32999
+      cost: 0.6281
 ---
 # T-0370 A test reproduces I-0076 without a cluster: an account holding none of an accepted invite's grants gets each one, and no other case grants anything
 

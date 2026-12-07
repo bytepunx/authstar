@@ -2,7 +2,7 @@
 id: D-0057
 title: With the kluster host action on, a story is accepted only once its namespace was deployed and its checks passed at its branch head, even when it changes no service code
 kind: decision
-sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059, S-0061, S-0086]
+sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059, S-0061, S-0086, S-0087]
 topics: [kluster, workflow, review, all]
 paths: [system-flow.yaml, integration/scripts/scenario-golden-path.sh]
 date: 2026-11-15
@@ -38,4 +38,6 @@ S-0061 (accepted 2026-11-29) met the rule at the close-out: its sync rebased the
 
 S-0086 (accepted 2026-12-07) went the same way. Its narrative's Decisions: "No kluster deploy: the change is one behavior spec and an issue close, with nothing deployed. The close-out's kluster step passed with only a note." flai serve's review deploy checked it all the same: its first checks failed on keep's pg crash (TH-0169, D-0150) and sent it back, and the redeploy at de9e452 passed before the operator accepted it.
 
-Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions), S-0061, S-0086 (`wip/archive/agents/S-0086.md` § Decisions).
+S-0087 (accepted 2026-12-07) left the deploy to review for the same reason, and for the scarce agent namespaces. Its narrative's Decisions: "Did not deploy S-0087 to its kluster namespace before review: the branch changes only herald's spec files, TESTING.md and issue files, so no deployed image changes. A deploy would hold one of the scarce agent namespaces (I-0049) without checking anything either criterion depends on." flai serve deployed `s-0087` at 3676d10 and its checks passed at 2026-12-07T19:58Z, before the operator accepted it at 20:01Z.
+
+Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions), S-0061, S-0086 (`wip/archive/agents/S-0086.md` § Decisions), S-0087 (`wip/archive/agents/S-0087.md` § Decisions).

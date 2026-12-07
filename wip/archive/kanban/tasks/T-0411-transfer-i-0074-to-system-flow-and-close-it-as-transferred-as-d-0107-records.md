@@ -23,9 +23,17 @@ tags: [kluster, issues]
 touches: [design/issues/I-0074-after-the-k3d-api-port-moves-flai-kluster-deploy-s-flai-agent-serviceaccount.md, design/issues/summary.md]
 after: [T-0410]
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 59
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 18
+      output: 2546
+      cache_read: 1400870
+      cache_write: 37009
+      cost: 0.6272
   strategic:
     - kind: orchestrator
       seconds: 5

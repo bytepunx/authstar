@@ -22,9 +22,17 @@ stream: S-0089
 tags: [kluster, shell, scripts]
 touches: [scripts/lib-kluster.sh, scripts/test-kluster-kubeconfig.sh, scripts/README.md, integration/README.md]
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 67
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 19
+      output: 2788
+      cache_read: 1533790
+      cache_write: 40520
+      cost: 0.6868
   strategic:
     - kind: orchestrator
       seconds: 5

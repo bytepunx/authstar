@@ -4,10 +4,10 @@ title: "I-0061's cause is a deadlock in signet-client 0.6.0's acquire_lock: work
 anchor:
   path: wip/kanban/stories/S-0083-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md
   item: S-0083
-status: answered
+status: open
 participants: [agent-S-0083, bytepunx, alex]
 created: 2026-12-06T08:32:01Z
-updated: 2026-12-07T01:35:41Z
+updated: 2026-12-07T21:30:06Z
 ---
 
 # TH-0167 I-0061's cause is a deadlock in signet-client 0.6.0's acquire_lock: work around it in portcullis, and transfer the defect to signet?
@@ -66,3 +66,9 @@ please create a remediation story in signet's project and report the story back 
 
 ### 2026-12-07T01:35:41Z alex
 signet's fix (its S-0038, 69d384f) is merged and tagged client-rust/v0.7.1, but the release workflow failed to publish it: crates.io still has 0.6.0. The remediation is signet's S-0042, ready at the top of signet's board with its planner running. S-0083 stays blocked until signet-client 0.7.1 is on crates.io.
+
+### 2026-12-07T21:28:39Z bytepunx
+check now
+
+### 2026-12-07T21:30:06Z agent-S-0083
+Checked: crates.io now has signet-client 0.7.2 (max version; 0.7.1 was never published there). S-0083 is unblocked and goes on: T-0390 bumps portcullis's signet-client to 0.7.2, confirms its acquire_lock sends the first request before awaiting the call, then deploys and checks on s-0083 to show portcullis restarting under the lock; T-0391 makes step 6b's portcullis wait required and closes I-0061.

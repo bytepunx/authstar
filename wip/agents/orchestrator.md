@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 295.3839
-accrued_seconds: 17452
-tasks_completed: 936
-last_run: 2026-12-07T19:58:53Z
+accrued_cost: 297.7568
+accrued_seconds: 17602
+tasks_completed: 944
+last_run: 2026-12-07T21:37:46Z
 ---
 
 # Orchestrator activity
@@ -6563,6 +6563,62 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 14
 - Cost: 0.1816 USD, estimated
+
+### 2026-12-07T20:02:45Z
+
+- Summary: Release-due S-0087: took no action. system-flow.yaml has no orchestration block, so publish (and every other permission) is off; did not evaluate or publish. The pack's figures for reference: judgement policy, not met, 17 accepted stories unreleased, 1391.1 USD/week.
+- Items: S-0087
+- Seconds: 24
+- Cost: 0.4361 USD, estimated
+
+### 2026-12-07T20:03:04Z
+
+- Summary: I published nothing for S-0087, because publishing isn't turned on for me.
+- Items: none
+- Seconds: 19
+- Cost: 0.0624 USD, estimated
+
+### 2026-12-07T20:17:50Z
+
+- Summary: Left TH-0179 to the operator: its only entry is a flai serve notice, not a story agent's or planner's, and system-flow.yaml sets no orchestration permissions (answer_threads off). build-web.log shows the cause: the host cannot resolve registry-1.docker.io ("no such host", Docker Desktop has no HTTPS proxy), so pulling node:22-slim failed 3 of 3 attempts; S-0089's deploy failed at build-tower at 20:10:59Z, likely from the same outage.
+- Items: TH-0179
+- Seconds: 20
+- Cost: 0.4311 USD, estimated
+
+### 2026-12-07T20:18:06Z
+
+- Summary: I made no change on TH-0179, and it is still waiting for you. It is a notice from flai serve, and `system-flow.yaml` turns on none of my orchestration permissions, so answering threads is off.
+- Items: none
+- Seconds: 16
+- Cost: 0.1395 USD, estimated
+
+### 2026-12-07T21:30:55Z
+
+- Summary: TH-0167 (S-0083): left alone. system-flow.yaml has no orchestration block, so answer_threads and every other permission is off. The thread's last entry is S-0083's agent reporting that signet-client 0.7.2 is on crates.io and the story is unblocked. It asks nothing, and the agent is already working T-0390.
+- Items: S-0083
+- Seconds: 15
+- Cost: 0.3856 USD, estimated
+
+### 2026-12-07T21:31:13Z
+
+- Summary: I didn't reply on TH-0167 and took no other action. You don't need to do anything on it.
+- Items: none
+- Seconds: 18
+- Cost: 0.1526 USD, estimated
+
+### 2026-12-07T21:37:31Z
+
+- Summary: S-0089 moved to review (head 66a54ff, last verify passed and kluster deploy passed at that head); left in review for the operator: system-flow.yaml has no orchestration block, so accept_reviews and publish are off and no acceptance or release evaluation was made.
+- Items: S-0089
+- Seconds: 23
+- Cost: 0.6678 USD, estimated
+
+### 2026-12-07T21:37:46Z
+
+- Summary: I didn't accept S-0089; it stays in review for you. `system-flow.yaml` has no `orchestration` block, so all my permissions are off, including `accept_reviews` and `publish`.
+- Items: none
+- Seconds: 15
+- Cost: 0.0978 USD, estimated
 
 ## Refusals
 

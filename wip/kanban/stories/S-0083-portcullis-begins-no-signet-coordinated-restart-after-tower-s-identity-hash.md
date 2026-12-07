@@ -6,7 +6,7 @@ title: Portcullis begins no signet-coordinated restart after tower's identity-ha
 status: in-progress
 owner: bytepunx
 created: 2026-12-05T20:09:33Z
-updated: 2026-12-06T08:39:58Z
+updated: 2026-12-07T21:35:20Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:44Z
@@ -19,10 +19,11 @@ blocked:
     until: 2026-12-06T08:39:08Z
     reason: awaiting the operator on TH-0167
   - from: 2026-12-06T08:39:58Z
+    until: 2026-12-07T21:29:46Z
     reason: "waiting for a signet client-rust release that fixes acquire_lock's deadlock (I-0078); the operator chose to fix it in signet first (TH-0167)"
 tags: [portcullis, signet]
 topics: [signet, restart]
-touches: [portcullis/crates/authstar-config/src/client.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/README.md, docs/operators/install.md, design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md, design/issues/summary.md, design/issues/I-0078-signet-client-0-6-0-s-acquire-lock-deadlocks-against-signet-it-awaits-the.md]
+touches: [portcullis/crates/authstar-config/src/client.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/README.md, docs/operators/install.md, design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md, design/issues/summary.md, design/issues/I-0078-signet-client-0-6-0-s-acquire-lock-deadlocks-against-signet-it-awaits-the.md, design/tech/tech-stack.md, portcullis/Cargo.lock, portcullis/crates/authstar-config/Cargo.toml]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -30,30 +31,34 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 2255
-  priced_by: harness
+  seconds: 2589
+  estimated: true
+  priced_by: estimate
   turns:
     - day: 2026-12-06
       ceremony: 1
       work: 71
+    - day: 2026-12-07
+      ceremony: 3
+      work: 29
   models:
     - model: claude-opus-5-5
-      input: 176
-      output: 49861
-      cache_read: 13397487
-      cache_write: 233912
-      cost: 5.4853
+      input: 244
+      output: 50423
+      cache_read: 16195579
+      cache_write: 335953
+      cost: 6.6483
   strategic:
     - kind: orchestrator
-      seconds: 70
+      seconds: 85
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 39
-          output: 279
-          cache_read: 1181122
-          cache_write: 199037
-          cost: 1.4761
+          input: 49
+          output: 365
+          cache_read: 1454599
+          cache_write: 284107
+          cost: 1.8617
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m
@@ -86,7 +91,8 @@ This story remediates [I-0061](../../../design/issues/I-0061-portcullis-begins-n
 - T-0388 Portcullis logs signet's bundle-change notice apart from taking the restart lock
 - T-0389 Reproduce I-0061 live on the story's namespace and record its cause in portcullis/TESTING.md
 - T-0390 Fix I-0061's cause so portcullis restarts after tower's identity-hash rotation
-- T-0391 Golden-path step 6b requires portcullis's restart, the docs drop I-0061, and I-0061 is closed
+- T-0391 Golden-path step 6b requires portcullis's restart and the docs drop I-0061
+- T-0430 Deploy and check s-0083 to show portcullis restarting under the lock, then close I-0061 and I-0078
 
 ## Notes
 
