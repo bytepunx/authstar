@@ -1,9 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { RabbitMQContainer, type StartedRabbitMQContainer } from '@testcontainers/rabbitmq'
+import type { StartedRabbitMQContainer } from '@testcontainers/rabbitmq'
 import amqp, { type ChannelModel } from 'amqplib'
 import buildInMemoryConsequent from '../lib/in-memory-consequent.js'
 import { FakeSendAdapter } from '../lib/fake-send-adapter.js'
 import { uniqueSlug } from '../lib/unique.js'
+import { BROKER_HOOK_TIMEOUT_MS, startRabbitMQ } from '../lib/rabbitmq-broker.js'
 import { PayloadKeyring } from '../../src/lib/payload-crypto.js'
 import { UnsubscribeKeyring } from '../../src/lib/unsubscribe-token.js'
 import { buildEncryptedPayload } from '../lib/test-payload.js'
@@ -65,7 +66,7 @@ describe('herald -- real RabbitMQ', () => {
   }
 
   beforeAll(async () => {
-    container = await new RabbitMQContainer('rabbitmq:3.13-management-alpine').start()
+    container = await startRabbitMQ()
     publisherConnection = await amqp.connect(container.getAmqpUrl())
 
     consequent = await buildInMemoryConsequent()
@@ -87,7 +88,7 @@ describe('herald -- real RabbitMQ', () => {
       exchange: EXCHANGE,
       queue: LIFECYCLE_QUEUE,
     })
-  }, 90_000) // RabbitMQ image pull/start can be slow on a cold cache
+  }, BROKER_HOOK_TIMEOUT_MS) // the broker's own startup wait, raised past the package's 30 s (I-0067), plus room for the consumers
 
   afterAll(async () => {
     // Close herald's own consumers (which close their own channel/
