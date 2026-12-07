@@ -6,7 +6,7 @@ title: Keep's permission check does not compare the token's tenant with the rout
 status: ready
 owner: bytepunx
 created: 2026-12-05T23:51:14Z
-updated: 2026-12-07T01:35:05Z
+updated: 2026-12-07T01:36:17Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:51Z
@@ -25,25 +25,31 @@ usage:
   models: []
   strategic:
     - kind: planner
-      seconds: 11
+      seconds: 112
       estimated: true
       models:
+        - model: claude-haiku-5-5
+          input: 2
+          output: 8
+          cache_read: 129361
+          cache_write: 3962
+          cost: 0.0072
         - model: claude-opus-5-5
-          input: 15
-          output: 1880
-          cache_read: 774134
-          cache_write: 11783
-          cost: 0.3968
+          input: 215
+          output: 15988
+          cache_read: 11460363
+          cache_write: 176833
+          cost: 5.6334
     - kind: orchestrator
-      seconds: 16
+      seconds: 23
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 9
-          output: 56
-          cache_read: 352070
-          cache_write: 48775
-          cost: 0.4288
+          input: 14
+          output: 85
+          cache_read: 506007
+          cache_write: 73464
+          cost: 0.6201
 cost_of_delay:
   inputs:
     penalty_per_week: 500
@@ -99,10 +105,10 @@ Touches, and where each came from:
 | `design/stories/keep/007-permission-enforcement-middleware.md` | design | keep's permission middleware spec states the rule |
 | `design/issues/I-0005-…` | criteria | `flai issue close I-0005` writes it |
 
-`keep/src/lib/build-app.ts` and `keep/spec/lib/internal-jwt.ts` co-change with `permissions.ts` but are left out: the verified claims already carry `tenant` (`plan-mappings.ts` reads `claims.tenant`), and the spec helper already takes a `tenant` override. No folder touch.
+`keep/src/lib/build-app.ts` and `keep/spec/lib/internal-jwt.ts` co-change with `permissions.ts` but are left out: the verified claims already carry `tenant` (`plan-mappings.ts` reads `claims.tenant`), and the spec helper already takes a `tenant` override. On the replan, `flai touches suggest` lists nothing more the fix changes: `webhooks.ts`, `trials.ts`, and the usage route read no internal JWT, and herald's and tower's permission designs belong to S-0098. No folder touch.
 
-No `after`: the story reads no other open story's output.
+No `after`: the story reads no other open story's output. S-0098, the operator's follow-up from TH-0166 for herald and tower, may reuse this story's helper. That is S-0098's concern, not an `after` here.
 
-Forecast: flai answered 26m: 107 s per unit of size over 11 done improvement stories on claude-opus-5-5, times size 14 (2 criteria, 12 touches). Adjusted to 40m. The 14m added is for I-0005's second question, whether portcullis forwards `/tenants/B/...` from tenant A's host. Answering it means reading portcullis's routing, which no touch counts. Delivery is flai's 2026-12-06T18:59Z, 15th in the pull order with an in-progress limit of 2, moved by the same 14m to 19:13Z.
+Forecast: flai answers 26m: 111 s per unit of size over 12 done improvement stories on claude-opus-5-5, times size 14 (2 criteria, 12 touches). The 40m adjustment stands. The 14m added is for I-0005's second question, whether portcullis forwards `/tenants/B/...` from tenant A's host. Answering it means reading portcullis's routing, which no touch counts. Delivery is flai's, worked from the 40m: 2026-12-07T09:32Z, 1st in the pull order behind S-0083 and S-0087 in progress, now that the cost of delay has risen.
 
-Cost of delay: value 5.00 USD a week, as `flai cod` worked it out from the operator's one input, `time_lost_per_cycle` 2m (150 USD an hour, one 168h cycle a week). It stands as the inputs give it. The inputs carry no `penalty_per_week` for the exposure I-0005 describes, a cross-tenant `billing:manage` acceptance; that input is the operator's, and the plan's thread asks about it.
+Cost of delay: value 505.00 USD a week, as `flai cod` works it out from the operator's inputs. The operator added `penalty_per_week` 500 USD on TH-0166 for the cross-tenant exposure. `time_lost_per_cycle` 2m at 150 USD an hour over one 168h cycle a week adds 5.00 USD. The value stands as the inputs give it.

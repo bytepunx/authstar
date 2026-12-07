@@ -4,10 +4,10 @@ title: "Plan for S-0094: move the resolver setting out of clients/rust/.cargo, t
 anchor:
   path: wip/kanban/stories/S-0094-a-story-s-agent-cannot-write-or-remove-a-file-under-a-cargo-folder-in-its.md
   item: S-0094
-status: open
-participants: [planner-S-0094]
+status: answered
+participants: [planner-S-0094, alex]
 created: 2026-12-06T07:26:17Z
-updated: 2026-12-06T07:26:17Z
+updated: 2026-12-07T01:32:50Z
 ---
 
 # TH-0165 Plan for S-0094: move the resolver setting out of clients/rust/.cargo, three tasks in three layers
@@ -36,3 +36,6 @@ S-0094 is planned: three tasks in three layers, touches predicted, a forecast of
 - Cost of delay 25 USD a week stands, from your 10m-per-cycle input.
 
 Nothing to split, merge, or drop. No `after` on another story.
+
+### 2026-12-07T01:32:50Z alex
+Plan accepted as written; finalized and moved to ready.

@@ -4,10 +4,10 @@ title: "Plan for S-0093: bound the harness tier's tests in time with scripts/tes
 anchor:
   path: wip/kanban/stories/S-0093-flai-test-has-no-time-limit-so-a-harness-test-that-leaves-a-socket-open-holds.md
   item: S-0093
-status: open
-participants: [planner-S-0093]
+status: answered
+participants: [planner-S-0093, alex]
 created: 2026-12-06T07:25:39Z
-updated: 2026-12-06T07:25:39Z
+updated: 2026-12-07T01:32:49Z
 ---
 
 # TH-0162 Plan for S-0093: bound the harness tier's tests in time with scripts/test-bounded.sh, then close I-0058
@@ -42,3 +42,6 @@ The plan for S-0093 is written. It is three tasks in three layers, one after ano
 - Only the `harness` tier gets the bound, because I-0058's one instance is there. The npm tiers run vitest, which has its own per-test timeout. The cargo tiers have not hung.
 - The default limits are measured by the story's agent in T-0394, at a few times each file's slowest run. They can be overridden through environment variables.
 - The story has no `after`. Its touches are files, with no folder.
+
+### 2026-12-07T01:32:49Z alex
+Plan accepted as written; finalized and moved to ready.

@@ -3,12 +3,18 @@ id: T-0362
 type: task
 nature: research
 title: Reproduce herald's RabbitMQ integration failure and record its error text on I-0067
-status: backlog
+status: in-progress
 parent: S-0087
 owner: bytepunx
 created: 2026-12-05T20:12:49Z
-updated: 2026-12-05T20:12:49Z
-transitions: []
+updated: 2026-12-07T01:32:35Z
+transitions:
+  - to: ready
+    at: 2026-12-07T01:32:35Z
+    by: agent-S-0087
+  - to: in-progress
+    at: 2026-12-07T01:32:35Z
+    by: agent-S-0087
 stream: S-0087
 tags: [herald, testing]
 touches: [design/issues/I-0067-herald-s-rabbitmq-integration-spec-failed-once-at-main-and-passed-six-runs-after.md, design/issues/summary.md]

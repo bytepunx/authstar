@@ -3,14 +3,17 @@ id: S-0087
 type: story
 nature: improvement
 title: Herald's RabbitMQ integration spec failed once at main and passed six runs after
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-05T20:09:34Z
-updated: 2026-12-07T01:32:01Z
+updated: 2026-12-07T01:32:06Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:52Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-07T01:32:06Z
+    by: agent-S-0087
 tags: []
 topics: [testing, integration, herald]
 touches: [herald/spec/integration/rabbitmq.integration.spec.ts, herald/spec/lib/rabbitmq-broker.ts, herald/spec/behavior/rabbitmq-broker.spec.ts, herald/vitest.config.ts, herald/TESTING.md, design/issues/I-0067-herald-s-rabbitmq-integration-spec-failed-once-at-main-and-passed-six-runs-after.md, design/issues/summary.md]
@@ -25,15 +28,15 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 4
+      seconds: 22
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 2
-          output: 17
-          cache_read: 81234
-          cache_write: 17160
-          cost: 0.1051
+          input: 11
+          output: 73
+          cache_read: 387786
+          cache_write: 59081
+          cost: 0.4781
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2m

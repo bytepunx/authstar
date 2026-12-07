@@ -6,15 +6,37 @@ title: Each service's signet bundle-read client is dialed once at startup, so re
 status: backlog
 owner: alex
 created: 2026-12-07T01:31:37Z
-updated: 2026-12-07T01:31:37Z
+updated: 2026-12-07T01:36:28Z
 transitions: []
-tags: []
+tags: [tower, keep, herald, chronicle, signet]
+touches: [tower/src/server.ts, tower/src/lib/signet-restart-client.ts, tower/spec/behavior/signet-restart-client.spec.ts, tower/TESTING.md, keep/src/server.ts, keep/src/lib/signet-restart-client.ts, keep/spec/behavior/signet-restart-client.spec.ts, keep/TESTING.md, herald/src/server.ts, herald/src/lib/signet-restart-client.ts, herald/spec/behavior/signet-restart-client.spec.ts, herald/TESTING.md, chronicle/src/server.ts, chronicle/src/lib/signet-restart-client.ts, chronicle/spec/behavior/signet-restart-client.spec.ts, chronicle/TESTING.md, design/system/overview.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 24
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 17
+          output: 146
+          cache_read: 528751
+          cache_write: 91672
+          cost: 0.6648
 draft: true
+forecast:
+  duration: 50m
+  delivery: 2026-12-07T14:59:00Z
+  basis: "flai forecast gave 36m (111 s per unit of size over 12 done improvement stories, size 19); raised to 50m because the close-out runs four services' behavior tiers and each task first writes a failing spec."
+  by: planner-S-0099
+  at: 2026-12-07T01:36:28Z
 ---
 # S-0099 Each service's signet bundle-read client is dialed once at startup, so restart coordination may fail once its workload SVID expires
 
@@ -27,7 +49,42 @@ S-0091 makes the signet write clients dial per write, because a client holding t
 - [ ] where it does not, the bundle-read client presents a current SVID, and the spec passes
 
 ## Tasks
+- T-0417 Tower's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires
+- T-0418 Keep's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires
+- T-0419 Herald's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires
+- T-0420 Chronicle's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires
+- T-0421 The overview's Service identity row says how each service's signet bundle-read channel gets a current SVID
 
 ## Notes
 
 Raised by the operator on TH-0153 from S-0091's planner's proposed addition.
+
+### Planning
+
+What the code shows, before any spec runs:
+
+- `@bytepunx/signet-client` 0.9.0, in every Node service, fetches one SVID per `dialWorkload` and builds static gRPC SSL credentials from it. Its own comment says there is no background rotation (`dist/workload.js`). `waitForRestart` reopens its `watchServiceBundle` stream on the same client after any error, with backoff up to 30 s, and swallows the error (`dist/restart.js`, `runWatchLoop`). So once the SVID expires, a reconnect presents an expired certificate, and the wait never sees a bundle change. This is inferred from the code; the specs confirm it.
+- Tower, keep, herald, and chronicle hold the startup client for `waitForRestart` in `server.ts`. They are in scope.
+- Portcullis is out of scope for the fix. The Rust `signet-client` 0.6.0's `dial_workload` backs its channel with a `spiffe::X509Source` that rotates the SVID in the background.
+- Web, steward, and lookout close their dial after the startup fetch. The short-lived scripts (`keep/src/sync-pricing.ts`, `keep/src/report-tenant-scope.ts`, `herald/src/purge-retention.ts`) dial per run and do not poll. Neither group is affected.
+
+Proposed fix: a per-service `src/lib/signet-restart-client.ts` gives `waitForRestart` a client whose watch and lock streams each dial afresh, so that each stream presents a current SVID. The per-service copy follows the existing `restart-on-bundle-change.ts` and `restart-supervisor.ts` pattern. A fix inside `@bytepunx/signet-client` would be the cleaner place, but it is outside this repository.
+
+Tasks: T-0417 (tower), T-0418 (keep), T-0419 (herald), and T-0420 (chronicle) form layer 1. They share no file. T-0421 (the overview) is layer 2, after all four, because it documents their change.
+
+Touches, all files, no folder:
+
+| Touch | Source | Why |
+|-------|--------|-----|
+| `{tower,keep,herald,chronicle}/src/server.ts` | design (goal, TH-0153) | Where each dials once and calls `waitForRestart` |
+| `{tower,keep,herald,chronicle}/src/lib/signet-restart-client.ts` | layout | The new per-service module, beside `restart-on-bundle-change.ts` |
+| `{tower,keep,herald,chronicle}/spec/behavior/signet-restart-client.spec.ts` | criterion 1 | The spec that shows whether the channel survives expiry; no current spec fakes this dial |
+| `{tower,keep,herald,chronicle}/TESTING.md` | layout | Each service records its signet and SVID findings there |
+| `design/system/overview.md` | design | Its Cross-cutting "Service identity" row |
+
+`flai touches suggest S-0099` listed nothing before touches were written, since the story declared none. With them, its co-change list tops out at each service's `src/lib/build-app.ts` (8–10%) and `package.json` (7%). Both were left out, because the fix adds no route and no dependency. `tower/src/lib/signet-admin.ts` (4%) is S-0091's. No `after`: S-0099 reads no output of S-0091 or of any other story. Both stories touch `{keep,tower,herald}/TESTING.md` and `design/system/overview.md`, which a trial merge judges.
+
+Figures:
+
+- Forecast: 50m, delivery 2026-12-07T14:59:00Z. `flai forecast` gave 36m (111 s per unit of size over 12 done improvement stories on claude-opus-5-5, size 19). Raised by 14m because the close-out runs the behavior tiers of four services, and each task writes a failing spec before its fix. The delivery is flai's, 13th in the pull order, moved by the 14m added.
+- Cost of delay: no value yet. S-0099 has no inputs and no epic, so `flai cod` cannot work one out. The inputs are asked for on TH-0173.

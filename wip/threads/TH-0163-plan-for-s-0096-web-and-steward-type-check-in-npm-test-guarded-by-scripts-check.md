@@ -4,10 +4,10 @@ title: "Plan for S-0096: web and steward type-check in npm test, guarded by scri
 anchor:
   path: wip/kanban/stories/S-0096-no-test-tier-type-checks-web-or-steward-scripts-test-sh-runs-vitest-only-never.md
   item: S-0096
-status: open
-participants: [planner-S-0096]
+status: answered
+participants: [planner-S-0096, alex]
 created: 2026-12-06T07:26:08Z
-updated: 2026-12-06T07:26:08Z
+updated: 2026-12-07T01:32:51Z
 ---
 
 # TH-0163 Plan for S-0096: web and steward type-check in npm test, guarded by scripts/check-type-tiers.sh
@@ -43,3 +43,6 @@ The three layer-1 tasks share no path, so they can run together. T-0405 waits be
 - The cost of delay value is flai's 2.50 USD a week from your 1m input, unchanged.
 - The scope stays web and steward, as I-0009 names. `chart/hook`'s `npm test` also runs vitest without `tsc`. It has no `check` script, so the guard passes it over. If you want it covered too, say so and I will add a task.
 - No `after` on another story: S-0096 reads no other story's output.
+
+### 2026-12-07T01:32:51Z alex
+Plan accepted as written; finalized and moved to ready.

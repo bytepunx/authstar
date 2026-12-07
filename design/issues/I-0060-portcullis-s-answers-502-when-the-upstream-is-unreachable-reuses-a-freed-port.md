@@ -2,12 +2,12 @@
 id: I-0060
 title: Portcullis's answers_502_when_the_upstream_is_unreachable reuses a freed port, so another test's listener can take it and the test gets 404
 class: defect
-status: open
+status: closed
 count: 1
 cost: 5m
 first_reported: 2026-11-28T23:09:06Z
 last_reported: 2026-11-28T23:09:06Z
-updated: 2026-12-05T20:09:32Z
+updated: 2026-12-07T01:35:02Z
 ---
 
 # I-0060 Portcullis's answers_502_when_the_upstream_is_unreachable reuses a freed port, so another test's listener can take it and the test gets 404
@@ -24,3 +24,4 @@ S-0059 T-0276: one flai test run of portcullis failed answers_502_when_the_upstr
 ## Remediation
 
 Story S-0082 remediates this issue, created from it at 2026-12-05T20:09:32Z.
+Closed 2026-12-07T01:35:02Z: Fixed by S-0085: the same cause as I-0065 in the same test. answers_502_when_the_upstream_is_unreachable and the two other freed-port tests now use the refused-upstream helper in portcullis/crates/authstar-proxy/tests/common/mod.rs, so no test reuses a freed port (story/S-0085 merged in f58ee3a4).

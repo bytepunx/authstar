@@ -3,11 +3,14 @@ id: S-0082
 type: story
 nature: remediation
 title: Portcullis's answers_502_when_the_upstream_is_unreachable reuses a freed port, so another test's listener can take it and the test gets 404
-status: backlog
+status: cancelled
 owner: bytepunx
 created: 2026-12-05T20:09:32Z
-updated: 2026-12-07T01:32:01Z
-transitions: []
+updated: 2026-12-07T01:35:02Z
+transitions:
+  - to: cancelled
+    at: 2026-12-07T01:35:02Z
+    by: alex
 tags: [portcullis, testing]
 topics: [testing]
 touches: [design/issues/I-0060-portcullis-s-answers-502-when-the-upstream-is-unreachable-reuses-a-freed-port.md, design/issues/summary.md]
@@ -98,3 +101,4 @@ Figures:
 
 - Forecast 15m, delivery 2026-12-06T16:32:00Z. `flai forecast` gives 10m with the two touches (140 s per unit of size over 33 done remediation stories, size 4). Raised to 15m: confirming the fix runs the portcullis tier, whose WebSocket tests alone take about a minute.
 - Cost of delay 12.50 USD a week, as `flai cod` works it out from flai's input of 5m lost per 168h cycle at 150 USD an hour. Kept: one occurrence so far, and the value lands with S-0085's fix.
+- 2026-12-07T01:35:02Z: moved to cancelled: Duplicate of S-0085, whose refused-upstream helper fixed I-0060's cause too; I-0060 closed naming it (TH-0161)

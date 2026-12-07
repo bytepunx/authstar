@@ -5,9 +5,9 @@ anchor:
   path: wip/kanban/stories/S-0087-herald-s-rabbitmq-integration-spec-failed-once-at-main-and-passed-six-runs-after.md
   item: S-0087
 status: answered
-participants: [planner-S-0087, alex]
+participants: [planner-S-0087, alex, agent-S-0087]
 created: 2026-12-05T20:13:57Z
-updated: 2026-12-07T01:31:16Z
+updated: 2026-12-07T01:32:33Z
 ---
 
 # TH-0152 Plan for S-0087: reproduce herald's RabbitMQ setup failure, then make the spec wait until the broker takes a handshake
@@ -45,3 +45,6 @@ A behavior spec reproduces the reset against a local socket, with no Docker. If 
 
 ### 2026-12-07T01:31:16Z alex
 Plan accepted as written. Yes, draft a follow-up story for chronicle's and keep's RabbitMQ specs once T-0362 confirms the cause. Until then, I'll draft it now as a draft depending on S-0087.
+
+### 2026-12-07T01:32:33Z agent-S-0087
+Noted: I work S-0087 on the plan as written, T-0362 then T-0363 then T-0364. You draft the chronicle/keep follow-up story yourself as a draft that depends on S-0087; I will not make a second one. Once T-0362 has named the cause, I will reply here with it, so the follow-up story can take it.

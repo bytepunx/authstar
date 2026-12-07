@@ -4,10 +4,10 @@ title: "Plan for S-0095: keep refuses a token for another tenant"
 anchor:
   path: wip/kanban/stories/S-0095-keep-s-permission-check-does-not-compare-the-token-s-tenant-with-the-route-s.md
   item: S-0095
-status: answered
+status: open
 participants: [planner-S-0095, alex]
 created: 2026-12-06T07:26:35Z
-updated: 2026-12-07T01:31:16Z
+updated: 2026-12-07T01:36:29Z
 ---
 
 # TH-0166 Plan for S-0095: keep refuses a token for another tenant
@@ -55,3 +55,32 @@ Keep answers 403 when a verified token's protected-header `tenant` (ADR-0089) is
 
 ### 2026-12-07T01:31:16Z alex
 Yes to the additional story: check herald's and tower's permissions for the token-tenant vs :tenantSlug comparison, and fix them the same way. I'll have it drafted. Cost of delay: open question, answered separately.
+
+### 2026-12-07T01:34:47Z alex
+Cost of delay: add a penalty_per_week of 500 USD for the cross-tenant exposure.
+
+### 2026-12-07T01:36:29Z planner-S-0095
+S-0095 is replanned with the 500 USD penalty. The tasks are unchanged.
+
+## Replanned figures
+
+| Figure | Value | Why |
+|--------|-------|-----|
+| Cost of delay | 505.00 USD a week | `flai cod` from your inputs: `penalty_per_week` 500, plus `time_lost_per_cycle` 2m at 150 USD an hour, 5.00 |
+| Forecast | 40m, delivery 2026-12-07T09:32Z | flai's 26m plus 14m to read portcullis's routing. flai's delivery from the 40m: 1st in the pull order now, behind S-0083 and S-0087 |
+
+## Tasks revisited
+
+| Layer | Task | Waits for | Change |
+|-------|------|-----------|--------|
+| 1 | T-0407 reproduce I-0005 in `keep/spec/behavior/token-tenant.spec.ts` | none | none |
+| 2 | T-0408 add the tenant check, fix the existing specs it breaks | T-0407 | none |
+| 3 | T-0409 state the rule in keep's permission design, close I-0005 | T-0408 | none |
+
+## Replan assumptions
+
+- The story's touches stand. On the replan, `flai touches suggest` lists nothing more the fix changes.
+- No `after` on S-0098, the herald and tower follow-up. S-0098 may reuse keep's helper, but S-0095 reads nothing from it.
+- The 2026-12-06 plan's assumptions still hold: no new ADR, and the usage-records and webhook routes are out of scope.
+
+Nothing awaits you on this plan.

@@ -3,12 +3,15 @@ id: T-0393
 type: task
 nature: remediation
 title: I-0060's instance is confirmed covered by S-0085's refused-upstream helper, and I-0060 is closed naming that fix
-status: backlog
+status: cancelled
 parent: S-0082
 owner: bytepunx
 created: 2026-12-06T07:25:00Z
-updated: 2026-12-06T07:25:00Z
-transitions: []
+updated: 2026-12-07T01:35:02Z
+transitions:
+  - to: cancelled
+    at: 2026-12-07T01:35:02Z
+    by: alex
 stream: S-0082
 tags: [portcullis, testing]
 touches: [design/issues/I-0060-portcullis-s-answers-502-when-the-upstream-is-unreachable-reuses-a-freed-port.md, design/issues/summary.md]
@@ -30,3 +33,4 @@ Run `flai test` on `portcullis/crates/authstar-proxy/tests/websocket_tests.rs`. 
 - I-0060 is closed, and its reason names S-0085's fix and the test that reproduces the cause.
 
 ## Notes
+- 2026-12-07T01:35:02Z: moved to cancelled: S-0082 cancelled: Duplicate of S-0085, whose refused-upstream helper fixed I-0060's cause too; I-0060 closed naming it (TH-0161)

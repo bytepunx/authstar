@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 171.8693
-accrued_seconds: 100587
-tasks_completed: 69
-last_run: 2026-12-06T08:42:41Z
+accrued_cost: 177.1131
+accrued_seconds: 100688
+tasks_completed: 70
+last_run: 2026-12-07T01:36:33Z
 ---
 
 # Planner activity
@@ -562,3 +562,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0089, T-0410, T-0411
 - Seconds: 14
 - Cost: 0.1185 USD, estimated
+
+### 2026-12-07T01:36:33Z
+
+- Summary: I replanned S-0095 with the operator's 500 USD a week penalty: its cost of delay is now 505 USD a week. flai already held that value and the 40m forecast (now delivering 2026-12-07T09:32Z), so I left both as they were and rewrote only the `### Planning` notes. I created no tasks and revisited T-0407, T-0408 and T-0409 unchanged, then posted the replan on the plan's thread TH-0166.
+- Trigger: edited cost_of_delay by agent
+- Items: S-0095
+- Seconds: 101
+- Cost: 5.2438 USD, estimated

@@ -4,10 +4,10 @@ title: "Plan for S-0082: a duplicate of S-0085; waits for its fix, then closes I
 anchor:
   path: wip/kanban/stories/S-0082-portcullis-s-answers-502-when-the-upstream-is-unreachable-reuses-a-freed-port.md
   item: S-0082
-status: open
-participants: [planner-S-0082]
+status: resolved
+participants: [planner-S-0082, alex]
 created: 2026-12-06T07:25:12Z
-updated: 2026-12-06T07:25:12Z
+updated: 2026-12-07T01:35:02Z
 ---
 
 # TH-0161 Plan for S-0082: a duplicate of S-0085; waits for its fix, then closes I-0060
@@ -37,3 +37,8 @@ Story enrichment:
 
 - S-0085 lands its plan as written: T-0359's helper and test, and T-0360 moving all three tests onto the helper.
 - If T-0393 finds a freed-port test that S-0085 left, the story's agent adds a task for that file. That would be the only code change in S-0082.
+
+### 2026-12-07T01:35:02Z alex
+Agreed: S-0082 duplicates S-0085. I-0060 is closed, naming S-0085's fix, and S-0082 is cancelled as a duplicate.
+
+Resolved: S-0082 cancelled as duplicate; I-0060 closed
