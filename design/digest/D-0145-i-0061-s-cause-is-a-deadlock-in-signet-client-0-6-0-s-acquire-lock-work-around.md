@@ -2,9 +2,9 @@
 id: D-0145
 title: "I-0061's cause is a deadlock in signet-client 0.6.0's acquire_lock: work around it in portcullis, and transfer the defect to signet: 2"
 kind: answer
-sources: [TH-0167, S-0084]
+sources: [TH-0167, S-0084, S-0083]
 topics: [signet, restart, integration, shell, portcullis, rust, code, all]
-paths: [portcullis/crates/authstar-config/src/client.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/README.md, docs/operators/install.md, design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md, design/issues/summary.md, design/issues/I-0078-signet-client-0-6-0-s-acquire-lock-deadlocks-against-signet-it-awaits-the.md]
+paths: [portcullis/crates/authstar-config/src/client.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/crates/authstar-config/Cargo.toml, portcullis/Cargo.lock, portcullis/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/README.md, docs/operators/install.md, design/tech/tech-stack.md, design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md, design/issues/summary.md, design/issues/I-0078-signet-client-0-6-0-s-acquire-lock-deadlocks-against-signet-it-awaits-the.md]
 date: 2026-12-06
 status: active
 absorbed_by: ""
@@ -24,22 +24,14 @@ The operator, bytepunx, answered at 2026-12-06T08:39:07Z:
 2
 ```
 
-So portcullis builds no workaround. The agent recorded: "S-0083 builds no workaround in portcullis. It is blocked until signet's client-rust release fixes `acquire_lock` and portcullis's `signet-client` dependency can be bumped to that release." The fix signet needs, in I-0078: queue the first `AcquireRestartLockRequest` on the channel before awaiting `acquire_restart_lock`.
+So portcullis builds no workaround of its own lock acquisition. The fix signet needed, in I-0078: queue the first `AcquireRestartLockRequest` on the channel before awaiting `acquire_restart_lock`. The operator then asked for a remediation story in signet's project. S-0084 (ADR-0121) gave portcullis a restart supervisor but could not show its restart live for this reason.
 
-At 2026-12-06T08:42:29Z the operator added:
+## The fixed release is signet-client 0.7.2
 
-```text
-please create a remediation story in signet's project and report the story back to me
-```
+On 2026-12-07T01:35:41Z alex wrote on TH-0167 that signet's fix (its S-0038) was tagged `client-rust/v0.7.1`, but its release workflow failed to publish it, and signet's S-0042 remediates that. At 2026-12-07T21:28:39Z the operator answered `check now`, and S-0083's agent found:
 
-Until that release, portcullis begins no restart under signet's lock. S-0084 (ADR-0121) gave portcullis a restart supervisor but could not show its restart live for this reason; its narrative's Decisions: "portcullis's restart could not be shown live: its signet client never acquires the restart lock (I-0061, I-0078; S-0083 blocked on a signet release)."
+> crates.io now has signet-client 0.7.2 (max version; 0.7.1 was never published there).
 
-The operator, bytepunx, answered TH-0167 again at 2026-12-07T21:28:39Z.
+So the release that fixes `acquire_lock` is signet-client 0.7.2 from crates.io; 0.7.1 does not exist there. S-0083 was unblocked: T-0390 bumps portcullis's `signet-client` to 0.7.2 and confirms its `acquire_lock` sends the first request before awaiting the call, then deploys and checks to show portcullis restarting under the lock; T-0391 makes golden-path step 6b's portcullis wait required and closes I-0061.
 
-The answer:
-
-```text
-check now
-```
-
-Source: TH-0167; S-0084 (`wip/archive/agents/S-0084.md` § Decisions).
+Source: TH-0167; S-0083; S-0084 (`wip/archive/agents/S-0084.md` § Decisions).

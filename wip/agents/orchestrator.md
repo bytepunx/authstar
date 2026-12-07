@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 297.7568
-accrued_seconds: 17602
-tasks_completed: 944
-last_run: 2026-12-07T21:37:46Z
+accrued_cost: 298.3978
+accrued_seconds: 17638
+tasks_completed: 946
+last_run: 2026-12-07T21:50:24Z
 ---
 
 # Orchestrator activity
@@ -6619,6 +6619,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 15
 - Cost: 0.0978 USD, estimated
+
+### 2026-12-07T21:50:04Z
+
+- Summary: release-due S-0089: no publish and no evaluation. system-flow.yaml has no orchestration block, so publish (and every other permission) is off. For the record, the pack's evaluation: policy judgement, not met, 18 accepted stories unreleased, worth 1491.1 USD/week, S-0074 unvalued. Releasing stays the operator's call.
+- Items: S-0089
+- Seconds: 16
+- Cost: 0.4683 USD, estimated
+
+### 2026-12-07T21:50:24Z
+
+- Summary: I didn't publish a release for S-0089, and I didn't evaluate one. `system-flow.yaml` has no `orchestration` block, so `publish` and every other orchestrator permission is off.
+- Items: none
+- Seconds: 20
+- Cost: 0.1727 USD, estimated
 
 ## Refusals
 

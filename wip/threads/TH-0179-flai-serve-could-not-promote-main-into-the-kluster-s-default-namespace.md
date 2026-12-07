@@ -3,10 +3,10 @@ id: TH-0179
 title: flai serve could not promote main into the kluster's default namespace
 anchor:
   path: system-flow.yaml
-status: open
+status: resolved
 participants: [flai serve]
 created: 2026-12-07T20:10:19Z
-updated: 2026-12-07T20:10:19Z
+updated: 2026-12-07T21:59:05Z
 ---
 
 # TH-0179 flai serve could not promote main into the kluster's default namespace
@@ -23,3 +23,6 @@ the build-web step for the namespace authstar failed with exit code 1: exit stat
 ```
 
 The default namespace keeps what the failed promotion left, and flai serve moves nothing. The next acceptance promotes again, and flai kluster promote does from a shell; this thread is resolved once a promotion passes.
+
+### 2026-12-07T21:59:05Z flai serve
+Resolved: flai serve promoted main into the default namespace authstar at 0afe50526b55.

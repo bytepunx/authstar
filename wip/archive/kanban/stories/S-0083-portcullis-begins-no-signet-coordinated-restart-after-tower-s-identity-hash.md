@@ -3,10 +3,10 @@ id: S-0083
 type: story
 nature: remediation
 title: Portcullis begins no signet-coordinated restart after tower's identity-hash rotation changes its bundle
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-05T20:09:33Z
-updated: 2026-12-07T21:35:20Z
+updated: 2026-12-07T22:15:29Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:44Z
@@ -14,6 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-12-06T07:56:00Z
     by: agent-S-0083
+  - to: review
+    at: 2026-12-07T22:15:21Z
+    by: agent-S-0083
+  - to: done
+    at: 2026-12-07T22:15:29Z
+    by: bytepunx
 blocked:
   - from: 2026-12-06T08:33:52Z
     until: 2026-12-06T08:39:08Z
@@ -31,7 +37,7 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 2589
+  seconds: 4203
   estimated: true
   priced_by: estimate
   turns:
@@ -40,14 +46,14 @@ usage:
       work: 71
     - day: 2026-12-07
       ceremony: 3
-      work: 29
+      work: 76
   models:
     - model: claude-opus-5-5
-      input: 244
-      output: 50423
-      cache_read: 16195579
-      cache_write: 335953
-      cost: 6.6483
+      input: 338
+      output: 51895
+      cache_read: 22231288
+      cache_write: 360598
+      cost: 9.0787
   strategic:
     - kind: orchestrator
       seconds: 85
@@ -84,8 +90,8 @@ finalized:
 This story remediates [I-0061](../../../design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md), "Portcullis begins no signet-coordinated restart after tower's identity-hash rotation changes its bundle". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0061 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0061 is closed with `flai issue close I-0061 --reason` saying what fixed it
+- [x] The cause I-0061 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0061 is closed with `flai issue close I-0061 --reason` saying what fixed it
 
 ## Tasks
 - T-0388 Portcullis logs signet's bundle-change notice apart from taking the restart lock

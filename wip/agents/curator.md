@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 94.5998
-accrued_seconds: 11324
-tasks_completed: 71
-last_run: 2026-12-07T20:03:49Z
+accrued_cost: 95.7268
+accrued_seconds: 11418
+tasks_completed: 72
+last_run: 2026-12-07T21:50:52Z
 ---
 
 # Curator activity
@@ -579,3 +579,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0057, D-0141, D-0152, D-0153
 - Seconds: 117
 - Cost: 1.2685 USD, estimated
+
+### 2026-12-07T21:50:52Z
+
+- Summary: I wrote D-0154 (flai guard refuses text holding the literal path of flai's kept kluster kubeconfig) and merged two candidates into existing entries: TH-0167's follow-up into D-0145 (signet-client 0.7.2 on crates.io is the release that fixes acquire_lock; 0.7.1 was never published there) and S-0089 with TH-0150 into D-0107 (I-0074 moved to system-flow's I-0446, and S-0089 was kept for its local warning rather than cancelled). I absorbed none, since the design has not changed since the last absorption pass. `flai digest compact` compacted none.
+- Trigger: accepted S-0089
+- Items: D-0107, D-0145, D-0154
+- Seconds: 94
+- Cost: 1.1270 USD, estimated

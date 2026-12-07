@@ -3,14 +3,17 @@ id: S-0092
 type: story
 nature: improvement
 title: With two kluster agent namespaces held by other stories, a story cannot deploy before review
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-07T21:49:14Z
+updated: 2026-12-07T22:15:27Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:49Z
     by: alex
+  - to: in-progress
+    at: 2026-12-07T22:15:27Z
+    by: agent-S-0092
 tags: []
 topics: [kluster, workflow, testing]
 touches: [scripts/check-kluster-namespace-room.sh, scripts/check-kluster-namespace-room.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, integration/README.md, design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md]
