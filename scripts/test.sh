@@ -49,6 +49,8 @@ for p in "$@"; do
     sh scripts/release-image.test.sh
     echo "test.sh: scripts/chart-package.test.sh" >&2
     sh scripts/chart-package.test.sh
+    echo "test.sh: scripts/aggregate-manifest.test.sh" >&2
+    sh scripts/aggregate-manifest.test.sh
   elif [ "$p" = harness ]; then
     echo "test.sh: scripts/harness-config.test.mjs" >&2
     node --test scripts/harness-config.test.mjs

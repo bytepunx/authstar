@@ -559,8 +559,17 @@ credential store `docker` does).
 ```sh
 node tools/aggregate-manifest.mjs           # regenerate manifest.json
 node tools/aggregate-manifest.mjs --check   # exit 1 if manifest.json is stale (CI)
-node tools/aggregate-manifest.mjs --require-images  # regenerate, but exit 1 naming an image it cannot read
+node tools/aggregate-manifest.mjs --require-images             # first read every default image anonymously
+node tools/aggregate-manifest.mjs --require-images --wait 1200 # ... retrying an unreadable one for up to 1200 s
 ```
+
+`--require-images` is the guard `scripts/chart-package.sh` runs before a chart release. Before
+anything else it reads each of the nine images the chart deploys by default, the eight services'
+and the hook's, with no registry credentials, as an operator with no Docker Hub login pulls them.
+It exits 1 naming every image it cannot read, so a private repository fails it as an unpublished
+tag does. A service with no `signet.namespace` is still checked, though `manifest.json` leaves it
+out. `--wait <seconds>` retries the unreadable images every 15 s until that many seconds have
+passed, for images a release is still building; the default is no wait.
 
 CI re-runs the `--check` form on every push and fails if `manifest.json` doesn't match what the
 images `values.yaml` currently references actually declare -- bumping any service's `image.tag`
