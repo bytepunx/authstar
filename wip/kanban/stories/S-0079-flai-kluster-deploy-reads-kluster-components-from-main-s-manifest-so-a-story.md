@@ -6,7 +6,7 @@ title: flai kluster deploy reads kluster.components from main's manifest, so a s
 status: backlog
 owner: bytepunx
 created: 2026-12-05T19:35:55Z
-updated: 2026-12-06T08:41:58Z
+updated: 2026-12-07T00:29:33Z
 transitions: []
 tags: [kluster]
 topics: [kluster, issues]
@@ -58,10 +58,10 @@ cost_of_delay:
   at: 2026-12-05T19:38:03Z
 forecast:
   duration: 1h
-  delivery: 2026-12-06T15:00:00Z
-  basis: "flai forecast gives 10m from size 4; raised to 1h for a deploy-script check with its dry-run test and docs (T-0412, like S-0089's T-0410) and a transfer to system-flow (T-0413); delivery is flai's, 7th in the pull order, moved by the added 50m."
-  by: planner-S-0079
-  at: 2026-12-06T08:41:58Z
+  delivery: 2026-12-07T17:11:00Z
+  basis: "Its own forecast of 1h; 6th in the pull order with an in-progress limit of 2, behind S-0083, S-0086, S-0087, S-0088, S-0090 and S-0091."
+  by: flai
+  at: 2026-12-07T00:29:33Z
 ---
 # S-0079 flai kluster deploy reads kluster.components from main's manifest, so a story that adds a component cannot build or load it before acceptance
 

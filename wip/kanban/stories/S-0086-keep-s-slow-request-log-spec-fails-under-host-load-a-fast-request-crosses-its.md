@@ -6,7 +6,7 @@ title: "keep's slow-request-log spec fails under host load: a /fast request cros
 status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:34Z
-updated: 2026-12-06T08:08:11Z
+updated: 2026-12-07T00:29:33Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:50Z
@@ -44,10 +44,10 @@ cost_of_delay:
   at: 2026-12-05T20:12:17Z
 forecast:
   duration: 15m
-  delivery: 2026-12-06T12:28:00Z
-  basis: "Its own forecast of 15m; 2nd in the pull order with an in-progress limit of 2, behind S-0083, S-0084 and S-0085."
+  delivery: 2026-12-07T03:33:00Z
+  basis: "Its own forecast of 15m; 1st in the pull order with an in-progress limit of 2, behind S-0083."
   by: flai
-  at: 2026-12-06T08:08:11Z
+  at: 2026-12-07T00:29:33Z
 finalized:
   by: bytepunx
   at: 2026-12-06T07:22:51Z

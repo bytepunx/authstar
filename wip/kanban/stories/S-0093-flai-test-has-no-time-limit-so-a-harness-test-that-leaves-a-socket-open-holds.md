@@ -6,7 +6,7 @@ title: flai test has no time limit, so a harness test that leaves a socket open 
 status: backlog
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-06T08:08:01Z
+updated: 2026-12-07T00:29:33Z
 transitions: []
 tags: []
 topics: [testing]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-06T07:25:13Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-07T01:11:00Z
-  basis: "Its own forecast of 1h30m; 12th in the pull order with an in-progress limit of 2, behind S-0083, S-0084, S-0085, S-0086, S-0087, S-0088, S-0090, S-0091, S-0079, S-0082, S-0089 and S-0092."
+  delivery: 2026-12-07T17:24:00Z
+  basis: "Its own forecast of 1h30m; 10th in the pull order with an in-progress limit of 2, behind S-0083, S-0086, S-0087, S-0088, S-0090, S-0091, S-0079, S-0082, S-0089 and S-0092."
   by: flai
-  at: 2026-12-06T08:08:01Z
+  at: 2026-12-07T00:29:33Z
 ---
 # S-0093 flai test has no time limit, so a harness test that leaves a socket open holds the call until the MCP tool times out
 

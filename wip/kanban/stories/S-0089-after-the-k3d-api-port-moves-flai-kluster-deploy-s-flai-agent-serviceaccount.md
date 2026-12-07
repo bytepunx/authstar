@@ -6,7 +6,7 @@ title: After the k3d API port moves, flai kluster deploy's flai-agent ServiceAcc
 status: backlog
 owner: bytepunx
 created: 2026-12-05T20:09:35Z
-updated: 2026-12-06T08:40:44Z
+updated: 2026-12-07T00:29:33Z
 transitions: []
 tags: [kluster, shell, scripts]
 topics: [kluster, tooling, issues]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-05T20:12:32Z
 forecast:
   duration: 45m
-  delivery: 2026-12-06T18:45:00Z
-  basis: flai forecast's 26m (median of 11 remediation stories, size 8) raised to 45m for T-0411's transfer to system-flow, which waits on the operator's permission on TH-0150.
-  by: planner-S-0089
-  at: 2026-12-06T08:40:44Z
+  delivery: 2026-12-07T13:57:00Z
+  basis: "Its own forecast of 45m; 8th in the pull order with an in-progress limit of 2, behind S-0083, S-0086, S-0087, S-0088, S-0090, S-0091, S-0079 and S-0082."
+  by: flai
+  at: 2026-12-07T00:29:33Z
 ---
 # S-0089 After the k3d API port moves, flai kluster deploy's flai-agent ServiceAccount step uses the stale kept kubeconfig and fails a deploy that passed
 
