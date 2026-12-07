@@ -1,6 +1,6 @@
 ---
 title: Active streams
-updated: 2026-12-07T22:43:31Z
+updated: 2026-12-07T22:44:05Z
 ---
 
 # Active streams
@@ -9,6 +9,7 @@ updated: 2026-12-07T22:43:31Z
 |--------|-------|--------|------------|---------|
 | [S-0088](S-0088.md) | Chart 0.1.0's default images for portcullis, steward, web, and the hook cannot be pulled from Docker Hub, so the published chart does not install | in-progress | agent-S-0088 | 2026-12-07T22:36:11Z |
 | [S-0092](S-0092.md) | With two kluster agent namespaces held by other stories, a story cannot deploy before review | review | agent-S-0092 | 2026-12-07T22:29:12Z |
+| [S-0093](S-0093.md) | flai test has no time limit, so a harness test that leaves a socket open holds the call until the MCP tool times out | in-progress | agent-S-0093 | 2026-12-07T22:44:05Z |
 
 ## Strategic agents
 

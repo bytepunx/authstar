@@ -6,7 +6,7 @@ title: Chart 0.1.0's default images for portcullis, steward, web, and the hook c
 status: in-progress
 owner: bytepunx
 created: 2026-12-05T20:09:35Z
-updated: 2026-12-07T22:36:20Z
+updated: 2026-12-07T22:46:15Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:53Z
@@ -16,6 +16,7 @@ transitions:
     by: agent-S-0088
 blocked:
   - from: 2026-12-07T22:36:20Z
+    until: 2026-12-07T22:46:15Z
     reason: awaiting the operator on TH-0181
 tags: [chart, release]
 topics: [release]

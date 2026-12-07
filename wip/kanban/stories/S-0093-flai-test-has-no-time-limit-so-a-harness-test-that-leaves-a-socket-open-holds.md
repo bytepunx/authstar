@@ -3,14 +3,17 @@ id: S-0093
 type: story
 nature: improvement
 title: flai test has no time limit, so a harness test that leaves a socket open holds the call until the MCP tool times out
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-07T22:43:31Z
+updated: 2026-12-07T22:43:35Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:50Z
     by: alex
+  - to: in-progress
+    at: 2026-12-07T22:43:35Z
+    by: agent-S-0093
 tags: []
 topics: [testing]
 touches: [scripts/test-bounded.sh, scripts/test-bounded.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/issues/I-0058-flai-test-has-no-time-limit-so-a-harness-test-that-leaves-a-socket-open-holds.md]

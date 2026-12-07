@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 304.1165
-accrued_seconds: 17903
-tasks_completed: 962
-last_run: 2026-12-07T22:41:40Z
+accrued_cost: 304.7787
+accrued_seconds: 17941
+tasks_completed: 964
+last_run: 2026-12-07T22:44:41Z
 ---
 
 # Orchestrator activity
@@ -6746,6 +6746,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 15
 - Cost: 0.1026 USD, estimated
 
+### 2026-12-07T22:44:27Z
+
+- Summary: release-due S-0079: no publish. system-flow.yaml has no orchestration block, so publish is off (default), and the orchestrator neither evaluates nor publishes. The prime pack's evaluation stands as given: policy judgement, not met, 21 accepted stories unreleased, 1716.1 USD/week (S-0074 unvalued). Releasing is left to the operator. Also, flai guard refused 'flai config get orchestration' ("the orchestrator never does it"); I did not retry it.
+- Items: S-0079
+- Seconds: 24
+- Cost: 0.5812 USD, estimated
+
+### 2026-12-07T22:44:41Z
+
+- Summary: I didn't publish a release for S-0079, because the `publish` permission is off. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is at its default of off. With `publish` off I can't evaluate or publish a release.
+- Items: none
+- Seconds: 14
+- Cost: 0.0810 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -7491,4 +7505,14 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-12-07T22:29:59Z
 
 - Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-07T22:44:23Z
+
+- Call: `flai config get orchestration`
+- Needs: none
+
+### 2026-12-07T22:46:16Z
+
+- Call: `flai checks status S-0092`
 - Needs: none

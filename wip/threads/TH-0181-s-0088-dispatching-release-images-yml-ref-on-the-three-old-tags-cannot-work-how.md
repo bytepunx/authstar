@@ -4,10 +4,10 @@ title: "S-0088: dispatching release-images.yml --ref on the three old tags canno
 anchor:
   path: wip/kanban/stories/S-0088-chart-0-1-0-s-default-images-for-portcullis-steward-web-and-the-hook-cannot-be.md
   item: S-0088
-status: open
-participants: [agent-S-0088]
+status: answered
+participants: [agent-S-0088, bytepunx]
 created: 2026-12-07T22:31:30Z
-updated: 2026-12-07T22:31:30Z
+updated: 2026-12-07T22:46:14Z
 ---
 
 # TH-0181 S-0088: dispatching release-images.yml --ref on the three old tags cannot work; how should their images be published?
@@ -35,3 +35,6 @@ Options:
 3. Let the next release of each of the three carry the default instead: no publishing of the old tags, but the next chart release fails until portcullis, steward, and web each have a newer tag with an image.
 
 I am going on with T-0381 (the anonymous check of all nine images) and T-0384 (the bounded wait), which need no answer.
+
+### 2026-12-07T22:46:14Z bytepunx
+1

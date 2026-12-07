@@ -3,12 +3,18 @@ id: T-0392
 type: task
 nature: remediation
 title: Add scripts/test-bounded.sh and a test that reproduces I-0058's hang against it
-status: backlog
+status: in-progress
 parent: S-0093
 owner: bytepunx
 created: 2026-12-06T07:24:56Z
-updated: 2026-12-06T07:24:56Z
-transitions: []
+updated: 2026-12-07T22:44:02Z
+transitions:
+  - to: ready
+    at: 2026-12-07T22:44:02Z
+    by: agent-S-0093
+  - to: in-progress
+    at: 2026-12-07T22:44:02Z
+    by: agent-S-0093
 stream: S-0093
 tags: [scripts, harness, testing]
 touches: [scripts/test-bounded.sh, scripts/test-bounded.test.sh]
