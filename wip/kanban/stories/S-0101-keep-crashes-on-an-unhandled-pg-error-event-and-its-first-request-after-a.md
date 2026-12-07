@@ -6,7 +6,7 @@ title: Keep crashes on an unhandled pg 'error' event, and its first request afte
 status: ready
 owner: alex
 created: 2026-12-07T04:40:05Z
-updated: 2026-12-07T22:30:07Z
+updated: 2026-12-07T22:43:31Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:49Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-07T04:41:35Z
 forecast:
   duration: 35m
-  delivery: 2026-12-08T10:06:00Z
-  basis: "Its own forecast of 35m; 9th in the pull order with an in-progress limit of 2, behind S-0079, S-0088, S-0093, S-0094, S-0096, S-0097, S-0098, S-0099 and S-0100."
+  delivery: 2026-12-08T09:42:00Z
+  basis: "Its own forecast of 35m; 8th in the pull order with an in-progress limit of 2, behind S-0088, S-0093, S-0094, S-0096, S-0097, S-0098, S-0099 and S-0100."
   by: flai
-  at: 2026-12-07T22:30:07Z
+  at: 2026-12-07T22:43:31Z
 finalized:
   by: bytepunx
   at: 2026-12-07T20:02:04Z

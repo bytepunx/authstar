@@ -6,7 +6,7 @@ title: Each service's signet bundle-read client is dialed once at startup, so re
 status: ready
 owner: alex
 created: 2026-12-07T01:31:37Z
-updated: 2026-12-07T22:30:07Z
+updated: 2026-12-07T22:43:31Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:45Z
@@ -53,10 +53,10 @@ cost_of_delay:
   at: 2026-12-07T04:40:00Z
 forecast:
   duration: 50m
-  delivery: 2026-12-08T10:08:00Z
-  basis: "Its own forecast of 50m; 7th in the pull order with an in-progress limit of 2, behind S-0079, S-0088, S-0093, S-0094, S-0096, S-0097 and S-0098."
+  delivery: 2026-12-08T09:40:00Z
+  basis: "Its own forecast of 50m; 6th in the pull order with an in-progress limit of 2, behind S-0088, S-0093, S-0094, S-0096, S-0097 and S-0098."
   by: flai
-  at: 2026-12-07T22:30:07Z
+  at: 2026-12-07T22:43:31Z
 finalized:
   by: alex
   at: 2026-12-07T04:40:17Z

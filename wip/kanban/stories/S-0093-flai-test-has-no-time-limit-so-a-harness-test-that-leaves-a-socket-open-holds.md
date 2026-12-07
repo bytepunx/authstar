@@ -6,7 +6,7 @@ title: flai test has no time limit, so a harness test that leaves a socket open 
 status: ready
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-07T22:30:07Z
+updated: 2026-12-07T22:43:31Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:50Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-06T07:25:13Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-08T12:38:00Z
-  basis: "Its own forecast of 1h30m; 2nd in the pull order with an in-progress limit of 2, behind S-0079 and S-0088."
+  delivery: 2026-12-08T11:53:00Z
+  basis: "Its own forecast of 1h30m; 1st in the pull order with an in-progress limit of 2, behind S-0088."
   by: flai
-  at: 2026-12-07T22:30:07Z
+  at: 2026-12-07T22:43:31Z
 finalized:
   by: alex
   at: 2026-12-07T01:32:49Z
