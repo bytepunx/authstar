@@ -6,7 +6,7 @@ title: The golden path's admin account in a long-lived namespace keeps the grant
 status: ready
 owner: bytepunx
 created: 2026-12-05T20:09:36Z
-updated: 2026-12-07T01:35:05Z
+updated: 2026-12-07T04:40:40Z
 transitions:
   - to: ready
     at: 2026-12-06T07:23:57Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-05T20:14:33Z
 forecast:
   duration: 1h
-  delivery: 2026-12-07T18:58:00Z
-  basis: "Its own forecast of 1h; 4th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0095, S-0091 and S-0089."
+  delivery: 2026-12-07T20:52:00Z
+  basis: "Its own forecast of 1h; 3rd in the pull order with an in-progress limit of 2, behind S-0083, S-0091 and S-0089."
   by: flai
-  at: 2026-12-07T01:35:05Z
+  at: 2026-12-07T04:40:40Z
 finalized:
   by: bytepunx
   at: 2026-12-06T07:23:02Z

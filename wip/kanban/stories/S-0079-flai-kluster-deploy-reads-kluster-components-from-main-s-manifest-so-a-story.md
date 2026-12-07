@@ -6,7 +6,7 @@ title: flai kluster deploy reads kluster.components from main's manifest, so a s
 status: ready
 owner: bytepunx
 created: 2026-12-05T19:35:55Z
-updated: 2026-12-07T01:39:59Z
+updated: 2026-12-07T04:40:40Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:40Z
@@ -60,10 +60,10 @@ cost_of_delay:
   at: 2026-12-05T19:38:03Z
 forecast:
   duration: 1h
-  delivery: 2026-12-07T19:58:00Z
-  basis: "Its own forecast of 1h; 6th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0095, S-0091, S-0089, S-0090 and S-0092."
+  delivery: 2026-12-07T21:37:00Z
+  basis: "Its own forecast of 1h; 5th in the pull order with an in-progress limit of 2, behind S-0083, S-0091, S-0089, S-0090 and S-0092."
   by: flai
-  at: 2026-12-07T01:39:59Z
+  at: 2026-12-07T04:40:40Z
 finalized:
   by: alex
   at: 2026-12-07T01:32:39Z

@@ -6,7 +6,7 @@ title: Each service's signet bundle-read client is dialed once at startup, so re
 status: backlog
 owner: alex
 created: 2026-12-07T01:31:37Z
-updated: 2026-12-07T04:40:17Z
+updated: 2026-12-07T04:40:40Z
 transitions: []
 tags: [tower, keep, herald, chronicle, signet]
 touches: [tower/src/server.ts, tower/src/lib/signet-restart-client.ts, tower/spec/behavior/signet-restart-client.spec.ts, tower/TESTING.md, keep/src/server.ts, keep/src/lib/signet-restart-client.ts, keep/spec/behavior/signet-restart-client.spec.ts, keep/TESTING.md, herald/src/server.ts, herald/src/lib/signet-restart-client.ts, herald/spec/behavior/signet-restart-client.spec.ts, herald/TESTING.md, chronicle/src/server.ts, chronicle/src/lib/signet-restart-client.ts, chronicle/spec/behavior/signet-restart-client.spec.ts, chronicle/TESTING.md, design/system/overview.md]
@@ -50,10 +50,10 @@ cost_of_delay:
   at: 2026-12-07T04:40:00Z
 forecast:
   duration: 50m
-  delivery: 2026-12-07T17:58:00Z
-  basis: "Its own forecast of 50m; 13th in the pull order with an in-progress limit of 2, behind S-0083, S-0087, S-0095, S-0091, S-0089, S-0090, S-0092, S-0079, S-0088, S-0093, S-0094, S-0096, S-0097 and S-0098."
+  delivery: 2026-12-07T17:51:00Z
+  basis: "Its own forecast of 50m; 12th in the pull order with an in-progress limit of 2, behind S-0083, S-0091, S-0089, S-0090, S-0092, S-0079, S-0088, S-0093, S-0094, S-0096, S-0097 and S-0098."
   by: flai
-  at: 2026-12-07T01:39:59Z
+  at: 2026-12-07T04:40:40Z
 finalized:
   by: alex
   at: 2026-12-07T04:40:17Z
