@@ -70,8 +70,15 @@ for p in "$@"; do
     run_in portcullis cargo test --workspace
     run_in portcullis cargo clippy --workspace --all-targets -- -D warnings
   elif [ "$p" = clients/rust ]; then
-    run_in clients/rust cargo test --all-features
-    run_in clients/rust cargo clippy --all-targets --all-features -- -D warnings
+    # CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback asks cargo for MSRV-aware
+    # resolution: it prefers dependency versions whose rust-version meets the crate's
+    # floor, 1.78, so resolving keeps most of Cargo.lock buildable on it. It cannot hold
+    # simple_asn1 at 0.6.3, which declares no rust-version but needs a time that wants
+    # Rust 1.88. Cargo older than 1.84 ignores it. It is set where cargo runs, not in a
+    # .cargo folder, which an agent cannot edit (I-0063). install.sh and CI's rust-client
+    # job set it too.
+    run_in clients/rust env CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo test --all-features
+    run_in clients/rust env CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo clippy --all-targets --all-features -- -D warnings
   else
     [ -d "$p/node_modules" ] || { echo "test.sh: $p has no node_modules; run make install" >&2; exit 2; }
     run_in "$p" npm test

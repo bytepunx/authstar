@@ -15,4 +15,5 @@ for p in $PLAYWRIGHT_PROJECTS; do
   run_in "$p" npx playwright install chromium
 done
 run_in portcullis cargo fetch
-run_in clients/rust cargo fetch
+# MSRV-aware resolution for clients/rust, as scripts/test.sh says.
+run_in clients/rust env CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo fetch

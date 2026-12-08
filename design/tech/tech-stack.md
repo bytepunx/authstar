@@ -1,6 +1,6 @@
 ---
 title: Tech Stack Reference
-updated: 2026-12-07
+updated: 2026-12-08
 status: active
 topics: [all]
 ---
@@ -132,8 +132,13 @@ What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this 
   packages a crate.
 - **Held for the 1.78 floor**: `time` 0.3.36 and `simple_asn1` 0.6.3, under `jsonwebtoken`
   (later `time` releases need Rust 1.88), and `wiremock` 0.6.4 (0.6.5 is edition 2024, which
-  Rust 1.78 cannot parse). `clients/rust/.cargo/config.toml` asks cargo for MSRV-aware
-  resolution, and CI's `rust-client` job checks the library on 1.78 with `--locked`.
+  Rust 1.78 cannot parse). The environment variable
+  `CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback` asks cargo for MSRV-aware resolution.
+  `scripts/test.sh`, `scripts/install.sh`, and CI's `rust-client` job set it; set it too when
+  you run `cargo update` in `clients/rust` by hand. It lives there rather than in a
+  `.cargo/config.toml`, which an agent cannot write or remove (I-0063, S-0094).
+  `resolver = "3"` in `Cargo.toml` would need neither, but Rust 1.78 cannot parse it. CI's
+  `rust-client` job checks the library on 1.78 with `--locked`.
 
 ## tower, keep, herald (Node — event-sourced services)
 

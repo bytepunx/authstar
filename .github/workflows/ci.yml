@@ -93,6 +93,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.rust_client == 'true'
     runs-on: ubuntu-latest
+    env:
+      # MSRV-aware resolution for the 1.78 floor, as scripts/test.sh says.
+      CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
     defaults:
       run:
         working-directory: clients/rust
