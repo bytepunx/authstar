@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 15
-      output: 3398
-      cache_read: 1322009
-      cache_write: 13459
-      cost: 0.4247
+      input: 14
+      output: 2962
+      cache_read: 1311848
+      cache_write: 18435
+      cost: 0.4569
 ---
 # T-0428 An integration spec drops keep's Postgres connections and shows keep's pool logs the drop, survives it, and fails a dead query in seconds
 

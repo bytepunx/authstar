@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 319.1830
-accrued_seconds: 18809
-tasks_completed: 1014
-last_run: 2026-12-08T03:09:08Z
+accrued_cost: 322.2296
+accrued_seconds: 19002
+tasks_completed: 1024
+last_run: 2026-12-08T05:55:59Z
 ---
 
 # Orchestrator activity
@@ -7109,6 +7109,76 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 21
 - Cost: 0.1218 USD, estimated
+
+### 2026-12-08T05:41:26Z
+
+- Summary: Took no action on S-0101 in review: system-flow.yaml has no orchestration block, so accept_reviews (and every other permission) is off. Acceptance stays with the operator. For reference: the close-out passed at head e38c0fcba360, but the kluster deploy and checks passed only at 585c58945157, not at the head, and the queue lists S-0101 as ineligible while its namespace deploy at the head runs.
+- Items: S-0101
+- Seconds: 24
+- Cost: 0.6651 USD, estimated
+
+### 2026-12-08T05:41:46Z
+
+- Summary: I did nothing with S-0101, and it is still in review waiting for you to accept it. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off, including `accept_reviews`.
+- Items: none
+- Seconds: 20
+- Cost: 0.2067 USD, estimated
+
+### 2026-12-08T05:42:23Z
+
+- Summary: Left TH-0190 (S-0094, .cargo resolver setting) for the operator: system-flow.yaml has no orchestration block, so answer_threads is off and every permission is off by default; no action taken.
+- Items: S-0094
+- Seconds: 12
+- Cost: 0.3161 USD, estimated
+
+### 2026-12-08T05:42:44Z
+
+- Summary: I didn't act on TH-0190, so it still waits for your answer. `system-flow.yaml` has no `orchestration` block, so `answer_threads` and every other permission I have are off.
+- Items: none
+- Seconds: 21
+- Cost: 0.0928 USD, estimated
+
+### 2026-12-08T05:48:14Z
+
+- Summary: TH-0191 (S-0101 checks failed): left alone, because system-flow.yaml has no orchestration block, so answer_threads and every other permission are off. Its last entry is S-0101's agent reporting the cause as I-0083 (D-0159), outside the story, and a fresh redeploy of s-0101 at the head; flai serve resolves the thread once a checks run passes.
+- Items: S-0101
+- Seconds: 17
+- Cost: 0.4630 USD, estimated
+
+### 2026-12-08T05:48:35Z
+
+- Summary: I took no action on TH-0191. `system-flow.yaml` has no `orchestration` block, so every permission is off, including `answer_threads`.
+- Items: none
+- Seconds: 21
+- Cost: 0.0731 USD, estimated
+
+### 2026-12-08T05:49:03Z
+
+- Summary: TH-0191 (S-0101 kluster checks failed): took no action. system-flow.yaml has no orchestration block, so answer_threads and every other permission are off. The thread asks nothing: S-0101's agent names I-0083 (D-0159) as the cause and is redeploying s-0101 fresh at its head.
+- Items: S-0101
+- Seconds: 16
+- Cost: 0.4610 USD, estimated
+
+### 2026-12-08T05:49:26Z
+
+- Summary: I took no action on TH-0191. The orchestrator isn't allowed to act on it.
+- Items: none
+- Seconds: 23
+- Cost: 0.0603 USD, estimated
+
+### 2026-12-08T05:55:39Z
+
+- Summary: Took no action on S-0101 in review: system-flow.yaml has no orchestration block, so accept_reviews and every other permission is off. S-0101 is left for the operator to accept. Its verify passed at the branch head e38c0fc, and its kluster deploy passed at e38c0fc.
+- Items: S-0101
+- Seconds: 19
+- Cost: 0.5610 USD, estimated
+
+### 2026-12-08T05:55:59Z
+
+- Summary: I did not accept S-0101, so it is still in review and waiting for you. `system-flow.yaml` has no `orchestration` block, which leaves every orchestrator permission off, `accept_reviews` included.
+- Items: none
+- Seconds: 20
+- Cost: 0.1475 USD, estimated
 
 ## Refusals
 

@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 22
-      output: 4938
-      cache_read: 1920984
-      cache_write: 19558
-      cost: 0.6171
+      input: 20
+      output: 4305
+      cache_read: 1906218
+      cache_write: 26788
+      cost: 0.6639
 ---
 # T-0426 Keep's pg pool logs a dropped connection instead of exiting, and times out a dead one
 

@@ -3,14 +3,20 @@ id: S-0094
 type: story
 nature: improvement
 title: A story's agent cannot write or remove a file under a .cargo folder in its worktree without an operator's approval
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-08T05:30:03Z
+updated: 2026-12-08T05:41:53Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:50Z
     by: alex
+  - to: in-progress
+    at: 2026-12-08T05:40:34Z
+    by: agent-S-0094
+blocked:
+  - from: 2026-12-08T05:41:53Z
+    reason: awaiting the operator on TH-0190
 tags: []
 topics: [tooling, rust, authstar-client]
 touches: [clients/rust/.cargo/config.toml, scripts/test.sh, scripts/install.sh, scripts/README.md, ".github/workflows/ci.yml", design/tech/tech-stack.md, design/issues/I-0063-a-story-s-agent-cannot-write-or-remove-a-file-under-a-cargo-folder-in-its.md, design/issues/summary.md]
@@ -20,9 +26,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 81
+  priced_by: harness
+  turns:
+    - day: 2026-12-08
+      ceremony: 1
+      work: 16
+  models:
+    - model: claude-opus-5-5
+      input: 40
+      output: 7074
+      cache_read: 1806765
+      cache_write: 121490
+      cost: 1.4749
   strategic:
     - kind: planner
       seconds: 10
@@ -35,15 +52,15 @@ usage:
           cache_write: 12835
           cost: 0.4902
     - kind: orchestrator
-      seconds: 12
+      seconds: 24
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 7
-          output: 46
-          cache_read: 240912
-          cache_write: 32852
-          cost: 0.2929
+          input: 17
+          output: 125
+          cache_read: 488823
+          cache_write: 79552
+          cost: 0.609
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m

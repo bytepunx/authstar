@@ -2,14 +2,14 @@
 id: D-0159
 title: "When a namespace's golden path fails billing, plan mapping, and analytics:read with 'admin grants: made 0 grant(s)' on a run after one that reached step 6b, the cause is I-0083, outside the story: tear the namespace down and deploy fresh, not rerun in place"
 kind: cause
-sources: [TH-0182, S-0092, TH-0184, S-0097]
+sources: [TH-0182, S-0092, TH-0184, S-0097, TH-0185, S-0093]
 topics: [kluster, integration, portcullis, tower, testing, all]
 paths: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib-admin-grants.sh]
 date: 2026-12-08
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [TH-0188]
 ---
 
 # D-0159 When a namespace's golden path fails billing, plan mapping, and analytics:read with 'admin grants: made 0 grant(s)' on a run after one that reached step 6b, the cause is I-0083, outside the story: tear the namespace down and deploy fresh, not rerun in place
@@ -22,4 +22,9 @@ S-0097 met it the same day, on TH-0184. Its in-place rerun "failed in a differen
 
 So when a story's checks fail this way on a namespace that already ran the golden path, the story's code is not the cause. Ask flai serve for a teardown and then a deploy (`kluster_teardown`, `kluster_deploy`), not a redeploy in place, and say so on the checks thread. A first run on a fresh namespace passes. I-0083 was recorded on S-0092's branch, `design/issues/I-0083-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md`, and was not yet on main when this entry was written.
 
-Source: TH-0182, S-0092, TH-0184, S-0097 (`wip/archive/agents/S-0097.md` § Decisions), I-0083 (on story/S-0092).
+S-0093 met it a third time, on TH-0185: "the failed checks at b2dbcbe match I-0083 ... Fix chosen: tear down and deploy fresh, as S-0092 did; the branch stays unchanged." Its agent could not get the teardown itself (I-0086, D-0162), so the operator ran it. Two things its narrative's Decisions add:
+
+- A redeploy in place is safe before the namespace's first golden-path run: "After the operator's teardown, deployed fresh, then deployed again in place at the rebased head 7ea38c4 before any golden-path run, so the checks still ran first on that namespace (avoiding I-0083)." What breaks a namespace is a second golden-path run, not a second deploy.
+- "No checks ran on their own after either deploy, so I asked for them with kluster_checks; they passed." So after a fresh deploy, ask for the checks when none start.
+
+Source: TH-0182, S-0092, TH-0184, S-0097 (`wip/archive/agents/S-0097.md` § Decisions), I-0083 (on story/S-0092), TH-0185, S-0093 (`wip/archive/agents/S-0093.md` § Decisions).

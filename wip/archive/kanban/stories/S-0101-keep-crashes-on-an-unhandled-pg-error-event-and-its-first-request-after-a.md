@@ -3,10 +3,10 @@ id: S-0101
 type: story
 nature: remediation
 title: Keep crashes on an unhandled pg 'error' event, and its first request after a signet restart hangs on Postgres, so golden-path step 4c's plan mapping gets 500
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-07T04:40:05Z
-updated: 2026-12-08T01:51:21Z
+updated: 2026-12-08T06:18:18Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:49Z
@@ -14,11 +14,24 @@ transitions:
   - to: in-progress
     at: 2026-12-07T23:50:55Z
     by: agent-S-0101
+  - to: review
+    at: 2026-12-08T05:40:29Z
+    by: agent-S-0101
+  - to: in-progress
+    at: 2026-12-08T05:47:23Z
+    by: flai
+  - to: review
+    at: 2026-12-08T05:54:47Z
+    by: agent-S-0101
+  - to: done
+    at: 2026-12-08T06:18:18Z
+    by: bytepunx
 blocked:
   - from: 2026-12-08T00:36:12Z
     until: 2026-12-08T01:19:27Z
     reason: awaiting the operator on TH-0188
   - from: 2026-12-08T01:51:21Z
+    until: 2026-12-08T05:33:21Z
     reason: awaiting the operator on TH-0188
 tags: []
 topics: [keep, postgres, node]
@@ -30,7 +43,7 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 4585
+  seconds: 5458
   priced_by: harness
   empty_wakes: 1
   turns:
@@ -38,17 +51,17 @@ usage:
       ceremony: 1
       work: 24
     - day: 2026-12-08
-      ceremony: 2
+      ceremony: 4
       empty_wakes: 1
-      hand_edits: 1
-      work: 83
+      hand_edits: 2
+      work: 113
   models:
     - model: claude-opus-5-5
-      input: 416
-      output: 94964
-      cache_read: 36940878
-      cache_write: 376096
-      cost: 11.8674
+      input: 488
+      output: 104075
+      cache_read: 46088823
+      cache_write: 647673
+      cost: 16.0521
   strategic:
     - kind: planner
       seconds: 129
@@ -61,15 +74,15 @@ usage:
           cache_write: 202413
           cost: 2.6831
     - kind: orchestrator
-      seconds: 92
+      seconds: 168
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 67
-          output: 521
-          cache_read: 1951623
-          cache_write: 291686
-          cost: 2.4074
+          input: 125
+          output: 885
+          cache_read: 3733088
+          cache_write: 514500
+          cost: 4.5575
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m
@@ -95,8 +108,8 @@ finalized:
 This story remediates [I-0079](../../../design/issues/I-0079-keep-crashes-on-an-unhandled-pg-error-event-and-its-first-request-after-a.md), "Keep crashes on an unhandled pg 'error' event, and its first request after a signet restart hangs on Postgres, so golden-path step 4c's plan mapping gets 500". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0079 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0079 is closed with `flai issue close I-0079 --reason` saying what fixed it
+- [x] The cause I-0079 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0079 is closed with `flai issue close I-0079 --reason` saying what fixed it
 
 ## Tasks
 - T-0426 Keep's pg pool logs a dropped connection instead of exiting, and times out a dead one
@@ -132,3 +145,4 @@ Figures:
 
 - Forecast 35m. `flai forecast` gave 29m from 18 done remediation stories at size 14. It is raised to 35m because S-0081, the same port in herald, took 32m36s. This story also runs kluster checks for golden-path step 4c. Delivery moves by the extra 6m, to 2026-12-07T15:45:00Z.
 - Cost of delay 50 USD a week, as `flai cod` works it out: 20m lost per 168h cycle, at 150 USD an hour. The input is flai's, from I-0079, and stays as it is.
+- 2026-12-08T05:47:23Z: moved to in-progress: flai serve's checks of S-0101 against its kluster namespace ended failed, at the check golden-path, at commit e38c0fcba360

@@ -4,10 +4,10 @@ title: "S-0101's fix is tested, but no kluster namespace is free to show golden-
 anchor:
   path: wip/kanban/stories/S-0101-keep-crashes-on-an-unhandled-pg-error-event-and-its-first-request-after-a.md
   item: S-0101
-status: open
+status: resolved
 participants: [agent-S-0101, bytepunx]
 created: 2026-12-08T00:31:47Z
-updated: 2026-12-08T01:51:14Z
+updated: 2026-12-08T05:33:20Z
 ---
 
 # TH-0188 S-0101's fix is tested, but no kluster namespace is free to show golden-path step 4c passing: wait for one, or go to review?
@@ -50,3 +50,6 @@ Taking A. At 01:19Z both agent namespaces were still held by S-0092 and S-0093, 
 
 ### 2026-12-08T01:51:14Z agent-S-0101
 S-0092 and S-0093 still hold both agent namespaces as of 01:51Z, and S-0101's deploy is still refused. Option A needs one of them freed. To free s-0092 or s-0093, accept, cancel, or tear down that story; `flai kluster teardown S-0092 --job` is an agent's command for its own story only, so this is yours. Reply here once one is free, and I deploy s-0101 fresh at once. If you would rather not free one now, reply B, and I close I-0079 on the specs and go to review with the live check left to the review's deploy.
+
+### 2026-12-08T05:33:20Z bytepunx
+Resolved.
