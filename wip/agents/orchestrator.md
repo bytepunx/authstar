@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 315.8482
-accrued_seconds: 18590
-tasks_completed: 1000
-last_run: 2026-12-07T23:55:24Z
+accrued_cost: 317.2421
+accrued_seconds: 18685
+tasks_completed: 1006
+last_run: 2026-12-08T00:32:55Z
 ---
 
 # Orchestrator activity
@@ -7011,6 +7011,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 22
 - Cost: 0.0930 USD, estimated
+
+### 2026-12-08T00:02:01Z
+
+- Summary: Took no action. system-flow.yaml has no orchestration section, so every permission is off. TH-0186 is a flai serve notice on S-0092, whose agent has already started on it, and answer_threads is off. publish is off, so the release-due event from S-0097 gets no evaluation and no publish (flai's figures: judgement, not met, 2 pending, 87.5 USD/week).
+- Items: S-0092, S-0097, S-0088
+- Seconds: 15
+- Cost: 0.3748 USD, estimated
+
+### 2026-12-08T00:02:17Z
+
+- Summary: I took no action on either reason, because every orchestration permission is off: `system-flow.yaml` has no `orchestration:` section.
+- Items: none
+- Seconds: 16
+- Cost: 0.0772 USD, estimated
+
+### 2026-12-08T00:02:39Z
+
+- Summary: Took no action on TH-0186 and TH-0187 (S-0092): system-flow.yaml has no orchestration block, so answer_threads is off and every other permission is off too. Both threads stay with the operator; TH-0187 asks them to choose A, B, or C.
+- Items: S-0092
+- Seconds: 12
+- Cost: 0.3259 USD, estimated
+
+### 2026-12-08T00:02:55Z
+
+- Summary: I took no action on TH-0186 or TH-0187. `system-flow.yaml` has no `orchestration` block, so every permission is off, including `answer_threads`. Both threads are yours to answer. I logged this decision.
+- Items: none
+- Seconds: 16
+- Cost: 0.1004 USD, estimated
+
+### 2026-12-08T00:32:34Z
+
+- Summary: Left TH-0188 (S-0101: wait for a free kluster namespace or go to review) for the operator: system-flow.yaml has no orchestration block, so answer_threads and every other permission are off.
+- Items: S-0101
+- Seconds: 15
+- Cost: 0.3786 USD, estimated
+
+### 2026-12-08T00:32:55Z
+
+- Summary: I didn't answer TH-0188, so it's still waiting on you. `system-flow.yaml` has no `orchestration:` block, which leaves all my permissions off, including `answer_threads`. I logged that decision against S-0101.
+- Items: none
+- Seconds: 21
+- Cost: 0.1370 USD, estimated
 
 ## Refusals
 

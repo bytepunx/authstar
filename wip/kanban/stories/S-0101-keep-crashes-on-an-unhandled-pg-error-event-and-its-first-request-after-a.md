@@ -6,7 +6,7 @@ title: Keep crashes on an unhandled pg 'error' event, and its first request afte
 status: in-progress
 owner: alex
 created: 2026-12-07T04:40:05Z
-updated: 2026-12-07T23:50:55Z
+updated: 2026-12-08T00:36:12Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:49Z
@@ -14,9 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-12-07T23:50:55Z
     by: agent-S-0101
+blocked:
+  - from: 2026-12-08T00:36:12Z
+    reason: awaiting the operator on TH-0188
 tags: []
 topics: [keep, postgres, node]
-touches: [keep/src/lib/pg-pool.ts, keep/spec/behavior/pg-pool.spec.ts, keep/package.json, keep/package-lock.json, keep/src/server.ts, keep/src/sync-pricing.ts, keep/src/report-tenant-scope.ts, keep/spec/integration/pg-connection-loss.integration.spec.ts, keep/TESTING.md, design/tech/tech-stack.md, design/issues/I-0079-keep-crashes-on-an-unhandled-pg-error-event-and-its-first-request-after-a.md, design/issues/summary.md]
+touches: [keep/src/lib/pg-pool.ts, keep/spec/behavior/pg-pool.spec.ts, keep/package.json, keep/package-lock.json, keep/src/server.ts, keep/src/sync-pricing.ts, keep/src/report-tenant-scope.ts, keep/spec/integration/pg-connection-loss.integration.spec.ts, keep/TESTING.md, design/tech/tech-stack.md, design/issues/I-0079-keep-crashes-on-an-unhandled-pg-error-event-and-its-first-request-after-a.md, design/issues/summary.md, keep/spec/behavior/boot-consequent.spec.ts, keep/spec/integration/boot-warm-pg-loss.integration.spec.ts, keep/src/lib/boot-consequent.ts, design/issues/I-0089-consequent-postgres-releases-a-client-to-the-pool-without-its-error-after-a.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -24,19 +27,23 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 418
-  estimated: true
-  priced_by: estimate
+  seconds: 2675
+  priced_by: harness
   turns:
     - day: 2026-12-07
-      work: 14
+      ceremony: 1
+      work: 24
+    - day: 2026-12-08
+      ceremony: 2
+      hand_edits: 1
+      work: 71
   models:
     - model: claude-opus-5-5
-      input: 100
-      output: 771
-      cache_read: 5176977
-      cache_write: 178041
-      cost: 2.0941
+      input: 386
+      output: 91635
+      cache_read: 33555155
+      cache_write: 364367
+      cost: 11.0297
   strategic:
     - kind: planner
       seconds: 129
@@ -49,15 +56,15 @@ usage:
           cache_write: 202413
           cost: 2.6831
     - kind: orchestrator
-      seconds: 52
+      seconds: 67
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 35
-          output: 289
-          cache_read: 1111446
-          cache_write: 171818
-          cost: 1.3784
+          input: 47
+          output: 384
+          cache_read: 1420180
+          cache_write: 216255
+          cost: 1.757
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m
@@ -91,6 +98,7 @@ This story remediates [I-0079](../../../design/issues/I-0079-keep-crashes-on-an-
 - T-0427 Keep's server and one-shot jobs hand one createPgPool pool to consequent-postgres and end it once
 - T-0428 An integration spec drops keep's Postgres connections and shows keep's pool logs the drop, survives it, and fails a dead query in seconds
 - T-0429 The tech stack records keep's pg pool, golden-path step 4c passes in the story's namespace, and I-0079 is closed
+- T-0435 Keep warms every actor type's stores before its port opens, building a fresh consequent and trying again when a store fails to initialize
 
 ## Notes
 

@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 244
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 27
-      output: 188
-      cache_read: 1576938
-      cache_write: 25148
-      cost: 0.6265
+      input: 19
+      output: 4420
+      cache_read: 1618683
+      cache_write: 17577
+      cost: 0.5321
 ---
 # T-0427 Keep's server and one-shot jobs hand one createPgPool pool to consequent-postgres and end it once
 

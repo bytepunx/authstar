@@ -6,7 +6,7 @@ title: With two kluster agent namespaces held by other stories, a story cannot d
 status: in-progress
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-08T00:01:12Z
+updated: 2026-12-08T00:02:12Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:49Z
@@ -26,9 +26,12 @@ transitions:
   - to: in-progress
     at: 2026-12-08T00:01:12Z
     by: flai
+blocked:
+  - from: 2026-12-08T00:02:12Z
+    reason: awaiting the operator on TH-0186
 tags: [integration]
 topics: [kluster, workflow, testing]
-touches: [scripts/check-kluster-namespace-room.sh, scripts/check-kluster-namespace-room.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, integration/README.md, design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, design/issues/I-0082-clients-rust-cargo-lock-still-pins-signet-client-0-6-0-after-s-0083-moved.md, design/issues/summary.md, clients/rust/Cargo.lock, design/issues/I-0083-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md, design/issues/I-0079-keep-crashes-on-an-unhandled-pg-error-event-and-its-first-request-after-a.md, design/issues/I-0087-a-story-sent-back-from-review-to-in-progress-counts-against-kluster-agent.md]
+touches: [scripts/check-kluster-namespace-room.sh, scripts/check-kluster-namespace-room.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, integration/README.md, design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, design/issues/I-0082-clients-rust-cargo-lock-still-pins-signet-client-0-6-0-after-s-0083-moved.md, design/issues/summary.md, clients/rust/Cargo.lock, design/issues/I-0083-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md, design/issues/I-0079-keep-crashes-on-an-unhandled-pg-error-event-and-its-first-request-after-a.md, design/issues/I-0087-a-story-sent-back-from-review-to-in-progress-counts-against-kluster-agent.md, design/issues/I-0088-the-golden-path-fails-on-postgres-read-timeouts-in-tower-and-keep-while-several.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -36,20 +39,22 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 4149
+  seconds: 4205
   priced_by: harness
   turns:
     - day: 2026-12-07
       ceremony: 5
       hand_edits: 5
       work: 233
+    - day: 2026-12-08
+      work: 8
   models:
     - model: claude-opus-5-5
-      input: 544
-      output: 68276
-      cache_read: 64223814
-      cache_write: 358365
-      cost: 16.9834
+      input: 562
+      output: 73970
+      cache_read: 67353559
+      cache_write: 372159
+      cost: 17.8336
   strategic:
     - kind: planner
       seconds: 35
@@ -62,15 +67,15 @@ usage:
           cache_write: 53338
           cost: 1.9692
     - kind: orchestrator
-      seconds: 136
+      seconds: 153
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 93
-          output: 674
-          cache_read: 2887034
-          cache_write: 409939
-          cost: 3.543
+          input: 107
+          output: 794
+          cache_read: 3243400
+          cache_write: 474256
+          cost: 3.9938
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 24m

@@ -24,16 +24,16 @@ touches: [keep/spec/integration/pg-connection-loss.integration.spec.ts, keep/TES
 after: [T-0426]
 usage:
   source: log
-  seconds: 244
+  seconds: 254
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 21
-      output: 146
-      cache_read: 1142584
-      cache_write: 23559
-      cost: 0.456
+      input: 15
+      output: 3615
+      cache_read: 1323688
+      cache_write: 14374
+      cost: 0.4351
 ---
 # T-0428 An integration spec drops keep's Postgres connections and shows keep's pool logs the drop, survives it, and fails a dead query in seconds
 

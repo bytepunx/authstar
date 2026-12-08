@@ -9,7 +9,7 @@ date: 2026-11-29
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0101]
 ---
 
 # D-0106 Two stories that share design/issues/summary.md settle their conversation at once: flai's issue commands regenerate the file, so either story may change it first

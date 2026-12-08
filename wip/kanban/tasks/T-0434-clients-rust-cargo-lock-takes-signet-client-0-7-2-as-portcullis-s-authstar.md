@@ -29,9 +29,9 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 2
-      output: 196
-      cache_read: 184354
-      cache_write: 1029
+      output: 202
+      cache_read: 184305
+      cache_write: 1018
       cost: 0.0488
 ---
 

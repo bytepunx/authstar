@@ -2,14 +2,14 @@
 id: D-0149
 title: A slow-request-log spec judges its under-threshold cases on vitest fake timers for setTimeout, clearTimeout, and Date, so host load cannot make a fast request cross the threshold
 kind: decision
-sources: [S-0086, I-0066, TH-0149, I-0081, S-0090]
+sources: [S-0086, I-0066, TH-0149, I-0081, S-0090, S-0097]
 topics: [testing, keep, tower, node]
-paths: [keep/spec/behavior/slow-request-log.spec.ts, tower/spec/behavior/slow-request-log.spec.ts, keep/src/lib/slow-request-log.ts, design/issues/I-0081-tower-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md]
+paths: [keep/spec/behavior/slow-request-log.spec.ts, tower/spec/behavior/slow-request-log.spec.ts, keep/src/lib/slow-request-log.ts, design/issues/I-0081-tower-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md, tower/src/lib/slow-request-log.ts]
 date: 2026-12-07
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0090]
+cited: [S-0090, S-0097]
 ---
 
 # D-0149 A slow-request-log spec judges its under-threshold cases on vitest fake timers for setTimeout, clearTimeout, and Date, so host load cannot make a fast request cross the threshold
@@ -28,4 +28,6 @@ What S-0086's agent found on the way, from TH-0149 and its narrative's Decisions
 
 Tower's twin failed as keep's did on S-0090's first close-out (I-0081, open): "spec/behavior/slow-request-log.spec.ts:60, 'logs nothing for a request under the threshold', found 1 slow-request line, want 0; 425 other tower tests passed. The host was loaded." S-0090 changes no tower file, so it recorded I-0081 rather than change tower, since S-0097 already plans the fix (S-0090's narrative, § Decisions). I-0081 names S-0104, made from it at S-0090's acceptance, as its remediation. Until tower's fix lands, a story whose tower tier fails this way, and that changes no tower file, records an instance on I-0081 and reruns, without changing its branch.
 
-Source: S-0086 (`wip/archive/agents/S-0086.md` § Decisions), I-0066, TH-0149, I-0081, S-0090 (`wip/archive/agents/S-0090.md` § Decisions).
+S-0097 (accepted 2026-12-08) landed tower's fix in `tower/spec/behavior/slow-request-log.spec.ts`, so on a main that has it the paragraph above no longer applies. Tower's spec differs from keep's in one way. S-0097's narrative records under Decisions: "Tower's logSlow awaits a readiness check, unlike keep's, so the fake-clock cases advance with vi.advanceTimersByTimeAsync, which lets a line that would be logged settle before the assertion, and the real-clock /loaded case sleeps THRESHOLD_MS before it reads the lines, as tower's other slow cases do." So a slow-request-log spec of a service whose logger awaits anything advances its fake clock with the async form, not `vi.advanceTimersByTime`. I-0081 was still open after S-0097's acceptance, naming S-0104 as its remediation.
+
+Source: S-0086 (`wip/archive/agents/S-0086.md` § Decisions), I-0066, TH-0149, I-0081, S-0090 (`wip/archive/agents/S-0090.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions).

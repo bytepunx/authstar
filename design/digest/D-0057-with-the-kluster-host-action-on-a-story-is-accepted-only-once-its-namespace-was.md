@@ -2,7 +2,7 @@
 id: D-0057
 title: With the kluster host action on, a story is accepted only once its namespace was deployed and its checks passed at its branch head, even when it changes no service code
 kind: decision
-sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059, S-0061, S-0086, S-0087]
+sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059, S-0061, S-0086, S-0087, S-0097, TH-0184]
 topics: [kluster, workflow, review, all]
 paths: [system-flow.yaml, integration/scripts/scenario-golden-path.sh]
 date: 2026-11-15
@@ -40,4 +40,6 @@ S-0086 (accepted 2026-12-07) went the same way. Its narrative's Decisions: "No k
 
 S-0087 (accepted 2026-12-07) left the deploy to review for the same reason, and for the scarce agent namespaces. Its narrative's Decisions: "Did not deploy S-0087 to its kluster namespace before review: the branch changes only herald's spec files, TESTING.md and issue files, so no deployed image changes. A deploy would hold one of the scarce agent namespaces (I-0049) without checking anything either criterion depends on." flai serve deployed `s-0087` at 3676d10 and its checks passed at 2026-12-07T19:58Z, before the operator accepted it at 20:01Z.
 
-Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions), S-0061, S-0086 (`wip/archive/agents/S-0086.md` § Decisions), S-0087 (`wip/archive/agents/S-0087.md` § Decisions).
+S-0097 (accepted 2026-12-08) did the same. Its narrative's Decisions: "No kluster deploy of s-0097 before review: the branch changes only tower/spec/behavior/slow-request-log.spec.ts, which no image runs, so a deploy verifies no criterion and would hold a namespace S-0092 notes is scarce." flai serve's review deploy checked it all the same. Its checks failed twice for causes outside the story, keep's Stripe key probe (D-0158) and then I-0083 on a rerun in place (D-0159), which sent it back on TH-0184. A fresh deploy at c6fb1eb passed before the operator accepted it.
+
+Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions), S-0061, S-0086 (`wip/archive/agents/S-0086.md` § Decisions), S-0087 (`wip/archive/agents/S-0087.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), TH-0184.

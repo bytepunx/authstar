@@ -7,7 +7,7 @@ status: in-progress
 parent: S-0101
 owner: bytepunx
 created: 2026-12-07T04:42:07Z
-updated: 2026-12-07T23:58:55Z
+updated: 2026-12-08T00:08:46Z
 transitions:
   - to: ready
     at: 2026-12-07T23:58:55Z
@@ -18,7 +18,19 @@ transitions:
 stream: S-0101
 tags: [keep, postgres, docs]
 touches: [design/tech/tech-stack.md, design/issues/I-0079-keep-crashes-on-an-unhandled-pg-error-event-and-its-first-request-after-a.md, design/issues/summary.md]
-after: [T-0427, T-0428]
+after: [T-0427, T-0428, T-0435]
+usage:
+  source: log
+  seconds: 2193
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 178
+      output: 42296
+      cache_read: 15488096
+      cache_write: 168181
+      cost: 5.091
 ---
 # T-0429 The tech stack records keep's pg pool, golden-path step 4c passes in the story's namespace, and I-0079 is closed
 
