@@ -1,13 +1,13 @@
 ---
 title: Active streams
-updated: 2026-12-08T23:37:20Z
+updated: 2026-12-08T23:38:05Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
-| [S-0092](S-0092.md) | With two kluster agent namespaces held by other stories, a story cannot deploy before review | in-progress | agent-S-0092 | 2026-12-08T22:07:59Z |
+| [S-0092](S-0092.md) | With two kluster agent namespaces held by other stories, a story cannot deploy before review | cancelled | agent-S-0092 | 2026-12-08T22:07:59Z |
 | [S-0094](S-0094.md) | A story's agent cannot write or remove a file under a .cargo folder in its worktree without an operator's approval | in-progress | agent-S-0094 | 2026-12-08T23:26:54Z |
 
 ## Strategic agents
