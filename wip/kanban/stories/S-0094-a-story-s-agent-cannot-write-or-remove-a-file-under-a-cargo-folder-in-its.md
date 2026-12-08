@@ -6,7 +6,7 @@ title: A story's agent cannot write or remove a file under a .cargo folder in it
 status: ready
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-08T00:01:32Z
+updated: 2026-12-08T05:30:03Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:50Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-06T07:26:06Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-08T13:23:00Z
-  basis: "Its own forecast of 1h30m; 1st in the pull order with an in-progress limit of 2, behind S-0092, S-0093 and S-0101."
+  delivery: 2026-12-08T20:09:00Z
+  basis: "Its own forecast of 1h30m; 1st in the pull order with an in-progress limit of 2, behind S-0092 and S-0101."
   by: flai
-  at: 2026-12-08T00:01:32Z
+  at: 2026-12-08T05:30:03Z
 finalized:
   by: alex
   at: 2026-12-07T01:32:50Z
