@@ -1,4 +1,5 @@
 import type { preHandlerHookHandler, FastifyRequest } from 'fastify'
+import type { InternalClaims } from '@bytepunx/authstar-fastify'
 import type { AccountState } from '../actors/account_actor.js'
 import { filterRolesForApplication } from './roles.js'
 
@@ -44,6 +45,24 @@ export const PERMISSION_CATALOG = [
 // build-app.ts) -- by the time a `preHandler` here runs, `request.authstar`
 // is either a verified `InternalClaims` or undefined; this module only
 // decides what a route requires of it.
+//
+// Tenant rule (ADR 0089, S-0098): that key is the one the token's own
+// protected header names, so a token signed for tenant A verifies on any
+// route. Every gate here, and every route that decides access inline
+// (`createOrganization`), first refuses a token whose `tenant` is not the
+// route's `:tenantSlug`, with the same generic 403 -- the check keep's and
+// chronicle's gates make too.
+
+/** Whether the verified token was minted for the route's tenant. */
+export function isTokenForTenant(claims: InternalClaims | undefined, tenantSlug: string | undefined): claims is InternalClaims {
+  return claims !== undefined && tenantSlug !== undefined && claims.tenant === tenantSlug
+}
+
+/** The verified claims when the token is for the route's tenant, else undefined. */
+function claimsForRoute(request: FastifyRequest): InternalClaims | undefined {
+  const { tenantSlug } = request.params as { tenantSlug?: string }
+  return isTokenForTenant(request.authstar, tenantSlug) ? request.authstar : undefined
+}
 
 /**
  * `requirePermission('billing:manage')` as a route `preHandler`. Fails
@@ -56,11 +75,12 @@ export const PERMISSION_CATALOG = [
  * of what `permissions` actually contains -- portcullis never fabricates
  * grants for a degraded token, but this still doesn't trust an empty array
  * alone as "correctly checked and denied": a token that somehow isn't
- * `"ok"` is denied on that basis first, array contents second.
+ * `"ok"` is denied on that basis first, array contents second. A token for
+ * another tenant is refused before either.
  */
 export function requirePermission(grant: string): preHandlerHookHandler {
   return async (request, reply) => {
-    const claims = request.authstar
+    const claims = claimsForRoute(request)
     const authorized = claims?.enrichmentStatus === 'ok' && claims.permissions.includes(grant)
     if (!authorized) {
       return reply.code(403).send({ error: 'forbidden' })
@@ -82,7 +102,7 @@ export function requirePermission(grant: string): preHandlerHookHandler {
  */
 export function requireSelfOrPermission(grant: string, paramName = 'accountId'): preHandlerHookHandler {
   return async (request, reply) => {
-    const claims = request.authstar
+    const claims = claimsForRoute(request)
     const params = request.params as Record<string, string>
     const isSelf = claims?.enrichmentStatus === 'ok' && claims.accountId === params[paramName]
     const authorized = isSelf || (claims?.enrichmentStatus === 'ok' && claims.permissions.includes(grant))
@@ -117,7 +137,7 @@ function membershipRoles(claims: FastifyRequest['authstar'], organizationId: str
  */
 export function requireOrganizationManager(paramName = 'organizationId'): preHandlerHookHandler {
   return async (request, reply) => {
-    const claims = request.authstar
+    const claims = claimsForRoute(request)
     const params = request.params as Record<string, string>
     const isOrgManager = membershipRoles(claims, params[paramName])?.includes('manager') ?? false
     const isTenantAdmin = claims?.enrichmentStatus === 'ok' && claims.permissions.includes('accounts:manage')
@@ -136,7 +156,7 @@ export function requireOrganizationManager(paramName = 'organizationId'): preHan
  */
 export function requireOrganizationMember(paramName = 'organizationId'): preHandlerHookHandler {
   return async (request, reply) => {
-    const claims = request.authstar
+    const claims = claimsForRoute(request)
     const params = request.params as Record<string, string>
     const isMember = membershipRoles(claims, params[paramName]) !== null
     const isTenantAdmin = claims?.enrichmentStatus === 'ok' && claims.permissions.includes('accounts:manage')
@@ -155,7 +175,7 @@ export function requireOrganizationMember(paramName = 'organizationId'): preHand
  */
 export function requireSelfOrOrganizationManager(orgParamName = 'organizationId', accountParamName = 'accountId'): preHandlerHookHandler {
   return async (request, reply) => {
-    const claims = request.authstar
+    const claims = claimsForRoute(request)
     const params = request.params as Record<string, string>
     const isSelf = claims?.enrichmentStatus === 'ok' && claims.accountId === params[accountParamName]
     const isOrgManager = membershipRoles(claims, params[orgParamName])?.includes('manager') ?? false
@@ -198,7 +218,7 @@ export function requireSelfOrOrganizationManager(orgParamName = 'organizationId'
  */
 export function requireAppRole(roleName: string, appParamName = 'appSlug'): preHandlerHookHandler {
   return async (request, reply) => {
-    const claims = request.authstar
+    const claims = claimsForRoute(request)
     const params = request.params as Record<string, string>
     if (claims?.enrichmentStatus !== 'ok' || !claims.accountId) {
       return reply.code(403).send({ error: 'forbidden' })
@@ -216,7 +236,7 @@ export function requireAppRole(roleName: string, appParamName = 'appSlug'): preH
 
 export function requireSelf(paramName = 'accountId'): preHandlerHookHandler {
   return async (request, reply) => {
-    const claims = request.authstar
+    const claims = claimsForRoute(request)
     const params = request.params as Record<string, string>
     const isSelf = claims?.enrichmentStatus === 'ok' && claims.accountId === params[paramName]
     if (!isSelf) {

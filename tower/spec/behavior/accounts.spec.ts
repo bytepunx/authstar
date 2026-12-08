@@ -30,6 +30,12 @@ describe('POST /tenants/:tenantSlug/accounts/:accountId/change-email', () => {
     headers = bearer(await jwt.signToken({ permissions: ['accounts:manage'] }))
   })
 
+  // The same grant in a token for the given tenant: a route under any
+  // tenant but acme needs a token for that tenant (token-tenant.spec.ts).
+  async function headersFor(tenant: string) {
+    return bearer(await jwt.signToken({ permissions: ['accounts:manage'], tenant }))
+  }
+
   afterEach(async () => {
     await app.close()
   })
@@ -53,7 +59,7 @@ describe('POST /tenants/:tenantSlug/accounts/:accountId/change-email', () => {
     const response = await app.inject({
       method: 'POST',
       url: '/tenants/other-tenant/accounts/acct-1/change-email',
-      headers,
+      headers: await headersFor('other-tenant'),
       payload: { newEmail: 'new@acme.test' },
     })
     expect(response.statusCode).toBe(404)

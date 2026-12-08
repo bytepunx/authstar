@@ -66,8 +66,8 @@ describe('provisioning + contacts -- real Postgres', () => {
       provisioningConfig,
       authstarGetKey: jwt.getKey,
     })
-    eraseHeaders = bearer(await jwt.signToken({ permissions: ['contacts:erase'] }))
-    activityHeaders = bearer(await jwt.signToken({ permissions: ['activity:read'] }))
+    eraseHeaders = bearer(await jwt.signToken({ tenant: 'acme-pg', permissions: ['contacts:erase'] }))
+    activityHeaders = bearer(await jwt.signToken({ tenant: 'acme-pg', permissions: ['activity:read'] }))
   }, 60_000)
 
   afterAll(async () => {

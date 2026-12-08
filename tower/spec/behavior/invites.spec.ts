@@ -43,6 +43,12 @@ describe('invites -- API contract', () => {
     headers = bearer(await jwt.signToken({ permissions: ['invite:send'] }))
   })
 
+  // The same grant in a token for the given tenant: a route under any
+  // tenant but acme needs a token for that tenant (token-tenant.spec.ts).
+  async function headersFor(tenant: string) {
+    return bearer(await jwt.signToken({ permissions: ['invite:send'], tenant }))
+  }
+
   afterEach(async () => {
     await app.close()
   })
@@ -63,7 +69,7 @@ describe('invites -- API contract', () => {
   describe('POST /tenants/:tenantSlug/invites', () => {
     it('returns 404 for a tenant that was never created', async () => {
       const response = await app.inject({
-        method: 'POST', url: '/tenants/nonexistent/invites', headers, payload: { contactId: 'c-1' },
+        method: 'POST', url: '/tenants/nonexistent/invites', headers: await headersFor('nonexistent'), payload: { contactId: 'c-1' },
       })
       expect(response.statusCode).toBe(404)
     })
@@ -211,8 +217,8 @@ describe('invites -- API contract', () => {
     it('lists invites for a tenant, filterable by status', async () => {
       await createTenant('invitelist-1')
       const contact = await createContact('invitelist-1', 'invitee@acme.test')
-      const created = await app.inject({ method: 'POST', url: '/tenants/invitelist-1/invites', headers, payload: { contactId: contact.id } })
-      await app.inject({ method: 'DELETE', url: `/tenants/invitelist-1/invites/${created.json().token}`, headers })
+      const created = await app.inject({ method: 'POST', url: '/tenants/invitelist-1/invites', headers: await headersFor('invitelist-1'), payload: { contactId: contact.id } })
+      await app.inject({ method: 'DELETE', url: `/tenants/invitelist-1/invites/${created.json().token}`, headers: await headersFor('invitelist-1') })
 
       const all = await app.inject({ method: 'GET', url: '/tenants/invitelist-1/invites' })
       expect((all.json() as unknown[])).toHaveLength(1)

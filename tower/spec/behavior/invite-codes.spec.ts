@@ -22,6 +22,12 @@ describe('invite-codes -- API contract', () => {
     headers = bearer(await jwt.signToken({ permissions: ['invite:code:issue'], accountId: 'acct-issuer' }))
   })
 
+  // The same grant in a token for the given tenant: a route under any
+  // tenant but acme needs a token for that tenant (token-tenant.spec.ts).
+  async function headersFor(tenant: string) {
+    return bearer(await jwt.signToken({ permissions: ['invite:code:issue'], accountId: 'acct-issuer', tenant }))
+  }
+
   afterEach(async () => {
     await app.close()
   })
@@ -37,7 +43,7 @@ describe('invite-codes -- API contract', () => {
 
   describe('POST /tenants/:tenantSlug/invite-codes', () => {
     it('returns 404 for a tenant that was never created', async () => {
-      const response = await app.inject({ method: 'POST', url: '/tenants/nonexistent/invite-codes', headers, payload: { code: 'LAUNCH50' } })
+      const response = await app.inject({ method: 'POST', url: '/tenants/nonexistent/invite-codes', headers: await headersFor('nonexistent'), payload: { code: 'LAUNCH50' } })
       expect(response.statusCode).toBe(404)
     })
 
@@ -82,7 +88,7 @@ describe('invite-codes -- API contract', () => {
       await createTenant('other')
       await app.inject({ method: 'POST', url: '/tenants/acme/invite-codes', headers, payload: { code: 'LAUNCH50' } })
 
-      const response = await app.inject({ method: 'POST', url: '/tenants/other/invite-codes', headers, payload: { code: 'LAUNCH50' } })
+      const response = await app.inject({ method: 'POST', url: '/tenants/other/invite-codes', headers: await headersFor('other'), payload: { code: 'LAUNCH50' } })
       expect(response.statusCode).toBe(201)
     })
 
@@ -132,10 +138,10 @@ describe('invite-codes -- API contract', () => {
         permission: { grant: 'invite:code:issue', scope: 'tenant', maxOutstanding: 1 },
       })
 
-      const first = await app.inject({ method: 'POST', url: '/tenants/maxout-1/invite-codes', headers, payload: { code: 'FIRST' } })
+      const first = await app.inject({ method: 'POST', url: '/tenants/maxout-1/invite-codes', headers: await headersFor('maxout-1'), payload: { code: 'FIRST' } })
       expect(first.statusCode).toBe(201)
 
-      const second = await app.inject({ method: 'POST', url: '/tenants/maxout-1/invite-codes', headers, payload: { code: 'SECOND' } })
+      const second = await app.inject({ method: 'POST', url: '/tenants/maxout-1/invite-codes', headers: await headersFor('maxout-1'), payload: { code: 'SECOND' } })
       expect(second.statusCode).toBe(409)
     })
 
@@ -146,17 +152,17 @@ describe('invite-codes -- API contract', () => {
         permission: { grant: 'invite:code:issue', scope: 'tenant', maxOutstanding: 1 },
       })
 
-      await app.inject({ method: 'POST', url: '/tenants/maxout-2/invite-codes', headers, payload: { code: 'FIRST' } })
-      await app.inject({ method: 'DELETE', url: '/tenants/maxout-2/invite-codes/FIRST', headers })
+      await app.inject({ method: 'POST', url: '/tenants/maxout-2/invite-codes', headers: await headersFor('maxout-2'), payload: { code: 'FIRST' } })
+      await app.inject({ method: 'DELETE', url: '/tenants/maxout-2/invite-codes/FIRST', headers: await headersFor('maxout-2') })
 
-      const response = await app.inject({ method: 'POST', url: '/tenants/maxout-2/invite-codes', headers, payload: { code: 'SECOND' } })
+      const response = await app.inject({ method: 'POST', url: '/tenants/maxout-2/invite-codes', headers: await headersFor('maxout-2'), payload: { code: 'SECOND' } })
       expect(response.statusCode).toBe(201)
     })
 
     it('allows unlimited issuance when maxOutstanding is null (no permission grant recorded)', async () => {
       await createTenant('maxout-3')
-      const first = await app.inject({ method: 'POST', url: '/tenants/maxout-3/invite-codes', headers, payload: { code: 'FIRST' } })
-      const second = await app.inject({ method: 'POST', url: '/tenants/maxout-3/invite-codes', headers, payload: { code: 'SECOND' } })
+      const first = await app.inject({ method: 'POST', url: '/tenants/maxout-3/invite-codes', headers: await headersFor('maxout-3'), payload: { code: 'FIRST' } })
+      const second = await app.inject({ method: 'POST', url: '/tenants/maxout-3/invite-codes', headers: await headersFor('maxout-3'), payload: { code: 'SECOND' } })
       expect(first.statusCode).toBe(201)
       expect(second.statusCode).toBe(201)
     })
@@ -173,9 +179,9 @@ describe('invite-codes -- API contract', () => {
     // above for why (same `find()`/singleton-search-adapter reasoning).
     it('lists invite codes for a tenant, filterable by status', async () => {
       await createTenant('codelist-1')
-      await app.inject({ method: 'POST', url: '/tenants/codelist-1/invite-codes', headers, payload: { code: 'ACTIVE1' } })
-      await app.inject({ method: 'POST', url: '/tenants/codelist-1/invite-codes', headers, payload: { code: 'REVOKED1' } })
-      await app.inject({ method: 'DELETE', url: '/tenants/codelist-1/invite-codes/REVOKED1', headers })
+      await app.inject({ method: 'POST', url: '/tenants/codelist-1/invite-codes', headers: await headersFor('codelist-1'), payload: { code: 'ACTIVE1' } })
+      await app.inject({ method: 'POST', url: '/tenants/codelist-1/invite-codes', headers: await headersFor('codelist-1'), payload: { code: 'REVOKED1' } })
+      await app.inject({ method: 'DELETE', url: '/tenants/codelist-1/invite-codes/REVOKED1', headers: await headersFor('codelist-1') })
 
       const all = await app.inject({ method: 'GET', url: '/tenants/codelist-1/invite-codes' })
       expect((all.json() as unknown[])).toHaveLength(2)

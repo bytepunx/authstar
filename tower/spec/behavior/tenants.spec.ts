@@ -63,15 +63,15 @@ describe('tenant management -- API contract', () => {
   })
 
   describe('PATCH /tenants/:tenantSlug', () => {
-    async function manageHeaders() {
-      return bearer(await jwt.signToken({ permissions: ['tenant:manage'] }))
+    async function manageHeaders(tenant = 'acme') {
+      return bearer(await jwt.signToken({ tenant, permissions: ['tenant:manage'] }))
     }
 
     it('returns 404 for a tenant that was never created', async () => {
       const response = await app.inject({
         method: 'PATCH',
         url: '/tenants/nonexistent',
-        headers: await manageHeaders(),
+        headers: await manageHeaders('nonexistent'),
         payload: { name: 'New Name' },
       })
       expect(response.statusCode).toBe(404)

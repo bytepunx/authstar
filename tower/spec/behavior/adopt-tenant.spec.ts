@@ -149,7 +149,7 @@ describe('POST /operator/tenants/:tenantSlug/adopt', () => {
     const response = await app.inject({
       method: 'POST',
       url: '/tenants/bytepunx/applications',
-      headers: bearer(await jwt.signToken({ permissions: ['applications:manage'] })),
+      headers: bearer(await jwt.signToken({ tenant: 'bytepunx', permissions: ['applications:manage'] })),
       payload: { slug: 'loci', name: 'Loci', hosts: ['loci.bytepunx.com'], exposedProviders: ['google'] },
     })
     expect(response.statusCode).toBe(201)

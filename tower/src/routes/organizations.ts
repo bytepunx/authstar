@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyPluginAsync, FastifyReply, FastifyRequest 
 import type { OrganizationState } from '../actors/organization_actor.js'
 import type { OrganizationMembershipState } from '../actors/organization_membership_actor.js'
 import type { AccountState } from '../actors/account_actor.js'
-import { requireOrganizationManager, requireOrganizationMember, requireSelfOrOrganizationManager, requireSelf, requirePermission } from '../lib/permissions.js'
+import { isTokenForTenant, requireOrganizationManager, requireOrganizationMember, requireSelfOrOrganizationManager, requireSelf, requirePermission } from '../lib/permissions.js'
 import { requireOperatorAuth, requireOperatorActor } from '../lib/operator-auth.js'
 import { searchCriteria } from '../lib/consequent-types.js'
 import { organizationRolesValid } from '../lib/role-definition-lookup.js'
@@ -168,9 +168,10 @@ async function createOrganization(app: FastifyInstance, request: FastifyRequest,
 
   // Self-service: any authenticated caller can create an organization, no
   // special permission needed. Unlike ADR 0090, an account may already
-  // belong to other organizations -- membership is many-to-many now.
+  // belong to other organizations -- membership is many-to-many now. A
+  // token for another tenant is refused first (ADR 0089, S-0098).
   const claims = request.authstar
-  if (!(claims?.enrichmentStatus === 'ok' && claims.accountId)) {
+  if (!(isTokenForTenant(claims, tenantSlug) && claims.enrichmentStatus === 'ok' && claims.accountId)) {
     return reply.code(403).send({ error: 'forbidden' })
   }
 

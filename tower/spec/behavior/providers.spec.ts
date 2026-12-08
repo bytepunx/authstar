@@ -25,6 +25,12 @@ describe('providers -- API contract', () => {
     headers = bearer(await jwt.signToken({ permissions: ['providers:manage'] }))
   })
 
+  // The same grant in a token for the given tenant: a route under any
+  // tenant but acme needs a token for that tenant (token-tenant.spec.ts).
+  async function headersFor(tenant: string) {
+    return bearer(await jwt.signToken({ permissions: ['providers:manage'], tenant }))
+  }
+
   afterEach(async () => {
     await app.close()
   })
@@ -43,7 +49,7 @@ describe('providers -- API contract', () => {
   describe('POST /tenants/:tenantSlug/providers', () => {
     it('returns 404 for a tenant that was never created', async () => {
       const response = await app.inject({
-        method: 'POST', url: '/tenants/nonexistent/providers', headers,
+        method: 'POST', url: '/tenants/nonexistent/providers', headers: await headersFor('nonexistent'),
         payload: { name: 'dex', discoveryUrl: 'https://dex/.well-known', clientId: 'c1', clientSecret: 's1' },
       })
       expect(response.statusCode).toBe(404)

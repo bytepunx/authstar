@@ -22,6 +22,12 @@ describe('accounts management -- API contract', () => {
     manageHeaders = bearer(await jwt.signToken({ permissions: ['accounts:manage', 'roles:manage', 'permissions:manage', 'contacts:read'], accountId: 'admin-acct' }))
   })
 
+  // The same grant in a token for the given tenant: a route under any
+  // tenant but acme needs a token for that tenant (token-tenant.spec.ts).
+  async function manageHeadersFor(tenant: string) {
+    return bearer(await jwt.signToken({ permissions: ['accounts:manage', 'roles:manage', 'permissions:manage', 'contacts:read'], accountId: 'admin-acct', tenant }))
+  }
+
   afterEach(async () => {
     await app.close()
   })
@@ -127,7 +133,7 @@ describe('accounts management -- API contract', () => {
       await createTenant('other')
       await createAccount('acct-1', 'acme')
 
-      const response = await app.inject({ method: 'GET', url: '/tenants/other/accounts/acct-1', headers: manageHeaders })
+      const response = await app.inject({ method: 'GET', url: '/tenants/other/accounts/acct-1', headers: await manageHeadersFor('other') })
       expect(response.statusCode).toBe(404)
     })
   })

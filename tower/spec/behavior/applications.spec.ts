@@ -26,6 +26,12 @@ describe('applications -- API contract', () => {
     headers = bearer(await jwt.signToken({ permissions: ['applications:manage'] }))
   })
 
+  // The same grant in a token for the given tenant: a route under any
+  // tenant but acme needs a token for that tenant (token-tenant.spec.ts).
+  async function headersFor(tenant: string) {
+    return bearer(await jwt.signToken({ permissions: ['applications:manage'], tenant }))
+  }
+
   afterEach(async () => {
     await app.close()
   })
@@ -54,7 +60,7 @@ describe('applications -- API contract', () => {
       const response = await app.inject({
         method: 'POST',
         url: '/tenants/nonexistent/applications',
-        headers,
+        headers: await headersFor('nonexistent'),
         payload: { slug: 'billing', name: 'Billing' },
       })
       expect(response.statusCode).toBe(404)
@@ -154,7 +160,7 @@ describe('applications -- API contract', () => {
       const response = await app.inject({
         method: 'POST',
         url: '/tenants/other/applications',
-        headers,
+        headers: await headersFor('other'),
         payload: { slug: 'billing', name: 'Billing' },
       })
       expect(response.statusCode).toBe(201)
@@ -257,9 +263,10 @@ describe('applications -- API contract', () => {
     // not a real bug in this route or in production's Postgres-backed one.
     it('excludes _admin and, by default, deleted applications', async () => {
       await createTenant('applist-1')
-      await app.inject({ method: 'POST', url: '/tenants/applist-1/applications', headers, payload: { slug: 'billing', name: 'Billing' } })
-      await app.inject({ method: 'POST', url: '/tenants/applist-1/applications', headers, payload: { slug: 'reports', name: 'Reports' } })
-      await app.inject({ method: 'DELETE', url: '/tenants/applist-1/applications/reports', headers })
+      const applist1Headers = await headersFor('applist-1')
+      await app.inject({ method: 'POST', url: '/tenants/applist-1/applications', headers: applist1Headers, payload: { slug: 'billing', name: 'Billing' } })
+      await app.inject({ method: 'POST', url: '/tenants/applist-1/applications', headers: applist1Headers, payload: { slug: 'reports', name: 'Reports' } })
+      await app.inject({ method: 'DELETE', url: '/tenants/applist-1/applications/reports', headers: applist1Headers })
 
       const response = await app.inject({ method: 'GET', url: '/tenants/applist-1/applications' })
       expect(response.statusCode).toBe(200)
@@ -269,8 +276,9 @@ describe('applications -- API contract', () => {
 
     it('includes deleted applications when includeDeleted=true', async () => {
       await createTenant('applist-2')
-      await app.inject({ method: 'POST', url: '/tenants/applist-2/applications', headers, payload: { slug: 'reports', name: 'Reports' } })
-      await app.inject({ method: 'DELETE', url: '/tenants/applist-2/applications/reports', headers })
+      const applist2Headers = await headersFor('applist-2')
+      await app.inject({ method: 'POST', url: '/tenants/applist-2/applications', headers: applist2Headers, payload: { slug: 'reports', name: 'Reports' } })
+      await app.inject({ method: 'DELETE', url: '/tenants/applist-2/applications/reports', headers: applist2Headers })
 
       const response = await app.inject({ method: 'GET', url: '/tenants/applist-2/applications?includeDeleted=true' })
       const slugs = (response.json() as Array<{ slug: string }>).map((a) => a.slug)

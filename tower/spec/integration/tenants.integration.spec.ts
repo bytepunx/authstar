@@ -41,7 +41,7 @@ describe('tenant management -- real Postgres', () => {
     })
     const jwt = await createInternalJwtFixture()
     app = await buildApp({ consequent, authstarGetKey: jwt.getKey })
-    headers = bearer(await jwt.signToken({ permissions: ['tenant:manage'] }))
+    headers = bearer(await jwt.signToken({ tenant: 'acme2', permissions: ['tenant:manage'] }))
   }, 60_000) // container pull + start can genuinely take a while on a cold cache
 
   afterAll(async () => {

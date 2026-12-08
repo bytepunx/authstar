@@ -26,6 +26,12 @@ describe('role-definitions -- API contract', () => {
     headers = bearer(await jwt.signToken({ permissions: ['roles:manage'] }))
   })
 
+  // The same grant in a token for the given tenant: a route under any
+  // tenant but acme needs a token for that tenant (token-tenant.spec.ts).
+  async function headersFor(tenant: string) {
+    return bearer(await jwt.signToken({ permissions: ['roles:manage'], tenant }))
+  }
+
   afterEach(async () => {
     await app.close()
   })
@@ -50,7 +56,7 @@ describe('role-definitions -- API contract', () => {
       const response = await app.inject({
         method: 'POST',
         url: '/tenants/nonexistent/role-definitions',
-        headers,
+        headers: await headersFor('nonexistent'),
         payload: { name: 'admin', scope: 'tenant' },
       })
       expect(response.statusCode).toBe(404)
@@ -209,9 +215,9 @@ describe('role-definitions -- API contract', () => {
     it('filters by status and scope', async () => {
       await createTenant('roledeflist-1')
       await createApplication('roledeflist-1', 'billing')
-      await app.inject({ method: 'POST', url: '/tenants/roledeflist-1/role-definitions', headers, payload: { name: 'admin', scope: 'tenant' } })
-      await app.inject({ method: 'POST', url: '/tenants/roledeflist-1/role-definitions', headers, payload: { name: 'viewer', scope: { application: 'billing' } } })
-      await app.inject({ method: 'DELETE', url: `/tenants/roledeflist-1/role-definitions/${encodeURIComponent('roledeflist-1:admin')}`, headers })
+      await app.inject({ method: 'POST', url: '/tenants/roledeflist-1/role-definitions', headers: await headersFor('roledeflist-1'), payload: { name: 'admin', scope: 'tenant' } })
+      await app.inject({ method: 'POST', url: '/tenants/roledeflist-1/role-definitions', headers: await headersFor('roledeflist-1'), payload: { name: 'viewer', scope: { application: 'billing' } } })
+      await app.inject({ method: 'DELETE', url: `/tenants/roledeflist-1/role-definitions/${encodeURIComponent('roledeflist-1:admin')}`, headers: await headersFor('roledeflist-1') })
 
       const all = await app.inject({ method: 'GET', url: '/tenants/roledeflist-1/role-definitions' })
       expect((all.json() as unknown[]).length).toBe(2)
