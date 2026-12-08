@@ -23,10 +23,10 @@ describe('unsubscribe and suppression, end to end', () => {
   let payloadKeyring: PayloadKeyring
   let adapter: FakeSendAdapter
   let jwt: InternalJwtFixture
-  let manageHeaders: { authorization: string }
-  let readHeaders: { authorization: string }
-  let optOutsHeaders: { authorization: string }
-  let suppressionsHeaders: { authorization: string }
+  let manageHeaders: (tenant: string) => Promise<{ authorization: string }>
+  let readHeaders: (tenant: string) => Promise<{ authorization: string }>
+  let optOutsHeaders: (tenant: string) => Promise<{ authorization: string }>
+  let suppressionsHeaders: (tenant: string) => Promise<{ authorization: string }>
 
   beforeEach(async () => {
     consequent = await buildInMemoryConsequent()
@@ -34,10 +34,10 @@ describe('unsubscribe and suppression, end to end', () => {
     adapter = new FakeSendAdapter([{ success: true, providerMessageId: 'msg-1' }])
     jwt = await createInternalJwtFixture()
     app = await buildApp({ consequent, payloadKeyring, adapterFor: () => adapter, authstarGetKey: jwt.getKey })
-    manageHeaders = bearer(await jwt.signToken({ permissions: ['communication-types:manage'] }))
-    readHeaders = bearer(await jwt.signToken({ permissions: ['communications:read'] }))
-    optOutsHeaders = bearer(await jwt.signToken({ permissions: ['opt-outs:manage'] }))
-    suppressionsHeaders = bearer(await jwt.signToken({ permissions: ['suppressions:manage'] }))
+    manageHeaders = async (tenant: string) => bearer(await jwt.signToken({ tenant, permissions: ['communication-types:manage'] }))
+    readHeaders = async (tenant: string) => bearer(await jwt.signToken({ tenant, permissions: ['communications:read'] }))
+    optOutsHeaders = async (tenant: string) => bearer(await jwt.signToken({ tenant, permissions: ['opt-outs:manage'] }))
+    suppressionsHeaders = async (tenant: string) => bearer(await jwt.signToken({ tenant, permissions: ['suppressions:manage'] }))
   })
 
   afterEach(async () => {
@@ -45,8 +45,8 @@ describe('unsubscribe and suppression, end to end', () => {
   })
 
   async function seedMarketingCommunication(tenant: string, type: string, contactId: string, idempotencyKey: string) {
-    await app.inject({ headers: manageHeaders, method: 'POST', url: `/tenants/${tenant}/communication-types`, payload: { type, category: 'marketing' } })
-    await app.inject({ headers: manageHeaders, method: 'POST', url: `/tenants/${tenant}/communication-types/${type}/templates`, payload: { subjectTemplate: 'Sale!', bodyTemplate: 'Big sale, {{name}}' } })
+    await app.inject({ headers: await manageHeaders(tenant), method: 'POST', url: `/tenants/${tenant}/communication-types`, payload: { type, category: 'marketing' } })
+    await app.inject({ headers: await manageHeaders(tenant), method: 'POST', url: `/tenants/${tenant}/communication-types/${type}/templates`, payload: { subjectTemplate: 'Sale!', bodyTemplate: 'Big sale, {{name}}' } })
     const { encryptedPayload, payloadKeyVersion } = buildEncryptedPayload(payloadKeyring, 'shopper@example.com', { name: 'Sam' })
     await consequent.handle(communicationActorId(tenant, idempotencyKey), 'communication.create', {
       idempotencyKey, tenant, application: 'app1', contactId, category: 'marketing', type,
@@ -77,7 +77,7 @@ describe('unsubscribe and suppression, end to end', () => {
     expect(unsub.statusCode).toBe(200)
     expect(unsub.json().confirmed).toBe(true)
 
-    const optOuts = await app.inject({ headers: optOutsHeaders, method: 'GET', url: `/tenants/${tenant}/opt-outs/${contactId}` })
+    const optOuts = await app.inject({ headers: await optOutsHeaders(tenant), method: 'GET', url: `/tenants/${tenant}/opt-outs/${contactId}` })
     expect(optOuts.json().optedOutCategories).toEqual([type])
 
     const secondKey = uniqueSlug('idem-2')
@@ -86,7 +86,7 @@ describe('unsubscribe and suppression, end to end', () => {
     expect(secondOutcome).toBe('suppressed')
     expect(adapter.sent).toHaveLength(1) // still just the one real send from before
 
-    const history = await app.inject({ headers: readHeaders, method: 'GET', url: `/tenants/${tenant}/communications/${secondKey}` })
+    const history = await app.inject({ headers: await readHeaders(tenant), method: 'GET', url: `/tenants/${tenant}/communications/${secondKey}` })
     expect(history.json().status).toBe('suppressed')
   })
 
@@ -96,8 +96,8 @@ describe('unsubscribe and suppression, end to end', () => {
     const contactId = uniqueSlug('contact')
     const idempotencyKey = uniqueSlug('idem')
 
-    await app.inject({ headers: manageHeaders, method: 'POST', url: `/tenants/${tenant}/communication-types`, payload: { type } })
-    await app.inject({ headers: manageHeaders, method: 'POST', url: `/tenants/${tenant}/communication-types/${type}/templates`, payload: { subjectTemplate: 'Hi', bodyTemplate: 'Body' } })
+    await app.inject({ headers: await manageHeaders(tenant), method: 'POST', url: `/tenants/${tenant}/communication-types`, payload: { type } })
+    await app.inject({ headers: await manageHeaders(tenant), method: 'POST', url: `/tenants/${tenant}/communication-types/${type}/templates`, payload: { subjectTemplate: 'Hi', bodyTemplate: 'Body' } })
     const { encryptedPayload, payloadKeyVersion } = buildEncryptedPayload(payloadKeyring, 'x@example.com', { name: 'X' })
     await consequent.handle(communicationActorId(tenant, idempotencyKey), 'communication.create', {
       idempotencyKey, tenant, application: 'app1', contactId, category: 'transactional', type,
@@ -108,13 +108,13 @@ describe('unsubscribe and suppression, end to end', () => {
     app.sendWorkerDeps.adapterFor = () => adapter
     expect(await processCommunication(app.sendWorkerDeps, tenant, idempotencyKey)).toBe('failed')
 
-    const suppress = await app.inject({ headers: suppressionsHeaders, method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId, reason: 'manual' } })
+    const suppress = await app.inject({ headers: await suppressionsHeaders(tenant), method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId, reason: 'manual' } })
     expect(suppress.statusCode).toBe(201)
 
     adapter = new FakeSendAdapter([{ success: true, providerMessageId: 'should-not-be-used' }])
     app.sendWorkerDeps.adapterFor = () => adapter
 
-    const retry = await app.inject({ headers: readHeaders, method: 'PATCH', url: `/tenants/${tenant}/communications/${idempotencyKey}`, payload: { status: 'pending' } })
+    const retry = await app.inject({ headers: await readHeaders(tenant), method: 'PATCH', url: `/tenants/${tenant}/communications/${idempotencyKey}`, payload: { status: 'pending' } })
     expect(retry.statusCode).toBe(200)
     expect(retry.json().status).toBe('suppressed')
     expect(adapter.sent).toHaveLength(0)

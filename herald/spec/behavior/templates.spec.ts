@@ -17,13 +17,13 @@ describe('templates -- API contract', () => {
   let app: FastifyInstance
   let consequent: ConsequentApi
   let jwt: InternalJwtFixture
-  let headers: { authorization: string }
+  let headers: (tenant: string) => Promise<{ authorization: string }>
 
   beforeEach(async () => {
     consequent = await buildInMemoryConsequent()
     jwt = await createInternalJwtFixture()
     app = await buildApp({ consequent, authstarGetKey: jwt.getKey })
-    headers = bearer(await jwt.signToken({ permissions: ['communication-types:manage'] }))
+    headers = async (tenant: string) => bearer(await jwt.signToken({ tenant, permissions: ['communication-types:manage'] }))
   })
 
   afterEach(async () => {
@@ -33,7 +33,7 @@ describe('templates -- API contract', () => {
   async function setup() {
     const tenant = uniqueSlug('acme')
     const type = uniqueSlug('invite-sent')
-    await app.inject({ headers, method: 'POST', url: `/tenants/${tenant}/communication-types`, payload: { type } })
+    await app.inject({ headers: await headers(tenant), method: 'POST', url: `/tenants/${tenant}/communication-types`, payload: { type } })
     return { tenant, type }
   }
 
@@ -41,7 +41,7 @@ describe('templates -- API contract', () => {
     it('creates version 1 for a brand new (tenant, type) pair', async () => {
       const { tenant, type } = await setup()
       const response = await app.inject({
-        headers,
+        headers: await headers(tenant),
         method: 'POST',
         url: `/tenants/${tenant}/communication-types/${type}/templates`,
         payload: { subjectTemplate: 'Welcome {{name}}', bodyTemplate: 'Hi {{name}}, click {{link}}' },
@@ -58,13 +58,13 @@ describe('templates -- API contract', () => {
     it('each subsequent create increments the version -- no edit, no delete', async () => {
       const { tenant, type } = await setup()
       await app.inject({
-        headers,
+        headers: await headers(tenant),
         method: 'POST',
         url: `/tenants/${tenant}/communication-types/${type}/templates`,
         payload: { subjectTemplate: 'v1 subject', bodyTemplate: 'v1 body' },
       })
       const second = await app.inject({
-        headers,
+        headers: await headers(tenant),
         method: 'POST',
         url: `/tenants/${tenant}/communication-types/${type}/templates`,
         payload: { subjectTemplate: 'v2 subject', bodyTemplate: 'v2 body' },
@@ -72,7 +72,7 @@ describe('templates -- API contract', () => {
       expect(second.json().version).toBe(2)
 
       const third = await app.inject({
-        headers,
+        headers: await headers(tenant),
         method: 'POST',
         url: `/tenants/${tenant}/communication-types/${type}/templates`,
         payload: { subjectTemplate: 'v3 subject', bodyTemplate: 'v3 body' },
@@ -83,7 +83,7 @@ describe('templates -- API contract', () => {
     it('rejects malformed mustache syntax at creation time (400)', async () => {
       const { tenant, type } = await setup()
       const response = await app.inject({
-        headers,
+        headers: await headers(tenant),
         method: 'POST',
         url: `/tenants/${tenant}/communication-types/${type}/templates`,
         payload: { subjectTemplate: 'unterminated {{name', bodyTemplate: 'fine' },
@@ -94,7 +94,7 @@ describe('templates -- API contract', () => {
     it('a template referencing a variable that never arrives is not an error at creation time', async () => {
       const { tenant, type } = await setup()
       const response = await app.inject({
-        headers,
+        headers: await headers(tenant),
         method: 'POST',
         url: `/tenants/${tenant}/communication-types/${type}/templates`,
         payload: { subjectTemplate: 'Hi {{doesNotExist}}', bodyTemplate: 'body' },
@@ -105,7 +105,7 @@ describe('templates -- API contract', () => {
     it('rejects unknown fields at the schema level (400)', async () => {
       const { tenant, type } = await setup()
       const response = await app.inject({
-        headers,
+        headers: await headers(tenant),
         method: 'POST',
         url: `/tenants/${tenant}/communication-types/${type}/templates`,
         payload: { subjectTemplate: 'a', bodyTemplate: 'b', extra: true },
@@ -117,10 +117,10 @@ describe('templates -- API contract', () => {
   describe('GET .../templates', () => {
     it('lists all versions, newest first, no default filtering', async () => {
       const { tenant, type } = await setup()
-      await app.inject({ headers, method: 'POST', url: `/tenants/${tenant}/communication-types/${type}/templates`, payload: { subjectTemplate: 'v1', bodyTemplate: 'v1' } })
-      await app.inject({ headers, method: 'POST', url: `/tenants/${tenant}/communication-types/${type}/templates`, payload: { subjectTemplate: 'v2', bodyTemplate: 'v2' } })
+      await app.inject({ headers: await headers(tenant), method: 'POST', url: `/tenants/${tenant}/communication-types/${type}/templates`, payload: { subjectTemplate: 'v1', bodyTemplate: 'v1' } })
+      await app.inject({ headers: await headers(tenant), method: 'POST', url: `/tenants/${tenant}/communication-types/${type}/templates`, payload: { subjectTemplate: 'v2', bodyTemplate: 'v2' } })
 
-      const response = await app.inject({ headers, method: 'GET', url: `/tenants/${tenant}/communication-types/${type}/templates` })
+      const response = await app.inject({ headers: await headers(tenant), method: 'GET', url: `/tenants/${tenant}/communication-types/${type}/templates` })
       const body = response.json()
       expect(body).toHaveLength(2)
       expect(body[0].version).toBe(2)
@@ -130,11 +130,11 @@ describe('templates -- API contract', () => {
     it('is scoped per tenant -- a different tenant\'s templates never leak in', async () => {
       const { tenant, type } = await setup()
       const otherTenant = uniqueSlug('globex')
-      await app.inject({ headers, method: 'POST', url: `/tenants/${tenant}/communication-types/${type}/templates`, payload: { subjectTemplate: 'acme v1', bodyTemplate: 'x' } })
-      await app.inject({ headers, method: 'POST', url: `/tenants/${otherTenant}/communication-types`, payload: { type } })
-      await app.inject({ headers, method: 'POST', url: `/tenants/${otherTenant}/communication-types/${type}/templates`, payload: { subjectTemplate: 'globex v1', bodyTemplate: 'x' } })
+      await app.inject({ headers: await headers(tenant), method: 'POST', url: `/tenants/${tenant}/communication-types/${type}/templates`, payload: { subjectTemplate: 'acme v1', bodyTemplate: 'x' } })
+      await app.inject({ headers: await headers(otherTenant), method: 'POST', url: `/tenants/${otherTenant}/communication-types`, payload: { type } })
+      await app.inject({ headers: await headers(otherTenant), method: 'POST', url: `/tenants/${otherTenant}/communication-types/${type}/templates`, payload: { subjectTemplate: 'globex v1', bodyTemplate: 'x' } })
 
-      const response = await app.inject({ headers, method: 'GET', url: `/tenants/${tenant}/communication-types/${type}/templates` })
+      const response = await app.inject({ headers: await headers(tenant), method: 'GET', url: `/tenants/${tenant}/communication-types/${type}/templates` })
       const body = response.json()
       expect(body).toHaveLength(1)
       expect(body[0].subjectTemplate).toBe('acme v1')
@@ -144,17 +144,17 @@ describe('templates -- API contract', () => {
   describe('GET .../templates/:version', () => {
     it('fetches a single version by number', async () => {
       const { tenant, type } = await setup()
-      await app.inject({ headers, method: 'POST', url: `/tenants/${tenant}/communication-types/${type}/templates`, payload: { subjectTemplate: 'v1', bodyTemplate: 'v1' } })
-      await app.inject({ headers, method: 'POST', url: `/tenants/${tenant}/communication-types/${type}/templates`, payload: { subjectTemplate: 'v2', bodyTemplate: 'v2' } })
+      await app.inject({ headers: await headers(tenant), method: 'POST', url: `/tenants/${tenant}/communication-types/${type}/templates`, payload: { subjectTemplate: 'v1', bodyTemplate: 'v1' } })
+      await app.inject({ headers: await headers(tenant), method: 'POST', url: `/tenants/${tenant}/communication-types/${type}/templates`, payload: { subjectTemplate: 'v2', bodyTemplate: 'v2' } })
 
-      const response = await app.inject({ headers, method: 'GET', url: `/tenants/${tenant}/communication-types/${type}/templates/1` })
+      const response = await app.inject({ headers: await headers(tenant), method: 'GET', url: `/tenants/${tenant}/communication-types/${type}/templates/1` })
       expect(response.statusCode).toBe(200)
       expect(response.json().subjectTemplate).toBe('v1')
     })
 
     it('returns 404 for a version that does not exist', async () => {
       const { tenant, type } = await setup()
-      const response = await app.inject({ headers, method: 'GET', url: `/tenants/${tenant}/communication-types/${type}/templates/99` })
+      const response = await app.inject({ headers: await headers(tenant), method: 'GET', url: `/tenants/${tenant}/communication-types/${type}/templates/99` })
       expect(response.statusCode).toBe(404)
     })
   })

@@ -13,13 +13,13 @@ describe('suppressions -- API contract', () => {
   let app: FastifyInstance
   let consequent: ConsequentApi
   let jwt: InternalJwtFixture
-  let headers: { authorization: string }
+  let headers: (tenant: string) => Promise<{ authorization: string }>
 
   beforeEach(async () => {
     consequent = await buildInMemoryConsequent()
     jwt = await createInternalJwtFixture()
     app = await buildApp({ consequent, authstarGetKey: jwt.getKey })
-    headers = bearer(await jwt.signToken({ permissions: ['suppressions:manage'] }))
+    headers = async (tenant: string) => bearer(await jwt.signToken({ tenant, permissions: ['suppressions:manage'] }))
   })
 
   afterEach(async () => {
@@ -31,7 +31,7 @@ describe('suppressions -- API contract', () => {
       const tenant = uniqueSlug('acme')
       const contactId = uniqueSlug('contact')
       const response = await app.inject({
-        headers,
+        headers: await headers(tenant),
         method: 'POST',
         url: `/tenants/${tenant}/suppressions`,
         payload: { contactId, reason: 'manual' },
@@ -45,7 +45,7 @@ describe('suppressions -- API contract', () => {
     it('defaults reason to "manual" when omitted', async () => {
       const tenant = uniqueSlug('acme')
       const contactId = uniqueSlug('contact')
-      const response = await app.inject({ headers, method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId } })
+      const response = await app.inject({ headers: await headers(tenant), method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId } })
       expect(response.json().reason).toBe('manual')
     })
 
@@ -53,7 +53,7 @@ describe('suppressions -- API contract', () => {
       const tenant = uniqueSlug('acme')
       const contactId = uniqueSlug('contact')
       const response = await app.inject({
-        headers,
+        headers: await headers(tenant),
         method: 'POST',
         url: `/tenants/${tenant}/suppressions`,
         payload: { contactId, reason: 'hard-bounce' },
@@ -64,8 +64,8 @@ describe('suppressions -- API contract', () => {
     it('rejects creating a suppression for an already-suppressed contact (409)', async () => {
       const tenant = uniqueSlug('acme')
       const contactId = uniqueSlug('contact')
-      await app.inject({ headers, method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId } })
-      const response = await app.inject({ headers, method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId } })
+      await app.inject({ headers: await headers(tenant), method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId } })
+      const response = await app.inject({ headers: await headers(tenant), method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId } })
       expect(response.statusCode).toBe(409)
     })
   })
@@ -75,22 +75,22 @@ describe('suppressions -- API contract', () => {
       const tenant = uniqueSlug('acme')
       const contactA = uniqueSlug('contact-a')
       const contactB = uniqueSlug('contact-b')
-      await app.inject({ headers, method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId: contactA } })
-      await app.inject({ headers, method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId: contactB } })
+      await app.inject({ headers: await headers(tenant), method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId: contactA } })
+      await app.inject({ headers: await headers(tenant), method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId: contactB } })
 
-      const response = await app.inject({ headers, method: 'GET', url: `/tenants/${tenant}/suppressions` })
+      const response = await app.inject({ headers: await headers(tenant), method: 'GET', url: `/tenants/${tenant}/suppressions` })
       expect(response.json()).toHaveLength(2)
     })
 
     it('filters by reason', async () => {
       const tenant = uniqueSlug('acme')
       const contactA = uniqueSlug('contact-a')
-      await app.inject({ headers, method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId: contactA, reason: 'manual' } })
+      await app.inject({ headers: await headers(tenant), method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId: contactA, reason: 'manual' } })
 
-      const response = await app.inject({ headers, method: 'GET', url: `/tenants/${tenant}/suppressions?reason=manual` })
+      const response = await app.inject({ headers: await headers(tenant), method: 'GET', url: `/tenants/${tenant}/suppressions?reason=manual` })
       expect(response.json()).toHaveLength(1)
 
-      const noneMatch = await app.inject({ headers, method: 'GET', url: `/tenants/${tenant}/suppressions?reason=complaint` })
+      const noneMatch = await app.inject({ headers: await headers(tenant), method: 'GET', url: `/tenants/${tenant}/suppressions?reason=complaint` })
       expect(noneMatch.json()).toHaveLength(0)
     })
   })
@@ -99,29 +99,29 @@ describe('suppressions -- API contract', () => {
     it('removes the suppression outright -- real DELETE', async () => {
       const tenant = uniqueSlug('acme')
       const contactId = uniqueSlug('contact')
-      await app.inject({ headers, method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId } })
+      await app.inject({ headers: await headers(tenant), method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId } })
 
-      const response = await app.inject({ headers, method: 'DELETE', url: `/tenants/${tenant}/suppressions/${contactId}` })
+      const response = await app.inject({ headers: await headers(tenant), method: 'DELETE', url: `/tenants/${tenant}/suppressions/${contactId}` })
       expect(response.statusCode).toBe(204)
 
-      const list = await app.inject({ headers, method: 'GET', url: `/tenants/${tenant}/suppressions` })
+      const list = await app.inject({ headers: await headers(tenant), method: 'GET', url: `/tenants/${tenant}/suppressions` })
       expect(list.json()).toHaveLength(0)
     })
 
     it('a suppression can be re-created after removal (no lingering "already suppressed" state)', async () => {
       const tenant = uniqueSlug('acme')
       const contactId = uniqueSlug('contact')
-      await app.inject({ headers, method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId } })
-      await app.inject({ headers, method: 'DELETE', url: `/tenants/${tenant}/suppressions/${contactId}` })
+      await app.inject({ headers: await headers(tenant), method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId } })
+      await app.inject({ headers: await headers(tenant), method: 'DELETE', url: `/tenants/${tenant}/suppressions/${contactId}` })
 
-      const response = await app.inject({ headers, method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId } })
+      const response = await app.inject({ headers: await headers(tenant), method: 'POST', url: `/tenants/${tenant}/suppressions`, payload: { contactId } })
       expect(response.statusCode).toBe(201)
     })
 
     it('returns 404 for a contact that was never suppressed', async () => {
       const tenant = uniqueSlug('acme')
       const contactId = uniqueSlug('contact')
-      const response = await app.inject({ headers, method: 'DELETE', url: `/tenants/${tenant}/suppressions/${contactId}` })
+      const response = await app.inject({ headers: await headers(tenant), method: 'DELETE', url: `/tenants/${tenant}/suppressions/${contactId}` })
       expect(response.statusCode).toBe(404)
     })
   })

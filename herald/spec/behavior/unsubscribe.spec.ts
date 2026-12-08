@@ -19,14 +19,14 @@ describe('unsubscribe -- API contract', () => {
   // flow's side effect) go through `requirePermission` -- `/unsubscribe`
   // itself is a public, token-authenticated route, never gated by this
   // middleware, so it deliberately gets no headers anywhere in this file.
-  let optOutsHeaders: { authorization: string }
+  let optOutsHeaders: (tenant: string) => Promise<{ authorization: string }>
 
   beforeEach(async () => {
     consequent = await buildInMemoryConsequent()
     unsubscribeKeyring = new UnsubscribeKeyring()
     jwt = await createInternalJwtFixture()
     app = await buildApp({ consequent, unsubscribeKeyring, authstarGetKey: jwt.getKey })
-    optOutsHeaders = bearer(await jwt.signToken({ permissions: ['opt-outs:manage'] }))
+    optOutsHeaders = async (tenant: string) => bearer(await jwt.signToken({ tenant, permissions: ['opt-outs:manage'] }))
   })
 
   afterEach(async () => {
@@ -43,7 +43,7 @@ describe('unsubscribe -- API contract', () => {
       expect(response.statusCode).toBe(200)
       expect(response.json().confirmed).toBe(false)
 
-      const optOuts = await app.inject({ headers: optOutsHeaders, method: 'GET', url: `/tenants/${tenant}/opt-outs/${contactId}` })
+      const optOuts = await app.inject({ headers: await optOutsHeaders(tenant), method: 'GET', url: `/tenants/${tenant}/opt-outs/${contactId}` })
       expect(optOuts.json().optedOutCategories).toEqual([])
     })
 
@@ -63,7 +63,7 @@ describe('unsubscribe -- API contract', () => {
       expect(response.statusCode).toBe(200)
       expect(response.json().confirmed).toBe(true)
 
-      const optOuts = await app.inject({ headers: optOutsHeaders, method: 'GET', url: `/tenants/${tenant}/opt-outs/${contactId}` })
+      const optOuts = await app.inject({ headers: await optOutsHeaders(tenant), method: 'GET', url: `/tenants/${tenant}/opt-outs/${contactId}` })
       expect(optOuts.json().optedOutCategories).toEqual(['newsletter'])
     })
 
