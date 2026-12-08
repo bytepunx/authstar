@@ -6,7 +6,7 @@ title: chronicle's and keep's RabbitMQ integration specs connect at once, as her
 status: ready
 owner: alex
 created: 2026-12-07T01:31:37Z
-updated: 2026-12-08T06:18:18Z
+updated: 2026-12-08T23:37:20Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:47Z
@@ -55,10 +55,10 @@ cost_of_delay:
   at: 2026-12-07T04:40:00Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-08T23:11:00Z
-  basis: "Its own forecast of 1h30m; 4th in the pull order with an in-progress limit of 2, behind S-0092, S-0094, S-0096, S-0098 and S-0099."
+  delivery: 2026-12-09T15:06:00Z
+  basis: "Its own forecast of 1h30m; 3rd in the pull order with an in-progress limit of 2, behind S-0092, S-0094, S-0098 and S-0099."
   by: flai
-  at: 2026-12-08T06:18:18Z
+  at: 2026-12-08T23:37:20Z
 finalized:
   by: alex
   at: 2026-12-07T04:40:17Z
