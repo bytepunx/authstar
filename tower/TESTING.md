@@ -195,6 +195,17 @@ so every tier runs against the same compiled artifact the real server loads, not
    (S-0091). `spec/behavior/signet-admin.spec.ts` shows that creating the admin dials nothing,
    that a push and a patch after the first connection's SVID expired still succeed on fresh
    dials, and that each connection is closed, also when the write fails.
+   **Update 5**: the restart wait had the same flaw (S-0099). `server.ts` passed the startup
+   `dialWorkload` client to signet-client's `waitForRestart`, whose watch loop re-opens its
+   stream on that same client after every error and swallows the error. Once the startup SVID
+   had expired, every re-open presented it, so a bundle change after the watch connection
+   dropped never restarted tower. `spec/behavior/signet-restart-client.spec.ts` shows it with a
+   faked dial whose streams fail once its SVID is marked expired (the TLS refusal itself is
+   inferred from I-0077, not run here). `src/lib/signet-restart-client.ts`'s
+   `waitForRestartDialingPerStream` now dials for each watch stream and for the lock stream,
+   closing each connection when its stream ends (the lock's on release), and `server.ts` closes
+   the startup dial right after the bundle fetch. The spec shows the same change then reaches
+   tower, and that each connection is closed.
 
 ## Scope covered by this pass (tower's four target cross-service flows)
 

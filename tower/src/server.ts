@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import { dialWorkload, waitForRestart } from '@bytepunx/signet-client'
+import { dialWorkload } from '@bytepunx/signet-client'
 import { initialize as initializePostgresAdapters } from 'consequent-postgres'
 import initializeConsequent from 'consequent'
 import amqplib from 'amqplib'
@@ -17,6 +17,7 @@ import { EPHEMERAL_HERALD_KEY_VERSION, createEphemeralHeraldKey, heraldKeyFromPe
 import { fetchServerCredentials, watchSVIDRotation, type SecureContextTarget } from './lib/spiffe-mtls.js'
 import { resolveProvisioningConfig } from './lib/signet-bundle-config.js'
 import { RESTART_EXIT_CODE, shutDownForRestart } from './lib/restart-on-bundle-change.js'
+import { waitForRestartDialingPerStream } from './lib/signet-restart-client.js'
 import { createReadinessCheck, IDENTITY_SEARCH_TABLE, selectOneCheck, tableReadCheck } from './lib/readiness.js'
 import { searchCriteria } from './lib/consequent-types.js'
 import type { ProvisioningConfig } from './routes/provisioning.js'
@@ -111,9 +112,10 @@ async function main(): Promise<void> {
         else resolve(resp)
       })
     })
-  } catch (err) {
+  } finally {
+    // The startup dial's SVID is not renewed, so nothing holds it past the
+    // startup fetch: the restart wait below dials for each stream (S-0099).
     workload.close()
-    throw err
   }
 
   const bundle = bundleResponse.bundle ?? {}
@@ -214,7 +216,7 @@ async function main(): Promise<void> {
   const stopSVIDRotation = watchSVIDRotation(app.server as unknown as SecureContextTarget)
 
   // Race our own shutdown signal against signet's coordinated-restart wait
-  // so a stuck `waitForRestart` (an anomaly portcullis's own live-cluster
+  // so a stuck restart wait (an anomaly portcullis's own live-cluster
   // testing found under real SPIFFE mTLS -- see TESTING.md) can never block
   // an operator-issued SIGTERM.
   //
@@ -234,7 +236,7 @@ async function main(): Promise<void> {
 
   let exitCode = 0
   await Promise.race([
-    waitForRestart(workload.client, namespace, service, 30, 10_000, { signal: controller.signal })
+    waitForRestartDialingPerStream(() => dialWorkload({ address, trustDomain }), namespace, service, 30, 10_000, { signal: controller.signal })
       .then(async (lock) => {
         app.log.info('signet bundle changed -- acquired restart lock, shutting down for the restart supervisor to start tower again')
         // Bounded: signet never ends a half-closed lock stream (I-0039).
@@ -255,7 +257,6 @@ async function main(): Promise<void> {
   await pgPool.end()
   await amqpChannel.close()
   await amqpConnection.close()
-  workload.close()
   process.exit(exitCode)
 }
 
