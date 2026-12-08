@@ -3,15 +3,36 @@ id: T-0401
 type: task
 nature: remediation
 title: steward's npm test runs svelte-check first, and what it reports is fixed
-status: backlog
+status: done
 parent: S-0096
 owner: bytepunx
 created: 2026-12-06T07:25:38Z
-updated: 2026-12-06T07:25:38Z
-transitions: []
+updated: 2026-12-08T08:36:33Z
+transitions:
+  - to: ready
+    at: 2026-12-08T08:34:35Z
+    by: agent-S-0096
+  - to: in-progress
+    at: 2026-12-08T08:34:35Z
+    by: agent-S-0096
+  - to: done
+    at: 2026-12-08T08:36:33Z
+    by: agent-S-0096
 stream: S-0096
 tags: [steward]
 touches: [steward/package.json]
+usage:
+  source: log
+  seconds: 118
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 19
+      output: 3493
+      cache_read: 1177268
+      cache_write: 27354
+      cost: 0.5171
 ---
 # T-0401 steward's npm test runs svelte-check first, and what it reports is fixed
 

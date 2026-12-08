@@ -3,16 +3,37 @@ id: T-0405
 type: task
 nature: remediation
 title: scripts/test.sh runs check-type-tiers.sh and its test, the docs say npm test type-checks web and steward, and I-0009 is closed
-status: backlog
+status: done
 parent: S-0096
 owner: bytepunx
 created: 2026-12-06T07:25:59Z
-updated: 2026-12-06T07:25:59Z
-transitions: []
+updated: 2026-12-08T08:37:33Z
+transitions:
+  - to: ready
+    at: 2026-12-08T08:36:42Z
+    by: agent-S-0096
+  - to: in-progress
+    at: 2026-12-08T08:36:42Z
+    by: agent-S-0096
+  - to: done
+    at: 2026-12-08T08:37:33Z
+    by: agent-S-0096
 stream: S-0096
 tags: [scripts, web, steward]
 touches: [scripts/test.sh, system-flow.yaml, scripts/README.md, design/tech/sveltekit.md, design/issues/I-0009-no-test-tier-type-checks-web-or-steward-scripts-test-sh-runs-vitest-only-never.md, design/issues/summary.md]
 after: [T-0401, T-0403, T-0404]
+usage:
+  source: log
+  seconds: 51
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 33
+      output: 6248
+      cache_read: 2105641
+      cache_write: 48925
+      cost: 0.925
 ---
 # T-0405 scripts/test.sh runs check-type-tiers.sh and its test, the docs say npm test type-checks web and steward, and I-0009 is closed
 

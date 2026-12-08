@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 322.2296
-accrued_seconds: 19002
-tasks_completed: 1024
-last_run: 2026-12-08T05:55:59Z
+accrued_cost: 325.8505
+accrued_seconds: 19187
+tasks_completed: 1034
+last_run: 2026-12-08T11:43:02Z
 ---
 
 # Orchestrator activity
@@ -7180,6 +7180,76 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 20
 - Cost: 0.1475 USD, estimated
 
+### 2026-12-08T06:19:13Z
+
+- Summary: release-due S-0101: did not publish. system-flow.yaml has no orchestration block, so orchestration.permissions.publish is off by default. The pack's release_evaluate gave policy judgement, not met, 1 pending story (S-0101) worth 50 USD/week. Releasing is the operator's.
+- Items: S-0101
+- Seconds: 22
+- Cost: 0.5353 USD, estimated
+
+### 2026-12-08T06:19:27Z
+
+- Summary: I didn't release S-0101. Publishing is turned off for me.
+- Items: none
+- Seconds: 14
+- Cost: 0.1090 USD, estimated
+
+### 2026-12-08T08:34:44Z
+
+- Summary: Took no action on S-0092 or TH-0192. system-flow.yaml has no orchestration block, so every permission is off. flai sent S-0092 back to in-progress at 08:34:00Z because its review-entry rebase conflicted in scripts/README.md and system-flow.yaml, so it is no longer in review. TH-0192 is flai's notice addressed to S-0092's agent, which flai serve has already restarted; it is not the operator's to answer.
+- Items: S-0092
+- Seconds: 17
+- Cost: 0.5697 USD, estimated
+
+### 2026-12-08T08:34:58Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so every permission is off.
+- Items: none
+- Seconds: 14
+- Cost: 0.2497 USD, estimated
+
+### 2026-12-08T08:43:35Z
+
+- Summary: No action on TH-0192 or S-0092. TH-0192 is already resolved: flai serve closed it when S-0092 went back to review at 4cdfa7f2. S-0092 stays in review because system-flow.yaml has no orchestration block, so accept_reviews and answer_threads are off. The queue lists S-0092 as ineligible for two reasons: criterion 1 is unticked and TH-0186 is open.
+- Items: S-0092, TH-0192
+- Seconds: 24
+- Cost: 0.4822 USD, estimated
+
+### 2026-12-08T08:43:53Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so all my permissions are off, including `accept_reviews` and `answer_threads`.
+- Items: none
+- Seconds: 18
+- Cost: 0.1239 USD, estimated
+
+### 2026-12-08T08:51:19Z
+
+- Summary: Left S-0096 in review without action: its last verify passed at the branch head 570fe57, but system-flow.yaml has no orchestration block, so accept_reviews is off and accepting is the operator's.
+- Items: S-0096
+- Seconds: 22
+- Cost: 0.7256 USD, estimated
+
+### 2026-12-08T08:51:38Z
+
+- Summary: I left S-0096 in review because accepting stories isn't turned on. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off, including `accept_reviews`.
+- Items: none
+- Seconds: 19
+- Cost: 0.1530 USD, estimated
+
+### 2026-12-08T11:42:44Z
+
+- Summary: TH-0193 (host-wide checks list) left to the operator: system-flow.yaml has no orchestration block, so answer_threads is off; its only entry is a flai serve notice, which the orchestrator never answers; and the fix (flai serve checks move --to /home/alex/git/bytepunx/authstar, or checks clear --host-wide) changes host configuration, which only the operator may do. No action taken.
+- Items: TH-0193
+- Seconds: 17
+- Cost: 0.5095 USD, estimated
+
+### 2026-12-08T11:43:02Z
+
+- Summary: I've left TH-0193 for you to handle. Until it's fixed, every checks run on this host is refused, and that includes authstar's.
+- Items: none
+- Seconds: 18
+- Cost: 0.1630 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -7958,6 +8028,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Needs: none
 
 ### 2026-12-08T03:04:37Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-08T06:19:03Z
 
 - Call: `flai manifest get orchestration`
 - Needs: none

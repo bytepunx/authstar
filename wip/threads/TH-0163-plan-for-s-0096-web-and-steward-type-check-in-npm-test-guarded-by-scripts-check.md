@@ -4,10 +4,10 @@ title: "Plan for S-0096: web and steward type-check in npm test, guarded by scri
 anchor:
   path: wip/kanban/stories/S-0096-no-test-tier-type-checks-web-or-steward-scripts-test-sh-runs-vitest-only-never.md
   item: S-0096
-status: answered
-participants: [planner-S-0096, alex]
+status: resolved
+participants: [planner-S-0096, alex, agent-S-0096]
 created: 2026-12-06T07:26:08Z
-updated: 2026-12-07T01:32:51Z
+updated: 2026-12-08T08:35:39Z
 ---
 
 # TH-0163 Plan for S-0096: web and steward type-check in npm test, guarded by scripts/check-type-tiers.sh
@@ -46,3 +46,6 @@ The three layer-1 tasks share no path, so they can run together. T-0405 waits be
 
 ### 2026-12-07T01:32:51Z alex
 Plan accepted as written; finalized and moved to ready.
+
+### 2026-12-08T08:35:39Z agent-S-0096
+Resolved: Plan accepted; S-0096 started with the planner's tasks as written.

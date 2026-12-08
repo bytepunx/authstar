@@ -2,9 +2,9 @@
 id: D-0090
 title: "consequent creates a type's search adapter on its first find(), and consequent-postgres's runs DDL there: tower runs find('identity') before it listens, so no request after a restart waits on that DDL"
 kind: cause
-sources: [S-0053, I-0051, T-0229]
-topics: [tower, node, code, kluster]
-paths: [tower/src/server.ts, tower/spec/integration/readiness.integration.spec.ts]
+sources: [S-0053, I-0051, T-0229, S-0101, T-0435, I-0079]
+topics: [tower, keep, node, code, kluster, postgres]
+paths: [tower/src/server.ts, tower/spec/integration/readiness.integration.spec.ts, keep/src/server.ts, keep/src/lib/boot-consequent.ts, keep/spec/integration/boot-warm-pg-loss.integration.spec.ts]
 date: 2026-11-28
 status: active
 absorbed_by: ""
@@ -22,4 +22,8 @@ Actor and event adapters are lazy too, but cache their pending promise, so S-005
 
 `tower/spec/integration/readiness.integration.spec.ts` reproduces the stall with a held lock. I-0051 was closed on S-0053 after three golden-path checks runs at abfe48f passed the login.
 
-Source: S-0053 (`wip/archive/agents/S-0053.md` § Decisions), T-0229, I-0051 § Remediation.
+Keep met it too, and worse. S-0101's planner assumed keep needed no boot retry; its narrative records under Decisions that T-0429's checks proved otherwise: "at 6c66f33 keep's first request after its signet restart failed the planMapping search store's DDL on the 4 s query bound, and consequent cached the failed adapter, so every later plan-mapping POST failed 500." So with `createPgPool`'s query timeout a lazy store's DDL can fail rather than stall, and the failure sticks until the process restarts. S-0101's T-0435 ported tower's warm-up and herald's retry (I-0057): `keep/src/lib/boot-consequent.ts` creates every actor type's stores before the port opens, retrying with a fresh consequent, and `keep/spec/integration/boot-warm-pg-loss.integration.spec.ts` reproduces the failure. A new actor type in keep belongs in that warm-up.
+
+S-0101 gave keep's one-shot jobs (`sync-pricing`, `report-tenant-scope`) no boot retry: "they serve no requests, and a failed run exits non-zero for its CronJob to run again."
+
+Source: S-0053 (`wip/archive/agents/S-0053.md` § Decisions), T-0229, I-0051 § Remediation, S-0101 (`wip/archive/agents/S-0101.md` § Decisions), T-0435, I-0079.

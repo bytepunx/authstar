@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 9
-      output: 1126
-      cache_read: 1024829
-      cache_write: 5663
-      cost: 0.2714
+      input: 8
+      output: 1102
+      cache_read: 1019624
+      cache_write: 10142
+      cost: 0.3058
 ---
 # T-0398 check-kluster-namespace-room.sh fails when the board's in-progress limit exceeds kluster.agent_namespaces, with a test reproducing I-0049
 

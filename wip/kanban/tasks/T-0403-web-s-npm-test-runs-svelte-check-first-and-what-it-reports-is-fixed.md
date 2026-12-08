@@ -3,15 +3,36 @@ id: T-0403
 type: task
 nature: remediation
 title: web's npm test runs svelte-check first, and what it reports is fixed
-status: backlog
+status: done
 parent: S-0096
 owner: bytepunx
 created: 2026-12-06T07:25:43Z
-updated: 2026-12-06T07:25:43Z
-transitions: []
+updated: 2026-12-08T08:36:35Z
+transitions:
+  - to: ready
+    at: 2026-12-08T08:34:35Z
+    by: agent-S-0096
+  - to: in-progress
+    at: 2026-12-08T08:34:35Z
+    by: agent-S-0096
+  - to: done
+    at: 2026-12-08T08:36:35Z
+    by: agent-S-0096
 stream: S-0096
 tags: [web]
 touches: [web/package.json]
+usage:
+  source: log
+  seconds: 120
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 16
+      output: 3045
+      cache_read: 1026107
+      cache_write: 23842
+      cost: 0.4507
 ---
 # T-0403 web's npm test runs svelte-check first, and what it reports is fixed
 

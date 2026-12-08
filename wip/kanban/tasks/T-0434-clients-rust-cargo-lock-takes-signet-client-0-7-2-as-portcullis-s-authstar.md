@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 2
-      output: 202
-      cache_read: 184305
-      cache_write: 1018
-      cost: 0.0488
+      input: 1
+      output: 198
+      cache_read: 183369
+      cache_write: 1824
+      cost: 0.055
 ---
 
 # T-0434 clients/rust/Cargo.lock takes signet-client 0.7.2, as portcullis's authstar-config asks since S-0083 (I-0082)

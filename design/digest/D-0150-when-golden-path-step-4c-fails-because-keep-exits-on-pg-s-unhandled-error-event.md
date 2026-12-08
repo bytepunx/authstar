@@ -2,9 +2,9 @@
 id: D-0150
 title: "When golden-path step 4c fails because keep exits on pg's unhandled 'error' event after its signet restart, the cause is keep's pg pool without an error listener (I-0079), outside the story: record an instance and redeploy"
 kind: cause
-sources: [TH-0169, S-0086, I-0079]
-topics: [kluster, integration, keep, testing]
-paths: [keep/src/server.ts, integration/scripts/scenario-golden-path.sh]
+sources: [TH-0169, S-0086, I-0079, S-0101, I-0089]
+topics: [kluster, integration, keep, testing, postgres, node]
+paths: [keep/src/server.ts, integration/scripts/scenario-golden-path.sh, keep/src/lib/pg-pool.ts, keep/src/lib/boot-consequent.ts]
 date: 2026-12-07
 status: active
 absorbed_by: ""
@@ -28,4 +28,8 @@ S-0086 changed nothing deployed. Its narrative records under Decisions: "The bra
 
 So while I-0079 is open, when keep's `kubectl logs --previous` in a story namespace ends with that pg error after a signet restart, record an instance of I-0079 and ask for the deploy and checks again. D-0073 covers the same pattern in tower before S-0049.
 
-Source: TH-0169, S-0086 (`wip/archive/agents/S-0086.md` § Decisions), I-0079.
+S-0101 (accepted 2026-12-08) fixed I-0079 and closed it. I-0079's fix: "Keep's server and one-shot jobs hand consequent-postgres one pool from keep/src/lib/pg-pool.ts's createPgPool, with consequent-postgres ^2.1.0. The pool logs a dropped connection at warn and times out a dead one in seconds. keep/src/lib/boot-consequent.ts creates every actor type's stores before the port opens, retrying with a fresh consequent, so a store whose DDL fails is never cached." S-0101's checks in a fresh namespace at 585c589 passed 35/0, and step 4c's plan mapping took on its first try. So on a branch based on main after S-0101, keep exiting on that pg error, or step 4c's plan mapping failing 500 after keep's restart, means the branch predates S-0101, or a new pool or actor type in keep bypasses `createPgPool` or `bootConsequent` (D-0090).
+
+One gap remains, outside keep: consequent-postgres 2.1.0 releases a client to the pool without its error after a failed query, so the pool can hand out a connection Postgres already dropped (I-0089). S-0101's narrative records under Decisions: "Recorded I-0089 rather than patching consequent-postgres ... The fix belongs in consequent-postgres; keep's boot retry waits and createPgPool's client listener cover it meanwhile." A failed query on a reused dead connection is an instance of I-0089, not a reopening of I-0079.
+
+Source: TH-0169, S-0086 (`wip/archive/agents/S-0086.md` § Decisions), I-0079, S-0101 (`wip/archive/agents/S-0101.md` § Decisions), I-0089.

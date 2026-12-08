@@ -3,14 +3,20 @@ id: S-0096
 type: story
 nature: remediation
 title: "No test tier type-checks web or steward: scripts/test.sh runs vitest only, never svelte-check"
-status: ready
+status: review
 owner: bytepunx
 created: 2026-12-05T23:51:14Z
-updated: 2026-12-08T06:18:18Z
+updated: 2026-12-08T08:50:25Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:51Z
     by: alex
+  - to: in-progress
+    at: 2026-12-08T08:33:59Z
+    by: agent-S-0096
+  - to: review
+    at: 2026-12-08T08:50:25Z
+    by: agent-S-0096
 tags: [web, steward]
 topics: [testing]
 touches: [web/package.json, steward/package.json, scripts/check-type-tiers.sh, scripts/check-type-tiers.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, design/tech/sveltekit.md, design/issues/I-0009-no-test-tier-type-checks-web-or-steward-scripts-test-sh-runs-vitest-only-never.md, design/issues/summary.md]
@@ -20,20 +26,31 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 995
+  priced_by: harness
+  turns:
+    - day: 2026-12-08
+      ceremony: 1
+      work: 42
+  models:
+    - model: claude-opus-5-5
+      input: 132
+      output: 24819
+      cache_read: 8364697
+      cache_write: 194357
+      cost: 3.6744
   strategic:
     - kind: orchestrator
-      seconds: 39
+      seconds: 61
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 24
-          output: 181
-          cache_read: 827534
-          cache_write: 128848
-          cost: 1.0227
+          input: 42
+          output: 311
+          cache_read: 1439345
+          cache_write: 193692
+          cost: 1.7483
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1m
@@ -59,8 +76,8 @@ finalized:
 This story remediates [I-0009](../../../design/issues/I-0009-no-test-tier-type-checks-web-or-steward-scripts-test-sh-runs-vitest-only-never.md), "No test tier type-checks web or steward: scripts/test.sh runs vitest only, never svelte-check". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0009 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0009 is closed with `flai issue close I-0009 --reason` saying what fixed it
+- [x] The cause I-0009 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0009 is closed with `flai issue close I-0009 --reason` saying what fixed it
 
 ## Tasks
 - T-0401 steward's npm test runs svelte-check first, and what it reports is fixed

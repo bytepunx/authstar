@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 10
-      output: 1382
-      cache_read: 1258138
-      cache_write: 6952
-      cost: 0.3331
+      output: 1353
+      cache_read: 1251748
+      cache_write: 12451
+      cost: 0.3755
 ---
 # T-0402 integration/README.md states that the in-progress limit stays at most kluster.agent_namespaces, and the check that holds it
 

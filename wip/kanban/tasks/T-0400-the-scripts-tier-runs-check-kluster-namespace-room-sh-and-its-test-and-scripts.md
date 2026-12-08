@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 8
-      output: 1050
-      cache_read: 956250
-      cache_write: 5284
-      cost: 0.2532
+      output: 1028
+      cache_read: 951394
+      cache_write: 9463
+      cost: 0.2854
 ---
 # T-0400 The scripts tier runs check-kluster-namespace-room.sh and its test, and scripts/README.md lists them
 

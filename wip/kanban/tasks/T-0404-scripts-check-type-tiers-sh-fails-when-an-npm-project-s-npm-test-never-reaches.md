@@ -3,15 +3,36 @@ id: T-0404
 type: task
 nature: remediation
 title: scripts/check-type-tiers.sh fails when an npm project's npm test never reaches its check script, with a test that reproduces I-0009
-status: backlog
+status: done
 parent: S-0096
 owner: bytepunx
 created: 2026-12-06T07:25:49Z
-updated: 2026-12-06T07:25:49Z
-transitions: []
+updated: 2026-12-08T08:35:33Z
+transitions:
+  - to: ready
+    at: 2026-12-08T08:34:35Z
+    by: agent-S-0096
+  - to: in-progress
+    at: 2026-12-08T08:34:35Z
+    by: agent-S-0096
+  - to: done
+    at: 2026-12-08T08:35:33Z
+    by: agent-S-0096
 stream: S-0096
 tags: [scripts]
 touches: [scripts/check-type-tiers.sh, scripts/check-type-tiers.test.sh]
+usage:
+  source: log
+  seconds: 58
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 13
+      output: 2431
+      cache_read: 819428
+      cache_write: 19040
+      cost: 0.36
 ---
 # T-0404 scripts/check-type-tiers.sh fails when an npm project's npm test never reaches its check script, with a test that reproduces I-0009
 
