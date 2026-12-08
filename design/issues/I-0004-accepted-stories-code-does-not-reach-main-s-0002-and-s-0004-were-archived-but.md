@@ -7,7 +7,7 @@ count: 2
 cost: 20m
 first_reported: 2026-11-06T17:53:19Z
 last_reported: 2026-11-06T17:56:38Z
-updated: 2026-11-06T17:56:38Z
+updated: 2026-12-08T05:38:50Z
 ---
 
 # I-0004 Accepted stories' code does not reach main: S-0002 and S-0004 were archived but their branches were never merged
@@ -29,3 +29,5 @@ S-0008 met it twice, and recorded both as I-0008 (first numbered I-0003), now cl
 - Issue IDs collide the same way: S-0008's I-0003 (now I-0008) took the ID that origin/story/S-0002's own I-0003 holds.
 
 ## Remediation
+
+Story S-0108 remediates this issue, created from it at 2026-12-08T05:38:50Z.
