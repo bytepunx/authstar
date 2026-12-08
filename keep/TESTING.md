@@ -661,6 +661,29 @@ ids ordered by wall time in specs that compare them; it no longer guards against
   - `spec/integration/pg-connection-loss.integration.spec.ts` (5): herald's spec against keep's
     pool, with `pg_terminate_backend` dropping idle, checked-out, and consequent-postgres
     connections, and the query timeout. All 5 cases fail against a plain `pg.Pool`.
+- **The second failure**: with the pool in place, S-0101's kluster checks showed keep no longer
+  exits, but its first plan-mapping request after the restart ran the `planMapping` stores' DDL,
+  which failed on the 4 s query bound. consequent caches a store adapter that failed to initialize
+  and answers no instance, so every later `POST /tenants/{tenantSlug}/plan-mappings` threw reading
+  `'actor'` of null for the life of the process.
+- **The boot fix**: `src/lib/boot-consequent.ts`'s `warmStores` creates every actor type's actor,
+  event, and search stores before the port opens, as tower warms its identity search store
+  (I-0051). It reads only: a `find` that matches nothing and a read-only `fetch` of an id no actor
+  has, which stores no snapshot or event (consequent-postgres records that id's system-id mapping
+  once per type). `bootConsequent` builds a fresh consequent for each attempt, since a retry
+  inside one cannot get past the cached adapter, as herald's boot does (I-0057): 5 attempts, 1, 2,
+  4, and 8 s apart, then `src/server.ts` exits non-zero with the last error.
+- **Boot tests**:
+  - `spec/behavior/boot-consequent.spec.ts` (8): the warm-up creates every type's stores and
+    writes nothing, a failed actor or search store fails it, and the retry with a fresh consequent,
+    its bound, and its delays, against in-memory stores whose `create` rejects.
+  - `spec/integration/boot-warm-pg-loss.integration.spec.ts` (5): an event trigger drops the
+    connection running the `planMapping` actor store's or search store's DDL. One consequent stays
+    unable to handle a plan mapping after Postgres comes back, boot recovers on the second or
+    third attempt and handles one, and boot gives up after the bound while the store stays down.
+    The 3 recovery cases fail with `attempts: 1`. The trigger is dropped with `IF EXISTS`, and each
+    wait between attempts makes a round trip, so the spec does not depend on how many attempts
+    boot takes (S-0103's flaw in herald's spec).
 
 ## A related, non-bug design quirk worth knowing
 

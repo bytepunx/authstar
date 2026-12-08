@@ -6,6 +6,7 @@ import initializeConsequent from 'consequent'
 import amqplib from 'amqplib'
 import pino from 'pino'
 import buildApp from './lib/build-app.js'
+import { bootConsequent } from './lib/boot-consequent.js'
 import { createPgPool } from './lib/pg-pool.js'
 import { createStripeClientFactory } from './lib/stripe-client.js'
 import { createSignetStripeConfigStore } from './lib/signet-stripe-config-store.js'
@@ -114,7 +115,13 @@ async function main(): Promise<void> {
   // app.log does not exist yet here, so the pool logs through its own pino.
   const pgPoolLog = pino({ level: process.env.LOG_LEVEL ?? 'info' }).child({ component: 'pg-pool' })
   const pgPool = createPgPool(dbConnectionString, pgPoolLog)
-  const pgAdapters = initializePostgresAdapters({ pool: pgPool })
+
+  // I-0079: consequent caches a store adapter that failed to initialize, so
+  // a store's DDL timing out on the first request after a restart left keep
+  // unable to handle that type. Boot creates every type's stores before the
+  // port opens; each attempt builds fresh adapters on the one pool
+  // (initialize opens no connection, so this is cheap) and a fresh
+  // consequent (lib/boot-consequent.ts).
   // `consequent-postgres`'s own adapter types (`ActorStore`/`EventStore`/
   // `SearchAdapter`, concrete `string`-keyed) are structurally compatible
   // at runtime with `consequent`'s own looser `unknown`-keyed adapter
@@ -123,12 +130,19 @@ async function main(): Promise<void> {
   // the identical cast) but not nominally assignable under `--strict`.
   // Cast at this one boundary rather than loosening either package's own
   // types.
-  const consequent = await initializeConsequent({
-    actors: actorsPath,
-    actorStore: pgAdapters.actor as never,
-    eventStore: pgAdapters.event as never,
-    searchAdapter: pgAdapters.search as never,
-    logging: { level: 'info' },
+  const bootLog = pino({ level: process.env.LOG_LEVEL ?? 'info' }).child({ component: 'boot' })
+  const consequent = await bootConsequent({
+    build: async () => {
+      const pgAdapters = initializePostgresAdapters({ pool: pgPool })
+      return initializeConsequent({
+        actors: actorsPath,
+        actorStore: pgAdapters.actor as never,
+        eventStore: pgAdapters.event as never,
+        searchAdapter: pgAdapters.search as never,
+        logging: { level: 'info' },
+      })
+    },
+    log: bootLog,
   })
 
   const amqpConnection = await amqplib.connect(rabbitmqUrl)
