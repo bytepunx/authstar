@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 47
-      output: 6327
-      cache_read: 5854611
-      cache_write: 58234
-      cost: 1.7561
+      output: 6367
+      cache_read: 5826000
+      cache_write: 86147
+      cost: 1.9746
 ---
 # T-0406 Close I-0049 with the reason that the in-progress limit now stays within the namespace limit, after the story's namespace deploys
 

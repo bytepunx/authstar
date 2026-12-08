@@ -6,7 +6,7 @@ title: A story's agent cannot write or remove a file under a .cargo folder in it
 status: in-progress
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-08T05:41:53Z
+updated: 2026-12-08T23:37:08Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:50Z
@@ -14,8 +14,21 @@ transitions:
   - to: in-progress
     at: 2026-12-08T05:40:34Z
     by: agent-S-0094
+  - to: review
+    at: 2026-12-08T23:12:26Z
+    by: agent-S-0094
+  - to: in-progress
+    at: 2026-12-08T23:20:19Z
+    by: flai
+  - to: review
+    at: 2026-12-08T23:26:54Z
+    by: agent-S-0094
+  - to: in-progress
+    at: 2026-12-08T23:37:08Z
+    by: flai
 blocked:
   - from: 2026-12-08T05:41:53Z
+    until: 2026-12-08T22:59:02Z
     reason: awaiting the operator on TH-0190
 tags: []
 topics: [tooling, rust, authstar-client]
@@ -27,19 +40,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 81
+  seconds: 1285
   priced_by: harness
   turns:
     - day: 2026-12-08
-      ceremony: 1
-      work: 16
+      ceremony: 2
+      hand_edits: 1
+      work: 74
   models:
     - model: claude-opus-5-5
-      input: 40
-      output: 7074
-      cache_read: 1806765
-      cache_write: 121490
-      cost: 1.4749
+      input: 172
+      output: 27684
+      cache_read: 13615331
+      cache_write: 347805
+      cost: 6.0599
   strategic:
     - kind: planner
       seconds: 10
@@ -52,15 +66,15 @@ usage:
           cache_write: 12835
           cost: 0.4902
     - kind: orchestrator
-      seconds: 24
+      seconds: 90
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 17
-          output: 125
-          cache_read: 488823
-          cache_write: 79552
-          cost: 0.609
+          input: 69
+          output: 463
+          cache_read: 2013600
+          cache_write: 263569
+          cost: 2.4396
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -86,8 +100,8 @@ finalized:
 This story remediates [I-0063](../../../design/issues/I-0063-a-story-s-agent-cannot-write-or-remove-a-file-under-a-cargo-folder-in-its.md), "A story's agent cannot write or remove a file under a .cargo folder in its worktree without an operator's approval". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0063 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0063 is closed with `flai issue close I-0063 --reason` saying what fixed it
+- [x] The cause I-0063 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0063 is closed with `flai issue close I-0063 --reason` saying what fixed it
 
 ## Tasks
 - T-0395 Find which layer holds a write or rm under a .cargo folder, and propose the fix on a thread on S-0094
@@ -126,3 +140,10 @@ Tasks and layers:
 1. T-0395 (research): find the layer that holds the Write and the `rm`, and propose the fix on a thread on S-0094. No file touch.
 2. T-0397, after T-0395: move the setting into `scripts/test.sh`, `scripts/install.sh`, and CI, delete the `.cargo` folder, update the docs. Waits because the operator's answer chooses what it builds.
 3. T-0399, after T-0397: check the 1.78 floor in a container as D-0113 says, and close I-0063.
+
+### Verification
+
+- Criterion 1: no committed test reproduces I-0063. The hold is Claude Code's built-in protected-path check (TH-0190), not the repository's code. Instead, `git ls-files | grep -c '\.cargo/'` gives 0 on story/S-0094, so no `.cargo` path is left for an agent to edit.
+- The setting still takes effect where it moved. In `rust:1.78`, `cargo check --all-features --locked` passes in `clients/rust`. With cargo 1.90, `cargo update --dry-run` under `CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback` locks 36 packages "to latest Rust 1.78 compatible versions"; under `allow` it locks 95. `flai test` on `clients/rust/Cargo.toml` (the authstar-client tier) passes.
+- 2026-12-08T23:20:19Z: moved to in-progress: flai serve's checks of S-0094 against its kluster namespace ended failed, at the check golden-path, at commit bb5296f1832d
+- 2026-12-08T23:37:08Z: moved to in-progress: rebase and resolve job S-0094-20261208T233707Z: the rebase of story/S-0094 onto main stopped on conflicts in scripts/README.md, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0094

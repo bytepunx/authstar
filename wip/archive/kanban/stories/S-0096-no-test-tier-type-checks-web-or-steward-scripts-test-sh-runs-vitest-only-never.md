@@ -3,10 +3,10 @@ id: S-0096
 type: story
 nature: remediation
 title: "No test tier type-checks web or steward: scripts/test.sh runs vitest only, never svelte-check"
-status: review
+status: done
 owner: bytepunx
 created: 2026-12-05T23:51:14Z
-updated: 2026-12-08T08:50:25Z
+updated: 2026-12-08T23:37:20Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:51Z
@@ -17,9 +17,22 @@ transitions:
   - to: review
     at: 2026-12-08T08:50:25Z
     by: agent-S-0096
+  - to: in-progress
+    at: 2026-12-08T21:10:21Z
+    by: bytepunx
+  - to: review
+    at: 2026-12-08T23:03:05Z
+    by: agent-S-0096
+  - to: done
+    at: 2026-12-08T23:37:20Z
+    by: bytepunx
+blocked:
+  - from: 2026-12-08T21:11:08Z
+    until: 2026-12-08T21:11:43Z
+    reason: awaiting the operator on TH-0194
 tags: [web, steward]
 topics: [testing]
-touches: [web/package.json, steward/package.json, scripts/check-type-tiers.sh, scripts/check-type-tiers.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, design/tech/sveltekit.md, design/issues/I-0009-no-test-tier-type-checks-web-or-steward-scripts-test-sh-runs-vitest-only-never.md, design/issues/summary.md]
+touches: [web/package.json, steward/package.json, scripts/check-type-tiers.sh, scripts/check-type-tiers.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, design/tech/sveltekit.md, design/issues/I-0009-no-test-tier-type-checks-web-or-steward-scripts-test-sh-runs-vitest-only-never.md, design/issues/summary.md, design/issues/I-0091-every-checks-run-on-this-host-is-refused-while-its-configuration-holds-a-host.md, design/issues/I-0085-keep-s-stripe-key-validation-swallows-stripe-s-error-and-logs-nothing-so-a-400.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -27,30 +40,30 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 995
+  seconds: 2997
   priced_by: harness
   turns:
     - day: 2026-12-08
       ceremony: 1
-      work: 42
+      work: 79
   models:
     - model: claude-opus-5-5
-      input: 132
-      output: 24819
-      cache_read: 8364697
-      cache_write: 194357
-      cost: 3.6744
+      input: 212
+      output: 34848
+      cache_read: 16295576
+      cache_write: 409421
+      cost: 7.182
   strategic:
     - kind: orchestrator
-      seconds: 61
+      seconds: 107
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 42
-          output: 311
-          cache_read: 1439345
-          cache_write: 193692
-          cost: 1.7483
+          input: 82
+          output: 619
+          cache_read: 2605786
+          cache_write: 354518
+          cost: 3.1714
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1m
@@ -116,3 +129,4 @@ Forecast. `flai forecast` gave 38m: 190 s per unit of size over 10 done remediat
 Cost of delay. `flai cod` gave 2.50 USD a week from the 1m time-lost input flai set from I-0009, at 150 USD an hour. It stands as given: the input is the operator's, and nothing in the story gives a reason to change it.
 
 No `after`: the story reads no other story's output.
+- 2026-12-08T21:10:21Z: moved to in-progress: Checks won’t run

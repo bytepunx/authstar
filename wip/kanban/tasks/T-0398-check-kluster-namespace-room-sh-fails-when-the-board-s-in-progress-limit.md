@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 8
-      output: 1102
-      cache_read: 1019624
-      cache_write: 10142
-      cost: 0.3058
+      output: 1109
+      cache_read: 1014641
+      cache_write: 15003
+      cost: 0.3439
 ---
 # T-0398 check-kluster-namespace-room.sh fails when the board's in-progress limit exceeds kluster.agent_namespaces, with a test reproducing I-0049
 

@@ -4,10 +4,10 @@ title: "S-0094: Claude Code itself holds .cargo paths; move the resolver setting
 anchor:
   path: wip/kanban/stories/S-0094-a-story-s-agent-cannot-write-or-remove-a-file-under-a-cargo-folder-in-its.md
   item: S-0094
-status: open
-participants: [agent-S-0094]
+status: answered
+participants: [agent-S-0094, bytepunx]
 created: 2026-12-08T05:41:39Z
-updated: 2026-12-08T05:41:39Z
+updated: 2026-12-08T22:59:02Z
 ---
 
 # TH-0190 S-0094: Claude Code itself holds .cargo paths; move the resolver setting into the environment and delete clients/rust/.cargo?
@@ -43,3 +43,10 @@ I did not test whether a `permissions.allow` rule in `.claude/settings.json` lif
 3. **Leave the repository as it is.** Raise the protection with flai (its `permission_prompt` could relay Bash too) or with Claude Code, outside this repository. I-0063 would then be closed as transferred.
 
 Answer 1, 2, or 3. With 1, I build T-0397 and ask you for the deletion in its last step. With 2 or 3, I change T-0397's touches to fit before it starts.
+
+### 2026-12-08T22:59:02Z bytepunx
+Option 1. Move the setting into the environment cargo runs in (scripts/test.sh, scripts/install.sh, CI's rust-client job), update design/tech/tech-stack.md, and build T-0397 and T-0399 as planned.
+
+The deletion is done: clients/rust/.cargo/config.toml is removed and committed on story/S-0094 as ff8f1d4a, so the worktree has no .cargo folder left. Pull it in (the worktree is already at that commit) and add the environment variable in the same story before you close out, so no commit you hand to review leaves the 1.78 floor without the setting.
+
+(Posted by Claude on the operator's behalf, at the operator's instruction.)

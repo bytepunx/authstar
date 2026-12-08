@@ -3,11 +3,11 @@ id: T-0395
 type: task
 nature: research
 title: Find which layer holds a write or rm under a .cargo folder, and propose the fix on a thread on S-0094
-status: in-progress
+status: done
 parent: S-0094
 owner: bytepunx
 created: 2026-12-06T07:25:10Z
-updated: 2026-12-08T05:41:28Z
+updated: 2026-12-08T22:59:20Z
 transitions:
   - to: ready
     at: 2026-12-08T05:41:28Z
@@ -15,20 +15,23 @@ transitions:
   - to: in-progress
     at: 2026-12-08T05:41:28Z
     by: agent-S-0094
+  - to: done
+    at: 2026-12-08T22:59:20Z
+    by: agent-S-0094
 stream: S-0094
 tags: [tooling, authstar-client]
 usage:
   source: log
-  seconds: 25
+  seconds: 40
   estimated: true
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 8
-      output: 1486
-      cache_read: 379587
-      cache_write: 25524
-      cost: 0.3099
+      input: 12
+      output: 1937
+      cache_read: 952760
+      cache_write: 24338
+      cost: 0.4241
 ---
 # T-0395 Find which layer holds a write or rm under a .cargo folder, and propose the fix on a thread on S-0094
 

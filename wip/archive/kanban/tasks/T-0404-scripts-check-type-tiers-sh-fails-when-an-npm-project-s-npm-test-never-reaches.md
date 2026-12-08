@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 13
-      output: 2431
-      cache_read: 819428
-      cache_write: 19040
-      cost: 0.36
+      input: 10
+      output: 1705
+      cache_read: 797267
+      cache_write: 20031
+      cost: 0.3514
 ---
 # T-0404 scripts/check-type-tiers.sh fails when an npm project's npm test never reaches its check script, with a test that reproduces I-0009
 

@@ -3,16 +3,37 @@ id: T-0397
 type: task
 nature: improvement
 title: Move clients/rust's MSRV-aware resolver setting out of its .cargo folder into the environment cargo runs in
-status: backlog
+status: done
 parent: S-0094
 owner: bytepunx
 created: 2026-12-06T07:25:19Z
-updated: 2026-12-06T07:25:27Z
-transitions: []
+updated: 2026-12-08T22:59:53Z
+transitions:
+  - to: ready
+    at: 2026-12-08T22:59:29Z
+    by: agent-S-0094
+  - to: in-progress
+    at: 2026-12-08T22:59:29Z
+    by: agent-S-0094
+  - to: done
+    at: 2026-12-08T22:59:53Z
+    by: agent-S-0094
 stream: S-0094
 tags: [tooling, authstar-client, rust]
 touches: [clients/rust/.cargo/config.toml, scripts/test.sh, scripts/install.sh, scripts/README.md, ".github/workflows/ci.yml", design/tech/tech-stack.md]
 after: [T-0395]
+usage:
+  source: log
+  seconds: 24
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 4
+      output: 676
+      cache_read: 332539
+      cache_write: 8495
+      cost: 0.148
 ---
 # T-0397 Move clients/rust's MSRV-aware resolver setting out of its .cargo folder into the environment cargo runs in
 

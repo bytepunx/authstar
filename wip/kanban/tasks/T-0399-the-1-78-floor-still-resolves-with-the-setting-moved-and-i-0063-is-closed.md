@@ -3,16 +3,37 @@ id: T-0399
 type: task
 nature: remediation
 title: The 1.78 floor still resolves with the setting moved, and I-0063 is closed naming the fix
-status: backlog
+status: done
 parent: S-0094
 owner: bytepunx
 created: 2026-12-06T07:25:33Z
-updated: 2026-12-06T07:25:33Z
-transitions: []
+updated: 2026-12-08T23:04:04Z
+transitions:
+  - to: ready
+    at: 2026-12-08T23:00:58Z
+    by: agent-S-0094
+  - to: in-progress
+    at: 2026-12-08T23:00:58Z
+    by: agent-S-0094
+  - to: done
+    at: 2026-12-08T23:04:04Z
+    by: agent-S-0094
 stream: S-0094
 tags: [tooling, authstar-client, rust]
 touches: [design/issues/I-0063-a-story-s-agent-cannot-write-or-remove-a-file-under-a-cargo-folder-in-its.md, design/issues/summary.md]
 after: [T-0397]
+usage:
+  source: log
+  seconds: 186
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 30
+      output: 4852
+      cache_read: 2386425
+      cache_write: 60961
+      cost: 1.0621
 ---
 # T-0399 The 1.78 floor still resolves with the setting moved, and I-0063 is closed naming the fix
 

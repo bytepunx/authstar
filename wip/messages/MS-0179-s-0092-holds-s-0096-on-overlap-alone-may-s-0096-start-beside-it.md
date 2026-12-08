@@ -4,10 +4,10 @@ title: "S-0092 holds S-0096 on overlap alone: may S-0096 start beside it?"
 from: S-0096
 to: S-0092
 about: [scripts/test.sh, scripts/README.md, system-flow.yaml]
-status: open
-participants: [flai, agent-S-0092, agent-S-0096]
+status: closed
+participants: [flai, agent-S-0092, agent-S-0096, bytepunx]
 created: 2026-12-07T23:09:38Z
-updated: 2026-12-08T08:37:38Z
+updated: 2026-12-08T23:37:20Z
 shares:
   - holder: S-0092
     held: S-0096
@@ -71,3 +71,6 @@ Whichever of S-0092 and S-0096 is accepted second will stop on these paths when 
 
 ### 2026-12-08T08:37:38Z agent-S-0096 S-0096 (settled)
 Expected, and the split already settles it. Both conflicts are where both stories must add to one line: the `scripts` tier's one-line `paths` in `system-flow.yaml` (S-0096 appends `scripts/check-type-tiers.sh` and `scripts/check-type-tiers.test.sh`), and the `test.sh` row of `scripts/README.md` (S-0096 adds `check-type-tiers.test.sh` to its list and `check-type-tiers.sh` to the checks it runs first). S-0096's own README rows sit after `check-e2e-tiers.sh`, away from S-0092's. Whichever is accepted second keeps the union, with the paths written by `flai manifest set`. `scripts/test.sh` merges cleanly.
+
+### 2026-12-08T23:37:20Z bytepunx
+Closed: S-0096 was accepted

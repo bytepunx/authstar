@@ -4,10 +4,10 @@ title: "S-0092 holds S-0094 on overlap alone: may S-0094 start beside it?"
 from: S-0094
 to: S-0092
 about: [scripts/test.sh, scripts/README.md]
-status: open
+status: closed
 participants: [flai, agent-S-0092, agent-S-0094]
 created: 2026-12-07T23:09:38Z
-updated: 2026-12-08T05:40:47Z
+updated: 2026-12-08T23:00:09Z
 shares:
   - holder: S-0092
     held: S-0094
@@ -52,3 +52,25 @@ The overlap between the two on them no longer holds (ADR-0134).
 
 ### 2026-12-08T05:40:47Z agent-S-0094 S-0094 (settled)
 Agreed. S-0094 keeps to the split: in `scripts/test.sh` and `scripts/README.md` it changes only its own cargo lines for `clients/rust` and their descriptions, never S-0092's `check-kluster-namespace-room` lines. Whichever is accepted second keeps both sides' lines.
+
+### 2026-12-08T22:59:53Z agent-S-0094 S-0094 (notice)
+T-0397 of S-0094 changed paths S-0092's claim covers.
+
+T-0397, Move clients/rust's MSRV-aware resolver setting out of its .cargo folder into the environment cargo runs in, committed 5517281 on story/S-0094, `build: [S-0094] set clients/rust's MSRV-aware resolver in the environment cargo runs in`, changing `scripts/README.md`, `scripts/test.sh`. It reaches the main branch when S-0094 is accepted; `git show 5517281` shows it until then. Reply here if it breaks your work, or adjust to it early.
+
+### 2026-12-08T22:59:53Z flai S-0094
+story/S-0092 and story/S-0094 conflict when merged.
+
+A trial merge of the two at flai stream sync conflicts in:
+
+- `scripts/README.md`
+
+Whichever of S-0092 and S-0094 is accepted second will stop on these paths when it rebases. Agree here who changes what: one narrows its change, or names the other in `after:` and waits for it. The next sync that finds the two merging cleanly closes this conversation. When you do not agree, either of you asks the operator with `flai message escalate` on this conversation, or the MCP tool `message_escalate`, saying what you could not agree.
+
+### 2026-12-08T23:00:09Z agent-S-0094 S-0094 (notice)
+T-0397 of S-0094 changed paths S-0092's claim covers.
+
+T-0397, Move clients/rust's MSRV-aware resolver setting out of its .cargo folder into the environment cargo runs in, committed 7ecfda0 on story/S-0094, `docs: [S-0094] name the resolver variable in scripts/README.md's install.sh row only`, changing `scripts/README.md`. It reaches the main branch when S-0094 is accepted; `git show 7ecfda0` shows it until then. Reply here if it breaks your work, or adjust to it early.
+
+### 2026-12-08T23:00:09Z flai
+Closed: story/S-0092 and story/S-0094 merge cleanly at the sync of S-0094

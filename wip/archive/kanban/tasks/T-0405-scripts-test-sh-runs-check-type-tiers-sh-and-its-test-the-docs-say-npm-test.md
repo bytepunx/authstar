@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 33
-      output: 6248
-      cache_read: 2105641
-      cache_write: 48925
-      cost: 0.925
+      input: 27
+      output: 4381
+      cache_read: 2048696
+      cache_write: 51473
+      cost: 0.9029
 ---
 # T-0405 scripts/test.sh runs check-type-tiers.sh and its test, the docs say npm test type-checks web and steward, and I-0009 is closed
 

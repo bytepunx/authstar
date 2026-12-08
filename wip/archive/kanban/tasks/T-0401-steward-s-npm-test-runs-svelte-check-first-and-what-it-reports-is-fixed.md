@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 19
-      output: 3493
-      cache_read: 1177268
-      cache_write: 27354
-      cost: 0.5171
+      input: 15
+      output: 2449
+      cache_read: 1145430
+      cache_write: 28779
+      cost: 0.5048
 ---
 # T-0401 steward's npm test runs svelte-check first, and what it reports is fixed
 
