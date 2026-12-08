@@ -3,11 +3,11 @@ id: I-0079
 title: Keep crashes on an unhandled pg 'error' event, and its first request after a signet restart hangs on Postgres, so golden-path step 4c's plan mapping gets 500
 class: defect
 status: open
-count: 2
-cost: 25m
+count: 3
+cost: 22m
 first_reported: 2026-12-07T01:00:11Z
-last_reported: 2026-12-07T23:15:18Z
-updated: 2026-12-07T23:15:18Z
+last_reported: 2026-12-08T00:08:29Z
+updated: 2026-12-08T00:08:29Z
 ---
 
 # I-0079 Keep crashes on an unhandled pg 'error' event, and its first request after a signet restart hangs on Postgres, so golden-path step 4c's plan mapping gets 500
@@ -24,6 +24,10 @@ S-0086's kluster checks at 53a9892 (log ~/.flai/serve/checks/S-0086-20261207T005
 ### 2026-12-07T23:15:18Z
 Story: S-0093.
 flai serve's review checks of S-0093 in s-0093 at 87b6d66 (log ~/.flai/serve/checks/S-0093-20261207T231133Z.log) failed golden-path step 4: keep answered 500 {"error":"stripe webhook passed its deadline"}, and keep's log names the pending step "consequent.fetch stripeEvent" with deadline_ms 20000, the first request after its signet-coordinated restart hanging on Postgres. S-0093 changes no service code (test scripts and docs only), so S-0093 was sent back from review for this alone (TH-0183).
+
+### 2026-12-08T00:08:29Z
+Story: S-0101.
+S-0101's kluster checks at 6c66f33 (createPgPool wired in, 2026-12-08T00:07Z): keep no longer exits (0 restarts), but golden-path step 4c still failed 3 checks. After keep's signet restart its first GET /tenants/acme/plan-mappings logged slow at 2002 ms, then failed at about 4 s with "Failed to initialize search adapter for type 'planMapping' ... Creating set search field function for planMapping failed with Query read timeout": the new 4 s query bound fired on the search store's DDL. consequent caches the failed adapter, so every later POST /tenants/acme/plan-mappings failed 500 with "Cannot read properties of null (reading 'actor')" for the 90 s the check retried. The pool fix turns the hang into a fast failure, but keep also needs tower's warm-up before the port opens (I-0051) and herald's retry with a fresh consequent (I-0057).
 
 ## Remediation
 
