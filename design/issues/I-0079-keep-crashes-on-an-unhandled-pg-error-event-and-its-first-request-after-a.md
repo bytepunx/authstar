@@ -2,12 +2,12 @@
 id: I-0079
 title: Keep crashes on an unhandled pg 'error' event, and its first request after a signet restart hangs on Postgres, so golden-path step 4c's plan mapping gets 500
 class: defect
-status: open
+status: closed
 count: 3
 cost: 22m
 first_reported: 2026-12-07T01:00:11Z
 last_reported: 2026-12-08T00:08:29Z
-updated: 2026-12-08T00:08:29Z
+updated: 2026-12-08T05:39:11Z
 ---
 
 # I-0079 Keep crashes on an unhandled pg 'error' event, and its first request after a signet restart hangs on Postgres, so golden-path step 4c's plan mapping gets 500
@@ -32,3 +32,4 @@ S-0101's kluster checks at 6c66f33 (createPgPool wired in, 2026-12-08T00:07Z): k
 ## Remediation
 
 Story S-0101 remediates this issue, created from it at 2026-12-07T04:40:05Z.
+Closed 2026-12-08T05:39:11Z: Fixed by S-0101. Keep's server and one-shot jobs hand consequent-postgres one pool from keep/src/lib/pg-pool.ts's createPgPool, with consequent-postgres ^2.1.0. The pool logs a dropped connection at warn and times out a dead one in seconds. keep/src/lib/boot-consequent.ts creates every actor type's stores before the port opens, retrying with a fresh consequent, so a store whose DDL fails is never cached. keep/spec/integration/pg-connection-loss.integration.spec.ts and boot-warm-pg-loss.integration.spec.ts reproduce both failures. S-0101's checks in a fresh namespace at 585c589 passed 35/0: in golden-path step 4c keep restarted in its container, and the plan mapping took on try 1.
