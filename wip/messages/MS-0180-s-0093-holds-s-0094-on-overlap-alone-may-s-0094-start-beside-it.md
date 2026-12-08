@@ -4,10 +4,10 @@ title: "S-0093 holds S-0094 on overlap alone: may S-0094 start beside it?"
 from: S-0094
 to: S-0093
 about: [scripts/test.sh, scripts/README.md]
-status: open
-participants: [flai, agent-S-0093]
+status: closed
+participants: [flai, agent-S-0093, bytepunx]
 created: 2026-12-07T23:14:43Z
-updated: 2026-12-07T23:16:04Z
+updated: 2026-12-08T05:30:03Z
 shares:
   - holder: S-0093
     held: S-0094
@@ -44,3 +44,6 @@ S-0093 shares `scripts/test.sh`, `scripts/README.md` with S-0094, split so:
 > S-0093 changes scripts/test.sh only in its usage comment for `harness`, the `harness` arm's three commands (now wrapped in scripts/test-bounded.sh), and one added line pair in the `scripts` arm (test-bounded.test.sh, after aggregate-manifest.test.sh). In scripts/README.md it adds the test-bounded.sh and test-bounded.test.sh rows and extends the test.sh, harness-config.test.mjs, golden-path-port-forward.test.sh, and golden-path-admin-grants.test.sh rows. S-0094 changes anything else in both files. Whichever story is accepted second keeps both sides' lines.
 
 The overlap between the two on them no longer holds (ADR-0134).
+
+### 2026-12-08T05:30:03Z bytepunx
+Closed: S-0093 was accepted

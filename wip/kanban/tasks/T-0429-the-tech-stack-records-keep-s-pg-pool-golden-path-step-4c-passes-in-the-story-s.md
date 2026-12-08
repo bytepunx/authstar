@@ -21,16 +21,16 @@ touches: [design/tech/tech-stack.md, design/issues/I-0079-keep-crashes-on-an-unh
 after: [T-0427, T-0428, T-0435]
 usage:
   source: log
-  seconds: 2193
+  seconds: 4103
   estimated: true
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 178
-      output: 42296
-      cache_read: 15488096
-      cache_write: 168181
-      cost: 5.091
+      input: 213
+      output: 48578
+      cache_read: 18896728
+      cache_write: 192388
+      cost: 6.0706
 ---
 # T-0429 The tech stack records keep's pg pool, golden-path step 4c passes in the story's namespace, and I-0079 is closed
 

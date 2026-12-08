@@ -6,7 +6,7 @@ title: Keep crashes on an unhandled pg 'error' event, and its first request afte
 status: in-progress
 owner: alex
 created: 2026-12-07T04:40:05Z
-updated: 2026-12-08T00:36:12Z
+updated: 2026-12-08T01:51:21Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:49Z
@@ -16,6 +16,9 @@ transitions:
     by: agent-S-0101
 blocked:
   - from: 2026-12-08T00:36:12Z
+    until: 2026-12-08T01:19:27Z
+    reason: awaiting the operator on TH-0188
+  - from: 2026-12-08T01:51:21Z
     reason: awaiting the operator on TH-0188
 tags: []
 topics: [keep, postgres, node]
@@ -27,23 +30,25 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 2675
+  seconds: 4585
   priced_by: harness
+  empty_wakes: 1
   turns:
     - day: 2026-12-07
       ceremony: 1
       work: 24
     - day: 2026-12-08
       ceremony: 2
+      empty_wakes: 1
       hand_edits: 1
-      work: 71
+      work: 83
   models:
     - model: claude-opus-5-5
-      input: 386
-      output: 91635
-      cache_read: 33555155
-      cache_write: 364367
-      cost: 11.0297
+      input: 416
+      output: 94964
+      cache_read: 36940878
+      cache_write: 376096
+      cost: 11.8674
   strategic:
     - kind: planner
       seconds: 129
@@ -56,15 +61,15 @@ usage:
           cache_write: 202413
           cost: 2.6831
     - kind: orchestrator
-      seconds: 67
+      seconds: 92
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 47
-          output: 384
-          cache_read: 1420180
-          cache_write: 216255
-          cost: 1.757
+          input: 67
+          output: 521
+          cache_read: 1951623
+          cache_write: 291686
+          cost: 2.4074
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m

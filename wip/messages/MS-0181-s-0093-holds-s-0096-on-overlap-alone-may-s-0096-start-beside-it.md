@@ -4,10 +4,10 @@ title: "S-0093 holds S-0096 on overlap alone: may S-0096 start beside it?"
 from: S-0096
 to: S-0093
 about: [scripts/test.sh, scripts/README.md, system-flow.yaml]
-status: open
-participants: [flai, agent-S-0093]
+status: closed
+participants: [flai, agent-S-0093, bytepunx]
 created: 2026-12-07T23:14:43Z
-updated: 2026-12-07T23:16:07Z
+updated: 2026-12-08T05:30:03Z
 shares:
   - holder: S-0093
     held: S-0096
@@ -44,3 +44,6 @@ S-0093 shares `scripts/test.sh`, `scripts/README.md`, `system-flow.yaml` with S-
 > S-0093 changes scripts/test.sh only in its usage comment for `harness`, the `harness` arm's three commands (now wrapped in scripts/test-bounded.sh), and one added line pair in the `scripts` arm (test-bounded.test.sh). In scripts/README.md it adds the test-bounded.sh and test-bounded.test.sh rows and extends the test.sh and three harness-test rows. In system-flow.yaml it only adds scripts/test-bounded.sh and scripts/test-bounded.test.sh to the `scripts` tier's paths and scripts/test-bounded.sh to the `harness` tier's. S-0096 changes anything else, including new tiers. Whichever story is accepted second keeps both sides, with the union of any tier's paths line (D-0055).
 
 The overlap between the two on them no longer holds (ADR-0134).
+
+### 2026-12-08T05:30:03Z bytepunx
+Closed: S-0093 was accepted

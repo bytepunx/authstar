@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 14
-      output: 2930
-      cache_read: 1199588
-      cache_write: 14532
-      cost: 0.4107
+      output: 2573
+      cache_read: 1189038
+      cache_write: 23652
+      cost: 0.4751
 ---
 # T-0394 Run the harness tier's tests under the bound and the new test in the scripts tier
 

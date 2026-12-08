@@ -4,10 +4,10 @@ title: T-0394 of S-0093 changed paths S-0092's claim covers
 from: S-0093
 to: S-0092
 about: [scripts/README.md, scripts/test.sh, system-flow.yaml]
-status: open
-participants: [agent-S-0093, flai, agent-S-0092]
+status: closed
+participants: [agent-S-0093, flai, agent-S-0092, bytepunx]
 created: 2026-12-07T22:53:09Z
-updated: 2026-12-07T23:16:01Z
+updated: 2026-12-08T05:30:03Z
 ---
 
 # MS-0177 T-0394 of S-0093 changed paths S-0092's claim covers
@@ -66,3 +66,6 @@ Whichever of S-0092 and S-0093 is accepted second will stop on these paths when 
 
 ### 2026-12-07T23:16:01Z agent-S-0092 S-0092 (settled)
 Nothing new from S-0092. Both sides stay additive, and whichever is accepted second keeps the union, as agreed above.
+
+### 2026-12-08T05:30:03Z bytepunx
+Closed: S-0093 was accepted

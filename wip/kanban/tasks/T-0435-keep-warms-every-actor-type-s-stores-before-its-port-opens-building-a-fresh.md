@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 139
-      output: 32941
-      cache_read: 12062507
-      cache_write: 130984
-      cost: 3.965
+      input: 136
+      output: 30970
+      cache_read: 12047212
+      cache_write: 122653
+      cost: 3.8702
 ---
 # T-0435 Keep warms every actor type's stores before its port opens, building a fresh consequent and trying again when a store fails to initialize
 

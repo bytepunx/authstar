@@ -4,10 +4,10 @@ title: "Acceptance sent back: bytepunx sent S-0093 back from review to in-progre
 anchor:
   path: wip/kanban/stories/S-0093-flai-test-has-no-time-limit-so-a-harness-test-that-leaves-a-socket-open-holds.md
   item: S-0093
-status: answered
-participants: [flai, agent-S-0093]
+status: resolved
+participants: [flai, agent-S-0093, bytepunx, flai serve]
 created: 2026-12-07T23:39:43Z
-updated: 2026-12-07T23:40:56Z
+updated: 2026-12-08T03:03:50Z
 ---
 
 # TH-0185 Acceptance sent back: bytepunx sent S-0093 back from review to in-progress by hand
@@ -39,3 +39,9 @@ Each `kluster_teardown` I ask for answers job S-0093-checks-20261207T232927Z, wi
 **Recommended:** run `flai kluster teardown S-0093` on the host, then reply here. I will then deploy fresh at the head, which now adds only I-0086, wait for the checks, and move S-0093 to review.
 
 **Alternative:** accept S-0093 without a passing namespace run. The branch changes no service or harness code, and its close-out passed at b2dbcbe. Say so and I will move it to review now.
+
+### 2026-12-08T02:49:56Z bytepunx
+teardown is completed
+
+### 2026-12-08T03:03:50Z flai serve
+Resolved: S-0093 is back in review since 2026-12-08T03:03:50Z, after the send back; its next acceptance takes it up again

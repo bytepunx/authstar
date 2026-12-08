@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 15
-      output: 3615
-      cache_read: 1323688
-      cache_write: 14374
-      cost: 0.4351
+      output: 3398
+      cache_read: 1322009
+      cache_write: 13459
+      cost: 0.4247
 ---
 # T-0428 An integration spec drops keep's Postgres connections and shows keep's pool logs the drop, survives it, and fails a dead query in seconds
 

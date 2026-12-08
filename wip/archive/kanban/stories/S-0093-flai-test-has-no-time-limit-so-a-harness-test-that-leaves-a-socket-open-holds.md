@@ -3,10 +3,10 @@ id: S-0093
 type: story
 nature: improvement
 title: flai test has no time limit, so a harness test that leaves a socket open holds the call until the MCP tool times out
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-07T23:41:06Z
+updated: 2026-12-08T05:30:03Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:50Z
@@ -26,8 +26,15 @@ transitions:
   - to: in-progress
     at: 2026-12-07T23:39:43Z
     by: bytepunx
+  - to: review
+    at: 2026-12-08T03:03:50Z
+    by: agent-S-0093
+  - to: done
+    at: 2026-12-08T05:30:03Z
+    by: bytepunx
 blocked:
   - from: 2026-12-07T23:41:06Z
+    until: 2026-12-08T02:49:57Z
     reason: awaiting the operator on TH-0185
 tags: []
 topics: [testing]
@@ -39,19 +46,22 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1686
+  seconds: 2500
   priced_by: harness
   turns:
     - day: 2026-12-07
       ceremony: 3
       work: 101
+    - day: 2026-12-08
+      ceremony: 2
+      work: 15
   models:
     - model: claude-opus-5-5
-      input: 264
-      output: 53364
-      cache_read: 21847030
-      cache_write: 264667
-      cost: 7.4791
+      input: 302
+      output: 57115
+      cache_read: 26397063
+      cache_write: 525092
+      cost: 10.5476
   strategic:
     - kind: planner
       seconds: 22
@@ -64,15 +74,15 @@ usage:
           cache_write: 39722
           cost: 1.3369
     - kind: orchestrator
-      seconds: 105
+      seconds: 124
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 81
-          output: 616
-          cache_read: 2370035
-          cache_write: 316298
-          cost: 2.8852
+          input: 97
+          output: 709
+          cache_read: 2891181
+          cache_write: 410994
+          cost: 3.5451
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
