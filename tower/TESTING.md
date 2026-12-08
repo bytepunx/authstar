@@ -13,6 +13,11 @@ so every tier runs against the same compiled artifact the real server loads, not
 - One file per route group, asserting exactly what's in that Story's acceptance criteria:
   request/response shapes, status codes, and the specific rules (a restricted status transition,
   a field that's structurally never accepted).
+- `token-tenant.spec.ts` covers the tenant rule (ADR 0089, S-0098). At each of the seven gates in
+  `src/lib/permissions.ts`, and at `POST /tenants/:tenantSlug/organizations`, a token for `acme`
+  holding the right grant gets 403 on a `globex` route, and the same claims in a token for
+  `globex` are let through. Every other spec signs its token for the tenant of the route it
+  calls, through `spec/lib/internal-jwt.ts`'s `tenant` override.
 
 ## `spec/e2e/*.spec.ts` — full flows, still no external dependencies
 

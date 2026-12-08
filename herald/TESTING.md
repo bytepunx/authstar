@@ -84,6 +84,11 @@ left uncovered" for why that path itself has no test coverage.
   failure `NODE_TLS_REJECT_UNAUTHORIZED=0` hid (I-0001), and that `src/lib/tower-tls.ts`
   reaches it through the SPIRE trust bundle and trust domain while refusing a wrong CA, a
   wrong trust domain, and a certificate with no SPIFFE ID (ADR 0113).
+- `token-tenant.spec.ts` covers the tenant rule (ADR 0089, S-0098). In each route family
+  (communication types, communications, opt-outs, sending config, suppressions, templates) a
+  token for `acme` holding the right grant gets 403 on a `globex` route, and the same grant in a
+  token for `globex` is let through. Every other spec signs its token for the tenant of the
+  route it calls, through `spec/lib/internal-jwt.ts`'s `tenant` override.
 
 ## `spec/e2e/*.spec.ts` — full flows, still no external dependencies
 

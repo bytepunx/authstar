@@ -1,6 +1,6 @@
 ---
 title: "Story 014: Permission Enforcement Middleware"
-updated: 2026-08-14
+updated: 2026-12-08
 status: draft
 ---
 # Story 014 — Permission Enforcement Middleware
@@ -71,6 +71,36 @@ tenant-scoped tree, where `permissions` is the actual authorization boundary (AD
       self-action-exempt even though most other self-reads are.
 - [ ] Failure is a `403` with a generic body (no detail on which grant was required) — matching
       `Deny`'s own posture elsewhere in this design (Story 010: reason is server-side-log-only).
+
+### Tenant rule
+
+A token signed for one tenant verifies on any route, because tower picks the key from the
+tenant the token's own protected header names
+([ADR 0089](../../adrs/0089-internal-jwt-carries-its-own-tenant-hint.md)). So every gate also
+checks the tenant:
+
+- A verified token whose `tenant` is not the route's `:tenantSlug` gets the generic
+  `403 {error: 'forbidden'}`, before any grant, membership, or self check.
+- The seven gates in `src/lib/permissions.ts` read the claims through `claimsForRoute`, which
+  calls the exported `isTokenForTenant(claims, tenantSlug)`: `requirePermission`,
+  `requireSelfOrPermission`, `requireOrganizationManager`, `requireOrganizationMember`,
+  `requireSelfOrOrganizationManager`, `requireAppRole`, and `requireSelf`.
+- `createOrganization` in `src/routes/organizations.ts` decides access inline, with no gate, and
+  calls `isTokenForTenant` itself.
+
+Left out, and why:
+
+- The operator routes (`requireOperatorAuth`, `requireOperatorActor`) take the operator bearer
+  token, not an internal JWT.
+- `/enrich`, `/identities/resolve`, and `/verify-api-key` are SPIFFE-mTLS-only and take no
+  internal JWT.
+- Tenant creation, `POST /tenants` and `PATCH /tenants/:tenantSlug/domain`, takes the operator
+  token or self-service provisioning, not an internal JWT.
+- The tenant GET routes with no `preHandler`, such as `GET /tenants/:tenantSlug` and the lists of
+  applications, providers, role definitions, invites, and invite codes, require no token at all.
+  Refusing a token for another tenant there protects nothing.
+
+Herald, keep, and chronicle make the same check (S-0098, S-0095).
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Story 006: Permission Enforcement Middleware"
-updated: 2026-08-14
+updated: 2026-12-08
 status: draft
 ---
 # Story 006 — Permission Enforcement Middleware
@@ -34,6 +34,25 @@ call, so neither needs this mechanism.
 Identical to [tower Story 014](../tower/014-permission-enforcement-middleware.md)'s — same
 `@bytepunx/authstar-fastify`-backed `preHandler`, same `enrichmentStatus: "degraded"` handling,
 same generic-403 posture. No herald-specific exemption beyond the route table below.
+
+### Tenant rule
+
+A token signed for one tenant verifies on any route, because herald picks the key from the
+tenant the token's own protected header names
+([ADR 0089](../../adrs/0089-internal-jwt-carries-its-own-tenant-hint.md)). So the gate also
+checks the tenant:
+
+- `requirePermission` in `src/lib/permissions.ts` refuses a verified token whose `tenant` is not
+  the route's `:tenantSlug`. The answer is the generic `403 {error: 'forbidden'}`.
+- The check runs before the `enrichmentStatus` and grant checks, through the exported
+  `isTokenForTenant(claims, tenantSlug)`.
+- `requirePermission` guards every `/tenants/:tenantSlug/...` route, and no handler reads
+  `request.authstar` itself, so the one gate covers them all.
+- `/unsubscribe` is left out. It is a public, token-authenticated self-service flow and takes
+  no internal JWT.
+- `/operator/rotate-keys` is left out. It takes the operator bearer token, not an internal JWT.
+
+Tower, keep, and chronicle make the same check (S-0098, S-0095).
 
 ## Route → permission mapping
 
