@@ -1,6 +1,6 @@
 ---
 title: SvelteKit
-updated: 2026-11-09
+updated: 2026-12-08
 status: active
 topics: [web, steward, sveltekit]
 ---
@@ -26,7 +26,7 @@ TypeScript 6 is required: kit 3's optional `typescript` peer is `^6`, and npm re
 ## Why
 
 - Svelte 5 and SvelteKit are current and stable, and one framework serves the tenant admin app, the hosted pages, and the operator console.
-- Testing is the standard SvelteKit pairing: [vitest](vitest.md) for unit, component, and integration tiers, and Playwright for end to end.
+- Testing is the standard SvelteKit pairing: [vitest](vitest.md) for unit, component, and integration tiers, and Playwright for end to end. `npm test` in each app type-checks first: its `pretest` runs `npm run check` (`svelte-kit sync && svelte-check`), as the Node services' `pretest` runs `tsc`, so a type error fails the test tier. `scripts/check-type-tiers.sh` fails the tier when a project's `npm test` leaves its `check` out (I-0009).
 - `steward` shares `web`'s stack. It has no Web Component package of its own and, per ADR 0044 and ADR 0048, no Tailwind requirement beyond what is simplest for its small, unbranded screen set.
 
 ## How the apps are configured under SvelteKit 3

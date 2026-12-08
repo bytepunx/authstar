@@ -2,12 +2,12 @@
 id: I-0009
 title: "No test tier type-checks web or steward: scripts/test.sh runs vitest only, never svelte-check"
 class: defect
-status: open
+status: closed
 count: 1
 cost: 5m
 first_reported: 2026-11-06T18:27:17Z
 last_reported: 2026-11-06T18:27:17Z
-updated: 2026-12-05T23:51:14Z
+updated: 2026-12-08T08:37:28Z
 ---
 
 # I-0009 No test tier type-checks web or steward: scripts/test.sh runs vitest only, never svelte-check
@@ -24,3 +24,4 @@ S-0002's `scripts/test.sh` runs each npm project's `npm test`. For keep that run
 ## Remediation
 
 Story S-0096 remediates this issue, created from it at 2026-12-05T23:51:14Z.
+Closed 2026-12-08T08:37:28Z: S-0096: web's and steward's package.json now have "pretest": "npm run check", so npm test (and with it scripts/test.sh, flai test, make test, and the close-out) runs svelte-check before vitest and Playwright; scripts/check-type-tiers.sh, which scripts/test.sh runs before every tier, fails the test tier when an npm project's npm test leaves its check script out, and scripts/check-type-tiers.test.sh reproduces the cause.

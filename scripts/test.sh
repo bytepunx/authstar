@@ -16,6 +16,7 @@ set -eu
 cd "$(dirname "$0")/.."
 . scripts/lib-projects.sh
 sh scripts/check-e2e-tiers.sh
+sh scripts/check-type-tiers.sh
 sh scripts/check-integration-tiers.sh
 
 known="scripts $NODE_PROJECTS portcullis clients/rust"
@@ -46,6 +47,8 @@ for p in "$@"; do
     sh scripts/kluster-deploy.test.sh
     echo "test.sh: scripts/check-harness-tower-urls.test.sh" >&2
     sh scripts/check-harness-tower-urls.test.sh
+    echo "test.sh: scripts/check-type-tiers.test.sh" >&2
+    sh scripts/check-type-tiers.test.sh
     echo "test.sh: scripts/check-integration-tiers.test.sh" >&2
     sh scripts/check-integration-tiers.test.sh
     echo "test.sh: scripts/release-image.test.sh" >&2
