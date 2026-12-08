@@ -3,12 +3,18 @@ id: T-0429
 type: task
 nature: remediation
 title: The tech stack records keep's pg pool, golden-path step 4c passes in the story's namespace, and I-0079 is closed
-status: backlog
+status: in-progress
 parent: S-0101
 owner: bytepunx
 created: 2026-12-07T04:42:07Z
-updated: 2026-12-07T04:42:11Z
-transitions: []
+updated: 2026-12-07T23:58:55Z
+transitions:
+  - to: ready
+    at: 2026-12-07T23:58:55Z
+    by: agent-S-0101
+  - to: in-progress
+    at: 2026-12-07T23:58:55Z
+    by: agent-S-0101
 stream: S-0101
 tags: [keep, postgres, docs]
 touches: [design/tech/tech-stack.md, design/issues/I-0079-keep-crashes-on-an-unhandled-pg-error-event-and-its-first-request-after-a.md, design/issues/summary.md]

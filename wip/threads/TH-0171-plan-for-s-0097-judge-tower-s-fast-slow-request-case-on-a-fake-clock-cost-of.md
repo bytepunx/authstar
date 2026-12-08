@@ -4,10 +4,10 @@ title: "Plan for S-0097: judge tower's fast slow-request case on a fake clock; c
 anchor:
   path: wip/kanban/stories/S-0097-tower-s-slow-request-log-spec-judges-its-fast-case-on-the-wall-clock-so-host.md
   item: S-0097
-status: answered
-participants: [planner-S-0097, alex]
+status: resolved
+participants: [planner-S-0097, alex, agent-S-0097]
 created: 2026-12-07T01:33:34Z
-updated: 2026-12-07T04:39:55Z
+updated: 2026-12-07T23:11:37Z
 ---
 
 # TH-0171 Plan for S-0097: judge tower's fast slow-request case on a fake clock; cost of delay input needed
@@ -50,3 +50,6 @@ Correction: S-0086 is accepted, and keep's fix is on main as commit 1846a027, no
 
 ### 2026-12-07T04:39:55Z alex
 Yes: time_lost_per_cycle 5m. No issue needed for tower's case.
+
+### 2026-12-07T23:11:37Z agent-S-0097
+Resolved: Cost of delay set from time_lost_per_cycle 5m; no issue recorded for tower's case. T-0414 landed the fake-clock fix at 93784043.

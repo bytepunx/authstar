@@ -3,10 +3,10 @@ id: S-0093
 type: story
 nature: improvement
 title: flai test has no time limit, so a harness test that leaves a socket open holds the call until the MCP tool times out
-status: review
+status: in-progress
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-07T23:03:51Z
+updated: 2026-12-07T23:41:06Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:50Z
@@ -17,9 +17,21 @@ transitions:
   - to: review
     at: 2026-12-07T23:03:51Z
     by: agent-S-0093
+  - to: in-progress
+    at: 2026-12-07T23:14:42Z
+    by: flai
+  - to: review
+    at: 2026-12-07T23:20:56Z
+    by: agent-S-0093
+  - to: in-progress
+    at: 2026-12-07T23:39:43Z
+    by: bytepunx
+blocked:
+  - from: 2026-12-07T23:41:06Z
+    reason: awaiting the operator on TH-0185
 tags: []
 topics: [testing]
-touches: [scripts/test-bounded.sh, scripts/test-bounded.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/issues/I-0058-flai-test-has-no-time-limit-so-a-harness-test-that-leaves-a-socket-open-holds.md, design/issues/summary.md]
+touches: [scripts/test-bounded.sh, scripts/test-bounded.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/issues/I-0058-flai-test-has-no-time-limit-so-a-harness-test-that-leaves-a-socket-open-holds.md, design/issues/summary.md, design/issues/I-0079-keep-crashes-on-an-unhandled-pg-error-event-and-its-first-request-after-a.md, design/issues/I-0084-after-their-signet-coordinated-restarts-in-a-fresh-namespace-portcullis-s-call.md, design/issues/I-0086-kluster-teardown-of-a-story-sent-back-from-review-answers-a-stale-checks-job.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -27,19 +39,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1225
+  seconds: 1686
   priced_by: harness
   turns:
     - day: 2026-12-07
-      ceremony: 1
-      work: 63
+      ceremony: 3
+      work: 101
   models:
     - model: claude-opus-5-5
-      input: 174
-      output: 35494
-      cache_read: 12389627
-      cache_write: 199944
-      cost: 4.712
+      input: 264
+      output: 53364
+      cache_read: 21847030
+      cache_write: 264667
+      cost: 7.4791
   strategic:
     - kind: planner
       seconds: 22
@@ -52,15 +64,15 @@ usage:
           cache_write: 39722
           cost: 1.3369
     - kind: orchestrator
-      seconds: 33
+      seconds: 105
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 23
-          output: 192
-          cache_read: 716170
-          cache_write: 111663
-          cost: 0.8887
+          input: 81
+          output: 616
+          cache_read: 2370035
+          cache_write: 316298
+          cost: 2.8852
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -119,3 +131,5 @@ Figures:
 
 - Cost of delay: 75 USD a week, `flai cod`'s figure from flai's input of 30m lost per 168h cycle at 150 USD an hour. It stands: the input is the issue's own measure.
 - Forecast: 1h30m, delivery 2026-12-06T16:44:00Z. `flai forecast` gave 15m (107 s per size unit over 13 improvement stories, size 8) and delivery 15:29Z. Raised because a change to `scripts/test.sh` and `system-flow.yaml` selects every test tier in the close-out, integration and smoke with a kluster deploy among them, and the plan has three tasks in three layers. Delivery moved by the same 75m.
+- 2026-12-07T23:14:42Z: moved to in-progress: flai serve's checks of S-0093 against its kluster namespace ended failed, at the check golden-path, at commit 87b6d663265b
+- 2026-12-07T23:39:43Z: moved to in-progress: Failing checks in the deploy

@@ -3,15 +3,36 @@ id: T-0426
 type: task
 nature: remediation
 title: Keep's pg pool logs a dropped connection instead of exiting, and times out a dead one
-status: backlog
+status: done
 parent: S-0101
 owner: bytepunx
 created: 2026-12-07T04:41:48Z
-updated: 2026-12-07T04:41:48Z
-transitions: []
+updated: 2026-12-07T23:53:37Z
+transitions:
+  - to: ready
+    at: 2026-12-07T23:51:20Z
+    by: agent-S-0101
+  - to: in-progress
+    at: 2026-12-07T23:51:20Z
+    by: agent-S-0101
+  - to: done
+    at: 2026-12-07T23:53:37Z
+    by: agent-S-0101
 stream: S-0101
 tags: [keep, postgres]
 touches: [keep/src/lib/pg-pool.ts, keep/spec/behavior/pg-pool.spec.ts, keep/package.json, keep/package-lock.json]
+usage:
+  source: log
+  seconds: 137
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 34
+      output: 350
+      cache_read: 1880012
+      cache_write: 23686
+      cost: 0.7445
 ---
 # T-0426 Keep's pg pool logs a dropped connection instead of exiting, and times out a dead one
 

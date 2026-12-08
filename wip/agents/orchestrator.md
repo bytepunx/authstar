@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 308.4352
-accrued_seconds: 18141
-tasks_completed: 976
-last_run: 2026-12-07T23:04:56Z
+accrued_cost: 315.8482
+accrued_seconds: 18590
+tasks_completed: 1000
+last_run: 2026-12-07T23:55:24Z
 ---
 
 # Orchestrator activity
@@ -6844,6 +6844,174 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 13
 - Cost: 0.1806 USD, estimated
 
+### 2026-12-07T23:10:37Z
+
+- Summary: release-due S-0088: did not publish. system-flow.yaml has no orchestration block, so publish is off (as is every permission). Release policy judgement, pack figures: not met, 1 accepted story unreleased (S-0088), 75 USD/week. Releasing S-0088 is the operator's call.
+- Items: S-0088
+- Seconds: 27
+- Cost: 0.6102 USD, estimated
+
+### 2026-12-07T23:10:55Z
+
+- Summary: I did not publish S-0088.
+- Items: none
+- Seconds: 18
+- Cost: 0.1084 USD, estimated
+
+### 2026-12-07T23:13:16Z
+
+- Summary: review:S-0097: did not verify or accept. system-flow.yaml has no orchestration block, so accept_reviews is off. Last verify passed at 93784043, the branch head. S-0097 stays in review for the operator.
+- Items: S-0097
+- Seconds: 21
+- Cost: 0.5957 USD, estimated
+
+### 2026-12-07T23:13:37Z
+
+- Summary: I did not accept S-0097. It is still in review and needs you to accept it.
+- Items: none
+- Seconds: 21
+- Cost: 0.1549 USD, estimated
+
+### 2026-12-07T23:15:22Z
+
+- Summary: TH-0183 left alone: its only entry is flai serve's checks-failure notice on S-0093, not a story agent's or planner's, so it is not a thread to answer; agent-S-0093 was restarted on it and owns the fix or the out-of-story report.
+- Items: S-0093
+- Seconds: 7
+- Cost: 0.2247 USD, estimated
+
+### 2026-12-07T23:15:38Z
+
+- Summary: I took no action on TH-0183, because the orchestrator has nothing to answer there.
+- Items: none
+- Seconds: 16
+- Cost: 0.1073 USD, estimated
+
+### 2026-12-07T23:16:28Z
+
+- Summary: TH-0183 (S-0093 kluster checks failed): took no action. system-flow.yaml has no orchestration block, so answer_threads and every other permission is off. The thread stays with the operator. agent-S-0093 has asked for a redeploy at b27e73b, and flai serve resolves the thread once a checks run passes. Accepting past a failing kluster check is the operator's alone (D-0056, D-0057).
+- Items: S-0093
+- Seconds: 21
+- Cost: 0.5526 USD, estimated
+
+### 2026-12-07T23:16:48Z
+
+- Summary: I took no action on TH-0183. It stays with you.
+- Items: none
+- Seconds: 20
+- Cost: 0.1061 USD, estimated
+
+### 2026-12-07T23:21:56Z
+
+- Summary: S-0093 in review: left for the operator. system-flow.yaml has no orchestration block, so accept_reviews (and publish) are off by default; nothing accepted, enqueued, or evaluated. For the operator: its close-out passed at the branch head b2dbcbe605f1, but its kluster namespace s-0093 was last deployed at 87b6d663265b (checks failed at golden-path there) and is not deployed at the head.
+- Items: S-0093
+- Seconds: 26
+- Cost: 0.7574 USD, estimated
+
+### 2026-12-07T23:22:11Z
+
+- Summary: I didn't accept S-0093. It is still in review and waiting for you.
+- Items: none
+- Seconds: 15
+- Cost: 0.1379 USD, estimated
+
+### 2026-12-07T23:26:44Z
+
+- Summary: TH-0184 (S-0097 kluster checks failed at golden-path): no action. Its only entry is flai serve's notice, which the orchestrator leaves alone, and system-flow.yaml has no orchestration section, so answer_threads and every other permission is off. S-0097's agent was restarted on the thread to fix the change or say the cause is outside the story (D-0056 is the precedent for a golden-path failure outside a story).
+- Items: S-0097
+- Seconds: 18
+- Cost: 0.4729 USD, estimated
+
+### 2026-12-07T23:27:06Z
+
+- Summary: I took no action on TH-0184, and nothing there needs your input right now.
+- Items: none
+- Seconds: 22
+- Cost: 0.1359 USD, estimated
+
+### 2026-12-07T23:27:50Z
+
+- Summary: TH-0184 (S-0097 kluster checks failed at golden-path step 4c, keep's Stripe key probe 400): left for the operator, no reply; system-flow.yaml has no orchestration block, so answer_threads and every other permission is off. agent-S-0097 says the cause is outside the story (I-0085) and has asked flai serve to redeploy at the same head; flai serve resolves the thread once a checks run passes.
+- Items: S-0097
+- Seconds: 16
+- Cost: 0.4726 USD, estimated
+
+### 2026-12-07T23:28:03Z
+
+- Summary: I left TH-0184 for you and did not reply on it. `system-flow.yaml` has no `orchestration` block, so every permission is off, including answering threads.
+- Items: none
+- Seconds: 13
+- Cost: 0.0623 USD, estimated
+
+### 2026-12-07T23:40:21Z
+
+- Summary: TH-0185 on S-0093 left alone: its only entry is flai's notice of the operator's send-back for failing deploy checks, addressed to S-0093's agent, which flai serve has restarted; no orchestrator action applies.
+- Items: S-0093
+- Seconds: 5
+- Cost: 0.1608 USD, estimated
+
+### 2026-12-07T23:40:36Z
+
+- Summary: I took no action on TH-0185, and I'm ending the run.
+- Items: none
+- Seconds: 15
+- Cost: 0.1730 USD, estimated
+
+### 2026-12-07T23:41:13Z
+
+- Summary: TH-0185 (S-0093) left to the operator: system-flow.yaml has no orchestration block, so answer_threads is off and every permission is off. The thread asks for a host teardown of s-0093 or an acceptance decision, which is the operator's call in any case.
+- Items: S-0093
+- Seconds: 13
+- Cost: 0.3010 USD, estimated
+
+### 2026-12-07T23:41:27Z
+
+- Summary: I didn't act on TH-0185. It needs your answer, and S-0093 is blocked until you reply.
+- Items: none
+- Seconds: 14
+- Cost: 0.0666 USD, estimated
+
+### 2026-12-07T23:49:07Z
+
+- Summary: TH-0184 (S-0097 kluster checks failed): no action. system-flow.yaml has no orchestration block, so answer_threads and every other permission is off. The thread's last entry, from agent-S-0097, asks no question: it says the cause is outside the story (I-0083 on story/S-0092) and that it is deploying s-0097 fresh at its head. flai serve resolves the thread once a checks run passes.
+- Items: TH-0184, S-0097
+- Seconds: 20
+- Cost: 0.5433 USD, estimated
+
+### 2026-12-07T23:49:25Z
+
+- Summary: I took no action on TH-0184, and nothing on it needs you yet.
+- Items: none
+- Seconds: 18
+- Cost: 0.0617 USD, estimated
+
+### 2026-12-07T23:53:52Z
+
+- Summary: S-0092 moved to review (close-out passed at 9f423811). Took no action: system-flow.yaml has no orchestration block, so accept_reviews and every other permission are off. Left S-0092 in review for the operator; the board shows criterion 1 unticked, and the head has no kluster deploy that passed its checks.
+- Items: S-0092
+- Seconds: 28
+- Cost: 0.7046 USD, estimated
+
+### 2026-12-07T23:54:17Z
+
+- Summary: I took no action on S-0092, because every orchestrator permission is off. `system-flow.yaml` in the main checkout has no `orchestration` block, so `accept_reviews` is off and accepting the story is yours.
+- Items: none
+- Seconds: 25
+- Cost: 0.1817 USD, estimated
+
+### 2026-12-07T23:55:02Z
+
+- Summary: Took no action on S-0097 (in review, verify passed at head c6fb1eb) or TH-0178 (S-0101's plan thread, last entry by agent-S-0101): system-flow.yaml has no orchestration block, so accept_reviews, answer_threads and plan_backlog_stories are all off; S-0097's acceptance and TH-0178 are the operator's.
+- Items: S-0097, S-0101
+- Seconds: 28
+- Cost: 0.6284 USD, estimated
+
+### 2026-12-07T23:55:24Z
+
+- Summary: I took no action on either reason because the permissions they need are off. `system-flow.yaml` has no `orchestration` block, so every permission defaults to off, including `accept_reviews`, `answer_threads` and `plan_backlog_stories`.
+- Items: none
+- Seconds: 22
+- Cost: 0.0930 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -7604,4 +7772,19 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-12-07T23:04:38Z
 
 - Call: `flai config show`
+- Needs: none
+
+### 2026-12-07T23:10:21Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-07T23:21:45Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-07T23:48:51Z
+
+- Call: `flai config get orchestration`
 - Needs: none

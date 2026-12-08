@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 17
-      output: 2776
-      cache_read: 1275956
-      cache_write: 20355
-      cost: 0.465
+      input: 11
+      output: 1338
+      cache_read: 1258469
+      cache_write: 7022
+      cost: 0.3328
 ---
 # T-0402 integration/README.md states that the in-progress limit stays at most kluster.agent_namespaces, and the check that holds it
 

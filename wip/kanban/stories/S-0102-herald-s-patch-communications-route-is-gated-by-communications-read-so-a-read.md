@@ -21,15 +21,15 @@ usage:
   models: []
   strategic:
     - kind: planner
-      seconds: 20855
+      seconds: 24041
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 107
-          output: 10302
-          cache_read: 5785625
-          cache_write: 87512
-          cost: 2.0637
+          input: 518
+          output: 27993
+          cache_read: 27806721
+          cache_write: 221573
+          cost: 7.8959
     - kind: orchestrator
       seconds: 29
       estimated: true

@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 81
-      output: 12982
-      cache_read: 5967834
-      cache_write: 95205
-      cost: 2.1749
+      input: 50
+      output: 6257
+      cache_read: 5886049
+      cache_write: 32844
+      cost: 1.5565
 ---
 # T-0406 Close I-0049 with the reason that the in-progress limit now stays within the namespace limit, after the story's namespace deploys
 

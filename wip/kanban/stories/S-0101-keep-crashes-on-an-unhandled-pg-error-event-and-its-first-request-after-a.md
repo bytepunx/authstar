@@ -3,14 +3,17 @@ id: S-0101
 type: story
 nature: remediation
 title: Keep crashes on an unhandled pg 'error' event, and its first request after a signet restart hangs on Postgres, so golden-path step 4c's plan mapping gets 500
-status: ready
+status: in-progress
 owner: alex
 created: 2026-12-07T04:40:05Z
-updated: 2026-12-07T23:09:38Z
+updated: 2026-12-07T23:50:55Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:49Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-07T23:50:55Z
+    by: agent-S-0101
 tags: []
 topics: [keep, postgres, node]
 touches: [keep/src/lib/pg-pool.ts, keep/spec/behavior/pg-pool.spec.ts, keep/package.json, keep/package-lock.json, keep/src/server.ts, keep/src/sync-pricing.ts, keep/src/report-tenant-scope.ts, keep/spec/integration/pg-connection-loss.integration.spec.ts, keep/TESTING.md, design/tech/tech-stack.md, design/issues/I-0079-keep-crashes-on-an-unhandled-pg-error-event-and-its-first-request-after-a.md, design/issues/summary.md]
@@ -20,9 +23,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 418
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-07
+      work: 14
+  models:
+    - model: claude-opus-5-5
+      input: 100
+      output: 771
+      cache_read: 5176977
+      cache_write: 178041
+      cost: 2.0941
   strategic:
     - kind: planner
       seconds: 129
@@ -35,15 +49,15 @@ usage:
           cache_write: 202413
           cost: 2.6831
     - kind: orchestrator
-      seconds: 38
+      seconds: 52
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 27
-          output: 251
-          cache_read: 850462
-          cache_write: 139586
-          cost: 1.0642
+          input: 35
+          output: 289
+          cache_read: 1111446
+          cache_write: 171818
+          cost: 1.3784
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m

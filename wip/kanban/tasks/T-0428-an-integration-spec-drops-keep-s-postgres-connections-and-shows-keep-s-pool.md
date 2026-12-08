@@ -3,16 +3,37 @@ id: T-0428
 type: task
 nature: remediation
 title: An integration spec drops keep's Postgres connections and shows keep's pool logs the drop, survives it, and fails a dead query in seconds
-status: backlog
+status: done
 parent: S-0101
 owner: bytepunx
 created: 2026-12-07T04:42:01Z
-updated: 2026-12-07T04:42:01Z
-transitions: []
+updated: 2026-12-07T23:58:01Z
+transitions:
+  - to: ready
+    at: 2026-12-07T23:53:47Z
+    by: agent-S-0101
+  - to: in-progress
+    at: 2026-12-07T23:53:47Z
+    by: agent-S-0101
+  - to: done
+    at: 2026-12-07T23:58:01Z
+    by: agent-S-0101
 stream: S-0101
 tags: [keep, postgres, testing]
 touches: [keep/spec/integration/pg-connection-loss.integration.spec.ts, keep/TESTING.md]
 after: [T-0426]
+usage:
+  source: log
+  seconds: 244
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 21
+      output: 146
+      cache_read: 1142584
+      cache_write: 23559
+      cost: 0.456
 ---
 # T-0428 An integration spec drops keep's Postgres connections and shows keep's pool logs the drop, survives it, and fails a dead query in seconds
 
@@ -31,3 +52,5 @@ This task waits for T-0426, which writes `createPgPool`. It runs alongside the w
 - `keep/TESTING.md` records I-0079's cause, fix, and specs.
 
 ## Notes
+
+- Reproduction, 2026-12-07: the spec's `beforeEach` was changed for one run to build `new pg.Pool({ connectionString })`, with no listener and no timeouts, in place of `createPgPool`. `flai test keep/spec/integration/pg-connection-loss.integration.spec.ts` then failed the `keep-integration` tier with exit 1: "Tests 5 failed | 8 passed (13)". All 5 failures were the 5 cases of this spec; the first finding was the consequent-postgres case, "condition not met within 5000 ms", since no warn line was logged for the drop. `createPgPool` was put back, and the same run passed both tiers (`keep` 20.1 s, `keep-integration` 56.8 s).

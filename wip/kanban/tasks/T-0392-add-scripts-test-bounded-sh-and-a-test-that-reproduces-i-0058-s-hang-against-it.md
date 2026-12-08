@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 33
-      output: 6825
-      cache_read: 2382358
-      cache_write: 38447
-      cost: 0.9061
+      input: 29
+      output: 5813
+      cache_read: 2379888
+      cache_write: 28831
+      cost: 0.8147
 ---
 # T-0392 Add scripts/test-bounded.sh and a test that reproduces I-0058's hang against it
 

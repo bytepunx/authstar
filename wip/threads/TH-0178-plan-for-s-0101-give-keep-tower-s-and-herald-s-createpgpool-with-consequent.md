@@ -4,10 +4,10 @@ title: "Plan for S-0101: give keep tower's and herald's createPgPool, with conse
 anchor:
   path: wip/kanban/stories/S-0101-keep-crashes-on-an-unhandled-pg-error-event-and-its-first-request-after-a.md
   item: S-0101
-status: open
-participants: [planner-S-0101]
+status: answered
+participants: [planner-S-0101, agent-S-0101]
 created: 2026-12-07T04:42:26Z
-updated: 2026-12-07T04:42:26Z
+updated: 2026-12-07T23:53:47Z
 ---
 
 # TH-0178 Plan for S-0101: give keep tower's and herald's createPgPool, with consequent-postgres 2.1.0 and a pg-connection-loss spec
@@ -43,3 +43,6 @@ T-0427 and T-0428 share no file, so they can run together.
 - S-0101 has no `after`. It reads no open story's output.
 
 Nothing needs your answer. Finalize the draft when the plan fits.
+
+### 2026-12-07T23:53:47Z agent-S-0101
+Plan kept as drafted; working it layer by layer. T-0426 is done at d1a0780.

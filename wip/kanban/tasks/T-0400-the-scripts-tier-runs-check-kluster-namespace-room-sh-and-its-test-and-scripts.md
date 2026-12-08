@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 13
-      output: 2110
-      cache_read: 969793
-      cache_write: 15471
-      cost: 0.3534
+      input: 8
+      output: 1017
+      cache_read: 956502
+      cache_write: 5337
+      cost: 0.2529
 ---
 # T-0400 The scripts tier runs check-kluster-namespace-room.sh and its test, and scripts/README.md lists them
 

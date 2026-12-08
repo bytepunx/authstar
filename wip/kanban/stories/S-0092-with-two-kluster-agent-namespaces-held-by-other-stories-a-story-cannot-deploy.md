@@ -6,7 +6,7 @@ title: With two kluster agent namespaces held by other stories, a story cannot d
 status: in-progress
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-07T22:59:28Z
+updated: 2026-12-08T00:01:12Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:49Z
@@ -20,9 +20,15 @@ transitions:
   - to: in-progress
     at: 2026-12-07T22:57:38Z
     by: flai
+  - to: review
+    at: 2026-12-07T23:52:50Z
+    by: agent-S-0092
+  - to: in-progress
+    at: 2026-12-08T00:01:12Z
+    by: flai
 tags: [integration]
 topics: [kluster, workflow, testing]
-touches: [scripts/check-kluster-namespace-room.sh, scripts/check-kluster-namespace-room.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, integration/README.md, design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, design/issues/I-0082-clients-rust-cargo-lock-still-pins-signet-client-0-6-0-after-s-0083-moved.md, design/issues/summary.md, clients/rust/Cargo.lock, design/issues/I-0083-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md]
+touches: [scripts/check-kluster-namespace-room.sh, scripts/check-kluster-namespace-room.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, integration/README.md, design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, design/issues/I-0082-clients-rust-cargo-lock-still-pins-signet-client-0-6-0-after-s-0083-moved.md, design/issues/summary.md, clients/rust/Cargo.lock, design/issues/I-0083-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md, design/issues/I-0079-keep-crashes-on-an-unhandled-pg-error-event-and-its-first-request-after-a.md, design/issues/I-0087-a-story-sent-back-from-review-to-in-progress-counts-against-kluster-agent.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -30,20 +36,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 834
+  seconds: 4149
   priced_by: harness
   turns:
     - day: 2026-12-07
-      ceremony: 3
-      hand_edits: 3
-      work: 67
+      ceremony: 5
+      hand_edits: 5
+      work: 233
   models:
     - model: claude-opus-5-5
-      input: 194
-      output: 30923
-      cache_read: 14215161
-      cache_write: 226776
-      cost: 5.1805
+      input: 544
+      output: 68276
+      cache_read: 64223814
+      cache_write: 358365
+      cost: 16.9834
   strategic:
     - kind: planner
       seconds: 35
@@ -56,15 +62,15 @@ usage:
           cache_write: 53338
           cost: 1.9692
     - kind: orchestrator
-      seconds: 108
+      seconds: 136
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 77
-          output: 578
-          cache_read: 2300670
-          cache_write: 339048
-          cost: 2.8384
+          input: 93
+          output: 674
+          cache_read: 2887034
+          cache_write: 409939
+          cost: 3.543
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 24m
@@ -90,7 +96,7 @@ finalized:
 This story remediates [I-0049](../../../design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md), "With two kluster agent namespaces held by other stories, a story cannot deploy before review". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [x] The cause I-0049 describes no longer occurs, with a test that reproduces it where one fits
+- [ ] The cause I-0049 describes no longer occurs, with a test that reproduces it where one fits
 - [x] I-0049 is closed with `flai issue close I-0049 --reason` saying what fixed it
 
 ## Tasks
@@ -139,3 +145,15 @@ story namespaces live: 2 of 2, kluster.agent_namespaces (S-0090, S-0092); last r
 
 T-0434 is outside the plan: `scripts/install.sh` in the worktree rewrote `clients/rust/Cargo.lock`, stale on main since S-0083, so the story commits the regenerated lock and closes I-0082, which it recorded. S-0090 commits the same two lines (MS-0173).
 - 2026-12-07T22:57:38Z: moved to in-progress: flai serve's checks of S-0092 against its kluster namespace ended failed, at the check golden-path, at commit 33080a3bf7cd
+
+### Sent back on TH-0182
+
+- **I-0083.** flai serve's checks failed at dbb162ea and 33080a3b, on the second and third golden-path runs in s-0092. After step 6b rotates acme's identity-hash key, the next login makes a second admin account with no grants. I recorded this as I-0083; it is outside S-0092.
+- **Fresh namespace.** A fresh s-0092 at d3f95453 passed the golden path, which resolved TH-0182.
+- **I-0079.** After the sync onto S-0088, a fresh deploy at b3e941a6 failed 3 checks. keep's first request hung on Postgres until its deadline, so I bumped I-0079, also outside the story.
+- **Refused redeploy.** I tore s-0092 down to deploy it fresh again. `kluster_deploy` then refused it at 23:47Z, because S-0093 and S-0097 held both namespaces. Both had been sent back from review into in-progress, which made 3 stories in progress against a limit of 2.
+
+Criterion 1 is unticked for that reason. The configured cause of I-0049 is fixed, and `scripts/check-kluster-namespace-room.sh` holds it with a test that reproduces the 4-against-2 board. The refusal still occurs when a send-back from review puts more stories in progress than `kluster.agent_namespaces`. I recorded that as I-0087. Its fix belongs in flai, and this repository's check cannot see it.
+
+The head has no deploy that passed its checks. The review's deploy checks it once a namespace is free. A fresh namespace avoids I-0083.
+- 2026-12-08T00:01:12Z: moved to in-progress: flai serve's checks of S-0092 against its kluster namespace ended failed, at the check golden-path, at commit 9f423811f154
