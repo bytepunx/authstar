@@ -1,7 +1,0 @@
-# Prefer dependency versions whose rust-version meets the crate's own floor, 1.78, so a
-# cargo update keeps most of Cargo.lock buildable on it. It cannot hold simple_asn1 at
-# 0.6.3, which declares no rust-version but needs a time that wants Rust 1.88: CI's 1.78
-# job builds with --locked and fails when an update moves it. Cargo older than 1.84
-# ignores this key.
-[resolver]
-incompatible-rust-versions = "fallback"
