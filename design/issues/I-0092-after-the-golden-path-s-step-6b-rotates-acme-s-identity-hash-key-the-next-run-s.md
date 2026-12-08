@@ -1,0 +1,23 @@
+---
+id: I-0092
+title: After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
+class: defect
+status: open
+count: 1
+cost: 40m
+first_reported: 2026-12-08T23:37:38Z
+last_reported: 2026-12-08T23:37:38Z
+updated: 2026-12-08T23:37:38Z
+---
+
+# I-0092 After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
+
+## Description
+After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
+
+## Instances
+
+### 2026-12-08T23:37:38Z
+First recorded on story/S-0092 as I-0083 at 2026-12-07T22:59:27Z; S-0092 was cancelled on 2026-12-08, so the record is filed again on main. S-0092's namespace s-0092: the first golden-path run (22:31:56Z, before S-0090's top-up was on the branch) passed 34/0. It ended with step 6b, which rotates acme's identity-hash key, and portcullis restarted under the lock (S-0083). The next two runs, at dbb162ea and 33080a3b after the branch took S-0079 and S-0090 from main, failed the same 3 checks: web's billing settings 403 ("this account does not have access to the billing section"), choosing the plan 401, and chronicle's auth-funnel 403 (missing analytics:read). tower's operator API in s-0092 then listed two active accounts for admin@example.com: 00001MfgBBQpsk0YVpHAu0 with 21 permissions, and 00001MfhFT1QWXm0BCzuuO with none. S-0090's grant top-up (login_account_id in integration/scripts/lib-admin-grants.sh) takes accounts[0], the old account, so it made 0 grants while the session's account held none. So the login after a rotation is not reconciled to the existing account (ADR-0028's login-time reconciliation) but makes a new one. Likely trigger, not verified: since S-0083 portcullis restarts after the rotation and hashes the next login with the new generation, where before it kept the old key. Fresh namespaces pass (S-0079, S-0083, S-0090 each passed their run); any namespace that runs the golden path twice, the long-lived authstar namespace included, fails from the second run on. Outside S-0092's change, which touches no service or harness code.
+
+## Remediation
