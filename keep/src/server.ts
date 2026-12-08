@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import { dialWorkload, waitForRestart } from '@bytepunx/signet-client'
+import { dialWorkload } from '@bytepunx/signet-client'
 import { initialize as initializePostgresAdapters } from 'consequent-postgres'
 import initializeConsequent from 'consequent'
 import amqplib from 'amqplib'
@@ -19,6 +19,7 @@ import { createConsequentSequenceProvider } from './lib/consequent-sequence-prov
 import { createSecretHasher } from './lib/hash.js'
 import { requireBundleSecret } from './lib/bundle-secrets.js'
 import { RESTART_EXIT_CODE, shutDownForRestart } from './lib/restart-on-bundle-change.js'
+import { waitForRestartDialingPerStream } from './lib/signet-restart-client.js'
 
 // ADR 0047's periodic safety-net re-run interval for the role-reference
 // backfill (`role-reference-backfill.ts`'s `refreshAll`) -- re-checks every
@@ -26,7 +27,7 @@ import { RESTART_EXIT_CODE, shutDownForRestart } from './lib/restart-on-bundle-c
 // delivery. Not configurable via signet -- this is an operational tuning
 // knob, not tenant-facing config, same posture as this codebase's other
 // fixed intervals (none exist yet to compare against, but matches
-// `waitForRestart`'s own fixed-constant polling interval below).
+// the restart wait's own fixed-constant debounce interval below).
 const ROLE_REFERENCE_REFRESH_INTERVAL_MS = 5 * 60_000
 
 // Production entrypoint. Follows the exact fetch-once/watch/restart-lock
@@ -90,9 +91,10 @@ async function main(): Promise<void> {
         else resolve(resp)
       })
     })
-  } catch (err) {
+  } finally {
+    // The startup dial's SVID is not renewed, so nothing holds it past the
+    // startup fetch: the restart wait below dials for each stream (S-0099).
     workload.close()
-    throw err
   }
 
   const bundle = bundleResponse.bundle ?? {}
@@ -229,7 +231,7 @@ async function main(): Promise<void> {
   app.log.info(`keep listening on :${port} (signet config version ${bundleResponse.configVersion})`)
 
   // Race our own shutdown signal against signet's coordinated-restart wait
-  // so a stuck `waitForRestart` (an anomaly portcullis's own live-cluster
+  // so a stuck restart wait (an anomaly portcullis's own live-cluster
   // testing found under real SPIFFE mTLS -- see tower's TESTING.md) can
   // never block an operator-issued SIGTERM.
   //
@@ -244,7 +246,7 @@ async function main(): Promise<void> {
 
   let exitCode = 0
   await Promise.race([
-    waitForRestart(workload.client, namespace, service, 30, 10_000, { signal: controller.signal })
+    waitForRestartDialingPerStream(() => dialWorkload({ address, trustDomain }), namespace, service, 30, 10_000, { signal: controller.signal })
       .then(async (lock) => {
         app.log.info('signet bundle changed -- acquired restart lock, shutting down for the restart supervisor to start keep again')
         // Bounded: signet never ends a half-closed lock stream (I-0039).
@@ -265,7 +267,6 @@ async function main(): Promise<void> {
   await amqpChannel.close()
   await amqpConnection.close()
   await pgPool.end()
-  workload.close()
   process.exit(exitCode)
 }
 
