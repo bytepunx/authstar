@@ -6,7 +6,7 @@ title: Herald's and tower's permission checks may not compare the token's tenant
 status: ready
 owner: alex
 created: 2026-12-07T01:31:36Z
-updated: 2026-12-07T23:09:38Z
+updated: 2026-12-08T00:01:32Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:43Z
@@ -55,10 +55,10 @@ cost_of_delay:
   at: 2026-12-07T04:40:00Z
 forecast:
   duration: 56m
-  delivery: 2026-12-08T09:33:00Z
-  basis: "Its own forecast of 56m; 4th in the pull order with an in-progress limit of 2, behind S-0092, S-0094, S-0096 and S-0097."
+  delivery: 2026-12-08T10:35:00Z
+  basis: "Its own forecast of 56m; 3rd in the pull order with an in-progress limit of 2, behind S-0092, S-0093, S-0101, S-0094 and S-0096."
   by: flai
-  at: 2026-12-07T23:09:38Z
+  at: 2026-12-08T00:01:32Z
 finalized:
   by: alex
   at: 2026-12-07T04:40:16Z
