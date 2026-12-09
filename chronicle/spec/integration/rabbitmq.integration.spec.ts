@@ -1,9 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { RabbitMQContainer, type StartedRabbitMQContainer } from '@testcontainers/rabbitmq'
+import type { StartedRabbitMQContainer } from '@testcontainers/rabbitmq'
 import amqp, { type ChannelModel } from 'amqplib'
 import pino from 'pino'
 import buildConsumer, { type Consumer } from '../../src/consumer/build-consumer.js'
 import InMemoryClickHouseClient from '../lib/in-memory-clickhouse.js'
+import { BROKER_HOOK_TIMEOUT_MS, startRabbitMQ } from '../lib/rabbitmq-broker.js'
 
 // Bonus integration coverage (Story 001): the real amqplib wiring
 // (`build-consumer.ts`) against a real, disposable RabbitMQ broker
@@ -24,7 +25,7 @@ describe('chronicle -- real RabbitMQ', () => {
   let consumer: Consumer
 
   beforeAll(async () => {
-    container = await new RabbitMQContainer('rabbitmq:3.13-management-alpine').start()
+    container = await startRabbitMQ()
     publisherConnection = await amqp.connect(container.getAmqpUrl())
 
     clickhouse = new InMemoryClickHouseClient()
@@ -37,7 +38,7 @@ describe('chronicle -- real RabbitMQ', () => {
       exchange: 'analytics-test',
       queue: 'chronicle.analytics.test',
     })
-  }, 90_000) // RabbitMQ image pull/start can be slow on a cold cache
+  }, BROKER_HOOK_TIMEOUT_MS) // the broker's 90 s startup timeout plus room to connect and build the consumer (I-0067)
 
   afterAll(async () => {
     // Close chronicle's own consumer (which closes its channel/connection)

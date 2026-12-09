@@ -61,6 +61,16 @@ still the right default.
   binding topology and message flow are wired correctly, isolated from ClickHouse (which has
   its own suite); combining both real dependencies in one test would blur which dependency a
   failure actually points at.
+- The RabbitMQ file starts its broker through `spec/lib/rabbitmq-broker.ts`, a copy of herald's
+  (S-0087, I-0067; S-0100). `@testcontainers/rabbitmq` waits only 30 s for the broker's
+  "Server startup complete" log line. RabbitMQ takes 17–21 s to start alone, and 25–32 s when
+  other containers start alongside it, so that 30 s bound failed herald's `beforeAll` in 2 of
+  21 runs on a loaded host. The helper's `startRabbitMQ()` waits up to
+  `BROKER_STARTUP_TIMEOUT_MS` (90 s) instead, and the hook's bound is `BROKER_HOOK_TIMEOUT_MS`
+  (120 s), leaving room to connect and build the consumer. `spec/behavior/rabbitmq-broker.spec.ts`
+  (3 tests, no Docker) pins both against the package's own 30 s default. It reads
+  testcontainers' protected `startupTimeoutMs` field, so a testcontainers upgrade that renames
+  that field fails it.
 - Both are scoped to this one service and its own direct dependency. No other authstar service
   is ever called here -- multi-service integration is a separate, later project.
 - **Close chronicle's own client/consumer before stopping the container**, not after -- same
