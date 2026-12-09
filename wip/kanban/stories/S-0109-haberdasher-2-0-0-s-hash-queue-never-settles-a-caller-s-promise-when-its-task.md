@@ -6,7 +6,7 @@ title: haberdasher 2.0.0's hash queue never settles a caller's promise when its 
 status: backlog
 owner: bytepunx
 created: 2026-12-08T05:38:50Z
-updated: 2026-12-09T00:18:05Z
+updated: 2026-12-09T03:49:07Z
 transitions: []
 tags: [keep, tower, herald]
 topics: [node, dependencies]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-09T00:17:29Z
 forecast:
   duration: 1h
-  delivery: 2026-12-09T11:35:00Z
-  basis: "flai forecast's 31m (129 s per unit over 23 remediation stories, size 14) raised to 1h: lockfile changes in keep, tower, and herald select all three services' test tiers and a kluster deploy in the close-out, which ran 6-7 min a round for recent three-service stories; it also assumes haberdasher 2.0.1 is published before the story is pulled."
-  by: planner-S-0109
-  at: 2026-12-09T00:17:29Z
+  delivery: 2026-12-09T16:20:00Z
+  basis: "Its own forecast of 1h; 7th in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0102, S-0103, S-0104, S-0105, S-0107 and S-0108."
+  by: flai
+  at: 2026-12-09T03:49:07Z
 ---
 # S-0109 haberdasher 2.0.0's hash queue never settles a caller's promise when its task rejects, so a failed consequent command hangs its caller with nothing logged
 

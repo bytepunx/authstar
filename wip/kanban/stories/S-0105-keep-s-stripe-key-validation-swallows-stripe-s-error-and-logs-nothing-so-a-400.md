@@ -6,7 +6,7 @@ title: Keep's Stripe key validation swallows Stripe's error and logs nothing, so
 status: backlog
 owner: bytepunx
 created: 2026-12-08T00:01:32Z
-updated: 2026-12-09T00:17:12Z
+updated: 2026-12-09T03:49:07Z
 transitions: []
 tags: [keep, web]
 topics: [logging, billing]
@@ -58,10 +58,10 @@ cost_of_delay:
   at: 2026-12-09T00:16:42Z
 forecast:
   duration: 2h
-  delivery: 2026-12-09T05:00:00Z
-  basis: "Three tasks across keep, web, and the operators guide, plus one kluster deploy and checks run before review; flai's 6m from size 2 counts only the two criteria."
-  by: planner-S-0105
-  at: 2026-12-09T00:16:42Z
+  delivery: 2026-12-09T13:50:00Z
+  basis: "Its own forecast of 2h; 4th in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0102, S-0103 and S-0104."
+  by: flai
+  at: 2026-12-09T03:49:07Z
 ---
 # S-0105 Keep's Stripe key validation swallows Stripe's error and logs nothing, so a 400 at golden-path step 4c cannot say whether Stripe refused the key or the call failed
 

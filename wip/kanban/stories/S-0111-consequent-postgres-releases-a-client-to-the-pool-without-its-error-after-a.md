@@ -6,7 +6,7 @@ title: consequent-postgres releases a client to the pool without its error after
 status: backlog
 owner: bytepunx
 created: 2026-12-08T06:18:18Z
-updated: 2026-12-09T00:18:03Z
+updated: 2026-12-09T03:49:07Z
 transitions: []
 tags: [keep, tower, herald]
 topics: [keep, tower, herald, postgres, node, dependencies]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-09T00:18:03Z
 forecast:
   duration: 1h
-  delivery: 2026-12-09T12:00:00Z
-  basis: "flai forecast's 28m (median 129 s per unit of size over 23 done remediation stories, size 13), raised to 1h for the upstream patch in a second repository and a spec run against two versions; S-0049, the last consequent-postgres release story, took 41m and S-0101 91m. The wait for the operator's npm release is wall-clock time outside this figure."
-  by: planner-S-0111
-  at: 2026-12-09T00:18:03Z
+  delivery: 2026-12-09T16:46:00Z
+  basis: "Its own forecast of 1h; 9th in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0102, S-0103, S-0104, S-0105, S-0107, S-0108, S-0109 and S-0110."
+  by: flai
+  at: 2026-12-09T03:49:07Z
 ---
 # S-0111 consequent-postgres releases a client to the pool without its error after a failed query, so the pool can hand out a connection Postgres already dropped
 
