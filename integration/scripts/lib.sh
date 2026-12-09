@@ -199,6 +199,111 @@ relisten_logged() {
     | awk '/acquired restart lock|restart lock acquired/ { locked = 1; next } locked && /listening on/ { found = 1 } END { exit !found }'
 }
 
+# The shared Postgres every namespace's services use, reached as the golden
+# path's own queries reach it: kubectl exec into its statefulset, as the
+# local, disposable superuser (integration/manifests, values/kluster.yaml).
+POSTGRES_NAMESPACE="postgres"
+POSTGRES_TARGET="statefulset/postgresql"
+
+# service_log_tail <namespace> <deploy> prints the last DIAG_LOG_LINES (40 by
+# default) lines of each of the deployment's pods: its previous container's,
+# when it has one, as after a crash or the kubelet's restart, else its current
+# container's. A restart supervisor's in-place restart (ADR-0117) keeps the
+# container, so its log is the current one. Best effort: a log it cannot read
+# is one line saying so.
+service_log_tail() {
+  local namespace="$1" deploy="$2" lines="${DIAG_LOG_LINES:-40}" pods pod out
+  local -a pod_list=()
+  pods="$(kube get pod -n "$namespace" -l "app=${deploy}" \
+    -o jsonpath='{range .items[*]}{.metadata.name}{" "}{end}' 2>/dev/null)" || pods=""
+  read -r -a pod_list <<<"$pods" || true
+  if (( ${#pod_list[@]} == 0 )); then
+    log "diagnose: no ${deploy} pod found in ${namespace}"
+    return 0
+  fi
+  for pod in "${pod_list[@]}"; do
+    if out="$(timeout 20 kubectl ${KLUSTER_KUBE_CONTEXT:+--context "$KLUSTER_KUBE_CONTEXT"} \
+      logs -n "$namespace" "$pod" --all-containers=true --previous --tail="$lines" 2>/dev/null)" \
+      && [[ -n "$out" ]]; then
+      log "diagnose: ${pod}'s previous container, last ${lines} lines:"
+    elif out="$(timeout 20 kubectl ${KLUSTER_KUBE_CONTEXT:+--context "$KLUSTER_KUBE_CONTEXT"} \
+      logs -n "$namespace" "$pod" --all-containers=true --tail="$lines" 2>&1)"; then
+      log "diagnose: ${pod} has no previous container; its current one, last ${lines} lines:"
+    else
+      log "diagnose: could not read ${pod}'s log: $(printf '%s' "$out" | head -1)"
+      continue
+    fi
+    printf '%s\n' "$out" | sed 's/^/    /' >&2
+  done
+}
+
+# The snapshot's queries, read from pg_stat_activity and pg_locks across every
+# database: max_connections, client connections by database and state, the
+# sessions waiting on a lock with the session that blocks each, and the ten
+# longest-running sessions not idle. Query text has its string literals
+# replaced by '?' and is cut to 160 characters, so a value a query carries,
+# such as an email or a payload, is never printed.
+POSTGRES_SNAPSHOT_SQL=(
+  '\echo -- max_connections'
+  'show max_connections;'
+  '\echo -- client connections by database and state'
+  "select coalesce(datname, '-') as database, coalesce(state, '-') as state, count(*) as connections
+     from pg_stat_activity where backend_type = 'client backend'
+     group by 1, 2 order by 3 desc, 1, 2;"
+  '\echo -- sessions waiting on a lock, and what blocks each'
+  "select w.pid, w.datname as database, date_trunc('second', now() - w.query_start) as waiting,
+          b.pid as blocking_pid, b.datname as blocking_database, b.state as blocking_state,
+          left(regexp_replace(regexp_replace(w.query, '''[^'']*''', '''?''', 'g'), '\\s+', ' ', 'g'), 160) as query,
+          left(regexp_replace(regexp_replace(b.query, '''[^'']*''', '''?''', 'g'), '\\s+', ' ', 'g'), 160) as blocking_query
+     from pg_stat_activity w
+     cross join lateral unnest(pg_blocking_pids(w.pid)) as bp(pid)
+     join pg_stat_activity b on b.pid = bp.pid
+     order by w.query_start;"
+  '\echo -- longest-running sessions not idle'
+  "select pid, datname as database, state, date_trunc('second', now() - coalesce(xact_start, query_start)) as running,
+          wait_event_type, wait_event,
+          left(regexp_replace(regexp_replace(query, '''[^'']*''', '''?''', 'g'), '\\s+', ' ', 'g'), 160) as query
+     from pg_stat_activity
+     where backend_type = 'client backend' and state is distinct from 'idle' and pid <> pg_backend_pid()
+     order by coalesce(xact_start, query_start) limit 10;"
+)
+
+# postgres_snapshot prints the snapshot above, taken in one psql session
+# through kubectl exec, each statement bounded to 5 s and the whole to 30 s.
+# It prints no connection string or password. Best effort: a snapshot it
+# cannot take, as when the caller may not exec into the Postgres pod (I-0093),
+# is one line saying why.
+postgres_snapshot() {
+  local args=() sql out
+  for sql in "${POSTGRES_SNAPSHOT_SQL[@]}"; do
+    args+=(-c "$sql")
+  done
+  if out="$(timeout 30 kubectl ${KLUSTER_KUBE_CONTEXT:+--context "$KLUSTER_KUBE_CONTEXT"} \
+    exec -n "$POSTGRES_NAMESPACE" "$POSTGRES_TARGET" -- \
+    env PGPASSWORD=postgres PGOPTIONS='-c statement_timeout=5000' \
+    psql -X -q -U postgres -d postgres -P pager=off "${args[@]}" 2>&1)"; then
+    log "diagnose: Postgres snapshot (${POSTGRES_NAMESPACE}/${POSTGRES_TARGET}):"
+    printf '%s\n' "$out" | sed 's/^/    /' >&2
+  else
+    log "diagnose: could not take a Postgres snapshot from ${POSTGRES_NAMESPACE}/${POSTGRES_TARGET}: $(printf '%s' "$out" | grep -v '^[[:space:]]*$' | tail -1)"
+  fi
+}
+
+# diagnose_failure <namespace> <deploy>... prints each deployment's log tail
+# (service_log_tail) and then one Postgres snapshot (postgres_snapshot), for a
+# restart wait or a login that is about to fail, so the run says whether the
+# shared Postgres stalled (I-0084, I-0093). It never fails and never changes
+# its caller's exit status: it runs guarded, so neither errexit nor
+# trap_step_failure's ERR trap acts on what it runs.
+diagnose_failure() {
+  local namespace="$1" deploy
+  shift
+  for deploy in "$@"; do
+    service_log_tail "$namespace" "$deploy" || true
+  done
+  postgres_snapshot || true
+}
+
 # wait_for_signet_restart waits for the restart a step set off by changing a
 # workload's signet bundle (I-0035). <marker> is restart_mark's output taken
 # before the step and <since> the time the step began, RFC 3339 in UTC.
@@ -238,6 +343,7 @@ wait_for_signet_restart() {
     fi
     if (( SECONDS - start >= settle )); then
       if [[ "$mode" == "required" ]]; then
+        diagnose_failure "$namespace" "$deploy"
         die "restart wait: ${deploy} began no signet-coordinated restart within ${settle}s, though the step changed its bundle (marker ${marker}); see kubectl logs -n ${namespace} deploy/${deploy}"
       fi
       log "restart wait: ${deploy} began no signet-coordinated restart within ${settle}s; going on"
@@ -257,6 +363,7 @@ wait_for_signet_restart() {
       return 0
     fi
     if (( SECONDS - begun >= timeout )); then
+      diagnose_failure "$namespace" "$deploy"
       die "restart wait: ${deploy} began a signet-coordinated restart but was not restarted and Ready within ${timeout}s (marker before ${marker}, now '${current}'); see kubectl logs -n ${namespace} deploy/${deploy} --previous"
     fi
     sleep 2

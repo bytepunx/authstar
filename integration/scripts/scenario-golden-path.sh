@@ -310,6 +310,7 @@ invite_cookie=""
 [[ -z "$pending_invite" ]] || invite_cookie="; authstar-pending-invite=${pending_invite}"
 
 if [[ -z "$oauth_state" || -z "$pkce_verifier" ]]; then
+  diagnose_failure "$AUTHSTAR_NAMESPACE" portcullis
   fail "login step 1 (portcullis /oauth2/dex/login) -- no state/PKCE cookies returned"
 else
   step2_headers="$WORKDIR/step2-headers.txt"
@@ -344,6 +345,9 @@ else
       session_jwt="$(grep -i '^set-cookie: jwt=' "$callback_headers" | sed -E 's/^[Ss]et-[Cc]ookie: jwt=([^;]+);.*/\1/' | tr -d '\r')"
     else
       callback_status="$(grep -i '^HTTP/' "$callback_headers" | tail -1)"
+      # The callback resolves the identity at tower (I-0051, I-0084): print
+      # both services' logs and Postgres's state before the step fails.
+      diagnose_failure "$AUTHSTAR_NAMESPACE" portcullis tower
       fail "login step 6 (portcullis callback, $callback_status) -- no jwt cookie in response"
     fi
   fi

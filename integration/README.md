@@ -432,6 +432,16 @@ Steps 5 and 6b call the wait with a fifth argument, `required`. Every key rotati
 |----------|---------|----------------|
 | `SIGNET_RESTART_SETTLE_SECONDS` | 45 | How long to watch for a restart to begin before going on without one |
 | `SIGNET_RESTART_TIMEOUT_SECONDS` | 120 | How long a begun restart may take to finish before the scenario dies naming the workload; for a required wait, also how long to watch for the restart to begin |
+| `DIAG_LOG_LINES` | 40 | How many lines of each pod's log a failed wait or login prints |
+
+#### What a failed wait or login prints
+
+A restart wait that dies, and a login that fails at portcullis's `/oauth2/dex/login` or its callback, first print what the run needs to tell a slow service from a stalled Postgres ([I-0084](../design/issues/I-0084-after-their-signet-coordinated-restarts-in-a-fresh-namespace-portcullis-s-call.md), [I-0093](../design/issues/I-0093-the-golden-path-fails-on-postgres-read-timeouts-in-tower-and-keep-while-several.md)). `diagnose_failure` in [`scripts/lib.sh`](scripts/lib.sh) prints, as `diagnose:` lines on stderr:
+
+- For each workload named, the waited-for one or, for the callback, portcullis and tower: the last `DIAG_LOG_LINES` lines of each pod's previous container, as after a crash, or of its current container when it has none. A restart supervisor's in-place restart keeps the container, so its log is the current one.
+- One snapshot of the shared Postgres, taken with `kubectl exec` into `postgres/statefulset/postgresql` and `psql`, as the scenario's own queries are: `max_connections`; client connections by database and state; each session waiting on a lock, with the session blocking it; and the ten longest-running sessions that are not idle, with their wait events. Each statement is bounded to 5 s and the whole to 30 s.
+
+The snapshot prints no connection string or password. Query text has its string literals replaced by `'?'` and is cut to 160 characters, so a value a query carries is never printed. Both parts are best effort: a log or snapshot that cannot be read, as when the caller may not exec into the Postgres pod, prints one line saying why, and the wait or step then fails as before. `scripts/kluster-deploy.sh`'s waits print the same.
 
 ### When a command stops a step
 
