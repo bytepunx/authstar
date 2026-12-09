@@ -270,20 +270,25 @@ POSTGRES_SNAPSHOT_SQL=(
 
 # postgres_snapshot prints the snapshot above, taken in one psql session
 # through kubectl exec, each statement bounded to 5 s and the whole to 30 s.
-# It prints no connection string or password. Best effort: a snapshot it
-# cannot take, as when the caller may not exec into the Postgres pod (I-0093),
-# is one line saying why.
+# psql's connect is bounded to 10 s, so a Postgres that takes no connection
+# says so in psql's own error. It prints no connection string or password.
+# Best effort: a snapshot it cannot take, as when the caller may not exec into
+# the Postgres pod (I-0093), is one line saying why; one the 30 s bound ends,
+# which prints nothing of its own, says Postgres gave no answer within it.
 postgres_snapshot() {
-  local args=() sql out
+  local args=() sql out status=0
   for sql in "${POSTGRES_SNAPSHOT_SQL[@]}"; do
     args+=(-c "$sql")
   done
-  if out="$(timeout 30 kubectl ${KLUSTER_KUBE_CONTEXT:+--context "$KLUSTER_KUBE_CONTEXT"} \
+  out="$(timeout 30 kubectl ${KLUSTER_KUBE_CONTEXT:+--context "$KLUSTER_KUBE_CONTEXT"} \
     exec -n "$POSTGRES_NAMESPACE" "$POSTGRES_TARGET" -- \
-    env PGPASSWORD=postgres PGOPTIONS='-c statement_timeout=5000' \
-    psql -X -q -U postgres -d postgres -P pager=off "${args[@]}" 2>&1)"; then
+    env PGPASSWORD=postgres PGCONNECT_TIMEOUT=10 PGOPTIONS='-c statement_timeout=5000' \
+    psql -X -q -U postgres -d postgres -P pager=off "${args[@]}" 2>&1)" || status=$?
+  if (( status == 0 )); then
     log "diagnose: Postgres snapshot (${POSTGRES_NAMESPACE}/${POSTGRES_TARGET}):"
     printf '%s\n' "$out" | sed 's/^/    /' >&2
+  elif (( status == 124 )); then
+    log "diagnose: could not take a Postgres snapshot from ${POSTGRES_NAMESPACE}/${POSTGRES_TARGET}: no answer within 30s, so Postgres or the exec into it stalled"
   else
     log "diagnose: could not take a Postgres snapshot from ${POSTGRES_NAMESPACE}/${POSTGRES_TARGET}: $(printf '%s' "$out" | grep -v '^[[:space:]]*$' | tail -1)"
   fi
