@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 11
-      output: 2090
-      cache_read: 1068603
-      cache_write: 9337
-      cost: 0.3245
+      output: 2045
+      cache_read: 1060734
+      cache_write: 16339
+      cost: 0.3783
 ---
 # T-0419 Herald's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires
 

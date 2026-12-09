@@ -6,7 +6,7 @@ title: Each service's signet bundle-read client is dialed once at startup, so re
 status: in-progress
 owner: alex
 created: 2026-12-07T01:31:37Z
-updated: 2026-12-09T01:53:33Z
+updated: 2026-12-09T15:36:30Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:45Z
@@ -28,6 +28,9 @@ transitions:
     by: flai
 blocked:
   - from: 2026-12-09T01:53:33Z
+    until: 2026-12-09T15:36:01Z
+    reason: awaiting the operator on TH-0211
+  - from: 2026-12-09T15:36:30Z
     reason: awaiting the operator on TH-0211
 tags: [tower, keep, herald, chronicle, signet]
 touches: [tower/src/server.ts, tower/src/lib/signet-restart-client.ts, tower/spec/behavior/signet-restart-client.spec.ts, tower/TESTING.md, keep/src/server.ts, keep/src/lib/signet-restart-client.ts, keep/spec/behavior/signet-restart-client.spec.ts, keep/TESTING.md, herald/src/server.ts, herald/src/lib/signet-restart-client.ts, herald/spec/behavior/signet-restart-client.spec.ts, herald/TESTING.md, chronicle/src/server.ts, chronicle/src/lib/signet-restart-client.ts, chronicle/spec/behavior/signet-restart-client.spec.ts, chronicle/TESTING.md, design/system/overview.md, design/issues/I-0097-a-kluster-image-build-fails-at-once-with-docker-s-readdirent-cannot-allocate.md, design/issues/summary.md, design/issues/I-0093-the-golden-path-fails-on-postgres-read-timeouts-in-tower-and-keep-while-several.md, design/issues/I-0084-after-their-signet-coordinated-restarts-in-a-fresh-namespace-portcullis-s-call.md, design/issues/I-0098-chronicle-s-rabbitmq-integration-spec-fails-under-host-load-the-broker.md]
@@ -38,21 +41,21 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 6783
+  seconds: 6810
   priced_by: harness
   turns:
     - day: 2026-12-08
       work: 23
     - day: 2026-12-09
-      ceremony: 8
-      work: 136
+      ceremony: 10
+      work: 140
   models:
     - model: claude-opus-5-5
-      input: 444
-      output: 84548
-      cache_read: 43222858
-      cache_write: 377681
-      cost: 13.124
+      input: 458
+      output: 87174
+      cache_read: 45208399
+      cache_write: 696354
+      cost: 16.123
   strategic:
     - kind: planner
       seconds: 2

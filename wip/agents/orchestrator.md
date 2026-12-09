@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 347.0450
-accrued_seconds: 20795
-tasks_completed: 1104
-last_run: 2026-12-09T03:50:34Z
+accrued_cost: 353.8034
+accrued_seconds: 21198
+tasks_completed: 1124
+last_run: 2026-12-09T19:10:16Z
 ---
 
 # Orchestrator activity
@@ -7740,6 +7740,146 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 29
 - Cost: 0.1991 USD, estimated
 
+### 2026-12-09T05:33:29Z
+
+- Summary: Left draft S-0113 as it is after the planner's edits (tags, topics, touches, cost of delay 125 USD/week, forecast 2h): system-flow.yaml has no orchestration block, so finalize_drafts and every other permission is off. Finalizing it is the operator's.
+- Items: S-0113
+- Seconds: 21
+- Cost: 0.5284 USD, estimated
+
+### 2026-12-09T05:33:54Z
+
+- Summary: I left draft S-0113 unchanged: no orchestration permission is on, so finalizing it is your call.
+- Items: none
+- Seconds: 25
+- Cost: 0.1313 USD, estimated
+
+### 2026-12-09T05:35:28Z
+
+- Summary: Left draft S-0113 and its planner's thread TH-0213 to the operator. system-flow.yaml has no orchestration block, so finalize_drafts, answer_threads, and plan_backlog_stories are all off (the default). flai promote --drafts lists S-0113 as complete (lacks nothing; forecast 2h, cost of delay value 125), so the operator can finalize it.
+- Items: S-0113, TH-0213
+- Seconds: 24
+- Cost: 0.6979 USD, estimated
+
+### 2026-12-09T05:35:49Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so every permission is off, and neither reason allows anything with them off.
+- Items: none
+- Seconds: 21
+- Cost: 0.0797 USD, estimated
+
+### 2026-12-09T05:36:53Z
+
+- Summary: planned:S-0113: took no action. system-flow.yaml has no orchestration block, so every permission is off: plan_backlog_stories is off, so TH-0213 (planner-S-0113's plan) is the operator's to approve; answer_threads is off, so no recommendation on it; finalize_drafts is off, so S-0113 stays a draft.
+- Items: S-0113
+- Seconds: 25
+- Cost: 0.7983 USD, estimated
+
+### 2026-12-09T05:37:09Z
+
+- Summary: I took no action on S-0113. All my permissions are off, so the next steps are yours.
+- Items: none
+- Seconds: 16
+- Cost: 0.1796 USD, estimated
+
+### 2026-12-09T09:31:20Z
+
+- Summary: TH-0213 (S-0113's plan, last entry by agent-S-0113 taking the plan as drafted) left to the operator: system-flow.yaml has no orchestration block, so answer_threads and plan_backlog_stories are off and every other permission too. No action taken.
+- Items: S-0113
+- Seconds: 20
+- Cost: 0.3397 USD, estimated
+
+### 2026-12-09T09:32:10Z
+
+- Summary: I didn't reply on TH-0213 and left it for you. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off, including `answer_threads` and `plan_backlog_stories`.
+- Items: none
+- Seconds: 50
+- Cost: 0.2471 USD, estimated
+
+### 2026-12-09T09:46:03Z
+
+- Summary: TH-0214 (S-0113, which fix for the CPU-starved shared Postgres) left to the operator: system-flow.yaml has no orchestration block, so answer_threads is off; posted nothing
+- Items: S-0113
+- Seconds: 23
+- Cost: 0.5537 USD, estimated
+
+### 2026-12-09T09:46:20Z
+
+- Summary: I left TH-0214 unanswered. It is waiting on your decision.
+- Items: none
+- Seconds: 17
+- Cost: 0.0701 USD, estimated
+
+### 2026-12-09T15:35:55Z
+
+- Summary: TH-0214 (S-0113, shared Postgres sizing) left for the operator: system-flow.yaml has no orchestration block, so answer_threads and every other permission is off; no reply, no move.
+- Items: S-0113
+- Seconds: 9
+- Cost: 0.3429 USD, estimated
+
+### 2026-12-09T15:36:10Z
+
+- Summary: I didn't reply on TH-0214. The orchestrator has no permission to answer threads in this project, so the thread still waits for you.
+- Items: none
+- Seconds: 15
+- Cost: 0.1565 USD, estimated
+
+### 2026-12-09T15:37:13Z
+
+- Summary: TH-0213 (S-0113): no action. system-flow.yaml has no orchestration block, so answer_threads and every other permission is off. The thread's last entry is agent-S-0113 reporting it applied the operator's answer (D-0171); it asks nothing, so it is left to the operator.
+- Items: S-0113
+- Seconds: 10
+- Cost: 0.3299 USD, estimated
+
+### 2026-12-09T15:37:24Z
+
+- Summary: I took no action on TH-0213, and this run is over.
+- Items: none
+- Seconds: 11
+- Cost: 0.0998 USD, estimated
+
+### 2026-12-09T16:41:53Z
+
+- Summary: review:S-0113: took no action. system-flow.yaml has no orchestration section, so accept_reviews, publish, and answer_threads are all off. S-0113 stays in review for the operator. Its last verify passed at the branch head 7c09bacc. Criterion 1 is unticked and waits on the review's kluster deploy and checks (namespace s-0113 not yet deployed).
+- Items: S-0113
+- Seconds: 23
+- Cost: 0.7091 USD, estimated
+
+### 2026-12-09T16:42:11Z
+
+- Summary: I did not accept S-0113: it stays in review for you. `system-flow.yaml` has no `orchestration` section, so every permission is off, `accept_reviews` included.
+- Items: none
+- Seconds: 18
+- Cost: 0.1329 USD, estimated
+
+### 2026-12-09T19:02:59Z
+
+- Summary: TH-0215 (S-0113 send-back) awaits the operator. I left it unanswered: system-flow.yaml has no orchestration section, so answer_threads is off along with every other permission. The decision is the operator's: accept criterion 1 on the single live run, or require a run under concurrent load.
+- Items: S-0113
+- Seconds: 8
+- Cost: 0.2854 USD, estimated
+
+### 2026-12-09T19:03:16Z
+
+- Summary: I left TH-0215 unanswered, so S-0113 now waits for your decision. `system-flow.yaml` has no `orchestration` section, which leaves every orchestrator permission off, including `answer_threads`. I logged that decision against S-0113. Nothing else was changed, and this run has ended.
+- Items: none
+- Seconds: 17
+- Cost: 0.2797 USD, estimated
+
+### 2026-12-09T19:09:53Z
+
+- Summary: review:S-0113: no action taken. S-0113 is in review at d507a1e8 and its close-out passed there (job S-0113-20261209T190228Z). system-flow.yaml has no orchestration block, so accept_reviews, publish, and answer_threads are all off by default. Accepting it is the operator's call.
+- Items: S-0113
+- Seconds: 27
+- Cost: 0.6944 USD, estimated
+
+### 2026-12-09T19:10:16Z
+
+- Summary: I didn't accept S-0113. `system-flow.yaml` has no `orchestration` block, so the permission to accept stories is off by default. The story stays in review for you to accept.
+- Items: none
+- Seconds: 23
+- Cost: 0.1020 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -8565,4 +8705,9 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-12-09T01:37:58Z
 
 - Call: `flai config show`
+- Needs: none
+
+### 2026-12-09T05:36:45Z
+
+- Call: `flai manifest show --json`
 - Needs: none

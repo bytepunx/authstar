@@ -3,11 +3,14 @@ id: S-0103
 type: story
 nature: remediation
 title: "Herald's boot-seed-pg-loss integration spec can fail when boot takes a third attempt: its sleep drops an event trigger already dropped"
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-07T20:01:47Z
-updated: 2026-12-09T03:49:07Z
-transitions: []
+updated: 2026-12-09T05:17:32Z
+transitions:
+  - to: ready
+    at: 2026-12-09T05:17:32Z
+    by: bytepunx
 tags: []
 topics: [testing]
 touches: [herald/spec/integration/boot-seed-pg-loss.integration.spec.ts, herald/TESTING.md, design/issues/I-0080-herald-s-boot-seed-pg-loss-integration-spec-can-fail-when-boot-takes-a-third.md, design/issues/summary.md]
