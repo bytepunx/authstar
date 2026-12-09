@@ -1,6 +1,6 @@
 ---
 title: Tech Stack Reference
-updated: 2026-12-08
+updated: 2026-12-09
 status: active
 topics: [all]
 ---
@@ -206,8 +206,10 @@ What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this 
   `template`'s first use, so herald crashed at boot reading `actor` of null (I-0057). So
   `seedBuiltInTemplates` throws `TemplateStoreUnavailableError` when it gets no instance, and
   `bootConsequent` (`herald/src/lib/boot-consequent.ts`) builds fresh adapters and a fresh
-  consequent and seeds again, 5 attempts with waits of 1, 2, 4, and 8 s, before herald exits
-  non-zero. A retry inside one consequent cannot get past the cached adapter. The fix that
+  consequent and seeds again, with waits of 1, 2, 4, then 8 s, until a 90 s boot deadline,
+  before herald exits non-zero; the chart's startup probe gives herald 2 minutes to open its
+  port. The deadline was 5 attempts over 15 s until a shared-Postgres stall of about a minute
+  outlasted it (I-0084). A retry inside one consequent cannot get past the cached adapter. The fix that
   belongs upstream, in consequent, is to reject rather than resolve no instance, and not to
   cache a failed adapter.
 - **JWT** (internal-JWT verification where a Node service independently re-verifies the

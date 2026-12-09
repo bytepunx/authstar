@@ -772,13 +772,20 @@ check whether this is still an open issue.
 - **The fix**: `src/lib/pg-pool.ts`'s `createPgPool`, copied from tower's, logs a dropped connection
   at `warn` and times out a dead one. `seedBuiltInTemplates` throws `TemplateStoreUnavailableError`
   when the store answers no instance. `src/lib/boot-consequent.ts`'s `bootConsequent` builds fresh
-  adapters on the one pool and a fresh consequent for each attempt, and seeds again, 5 attempts over
-  15 s, before `server.ts` exits 1 with the last error.
+  adapters on the one pool and a fresh consequent for each attempt, and seeds again, with waits of
+  1, 2, 4, then 8 s, until a 90 s boot deadline (at most 14 attempts), before `server.ts` exits 1
+  with the last error. The deadline was 5 attempts over 15 s until I-0084, when a shared-Postgres
+  stall of about a minute outlasted it and put herald into the kubelet's back-off, past golden-path
+  step 5's 120 s restart wait. The chart's startup probe gives herald 2 minutes to open its port,
+  so the liveness probe does not kill a boot still retrying.
 - **New tests**:
   - `spec/behavior/pg-pool.spec.ts` (6): the pool's options and bounds, its pool and client
     `'error'` listeners, and the 25 s cursor bound, copied from tower's.
-  - `spec/behavior/boot-consequent.spec.ts` (6): recovery on a later build with one seed, giving up
-    after the bound with the named error, a build that throws, and the delays.
+  - `spec/behavior/boot-consequent.spec.ts` (9): recovery on a later build with one seed, giving up
+    after the attempts that fit in the deadline with the named error, a build that throws, the
+    delays, the deadline's attempt count, and a deadline reached by slow attempts. On vitest's fake
+    timers, I-0084's reproduction: a template store unavailable for 60 s boots in one call on
+    attempt 11, and one unavailable past the deadline throws the named error.
   - `spec/behavior/seed-templates.spec.ts` (2 of its 7): on a real consequent whose store creation
     rejects, seeding throws the named error rather than a TypeError, and the same consequent fails
     again because the failed adapter stays cached.
@@ -790,4 +797,5 @@ check whether this is still an open issue.
     of `template_snapshot`, so the drop lands on the template store's creation every time, with no
     timing. One consequent then cannot seed, `handle` throws I-0057's TypeError, and it still fails
     once the trigger is dropped; `bootConsequent` with `server.ts`'s factory boots on attempt 2 and
-    seeds `seed-invite-sent-v1` once, and a store that stays down ends in the named error.
+    seeds `seed-invite-sent-v1` once, and a store that stays down ends in the named error after
+    `BOOT_ATTEMPTS` attempts.

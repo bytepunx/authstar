@@ -29,6 +29,17 @@ spec:
           imagePullPolicy: {{ .Values.herald.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.herald.port }}
+          # Herald opens its port only once boot has built consequent and
+          # seeded its templates, which retries for up to 90 s while Postgres
+          # stalls (I-0084, src/lib/boot-consequent.ts). The startup probe
+          # gives it 2 minutes, as tower's does, so the shared liveness probe
+          # does not kill a boot still retrying.
+          startupProbe:
+            tcpSocket:
+              port: {{ .Values.herald.port }}
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 24
           {{- include "authstar.probes" .Values.herald.port | nindent 10 }}
           {{- include "authstar.resources" .Values.herald.resources | nindent 10 }}
           env:
