@@ -207,6 +207,17 @@ every key rotation failed with "unable to verify the first certificate" (I-0077,
 clock, and shows that a push after that TTL still succeeds on a fresh dial, that creating the
 admin dials nothing, and that each connection is closed, also when the push fails.
 
+The restart wait had the same flaw (S-0099). `server.ts` passed the startup `dialWorkload`
+client to signet-client's `waitForRestart`, whose watch loop re-opens its stream on that same
+client after every error and swallows the error. Once the startup SVID had expired, every
+re-open presented it, so a bundle change after the watch connection dropped never restarted
+herald. `spec/behavior/signet-restart-client.spec.ts` shows it with a faked dial whose streams
+fail once its SVID is marked expired (the TLS refusal itself is inferred from I-0077, not run
+here). `src/lib/signet-restart-client.ts`'s `waitForRestartDialingPerStream` now dials for each
+watch stream and for the lock stream, closing each connection when its stream ends (the lock's
+on release), and `server.ts` closes the startup dial right after the bundle fetch. The spec shows
+the same change then reaches herald, and that each connection is closed.
+
 - **Real RabbitMQ/amqplib wiring — now built.** `src/lib/build-comms-consumer.ts` and
   `src/lib/build-contact-lifecycle-consumer.ts` connect via real `amqplib`, assert a durable topic
   exchange (`authstar`) and durable queues, and bind the routing keys each consumer cares about

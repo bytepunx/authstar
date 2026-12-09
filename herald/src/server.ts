@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import { dialWorkload, waitForRestart } from '@bytepunx/signet-client'
+import { dialWorkload } from '@bytepunx/signet-client'
 import { initialize as initializePostgresAdapters } from 'consequent-postgres'
 import initializeConsequent from 'consequent'
 import amqplib from 'amqplib'
@@ -19,13 +19,14 @@ import type { ConsequentApi } from './lib/consequent-types.js'
 import { createPgPool, resolvePgPoolMax } from './lib/pg-pool.js'
 import { towerFetchFor } from './lib/tower-tls.js'
 import { RESTART_EXIT_CODE, shutDownForRestart } from './lib/restart-on-bundle-change.js'
+import { waitForRestartDialingPerStream } from './lib/signet-restart-client.js'
 
 // Production entrypoint. Follows the exact fetch-once/watch/restart-lock
 // pattern tower's own `src/server.ts` established for this stack (signet
 // bundle fetch via `dialWorkload` + `GetServiceBundle` -> real
 // `consequent-postgres` adapters -> real `amqplib` connection -> fastify
-// app start -> race `SIGTERM` against `waitForRestart`'s coordinated-
-// restart lock) -- see that file's own header comment for the fuller
+// app start -> race `SIGTERM` against the coordinated-restart wait, which
+// dials signet afresh for each stream (S-0099)) -- see that file's own header comment for the fuller
 // rationale, unchanged here.
 //
 // NOT LIVE-VALIDATED in this pass -- no `kluster up --profile authstar`
@@ -125,9 +126,10 @@ async function main(): Promise<void> {
         else resolve(resp)
       })
     })
-  } catch (err) {
+  } finally {
+    // The startup dial's SVID is not renewed, so nothing holds it past the
+    // startup fetch: the restart wait below dials for each stream (S-0099).
     workload.close()
-    throw err
   }
 
   const bundle = bundleResponse.bundle ?? {}
@@ -261,7 +263,7 @@ async function main(): Promise<void> {
   app.log.info(`herald listening on :${port} (signet config version ${bundleResponse.configVersion})`)
 
   // Race our own shutdown signal against signet's coordinated-restart wait
-  // -- identical reasoning to tower's `server.ts`: a stuck `waitForRestart`
+  // -- identical reasoning to tower's `server.ts`: a stuck restart wait
   // can never block an operator-issued SIGTERM.
   //
   // Both branches can resolve close together (e.g. a signet bundle-change
@@ -275,7 +277,7 @@ async function main(): Promise<void> {
 
   let exitCode = 0
   await Promise.race([
-    waitForRestart(workload.client, namespace, service, 30, 10_000, { signal: controller.signal })
+    waitForRestartDialingPerStream(() => dialWorkload({ address, trustDomain }), namespace, service, 30, 10_000, { signal: controller.signal })
       .then(async (lock) => {
         app.log.info('signet bundle changed -- acquired restart lock, shutting down for the restart supervisor to start herald again')
         // Bounded: signet never ends a half-closed lock stream (I-0039).
@@ -297,7 +299,6 @@ async function main(): Promise<void> {
   await publisherChannel.close()
   await publisherConnection.close()
   await pgPool.end()
-  workload.close()
   process.exit(exitCode)
 }
 
