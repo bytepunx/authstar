@@ -296,6 +296,12 @@ not guessed:
 - Dex: `http://dex.dex.svc.cluster.local:5556`, static client `authstar` / secret
   `authstar-dev-secret`
 
+### The shared Postgres's connection budget
+
+Every namespace, `authstar` and each story's, shares the one Postgres. kluster's addon installs it with the bitnami chart's defaults: the `nano` preset, 150m CPU and 192Mi limits, and `max_connections` 100. Its size is set in kluster, outside this repository: authstar's chart installs no Postgres. At that size it answers connects and reads in seconds once a few dozen clients are busy, past tower's and keep's 2 s connect and 4 s query bounds ([I-0093](../design/issues/I-0093-the-golden-path-fails-on-postgres-read-timeouts-in-tower-and-keep-while-several.md)).
+
+So `config/authstar/{tower,keep,herald}.yaml` set `dbPoolMax: 5`, where each service's pool would otherwise hold pg's default of 10. One namespace opens at most 15 connections, plus 5 while a keep or herald CronJob runs. Six namespaces stay under `max_connections`. `docs/operators/install.md` documents `dbPoolMax`.
+
 ## Golden-path scenario (`scripts/scenario-golden-path.sh`)
 
 A real, repeatable, checked-in script exercising tenant provisioning → portcullis auth

@@ -2,12 +2,12 @@
 id: I-0093
 title: The golden path fails on Postgres read timeouts in tower and keep while several story namespaces deploy and run checks at once
 class: impression
-status: open
+status: closed
 count: 3
 cost: 30m
 first_reported: 2026-12-08T23:37:38Z
 last_reported: 2026-12-09T09:44:41Z
-updated: 2026-12-09T09:44:41Z
+updated: 2026-12-09T15:43:22Z
 ---
 
 # I-0093 The golden path fails on Postgres read timeouts in tower and keep while several story namespaces deploy and run checks at once
@@ -49,3 +49,4 @@ So a 150m CPU limit alone turns load into multi-second connects and reads, past 
 ## Remediation
 
 Story S-0113 remediates this issue, created from it at 2026-12-09T05:19:52Z.
+Closed 2026-12-09T15:43:22Z: S-0113. Cause: kluster's shared Postgres runs bitnami's `nano` preset (150m CPU, 192Mi), and under several namespaces' pools its connects and reads take seconds, past tower's and keep's 2 s and 4 s bounds (measured locally, see the S-0113 instance). Fix chosen by the operator (TH-0213, TH-0214): tower, keep, and herald size their pg pool from the bundle config field `dbPoolMax` (10 when unset; specs in each service's spec/behavior/pg-pool.spec.ts), and the kluster sets it to 5 in integration/config/authstar/*.yaml, so a namespace opens at most 15 connections. The golden-path diagnosis now prints the Postgres pod's state, limits, and log (T-0459). The Postgres's size stays kluster's. No live run before review: both agent namespaces were held (S-0099, S-0100), so the review's deploy checks it (D-0072).
