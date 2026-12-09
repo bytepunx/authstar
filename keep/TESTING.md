@@ -346,6 +346,16 @@ brings behavior to 71, for 80 total (see its own section below).
   (persistent) is confirmed on the wire, and a queue bound to an unrelated routing key
   (`entitlement.seat-limit-changed`, which this account-scoped subscription never fires)
   receives nothing.
+- The entitlement-publishing file starts its broker through `spec/lib/rabbitmq-broker.ts`, keep's
+  copy of herald's helper (S-0087, S-0100, I-0067). `@testcontainers/rabbitmq` waits only 30 s
+  for the broker's "Server startup complete" log line. RabbitMQ takes 17–21 s to start alone,
+  and 25–32 s when other containers start alongside it, so that 30 s bound can fail the file's
+  `beforeAll` on a loaded host. The helper's `startRabbitMQ()` waits up to
+  `BROKER_STARTUP_TIMEOUT_MS` (90 s) instead, and the hook's bound is `BROKER_HOOK_TIMEOUT_MS`
+  (120 s), leaving room to build the app and connect the publisher and consumer.
+  `spec/behavior/rabbitmq-broker.spec.ts` (3 tests, no Docker) pins both against the package's
+  own 30 s default. It reads testcontainers' protected `startupTimeoutMs` field, so a
+  testcontainers upgrade that renames that field fails it.
 
 **Deliberately deferred in this pass, same "documented, not silently glossed over" discipline as
 above:**

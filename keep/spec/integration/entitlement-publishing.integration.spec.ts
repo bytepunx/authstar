@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { RabbitMQContainer, type StartedRabbitMQContainer } from '@testcontainers/rabbitmq'
+import type { StartedRabbitMQContainer } from '@testcontainers/rabbitmq'
 import amqplib, { type ChannelModel, type Channel, type ConsumeMessage } from 'amqplib'
 import type { FastifyInstance } from 'fastify'
 import buildApp from '../../src/lib/build-app.js'
@@ -11,6 +11,7 @@ import { createInMemorySequenceProvider } from '../../src/lib/entitlement-publis
 import { createAmqpEntitlementPublisher, ENTITLEMENT_EXCHANGE } from '../../src/lib/amqp-entitlement-publisher.js'
 import { createInternalJwtFixture, bearer } from '../lib/internal-jwt.js'
 import { createSecretHasher } from '../../src/lib/hash.js'
+import { BROKER_HOOK_TIMEOUT_MS, startRabbitMQ } from '../lib/rabbitmq-broker.js'
 
 // Integration tier: a real RabbitMQ (testcontainers), proving keep's
 // `AmqpEntitlementPublisher` actually lands a message tower's own
@@ -40,7 +41,7 @@ describe('entitlement publishing -- real RabbitMQ', () => {
   let manageHeaders: { authorization: string }
 
   beforeAll(async () => {
-    container = await new RabbitMQContainer('rabbitmq:3.13-management-alpine').start()
+    container = await startRabbitMQ()
     const url = container.getAmqpUrl()
 
     // Mirrors what src/server.ts itself does: dial amqplib, open a channel,
@@ -79,7 +80,7 @@ describe('entitlement publishing -- real RabbitMQ', () => {
     consumerConnection = await amqplib.connect(url)
     consumerChannel = await consumerConnection.createChannel()
     await consumerChannel.assertExchange(ENTITLEMENT_EXCHANGE, 'topic', { durable: true })
-  }, 90_000) // RabbitMQ image pull/start can be slow on a cold cache
+  }, BROKER_HOOK_TIMEOUT_MS) // the broker's 90 s startup timeout plus room to build the app and connect (I-0067)
 
   afterAll(async () => {
     await app.close()
