@@ -2,12 +2,12 @@
 id: I-0084
 title: After their signet-coordinated restarts in a fresh namespace, portcullis's call to tower's /identities/resolve fails and herald's boot cannot reach Postgres, failing the golden path's login and herald steps
 class: defect
-status: open
+status: closed
 count: 1
 cost: 30m
 first_reported: 2026-12-07T23:15:23Z
 last_reported: 2026-12-07T23:15:23Z
-updated: 2026-12-08T05:30:03Z
+updated: 2026-12-09T01:07:05Z
 ---
 
 # I-0084 After their signet-coordinated restarts in a fresh namespace, portcullis's call to tower's /identities/resolve fails and herald's boot cannot reach Postgres, failing the golden path's login and herald steps
@@ -24,3 +24,4 @@ flai serve's review checks of S-0093 in a freshly deployed s-0093 at 87b6d66 (lo
 ## Remediation
 
 Story S-0106 remediates this issue, created from it at 2026-12-08T05:30:03Z.
+Closed 2026-12-09T01:07:05Z: S-0106. Portcullis gives tower's POST /identities/resolve 15 s instead of 5 s, with no retry (RESOLVE_TIMEOUT, authstar-middleware/src/identities.rs); the integration test a_login_whose_identity_resolution_takes_seven_seconds_still_issues_a_session fails on the old budget. Herald's boot retries until a 90 s deadline in one container instead of 5 attempts over 15 s (herald/src/lib/boot-consequent.ts), and the chart gives herald a 2-minute startup probe as tower has; herald/spec/behavior/boot-consequent.spec.ts reproduces a 60 s store outage and fails on the old retry. The golden path now prints the failing services' log tails and a Postgres snapshot when a restart wait or the login fails (diagnose_failure, integration/scripts/lib.sh), so a further stall is measurable. The shared-Postgres contention behind the stall stays open as I-0093. No kluster namespace was free while S-0106 was in progress, so the golden path's run at its head is the review's deploy and checks.
