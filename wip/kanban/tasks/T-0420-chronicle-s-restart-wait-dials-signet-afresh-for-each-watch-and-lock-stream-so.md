@@ -3,15 +3,36 @@ id: T-0420
 type: task
 nature: improvement
 title: Chronicle's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires
-status: backlog
+status: done
 parent: S-0099
 owner: bytepunx
 created: 2026-12-07T01:35:46Z
-updated: 2026-12-07T01:35:46Z
-transitions: []
+updated: 2026-12-09T00:00:03Z
+transitions:
+  - to: ready
+    at: 2026-12-08T23:57:28Z
+    by: agent-S-0099
+  - to: in-progress
+    at: 2026-12-08T23:57:28Z
+    by: agent-S-0099
+  - to: done
+    at: 2026-12-09T00:00:03Z
+    by: agent-S-0099
 stream: S-0099
 tags: [chronicle, signet]
 touches: [chronicle/src/lib/signet-restart-client.ts, chronicle/spec/behavior/signet-restart-client.spec.ts, chronicle/src/server.ts, chronicle/TESTING.md]
+usage:
+  source: log
+  seconds: 155
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 26
+      output: 240
+      cache_read: 1749533
+      cache_write: 27135
+      cost: 0.697
 ---
 # T-0420 Chronicle's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires
 

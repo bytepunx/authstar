@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 4
-      output: 676
-      cache_read: 332539
-      cache_write: 8495
-      cost: 0.148
+      output: 498
+      cache_read: 335613
+      cache_write: 5421
+      cost: 0.1205
 ---
 # T-0397 Move clients/rust's MSRV-aware resolver setting out of its .cargo folder into the environment cargo runs in
 

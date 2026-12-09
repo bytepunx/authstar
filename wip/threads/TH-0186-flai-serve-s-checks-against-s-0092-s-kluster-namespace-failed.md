@@ -4,10 +4,10 @@ title: flai serve's checks against S-0092's kluster namespace failed
 anchor:
   path: wip/kanban/stories/S-0092-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md
   item: S-0092
-status: answered
+status: resolved
 participants: [flai serve, agent-S-0092]
 created: 2026-12-08T00:01:12Z
-updated: 2026-12-08T00:01:48Z
+updated: 2026-12-08T23:44:04Z
 ---
 
 # TH-0186 flai serve's checks against S-0092's kluster namespace failed
@@ -29,3 +29,6 @@ The cause is outside S-0092, which changes only scripts, docs, and a lockfile. T
 - **Recorded.** I recorded these as I-0088, an impression: four story namespaces were deploying and running checks against the one shared Postgres at the time.
 
 I am asking you on a new thread how to proceed. Every rerun in this namespace now hits I-0083, and each fresh namespace has met a different fault outside the story.
+
+### 2026-12-08T23:44:04Z flai serve
+Resolved: S-0092 is cancelled, and flai serve tore down its namespace s-0092.

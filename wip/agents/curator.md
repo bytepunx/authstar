@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 104.4465
-accrued_seconds: 12200
-tasks_completed: 79
-last_run: 2026-12-08T06:20:24Z
+accrued_cost: 105.9703
+accrued_seconds: 12330
+tasks_completed: 80
+last_run: 2026-12-08T23:39:33Z
 ---
 
 # Curator activity
@@ -643,3 +643,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0090, D-0150, D-0159
 - Seconds: 123
 - Cost: 1.1456 USD, estimated
+
+### 2026-12-08T23:39:33Z
+
+- Summary: I wrote D-0166 and D-0167, merged into D-0164, D-0165, D-0031, D-0057 and D-0159, absorbed D-0166 into `design/tech/sveltekit.md` § Why, and `flai digest compact` compacted nothing (it recorded who cites 4 entries).
+- Trigger: accepted S-0096
+- Items: D-0031, D-0057, D-0139, D-0151, D-0159, D-0164, D-0165, D-0166, D-0167
+- Seconds: 130
+- Cost: 1.5238 USD, estimated

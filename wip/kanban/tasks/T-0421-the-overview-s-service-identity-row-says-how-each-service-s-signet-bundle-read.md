@@ -3,16 +3,37 @@ id: T-0421
 type: task
 nature: improvement
 title: The overview's Service identity row says how each service's signet bundle-read channel gets a current SVID
-status: backlog
+status: done
 parent: S-0099
 owner: bytepunx
 created: 2026-12-07T01:35:53Z
-updated: 2026-12-07T01:35:53Z
-transitions: []
+updated: 2026-12-09T00:00:24Z
+transitions:
+  - to: ready
+    at: 2026-12-09T00:00:07Z
+    by: agent-S-0099
+  - to: in-progress
+    at: 2026-12-09T00:00:07Z
+    by: agent-S-0099
+  - to: done
+    at: 2026-12-09T00:00:24Z
+    by: agent-S-0099
 stream: S-0099
 tags: [signet, docs]
 touches: [design/system/overview.md]
 after: [T-0417, T-0418, T-0419, T-0420]
+usage:
+  source: log
+  seconds: 17
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 8
+      output: 43
+      cache_read: 702553
+      cache_write: 3150
+      cost: 0.2768
 ---
 # T-0421 The overview's Service identity row says how each service's signet bundle-read channel gets a current SVID
 

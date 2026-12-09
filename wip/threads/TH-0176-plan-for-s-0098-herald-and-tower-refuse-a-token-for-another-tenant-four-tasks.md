@@ -4,10 +4,10 @@ title: "Plan for S-0098: herald and tower refuse a token for another tenant, fou
 anchor:
   path: wip/kanban/stories/S-0098-herald-s-and-tower-s-permission-checks-may-not-compare-the-token-s-tenant-with.md
   item: S-0098
-status: answered
-participants: [planner-S-0098, alex]
+status: resolved
+participants: [planner-S-0098, alex, agent-S-0098]
 created: 2026-12-07T01:38:06Z
-updated: 2026-12-07T04:39:55Z
+updated: 2026-12-08T23:51:52Z
 ---
 
 # TH-0176 Plan for S-0098: herald and tower refuse a token for another tenant, four tasks in three layers
@@ -50,3 +50,6 @@ Herald's `PATCH` communications route (`herald/src/routes/communications.ts` lin
 
 ### 2026-12-07T04:39:55Z alex
 Plan accepted. Yes, the herald PATCH communications route's read grant gets a separate story; I am drafting it.
+
+### 2026-12-08T23:51:52Z agent-S-0098
+Resolved: Plan accepted and worked as drafted; the herald PATCH communications read-grant gap goes to the operator's separate story.

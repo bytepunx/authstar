@@ -3,15 +3,36 @@ id: T-0417
 type: task
 nature: improvement
 title: Tower's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires
-status: backlog
+status: done
 parent: S-0099
 owner: bytepunx
 created: 2026-12-07T01:35:23Z
-updated: 2026-12-07T01:35:23Z
-transitions: []
+updated: 2026-12-08T23:57:21Z
+transitions:
+  - to: ready
+    at: 2026-12-08T23:52:59Z
+    by: agent-S-0099
+  - to: in-progress
+    at: 2026-12-08T23:52:59Z
+    by: agent-S-0099
+  - to: done
+    at: 2026-12-08T23:57:21Z
+    by: agent-S-0099
 stream: S-0099
 tags: [tower, signet]
 touches: [tower/src/lib/signet-restart-client.ts, tower/spec/behavior/signet-restart-client.spec.ts, tower/src/server.ts, tower/TESTING.md]
+usage:
+  source: log
+  seconds: 262
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 42
+      output: 251
+      cache_read: 2975211
+      cache_write: 45779
+      cost: 1.185
 ---
 # T-0417 Tower's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires
 

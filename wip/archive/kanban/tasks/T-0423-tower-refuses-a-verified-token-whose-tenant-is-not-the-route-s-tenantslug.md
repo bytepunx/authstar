@@ -3,15 +3,36 @@ id: T-0423
 type: task
 nature: improvement
 title: Tower refuses a verified token whose tenant is not the route's tenantSlug
-status: backlog
+status: done
 parent: S-0098
 owner: bytepunx
 created: 2026-12-07T01:37:09Z
-updated: 2026-12-07T01:37:09Z
-transitions: []
+updated: 2026-12-08T23:47:57Z
+transitions:
+  - to: ready
+    at: 2026-12-08T23:38:30Z
+    by: agent-S-0098
+  - to: in-progress
+    at: 2026-12-08T23:38:30Z
+    by: agent-S-0098
+  - to: done
+    at: 2026-12-08T23:47:57Z
+    by: agent-S-0098
 stream: S-0098
 tags: [tower]
-touches: [tower/src/lib/permissions.ts, tower/src/routes/organizations.ts, tower/spec/behavior/token-tenant.spec.ts, tower/spec/behavior/accounts.spec.ts, tower/spec/behavior/accounts-management.spec.ts, tower/spec/behavior/activity.spec.ts, tower/spec/behavior/applications.spec.ts, tower/spec/behavior/invite-codes.spec.ts, tower/spec/behavior/invites.spec.ts, tower/spec/behavior/providers.spec.ts, tower/spec/behavior/role-definitions.spec.ts]
+touches: [tower/src/lib/permissions.ts, tower/src/routes/organizations.ts, tower/spec/behavior/token-tenant.spec.ts, tower/spec/behavior/accounts.spec.ts, tower/spec/behavior/accounts-management.spec.ts, tower/spec/behavior/activity.spec.ts, tower/spec/behavior/applications.spec.ts, tower/spec/behavior/invite-codes.spec.ts, tower/spec/behavior/invites.spec.ts, tower/spec/behavior/providers.spec.ts, tower/spec/behavior/role-definitions.spec.ts, tower/spec/behavior/tenants.spec.ts, tower/spec/behavior/adopt-tenant.spec.ts, tower/spec/integration/tenants.integration.spec.ts, tower/spec/integration/provisioning.integration.spec.ts]
+usage:
+  source: log
+  seconds: 567
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 94
+      output: 19378
+      cache_read: 6469827
+      cache_write: 107499
+      cost: 2.4008
 ---
 # T-0423 Tower refuses a verified token whose tenant is not the route's tenantSlug
 

@@ -9,7 +9,7 @@ date: 2026-12-07
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0098]
 ---
 
 # D-0151 A service's token-tenant check runs before every other check, so a spec that proved another tenant's id 404 now signs its token for the route's own tenant and asks for the other tenant's id

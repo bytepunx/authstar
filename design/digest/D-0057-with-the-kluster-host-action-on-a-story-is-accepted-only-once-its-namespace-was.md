@@ -2,7 +2,7 @@
 id: D-0057
 title: With the kluster host action on, a story is accepted only once its namespace was deployed and its checks passed at its branch head, even when it changes no service code
 kind: decision
-sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059, S-0061, S-0086, S-0087, S-0097, TH-0184, S-0093, TH-0185]
+sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059, S-0061, S-0086, S-0087, S-0097, TH-0184, S-0093, TH-0185, S-0096, TH-0194]
 topics: [kluster, workflow, review, all]
 paths: [system-flow.yaml, integration/scripts/scenario-golden-path.sh]
 date: 2026-11-15
@@ -44,4 +44,6 @@ S-0097 (accepted 2026-12-08) did the same. Its narrative's Decisions: "No kluste
 
 S-0093 (accepted 2026-12-08) did the same: "No kluster deploy of s-0093: the story changes only test scripts, the manifest's tier paths, docs, and an issue, none of which is built or deployed". flai serve's review deploy checked it all the same; its checks failed on I-0083 (D-0159), and the operator sent it back on TH-0185 with "Failing checks in the deploy". It reached acceptance only after a fresh deploy and checks passed at its rebased head, 7ea38c4.
 
-Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions), S-0061, S-0086 (`wip/archive/agents/S-0086.md` § Decisions), S-0087 (`wip/archive/agents/S-0087.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), TH-0184, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), TH-0185.
+S-0096 (accepted 2026-12-08) did the same: "Did not deploy to kluster before review: S-0096 changes no image or runtime code, only scripts/ and the pretest of web's and steward's npm test, which the close-out's tiers ran." The operator sent it back on TH-0194 because its checks would not run at all, refused for a host-wide checks list (I-0091, D-0164). Once its agent had moved that list, its namespace's third golden-path run failed on I-0083 (D-0159), and the checks on a fresh deploy failed once on a DNS lookup of api.stripe.com (D-0167). A rerun at 5a7fe3f passed at 2026-12-08T23:02:48Z, before the operator accepted it.
+
+Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions), S-0061, S-0086 (`wip/archive/agents/S-0086.md` § Decisions), S-0087 (`wip/archive/agents/S-0087.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), TH-0184, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), TH-0185, S-0096 (`wip/archive/agents/S-0096.md` § Decisions), TH-0194.

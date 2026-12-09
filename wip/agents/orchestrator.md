@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 330.3832
-accrued_seconds: 19441
-tasks_completed: 1050
-last_run: 2026-12-08T23:27:59Z
+accrued_cost: 332.4962
+accrued_seconds: 19571
+tasks_completed: 1056
+last_run: 2026-12-08T23:59:01Z
 ---
 
 # Orchestrator activity
@@ -7362,6 +7362,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 14
 - Cost: 0.0805 USD, estimated
 
+### 2026-12-08T23:38:02Z
+
+- Summary: Took no action. system-flow.yaml has no orchestration block, so every permission is off. TH-0197: answer_threads is off, and the last entry is flai's notice to S-0094's agent, which settles the rebase conflict in scripts/README.md. Release due for S-0096: publish is off, so I did not evaluate or publish (the pack's release_evaluate reads judgement, not met, 1 story pending, 2.5 USD/week).
+- Items: S-0094, S-0096
+- Seconds: 21
+- Cost: 0.3916 USD, estimated
+
+### 2026-12-08T23:38:18Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off.
+- Items: none
+- Seconds: 16
+- Cost: 0.0858 USD, estimated
+
+### 2026-12-08T23:52:48Z
+
+- Summary: S-0094 moved to review (close-out passed at 50ee2a16dffe, the branch head): left it in review for the operator, since system-flow.yaml sets no orchestration block, so accept_reviews and every other permission are off. Took no action on it. flai's queue lists unresolved threads TH-0165 and TH-0190 on S-0094.
+- Items: S-0094
+- Seconds: 22
+- Cost: 0.5562 USD, estimated
+
+### 2026-12-08T23:53:10Z
+
+- Summary: I left S-0094 in review for you to accept. `system-flow.yaml` has no `orchestration` block, so `accept_reviews` and every other permission I have are off.
+- Items: none
+- Seconds: 22
+- Cost: 0.1648 USD, estimated
+
+### 2026-12-08T23:58:41Z
+
+- Summary: Left S-0098 in review for the operator: system-flow.yaml has no orchestration block, so accept_reviews and every other permission is off. Its close-out passed at the branch head f650fbda5329, its kluster deploy passed there, both criteria are ticked, and the merge queue lists it eligible. flai guard refused `flai config show` (the orchestrator never runs it); not retried.
+- Items: S-0098
+- Seconds: 29
+- Cost: 0.7816 USD, estimated
+
+### 2026-12-08T23:59:01Z
+
+- Summary: I didn't accept S-0098. It's in review and waiting for you to accept it. `system-flow.yaml` has no `orchestration` block, so `accept_reviews` and all my other permissions are off.
+- Items: none
+- Seconds: 20
+- Cost: 0.1330 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -8163,3 +8205,13 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 
 - Call: `flai accept S-0094 --by orchestrator --verified bb5296f1832df1a1152543b151783e28565eaddf --dry-run`
 - Needs: orchestration.permissions.accept_reviews
+
+### 2026-12-08T23:52:40Z
+
+- Call: `flai config get orchestration`
+- Needs: none
+
+### 2026-12-08T23:58:23Z
+
+- Call: `flai config show`
+- Needs: none

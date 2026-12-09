@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 30
-      output: 4852
-      cache_read: 2386425
-      cache_write: 60961
-      cost: 1.0621
+      input: 26
+      output: 3571
+      cache_read: 2408485
+      cache_write: 38906
+      cost: 0.8645
 ---
 # T-0399 The 1.78 floor still resolves with the setting moved, and I-0063 is closed naming the fix
 

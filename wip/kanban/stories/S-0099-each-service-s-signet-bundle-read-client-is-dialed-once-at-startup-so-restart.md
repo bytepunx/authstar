@@ -3,14 +3,17 @@ id: S-0099
 type: story
 nature: improvement
 title: Each service's signet bundle-read client is dialed once at startup, so restart coordination may fail once its workload SVID expires
-status: ready
+status: in-progress
 owner: alex
 created: 2026-12-07T01:31:37Z
-updated: 2026-12-08T23:38:05Z
+updated: 2026-12-09T00:03:28Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:45Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-08T23:51:55Z
+    by: agent-S-0099
 tags: [tower, keep, herald, chronicle, signet]
 touches: [tower/src/server.ts, tower/src/lib/signet-restart-client.ts, tower/spec/behavior/signet-restart-client.spec.ts, tower/TESTING.md, keep/src/server.ts, keep/src/lib/signet-restart-client.ts, keep/spec/behavior/signet-restart-client.spec.ts, keep/TESTING.md, herald/src/server.ts, herald/src/lib/signet-restart-client.ts, herald/spec/behavior/signet-restart-client.spec.ts, herald/TESTING.md, chronicle/src/server.ts, chronicle/src/lib/signet-restart-client.ts, chronicle/spec/behavior/signet-restart-client.spec.ts, chronicle/TESTING.md, design/system/overview.md]
 agent:
@@ -19,9 +22,22 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 511
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-08
+      work: 23
+    - day: 2026-12-09
+      work: 6
+  models:
+    - model: claude-opus-5-5
+      input: 146
+      output: 1168
+      cache_read: 9409466
+      cache_write: 237728
+      cost: 3.7844
   strategic:
     - kind: planner
       seconds: 2
@@ -68,8 +84,8 @@ finalized:
 S-0091 makes the signet write clients dial per write, because a client holding the SVID it fetched at startup fails with "bad certificate" once that SVID expires (I-0077). The bundle-read client in each service's `server.ts` is dialed once at startup too, and `waitForRestart` polls on it every 10 s. Find out whether that channel fails after its SVID expires, and if it does, make it present a current SVID (TH-0153).
 
 ## Acceptance criteria
-- [ ] a spec shows whether a service's bundle-read channel keeps working after the SVID it was dialed with expires
-- [ ] where it does not, the bundle-read client presents a current SVID, and the spec passes
+- [x] a spec shows whether a service's bundle-read channel keeps working after the SVID it was dialed with expires
+- [x] where it does not, the bundle-read client presents a current SVID, and the spec passes
 
 ## Tasks
 - T-0417 Tower's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires

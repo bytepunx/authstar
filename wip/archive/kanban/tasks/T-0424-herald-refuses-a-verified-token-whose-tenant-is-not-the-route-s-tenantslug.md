@@ -3,16 +3,37 @@ id: T-0424
 type: task
 nature: improvement
 title: Herald refuses a verified token whose tenant is not the route's tenantSlug
-status: backlog
+status: done
 parent: S-0098
 owner: bytepunx
 created: 2026-12-07T01:37:15Z
-updated: 2026-12-07T01:37:15Z
-transitions: []
+updated: 2026-12-08T23:49:55Z
+transitions:
+  - to: ready
+    at: 2026-12-08T23:48:01Z
+    by: agent-S-0098
+  - to: in-progress
+    at: 2026-12-08T23:48:01Z
+    by: agent-S-0098
+  - to: done
+    at: 2026-12-08T23:49:55Z
+    by: agent-S-0098
 stream: S-0098
 tags: [herald]
 touches: [herald/src/lib/permissions.ts, herald/spec/behavior/token-tenant.spec.ts]
 after: [T-0422]
+usage:
+  source: log
+  seconds: 114
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 23
+      output: 4691
+      cache_read: 1566238
+      cache_write: 26024
+      cost: 0.5812
 ---
 # T-0424 Herald refuses a verified token whose tenant is not the route's tenantSlug
 

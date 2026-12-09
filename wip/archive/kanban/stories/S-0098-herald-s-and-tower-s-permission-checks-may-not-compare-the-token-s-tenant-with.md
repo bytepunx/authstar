@@ -3,26 +3,47 @@ id: S-0098
 type: story
 nature: improvement
 title: Herald's and tower's permission checks may not compare the token's tenant with the route's tenantSlug
-status: ready
+status: done
 owner: alex
 created: 2026-12-07T01:31:36Z
-updated: 2026-12-08T23:38:05Z
+updated: 2026-12-09T00:05:32Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:43Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-08T23:38:09Z
+    by: agent-S-0098
+  - to: review
+    at: 2026-12-08T23:57:39Z
+    by: agent-S-0098
+  - to: done
+    at: 2026-12-09T00:05:32Z
+    by: bytepunx
 tags: [herald, tower]
 topics: [authorization]
-touches: [herald/src/lib/permissions.ts, herald/spec/behavior/token-tenant.spec.ts, herald/spec/behavior/communication-types.spec.ts, herald/spec/behavior/communications.spec.ts, herald/spec/behavior/opt-outs.spec.ts, herald/spec/behavior/sending-config.spec.ts, herald/spec/behavior/suppressions.spec.ts, herald/spec/behavior/templates.spec.ts, herald/spec/behavior/unsubscribe.spec.ts, herald/spec/e2e/comms-ingestion-and-delivery.spec.ts, herald/spec/e2e/template-versioning-flow.spec.ts, herald/spec/e2e/unsubscribe-and-suppression-flow.spec.ts, herald/spec/integration/herald.integration.spec.ts, herald/TESTING.md, tower/src/lib/permissions.ts, tower/src/routes/organizations.ts, tower/spec/behavior/token-tenant.spec.ts, tower/spec/behavior/accounts.spec.ts, tower/spec/behavior/accounts-management.spec.ts, tower/spec/behavior/activity.spec.ts, tower/spec/behavior/applications.spec.ts, tower/spec/behavior/invite-codes.spec.ts, tower/spec/behavior/invites.spec.ts, tower/spec/behavior/providers.spec.ts, tower/spec/behavior/role-definitions.spec.ts, tower/TESTING.md, design/stories/herald/006-permission-enforcement-middleware.md, design/stories/tower/014-permission-enforcement-middleware.md]
+touches: [herald/src/lib/permissions.ts, herald/spec/behavior/token-tenant.spec.ts, herald/spec/behavior/communication-types.spec.ts, herald/spec/behavior/communications.spec.ts, herald/spec/behavior/opt-outs.spec.ts, herald/spec/behavior/sending-config.spec.ts, herald/spec/behavior/suppressions.spec.ts, herald/spec/behavior/templates.spec.ts, herald/spec/behavior/unsubscribe.spec.ts, herald/spec/e2e/comms-ingestion-and-delivery.spec.ts, herald/spec/e2e/template-versioning-flow.spec.ts, herald/spec/e2e/unsubscribe-and-suppression-flow.spec.ts, herald/spec/integration/herald.integration.spec.ts, herald/TESTING.md, tower/src/lib/permissions.ts, tower/src/routes/organizations.ts, tower/spec/behavior/token-tenant.spec.ts, tower/spec/behavior/accounts.spec.ts, tower/spec/behavior/accounts-management.spec.ts, tower/spec/behavior/activity.spec.ts, tower/spec/behavior/applications.spec.ts, tower/spec/behavior/invite-codes.spec.ts, tower/spec/behavior/invites.spec.ts, tower/spec/behavior/providers.spec.ts, tower/spec/behavior/role-definitions.spec.ts, tower/TESTING.md, design/stories/herald/006-permission-enforcement-middleware.md, design/stories/tower/014-permission-enforcement-middleware.md, tower/spec/behavior/tenants.spec.ts, tower/spec/behavior/adopt-tenant.spec.ts, tower/spec/integration/tenants.integration.spec.ts, tower/spec/integration/provisioning.integration.spec.ts]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1180
+  priced_by: harness
+  turns:
+    - day: 2026-12-08
+      ceremony: 6
+      test_runs: 4
+      work: 47
+  models:
+    - model: claude-opus-5-5
+      input: 258
+      output: 53010
+      cache_read: 17698419
+      cache_write: 294067
+      cost: 6.5675
   strategic:
     - kind: planner
       seconds: 2
@@ -35,15 +56,15 @@ usage:
           cache_write: 1457
           cost: 0.0558
     - kind: orchestrator
-      seconds: 51
+      seconds: 80
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 36
-          output: 305
-          cache_read: 1137636
-          cache_write: 232996
-          cost: 1.4694
+          input: 56
+          output: 487
+          cache_read: 1808337
+          cache_write: 292404
+          cost: 2.251
 cost_of_delay:
   inputs:
     penalty_per_week: 500
@@ -70,8 +91,8 @@ finalized:
 S-0095 makes keep refuse a token issued for another tenant (ADR-0089's protected-header `tenant` against the route's `:tenantSlug`), as chronicle already does. Its planner read that `herald/src/lib/permissions.ts` and `tower/src/lib/permissions.ts` may lack the same comparison (TH-0166, unverified). Verify both, and where the comparison is missing, refuse such a token the same way.
 
 ## Acceptance criteria
-- [ ] herald and tower each answer 403 to a verified token whose tenant is not the route's `:tenantSlug`, with a behavior spec per service, or the story records that a service already does, with the spec that shows it
-- [ ] the herald and tower tiers pass
+- [x] herald and tower each answer 403 to a verified token whose tenant is not the route's `:tenantSlug`, with a behavior spec per service, or the story records that a service already does, with the spec that shows it
+- [x] the herald and tower tiers pass
 
 ## Tasks
 - T-0422 Herald's specs mint each internal JWT for the tenant of the route they call

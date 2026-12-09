@@ -2,14 +2,14 @@
 id: D-0159
 title: "When a namespace's golden path fails billing, plan mapping, and analytics:read with 'admin grants: made 0 grant(s)' on a run after one that reached step 6b, the cause is I-0083, outside the story: tear the namespace down and deploy fresh, not rerun in place"
 kind: cause
-sources: [TH-0182, S-0092, TH-0184, S-0097, TH-0185, S-0093]
+sources: [TH-0182, S-0092, TH-0184, S-0097, TH-0185, S-0093, S-0096]
 topics: [kluster, integration, portcullis, tower, testing, all]
 paths: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib-admin-grants.sh]
 date: 2026-12-08
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0101, T-0429, TH-0188, TH-0191]
+cited: [S-0094, S-0096, S-0101, T-0429, TH-0188, TH-0191, TH-0196]
 ---
 
 # D-0159 When a namespace's golden path fails billing, plan mapping, and analytics:read with 'admin grants: made 0 grant(s)' on a run after one that reached step 6b, the cause is I-0083, outside the story: tear the namespace down and deploy fresh, not rerun in place
@@ -27,4 +27,6 @@ S-0093 met it a third time, on TH-0185: "the failed checks at b2dbcbe match I-00
 - A redeploy in place is safe before the namespace's first golden-path run: "After the operator's teardown, deployed fresh, then deployed again in place at the rebased head 7ea38c4 before any golden-path run, so the checks still ran first on that namespace (avoiding I-0083)." What breaks a namespace is a second golden-path run, not a second deploy.
 - "No checks ran on their own after either deploy, so I asked for them with kluster_checks; they passed." So after a fresh deploy, ask for the checks when none start.
 
-Source: TH-0182, S-0092, TH-0184, S-0097 (`wip/archive/agents/S-0097.md` § Decisions), I-0083 (on story/S-0092), TH-0185, S-0093 (`wip/archive/agents/S-0093.md` § Decisions).
+S-0096 met it a fourth time, on its namespace `s-0096`. Its narrative's Decisions: "Cited D-0159: the third golden-path run on s-0096 failed on I-0083 (outside the story), so I tore the namespace down and deployed fresh instead of rerunning in place." The fresh deploy's checks then passed, after one rerun for a DNS failure that was not I-0083 (D-0167).
+
+Source: TH-0182, S-0092, TH-0184, S-0097 (`wip/archive/agents/S-0097.md` § Decisions), I-0083 (on story/S-0092), TH-0185, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0096 (`wip/archive/agents/S-0096.md` § Decisions).

@@ -3,10 +3,10 @@ id: S-0092
 type: story
 nature: improvement
 title: With two kluster agent namespaces held by other stories, a story cannot deploy before review
-status: in-progress
+status: cancelled
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-08T22:07:54Z
+updated: 2026-12-08T23:38:04Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:49Z
@@ -38,11 +38,15 @@ transitions:
   - to: in-progress
     at: 2026-12-08T22:07:38Z
     by: bytepunx
+  - to: cancelled
+    at: 2026-12-08T23:38:04Z
+    by: bytepunx
 blocked:
   - from: 2026-12-08T00:02:12Z
     until: 2026-12-08T07:58:24Z
     reason: awaiting the operator on TH-0186
   - from: 2026-12-08T22:07:54Z
+    until: 2026-12-08T23:38:04Z
     reason: "awaiting the operator on TH-0195: how criterion 1 is to be met, given I-0087"
 tags: [integration]
 topics: [kluster, workflow, testing]
@@ -180,3 +184,4 @@ The head has no deploy that passed its checks. The review's deploy checks it onc
 - 2026-12-08T00:01:12Z: moved to in-progress: flai serve's checks of S-0092 against its kluster namespace ended failed, at the check golden-path, at commit 9f423811f154
 - 2026-12-08T08:34:00Z: moved to in-progress: state job S-0092-20261208T083359Z on entering review: the rebase stopped on conflicts in scripts/README.md, system-flow.yaml: the rebase of story/S-0092 onto main stopped on conflicts in scripts/README.md, system-flow.yaml, which flai aborted, so the branch is as it was; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0092.state.log
 - 2026-12-08T22:07:38Z: moved to in-progress: Missing criteria, block on really from operator
+- 2026-12-08T23:38:04Z: moved to cancelled: Cancelled by the operator: the check guards only the configured in-progress limit, and the recurrence is flai's send-back path (system-flow I-0453). Its issue records are filed on main as I-0092 (was I-0083), I-0093 (was I-0088), and I-0094 (was I-0082, closed), and upstream as system-flow I-0453 (was I-0087) and I-0454 (was I-0090).

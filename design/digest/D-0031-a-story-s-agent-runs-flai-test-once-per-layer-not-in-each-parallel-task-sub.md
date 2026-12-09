@@ -2,14 +2,14 @@
 id: D-0031
 title: "A story's agent runs flai test once per layer, not in each parallel task sub-agent: the one tier runs every suite for about 8 minutes and steward's e2e binds fixed ports"
 kind: decision
-sources: [S-0011, I-0010, S-0020, S-0019, S-0015, S-0018, S-0022, S-0007, S-0054]
-topics: [testing, tooling, delegation, steward, node, rust]
+sources: [S-0011, I-0010, S-0020, S-0019, S-0015, S-0018, S-0022, S-0007, S-0054, S-0096]
+topics: [testing, tooling, delegation, steward, node, rust, web]
 paths: [scripts/test.sh, steward/tests/e2e, steward/playwright.config.ts, system-flow.yaml, design/issues/I-0010-the-test-tier-runs-every-project-s-suite-whatever-the-paths-and-steward-s-e2e.md]
 date: 2026-11-09
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0013, S-0018, S-0019, S-0022, S-0054, TH-0038]
+cited: [S-0013, S-0018, S-0019, S-0022, S-0054, S-0096, TH-0038]
 ---
 
 # D-0031 A story's agent runs flai test once per layer, not in each parallel task sub-agent: the one tier runs every suite for about 8 minutes and steward's e2e binds fixed ports
@@ -28,4 +28,6 @@ S-0007 ran it before I-0010 closed, for the fixed ports. Its narrative's Decisio
 
 S-0054 ran it for a third reason: the crate's test tier did not exist yet. `clients/rust` had no tier until the story's own T-0256 added one, and layer 2's two sub-agents ran side by side. Its narrative's Decisions: "Task sub-agents ran cargo by hand in `clients/rust` and I ran `flai test` once per task: the tier did not exist until T-0256, and layer 2's sub-agents ran beside each other (D-0031)." So a story that adds a project's tier checks that project with its own tools until the tier lands.
 
-Source: S-0011, I-0010, S-0020, S-0019, S-0015, S-0018, S-0022, S-0007, S-0054.
+S-0096 (accepted 2026-12-08) ran it for S-0022's reason: its layer-2 guard, `scripts/check-type-tiers.sh`, would fail every tier until layer 1 gave web and steward their `pretest` (D-0166). Its narrative's Decisions: "Layer 1's sub-agents check their work with their own project's tools (svelte-check, shellcheck, sh), not flai test, and I run flai test once the layer is back (D-0031): they run side by side, and the guard is not wired until layer 2."
+
+Source: S-0011, I-0010, S-0020, S-0019, S-0015, S-0018, S-0022, S-0007, S-0054, S-0096 (`wip/archive/agents/S-0096.md` § Decisions).

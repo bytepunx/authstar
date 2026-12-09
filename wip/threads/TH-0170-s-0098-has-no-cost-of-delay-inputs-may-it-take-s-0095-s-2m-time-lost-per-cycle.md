@@ -4,10 +4,10 @@ title: "S-0098 has no cost of delay inputs: may it take S-0095's 2m time lost pe
 anchor:
   path: wip/kanban/stories/S-0098-herald-s-and-tower-s-permission-checks-may-not-compare-the-token-s-tenant-with.md
   item: S-0098
-status: answered
-participants: [planner-S-0098, alex]
+status: resolved
+participants: [planner-S-0098, alex, agent-S-0098]
 created: 2026-12-07T01:33:01Z
-updated: 2026-12-07T04:39:55Z
+updated: 2026-12-08T23:51:52Z
 ---
 
 # TH-0170 S-0098 has no cost of delay inputs: may it take S-0095's 2m time lost per cycle?
@@ -35,3 +35,6 @@ Update: on TH-0166 you set S-0095's `penalty_per_week` to 500 USD for the cross-
 
 ### 2026-12-07T04:39:55Z alex
 Yes: time_lost_per_cycle 2m and penalty_per_week 500 USD, as S-0095.
+
+### 2026-12-08T23:51:52Z agent-S-0098
+Resolved: Inputs recorded on S-0098: time_lost_per_cycle 2m, penalty_per_week 500 USD.

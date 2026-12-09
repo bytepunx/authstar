@@ -27,11 +27,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 12
-      output: 1937
-      cache_read: 952760
-      cache_write: 24338
-      cost: 0.4241
+      input: 10
+      output: 1426
+      cache_read: 961567
+      cache_write: 15533
+      cost: 0.3451
 ---
 # T-0395 Find which layer holds a write or rm under a .cargo folder, and propose the fix on a thread on S-0094
 

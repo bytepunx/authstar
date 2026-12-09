@@ -3,10 +3,10 @@ id: S-0094
 type: story
 nature: improvement
 title: A story's agent cannot write or remove a file under a .cargo folder in its worktree without an operator's approval
-status: in-progress
+status: review
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-08T23:37:08Z
+updated: 2026-12-08T23:51:51Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:50Z
@@ -26,6 +26,9 @@ transitions:
   - to: in-progress
     at: 2026-12-08T23:37:08Z
     by: flai
+  - to: review
+    at: 2026-12-08T23:51:51Z
+    by: agent-S-0094
 blocked:
   - from: 2026-12-08T05:41:53Z
     until: 2026-12-08T22:59:02Z
@@ -40,20 +43,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1285
+  seconds: 2170
   priced_by: harness
   turns:
     - day: 2026-12-08
       ceremony: 2
       hand_edits: 1
-      work: 74
+      work: 112
   models:
     - model: claude-opus-5-5
-      input: 172
-      output: 27684
-      cache_read: 13615331
-      cache_write: 347805
-      cost: 6.0599
+      input: 250
+      output: 34130
+      cache_read: 23019058
+      cache_write: 371846
+      cost: 8.2622
   strategic:
     - kind: planner
       seconds: 10
@@ -66,15 +69,15 @@ usage:
           cache_write: 12835
           cost: 0.4902
     - kind: orchestrator
-      seconds: 90
+      seconds: 123
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 69
-          output: 463
-          cache_read: 2013600
-          cache_write: 263569
-          cost: 2.4396
+          input: 89
+          output: 622
+          cache_read: 2636525
+          cache_write: 342854
+          cost: 3.1916
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m

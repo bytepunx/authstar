@@ -3,15 +3,36 @@ id: T-0419
 type: task
 nature: improvement
 title: Herald's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires
-status: backlog
+status: done
 parent: S-0099
 owner: bytepunx
 created: 2026-12-07T01:35:39Z
-updated: 2026-12-07T01:35:39Z
-transitions: []
+updated: 2026-12-09T00:00:01Z
+transitions:
+  - to: ready
+    at: 2026-12-08T23:57:28Z
+    by: agent-S-0099
+  - to: in-progress
+    at: 2026-12-08T23:57:28Z
+    by: agent-S-0099
+  - to: done
+    at: 2026-12-09T00:00:01Z
+    by: agent-S-0099
 stream: S-0099
 tags: [herald, signet]
 touches: [herald/src/lib/signet-restart-client.ts, herald/spec/behavior/signet-restart-client.spec.ts, herald/src/server.ts, herald/TESTING.md]
+usage:
+  source: log
+  seconds: 153
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 18
+      output: 175
+      cache_read: 1044204
+      cache_write: 16694
+      cost: 0.4162
 ---
 # T-0419 Herald's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires
 

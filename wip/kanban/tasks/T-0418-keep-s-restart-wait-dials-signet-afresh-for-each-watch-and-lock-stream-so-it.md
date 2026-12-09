@@ -3,15 +3,36 @@ id: T-0418
 type: task
 nature: improvement
 title: Keep's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires
-status: backlog
+status: done
 parent: S-0099
 owner: bytepunx
 created: 2026-12-07T01:35:32Z
-updated: 2026-12-07T01:35:32Z
-transitions: []
+updated: 2026-12-08T23:59:58Z
+transitions:
+  - to: ready
+    at: 2026-12-08T23:57:28Z
+    by: agent-S-0099
+  - to: in-progress
+    at: 2026-12-08T23:57:28Z
+    by: agent-S-0099
+  - to: done
+    at: 2026-12-08T23:59:58Z
+    by: agent-S-0099
 stream: S-0099
 tags: [keep, signet]
 touches: [keep/src/lib/signet-restart-client.ts, keep/spec/behavior/signet-restart-client.spec.ts, keep/src/server.ts, keep/TESTING.md]
+usage:
+  source: log
+  seconds: 150
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 23
+      output: 235
+      cache_read: 1449570
+      cache_write: 15257
+      cost: 0.5746
 ---
 # T-0418 Keep's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires
 
