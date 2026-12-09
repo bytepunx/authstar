@@ -7,7 +7,7 @@ count: 3
 cost: 10m
 first_reported: 2026-11-28T00:37:45Z
 last_reported: 2026-12-09T01:07:12Z
-updated: 2026-12-09T01:07:12Z
+updated: 2026-12-09T01:07:18Z
 ---
 
 # I-0049 With two kluster agent namespaces held by other stories, a story cannot deploy before review
@@ -32,3 +32,5 @@ S-0106's kluster_deploy at 2026-12-09T01:04Z was refused: S-0099 and S-0100 held
 ## Remediation
 
 Story S-0092 remediates this issue, created from it at 2026-12-05T23:39:35Z.
+
+Story S-0112 remediates this issue, created from it at 2026-12-09T01:07:18Z.
