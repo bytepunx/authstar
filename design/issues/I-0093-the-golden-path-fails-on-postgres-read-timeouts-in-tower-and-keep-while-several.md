@@ -7,7 +7,7 @@ count: 2
 cost: 25m
 first_reported: 2026-12-08T23:37:38Z
 last_reported: 2026-12-09T01:28:35Z
-updated: 2026-12-09T01:28:35Z
+updated: 2026-12-09T05:19:52Z
 ---
 
 # I-0093 The golden path fails on Postgres read timeouts in tower and keep while several story namespaces deploy and run checks at once
@@ -32,3 +32,5 @@ Story: S-0106.
 S-0106's checks at eec0509 (2026-12-09T01:24Z, log .flai-cache/checks/S-0106-20261209T012407Z.log) failed golden-path login step 6. No other authstar namespace was deploying or checking then, but the host was running long close-outs of other projects. Tower, restarted at 01:24:28, took POST /identities/resolve at 01:24:35 and answered 500 at 01:24:39: consequent's account fetch failed with pg's "timeout exceeded when trying to connect" (tower's 2 s connect bound). Portcullis's widened 15 s budget did not come into play. The golden path's new Postgres snapshot (kubectl exec + psql) then got no answer for its whole 30 s bound (01:24:42-01:25:12). Step 3's psql answered at 01:25:13. Herald's step 5 passed with the 90 s boot deadline. So Postgres took no connection for 30 s or more: a stall no service bound on the branch can ride out.
 
 ## Remediation
+
+Story S-0113 remediates this issue, created from it at 2026-12-09T05:19:52Z.
