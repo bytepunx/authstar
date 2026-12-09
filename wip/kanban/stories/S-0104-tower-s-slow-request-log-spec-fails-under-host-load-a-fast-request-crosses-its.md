@@ -6,7 +6,7 @@ title: "tower's slow-request-log spec fails under host load: a /fast request cro
 status: backlog
 owner: bytepunx
 created: 2026-12-07T22:30:07Z
-updated: 2026-12-09T03:49:07Z
+updated: 2026-12-09T05:17:40Z
 transitions: []
 tags: [tower, tests]
 topics: [testing]
@@ -47,7 +47,6 @@ usage:
           cache_read: 459809
           cache_write: 66772
           cost: 0.5631
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -62,6 +61,9 @@ forecast:
   basis: "Its own forecast of 20m; 3rd in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0102 and S-0103."
   by: flai
   at: 2026-12-09T03:49:07Z
+finalized:
+  by: bytepunx
+  at: 2026-12-09T05:17:40Z
 ---
 # S-0104 tower's slow-request-log spec fails under host load: a /fast request crosses its threshold and is logged as slow, as keep's did before S-0086
 
