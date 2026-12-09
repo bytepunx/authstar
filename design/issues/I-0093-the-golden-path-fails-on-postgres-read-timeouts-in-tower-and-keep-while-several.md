@@ -3,8 +3,8 @@ id: I-0093
 title: The golden path fails on Postgres read timeouts in tower and keep while several story namespaces deploy and run checks at once
 class: impression
 status: closed
-count: 5
-cost: 26m
+count: 6
+cost: 25m
 first_reported: 2026-12-08T23:37:38Z
 last_reported: 2026-12-09T09:44:41Z
 updated: 2026-12-09T15:43:22Z
@@ -38,6 +38,10 @@ S-0106's checks at eec0509 (2026-12-09T01:24Z, log .flai-cache/checks/S-0106-202
 ### 2026-12-09T01:44:50Z
 Story: S-0099.
 S-0099's review deploy of a fresh s-0099 at f3464f9 (checks log .flai-cache/checks/S-0099-20261209T014217Z.log): 34 passed, 1 failed. Keep's first request after boot, the step-4 Stripe webhook, logged "slow request" at 2 s and then 500 "Query read timeout" at 4.8 s, from pg in isProcessed (routes/webhooks.js); every later keep request, including the same webhook after keep's signet restart, took under 0.5 s. This is the second time in S-0099's fresh namespaces (after bb79ca7) that keep's first Postgres query timed out; the runs at ac34200, 2c1626d and dc4f921 passed that step. S-0100's and S-0106's namespaces were live on the same Postgres.
+
+### 2026-12-09T01:53:01Z
+Story: S-0099.
+S-0099's fresh namespace at 6bbf80a (checks log .flai-cache/checks/S-0099-20261209T015021Z.log): 8 passed, 7 failed. tower's account verification answered 500 "timeout exceeded when trying to connect" (pg connect) and keep's Stripe webhook 500 "Connection terminated due to connection timeout"; the login failed at portcullis's callback and every later failure lacked its session cookie. Both tower and keep could not even connect to the shared Postgres; S-0100's and S-0106's namespaces were live on it.
 
 ### 2026-12-09T09:44:41Z
 Story: S-0113.
