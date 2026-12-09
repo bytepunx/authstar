@@ -16,7 +16,7 @@ import { requireBundleSecret } from './lib/bundle-secrets.js'
 import { seedBuiltInTemplates } from './lib/seed-templates.js'
 import { bootConsequent } from './lib/boot-consequent.js'
 import type { ConsequentApi } from './lib/consequent-types.js'
-import { createPgPool } from './lib/pg-pool.js'
+import { createPgPool, resolvePgPoolMax } from './lib/pg-pool.js'
 import { towerFetchFor } from './lib/tower-tls.js'
 import { RESTART_EXIT_CODE, shutDownForRestart } from './lib/restart-on-bundle-change.js'
 
@@ -175,7 +175,7 @@ async function main(): Promise<void> {
   // 'error' exit, and a dead one times out. consequent-postgres 2.1.0 takes
   // the one pool and leaves it open on close(): herald ends it below.
   const pgPoolLog = pino({ level: process.env.LOG_LEVEL ?? 'info' }).child({ component: 'pg-pool' })
-  const pgPool = createPgPool(dbConnectionString, pgPoolLog)
+  const pgPool = createPgPool(dbConnectionString, pgPoolLog, { max: resolvePgPoolMax(bundle) })
 
   // I-0057: consequent caches a store adapter that failed to initialize, so
   // a connection dropped while seeding creates the `template` store leaves

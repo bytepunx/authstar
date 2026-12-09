@@ -32,3 +32,7 @@
 # against the SPIRE trust bundle through src/lib/tower-tls.ts (ADR 0113,
 # I-0006). scripts/check-harness-tower-urls.sh refuses an http tower URL.
 towerBaseUrl: https://tower.authstar.svc.cluster.local:8080
+
+# Herald's pg pool holds at most this many connections (I-0093): every
+# namespace shares kluster's one small Postgres, which stalls under more.
+dbPoolMax: 5

@@ -5,8 +5,10 @@ import {
   createPgPool,
   PG_CONNECTION_TIMEOUT_MS,
   PG_IDLE_TIMEOUT_MS,
+  PG_POOL_MAX_DEFAULT,
   PG_QUERY_TIMEOUT_MS,
   PG_STREAM_TIMEOUT_MS,
+  resolvePgPoolMax,
   StreamBoundClient,
   type PgPoolLogger,
 } from '../../src/lib/pg-pool.js'
@@ -52,6 +54,21 @@ describe('createPgPool', () => {
       Client: StreamBoundClient,
     })
     expect(PG_CONNECTION_TIMEOUT_MS + PG_QUERY_TIMEOUT_MS).toBeLessThan(GOLDEN_PATH_RESTART_WAIT_MS / 10)
+  })
+
+  it('holds at most pg\'s default of 10 connections when given no max', () => {
+    const { log } = recordingLogger()
+    pool = createPgPool('postgresql://herald@localhost:5432/herald', log)
+
+    expect(PG_POOL_MAX_DEFAULT).toBe(10)
+    expect(pool.options.max).toBe(PG_POOL_MAX_DEFAULT)
+  })
+
+  it('holds at most the max it is given (I-0093)', () => {
+    const { log } = recordingLogger()
+    pool = createPgPool('postgresql://herald@localhost:5432/herald', log, { max: 5 })
+
+    expect(pool.options.max).toBe(5)
   })
 
   it('logs an error emitted on the pool at warn, and does not throw', () => {
@@ -125,5 +142,23 @@ describe('StreamBoundClient', () => {
     expect(config).toEqual({ text: 'SELECT 1' })
     expect(spy).toHaveBeenNthCalledWith(1, config, ['a'], callback)
     expect(spy).toHaveBeenNthCalledWith(2, 'SELECT 2')
+  })
+})
+
+// I-0093: every kluster namespace shares one small Postgres, so the bundle's
+// `dbPoolMax` bounds each pool; a value the pool cannot take stops the start.
+describe('resolvePgPoolMax', () => {
+  it('answers the default when the bundle sets no dbPoolMax', () => {
+    expect(resolvePgPoolMax({})).toBe(PG_POOL_MAX_DEFAULT)
+    expect(resolvePgPoolMax({ dbPoolMax: null })).toBe(PG_POOL_MAX_DEFAULT)
+  })
+
+  it('answers the bundle\'s dbPoolMax when it is a whole number of 1 or more', () => {
+    expect(resolvePgPoolMax({ dbPoolMax: 5 })).toBe(5)
+    expect(resolvePgPoolMax({ dbPoolMax: 1 })).toBe(1)
+  })
+
+  it.each([0, -1, 2.5, '5', true, Number.NaN])('refuses dbPoolMax %s, naming the field and what it must be', (value) => {
+    expect(() => resolvePgPoolMax({ dbPoolMax: value })).toThrow(/dbPoolMax .*whole number of 1 or more/)
   })
 })

@@ -39,6 +39,26 @@ export const PG_STREAM_TIMEOUT_MS = 25_000
 /** How long an idle client stays in the pool: pg's own default, written out so the set is in one place. */
 export const PG_IDLE_TIMEOUT_MS = 30_000
 
+/** How many connections the pool may hold when the bundle sets no `dbPoolMax`: pg's own default, written out. */
+export const PG_POOL_MAX_DEFAULT = 10
+
+/** Reads the pool's `max` from the bundle's `dbPoolMax`: the default when unset, refused unless a whole number of 1 or more. */
+export function resolvePgPoolMax(bundle: Record<string, unknown>): number {
+  // kluster's shared Postgres is small, so its namespaces set this low
+  // (I-0093, integration/config/authstar/herald.yaml).
+  const value = bundle.dbPoolMax
+  if (value === undefined || value === null) return PG_POOL_MAX_DEFAULT
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
+    throw new Error(`signet bundle dbPoolMax is ${JSON.stringify(value)}: set it to a whole number of 1 or more, or leave it unset for ${PG_POOL_MAX_DEFAULT}`)
+  }
+  return value
+}
+
+/** What `createPgPool` takes beyond the connection string and the logger. */
+export interface PgPoolOptions {
+  max?: number
+}
+
 /** The pino-style logger the pool logs through. */
 export interface PgPoolLogger {
   warn(obj: Record<string, unknown>, msg: string): void
@@ -68,10 +88,11 @@ export class StreamBoundClient extends pg.Client {
   }
 }
 
-/** Builds a `pg` pool that logs a dropped connection instead of exiting, and times out a dead one. */
-export function createPgPool(connectionString: string, log: PgPoolLogger): pg.Pool {
+/** Builds a `pg` pool of at most `max` connections that logs a dropped connection instead of exiting, and times out a dead one. */
+export function createPgPool(connectionString: string, log: PgPoolLogger, options: PgPoolOptions = {}): pg.Pool {
   const pool = new pg.Pool({
     connectionString,
+    max: options.max ?? PG_POOL_MAX_DEFAULT,
     keepAlive: true,
     connectionTimeoutMillis: PG_CONNECTION_TIMEOUT_MS,
     query_timeout: PG_QUERY_TIMEOUT_MS,
