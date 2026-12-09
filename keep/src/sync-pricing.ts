@@ -7,7 +7,7 @@ import pino from 'pino'
 import { createStripeClientFactory } from './lib/stripe-client.js'
 import { createSignetStripeConfigStore } from './lib/signet-stripe-config-store.js'
 import { syncAllPlanMappingPricing } from './lib/pricing-sync.js'
-import { createPgPool } from './lib/pg-pool.js'
+import { createPgPool, resolvePgPoolMax } from './lib/pg-pool.js'
 
 // Standalone entrypoint for the periodic pricing re-sync CronJob (design/
 // stories/keep/003's "Periodic pricing re-sync" section: "the same
@@ -78,7 +78,7 @@ async function main(): Promise<void> {
   // at warn and times out a dead one. consequent-postgres leaves a pool it was
   // given open on close(): the job ends it below.
   const pgPoolLog = pino({ level: process.env.LOG_LEVEL ?? 'info' }).child({ component: 'pg-pool' })
-  const pgPool = createPgPool(dbConnectionString, pgPoolLog)
+  const pgPool = createPgPool(dbConnectionString, pgPoolLog, { max: resolvePgPoolMax(bundle) })
   const pgAdapters = initializePostgresAdapters({ pool: pgPool })
   // Same structural-vs-nominal adapter type friction `server.ts` casts at
   // this identical boundary -- see that file's own comment.

@@ -6,7 +6,7 @@ import initializeConsequent from 'consequent'
 import pino from 'pino'
 import { searchCriteria, type ConsequentApi } from './lib/consequent-types.js'
 import { isTenantScope } from './lib/scope.js'
-import { createPgPool } from './lib/pg-pool.js'
+import { createPgPool, resolvePgPoolMax } from './lib/pg-pool.js'
 
 // ADR 0109's one-off report: lists the records in keep's store that still
 // carry the retired `{tenant}` scope, and changes none of them. Same
@@ -105,7 +105,7 @@ async function main(): Promise<void> {
   // at warn and times out a dead one. consequent-postgres leaves a pool it was
   // given open on close(): the report ends it below.
   const pgPoolLog = pino({ level: process.env.LOG_LEVEL ?? 'info' }).child({ component: 'pg-pool' })
-  const pgPool = createPgPool(dbConnectionString, pgPoolLog)
+  const pgPool = createPgPool(dbConnectionString, pgPoolLog, { max: resolvePgPoolMax(bundle) })
   const pgAdapters = initializePostgresAdapters({ pool: pgPool })
   // Same structural-vs-nominal adapter type cast `server.ts` and `sync-pricing.ts` make here.
   const consequent = await initializeConsequent({

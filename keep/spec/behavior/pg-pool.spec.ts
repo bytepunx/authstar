@@ -5,8 +5,10 @@ import {
   createPgPool,
   PG_CONNECTION_TIMEOUT_MS,
   PG_IDLE_TIMEOUT_MS,
+  PG_POOL_MAX_DEFAULT,
   PG_QUERY_TIMEOUT_MS,
   PG_STREAM_TIMEOUT_MS,
+  resolvePgPoolMax,
   StreamBoundClient,
   type PgPoolLogger,
 } from '../../src/lib/pg-pool.js'
@@ -55,6 +57,21 @@ describe('createPgPool', () => {
     expect(PG_CONNECTION_TIMEOUT_MS + PG_QUERY_TIMEOUT_MS).toBeLessThan(GOLDEN_PATH_RESTART_WAIT_MS / 10)
   })
 
+  it('holds at most PG_POOL_MAX_DEFAULT connections when no max is given', () => {
+    const { log } = recordingLogger()
+    pool = createPgPool('postgresql://keep@localhost:5432/keep', log)
+
+    expect(PG_POOL_MAX_DEFAULT).toBe(10)
+    expect(pool.options.max).toBe(PG_POOL_MAX_DEFAULT)
+  })
+
+  it('holds at most the max it is given', () => {
+    const { log } = recordingLogger()
+    pool = createPgPool('postgresql://keep@localhost:5432/keep', log, { max: 5 })
+
+    expect(pool.options.max).toBe(5)
+  })
+
   it('logs an error emitted on the pool at warn, and does not throw', () => {
     const { log, lines } = recordingLogger()
     pool = createPgPool('postgresql://keep@localhost:5432/keep', log)
@@ -77,6 +94,24 @@ describe('createPgPool', () => {
     expect(lines).toHaveLength(1)
     expect(lines[0].level).toBe('warn')
     expect(lines[0].fields.err).toBe(err)
+  })
+})
+
+// I-0093: every kluster namespace shares one small Postgres, so the bundle's
+// plain config field `dbPoolMax` bounds the pool.
+describe('resolvePgPoolMax', () => {
+  it('answers PG_POOL_MAX_DEFAULT when the bundle sets no dbPoolMax', () => {
+    expect(resolvePgPoolMax({})).toBe(PG_POOL_MAX_DEFAULT)
+    expect(resolvePgPoolMax({ dbPoolMax: null })).toBe(PG_POOL_MAX_DEFAULT)
+  })
+
+  it('answers the bundle\'s dbPoolMax when it is a whole number of 1 or more', () => {
+    expect(resolvePgPoolMax({ dbPoolMax: 5 })).toBe(5)
+    expect(resolvePgPoolMax({ dbPoolMax: 1 })).toBe(1)
+  })
+
+  it.each([0, -1, 2.5, '5', true, Number.NaN])('refuses dbPoolMax %j, naming the field', (value) => {
+    expect(() => resolvePgPoolMax({ dbPoolMax: value })).toThrow(/dbPoolMax .*whole number of 1 or more/)
   })
 })
 

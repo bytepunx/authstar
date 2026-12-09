@@ -23,5 +23,11 @@
 # verifies tower's SVID against the SPIRE trust bundle (ADR 0113, I-0006).
 towerBaseUrl: https://tower.authstar.svc.cluster.local:8080
 
+# dbPoolMax: the most connections keep's pg pool holds (src/lib/pg-pool.ts),
+# 10 when unset. Every namespace of the kluster shares one small Postgres
+# (kluster's bitnami `nano` preset, 150m CPU), so each service keeps to 5
+# (I-0093).
+dbPoolMax: 5
+
 # Per-tenant Stripe key material is secret-only (see
 # integration/scripts/lib-secrets.sh), never placed here.

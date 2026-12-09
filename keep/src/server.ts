@@ -7,7 +7,7 @@ import amqplib from 'amqplib'
 import pino from 'pino'
 import buildApp from './lib/build-app.js'
 import { bootConsequent } from './lib/boot-consequent.js'
-import { createPgPool } from './lib/pg-pool.js'
+import { createPgPool, resolvePgPoolMax } from './lib/pg-pool.js'
 import { createStripeClientFactory } from './lib/stripe-client.js'
 import { createSignetStripeConfigStore } from './lib/signet-stripe-config-store.js'
 import { createRoleReferenceCache } from './lib/role-reference-cache.js'
@@ -114,7 +114,7 @@ async function main(): Promise<void> {
   // 2.1.0 takes the one pool and leaves it open on close(): keep ends it below.
   // app.log does not exist yet here, so the pool logs through its own pino.
   const pgPoolLog = pino({ level: process.env.LOG_LEVEL ?? 'info' }).child({ component: 'pg-pool' })
-  const pgPool = createPgPool(dbConnectionString, pgPoolLog)
+  const pgPool = createPgPool(dbConnectionString, pgPoolLog, { max: resolvePgPoolMax(bundle) })
 
   // I-0079: consequent caches a store adapter that failed to initialize, so
   // a store's DDL timing out on the first request after a restart left keep
