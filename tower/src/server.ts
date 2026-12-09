@@ -7,7 +7,7 @@ import amqplib from 'amqplib'
 import pino from 'pino'
 import buildApp from './lib/build-app.js'
 import { createPgContactStore, ensureContactsSchema } from './lib/contact-store.js'
-import { createPgPool } from './lib/pg-pool.js'
+import { createPgPool, resolvePgPoolMax } from './lib/pg-pool.js'
 import { createSignetAdmin } from './lib/signet-admin.js'
 import { createAmqpPublisher } from './lib/publisher.js'
 import { createIdGenerator } from './lib/ids.js'
@@ -127,11 +127,12 @@ async function main(): Promise<void> {
   if (!contactHashPepper) throw new Error('signet bundle missing contactHashPepper secret')
 
   const provisioningConfig: ProvisioningConfig = resolveProvisioningConfig(bundle, secrets)
+  const dbPoolMax = resolvePgPoolMax(bundle)
 
   // I-0046: a dropped connection is logged at warn, not an unhandled 'error'
   // exit. The one pool serves the contact store and consequent-postgres.
   const pgPoolLog = pino({ level: process.env.LOG_LEVEL ?? 'info' }).child({ component: 'pg-pool' })
-  const pgPool = createPgPool(dbConnectionString, pgPoolLog)
+  const pgPool = createPgPool(dbConnectionString, pgPoolLog, { max: dbPoolMax })
   await ensureContactsSchema(pgPool)
 
   const pgAdapters = initializePostgresAdapters({ pool: pgPool })

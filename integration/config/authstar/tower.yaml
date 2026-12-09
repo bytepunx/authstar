@@ -16,6 +16,11 @@
 # Confirmed for real against a live cluster: RabbitMQ's own broker log
 # showed literal user 'guest' being rejected, sourced from exactly this file.
 
+# The pg pool's size (tower/src/lib/pg-pool.ts, resolvePgPoolMax). Every story
+# namespace shares the kluster's one small Postgres, so each service keeps to
+# 5 connections rather than pg's default of 10 (I-0093).
+dbPoolMax: 5
+
 provisioning:
   selfServiceEnabled: false
   baseDomain: authstar.app
