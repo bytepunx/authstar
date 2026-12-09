@@ -9,7 +9,7 @@ date: 2026-12-08
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0094, S-0096, S-0101, T-0429, TH-0188, TH-0191, TH-0196]
+cited: [S-0094, S-0096, S-0099, S-0100, S-0101, T-0429, TH-0188, TH-0191, TH-0196, TH-0208, TH-0209, TH-0211]
 ---
 
 # D-0159 When a namespace's golden path fails billing, plan mapping, and analytics:read with 'admin grants: made 0 grant(s)' on a run after one that reached step 6b, the cause is I-0083, outside the story: tear the namespace down and deploy fresh, not rerun in place

@@ -9,7 +9,7 @@ date: 2026-12-07
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0090, S-0097]
+cited: [S-0090, S-0097, S-0104, T-0436, TH-0198]
 ---
 
 # D-0149 A slow-request-log spec judges its under-threshold cases on vitest fake timers for setTimeout, clearTimeout, and Date, so host load cannot make a fast request cross the threshold

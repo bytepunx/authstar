@@ -9,7 +9,7 @@ date: 2026-11-28
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0106]
 ---
 
 # D-0085 When a namespace's checks fail because tower never answers POST /identities/resolve after its post-provisioning restart, with no crash or pg error, the cause is tower's stall (I-0051), outside the story: record an instance and redeploy at the same head

@@ -2,14 +2,14 @@
 id: D-0099
 title: "When golden-path step 5 fails because herald is not Ready within 120 s of its signet-coordinated restart, and its previous container crashed in seedBuiltInTemplates reading 'actor' of null, the cause is herald's boot crash (I-0057), outside the story: record an instance and redeploy at the same head"
 kind: cause
-sources: [S-0060, TH-0120, I-0057, S-0081]
+sources: [S-0060, TH-0120, I-0057, S-0081, I-0084, S-0106]
 topics: [kluster, integration, herald, testing, postgres, boot, restart]
 paths: [integration/scripts/scenario-golden-path.sh, herald, herald/src/lib/boot-consequent.ts, herald/src/lib/seed-templates.ts, herald/src/lib/pg-pool.ts, design/tech/tech-stack.md, design/issues/I-0057-herald-crash-loops-at-boot-after-its-signet-coordinated-restart-consequent-s.md]
 date: 2026-11-28
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0106]
 ---
 
 # D-0099 When golden-path step 5 fails because herald is not Ready within 120 s of its signet-coordinated restart, and its previous container crashed in seedBuiltInTemplates reading 'actor' of null, the cause is herald's boot crash (I-0057), outside the story: record an instance and redeploy at the same head
@@ -24,4 +24,6 @@ S-0081 (accepted 2026-12-06) fixed I-0057 and closed it. I-0057's fix: "Herald's
 
 So on a branch based on main after S-0081, herald logs `TemplateStoreUnavailableError` and boots on a later attempt instead of crashing on `actor` of null. That TypeError at `seedBuiltInTemplates` now means the branch predates S-0081, or a change dispatches into a consequent whose store failed to initialize. Herald exiting after all 5 attempts means Postgres stayed unreachable for 15 s: that is the shared Postgres (D-0073), not the branch. On a branch that predates the fix, record an instance on I-0057 and redeploy at the same head. This is not I-0027's OAEP decoding error at step 5 (D-0050), nor the restart-lock hang (D-0062).
 
-Source: S-0060, TH-0120, I-0057, S-0081 (`wip/archive/agents/S-0081.md` § Decisions).
+S-0106 (accepted 2026-12-09) widened that retry for I-0084: herald's boot now retries until a 90 s deadline in one container instead of 5 attempts over 15 s, and the chart gives herald a 2-minute startup probe (D-0169). So on a branch based on main after S-0106, herald exiting at boot means Postgres stayed unreachable for 90 s, the shared Postgres's stall (D-0170).
+
+Source: S-0060, TH-0120, I-0057, S-0081 (`wip/archive/agents/S-0081.md` § Decisions), I-0084, S-0106.

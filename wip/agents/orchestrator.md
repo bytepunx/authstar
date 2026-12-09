@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 346.4162
-accrued_seconds: 20740
-tasks_completed: 1102
-last_run: 2026-12-09T01:54:27Z
+accrued_cost: 347.0450
+accrued_seconds: 20795
+tasks_completed: 1104
+last_run: 2026-12-09T03:50:34Z
 ---
 
 # Orchestrator activity
@@ -7725,6 +7725,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 23
 - Cost: 0.1880 USD, estimated
+
+### 2026-12-09T03:50:05Z
+
+- Summary: release-due S-0106: did not publish. system-flow.yaml sets no orchestration block, so publish is off by default. Pending: 1 accepted story (S-0106), 75 USD/week, policy judgement, not met. Releasing is the operator's.
+- Items: S-0106
+- Seconds: 26
+- Cost: 0.4297 USD, estimated
+
+### 2026-12-09T03:50:34Z
+
+- Summary: I didn't publish S-0106: my `publish` permission is off. `system-flow.yaml` has no `orchestration` block, so every permission is off by default.
+- Items: none
+- Seconds: 29
+- Cost: 0.1991 USD, estimated
 
 ## Refusals
 

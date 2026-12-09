@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 108.1104
-accrued_seconds: 12509
-tasks_completed: 82
-last_run: 2026-12-09T00:08:52Z
+accrued_cost: 109.9756
+accrued_seconds: 12695
+tasks_completed: 83
+last_run: 2026-12-09T03:52:16Z
 ---
 
 # Curator activity
@@ -667,3 +667,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0159
 - Seconds: 82
 - Cost: 0.9972 USD, estimated
+
+### 2026-12-09T03:52:16Z
+
+- Summary: I wrote D-0169 and D-0170, merged into D-0168, D-0099, D-0072 and D-0074, absorbed D-0169 by `design/tech/tech-stack.md`, and `flai digest compact` compacted nothing.
+- Trigger: accepted S-0106
+- Items: D-0072, D-0074, D-0085, D-0099, D-0108, D-0109, D-0144, D-0149, D-0159, D-0168, D-0169, D-0170
+- Seconds: 186
+- Cost: 1.8652 USD, estimated
