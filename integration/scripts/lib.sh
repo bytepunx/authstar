@@ -204,6 +204,9 @@ relisten_logged() {
 # local, disposable superuser (integration/manifests, values/kluster.yaml).
 POSTGRES_NAMESPACE="postgres"
 POSTGRES_TARGET="statefulset/postgresql"
+# The statefulset's one pod, by the name kluster's addon gives it
+# (scripts/lib-kluster.sh's KLUSTER_PG_POD).
+POSTGRES_POD="postgresql-0"
 
 # service_log_tail <namespace> <deploy> prints the last DIAG_LOG_LINES (40 by
 # default) lines of each of the deployment's pods: its previous container's,
@@ -246,6 +249,9 @@ service_log_tail() {
 POSTGRES_SNAPSHOT_SQL=(
   '\echo -- max_connections'
   'show max_connections;'
+  '\echo -- client connections in use, of max_connections'
+  "select count(*) as client_connections, current_setting('max_connections')::int as max_connections
+     from pg_stat_activity where backend_type = 'client backend';"
   '\echo -- client connections by database and state'
   "select coalesce(datname, '-') as database, coalesce(state, '-') as state, count(*) as connections
      from pg_stat_activity where backend_type = 'client backend'
@@ -294,11 +300,50 @@ postgres_snapshot() {
   fi
 }
 
+# The fields postgres_pod_state reads from the Postgres pod, one line for the
+# pod and one per container: the pod's phase, start time, and conditions; each
+# container's readiness, restart count, current state, last termination
+# (reason, exit code, and when it finished), and resource requests and limits.
+POSTGRES_POD_STATE_JSONPATH='pod: phase={.status.phase} started={.status.startTime} conditions={range .status.conditions[*]}{.type}={.status} {end}{"\n"}{range .status.containerStatuses[*]}container {.name}: ready={.ready} restarts={.restartCount} state={.state} last-terminated={.lastState.terminated.reason}/{.lastState.terminated.exitCode}@{.lastState.terminated.finishedAt}{"\n"}{end}{range .spec.containers[*]}container {.name}: requests={.resources.requests} limits={.resources.limits}{"\n"}{end}'
+
+# postgres_pod_state prints what the cluster says of the shared Postgres's pod
+# without asking Postgres, so a failure whose snapshot gets no answer still
+# says whether the pod restarted, was killed, or is starved of its limits
+# (I-0093): the fields above, then the last DIAG_PG_LOG_LINES (50 by default)
+# lines of its log. Each read is bounded to 20 s. Best effort: a read it may
+# not make, or one that gets no answer, is one line saying so.
+postgres_pod_state() {
+  local lines="${DIAG_PG_LOG_LINES:-50}" pod="${POSTGRES_NAMESPACE}/${POSTGRES_POD}" out status
+  status=0
+  out="$(timeout 20 kubectl ${KLUSTER_KUBE_CONTEXT:+--context "$KLUSTER_KUBE_CONTEXT"} \
+    get pod -n "$POSTGRES_NAMESPACE" "$POSTGRES_POD" -o jsonpath="$POSTGRES_POD_STATE_JSONPATH" 2>&1)" || status=$?
+  if (( status == 0 )); then
+    log "diagnose: Postgres pod ${pod}:"
+    printf '%s\n' "$out" | sed 's/^/    /' >&2
+  elif (( status == 124 )); then
+    log "diagnose: could not read the Postgres pod ${pod}: no answer within 20s"
+  else
+    log "diagnose: could not read the Postgres pod ${pod}: $(printf '%s' "$out" | grep -v '^[[:space:]]*$' | head -1)"
+  fi
+  status=0
+  out="$(timeout 20 kubectl ${KLUSTER_KUBE_CONTEXT:+--context "$KLUSTER_KUBE_CONTEXT"} \
+    logs -n "$POSTGRES_NAMESPACE" "$POSTGRES_POD" --all-containers=true --tail="$lines" 2>&1)" || status=$?
+  if (( status == 0 )); then
+    log "diagnose: Postgres pod ${pod}, last ${lines} log lines:"
+    printf '%s\n' "$out" | sed 's/^/    /' >&2
+  elif (( status == 124 )); then
+    log "diagnose: could not read the Postgres pod ${pod}'s log: no answer within 20s"
+  else
+    log "diagnose: could not read the Postgres pod ${pod}'s log: $(printf '%s' "$out" | grep -v '^[[:space:]]*$' | head -1)"
+  fi
+}
+
 # diagnose_failure <namespace> <deploy>... prints each deployment's log tail
-# (service_log_tail) and then one Postgres snapshot (postgres_snapshot), for a
-# restart wait or a login that is about to fail, so the run says whether the
-# shared Postgres stalled (I-0084, I-0093). It never fails and never changes
-# its caller's exit status: it runs guarded, so neither errexit nor
+# (service_log_tail), then the Postgres pod's state and log (postgres_pod_state),
+# then one Postgres snapshot (postgres_snapshot), for a restart wait or a login
+# that is about to fail, so the run says whether the shared Postgres stalled,
+# and why where the cluster can tell (I-0084, I-0093). It never fails and never
+# changes its caller's exit status: it runs guarded, so neither errexit nor
 # trap_step_failure's ERR trap acts on what it runs.
 diagnose_failure() {
   local namespace="$1" deploy
@@ -306,6 +351,7 @@ diagnose_failure() {
   for deploy in "$@"; do
     service_log_tail "$namespace" "$deploy" || true
   done
+  postgres_pod_state || true
   postgres_snapshot || true
 }
 

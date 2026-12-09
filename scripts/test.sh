@@ -11,7 +11,8 @@
 #   `harness` is a known name too, and runs first. Each of its tests runs under
 #   scripts/test-bounded.sh, so one that never ends fails named instead of holding the
 #   caller (I-0058). Limits in seconds: HARNESS_CONFIG_TEST_LIMIT (default 60),
-#   PORT_FORWARD_TEST_LIMIT (default 120), ADMIN_GRANTS_TEST_LIMIT (default 60).
+#   PORT_FORWARD_TEST_LIMIT (default 120), ADMIN_GRANTS_TEST_LIMIT (default 60),
+#   POSTGRES_SNAPSHOT_TEST_LIMIT (default 60).
 set -eu
 cd "$(dirname "$0")/.."
 . scripts/lib-projects.sh
@@ -66,6 +67,8 @@ for p in "$@"; do
     sh scripts/test-bounded.sh "${PORT_FORWARD_TEST_LIMIT:-120}" bash scripts/golden-path-port-forward.test.sh
     echo "test.sh: scripts/golden-path-admin-grants.test.sh" >&2
     sh scripts/test-bounded.sh "${ADMIN_GRANTS_TEST_LIMIT:-60}" bash scripts/golden-path-admin-grants.test.sh
+    echo "test.sh: scripts/golden-path-postgres-snapshot.test.sh" >&2
+    sh scripts/test-bounded.sh "${POSTGRES_SNAPSHOT_TEST_LIMIT:-60}" bash scripts/golden-path-postgres-snapshot.test.sh
   elif [ "$p" = portcullis ]; then
     run_in portcullis cargo test --workspace
     run_in portcullis cargo clippy --workspace --all-targets -- -D warnings
