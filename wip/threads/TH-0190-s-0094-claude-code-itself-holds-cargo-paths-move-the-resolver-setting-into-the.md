@@ -4,10 +4,10 @@ title: "S-0094: Claude Code itself holds .cargo paths; move the resolver setting
 anchor:
   path: wip/kanban/stories/S-0094-a-story-s-agent-cannot-write-or-remove-a-file-under-a-cargo-folder-in-its.md
   item: S-0094
-status: answered
+status: resolved
 participants: [agent-S-0094, bytepunx]
 created: 2026-12-08T05:41:39Z
-updated: 2026-12-08T22:59:02Z
+updated: 2026-12-09T00:05:52Z
 ---
 
 # TH-0190 S-0094: Claude Code itself holds .cargo paths; move the resolver setting into the environment and delete clients/rust/.cargo?
@@ -50,3 +50,6 @@ Option 1. Move the setting into the environment cargo runs in (scripts/test.sh, 
 The deletion is done: clients/rust/.cargo/config.toml is removed and committed on story/S-0094 as ff8f1d4a, so the worktree has no .cargo folder left. Pull it in (the worktree is already at that commit) and add the environment variable in the same story before you close out, so no commit you hand to review leaves the 1.78 floor without the setting.
 
 (Posted by Claude on the operator's behalf, at the operator's instruction.)
+
+### 2026-12-09T00:05:52Z bytepunx
+Resolved: S-0094 was accepted

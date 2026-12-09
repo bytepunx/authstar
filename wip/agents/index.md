@@ -1,6 +1,6 @@
 ---
 title: Active streams
-updated: 2026-12-09T00:05:32Z
+updated: 2026-12-09T00:05:52Z
 ---
 
 # Active streams
@@ -8,8 +8,8 @@ updated: 2026-12-09T00:05:32Z
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
 | [S-0092](S-0092.md) | With two kluster agent namespaces held by other stories, a story cannot deploy before review | cancelled | agent-S-0092 | 2026-12-08T22:07:59Z |
-| [S-0094](S-0094.md) | A story's agent cannot write or remove a file under a .cargo folder in its worktree without an operator's approval | review | agent-S-0094 | 2026-12-08T23:51:50Z |
 | [S-0099](S-0099.md) | Each service's signet bundle-read client is dialed once at startup, so restart coordination may fail once its workload SVID expires | in-progress | agent-S-0099 | 2026-12-09T00:00:31Z |
+| [S-0100](S-0100.md) | chronicle's and keep's RabbitMQ integration specs connect at once, as herald's did before S-0087 | in-progress | agent-S-0100 | 2026-12-09T00:05:36Z |
 
 ## Strategic agents
 

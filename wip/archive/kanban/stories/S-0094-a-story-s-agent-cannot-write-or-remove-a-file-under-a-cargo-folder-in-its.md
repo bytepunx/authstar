@@ -3,10 +3,10 @@ id: S-0094
 type: story
 nature: improvement
 title: A story's agent cannot write or remove a file under a .cargo folder in its worktree without an operator's approval
-status: review
+status: done
 owner: bytepunx
 created: 2026-12-05T23:39:35Z
-updated: 2026-12-08T23:51:51Z
+updated: 2026-12-09T00:05:52Z
 transitions:
   - to: ready
     at: 2026-12-07T01:32:50Z
@@ -29,6 +29,9 @@ transitions:
   - to: review
     at: 2026-12-08T23:51:51Z
     by: agent-S-0094
+  - to: done
+    at: 2026-12-09T00:05:52Z
+    by: bytepunx
 blocked:
   - from: 2026-12-08T05:41:53Z
     until: 2026-12-08T22:59:02Z

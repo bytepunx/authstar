@@ -3,14 +3,17 @@ id: S-0100
 type: story
 nature: improvement
 title: chronicle's and keep's RabbitMQ integration specs connect at once, as herald's did before S-0087
-status: ready
+status: in-progress
 owner: alex
 created: 2026-12-07T01:31:37Z
-updated: 2026-12-09T00:05:32Z
+updated: 2026-12-09T00:05:36Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:47Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-09T00:05:36Z
+    by: agent-S-0100
 tags: [chronicle, keep]
 topics: [testing, integration, chronicle, keep]
 touches: [chronicle/spec/lib/rabbitmq-broker.ts, chronicle/spec/behavior/rabbitmq-broker.spec.ts, chronicle/spec/integration/rabbitmq.integration.spec.ts, chronicle/TESTING.md, keep/spec/lib/rabbitmq-broker.ts, keep/spec/behavior/rabbitmq-broker.spec.ts, keep/spec/integration/entitlement-publishing.integration.spec.ts, keep/TESTING.md]
