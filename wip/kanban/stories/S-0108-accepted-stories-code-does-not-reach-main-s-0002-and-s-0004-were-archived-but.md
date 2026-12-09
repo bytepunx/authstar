@@ -6,7 +6,7 @@ title: "Accepted stories' code does not reach main: S-0002 and S-0004 were archi
 status: backlog
 owner: bytepunx
 created: 2026-12-08T05:38:50Z
-updated: 2026-12-09T05:17:49Z
+updated: 2026-12-09T19:27:57Z
 transitions: []
 tags: []
 topics: [workflow, testing]
@@ -51,10 +51,10 @@ cost_of_delay:
   at: 2026-12-09T00:18:39Z
 forecast:
   duration: 1h
-  delivery: 2026-12-09T09:42:00Z
-  basis: "Its own forecast of 1h; 6th in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0102, S-0103, S-0104, S-0105 and S-0107."
+  delivery: 2026-12-10T01:21:00Z
+  basis: "Its own forecast of 1h; 6th in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0103, S-0102, S-0104, S-0105 and S-0107."
   by: flai
-  at: 2026-12-09T03:49:07Z
+  at: 2026-12-09T19:27:57Z
 finalized:
   by: bytepunx
   at: 2026-12-09T05:17:49Z

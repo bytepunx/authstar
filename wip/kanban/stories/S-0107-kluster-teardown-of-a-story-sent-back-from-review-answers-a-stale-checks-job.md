@@ -6,7 +6,7 @@ title: kluster_teardown of a story sent back from review answers a stale checks 
 status: backlog
 owner: bytepunx
 created: 2026-12-08T05:30:04Z
-updated: 2026-12-09T03:49:07Z
+updated: 2026-12-09T19:27:57Z
 transitions: []
 tags: [integration]
 topics: [kluster, workflow]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-09T00:16:52Z
 forecast:
   duration: 20m
-  delivery: 2026-12-09T08:38:00Z
-  basis: "Its own forecast of 20m; 5th in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0102, S-0103, S-0104 and S-0105."
+  delivery: 2026-12-10T00:17:00Z
+  basis: "Its own forecast of 20m; 5th in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0103, S-0102, S-0104 and S-0105."
   by: flai
-  at: 2026-12-09T03:49:07Z
+  at: 2026-12-09T19:27:57Z
 ---
 # S-0107 kluster_teardown of a story sent back from review answers a stale checks job and never runs, so its agent cannot get a fresh namespace
 

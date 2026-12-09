@@ -6,7 +6,7 @@ title: "tower's slow-request-log spec fails under host load: a /fast request cro
 status: backlog
 owner: bytepunx
 created: 2026-12-07T22:30:07Z
-updated: 2026-12-09T05:17:40Z
+updated: 2026-12-09T19:27:57Z
 transitions: []
 tags: [tower, tests]
 topics: [testing]
@@ -57,10 +57,10 @@ cost_of_delay:
   at: 2026-12-09T00:15:48Z
 forecast:
   duration: 20m
-  delivery: 2026-12-09T07:58:00Z
-  basis: "Its own forecast of 20m; 3rd in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0102 and S-0103."
+  delivery: 2026-12-09T23:37:00Z
+  basis: "Its own forecast of 20m; 3rd in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0103 and S-0102."
   by: flai
-  at: 2026-12-09T03:49:07Z
+  at: 2026-12-09T19:27:57Z
 finalized:
   by: bytepunx
   at: 2026-12-09T05:17:40Z

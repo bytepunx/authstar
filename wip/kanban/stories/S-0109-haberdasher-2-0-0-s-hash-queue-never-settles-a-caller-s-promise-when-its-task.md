@@ -6,7 +6,7 @@ title: haberdasher 2.0.0's hash queue never settles a caller's promise when its 
 status: backlog
 owner: bytepunx
 created: 2026-12-08T05:38:50Z
-updated: 2026-12-09T05:17:52Z
+updated: 2026-12-09T19:27:57Z
 transitions: []
 tags: [keep, tower, herald]
 topics: [node, dependencies]
@@ -51,10 +51,10 @@ cost_of_delay:
   at: 2026-12-09T00:17:29Z
 forecast:
   duration: 1h
-  delivery: 2026-12-09T16:20:00Z
-  basis: "Its own forecast of 1h; 7th in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0102, S-0103, S-0104, S-0105, S-0107 and S-0108."
+  delivery: 2026-12-10T07:58:00Z
+  basis: "Its own forecast of 1h; 7th in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0103, S-0102, S-0104, S-0105, S-0107 and S-0108."
   by: flai
-  at: 2026-12-09T03:49:07Z
+  at: 2026-12-09T19:27:57Z
 finalized:
   by: bytepunx
   at: 2026-12-09T05:17:52Z
