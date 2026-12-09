@@ -3,8 +3,8 @@ id: I-0093
 title: The golden path fails on Postgres read timeouts in tower and keep while several story namespaces deploy and run checks at once
 class: impression
 status: closed
-count: 3
-cost: 30m
+count: 4
+cost: 28m
 first_reported: 2026-12-08T23:37:38Z
 last_reported: 2026-12-09T09:44:41Z
 updated: 2026-12-09T15:43:22Z
@@ -26,6 +26,10 @@ First recorded on story/S-0092 as I-0088 at 2026-12-08T00:01:45Z; S-0092 was can
 - tower's role definition answered 500 "Cannot read properties of null (reading 'state')".
 
 Four stories were in progress with namespaces at the time, deploying and running checks against the cluster's one shared Postgres. Golden-path runs that hour failed with varied counts: S-0093 5 and 1, S-0097 4 and 5, S-0092 3 and 11. S-0097 passed at 23:51Z, and S-0092 passed at 23:06Z. The story agent's ServiceAccount cannot list pods at cluster scope, so the shared Postgres's load could not be read from here. This is unmeasured; possibly related to I-0079. S-0092 changes no service code.
+
+### 2026-12-09T01:05:44Z
+Story: S-0099.
+S-0099's fresh namespace s-0099 at bb79ca7, first golden-path run: step 4's keep billing webhook answered 500, "Failed to get instance 'acme:evt_scenario' of 'stripeEvent' from store with Error: Connection terminated due to connection timeout". Every other check passed (34/35), including keep's signet-coordinated restart. S-0099 changes no keep database code; S-0100 and S-0106 namespaces were deploying and checking at the same time.
 
 ### 2026-12-09T01:28:35Z
 Story: S-0106.
