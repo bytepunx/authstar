@@ -3,8 +3,8 @@ id: I-0093
 title: The golden path fails on Postgres read timeouts in tower and keep while several story namespaces deploy and run checks at once
 class: impression
 status: closed
-count: 4
-cost: 28m
+count: 5
+cost: 26m
 first_reported: 2026-12-08T23:37:38Z
 last_reported: 2026-12-09T09:44:41Z
 updated: 2026-12-09T15:43:22Z
@@ -34,6 +34,10 @@ S-0099's fresh namespace s-0099 at bb79ca7, first golden-path run: step 4's keep
 ### 2026-12-09T01:28:35Z
 Story: S-0106.
 S-0106's checks at eec0509 (2026-12-09T01:24Z, log .flai-cache/checks/S-0106-20261209T012407Z.log) failed golden-path login step 6. No other authstar namespace was deploying or checking then, but the host was running long close-outs of other projects. Tower, restarted at 01:24:28, took POST /identities/resolve at 01:24:35 and answered 500 at 01:24:39: consequent's account fetch failed with pg's "timeout exceeded when trying to connect" (tower's 2 s connect bound). Portcullis's widened 15 s budget did not come into play. The golden path's new Postgres snapshot (kubectl exec + psql) then got no answer for its whole 30 s bound (01:24:42-01:25:12). Step 3's psql answered at 01:25:13. Herald's step 5 passed with the 90 s boot deadline. So Postgres took no connection for 30 s or more: a stall no service bound on the branch can ride out.
+
+### 2026-12-09T01:44:50Z
+Story: S-0099.
+S-0099's review deploy of a fresh s-0099 at f3464f9 (checks log .flai-cache/checks/S-0099-20261209T014217Z.log): 34 passed, 1 failed. Keep's first request after boot, the step-4 Stripe webhook, logged "slow request" at 2 s and then 500 "Query read timeout" at 4.8 s, from pg in isProcessed (routes/webhooks.js); every later keep request, including the same webhook after keep's signet restart, took under 0.5 s. This is the second time in S-0099's fresh namespaces (after bb79ca7) that keep's first Postgres query timed out; the runs at ac34200, 2c1626d and dc4f921 passed that step. S-0100's and S-0106's namespaces were live on the same Postgres.
 
 ### 2026-12-09T09:44:41Z
 Story: S-0113.
