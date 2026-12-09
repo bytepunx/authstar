@@ -1,11 +1,12 @@
 import pino, { type Logger } from 'pino'
-import { dialWorkload, waitForRestart, type WorkloadConnection } from '@bytepunx/signet-client'
+import { dialWorkload } from '@bytepunx/signet-client'
 import buildApp from './lib/build-app.js'
 import buildConsumer from './consumer/build-consumer.js'
 import RealClickHouseClient from './lib/clickhouse-client.js'
 import { loadEnvConfig, type ChronicleConfig } from './lib/config.js'
 import { restartForBundleChange } from './lib/restart-on-bundle-change.js'
 import { decodeBundleSecrets, resolveConfigFromBundle } from './lib/signet-bundle-config.js'
+import { waitForRestartDialingPerStream, type SignetDial } from './lib/signet-restart-client.js'
 import { towerFetchFor } from './lib/tower-tls.js'
 
 // Production entrypoint. ADR 0102 / Story 003: unlike keep/herald/tower
@@ -17,9 +18,9 @@ import { towerFetchFor } from './lib/tower-tls.js'
 // point already consumed before this story.
 //
 // The signet dial/bundle-fetch/restart-lock sequence itself follows the
-// same `dialWorkload`/`getServiceBundle`/`waitForRestart` pattern
-// established by keep's and herald's own `src/server.ts` (see those files'
-// header comments for the fuller rationale) -- only reached when
+// same `dialWorkload`/`getServiceBundle`/restart-wait pattern established
+// by keep's and herald's own `src/server.ts` (see those files' header
+// comments for the fuller rationale) -- only reached when
 // Signet-Configured Mode applies. This file has no test coverage of its
 // own, consistent with how TESTING.md scopes every other authstar
 // service's entrypoint the same way; the fail-loud bundle resolution logic
@@ -34,7 +35,8 @@ function requireEnv(name: string): string {
 }
 
 interface SignetHandle {
-  workload: WorkloadConnection
+  /** Dials signet afresh, with a current SVID, for each restart-wait stream (S-0099). */
+  dial: SignetDial
   namespace: string
   service: string
   configVersion: number
@@ -71,25 +73,24 @@ async function loadConfig(logger: Logger): Promise<LoadedConfig> {
         else resolve(resp)
       })
     })
-  } catch (err) {
+  } finally {
+    // The startup dial's SVID is not renewed, so nothing holds it past the
+    // startup fetch: the restart wait dials for each stream (S-0099).
     workload.close()
-    throw err
   }
 
   const bundle = bundleResponse.bundle ?? {}
   const secrets = decodeBundleSecrets(bundle)
-
-  let config: ChronicleConfig
-  try {
-    config = resolveConfigFromBundle(bundle, secrets)
-  } catch (err) {
-    workload.close()
-    throw err
-  }
+  const config = resolveConfigFromBundle(bundle, secrets)
 
   return {
     config,
-    signet: { workload, namespace, service, configVersion: bundleResponse.configVersion },
+    signet: {
+      dial: () => dialWorkload({ address: signetAddr, trustDomain }),
+      namespace,
+      service,
+      configVersion: bundleResponse.configVersion,
+    },
   }
 }
 
@@ -154,7 +155,6 @@ async function main(): Promise<void> {
     if (restarting) return
     logger.info({ signal }, 'chronicle shutting down')
     await closeOnce()
-    signet?.workload.close()
     process.exit(0)
   }
   process.on('SIGTERM', () => void shutdown('SIGTERM'))
@@ -168,7 +168,7 @@ async function main(): Promise<void> {
   // (I-0062, ADR-0121). A SIGTERM that lands during it is left to the
   // supervisor, which has already passed it on and exits once this does.
   if (signet) {
-    waitForRestart(signet.workload.client, signet.namespace, signet.service, 30, 10_000)
+    waitForRestartDialingPerStream(signet.dial, signet.namespace, signet.service, 30, 10_000)
       .then(async (lock) => {
         restarting = true
         logger.info('signet bundle changed -- acquired restart lock, shutting down for the restart supervisor to start chronicle again')
@@ -176,7 +176,7 @@ async function main(): Promise<void> {
           close: closeOnce,
           lock,
           log: logger,
-          closeSignet: () => signet.workload.close(),
+          closeSignet: () => lock.close(),
           exit: (code) => process.exit(code),
         })
       })

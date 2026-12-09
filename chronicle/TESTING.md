@@ -100,6 +100,19 @@ still the right default.
   (`src/lib/restart-supervisor.ts`) over fake children: restart exits start the server again
   without ending the container, a crash, a clean exit, and a kill end it with the right code, a
   forwarded signal stops the restarts, and the restart limit counts only restarts in its window.
+- **The SVID of the restart wait** (S-0099): `server.ts` passed the startup `dialWorkload` client
+  to signet-client's `waitForRestart`. signet-client 0.9.0 fetches one SVID per dial and never
+  renews it, and the wait's watch loop re-opens its stream on that same client after every error
+  and swallows the error. Once the startup SVID had expired, every re-open presented it, so a
+  bundle change after the watch connection dropped never restarted chronicle.
+  `spec/behavior/signet-restart-client.spec.ts` (8) shows it with a faked dial whose streams fail
+  once its SVID is marked expired (the TLS refusal itself is inferred from I-0077, not run here).
+  `src/lib/signet-restart-client.ts`'s `waitForRestartDialingPerStream` now dials for each watch
+  stream and for the lock stream, closing each connection when its stream ends; the lock's
+  closes on release, or at once through its `close()`, which `restartForBundleChange`'s
+  `closeSignet` calls after the bounded release so the lock RPC is cancelled (I-0039).
+  `server.ts` closes the startup dial right after the bundle fetch. The spec shows the same
+  change then reaches chronicle, and that each connection is closed.
 
 ## Real bugs this pass found -- worth knowing before touching ClickHouse code here
 
