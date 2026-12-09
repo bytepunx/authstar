@@ -3,12 +3,18 @@ id: T-0415
 type: task
 nature: remediation
 title: chronicle's RabbitMQ integration spec starts the broker through a helper with S-0087's longer startup timeout
-status: backlog
+status: in-progress
 parent: S-0100
 owner: bytepunx
 created: 2026-12-07T01:34:09Z
-updated: 2026-12-07T01:50:02Z
-transitions: []
+updated: 2026-12-09T00:06:07Z
+transitions:
+  - to: ready
+    at: 2026-12-09T00:06:07Z
+    by: agent-S-0100
+  - to: in-progress
+    at: 2026-12-09T00:06:07Z
+    by: agent-S-0100
 stream: S-0100
 tags: [chronicle, testing]
 touches: [chronicle/spec/lib/rabbitmq-broker.ts, chronicle/spec/behavior/rabbitmq-broker.spec.ts, chronicle/spec/integration/rabbitmq.integration.spec.ts, chronicle/TESTING.md]

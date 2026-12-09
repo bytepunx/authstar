@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 105.9703
-accrued_seconds: 12330
-tasks_completed: 80
-last_run: 2026-12-08T23:39:33Z
+accrued_cost: 108.1104
+accrued_seconds: 12509
+tasks_completed: 82
+last_run: 2026-12-09T00:08:52Z
 ---
 
 # Curator activity
@@ -651,3 +651,19 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0031, D-0057, D-0139, D-0151, D-0159, D-0164, D-0165, D-0166, D-0167
 - Seconds: 130
 - Cost: 1.5238 USD, estimated
+
+### 2026-12-09T00:07:12Z
+
+- Summary: I wrote no new entries this run. I merged S-0098 into D-0151 and D-0114, absorbed D-0165 by `design/tech/tech-stack.md`, and `flai digest compact` compacted D-0029, D-0032 and D-0033.
+- Trigger: accepted S-0098
+- Items: D-0029, D-0032, D-0033, D-0114, D-0141, D-0151, D-0152, D-0165
+- Seconds: 97
+- Cost: 1.1429 USD, estimated
+
+### 2026-12-09T00:08:52Z
+
+- Summary: I wrote no new entries and merged S-0094 and TH-0196 into D-0159; nothing was absorbed and `flai digest compact` compacted nothing. The harvest since 2026-12-09T00:07:12Z was empty, so I took S-0094's decisions from the 23:39:33Z harvest: it was accepted before the last run but was left out of it.
+- Trigger: accepted S-0094
+- Items: D-0159
+- Seconds: 82
+- Cost: 0.9972 USD, estimated

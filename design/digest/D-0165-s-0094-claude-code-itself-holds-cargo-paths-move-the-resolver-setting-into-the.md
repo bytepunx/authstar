@@ -6,8 +6,8 @@ sources: [TH-0190, S-0094]
 topics: [tooling, rust, authstar-client, code, all]
 paths: [clients/rust/.cargo/config.toml, scripts/test.sh, scripts/install.sh, scripts/README.md, ".github/workflows/ci.yml", design/tech/tech-stack.md, design/issues/I-0063-a-story-s-agent-cannot-write-or-remove-a-file-under-a-cargo-folder-in-its.md, design/issues/summary.md]
 date: 2026-12-08
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "design/tech/tech-stack.md#authstar-client-rust-client-crate"
 asked_again: []
 cited: []
 ---

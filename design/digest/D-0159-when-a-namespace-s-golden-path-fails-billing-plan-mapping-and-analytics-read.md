@@ -2,7 +2,7 @@
 id: D-0159
 title: "When a namespace's golden path fails billing, plan mapping, and analytics:read with 'admin grants: made 0 grant(s)' on a run after one that reached step 6b, the cause is I-0083, outside the story: tear the namespace down and deploy fresh, not rerun in place"
 kind: cause
-sources: [TH-0182, S-0092, TH-0184, S-0097, TH-0185, S-0093, S-0096]
+sources: [TH-0182, S-0092, TH-0184, S-0097, TH-0185, S-0093, S-0096, TH-0196, S-0094]
 topics: [kluster, integration, portcullis, tower, testing, all]
 paths: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib-admin-grants.sh]
 date: 2026-12-08
@@ -20,7 +20,7 @@ It is not I-0076. Another agent suggested I-0076 on TH-0182, and S-0092's agent 
 
 S-0097 met it the same day, on TH-0184. Its in-place rerun "failed in a different way ... billing-section 403, plan mapping 403, upgrade plan, choose-plan 400, and analytics:read 403, and the run logged \"admin grants: made 0 grant(s)\". That is I-0083." Its narrative's Decisions: "Tore s-0097 down and deployed it fresh, as S-0092 did on TH-0182." The fresh deploy's checks passed 35/0.
 
-So when a story's checks fail this way on a namespace that already ran the golden path, the story's code is not the cause. Ask flai serve for a teardown and then a deploy (`kluster_teardown`, `kluster_deploy`), not a redeploy in place, and say so on the checks thread. A first run on a fresh namespace passes. I-0083 was recorded on S-0092's branch, `design/issues/I-0083-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md`, and was not yet on main when this entry was written.
+So when a story's checks fail this way on a namespace that already ran the golden path, the story's code is not the cause. Ask flai serve for a teardown and then a deploy (`kluster_teardown`, `kluster_deploy`), not a redeploy in place, and say so on the checks thread. A first run on a fresh namespace usually passes; S-0094 below met the same shape once on a first run, and a fresh deploy cleared that too. I-0083 was recorded on S-0092's branch, `design/issues/I-0083-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md`, and was not yet on main when this entry was written.
 
 S-0093 met it a third time, on TH-0185: "the failed checks at b2dbcbe match I-0083 ... Fix chosen: tear down and deploy fresh, as S-0092 did; the branch stays unchanged." Its agent could not get the teardown itself (I-0086, D-0162), so the operator ran it. Two things its narrative's Decisions add:
 
@@ -29,4 +29,9 @@ S-0093 met it a third time, on TH-0185: "the failed checks at b2dbcbe match I-00
 
 S-0096 met it a fourth time, on its namespace `s-0096`. Its narrative's Decisions: "Cited D-0159: the third golden-path run on s-0096 failed on I-0083 (outside the story), so I tore the namespace down and deployed fresh instead of rerunning in place." The fresh deploy's checks then passed, after one rerun for a DNS failure that was not I-0083 (D-0167).
 
-Source: TH-0182, S-0092, TH-0184, S-0097 (`wip/archive/agents/S-0097.md` § Decisions), I-0083 (on story/S-0092), TH-0185, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0096 (`wip/archive/agents/S-0096.md` § Decisions).
+S-0094 met it a fifth time, on TH-0196, on `s-0094`'s first golden-path run. Its agent: "Step 2: `admin grants: made 0 grant(s)`. Web's billing pages and plan mapping then failed. This is the shape of D-0159/I-0083, here on the namespace's first run." The same run also had keep answer 500 on step 4 with pg's "Query read timeout" and tower fail with "Cannot read properties of null (reading 'state')". S-0094 changed no service, image, or chart, so the namespace ran main's services. A teardown and a fresh deploy passed the checks at the same head. Two more things its narrative's Decisions add:
+
+- Once the head moved, "tore s-0094 down and deployed fresh rather than redeploying in place, because the namespace had already run the golden path once (D-0159, I-0083)."
+- With the checks passed at the head, it committed no issue for the first-run failure: "A commit would move the head off bb5296f1, where both the close-out and the kluster checks passed. Review would then redeploy and rerun the golden path in place, which I-0083 breaks." The failure was left on TH-0196 for the operator to record as an issue if wanted.
+
+Source: TH-0182, S-0092, TH-0184, S-0097 (`wip/archive/agents/S-0097.md` § Decisions), I-0083 (on story/S-0092), TH-0185, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0096 (`wip/archive/agents/S-0096.md` § Decisions), TH-0196, S-0094 (`wip/archive/agents/S-0094.md` § Decisions).

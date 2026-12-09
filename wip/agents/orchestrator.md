@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 332.4962
-accrued_seconds: 19571
-tasks_completed: 1056
-last_run: 2026-12-08T23:59:01Z
+accrued_cost: 333.0081
+accrued_seconds: 19612
+tasks_completed: 1058
+last_run: 2026-12-09T00:06:46Z
 ---
 
 # Orchestrator activity
@@ -7403,6 +7403,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 20
 - Cost: 0.1330 USD, estimated
+
+### 2026-12-09T00:06:30Z
+
+- Summary: Release-due S-0098 and S-0094: took no action. system-flow.yaml has no orchestration block, so publish and every other permission is off; the release stays the operator's. The prime pack's figures, under the default judgement policy: not met, 3 accepted stories not yet released (S-0094, S-0096, S-0098), worth 532.5 USD/week.
+- Items: S-0098, S-0094
+- Seconds: 25
+- Cost: 0.4488 USD, estimated
+
+### 2026-12-09T00:06:46Z
+
+- Summary: I didn't publish anything for S-0098 or S-0094. `system-flow.yaml` has no `orchestration` block, so `publish` and every other orchestrator permission is off.
+- Items: none
+- Seconds: 16
+- Cost: 0.0631 USD, estimated
 
 ## Refusals
 

@@ -9,7 +9,7 @@ date: 2026-12-05
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0100]
 ---
 
 # D-0141 keep's and herald's RabbitMQ testcontainer integration specs can fail once in their setup and pass on a rerun: rerun flai test before suspecting the change (I-0067, S-0087)

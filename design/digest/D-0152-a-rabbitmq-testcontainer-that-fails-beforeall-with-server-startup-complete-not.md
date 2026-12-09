@@ -9,7 +9,7 @@ date: 2026-12-07
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0100]
 ---
 
 # D-0152 A RabbitMQ testcontainer that fails beforeAll with 'Server startup complete not received after 30000ms' crossed @testcontainers/rabbitmq's 30 s startup timeout on a loaded host: herald starts it with 90 s through spec/lib/rabbitmq-broker.ts, and S-0100 gives keep and chronicle the same

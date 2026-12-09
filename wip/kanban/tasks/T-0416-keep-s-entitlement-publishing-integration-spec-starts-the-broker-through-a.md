@@ -3,12 +3,18 @@ id: T-0416
 type: task
 nature: remediation
 title: keep's entitlement-publishing integration spec starts the broker through a helper with S-0087's longer startup timeout
-status: backlog
+status: in-progress
 parent: S-0100
 owner: bytepunx
 created: 2026-12-07T01:34:28Z
-updated: 2026-12-07T01:50:09Z
-transitions: []
+updated: 2026-12-09T00:06:08Z
+transitions:
+  - to: ready
+    at: 2026-12-09T00:06:08Z
+    by: agent-S-0100
+  - to: in-progress
+    at: 2026-12-09T00:06:08Z
+    by: agent-S-0100
 stream: S-0100
 tags: [keep, testing]
 touches: [keep/spec/lib/rabbitmq-broker.ts, keep/spec/behavior/rabbitmq-broker.spec.ts, keep/spec/integration/entitlement-publishing.integration.spec.ts, keep/TESTING.md]
