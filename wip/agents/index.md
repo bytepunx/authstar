@@ -1,6 +1,6 @@
 ---
 title: Active streams
-updated: 2026-12-09T00:06:09Z
+updated: 2026-12-09T00:44:54Z
 ---
 
 # Active streams
@@ -8,13 +8,13 @@ updated: 2026-12-09T00:06:09Z
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
 | [S-0092](S-0092.md) | With two kluster agent namespaces held by other stories, a story cannot deploy before review | cancelled | agent-S-0092 | 2026-12-08T22:07:59Z |
-| [S-0099](S-0099.md) | Each service's signet bundle-read client is dialed once at startup, so restart coordination may fail once its workload SVID expires | in-progress | agent-S-0099 | 2026-12-09T00:00:31Z |
-| [S-0100](S-0100.md) | chronicle's and keep's RabbitMQ integration specs connect at once, as herald's did before S-0087 | in-progress | agent-S-0100 | 2026-12-09T00:06:09Z |
+| [S-0099](S-0099.md) | Each service's signet bundle-read client is dialed once at startup, so restart coordination may fail once its workload SVID expires | in-progress | agent-S-0099 | 2026-12-09T00:34:43Z |
+| [S-0100](S-0100.md) | chronicle's and keep's RabbitMQ integration specs connect at once, as herald's did before S-0087 | in-progress | agent-S-0100 | 2026-12-09T00:42:37Z |
 
 ## Strategic agents
 
 | Agent | Activities | Cost | Seconds | Last run |
 |-------|------------|------|---------|----------|
-| [planner](planner.md) | 78 | 214.5931 USD | 129111 | 2026-12-07T23:11:15Z |
-| [orchestrator](orchestrator.md) | 1056 | 332.4962 USD | 19571 | 2026-12-08T23:59:01Z |
-| [curator](curator.md) | 80 | 105.9703 USD | 12330 | 2026-12-08T23:39:33Z |
+| [planner](planner.md) | 86 | 227.8924 USD | 129454 | 2026-12-09T00:20:15Z |
+| [orchestrator](orchestrator.md) | 1074 | 338.7017 USD | 19983 | 2026-12-09T00:35:12Z |
+| [curator](curator.md) | 82 | 108.1104 USD | 12509 | 2026-12-09T00:08:52Z |
