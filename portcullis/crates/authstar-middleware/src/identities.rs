@@ -12,7 +12,11 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-const RESOLVE_TIMEOUT: Duration = Duration::from_secs(5);
+/// The whole budget portcullis gives one `POST /identities/resolve`, under the 30 s of
+/// `tower_http_client`: 15 s, so a login rides out a Postgres stall in tower of several seconds
+/// (I-0084) rather than answering 500 after 5 s. There is no retry: tower's resolve of a new
+/// identity is a find, then a create, so two at once could make two accounts.
+pub const RESOLVE_TIMEOUT: Duration = Duration::from_secs(15);
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase", tag = "type")]
@@ -58,7 +62,37 @@ pub enum IdentityResolveError {
     Malformed(String),
 }
 
+/// Resolves the login's identity at tower within [`RESOLVE_TIMEOUT`].
 pub async fn resolve_identity(
+    client: &reqwest::Client,
+    tower_base_url: &str,
+    tenant: &str,
+    idp: &str,
+    candidate_hashes: &[String],
+    email: &str,
+    invite_token: Option<&str>,
+) -> Result<IdentityResolution, IdentityResolveError> {
+    resolve_identity_within(
+        RESOLVE_TIMEOUT,
+        client,
+        tower_base_url,
+        tenant,
+        idp,
+        candidate_hashes,
+        email,
+        invite_token,
+    )
+    .await
+}
+
+/// Resolves the login's identity at tower within `budget`, failing with
+/// [`IdentityResolveError::Request`] when tower has not answered by then; a test gives a short
+/// budget so that it need not wait the whole [`RESOLVE_TIMEOUT`].
+// The budget is the one argument past `resolve_identity`'s seven, which are the wire request's
+// own fields and the client; bundling them in a struct for a test seam would hide that.
+#[allow(clippy::too_many_arguments)]
+pub async fn resolve_identity_within(
+    budget: Duration,
     client: &reqwest::Client,
     tower_base_url: &str,
     tenant: &str,
@@ -82,7 +116,7 @@ pub async fn resolve_identity(
     let response = client
         .post(&url)
         .json(&body)
-        .timeout(RESOLVE_TIMEOUT)
+        .timeout(budget)
         .send()
         .await
         .map_err(|e| IdentityResolveError::Request(e.to_string()))?;

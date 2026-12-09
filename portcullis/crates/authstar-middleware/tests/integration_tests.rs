@@ -2836,6 +2836,49 @@ async fn a_failed_identity_resolution_is_a_server_fault_and_emits_nothing() {
     assert!(lookout_events(&lookout, 1).await.is_empty());
 }
 
+// I-0084: tower's resolve finished late while the shared Postgres stalled, and portcullis had
+// already answered the login 500 at its 5 s budget. A resolve that takes 7 s now logs in.
+#[tokio::test]
+async fn a_login_whose_identity_resolution_takes_seven_seconds_still_issues_a_session() {
+    let oidc = start_oidc(token_ok(), userinfo_ok()).await;
+    let tower = start_tower(resolved(false).set_delay(Duration::from_secs(7))).await;
+    let lookout = start_lookout().await;
+    let app = login_app_with_lookout(&oidc.uri(), &tower.uri(), &lookout.uri()).await;
+
+    let response = run_valid_callback(&app).await;
+    assert_eq!(response.status(), StatusCode::FOUND);
+    assert!(!extract_cookie_value(&set_cookie_headers(&response), "jwt").is_empty());
+}
+
+#[tokio::test]
+async fn an_identity_resolution_past_its_budget_fails_once_without_a_retry() {
+    use authstar_middleware::identities::{resolve_identity_within, IdentityResolveError};
+
+    let tower = start_tower(resolved(false).set_delay(Duration::from_secs(2))).await;
+    let started = Instant::now();
+    let result = resolve_identity_within(
+        Duration::from_millis(300),
+        &reqwest::Client::new(),
+        &tower.uri(),
+        "acme",
+        "testidp",
+        &["hash-1".to_string()],
+        "user@example.com",
+        None,
+    )
+    .await;
+
+    assert!(
+        matches!(result, Err(IdentityResolveError::Request(_))),
+        "expected a request error past the budget, got {result:?}"
+    );
+    assert!(started.elapsed() < Duration::from_secs(2), "the budget bounds the call");
+    // No retry: tower's resolve of a new identity is a find, then a create, so a second
+    // request could make a second account. The callback answers any resolve error 500
+    // (a_failed_identity_resolution_is_a_server_fault_and_emits_nothing).
+    assert_eq!(tower.received_requests().await.unwrap().len(), 1);
+}
+
 #[tokio::test]
 async fn the_callback_answers_the_same_with_lookout_down() {
     let oidc = start_oidc(token_ok(), userinfo_ok()).await;

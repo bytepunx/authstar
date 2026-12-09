@@ -167,8 +167,11 @@ What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this 
   `'error'` event when the shared Postgres dropped a connection (I-0046). 2.0.x built its own
   pool, which tower could not reach.
   The pool also sets `keepAlive`, a 2 s connect timeout, and a 4 s query timeout, both under
-  portcullis's 5 s identity-resolution timeout, so a query on a dead connection fails in tower
-  first. A pg-cursor, which consequent-postgres's `getEventStreamFor` opens for each event
+  portcullis's 15 s identity-resolution budget (`RESOLVE_TIMEOUT`,
+  `portcullis/crates/authstar-middleware/src/identities.rs`), so a query on a dead connection
+  fails in tower first. The budget was 5 s until a shared-Postgres stall made tower's resolve
+  finish after portcullis had answered the login 500 (I-0084); portcullis does not retry the
+  resolve, because a new identity's resolve is a find, then a create. A pg-cursor, which consequent-postgres's `getEventStreamFor` opens for each event
   stream, gets its own 25 s bound instead, `PG_STREAM_TIMEOUT_MS` (I-0064, chosen on TH-0147).
   The pool's `Client` is `StreamBoundClient`. Its `query()` sets that bound on a submittable
   that has no `query_timeout` of its own, and pg reads it there before the pool's default.
