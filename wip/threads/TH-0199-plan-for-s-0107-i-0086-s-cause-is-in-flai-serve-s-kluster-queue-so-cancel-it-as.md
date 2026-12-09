@@ -1,0 +1,39 @@
+---
+id: TH-0199
+title: "Plan for S-0107: I-0086's cause is in flai serve's kluster queue, so cancel it as S-0092 was and file I-0086 upstream?"
+anchor:
+  path: wip/kanban/stories/S-0107-kluster-teardown-of-a-story-sent-back-from-review-answers-a-stale-checks-job.md
+  item: S-0107
+status: open
+participants: [planner-S-0107]
+created: 2026-12-09T00:17:07Z
+updated: 2026-12-09T00:17:07Z
+---
+
+# TH-0199 Plan for S-0107: I-0086's cause is in flai serve's kluster queue, so cancel it as S-0092 was and file I-0086 upstream?
+
+On wip/kanban/stories/S-0107-kluster-teardown-of-a-story-sent-back-from-review-answers-a-stale-checks-job.md.
+
+## Entries
+
+### 2026-12-09T00:17:07Z planner-S-0107
+Recommendation: cancel S-0107 and file I-0086 upstream in system-flow, as you did for S-0092 and I-0087 (now system-flow I-0453). Then close I-0086 on main, naming the upstream issue.
+
+Why. The teardown never runs `scripts/kluster-teardown.sh`. flai serve's kluster queue answers the request itself, with `started: false` and the id of S-0093's ended checks job. In system-flow's `flai/internal/kluster/request.go`, `Answer.Started` is false "when a job of the story was waiting or running already". That match is by story, whatever the job's kind. The checks job had ended, but the queue still counted it as live. The fix is in system-flow's queue: match a request only to a live job of the same kind, and drop a checks job's entry when it ends. Nothing in authstar can change what flai serve answers, so criterion 1 cannot be met here. system-flow has no issue for this yet. I searched its `design/issues`.
+
+What I wrote:
+
+- Touches: the I-0086 file and `design/issues/summary.md`, the paths criterion 2 closes. No scripts, because the fault is not on their path.
+- Forecast: 20m, up from flai's 6m, for the close-out and the closing commit.
+- Cost of delay: 37.50 USD a week, from your 15m input.
+- The reasons are under `### Planning` in the story's Notes.
+
+Tasks: none yet, because they depend on your answer.
+
+- If you cancel it, no tasks are needed.
+- If you keep it in authstar, I propose one task. It would close I-0086 with `flai issue close I-0086 --commit`, naming the system-flow issue you file. Its touches would be the two issue paths, with no `after`. That gives one layer. Criterion 1 would then need rewording to "I-0086's cause is recorded upstream". That is a scope change, so I would ask before making it.
+
+Assumptions:
+
+- My start prompt named a thread `asked`, but no such thread exists on S-0107, resolved or open. I planned S-0107 as never planned before.
+- I treat filing the issue in system-flow as yours. It is another repository, and you filed I-0453 there yourself.

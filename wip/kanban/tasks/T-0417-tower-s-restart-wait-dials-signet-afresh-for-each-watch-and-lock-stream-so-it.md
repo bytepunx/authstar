@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 262
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 42
-      output: 251
-      cache_read: 2975211
-      cache_write: 45779
-      cost: 1.185
+      input: 31
+      output: 5952
+      cache_read: 3042928
+      cache_write: 26589
+      cost: 0.9239
 ---
 # T-0417 Tower's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires
 

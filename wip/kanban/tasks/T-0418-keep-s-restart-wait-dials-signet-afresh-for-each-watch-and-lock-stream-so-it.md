@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 150
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 23
-      output: 235
-      cache_read: 1449570
-      cache_write: 15257
-      cost: 0.5746
+      input: 15
+      output: 2886
+      cache_read: 1475465
+      cache_write: 12893
+      cost: 0.448
 ---
 # T-0418 Keep's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires
 

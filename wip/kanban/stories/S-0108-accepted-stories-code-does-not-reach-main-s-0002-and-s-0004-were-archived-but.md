@@ -6,20 +6,56 @@ title: "Accepted stories' code does not reach main: S-0002 and S-0004 were archi
 status: backlog
 owner: bytepunx
 created: 2026-12-08T05:38:50Z
-updated: 2026-12-08T05:38:50Z
+updated: 2026-12-09T00:18:50Z
 transitions: []
 tags: []
+topics: [workflow, testing]
+touches: [scripts/check-accepted-landed.sh, scripts/check-accepted-landed.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, design/issues/I-0004-accepted-stories-code-does-not-reach-main-s-0002-and-s-0004-were-archived-but.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 31
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 33
+          output: 4482
+          cache_read: 1721152
+          cache_write: 24934
+          cost: 0.8252
+    - kind: orchestrator
+      seconds: 14
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 7
+          output: 41
+          cache_read: 281761
+          cache_write: 31635
+          cost: 0.3349
 draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 9m
     by: flai
     at: 2026-12-08T05:38:50Z
+  value: 22.5
+  by: planner-S-0108
+  at: 2026-12-09T00:18:39Z
+forecast:
+  duration: 1h
+  delivery: 2026-12-09T07:09:00Z
+  basis: flai forecast's 29m (192 s per unit over 15 done remediation stories, size 9) raised to 1h for a git check whose test builds six throwaway-repository cases and must pass on the host's branches and in CI's clone
+  by: planner-S-0108
+  at: 2026-12-09T00:18:39Z
 ---
 # S-0108 Accepted stories' code does not reach main: S-0002 and S-0004 were archived but their branches were never merged
 
@@ -32,7 +68,43 @@ This story remediates [I-0004](../../../design/issues/I-0004-accepted-stories-co
 - [ ] I-0004 is closed with `flai issue close I-0004 --reason` saying what fixed it
 
 ## Tasks
+- T-0447 check-accepted-landed.sh fails when a done story's branch holds work main lacks, with a test reproducing I-0004
+- T-0448 The scripts tier runs check-accepted-landed.sh and its test
+- T-0450 Close I-0004 naming flai accept's landing and the new check
 
 ## Notes
 
 Cost of delay inputs set by flai from I-0004. time_lost_per_cycle 9m: 20m per occurrence × 2 occurrences ÷ 4.5 cycles of 168h (first reported 2026-11-06T17:53:19Z, 31.5 days before this story).
+
+### Planning
+
+What the planner found on main on 2026-12-09, with git reads only:
+
+- Both instances are repaired. `5263a886` and `af55c04e` (2026-11-06) merged `story/S-0002` and `story/S-0004` into main; both branches are ancestors of main now.
+- The cause was the acceptance itself. S-0002's acceptance `e34a1c33` has one parent and holds none of the branch's commits: it moved the item and nothing else.
+- Acceptances since land the branch. S-0006's `1a44ac70` and S-0094's `9265dc5b` sit on top of their stories' rebased commits, so `flai accept` now rebases the branch and fast-forwards main to it. `git branch -a --no-merged` lists no done story's local branch; `origin/story/S-0006` is a stale pre-rebase push of a story whose rebased commits are on main.
+
+The proposed remediation, since the fix of the cause lives in flai and not here: a check in this repository that fails when a done story's branch holds work main lacks, with a test that reproduces I-0004's instance, run from `scripts/test.sh` beside `check-integration-tiers.sh`. Then close I-0004 naming both.
+
+Tasks, in three layers: T-0447 (the check and its test), then T-0448 (the `scripts` tier runs them), then T-0450 (close I-0004).
+
+Touches, file by file:
+
+| Touch | Source |
+|-------|--------|
+| `scripts/check-accepted-landed.sh` | layout: a new check beside `check-type-tiers.sh` and `check-integration-tiers.sh` |
+| `scripts/check-accepted-landed.test.sh` | layout: each `check-*.sh` has a `.test.sh` that `test.sh scripts` runs |
+| `scripts/test.sh` | co-change (`flai touches suggest` start path) and layout: it runs the `check-*.sh` scripts and their tests |
+| `scripts/README.md` | co-change and layout: one row per script |
+| `system-flow.yaml` | co-change and layout: the `scripts` tier's `paths` list each check and its test |
+| `design/issues/I-0004-…md` | design: criterion 2 closes it |
+| `design/issues/summary.md` | co-change (7%): `flai issue close` regenerates it |
+
+`flai touches suggest` also listed `integration/README.md`, `docs/contributors/index.md`, `scripts/install.sh`, the kluster scripts, `.github/workflows/ci.yml`, and `Makefile`, from unrelated co-changes of `system-flow.yaml` and `scripts/test.sh`. None is predicted: the check runs through `make test` and CI without a change to either. No folder touch.
+
+No `after`: the story reads no output of an open story.
+
+Figures:
+
+- Forecast: `flai forecast` gave 29m (192 s per unit of size over 15 done remediation stories, size 9). Raised to 1h: the check's test builds six throwaway-repository cases, and the check must pass both on the host's local story branches and in CI's clone, which has none. Delivery moved 31m later to match.
+- Cost of delay: 22.50 USD a week from `flai cod`, flai's inputs from I-0004 (9m per 168h cycle at 150 USD an hour), unchanged. No instance has been recorded since 2026-11-06, so the figure is an upper bound.

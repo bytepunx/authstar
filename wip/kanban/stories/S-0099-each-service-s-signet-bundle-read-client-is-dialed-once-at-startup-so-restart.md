@@ -6,7 +6,7 @@ title: Each service's signet bundle-read client is dialed once at startup, so re
 status: in-progress
 owner: alex
 created: 2026-12-07T01:31:37Z
-updated: 2026-12-09T00:03:28Z
+updated: 2026-12-09T01:53:33Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:45Z
@@ -14,8 +14,23 @@ transitions:
   - to: in-progress
     at: 2026-12-08T23:51:55Z
     by: agent-S-0099
+  - to: review
+    at: 2026-12-09T00:48:19Z
+    by: agent-S-0099
+  - to: in-progress
+    at: 2026-12-09T00:50:01Z
+    by: flai
+  - to: review
+    at: 2026-12-09T01:37:20Z
+    by: agent-S-0099
+  - to: in-progress
+    at: 2026-12-09T01:44:13Z
+    by: flai
+blocked:
+  - from: 2026-12-09T01:53:33Z
+    reason: awaiting the operator on TH-0211
 tags: [tower, keep, herald, chronicle, signet]
-touches: [tower/src/server.ts, tower/src/lib/signet-restart-client.ts, tower/spec/behavior/signet-restart-client.spec.ts, tower/TESTING.md, keep/src/server.ts, keep/src/lib/signet-restart-client.ts, keep/spec/behavior/signet-restart-client.spec.ts, keep/TESTING.md, herald/src/server.ts, herald/src/lib/signet-restart-client.ts, herald/spec/behavior/signet-restart-client.spec.ts, herald/TESTING.md, chronicle/src/server.ts, chronicle/src/lib/signet-restart-client.ts, chronicle/spec/behavior/signet-restart-client.spec.ts, chronicle/TESTING.md, design/system/overview.md]
+touches: [tower/src/server.ts, tower/src/lib/signet-restart-client.ts, tower/spec/behavior/signet-restart-client.spec.ts, tower/TESTING.md, keep/src/server.ts, keep/src/lib/signet-restart-client.ts, keep/spec/behavior/signet-restart-client.spec.ts, keep/TESTING.md, herald/src/server.ts, herald/src/lib/signet-restart-client.ts, herald/spec/behavior/signet-restart-client.spec.ts, herald/TESTING.md, chronicle/src/server.ts, chronicle/src/lib/signet-restart-client.ts, chronicle/spec/behavior/signet-restart-client.spec.ts, chronicle/TESTING.md, design/system/overview.md, design/issues/I-0097-a-kluster-image-build-fails-at-once-with-docker-s-readdirent-cannot-allocate.md, design/issues/summary.md, design/issues/I-0093-the-golden-path-fails-on-postgres-read-timeouts-in-tower-and-keep-while-several.md, design/issues/I-0084-after-their-signet-coordinated-restarts-in-a-fresh-namespace-portcullis-s-call.md, design/issues/I-0098-chronicle-s-rabbitmq-integration-spec-fails-under-host-load-the-broker.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -23,21 +38,21 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 511
-  estimated: true
-  priced_by: estimate
+  seconds: 6783
+  priced_by: harness
   turns:
     - day: 2026-12-08
       work: 23
     - day: 2026-12-09
-      work: 6
+      ceremony: 8
+      work: 136
   models:
     - model: claude-opus-5-5
-      input: 146
-      output: 1168
-      cache_read: 9409466
-      cache_write: 237728
-      cost: 3.7844
+      input: 444
+      output: 84548
+      cache_read: 43222858
+      cache_write: 377681
+      cost: 13.124
   strategic:
     - kind: planner
       seconds: 2
@@ -50,15 +65,15 @@ usage:
           cache_write: 1454
           cost: 0.0557
     - kind: orchestrator
-      seconds: 33
+      seconds: 213
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 23
-          output: 189
-          cache_read: 741879
-          cache_write: 148906
-          cost: 0.9549
+          input: 123
+          output: 950
+          cache_read: 3746836
+          cache_write: 598259
+          cost: 4.6479
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 35m
@@ -127,3 +142,5 @@ Figures:
 
 - Forecast: 50m, delivery 2026-12-07T14:59:00Z. `flai forecast` gave 36m (111 s per unit of size over 12 done improvement stories on claude-opus-5-5, size 19). Raised by 14m because the close-out runs the behavior tiers of four services, and each task writes a failing spec before its fix. The delivery is flai's, 13th in the pull order, moved by the 14m added.
 - Cost of delay: no value yet. S-0099 has no inputs and no epic, so `flai cod` cannot work one out. The inputs are asked for on TH-0173.
+- 2026-12-09T00:50:01Z: moved to in-progress: flai serve's kluster deploy of S-0099 failed at the build-keep step, at commit 1e4993f5c95d
+- 2026-12-09T01:44:13Z: moved to in-progress: flai serve's checks of S-0099 against its kluster namespace ended failed, at the check golden-path, at commit f3464f9cf32a

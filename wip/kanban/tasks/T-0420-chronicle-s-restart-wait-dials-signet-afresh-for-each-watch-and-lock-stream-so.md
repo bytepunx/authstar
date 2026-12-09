@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 155
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 26
-      output: 240
-      cache_read: 1749533
-      cache_write: 27135
-      cost: 0.697
+      input: 18
+      output: 3501
+      cache_read: 1789569
+      cache_write: 15637
+      cost: 0.5434
 ---
 # T-0420 Chronicle's restart wait dials signet afresh for each watch and lock stream, so it reaches signet after the startup SVID expires
 

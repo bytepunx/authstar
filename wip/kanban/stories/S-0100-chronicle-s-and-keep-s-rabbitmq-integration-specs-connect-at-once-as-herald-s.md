@@ -6,7 +6,7 @@ title: chronicle's and keep's RabbitMQ integration specs connect at once, as her
 status: in-progress
 owner: alex
 created: 2026-12-07T01:31:37Z
-updated: 2026-12-09T00:05:36Z
+updated: 2026-12-09T01:08:45Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:47Z
@@ -14,9 +14,19 @@ transitions:
   - to: in-progress
     at: 2026-12-09T00:05:36Z
     by: agent-S-0100
+  - to: review
+    at: 2026-12-09T00:24:07Z
+    by: agent-S-0100
+  - to: in-progress
+    at: 2026-12-09T00:32:58Z
+    by: flai
+blocked:
+  - from: 2026-12-09T00:58:14Z
+    until: 2026-12-09T01:08:45Z
+    reason: awaiting the operator on TH-0207
 tags: [chronicle, keep]
 topics: [testing, integration, chronicle, keep]
-touches: [chronicle/spec/lib/rabbitmq-broker.ts, chronicle/spec/behavior/rabbitmq-broker.spec.ts, chronicle/spec/integration/rabbitmq.integration.spec.ts, chronicle/TESTING.md, keep/spec/lib/rabbitmq-broker.ts, keep/spec/behavior/rabbitmq-broker.spec.ts, keep/spec/integration/entitlement-publishing.integration.spec.ts, keep/TESTING.md]
+touches: [chronicle/spec/lib/rabbitmq-broker.ts, chronicle/spec/behavior/rabbitmq-broker.spec.ts, chronicle/spec/integration/rabbitmq.integration.spec.ts, chronicle/TESTING.md, keep/spec/lib/rabbitmq-broker.ts, keep/spec/behavior/rabbitmq-broker.spec.ts, keep/spec/integration/entitlement-publishing.integration.spec.ts, keep/TESTING.md, design/issues/I-0095-keep-s-boot-warm-pg-loss-integration-spec-fails-under-host-load-boot-takes-more.md, design/issues/summary.md, design/issues/I-0096-keep-s-slow-request-log-spec-failed-under-host-load-again-after-s-0086-s-fix-i.md, design/issues/I-0093-the-golden-path-fails-on-postgres-read-timeouts-in-tower-and-keep-while-several.md, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md]
 after: [S-0087]
 agent:
   harness: claude-code
@@ -24,9 +34,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 2635
+  priced_by: harness
+  turns:
+    - day: 2026-12-09
+      ceremony: 2
+      work: 108
+  models:
+    - model: claude-opus-5-5
+      input: 332
+      output: 47134
+      cache_read: 25827812
+      cache_write: 250689
+      cost: 7.979
   strategic:
     - kind: planner
       seconds: 4107
@@ -39,15 +60,15 @@ usage:
           cache_write: 266110
           cost: 24.5028
     - kind: orchestrator
-      seconds: 56
+      seconds: 117
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 39
-          output: 247
-          cache_read: 1217729
-          cache_write: 207362
-          cost: 1.5287
+          input: 76
+          output: 489
+          cache_read: 2212836
+          cache_write: 380830
+          cost: 2.7778
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2m
@@ -73,8 +94,8 @@ finalized:
 S-0087 makes herald's RabbitMQ integration spec wait until the broker accepts a handshake before it uses the broker (I-0067). chronicle's and keep's RabbitMQ specs use the same connect-at-once pattern (TH-0152), so they can fail the same way. Apply the cause S-0087 confirms and the fix it builds to both.
 
 ## Acceptance criteria
-- [ ] chronicle's and keep's RabbitMQ integration specs wait as herald's does after S-0087, with the reproduction S-0087 used where it fits
-- [ ] the chronicle and keep tiers pass
+- [x] chronicle's and keep's RabbitMQ integration specs wait as herald's does after S-0087, with the reproduction S-0087 used where it fits
+- [x] the chronicle and keep tiers pass
 
 ## Tasks
 - T-0415 chronicle's RabbitMQ integration spec starts the broker through a helper with S-0087's longer startup timeout
@@ -123,3 +144,4 @@ Figures:
 
 - Forecast: `flai forecast` gave 23m, from 111 s × size 12, when the story had 10 touches. It now has 8. I raised the duration to 1h30m. Each task adapts S-0087's helper and its behavior spec, then runs its integration tier at least 5 times in a row, some under load. With fix runs, that is at least 10 runs at about 1 min each. The story needs no reproduction runs, because S-0087 did them. flai sets the delivery from the duration and the story's place in the pull order.
 - Cost of delay: S-0100 has no inputs and no epic, so `flai cod` cannot compute a value. I asked the operator on TH-0172, recommending `time_lost_per_cycle` 2m, the figure I-0067 gave herald's spec.
+- 2026-12-09T00:32:58Z: moved to in-progress: flai serve's checks of S-0100 against its kluster namespace ended failed, at the check golden-path, at commit a9785a3f2312

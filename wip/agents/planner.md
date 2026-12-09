@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 214.5931
-accrued_seconds: 129111
-tasks_completed: 78
-last_run: 2026-12-07T23:11:15Z
+accrued_cost: 227.8924
+accrued_seconds: 129454
+tasks_completed: 86
+last_run: 2026-12-09T00:20:15Z
 ---
 
 # Planner activity
@@ -634,3 +634,67 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0102
 - Seconds: 3186
 - Cost: 5.8322 USD, estimated
+
+### 2026-12-09T00:16:17Z
+
+- Summary: I planned S-0104 for the first time, created tasks T-0436 and T-0437 with T-0437 after T-0436, and set its touches, 20m forecast and 12.50 USD/week cost of delay; plan thread is TH-0198 — no thread "asked" existed, and S-0097 (commit 93784043) already put the I-0081 fix on main, so the plan confirms it under load and closes I-0081.
+- Trigger: asked
+- Items: S-0104, T-0436, T-0437
+- Seconds: 105
+- Cost: 4.0600 USD, estimated
+
+### 2026-12-09T00:17:26Z
+
+- Summary: S-0105 planned for the first time (the "asked" thread did not exist): set its tags, topics, 10 file touches, a 2h forecast (adjusted from 6m) and a 50 USD/week cost of delay; created tasks T-0440 (keep) and T-0442 (web) as layer 1 and T-0444 (operators guide, close I-0085) as layer 2; revisited no tasks; plan thread TH-0201.
+- Trigger: asked
+- Items: S-0105, T-0440, T-0442, T-0444
+- Seconds: 69
+- Cost: 3.7306 USD, estimated
+
+### 2026-12-09T00:17:37Z
+
+- Summary: I re-planned S-0107 and asked the operator on TH-0199 whether to cancel it; I created and revisited no tasks while that answer is pending. The cause of I-0086 is in flai serve's kluster job queue in the system-flow repo, not in authstar. On S-0107 I wrote touches (the I-0086 file and `design/issues/summary.md`), a 20m forecast, a cost of delay of 37.50 USD/week, and a `### Planning` section. My recommendation on TH-0199 is to cancel S-0107 and file I-0086 in system-flow, as was done for S-0092. The thread named `asked` in my start prompt does not exist, so I planned S-0107 as if it had never been planned.
+- Trigger: asked
+- Items: S-0107
+- Seconds: 11
+- Cost: 0.5136 USD, estimated
+
+### 2026-12-09T00:18:06Z
+
+- Summary: I've planned S-0110 except its cost of delay, which waits on your answer in TH-0200. I'm ending this run as the other planners do, and flai serve starts me again when you answer.
+- Trigger: asked
+- Items: S-0110, T-0438, T-0439
+- Seconds: 29
+- Cost: 1.1678 USD, estimated
+
+### 2026-12-09T00:18:20Z
+
+- Summary: Planned S-0111 from scratch, since no thread named "asked" and no earlier plan existed: created tasks T-0441, T-0443, T-0445 and T-0446 in four layers (upstream consequent-postgres 2.1.1 patch, bump in keep, tower and herald, keep spec reproduction, tech-stack and I-0089 close), set 11 file touches, tags and topics, a 1h forecast and a 25 USD/week cost of delay with a Planning note, and summarised the plan on TH-0202; no tasks revisited.
+- Trigger: asked
+- Items: S-0111, T-0441, T-0443, T-0445, T-0446
+- Seconds: 14
+- Cost: 0.7155 USD, estimated
+
+### 2026-12-09T00:18:34Z
+
+- Summary: I planned S-0109 and created four tasks: T-0449, T-0451, T-0452 and T-0453. It is still waiting on your answer on TH-0204, which only you can give.
+- Trigger: asked
+- Items: S-0109, T-0449, T-0451, T-0452, T-0453
+- Seconds: 14
+- Cost: 0.5399 USD, estimated
+
+### 2026-12-09T00:19:05Z
+
+- Summary: Planned S-0108 for the first time (no `asked` thread and no earlier plan existed): created T-0447 (`scripts/check-accepted-landed.sh` and a test reproducing I-0004), T-0448 (the `scripts` tier runs both, after T-0447) and T-0450 (close I-0004, after T-0448), revisited no tasks, set seven file touches, a 1h forecast (flai said 29m) and a 22.50 USD/week cost of delay, and opened plan thread TH-0205.
+- Trigger: asked
+- Items: S-0108, T-0447, T-0448, T-0450
+- Seconds: 31
+- Cost: 0.8252 USD, estimated
+
+### 2026-12-09T00:20:15Z
+
+- Summary: S-0106 planned from scratch (the prompt's "asked" thread did not exist): set its tags, topics, 13 file touches, a 1h forecast and 75 USD/week cost of delay, created tasks T-0454, T-0455 (layer 1), T-0456 (layer 2) and T-0457 (layer 3), revised no tasks since it had none, and opened plan thread TH-0206 for the operator to confirm the direction.
+- Trigger: asked
+- Items: S-0106, T-0454, T-0455, T-0456, T-0457
+- Seconds: 70
+- Cost: 1.7467 USD, estimated

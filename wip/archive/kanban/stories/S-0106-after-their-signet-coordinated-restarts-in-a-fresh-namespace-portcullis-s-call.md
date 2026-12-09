@@ -3,23 +3,53 @@ id: S-0106
 type: story
 nature: remediation
 title: After their signet-coordinated restarts in a fresh namespace, portcullis's call to tower's /identities/resolve fails and herald's boot cannot reach Postgres, failing the golden path's login and herald steps
-status: backlog
+status: done
 owner: bytepunx
 created: 2026-12-08T05:30:03Z
-updated: 2026-12-09T00:44:54Z
-transitions: []
+updated: 2026-12-09T03:49:06Z
+transitions:
+  - to: ready
+    at: 2026-12-09T00:44:56Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-12-09T00:48:25Z
+    by: agent-S-0106
+  - to: review
+    at: 2026-12-09T01:11:52Z
+    by: agent-S-0106
+  - to: in-progress
+    at: 2026-12-09T01:26:04Z
+    by: flai
+  - to: review
+    at: 2026-12-09T01:40:34Z
+    by: agent-S-0106
+  - to: done
+    at: 2026-12-09T03:49:06Z
+    by: bytepunx
 tags: [herald, portcullis, chart, integration]
 topics: [kluster, integration, testing]
-touches: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, integration/README.md, herald/src/lib/boot-consequent.ts, herald/spec/behavior/boot-consequent.spec.ts, herald/TESTING.md, chart/templates/herald/deployment.yaml, portcullis/crates/authstar-middleware/src/identities.rs, portcullis/crates/authstar-middleware/tests/integration_tests.rs, portcullis/TESTING.md, design/tech/tech-stack.md, design/issues/I-0084-after-their-signet-coordinated-restarts-in-a-fresh-namespace-portcullis-s-call.md, design/issues/summary.md]
+touches: [integration/scripts/lib.sh, integration/scripts/scenario-golden-path.sh, integration/README.md, herald/src/lib/boot-consequent.ts, herald/spec/behavior/boot-consequent.spec.ts, herald/TESTING.md, chart/templates/herald/deployment.yaml, portcullis/crates/authstar-middleware/src/identities.rs, portcullis/crates/authstar-middleware/tests/integration_tests.rs, portcullis/TESTING.md, design/tech/tech-stack.md, design/issues/I-0084-after-their-signet-coordinated-restarts-in-a-fresh-namespace-portcullis-s-call.md, design/issues/summary.md, chart/tests/baseline.yaml, design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, design/issues/I-0093-the-golden-path-fails-on-postgres-read-timeouts-in-tower-and-keep-while-several.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 2288
+  priced_by: harness
+  turns:
+    - day: 2026-12-09
+      ceremony: 1
+      hand_edits: 3
+      work: 75
+  models:
+    - model: claude-opus-5-5
+      input: 300
+      output: 70726
+      cache_read: 23572157
+      cache_write: 324553
+      cost: 8.3881
   strategic:
     - kind: planner
       seconds: 70
@@ -32,15 +62,15 @@ usage:
           cache_write: 53942
           cost: 1.7467
     - kind: orchestrator
-      seconds: 33
+      seconds: 125
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 19
-          output: 131
-          cache_read: 638671
-          cache_write: 104181
-          cost: 0.7935
+          input: 69
+          output: 506
+          cache_read: 2124274
+          cache_write: 355801
+          cost: 2.6505
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -66,14 +96,15 @@ finalized:
 This story remediates [I-0084](../../../design/issues/I-0084-after-their-signet-coordinated-restarts-in-a-fresh-namespace-portcullis-s-call.md), "After their signet-coordinated restarts in a fresh namespace, portcullis's call to tower's /identities/resolve fails and herald's boot cannot reach Postgres, failing the golden path's login and herald steps". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0084 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0084 is closed with `flai issue close I-0084 --reason` saying what fixed it
+- [x] The cause I-0084 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0084 is closed with `flai issue close I-0084 --reason` saying what fixed it
 
 ## Tasks
 - T-0454 The golden path prints the failing service's previous log and a Postgres snapshot when a restart wait or the login fails
 - T-0455 Herald's boot retries within a 90 s deadline in one container, and herald has a startup probe like tower's
 - T-0456 Portcullis gives tower's identity resolution 15 s instead of 5 s, so a login survives a short Postgres stall in tower
 - T-0457 The golden path passes in the story's kluster namespace, and I-0084 is closed with what fixed it
+- T-0458 A Postgres snapshot that times out says it got no answer within its bound
 
 ## Notes
 
@@ -105,3 +136,9 @@ Figures:
 
 - Forecast 1h, raised from flai's 33m: S-0081, the herald half alone, took 1956 s of agent time; this story spans three components and ends with a kluster deploy and a golden-path checks run.
 - Cost of delay 75 USD a week stands as `flai cod` works it from the inputs: 30m lost per 168h cycle at 150 USD an hour. I-0093's instances share the cause but are not counted here.
+
+### Verification
+
+- Criterion 1: `herald/spec/behavior/boot-consequent.spec.ts` boots through a 60 s store outage and fails on the old 5-attempt retry. `a_login_whose_identity_resolution_takes_seven_seconds_still_issues_a_session` in portcullis's integration tests gets a session from a 7 s resolve and fails on the old 5 s budget. `kluster_deploy` was refused at 2026-12-09T01:04Z, while S-0099 and S-0100 held both agent namespaces (I-0049), so the first golden-path run was the review's. It failed the login at eec0509 on a shared-Postgres stall of 30 s or more, outside the story (TH-0210, I-0093). The checks at dc7ed6f passed (2026-12-09T01:33Z to 01:36Z): the login issued a session, and herald was Ready 19 s after its step-5 restart.
+- Criterion 2: I-0084 is closed with the three changes and their specs.
+- 2026-12-09T01:26:04Z: moved to in-progress: flai serve's checks of S-0106 against its kluster namespace ended failed, at the check golden-path, at commit eec05091abe8

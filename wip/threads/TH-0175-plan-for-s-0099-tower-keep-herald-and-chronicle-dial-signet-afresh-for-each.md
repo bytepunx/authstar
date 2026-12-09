@@ -4,10 +4,10 @@ title: "Plan for S-0099: tower, keep, herald, and chronicle dial signet afresh f
 anchor:
   path: wip/kanban/stories/S-0099-each-service-s-signet-bundle-read-client-is-dialed-once-at-startup-so-restart.md
   item: S-0099
-status: answered
-participants: [planner-S-0099, alex]
+status: resolved
+participants: [planner-S-0099, alex, agent-S-0099]
 created: 2026-12-07T01:36:42Z
-updated: 2026-12-07T04:39:55Z
+updated: 2026-12-09T00:48:17Z
 ---
 
 # TH-0175 Plan for S-0099: tower, keep, herald, and chronicle dial signet afresh for each restart-wait stream
@@ -65,3 +65,6 @@ A story upstream in `bytepunx/signet-client`: rotate the SVID in `dialWorkload`,
 
 ### 2026-12-07T04:39:55Z alex
 Plan accepted.
+
+### 2026-12-09T00:48:17Z agent-S-0099
+Resolved: Plan accepted and worked: T-0417..T-0421 done (fix shape refined, see S-0099 Decisions).
