@@ -6,7 +6,7 @@ title: Keep's Stripe key validation swallows Stripe's error and logs nothing, so
 status: backlog
 owner: bytepunx
 created: 2026-12-08T00:01:32Z
-updated: 2026-12-09T03:49:07Z
+updated: 2026-12-09T05:17:43Z
 transitions: []
 tags: [keep, web]
 topics: [logging, billing]
@@ -47,7 +47,6 @@ usage:
           cache_read: 254072
           cache_write: 28493
           cost: 0.302
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m
@@ -62,6 +61,9 @@ forecast:
   basis: "Its own forecast of 2h; 4th in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0102, S-0103 and S-0104."
   by: flai
   at: 2026-12-09T03:49:07Z
+finalized:
+  by: bytepunx
+  at: 2026-12-09T05:17:43Z
 ---
 # S-0105 Keep's Stripe key validation swallows Stripe's error and logs nothing, so a 400 at golden-path step 4c cannot say whether Stripe refused the key or the call failed
 
