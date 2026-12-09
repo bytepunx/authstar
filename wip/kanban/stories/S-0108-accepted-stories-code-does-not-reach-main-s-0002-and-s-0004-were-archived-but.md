@@ -6,7 +6,7 @@ title: "Accepted stories' code does not reach main: S-0002 and S-0004 were archi
 status: backlog
 owner: bytepunx
 created: 2026-12-08T05:38:50Z
-updated: 2026-12-09T03:49:07Z
+updated: 2026-12-09T05:17:49Z
 transitions: []
 tags: []
 topics: [workflow, testing]
@@ -41,7 +41,6 @@ usage:
           cache_read: 281761
           cache_write: 31635
           cost: 0.3349
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 9m
@@ -56,6 +55,9 @@ forecast:
   basis: "Its own forecast of 1h; 6th in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0102, S-0103, S-0104, S-0105 and S-0107."
   by: flai
   at: 2026-12-09T03:49:07Z
+finalized:
+  by: bytepunx
+  at: 2026-12-09T05:17:49Z
 ---
 # S-0108 Accepted stories' code does not reach main: S-0002 and S-0004 were archived but their branches were never merged
 
