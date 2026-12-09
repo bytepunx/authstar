@@ -3,11 +3,11 @@ id: I-0093
 title: The golden path fails on Postgres read timeouts in tower and keep while several story namespaces deploy and run checks at once
 class: impression
 status: open
-count: 2
-cost: 25m
+count: 3
+cost: 30m
 first_reported: 2026-12-08T23:37:38Z
-last_reported: 2026-12-09T01:28:35Z
-updated: 2026-12-09T05:19:52Z
+last_reported: 2026-12-09T09:44:41Z
+updated: 2026-12-09T09:44:41Z
 ---
 
 # I-0093 The golden path fails on Postgres read timeouts in tower and keep while several story namespaces deploy and run checks at once
@@ -30,6 +30,21 @@ Four stories were in progress with namespaces at the time, deploying and running
 ### 2026-12-09T01:28:35Z
 Story: S-0106.
 S-0106's checks at eec0509 (2026-12-09T01:24Z, log .flai-cache/checks/S-0106-20261209T012407Z.log) failed golden-path login step 6. No other authstar namespace was deploying or checking then, but the host was running long close-outs of other projects. Tower, restarted at 01:24:28, took POST /identities/resolve at 01:24:35 and answered 500 at 01:24:39: consequent's account fetch failed with pg's "timeout exceeded when trying to connect" (tower's 2 s connect bound). Portcullis's widened 15 s budget did not come into play. The golden path's new Postgres snapshot (kubectl exec + psql) then got no answer for its whole 30 s bound (01:24:42-01:25:12). Step 3's psql answered at 01:25:13. Herald's step 5 passed with the 90 s boot deadline. So Postgres took no connection for 30 s or more: a stall no service bound on the branch can ride out.
+
+### 2026-12-09T09:44:41Z
+Story: S-0113.
+Cause measured (S-0113, T-0460): the shared Postgres runs starved of CPU. kluster's Postgres addon (kluster-lib/addon/postgres.go) installs bitnami/postgresql 18.8.13 (~/.config/kluster/chart-versions.yaml) with no resources, so the chart's default `primary.resourcesPreset: nano` applies: requests 100m CPU and 128Mi, limits 150m CPU and 192Mi. max_connections is the stock 100. A local probe ran postgres:18.7 under those limits with pgbench from an unlimited client for 30 s each (bin/S-0113/pg-probe.sh, not committed):
+
+| Postgres limits | Load | Avg latency | Slowest | Over 2 s |
+|---|---|---|---|---|
+| none | 90 clients, new connection per read | 289 ms | 650 ms | 0 |
+| nano | 90 clients, new connection per read | 7.45 s (connect 636 ms) | 8.9 s | 277 of 384 |
+| nano | 30 pooled clients, read-write (one namespace) | 427 ms (first connect 1.0 s) | 2.8 s | 6 |
+| nano | 90 pooled clients, read-write (three namespaces) | 2.45 s (first connect 4.6 s) | 17.8 s | 449 of 1120 |
+| small (750m, 768Mi) | 90 pooled clients, read-write | 257 ms | 3.5 s (row-lock contention) | 45 |
+| small (750m, 768Mi) | 90 clients, new connection per read | 1.23 s (connect 109 ms) | 1.9 s | 0 |
+
+So a 150m CPU limit alone turns load into multi-second connects and reads, past tower's and keep's 2 s connect and 4 s query bounds. Several namespaces deploying at once add load (the first instance), and a CFS-throttled pod with a 100m request gets little CPU when the host is busy with other projects' close-outs (the second instance, no other authstar namespace active). No OOM in the probe: memory stayed under 192Mi. The live pod could not be read: no agent namespace was free (S-0099 and S-0100 hold both), and the checks logs hold no Postgres measurement but S-0106's probe that got no answer.
 
 ## Remediation
 
