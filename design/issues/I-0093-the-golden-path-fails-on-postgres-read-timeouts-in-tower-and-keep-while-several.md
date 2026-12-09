@@ -3,8 +3,8 @@ id: I-0093
 title: The golden path fails on Postgres read timeouts in tower and keep while several story namespaces deploy and run checks at once
 class: impression
 status: closed
-count: 6
-cost: 25m
+count: 7
+cost: 24m
 first_reported: 2026-12-08T23:37:38Z
 last_reported: 2026-12-09T09:44:41Z
 updated: 2026-12-09T15:43:22Z
@@ -26,6 +26,10 @@ First recorded on story/S-0092 as I-0088 at 2026-12-08T00:01:45Z; S-0092 was can
 - tower's role definition answered 500 "Cannot read properties of null (reading 'state')".
 
 Four stories were in progress with namespaces at the time, deploying and running checks against the cluster's one shared Postgres. Golden-path runs that hour failed with varied counts: S-0093 5 and 1, S-0097 4 and 5, S-0092 3 and 11. S-0097 passed at 23:51Z, and S-0092 passed at 23:06Z. The story agent's ServiceAccount cannot list pods at cluster scope, so the shared Postgres's load could not be read from here. This is unmeasured; possibly related to I-0079. S-0092 changes no service code.
+
+### 2026-12-09T00:33:45Z
+Story: S-0100.
+S-0100's review checks at a9785a3 (log .flai-cache/checks/S-0100-20261209T003059Z.log) ended 32 passed, 3 failed. keep's first request, the step 4 Stripe webhook, answered 500 "Query read timeout" from pg in isProcessed (dist/routes/webhooks.js:505), and steps 4b and 4c then answered "request denied". After keep's signet-coordinated restart at 17:32, every keep step passed, the webhook too. S-0100 changes only spec files and TESTING.md, which no deployed image carries.
 
 ### 2026-12-09T01:05:44Z
 Story: S-0099.
