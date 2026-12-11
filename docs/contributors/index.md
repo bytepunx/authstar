@@ -1,6 +1,6 @@
 ---
 title: Contributors guide
-updated: 2026-12-05
+updated: 2026-12-11
 status: active
 ---
 
@@ -38,7 +38,7 @@ To run one project's tests alone, give `scripts/test.sh` its folder: `scripts/te
 
 Steward's Playwright e2e picks two free loopback ports on every run and never reuses a server it did not start, so runs in several worktrees at once do not reach each other's servers ([`steward/TESTING.md`](../../steward/TESTING.md)).
 
-CI (`.github/workflows/ci.yml`) runs `make test`'s content as a matrix on every push and pull request, and on `main` builds and pushes the image of each service whose folder changed. Its `rust-client` job runs only when `clients/rust/` or portcullis's signing code (`jwt/internal.rs`, `keys.rs`) changed: it tests, lints, and format-checks the crate on stable, and checks the library on its `rust-version`, 1.78.
+CI (`.github/workflows/ci.yml`) runs `make test`'s content as a matrix on every push and pull request, and on `main` builds and pushes the image of each service whose folder changed. Its `rust-client` job runs only when `clients/rust/` or portcullis's signing code (`jwt/internal.rs`, `keys.rs`) changed: it tests, lints, and format-checks the crate on stable, and checks the library on its `rust-version`, 1.78. Both Rust jobs, portcullis's `rust` and `rust-client`, lint with the latest stable clippy, so run `rustup update stable` before you lint locally ([portcullis/TESTING.md](../../portcullis/TESTING.md) says why).
 
 ## Making a change
 

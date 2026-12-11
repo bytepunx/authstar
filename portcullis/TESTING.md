@@ -34,6 +34,11 @@ cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
+**Clippy in CI is the latest stable.** CI's `rust` job installs its toolchain with
+`dtolnay/rust-toolchain@stable`, so it lints with the newest stable clippy. A lint new in a stable
+release can fail main while an older local toolchain passes, as `result_large_err` did under Rust
+1.100. Run `rustup update stable` before running clippy, so your local lint matches CI's.
+
 **Test counts, all green** (as `cargo test --workspace -- --list` lists them):
 `authstar-config` 27 unit + 3 real-transport mTLS integration tests; `authstar-middleware` 88
 unit + 78 integration tests; `authstar-proxy` 11 unit + 39 integration tests
