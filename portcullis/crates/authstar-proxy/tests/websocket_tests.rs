@@ -223,6 +223,8 @@ async fn websocket_upstream() -> (String, Arc<Mutex<Option<Handshake>>>) {
     let record = seen.clone();
     tokio::spawn(async move {
         let (stream, _) = listener.accept().await.unwrap();
+        // tungstenite's `Callback` trait fixes the error type as `ErrorResponse` (`http::Response<Option<String>>`), so it cannot be boxed.
+        #[allow(clippy::result_large_err)]
         let callback = move |req: &WsRequest, mut resp: WsResponse| {
             *record.lock().unwrap() = Some(Handshake {
                 uri: req.uri().to_string(),
@@ -837,6 +839,8 @@ fn authorization_recording_echo_upstream() -> (String, mpsc::Receiver<Vec<String
     std::thread::spawn(move || {
         let (stream, _) = listener.accept().unwrap();
         stream.set_read_timeout(Some(READ_TIMEOUT)).unwrap();
+        // tungstenite's `Callback` trait fixes the error type as `ErrorResponse` (`http::Response<Option<String>>`), so it cannot be boxed.
+        #[allow(clippy::result_large_err)]
         let callback = move |req: &WsRequest, resp: WsResponse| {
             let authorization = req
                 .headers()
