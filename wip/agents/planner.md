@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 235.4167
-accrued_seconds: 147209
-tasks_completed: 88
-last_run: 2026-12-09T10:16:33Z
+accrued_cost: 249.1251
+accrued_seconds: 173451
+tasks_completed: 96
+last_run: 2026-12-11T00:32:45Z
 ---
 
 # Planner activity
@@ -714,3 +714,67 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0102
 - Seconds: 16910
 - Cost: 3.8385 USD, estimated
+
+### 2026-12-10T07:35:21Z
+
+- Summary: I couldn't plan S-0102: no tasks were created or revisited, and touches, forecast and cost of delay are unset because the operator still hasn't answered TH-0177 (the read grant, plus missing cost of delay inputs); I put each option's predicted touches in S-0102's Planning notes, and TH-0177 has no operator entry despite the restart, only the 2026-12-07T20:02Z finalize.
+- Trigger: asked
+- Items: S-0102
+- Seconds: 18062
+- Cost: 1.2568 USD, estimated
+
+### 2026-12-10T20:40:03Z
+
+- Summary: No tasks created or revisited on S-0107: it still waits on the operator's answer on TH-0199 (cancel S-0107 and file I-0086 in system-flow, or keep it); I updated its forecast to 20m, delivery 2026-12-10T23:36:00Z, and its `### Planning` notes, kept its touches and its 37.50 USD a week cost of delay, and replied on TH-0199 that the fault is still in system-flow and no `asked` thread exists.
+- Trigger: asked
+- Items: S-0107
+- Seconds: 135
+- Cost: 2.8169 USD, estimated
+
+### 2026-12-10T20:40:33Z
+
+- Summary: I planned S-0112 and created one task, T-0468; there were no existing tasks to revisit. The orchestrator pointed me at a thread named "asked" on S-0112, but no such thread exists and the story had no earlier plan, so I planned it from the start. No authstar code needs to change: the cause of I-0049 was already fixed in flai by system-flow S-0896 (ADR-0349), and the flai installed here includes that fix. S-0112 now has its touches, the topics kluster and workflow, a forecast of 20m, a cost of delay of 47.50 USD a week, and its reasons under `### Planning`. T-0468 confirms the fix on this host and closes I-0049, and the plan is on TH-0218, which also suggests cancelling S-0112 and closing I-0049 directly instead.
+- Trigger: asked
+- Items: S-0112, T-0468
+- Seconds: 30
+- Cost: 0.9909 USD, estimated
+
+### 2026-12-10T20:40:45Z
+
+- Summary: I planned S-0114 and drafted five tasks, T-0465, T-0466, T-0467, T-0469 and T-0470, in four layers; there were no existing tasks to revisit, and the plan is summarised on thread TH-0219.
+- Trigger: asked
+- Items: S-0114, T-0465, T-0466, T-0467, T-0469, T-0470
+- Seconds: 12
+- Cost: 0.2311 USD, estimated
+
+### 2026-12-10T21:54:34Z
+
+- Summary: Replanned S-0107 as kept in authstar after the operator finalized it: created T-0471 (research: does the host's flai 1.115.56 still answer a teardown with a waiting job of another kind, so it never runs) and T-0472 (after T-0471: close I-0086 on the fix, or ask on a thread for it to be filed in system-flow and block), raised the forecast to 45m (delivery 2026-12-11T01:15:00Z), kept the touches and the 37.50 USD/week cost of delay, rewrote `### Planning`, opened plan thread TH-0220, and asked on TH-0199 for the operator to resolve it, since a planner cannot.
+- Trigger: asked
+- Items: S-0107, T-0471, T-0472
+- Seconds: 173
+- Cost: 1.6012 USD, estimated
+
+### 2026-12-10T22:55:56Z
+
+- Summary: I made no changes to S-0102 and created or revisited no tasks: TH-0177 still has no answer from you after about 2h20m of waiting, so I'm ending the run.
+- Trigger: asked
+- Items: S-0102
+- Seconds: 3682
+- Cost: 0.3452 USD, estimated
+
+### 2026-12-11T00:31:54Z
+
+- Summary: I planned S-0117 and created T-0475 to T-0482 (no existing tasks to revisit). The cost of delay value and the ADR fixes wait on my two questions on TH-0222, which nobody has answered after an hour.
+- Trigger: asked
+- Items: S-0117, T-0475, T-0476, T-0477, T-0478, T-0479, T-0480, T-0481, T-0482
+- Seconds: 4097
+- Cost: 6.3716 USD, estimated
+
+### 2026-12-11T00:32:45Z
+
+- Summary: S-0116 is planned except its cost of delay value: I wrote 3 file touches, a 30m forecast and tasks T-0473 and T-0474 (none revisited), and TH-0221 waits on your cost of delay inputs (I recommend `time_lost_per_cycle: 20m`).
+- Trigger: asked
+- Items: S-0116, T-0473, T-0474
+- Seconds: 51
+- Cost: 0.0947 USD, estimated

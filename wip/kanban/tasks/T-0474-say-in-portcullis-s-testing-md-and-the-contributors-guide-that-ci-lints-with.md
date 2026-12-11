@@ -1,0 +1,34 @@
+---
+id: T-0474
+type: task
+nature: remediation
+title: Say in portcullis's TESTING.md and the contributors guide that CI lints with the latest stable clippy
+status: backlog
+parent: S-0116
+owner: bytepunx
+created: 2026-12-10T23:24:57Z
+updated: 2026-12-10T23:25:03Z
+transitions: []
+stream: S-0116
+tags: [portcullis, docs]
+touches: [portcullis/TESTING.md, docs/contributors/index.md]
+---
+# T-0474 Say in portcullis's TESTING.md and the contributors guide that CI lints with the latest stable clippy
+
+## Work
+
+In `portcullis/TESTING.md`, below the "Run everything" block, say that CI's `rust` job lints with the latest stable clippy (`dtolnay/rust-toolchain@stable`), so a lint new in a stable release fails main even when an older local toolchain passes, and that contributors keep their stable toolchain current with `rustup update stable` before running clippy.
+
+In `docs/contributors/index.md`, in the paragraph on `.github/workflows/ci.yml`, add one sentence saying the same for both Rust jobs, portcullis and `clients/rust`, and link to `portcullis/TESTING.md` for the detail rather than repeating it.
+
+Waits for nothing: it changes only documents, and the code task changes another file.
+
+## Done when
+
+- [ ] `portcullis/TESTING.md` names the latest stable clippy in CI and `rustup update stable`.
+- [ ] `docs/contributors/index.md` says it in one sentence with a relative link to `portcullis/TESTING.md`.
+- [ ] The markdown lint and `flai check --strict` pass on both files.
+
+## Notes
+
+S-0114's T-0469 also edits `docs/contributors/index.md`, in its install and test paragraphs. This task adds one sentence to the CI paragraph, so a sync should merge cleanly; settle any conflict with S-0114's agent.
