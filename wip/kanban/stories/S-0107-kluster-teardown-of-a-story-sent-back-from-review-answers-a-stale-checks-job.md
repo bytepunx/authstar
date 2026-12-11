@@ -6,7 +6,7 @@ title: kluster_teardown of a story sent back from review answers a stale checks 
 status: backlog
 owner: bytepunx
 created: 2026-12-08T05:30:04Z
-updated: 2026-12-10T21:51:35Z
+updated: 2026-12-11T00:49:52Z
 transitions: []
 tags: [integration]
 topics: [kluster, workflow]
@@ -22,25 +22,25 @@ usage:
   models: []
   strategic:
     - kind: planner
-      seconds: 146
+      seconds: 319
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 187
-          output: 9024
-          cache_read: 6954316
-          cache_write: 308389
-          cost: 3.3305
+          input: 243
+          output: 27531
+          cache_read: 8891416
+          cache_write: 399213
+          cost: 4.9317
     - kind: orchestrator
-      seconds: 25
+      seconds: 43
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 17
-          output: 115
-          cache_read: 539464
-          cache_write: 101942
-          cost: 0.6875
+          input: 31
+          output: 204
+          cache_read: 973589
+          cache_write: 198572
+          cost: 1.2573
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -50,11 +50,11 @@ cost_of_delay:
   by: planner-S-0107
   at: 2026-12-09T00:16:52Z
 forecast:
-  duration: 20m
-  delivery: 2026-12-10T23:36:00Z
-  basis: "flai's 10m (140 s per unit of size over 47 done remediation stories, times size 4) plus 10m for the close-out and the issue's closing commit; 5th in the pull order with an in-progress limit of 2."
-  by: planner-S-0107
-  at: 2026-12-10T20:38:42Z
+  duration: 45m
+  delivery: 2026-12-11T11:38:00Z
+  basis: "Its own forecast of 45m; 7th in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0116, S-0117, S-0103, S-0102, S-0104 and S-0105."
+  by: flai
+  at: 2026-12-11T00:49:52Z
 finalized:
   by: bytepunx
   at: 2026-12-10T21:51:35Z
@@ -70,6 +70,8 @@ This story remediates [I-0086](../../../design/issues/I-0086-kluster-teardown-of
 - [ ] I-0086 is closed with `flai issue close I-0086 --reason` saying what fixed it
 
 ## Tasks
+- T-0471 Find whether flai 1.115.56 still answers a story's teardown with a waiting checks job that never runs
+- T-0472 Close I-0086 on the flai commit that fixed it, or ask the operator to file it in system-flow
 
 ## Notes
 
@@ -77,22 +79,27 @@ Cost of delay inputs set by flai from I-0086. time_lost_per_cycle 15m: 15m per o
 
 ### Planning
 
-Proposed fix, from the instance. The cause is in flai, not in this repository. The teardown never reaches `scripts/kluster-teardown.sh`. flai serve's kluster queue answers the request itself, with `started: false` and the id of a checks job, `S-0093-checks-20261207T232927Z`. Its `Answer.Started` is false "when a job of the story was waiting or running already and its id is answered" (system-flow `flai/internal/kluster/request.go`). That matches by story, whatever the job's kind. The checks job had ended by then, but the queue still counted it as waiting or running. The fix belongs in system-flow's queue: match a request only to a live job of the same kind, and clear a checks job's entry when it ends. No script, test, or document of authstar can change what flai serve answers. That is why S-0092 was cancelled for I-0087 (system-flow I-0453). The plan thread, TH-0199, asks the operator whether to cancel this story the same way and file I-0086 upstream.
+Replanned on 2026-12-10, after the operator finalized the story without answering TH-0199. The plan takes that as keeping the story in authstar, with its criteria as written.
 
-Rechecked on 2026-12-10 at system-flow's head. `answerReview` and `found` in `flai/internal/serve/kluster_requests.go` still answer a request with any job of the story that `jobOf` finds, whatever its kind. system-flow still has no issue for it.
+Proposed fix, from the instance. The cause is in flai, not in this repository. The teardown never reaches `scripts/kluster-teardown.sh`. flai serve's kluster queue answers the request itself, with `started: false` and the id of a checks job, `S-0093-checks-20261207T232927Z`, `ahead 1`. At system-flow 1ac5f61ef, the flai 1.115.56 the host runs, the rule under "one job per story" in `flai/internal/serve/kluster_requests.go` still answers a teardown with any job of the story that waits or runs, whatever its kind. Why that checks job still waited at 23:40Z is not known. It may have queued behind another job, been held by an upgrade's drain, or been left in the queue after it ended. The fix, if it still occurs, belongs in system-flow's queue: answer a teardown only with a job of the story that runs, and let it take a waiting checks job's place. No script, test, or document of authstar can change what flai serve answers.
 
-Tasks: none, until TH-0199 is answered. Cancelling the story needs none. Keeping it needs one task that closes I-0086, naming the upstream issue, and a reworded criterion 1.
+Tasks, in two layers:
+
+| Layer | Task | Nature | Waits for | Why |
+|-------|------|--------|-----------|-----|
+| 1 | T-0471 | research | none | finds why the checks job waited and whether the installed flai still lets it happen |
+| 2 | T-0472 | remediation | T-0471 | closes I-0086 on the fix, or asks the operator to file it upstream; reads T-0471's finding and changes the same issue file |
 
 Touches:
 
 | Path | Source | Why |
 |------|--------|-----|
-| `design/issues/I-0086-kluster-teardown-of-a-story-sent-back-from-review-answers-a-stale-checks-job.md` | design | criterion 2 closes it |
-| `design/issues/summary.md` | co-change | lists I-0086, and changes with every issue that closes |
+| `design/issues/I-0086-kluster-teardown-of-a-story-sent-back-from-review-answers-a-stale-checks-job.md` | declared, design | T-0471 bumps it if the cause still occurs; T-0472 closes it |
+| `design/issues/summary.md` | declared, co-change | lists I-0086, and changes with every issue that closes |
 
-The story declared no touches. `flai touches suggest S-0107` needs a path to start from, so it was run from the issue and `scripts/kluster-teardown.sh`. It listed only `scripts/lib-kluster.sh` (3 of 6 commits). Neither script is touched: the teardown never runs, so neither is on the fault's path. No folder touch. No `after`: the story reads no other open story's output.
+`flai touches suggest S-0107` lists only other issue files that change with these two, in 1 to 8% of their commits. None is on this story's path. Neither kluster script is touched: the teardown never runs them. No folder touch. No `after`: the story reads no other open story's output.
 
 Figures:
 
-- Forecast 20m, up from flai's 10m. flai's figure is 140 s per unit of size over 47 done remediation stories, times size 4. The close-out and the issue's closing commit take minutes whatever the size, so 10m is added. The delivery moves by the same 10m, to 2026-12-10T23:36:00Z.
+- Forecast 45m, up from flai's 10m. flai's figure is 140 s per unit of size over 47 done remediation stories, times size 4. It does not see T-0471's reading of flai serve's code and journal, about 25m, nor the close-out, about 10m. The delivery moves by the same 35m, to 2026-12-11T01:15:00Z.
 - Cost of delay 37.50 USD a week, as `flai cod S-0107` works it out from the operator's input: 15m lost per 168h cycle at 150 USD an hour. It stands: it is what each recurrence costs a story sent back from review, until flai's queue is fixed.

@@ -6,7 +6,7 @@ title: Keep's Stripe key validation swallows Stripe's error and logs nothing, so
 status: backlog
 owner: bytepunx
 created: 2026-12-08T00:01:32Z
-updated: 2026-12-09T19:27:57Z
+updated: 2026-12-11T00:49:52Z
 transitions: []
 tags: [keep, web]
 topics: [logging, billing]
@@ -57,10 +57,10 @@ cost_of_delay:
   at: 2026-12-09T00:16:42Z
 forecast:
   duration: 2h
-  delivery: 2026-12-10T05:29:00Z
-  basis: "Its own forecast of 2h; 4th in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0103, S-0102 and S-0104."
+  delivery: 2026-12-11T11:56:00Z
+  basis: "Its own forecast of 2h; 6th in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0116, S-0117, S-0103, S-0102 and S-0104."
   by: flai
-  at: 2026-12-09T19:27:57Z
+  at: 2026-12-11T00:49:52Z
 finalized:
   by: bytepunx
   at: 2026-12-09T05:17:43Z

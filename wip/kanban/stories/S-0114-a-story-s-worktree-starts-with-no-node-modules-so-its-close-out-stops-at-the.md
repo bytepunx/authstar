@@ -6,20 +6,56 @@ title: A story's worktree starts with no node_modules, so its close-out stops at
 status: backlog
 owner: bytepunx
 created: 2026-12-09T19:27:57Z
-updated: 2026-12-09T19:27:57Z
+updated: 2026-12-11T00:49:52Z
 transitions: []
 tags: []
+topics: [testing, tooling]
+touches: [scripts/lib-projects.sh, scripts/install.sh, scripts/test.sh, scripts/integration.sh, scripts/ensure-node-modules.test.sh, system-flow.yaml, scripts/README.md, docs/contributors/index.md, design/tech/npm.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 12
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 9
+          output: 1716
+          cache_read: 395165
+          cache_write: 10222
+          cost: 0.2311
+    - kind: orchestrator
+      seconds: 23
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 17
+          output: 121
+          cache_read: 540921
+          cache_write: 99450
+          cost: 0.6872
 draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 12m
     by: flai
     at: 2026-12-09T19:27:57Z
+  value: 30
+  by: planner-S-0114
+  at: 2026-12-10T20:39:57Z
+forecast:
+  duration: 50m
+  delivery: 2026-12-11T10:20:00Z
+  basis: "Its own forecast of 50m; 13th in the pull order with an in-progress limit of 2, behind S-0099, S-0100, S-0116, S-0117, S-0103, S-0102, S-0104, S-0105, S-0107, S-0108, S-0109, S-0110, S-0111 and S-0112."
+  by: flai
+  at: 2026-12-11T00:49:52Z
 ---
 # S-0114 A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
 
@@ -32,7 +68,36 @@ This story remediates [I-0099](../../../design/issues/I-0099-a-story-s-worktree-
 - [ ] I-0099 is closed with `flai issue close I-0099 --reason` saying what fixed it
 
 ## Tasks
+- T-0465 lib-projects.sh holds one per-project npm install step, which install.sh calls and which installs again when the lockfile changed
+- T-0466 test.sh and integration.sh install a project with no node_modules instead of exiting 2
+- T-0467 A scripts test reproduces I-0099: a project with a lockfile and no node_modules is installed once, and again only when its lockfile changes
+- T-0469 The contributors guide, scripts README, and npm tech note say a test tier installs a project's dependencies itself
+- T-0470 I-0099 is closed, naming the tier install that fixed it and the test that reproduces it
 
 ## Notes
 
 Cost of delay inputs set by flai from I-0099. time_lost_per_cycle 12m: 12m per occurrence × 1 occurrence ÷ 1 cycle of 168h (first reported 2026-12-09T16:16:52Z, 0.1 days before this story; under one cycle counts as one).
+
+### Planning
+
+Proposed fix, from I-0099's instance (S-0113) and the eleven stories D-0044 records meeting the same stop: the test tiers install what they need instead of refusing. I-0099 offers three places: the worktree's opening, the close-out, or `scripts/test.sh`. The first is flai's `flai story start`, outside this repository. The close-out would install every project whatever the change selects, about 3 minutes each time. So the tier scripts do it, one project at a time:
+
+- `scripts/lib-projects.sh` gains one per-project install step, the one `scripts/install.sh` runs today: `npm ci`, `scripts/check-install-scripts.sh`, and Playwright's chromium for the projects in `PLAYWRIGHT_PROJECTS`. `scripts/install.sh` calls it for each project, so `make install` and the tiers install the same way.
+- `scripts/test.sh` and `scripts/integration.sh` call it for a project with no `node_modules`, where today they exit 2 with "run make install".
+- An install also records the lockfile it installed from, so a later run that finds `package-lock.json` changed, as S-0064 met after a sync brought a dependency bump (D-0044), installs again. A `node_modules` with no record, such as CI's own `npm ci`, is trusted as it is.
+- A scripts test, `scripts/ensure-node-modules.test.sh`, reproduces the cause with a stub `npm` on `PATH` and a project folder with a lockfile and no `node_modules`: before the fix the step refuses, after it the stub's `ci` runs once, and not again until the lockfile changes.
+
+Touches, and where each came from:
+
+- `scripts/lib-projects.sh`, `scripts/install.sh`, `scripts/test.sh`, `scripts/integration.sh`: design, the scripts I-0099 and D-0044 name, where the "has no node_modules; run make install" stops are.
+- `scripts/ensure-node-modules.test.sh`: design, the reproducing test criterion 1 asks for; a new file.
+- `system-flow.yaml`: layout; the `scripts` tier's `paths` list each script test it runs.
+- `scripts/README.md`, `docs/contributors/index.md`, `design/tech/npm.md`: co-change by layout; each says a project needs `make install` before its tier runs.
+- `design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md`, `design/issues/summary.md`: criterion 2; `flai issue close` writes both.
+
+`flai touches suggest` listed nothing the story declared at first; with these touches its co-change list tops out at 6% (`design/issues/I-0010-…`, `integration/README.md`), none of which this change needs, so none was added. `.github/workflows/ci.yml` runs its own `npm ci` and is left as it is. No folder touch. No `after`: the story reads no other open story's output. S-0108 also touches `scripts/test.sh`, `scripts/README.md`, and `system-flow.yaml`; a trial merge judges that, so it is not an `after`.
+
+Figures:
+
+- Cost of delay 30.00 USD a week, as `flai cod` worked it out from flai's input of 12m lost per 168h cycle at 150 USD an hour. It stands. D-0044 counts eleven stories that met the stop since 2026-11-14, about three a week, but only three of them (S-0030, S-0093, S-0113) lost a close-out to it, about 12m each; the rest ran one `npm ci` by hand, a minute or two. That is about 15m a week, close to the input.
+- Forecast 50m, delivery 2026-12-11T02:42:00Z. `flai forecast` gave 25m (115 s per size unit over 15 done improvement stories, size 13). Doubled because changing `scripts/test.sh` and `scripts/lib-projects.sh` selects every test tier: the close-out installs all nine npm projects and runs every suite, both cargo crates, and the five testcontainers integration tiers. S-0027, which changed `scripts/test.sh` too, took 38m of agent work. Delivery is flai's 02:17Z moved by the 25m added.
