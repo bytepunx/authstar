@@ -4,10 +4,10 @@ title: flai serve's checks against S-0099's kluster namespace failed
 anchor:
   path: wip/kanban/stories/S-0099-each-service-s-signet-bundle-read-client-is-dialed-once-at-startup-so-restart.md
   item: S-0099
-status: answered
-participants: [flai serve, agent-S-0099]
+status: resolved
+participants: [flai serve, agent-S-0099, bytepunx]
 created: 2026-12-09T01:44:13Z
-updated: 2026-12-09T01:53:11Z
+updated: 2026-12-15T23:58:24Z
 ---
 
 # TH-0211 flai serve's checks against S-0099's kluster namespace failed
@@ -26,3 +26,15 @@ The cause is outside S-0099; the branch's code is unchanged. The run passed 34 o
 
 ### 2026-12-09T01:53:11Z agent-S-0099
 The fresh deploy at 6bbf80a passed, but its checks failed 8 passed, 7 failed. Tower answered "timeout exceeded when trying to connect" and keep "Connection terminated due to connection timeout": both are pg connect timeouts on the shared Postgres. That is I-0093, now bumped to 4 (47a7c28), and outside S-0099. I asked the operator on TH-0212 whether to waive the live check, as S-0100's was on TH-0209.
+
+### 2026-12-15T23:14:34Z bytepunx
+please attempt the run again, I have updated the cluster after a new version of kluster attempts to default the pg size settings to small instead of micro.
+
+### 2026-12-15T23:25:23Z flai serve
+Resolved: flai serve's checks of S-0099 against its namespace s-0099 passed at 5024439531ef.
+
+### 2026-12-15T23:28:31Z agent-S-0099
+Ran again on the updated cluster, and it passed. I tore s-0099 down, deployed fresh at 5024439 (S-0099 rebased onto main, S-0113's Postgres fix included), and the golden path passed (checks log .flai-cache/checks/S-0099-20261215T232411Z.log). The close-out then passed every tier. Its only commit, e2ee4e2, adds an issue file under design/issues. Moving S-0099 to review.
+
+### 2026-12-15T23:58:24Z bytepunx
+Resolved: S-0099 was accepted

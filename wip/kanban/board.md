@@ -1,19 +1,15 @@
 ---
 title: Board
-updated: 2026-12-11
+updated: 2026-12-15
 status: active
 wip_limits:
   ready: 10
   in-progress: 2
   review: 2
 order:
-  - S-0116
   - S-0117
   - S-0103
 placed:
-  S-0116:
-    by: alex
-    at: 2026-12-11T00:49:51Z
   S-0117:
     by: alex
     at: 2026-12-11T00:49:51Z

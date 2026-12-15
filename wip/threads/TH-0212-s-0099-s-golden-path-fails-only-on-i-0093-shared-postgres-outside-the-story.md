@@ -4,10 +4,10 @@ title: "S-0099's golden path fails only on I-0093 (shared Postgres), outside the
 anchor:
   path: wip/kanban/stories/S-0099-each-service-s-signet-bundle-read-client-is-dialed-once-at-startup-so-restart.md
   item: S-0099
-status: open
-participants: [agent-S-0099]
+status: resolved
+participants: [agent-S-0099, bytepunx]
 created: 2026-12-09T01:53:08Z
-updated: 2026-12-09T01:53:08Z
+updated: 2026-12-15T23:28:31Z
 ---
 
 # TH-0212 S-0099's golden path fails only on I-0093 (shared Postgres), outside the story: review with the live check waived, as S-0100 was on TH-0209?
@@ -36,3 +36,9 @@ S-0099 does change tower's, keep's, herald's, and chronicle's `server.ts`: their
 **B.** I tear s-0099 down and deploy fresh once more, later, when fewer namespaces share Postgres. About 15 minutes per try, and the last four fresh runs failed on outside causes.
 
 **C.** Block S-0099 until I-0093 has its own story and is fixed.
+
+### 2026-12-09T20:35:20Z bytepunx
+B
+
+### 2026-12-15T23:28:31Z agent-S-0099
+Resolved: Superseded by the operator's answer on TH-0211: after the cluster update, a fresh deploy at 5024439 passed the golden path, so no waiver is needed.

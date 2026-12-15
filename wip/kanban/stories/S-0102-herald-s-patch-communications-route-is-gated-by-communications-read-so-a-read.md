@@ -6,7 +6,7 @@ title: "Herald's PATCH communications route is gated by communications:read, so 
 status: backlog
 owner: alex
 created: 2026-12-07T04:40:05Z
-updated: 2026-12-07T20:02:06Z
+updated: 2026-12-10T02:35:02Z
 transitions: []
 tags: [herald]
 topics: [authorization]
@@ -21,15 +21,15 @@ usage:
   models: []
   strategic:
     - kind: planner
-      seconds: 40951
+      seconds: 62695
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 610
-          output: 29448
-          cache_read: 36966602
-          cache_write: 234489
-          cost: 11.7344
+          input: 677
+          output: 36169
+          cache_read: 39723229
+          cache_write: 348990
+          cost: 13.3364
     - kind: orchestrator
       seconds: 29
       estimated: true
@@ -64,4 +64,10 @@ Raised by the operator on TH-0176.
 
 The plan waits on TH-0177. Herald has no write grant for communications: ADR-0051's closed vocabulary lists `communications:read` alone, and `herald/TESTING.md` records the read gate as deliberate. TH-0177 asks which grant gates the retry and for the cost of delay inputs. Its options are a new `communications:manage` (recommended), reusing `communication-types:manage`, or keeping the read gate.
 
-The touches, the tasks, and the figures follow the answer. `flai forecast` gives 5m from size 2 with no touches; that will be reviewed once the touches are known. `flai cod` has no inputs to work from.
+The touches, the tasks, and the figures follow the answer. `flai touches suggest` has nothing to start from while the story declares no touches. `flai forecast` gives 5m from size 2 with no touches; that will be reviewed once the touches are known. `flai cod` has no inputs to work from.
+
+Touches predicted from the code layout, per option, to be written once TH-0177 is answered:
+
+- All options: `herald/TESTING.md`, which records the read gate today.
+- A and B: `herald/src/routes/communications.ts` (the gate and its comment), `herald/spec/behavior/communications.spec.ts` (the 403 spec and the retry tests' grant), and `design/stories/herald/006-permission-enforcement-middleware.md` (the route's grant row). The e2e and integration specs that retry with a read-only token would need the new grant: `herald/spec/e2e/comms-ingestion-and-delivery.spec.ts`, `herald/spec/e2e/template-versioning-flow.spec.ts`, `herald/spec/e2e/unsubscribe-and-suppression-flow.spec.ts`, and `herald/spec/integration/herald.integration.spec.ts`, each to be confirmed by reading it.
+- A only: a new ADR extending ADR-0051, `tower/src/lib/permissions.ts` (`PERMISSION_CATALOG`), `tower/src/routes/provisioning.ts` (the first admin's grants), `steward/src/routes/tenants/[slug]/+page.svelte` (the grants steward lists), and `scripts/golden-path-admin-grants.test.sh` (the first admin's expected grants). `web/src/lib/permissions.ts` already gates on `communications:manage`.

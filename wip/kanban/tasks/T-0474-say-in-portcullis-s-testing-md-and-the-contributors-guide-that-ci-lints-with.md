@@ -3,15 +3,36 @@ id: T-0474
 type: task
 nature: remediation
 title: Say in portcullis's TESTING.md and the contributors guide that CI lints with the latest stable clippy
-status: backlog
+status: done
 parent: S-0116
 owner: bytepunx
 created: 2026-12-10T23:24:57Z
-updated: 2026-12-10T23:25:03Z
-transitions: []
+updated: 2026-12-11T07:01:07Z
+transitions:
+  - to: ready
+    at: 2026-12-11T06:55:54Z
+    by: agent-S-0116
+  - to: in-progress
+    at: 2026-12-11T06:55:54Z
+    by: agent-S-0116
+  - to: done
+    at: 2026-12-11T07:01:07Z
+    by: agent-S-0116
 stream: S-0116
 tags: [portcullis, docs]
 touches: [portcullis/TESTING.md, docs/contributors/index.md]
+usage:
+  source: log
+  seconds: 313
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 8
+      output: 1375
+      cache_read: 635811
+      cache_write: 20340
+      cost: 0.3162
 ---
 # T-0474 Say in portcullis's TESTING.md and the contributors guide that CI lints with the latest stable clippy
 

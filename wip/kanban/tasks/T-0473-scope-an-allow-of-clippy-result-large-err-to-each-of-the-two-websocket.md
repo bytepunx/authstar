@@ -3,15 +3,36 @@ id: T-0473
 type: task
 nature: remediation
 title: "Scope an allow of clippy::result_large_err to each of the two WebSocket handshake callbacks"
-status: backlog
+status: done
 parent: S-0116
 owner: bytepunx
 created: 2026-12-10T23:24:53Z
-updated: 2026-12-10T23:24:53Z
-transitions: []
+updated: 2026-12-11T07:01:05Z
+transitions:
+  - to: ready
+    at: 2026-12-11T06:55:54Z
+    by: agent-S-0116
+  - to: in-progress
+    at: 2026-12-11T06:55:54Z
+    by: agent-S-0116
+  - to: done
+    at: 2026-12-11T07:01:05Z
+    by: agent-S-0116
 stream: S-0116
 tags: [portcullis]
 touches: [portcullis/crates/authstar-proxy/tests/websocket_tests.rs]
+usage:
+  source: log
+  seconds: 311
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 12
+      output: 1897
+      cache_read: 877277
+      cache_write: 28064
+      cost: 0.4363
 ---
 # T-0473 Scope an allow of clippy::result_large_err to each of the two WebSocket handshake callbacks
 

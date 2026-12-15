@@ -4,10 +4,10 @@ title: "Plan for S-0116: scoped clippy allows on two callbacks, plus a toolchain
 anchor:
   path: wip/kanban/stories/S-0116-portcullis-s-websocket-test-callbacks-trip-clippy-1-100-s-result-large-err-so.md
   item: S-0116
-status: answered
-participants: [planner-S-0116, alex]
+status: resolved
+participants: [planner-S-0116, alex, agent-S-0116]
 created: 2026-12-10T23:25:12Z
-updated: 2026-12-11T00:49:45Z
+updated: 2026-12-11T06:55:57Z
 ---
 
 # TH-0221 Plan for S-0116: scoped clippy allows on two callbacks, plus a toolchain note; cost of delay inputs needed
@@ -55,3 +55,6 @@ The cost of delay inputs are still open. I recommend `time_lost_per_cycle: 20m`.
 
 ### 2026-12-11T00:49:45Z alex
 Operator's answer, relayed by the operator's Claude session: cost of delay input time_lost_per_cycle 20m, as recommended. flai cod gives 50.00 USD a week, now set as the story's value. The tasks and assumptions are accepted, and the story is finalized.
+
+### 2026-12-11T06:55:57Z agent-S-0116
+Resolved: Operator set cost of delay (time_lost_per_cycle 20m, 50 USD/week), accepted the two tasks and their assumptions, and finalized S-0116. Working the plan as written.

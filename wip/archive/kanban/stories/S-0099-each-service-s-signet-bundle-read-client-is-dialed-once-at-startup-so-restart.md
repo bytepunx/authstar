@@ -3,10 +3,10 @@ id: S-0099
 type: story
 nature: improvement
 title: Each service's signet bundle-read client is dialed once at startup, so restart coordination may fail once its workload SVID expires
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-07T01:31:37Z
-updated: 2026-12-09T15:36:30Z
+updated: 2026-12-15T23:58:24Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:45Z
@@ -26,11 +26,18 @@ transitions:
   - to: in-progress
     at: 2026-12-09T01:44:13Z
     by: flai
+  - to: review
+    at: 2026-12-15T23:28:35Z
+    by: agent-S-0099
+  - to: done
+    at: 2026-12-15T23:58:24Z
+    by: bytepunx
 blocked:
   - from: 2026-12-09T01:53:33Z
     until: 2026-12-09T15:36:01Z
     reason: awaiting the operator on TH-0211
   - from: 2026-12-09T15:36:30Z
+    until: 2026-12-09T20:34:58Z
     reason: awaiting the operator on TH-0211
 tags: [tower, keep, herald, chronicle, signet]
 touches: [tower/src/server.ts, tower/src/lib/signet-restart-client.ts, tower/spec/behavior/signet-restart-client.spec.ts, tower/TESTING.md, keep/src/server.ts, keep/src/lib/signet-restart-client.ts, keep/spec/behavior/signet-restart-client.spec.ts, keep/TESTING.md, herald/src/server.ts, herald/src/lib/signet-restart-client.ts, herald/spec/behavior/signet-restart-client.spec.ts, herald/TESTING.md, chronicle/src/server.ts, chronicle/src/lib/signet-restart-client.ts, chronicle/spec/behavior/signet-restart-client.spec.ts, chronicle/TESTING.md, design/system/overview.md, design/issues/I-0097-a-kluster-image-build-fails-at-once-with-docker-s-readdirent-cannot-allocate.md, design/issues/summary.md, design/issues/I-0093-the-golden-path-fails-on-postgres-read-timeouts-in-tower-and-keep-while-several.md, design/issues/I-0084-after-their-signet-coordinated-restarts-in-a-fresh-namespace-portcullis-s-call.md, design/issues/I-0098-chronicle-s-rabbitmq-integration-spec-fails-under-host-load-the-broker.md]
@@ -41,7 +48,7 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 6810
+  seconds: 7651
   priced_by: harness
   turns:
     - day: 2026-12-08
@@ -49,13 +56,22 @@ usage:
     - day: 2026-12-09
       ceremony: 10
       work: 140
+    - day: 2026-12-15
+      ceremony: 1
+      work: 14
+  subagents:
+    - type: fork
+      runs: 4
+      calls: 35
+      cost: 2.2958
+      last: 2026-12-08T23:57:56Z
   models:
     - model: claude-opus-5-5
-      input: 458
-      output: 87174
-      cache_read: 45208399
-      cache_write: 696354
-      cost: 16.123
+      input: 490
+      output: 91002
+      cache_read: 50379876
+      cache_write: 1053923
+      cost: 20.0946
   strategic:
     - kind: planner
       seconds: 2
@@ -68,15 +84,15 @@ usage:
           cache_write: 1454
           cost: 0.0557
     - kind: orchestrator
-      seconds: 213
+      seconds: 233
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 123
-          output: 950
-          cache_read: 3746836
-          cache_write: 598259
-          cost: 4.6479
+          input: 137
+          output: 1024
+          cache_read: 4254454
+          cache_write: 680934
+          cost: 5.283
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 35m

@@ -3,26 +3,67 @@ id: S-0116
 type: story
 nature: remediation
 title: portcullis's WebSocket test callbacks trip clippy 1.100's result_large_err, so main's CI rust job has failed since 2026-11-28
-status: ready
+status: in-progress
 owner: alex
 created: 2026-12-10T23:23:32Z
-updated: 2026-12-11T00:49:52Z
+updated: 2026-12-15T23:19:48Z
 transitions:
   - to: ready
     at: 2026-12-11T00:49:49Z
     by: alex
+  - to: in-progress
+    at: 2026-12-11T06:55:37Z
+    by: agent-S-0116
+  - to: review
+    at: 2026-12-11T07:23:41Z
+    by: agent-S-0116
+  - to: in-progress
+    at: 2026-12-11T07:42:49Z
+    by: flai
+blocked:
+  - from: 2026-12-11T07:55:34Z
+    until: 2026-12-15T21:28:50Z
+    reason: awaiting the operator on TH-0224
+  - from: 2026-12-15T21:35:31Z
+    until: 2026-12-15T22:36:24Z
+    reason: awaiting the operator on TH-0229
+  - from: 2026-12-15T22:37:08Z
+    until: 2026-12-15T23:12:45Z
+    reason: awaiting the operator on TH-0229
+  - from: 2026-12-15T23:19:48Z
+    reason: awaiting the operator on TH-0230
 tags: [portcullis]
 topics: [ci, rust]
-touches: [portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/TESTING.md, docs/contributors/index.md]
+touches: [portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/TESTING.md, docs/contributors/index.md, design/issues/I-0100-the-shared-kluster-dex-no-longer-registers-https-acme-authstar-app-oauth2-dex.md, design/issues/summary.md, integration/README.md, integration/kluster.yaml]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 3280
+  priced_by: harness
+  turns:
+    - day: 2026-12-11
+      ceremony: 1
+      work: 63
+    - day: 2026-12-15
+      ceremony: 3
+      work: 40
+  subagents:
+    - type: fork
+      runs: 2
+      calls: 8
+      cost: 0.4689
+      last: 2026-12-11T06:56:13Z
+  models:
+    - model: claude-opus-5-5
+      input: 264
+      output: 43175
+      cache_read: 19962311
+      cache_write: 638600
+      cost: 9.9268
   strategic:
     - kind: planner
       seconds: 51
@@ -35,15 +76,15 @@ usage:
           cache_write: 4417
           cost: 0.0947
     - kind: orchestrator
-      seconds: 54
+      seconds: 146
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 42
-          output: 286
-          cache_read: 1442768
-          cache_write: 207536
-          cost: 1.7729
+          input: 116
+          output: 847
+          cache_read: 3773888
+          cache_write: 636105
+          cost: 4.7399
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m
@@ -73,14 +114,15 @@ Developers' machines do not catch it: a default `stable` toolchain older than 1.
 Make the `rust` job pass again.
 
 ## Acceptance criteria
-- [ ] `cargo +1.100.1 clippy --workspace --all-targets -- -D warnings` in `portcullis/` passes, and `cargo test --workspace` still passes.
-- [ ] The lint is silenced only where tungstenite fixes the error type: an `allow` scoped to each of the two callbacks, each with a comment saying why. There is no crate-wide or workspace-wide allow.
-- [ ] `portcullis/TESTING.md`, or the contributors' docs where the Rust toolchain is described, says that CI lints with the latest stable clippy and that a local stable toolchain should be kept current (`rustup update stable`).
+- [x] `cargo +1.100.1 clippy --workspace --all-targets -- -D warnings` in `portcullis/` passes, and `cargo test --workspace` still passes.
+- [x] The lint is silenced only where tungstenite fixes the error type: an `allow` scoped to each of the two callbacks, each with a comment saying why. There is no crate-wide or workspace-wide allow.
+- [x] `portcullis/TESTING.md`, or the contributors' docs where the Rust toolchain is described, says that CI lints with the latest stable clippy and that a local stable toolchain should be kept current (`rustup update stable`).
 - [ ] After the story merges, the `rust` job of `CI` on main passes.
 
 ## Tasks
 - T-0473 Scope an allow of clippy::result_large_err to each of the two WebSocket handshake callbacks
 - T-0474 Say in portcullis's TESTING.md and the contributors guide that CI lints with the latest stable clippy
+- T-0483 integration/kluster.yaml registers acme's Dex callback under dex.redirect-uris
 
 ## Notes
 
@@ -103,3 +145,4 @@ Forecast. flai gave 10m (140 s per unit of size over 47 done remediation stories
 Cost of delay. The story has no inputs and no epic, so `flai cod` cannot work out a value. The inputs are asked for on the plan's thread; the value is written once they are set.
 
 Criterion 4 can be checked only after acceptance and publishing, when CI runs on main; the story's agent leaves it unticked and says so.
+- 2026-12-11T07:42:49Z: moved to in-progress: flai serve's checks of S-0116 against its kluster namespace ended failed, at the check golden-path, at commit 4df7002db07d

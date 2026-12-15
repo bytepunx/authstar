@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 7
-      output: 1361
-      cache_read: 705591
-      cache_write: 10868
-      cost: 0.2516
+      output: 1266
+      cache_read: 700631
+      cache_write: 14657
+      cost: 0.2795
 ---
 # T-0421 The overview's Service identity row says how each service's signet bundle-read channel gets a current SVID
 
