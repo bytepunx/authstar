@@ -6,7 +6,7 @@ title: "The system-flow check workflow has never passed: markdownlint finds 77 i
 status: ready
 owner: alex
 created: 2026-12-10T23:23:32Z
-updated: 2026-12-11T00:49:52Z
+updated: 2026-12-15T23:58:25Z
 transitions:
   - to: ready
     at: 2026-12-11T00:49:50Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-11T00:49:45Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-11T16:28:00Z
-  basis: "Its own forecast of 1h30m; 2nd in the pull order with an in-progress limit of 2, behind S-0099, S-0100 and S-0116."
+  delivery: 2026-12-16T15:36:00Z
+  basis: "Its own forecast of 1h30m; 1st in the pull order with an in-progress limit of 2, behind S-0100 and S-0116."
   by: flai
-  at: 2026-12-11T00:49:52Z
+  at: 2026-12-15T23:58:25Z
 finalized:
   by: alex
   at: 2026-12-11T00:49:49Z
