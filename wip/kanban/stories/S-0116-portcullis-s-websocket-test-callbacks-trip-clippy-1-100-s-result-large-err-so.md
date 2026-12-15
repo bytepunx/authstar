@@ -6,7 +6,7 @@ title: portcullis's WebSocket test callbacks trip clippy 1.100's result_large_er
 status: in-progress
 owner: alex
 created: 2026-12-10T23:23:32Z
-updated: 2026-12-15T23:19:48Z
+updated: 2026-12-15T23:58:54Z
 transitions:
   - to: ready
     at: 2026-12-11T00:49:49Z
@@ -117,7 +117,7 @@ Make the `rust` job pass again.
 - [x] `cargo +1.100.1 clippy --workspace --all-targets -- -D warnings` in `portcullis/` passes, and `cargo test --workspace` still passes.
 - [x] The lint is silenced only where tungstenite fixes the error type: an `allow` scoped to each of the two callbacks, each with a comment saying why. There is no crate-wide or workspace-wide allow.
 - [x] `portcullis/TESTING.md`, or the contributors' docs where the Rust toolchain is described, says that CI lints with the latest stable clippy and that a local stable toolchain should be kept current (`rustup update stable`).
-- [ ] After the story merges, the `rust` job of `CI` on main passes.
+- [x] After the story merges, the `rust` job of `CI` on main passes.
 
 ## Tasks
 - T-0473 Scope an allow of clippy::result_large_err to each of the two WebSocket handshake callbacks
