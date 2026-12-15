@@ -103,7 +103,7 @@ config/authstar/<service>.yaml
 
 ## Story namespaces through flai's `kluster:` block
 
-`system-flow.yaml`'s `kluster:` block lets flai run this harness's cluster. It deploys each story in review into its own namespace and promotes main into `authstar` (system-flow's `design/system/kluster.md`). The cluster is `kluster.yaml` in this folder, profile `authstar`, which installs signet, RabbitMQ, Postgres, ClickHouse, and Dex once. Every namespace shares them.
+`system-flow.yaml`'s `kluster:` block lets flai run this harness's cluster. It deploys each story in review into its own namespace and promotes main into `authstar` (system-flow's `design/system/kluster.md`). The cluster is `kluster.yaml` in this folder, profile `authstar`, which installs signet, RabbitMQ, Postgres, ClickHouse, and Dex once. Every namespace shares them. Its `dex.redirect-uris` registers acme's callback, `https://acme.authstar.app/oauth2/dex/callback`, on Dex's static client `authstar`, which the golden path's login needs ([I-0100](../design/issues/I-0100-the-shared-kluster-dex-no-longer-registers-https-acme-authstar-app-oauth2-dex.md)). A change to `kluster.yaml` reaches the shared cluster only when the operator runs `kluster up` with it again; a story's deploy does not apply it.
 
 | Step | Script | What it does |
 |------|--------|--------------|

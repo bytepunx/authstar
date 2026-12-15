@@ -2,3 +2,8 @@ name: authstar-integration
 profile: authstar
 provider: k3d
 trust-domain: authstar.cluster.local
+# Dex's static client authstar takes these redirect URIs on top of kluster's
+# localhost defaults. The golden path logs in through acme's callback (I-0100).
+dex:
+  redirect-uris:
+    - https://acme.authstar.app/oauth2/dex/callback
