@@ -7,7 +7,7 @@ count: 1
 cost: 2m
 first_reported: 2026-12-09T00:19:31Z
 last_reported: 2026-12-09T00:19:31Z
-updated: 2026-12-09T00:19:31Z
+updated: 2026-12-16T01:50:54Z
 ---
 
 # I-0096 keep's slow-request-log spec failed under host load again after S-0086's fix (I-0066)
@@ -22,3 +22,5 @@ Story: S-0100.
 S-0100's T-0416, one keep tier run of 9 at host load average 44–91: keep/spec/behavior/slow-request-log.spec.ts:106 failed with 49 ms measured against its 50 ms threshold, a timer-boundary failure. I-0066 (closed by S-0086) recorded the same spec failing under load; tower's twin is I-0081 (S-0104). S-0100 does not touch the file.
 
 ## Remediation
+
+Story S-0125 remediates this issue, created from it at 2026-12-16T01:50:54Z.
