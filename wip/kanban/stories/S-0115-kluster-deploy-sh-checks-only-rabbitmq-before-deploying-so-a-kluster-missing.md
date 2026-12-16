@@ -6,7 +6,7 @@ title: kluster-deploy.sh checks only RabbitMQ before deploying, so a kluster mis
 status: ready
 owner: alex
 created: 2026-12-10T23:16:54Z
-updated: 2026-12-16T03:34:46Z
+updated: 2026-12-16T05:01:02Z
 transitions:
   - to: ready
     at: 2026-12-16T02:41:27Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-16T02:40:03Z
 forecast:
   duration: 45m
-  delivery: 2026-12-16T08:48:00Z
-  basis: "Its own forecast of 45m; 3rd in the pull order with an in-progress limit of 2, behind S-0102, S-0105, S-0107 and S-0108."
+  delivery: 2026-12-16T08:29:00Z
+  basis: "Its own forecast of 45m; 2nd in the pull order with an in-progress limit of 2, behind S-0105, S-0107 and S-0108."
   by: flai
-  at: 2026-12-16T03:34:46Z
+  at: 2026-12-16T05:01:02Z
 finalized:
   by: orchestrator
   at: 2026-12-16T02:41:05Z
