@@ -3,26 +3,53 @@ id: S-0108
 type: story
 nature: remediation
 title: "Accepted stories' code does not reach main: S-0002 and S-0004 were archived but their branches were never merged"
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-08T05:38:50Z
-updated: 2026-12-16T05:01:02Z
+updated: 2026-12-16T05:45:08Z
 transitions:
   - to: ready
     at: 2026-12-16T02:39:14Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-16T05:21:07Z
+    by: agent-S-0108
+  - to: review
+    at: 2026-12-16T05:36:54Z
+    by: agent-S-0108
+  - to: in-progress
+    at: 2026-12-16T05:45:08Z
+    by: flai
 tags: []
 topics: [workflow, testing]
-touches: [scripts/check-accepted-landed.sh, scripts/check-accepted-landed.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, design/issues/I-0004-accepted-stories-code-does-not-reach-main-s-0002-and-s-0004-were-archived-but.md, design/issues/summary.md]
+touches: [scripts/check-accepted-landed.sh, scripts/check-accepted-landed.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, design/issues/I-0004-accepted-stories-code-does-not-reach-main-s-0002-and-s-0004-were-archived-but.md, design/issues/summary.md, design/issues/I-0108-flai-guard-refuses-a-task-sub-agent-s-sh-run-of-a-script-under-its-own-task.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 961
+  priced_by: harness
+  turns:
+    - day: 2026-12-16
+      ceremony: 2
+      hand_edits: 1
+      work: 41
+  subagents:
+    - type: fork
+      runs: 1
+      calls: 6
+      cost: 0.3493
+      last: 2026-12-16T05:22:09Z
+  models:
+    - model: claude-opus-5-5
+      input: 118
+      output: 21622
+      cache_read: 6754919
+      cache_write: 168915
+      cost: 3.0974
   strategic:
     - kind: planner
       seconds: 31
@@ -35,15 +62,15 @@ usage:
           cache_write: 24934
           cost: 0.8252
     - kind: orchestrator
-      seconds: 14
+      seconds: 74
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 7
-          output: 41
-          cache_read: 281761
-          cache_write: 31635
-          cost: 0.3349
+          input: 21
+          output: 168
+          cache_read: 794246
+          cache_write: 118236
+          cost: 0.9771
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 9m
@@ -69,8 +96,8 @@ finalized:
 This story remediates [I-0004](../../../design/issues/I-0004-accepted-stories-code-does-not-reach-main-s-0002-and-s-0004-were-archived-but.md), "Accepted stories' code does not reach main: S-0002 and S-0004 were archived but their branches were never merged". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0004 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0004 is closed with `flai issue close I-0004 --reason` saying what fixed it
+- [x] The cause I-0004 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0004 is closed with `flai issue close I-0004 --reason` saying what fixed it
 
 ## Tasks
 - T-0447 check-accepted-landed.sh fails when a done story's branch holds work main lacks, with a test reproducing I-0004
@@ -113,3 +140,4 @@ Figures:
 
 - Forecast: `flai forecast` gave 29m (192 s per unit of size over 15 done remediation stories, size 9). Raised to 1h: the check's test builds six throwaway-repository cases, and the check must pass both on the host's local story branches and in CI's clone, which has none. Delivery moved 31m later to match.
 - Cost of delay: 22.50 USD a week from `flai cod`, flai's inputs from I-0004 (9m per 168h cycle at 150 USD an hour), unchanged. No instance has been recorded since 2026-11-06, so the figure is an upper bound.
+- 2026-12-16T05:45:08Z: moved to in-progress: rebase and resolve job S-0108-20261216T054507Z: flai stream sync S-0108 could not rebase story/S-0108 onto main, and its close-out did not run; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0108.log; its agent syncs it, closes out again, and moves it to review
