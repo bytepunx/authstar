@@ -1,0 +1,12 @@
+# markdownlint-cli2 reads this file by itself, locally (scripts/lint-md.sh) and in CI
+# (.github/workflows/system-flow-check.yml), so both lint the same files.
+# Rules are in .markdownlint.yaml. Leave a path out here only when its markdown is
+# not written by hand in this repository, and say why beside it.
+gitignore: true # what git ignores is not the repository's markdown
+ignores:
+  - "**/node_modules/**" # installed dependencies' own markdown
+  - "**/testdata/**" # test fixtures, kept as the tests need them
+  - "bin/**" # scratch output, git-ignored
+  - ".flai-cache/**" # flai's git-ignored story worktrees and kluster copies of the repository
+  - "wip/archive/**" # never edited after flai archive moves an item there
+  - "clients/typescript/*/CHANGELOG.md" # written by release-please (clients/release-please-config.json)
