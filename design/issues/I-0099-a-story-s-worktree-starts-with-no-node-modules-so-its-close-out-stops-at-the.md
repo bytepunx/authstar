@@ -3,8 +3,8 @@ id: I-0099
 title: A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
 class: efficiency
 status: open
-count: 3
-cost: 8m
+count: 4
+cost: 7m
 first_reported: 2026-12-09T16:16:52Z
 last_reported: 2026-12-16T05:28:28Z
 updated: 2026-12-16T05:28:28Z
@@ -24,6 +24,10 @@ S-0113's worktree, opened by flai story start, had no node_modules in any npm pr
 ### 2026-12-16T00:17:47Z
 Story: S-0117.
 S-0117's first close-out (job S-0117-20261216T001505Z, at ae0a3c8) stopped at the herald tier: "test.sh: herald has no node_modules; run make install". The story changes herald/TESTING.md, a markdown file only. make install in the worktree, then the close-out was asked for again.
+
+### 2026-12-16T03:04:05Z
+Story: S-0105.
+S-0105: the worktree flai story start opened had no keep/ or web/ node_modules, so each task sub-agent's first flai test stopped on 'has no node_modules; run make install' and ran npm ci in its own sub-project before testing.
 
 ### 2026-12-16T05:28:28Z
 Story: S-0108.
