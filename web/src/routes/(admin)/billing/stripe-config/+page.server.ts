@@ -34,7 +34,14 @@ export const actions: Actions = {
 			return { success: true }
 		} catch (err) {
 			if (err instanceof KeepRequestError) {
-				return fail(err.status >= 500 ? 502 : 400, {
+				// A keep 5xx means keep could not check the key with Stripe
+				// (keep answers 502 then, I-0085), not that the key is wrong.
+				if (err.status >= 500) {
+					return fail(502, {
+						formError: 'keep could not reach Stripe to check this key -- nothing was saved, try again in a moment',
+					})
+				}
+				return fail(400, {
 					formError: 'keep rejected this key -- check it against the tenant\'s actual Stripe account and try again',
 				})
 			}

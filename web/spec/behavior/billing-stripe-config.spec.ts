@@ -108,3 +108,41 @@ describe('billing/stripe-config when keep fails -- S-0011', () => {
 		expect(result?.status).toBe(502)
 	})
 })
+
+// I-0085: keep answers 400 only when Stripe refused the key, and 502 when it
+// could not check the key with Stripe. The form says which.
+describe('billing/stripe-config set action form errors -- I-0085', () => {
+	let log: MockInstance<typeof console.log>
+	beforeEach(() => {
+		log = vi.spyOn(console, 'log').mockImplementation(() => {})
+	})
+	afterEach(() => {
+		log.mockRestore()
+	})
+
+	async function submitWithKeepStatus(status: number) {
+		const keep = createFakeKeepClient({ failWithStatus: status })
+		const session = fakeSession({ permissions: ['billing:manage'] })
+		return actions.default({
+			request: formRequest({ secretKey: 'sk_test_abc', webhookSecret: 'whsec_abc' }),
+			locals: { session, clients: { keep } },
+		} as Parameters<typeof actions.default>[0])
+	}
+
+	it('says keep rejected the key when keep answers 400', async () => {
+		const result = await submitWithKeepStatus(400)
+		expect(result?.status).toBe(400)
+		expect(result?.data?.formError).toBe(
+			'keep rejected this key -- check it against the tenant\'s actual Stripe account and try again',
+		)
+	})
+
+	it('says keep could not check the key with Stripe when keep answers 502, not that it rejected it', async () => {
+		const result = await submitWithKeepStatus(502)
+		expect(result?.status).toBe(502)
+		expect(result?.data?.formError).toBe(
+			'keep could not reach Stripe to check this key -- nothing was saved, try again in a moment',
+		)
+		expect(result?.data?.formError).not.toContain('rejected')
+	})
+})
