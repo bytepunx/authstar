@@ -1,3 +1,4 @@
+import { Writable } from 'node:stream'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import buildTestApp, { type TestApp } from '../lib/test-app.js'
 
@@ -38,7 +39,7 @@ describe('stripe-config -- API contract', () => {
   it('PATCH validates the key at set time, rejecting a bad key before it is ever stored', async () => {
     const headers = await t.headers({ permissions: ['billing:manage'] })
     // Deliberately not added to validApiKeys -- the fake Stripe client's
-    // validateApiKey resolves false for anything it doesn't recognize,
+    // validateApiKey answers rejected for anything it doesn't recognize,
     // simulating a bad/revoked key (ADR 0054).
     const response = await t.app.inject({
       method: 'PATCH',
@@ -50,6 +51,92 @@ describe('stripe-config -- API contract', () => {
 
     const get = await t.app.inject({ method: 'GET', url: '/tenants/acme/stripe-config', headers })
     expect(get.statusCode).toBe(404)
+  })
+
+  // I-0085: a refused key and a Stripe call that failed were once one 400,
+  // with nothing logged.
+  describe('a key check that does not pass (I-0085)', () => {
+    let logged: TestApp
+    let lines: Record<string, unknown>[]
+
+    beforeEach(async () => {
+      lines = []
+      const stream = new Writable({
+        write(chunk, _enc, done) {
+          for (const line of String(chunk).split('\n').filter(Boolean)) lines.push(JSON.parse(line))
+          done()
+        },
+      })
+      logged = await buildTestApp(undefined, { logger: { level: 'warn', stream } })
+    })
+
+    afterEach(async () => {
+      await logged.app.close()
+    })
+
+    const checkLines = () => lines.filter((l) => l.msg === 'stripe secret key check did not pass')
+
+    it('answers 502 when the Stripe call fails, stores nothing, and logs Stripe\'s error at warn without the key', async () => {
+      const headers = await logged.headers({ permissions: ['billing:manage'] })
+      logged.stripeState.unreachableApiKeys.add('sk_test_unreached_secret')
+      const response = await logged.app.inject({
+        method: 'PATCH',
+        url: '/tenants/acme/stripe-config',
+        headers,
+        payload: { secretKey: 'sk_test_unreached_secret', webhookSecret: 'whsec_unreached_secret', paymentFailureAttempts: 2 },
+      })
+
+      expect(response.statusCode).toBe(502)
+      expect(response.json().error).toContain('could not reach stripe')
+      await expect(logged.stripeConfig.get('acme')).resolves.toBeUndefined()
+      await expect(logged.stripeConfig.getPaymentFailureAttempts('acme')).resolves.toBeUndefined()
+
+      const [line, ...rest] = checkLines()
+      expect(rest).toEqual([])
+      expect(line).toMatchObject({ level: 40, tenantSlug: 'acme', outcome: 'failed', stripeErrorType: 'StripeConnectionError' })
+      expect(line.stripeStatusCode).toBeUndefined()
+      const whole = JSON.stringify(lines) + response.body
+      expect(whole).not.toContain('sk_test_unreached_secret')
+      expect(whole).not.toContain('whsec_unreached_secret')
+    })
+
+    it('answers 400 when Stripe refuses the key, and logs it at warn with Stripe\'s 401 and without the key', async () => {
+      const headers = await logged.headers({ permissions: ['billing:manage'] })
+      const response = await logged.app.inject({
+        method: 'PATCH',
+        url: '/tenants/acme/stripe-config',
+        headers,
+        payload: { secretKey: 'sk_test_refused_secret', webhookSecret: 'whsec_refused_secret' },
+      })
+
+      expect(response.statusCode).toBe(400)
+      await expect(logged.stripeConfig.get('acme')).resolves.toBeUndefined()
+      const [line, ...rest] = checkLines()
+      expect(rest).toEqual([])
+      expect(line).toMatchObject({
+        level: 40,
+        tenantSlug: 'acme',
+        outcome: 'rejected',
+        stripeErrorType: 'StripeAuthenticationError',
+        stripeStatusCode: 401,
+      })
+      const whole = JSON.stringify(lines) + response.body
+      expect(whole).not.toContain('sk_test_refused_secret')
+      expect(whole).not.toContain('whsec_refused_secret')
+    })
+
+    it('logs nothing for a key Stripe accepts', async () => {
+      const headers = await logged.headers({ permissions: ['billing:manage'] })
+      logged.stripeState.validApiKeys.add('sk_test_good')
+      const response = await logged.app.inject({
+        method: 'PATCH',
+        url: '/tenants/acme/stripe-config',
+        headers,
+        payload: { secretKey: 'sk_test_good', webhookSecret: 'whsec_good' },
+      })
+      expect(response.statusCode).toBe(200)
+      expect(checkLines()).toEqual([])
+    })
   })
 
   it('rejects with 403 when no bearer token is presented (Story 007)', async () => {

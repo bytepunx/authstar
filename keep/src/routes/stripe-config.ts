@@ -7,7 +7,9 @@ import { effectivePaymentFailureAttempts } from '../lib/stripe-config.js'
 //
 // Not a consequent actor -- secret-only storage, write-only (`GET` never
 // returns the secret key/webhook secret). `PATCH` validates the key at set
-// time with a cheap Stripe API call (ADR 0054) before accepting it. Real
+// time with a cheap Stripe API call (ADR 0054) before accepting it: 400 when
+// Stripe refuses the key, 502 when the call fails and the key went
+// unchecked, each logged at warn with Stripe's error fields (I-0085). Real
 // signet wiring (pushing the secrets to keep's own signet bundle, ADR 0052)
 // is out of scope for this pilot slice -- `app.stripeConfig` is the
 // in-memory stand-in seam (see src/lib/stripe-config.ts, TESTING.md).
@@ -72,9 +74,23 @@ const stripeConfigRoutes: FastifyPluginAsync = async function (app: FastifyInsta
       // The schema's `dependencies` keep the two secrets a pair.
       if (body.secretKey !== undefined && body.webhookSecret !== undefined) {
         const client = app.stripeClients.dial(body.secretKey)
-        const valid = await client.validateApiKey(body.secretKey)
-        if (!valid) {
-          return reply.code(400).send({ error: 'stripe secret key failed validation' })
+        const check = await client.validateApiKey(body.secretKey)
+        if (check.outcome !== 'valid') {
+          // I-0085: say which, and what Stripe said, never the key.
+          request.log.warn(
+            {
+              tenantSlug,
+              outcome: check.outcome,
+              stripeErrorType: check.stripeError.type,
+              stripeErrorCode: check.stripeError.code,
+              stripeStatusCode: check.stripeError.statusCode,
+            },
+            'stripe secret key check did not pass',
+          )
+          if (check.outcome === 'rejected') {
+            return reply.code(400).send({ error: 'stripe secret key failed validation' })
+          }
+          return reply.code(502).send({ error: 'could not reach stripe to check the secret key; nothing was stored, try again' })
         }
         await app.stripeConfig.set(tenantSlug, { secretKey: body.secretKey, webhookSecret: body.webhookSecret })
       }

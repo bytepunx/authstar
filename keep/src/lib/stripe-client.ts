@@ -105,10 +105,38 @@ export interface StripeClient {
   // route's own try/catch -- not a consequent command handler) if the
   // signature doesn't match.
   verifyWebhookEvent(payload: string | Buffer, signature: string, webhookSecret: string): StripeWebhookEvent
-  // Cheap validation call used by the stripe-config PATCH route (ADR 0054)
-  // -- resolves true/false rather than throwing, so the route can turn a
-  // bad key into a clean 4xx instead of a 500.
-  validateApiKey(apiKey: string): Promise<boolean>
+  /** Checks a secret key with one cheap Stripe call (ADR 0054), answering whether Stripe accepted it, refused it, or could not be asked (I-0085); never throws. */
+  validateApiKey(apiKey: string): Promise<ApiKeyCheck>
+}
+
+/** What Stripe said about a failed call: its error class name (`type`), its `code`, and its HTTP status, each absent when Stripe gave none. Never the message, which can quote part of the key. */
+export interface StripeErrorFields {
+  type?: string
+  code?: string
+  statusCode?: number
+}
+
+// I-0085: `validateApiKey` once answered false for every error, so a key
+// Stripe refused and a call that never reached Stripe both became the
+// PATCH's 400 with nothing logged. It now tells them apart:
+// - valid: Stripe answered the probe.
+// - rejected: Stripe refused the key, an authentication error (HTTP 401).
+// - failed: the call failed any other way (timeout, connection, TLS, rate
+//   limit, 5xx, or any other Stripe error), so the key was not checked.
+/** The outcome of checking a Stripe secret key. */
+export type ApiKeyCheck =
+  | { outcome: 'valid' }
+  | { outcome: 'rejected' | 'failed'; stripeError: StripeErrorFields }
+
+/** Classifies an error from a key probe: Stripe's authentication error (HTTP 401) is a refused key, anything else a failed call. */
+export function classifyApiKeyError(err: unknown): ApiKeyCheck {
+  const e = (typeof err === 'object' && err !== null ? err : {}) as Record<string, unknown>
+  const stripeError: StripeErrorFields = {}
+  if (typeof e.type === 'string') stripeError.type = e.type
+  if (typeof e.code === 'string') stripeError.code = e.code
+  if (typeof e.statusCode === 'number') stripeError.statusCode = e.statusCode
+  const rejected = stripeError.type === 'StripeAuthenticationError' || stripeError.statusCode === 401
+  return { outcome: rejected ? 'rejected' : 'failed', stripeError }
 }
 
 // One real client per tenant Stripe secret key -- `dial(apiKey)` is cheap
@@ -229,13 +257,13 @@ class RealStripeClient implements StripeClient {
     return event as unknown as StripeWebhookEvent
   }
 
-  async validateApiKey(apiKey: string): Promise<boolean> {
+  async validateApiKey(apiKey: string): Promise<ApiKeyCheck> {
     try {
       const probe = new Stripe(apiKey, sdkConfig(this.options))
       await probe.balance.retrieve()
-      return true
-    } catch {
-      return false
+      return { outcome: 'valid' }
+    } catch (err) {
+      return classifyApiKeyError(err)
     }
   }
 }

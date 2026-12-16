@@ -213,8 +213,18 @@ it gives up (I-0056, I-0068, I-0069; story 002's "Each Stripe event is handled o
 - **`stripe-client.spec.ts`: a Stripe call gives up at its timeout, without retrying.** A local
   server that takes each request and never answers stands in for Stripe, reached through
   `createStripeClientFactory`'s host, port, and timeout options. `getSubscription` fails with
-  the SDK's timeout error and the server sees one request; `validateApiKey` answers false the
-  same way. It also pins the defaults: a 10 s timeout and no network retries.
+  the SDK's timeout error and the server sees one request; `validateApiKey` answers `failed`
+  the same way, with Stripe's `StripeConnectionError`. A local server that answers 401 with
+  Stripe's unknown-key body makes it answer `rejected` (I-0085), and `classifyApiKeyError` is
+  pinned alone: only an authentication error or a 401 is a refused key. It also pins the
+  defaults: a 10 s timeout and no network retries.
+- **`stripe-config.spec.ts`: a key check that does not pass (I-0085).** The fake's
+  `validateApiKey` answers `valid` for a key in `validApiKeys`, `failed` for one in
+  `unreachableApiKeys`, and `rejected` for any other. A failed check answers 502 and a rejected
+  one 400, neither stores anything, and each logs one warn line, `stripe secret key check did
+  not pass`, with `outcome`, `stripeErrorType`, `stripeErrorCode`, and `stripeStatusCode`,
+  read from a logger stream the spec passes to `buildTestApp`; the spec asserts that neither
+  the line nor the answer holds the secrets.
 
 `webhooks.spec.ts` also fails any test that publishes an event whose scope has no account or
 organization id, and `checkout-sessions.spec.ts` and `trials.spec.ts` assert that a `{tenant}`

@@ -10,6 +10,7 @@ import type {
   StripeWebhookEvent,
   StripeSubscriptionSummary,
   StripeChargeSummary,
+  ApiKeyCheck,
 } from '../../src/lib/stripe-client.js'
 
 // Fakes everything keep needs from Stripe (per this pilot's brief: no real
@@ -35,7 +36,13 @@ export interface FakeStripeState {
   // unknown key.
   priceListings: Map<string, FakePriceListing[]>
   subscriptions: Map<string, StripeSubscriptionSummary>
+  // Keys `validateApiKey` accepts. Any other key is refused, as Stripe
+  // refuses it with an authentication error, unless it is in
+  // `unreachableApiKeys`.
   validApiKeys: Set<string>
+  // Keys whose check fails as a call that never reaches Stripe, a timeout
+  // (I-0085): `validateApiKey` answers failed for them.
+  unreachableApiKeys: Set<string>
   // Disputed charges, keyed by charge id: what `retrieveCharge` returns.
   charges: Map<string, StripeChargeSummary>
   checkoutSessions: CheckoutSessionParams[]
@@ -55,6 +62,7 @@ export function createFakeStripeState(): FakeStripeState {
     priceListings: new Map(),
     subscriptions: new Map(),
     validApiKeys: new Set(),
+    unreachableApiKeys: new Set(),
     charges: new Map(),
     checkoutSessions: [],
     portalSessions: [],
@@ -118,8 +126,12 @@ class FakeStripeClient implements StripeClient {
     return JSON.parse(text) as StripeWebhookEvent
   }
 
-  async validateApiKey(apiKey: string): Promise<boolean> {
-    return this.state.validApiKeys.has(apiKey)
+  async validateApiKey(apiKey: string): Promise<ApiKeyCheck> {
+    if (this.state.unreachableApiKeys.has(apiKey)) {
+      return { outcome: 'failed', stripeError: { type: 'StripeConnectionError' } }
+    }
+    if (this.state.validApiKeys.has(apiKey)) return { outcome: 'valid' }
+    return { outcome: 'rejected', stripeError: { type: 'StripeAuthenticationError', statusCode: 401 } }
   }
 }
 
