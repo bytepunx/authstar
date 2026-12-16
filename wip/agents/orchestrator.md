@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 404.1819
-accrued_seconds: 24914
-tasks_completed: 1281
-last_run: 2026-12-16T05:53:01Z
+accrued_cost: 410.3155
+accrued_seconds: 25348
+tasks_completed: 1295
+last_run: 2026-12-16T06:12:30Z
 ---
 
 # Orchestrator activity
@@ -8979,6 +8979,104 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 15
 - Cost: 0.1358 USD, estimated
 
+### 2026-12-16T06:01:00Z
+
+- Summary: Draft S-0128 left as it is: flai promote --drafts lists it incomplete (no forecast duration, no forecast delivery, no cost of delay value), and its planner is still running (pid 1867176, started 2026-12-16T05:58:17Z) and will set them; no thread opened while the planner works. Finalize once a later edit makes it complete.
+- Items: S-0128
+- Seconds: 22
+- Cost: 0.3648 USD, estimated
+
+### 2026-12-16T06:01:21Z
+
+- Summary: I didn't finalize draft S-0128 this run, because it was still incomplete when I checked it.
+- Items: none
+- Seconds: 21
+- Cost: 0.1546 USD, estimated
+
+### 2026-12-16T06:02:08Z
+
+- Summary: Recommended an answer on TH-0254, citing design/digest/D-0107-a-defect-in-flai-or-signet-is-fixed-in-that-project-not-here-its-issue-here-is.md
+- Items: S-0128
+- Seconds: 39
+- Cost: 0.5748 USD, estimated
+
+### 2026-12-16T06:02:31Z
+
+- Summary: Did not finalize draft S-0128, though flai promote --drafts lists it complete. Its criterion 1 needs a flai fix from system-flow, and the plan only ships a mitigation and a transfer. Opened TH-0255 saying so. On the planner's TH-0254, recommended option A from D-0107: keep the mitigation, record I-0108 in system-flow with the operator's permission, and reword criterion 1. Forecast 50m and cost of delay 12.50 USD/week are consistent.
+- Items: S-0128
+- Seconds: 23
+- Cost: 0.1144 USD, estimated
+
+### 2026-12-16T06:02:54Z
+
+- Summary: I left S-0128 as a draft. `flai promote --drafts` lists it as complete, but its first criterion can't be met in this repository.
+- Items: none
+- Seconds: 23
+- Cost: 0.1263 USD, estimated
+
+### 2026-12-16T06:03:24Z
+
+- Summary: TH-0254 (S-0128 plan): left as is. It holds my pending recommendation (option A, from D-0107) from 2026-12-16T06:02:08Z, and the question needs the operator: a write in system-flow and a reworded criterion 1. Under plan_backlog_stories that stays a recommendation and the thread stays open. answer_threads is off. S-0128 stays a draft until criterion 1 matches the answer (TH-0255).
+- Items: S-0128
+- Seconds: 21
+- Cost: 0.5150 USD, estimated
+
+### 2026-12-16T06:03:46Z
+
+- Summary: I took no new action on TH-0254: it is waiting for your decision. My recommendation on it is still pending.
+- Items: none
+- Seconds: 22
+- Cost: 0.1872 USD, estimated
+
+### 2026-12-16T06:08:06Z
+
+- Summary: planned:S-0128: no new action. Planner's thread TH-0254 asks for permission to write in system-flow and to reword criterion 1 (scope, not yet decided). My recommendation of option A (D-0107) is already on it and awaits the operator, so it stays open. S-0128 stays a draft: TH-0255 already says criterion 1 cannot be met as written until TH-0254 is settled.
+- Items: S-0128
+- Seconds: 24
+- Cost: 0.4016 USD, estimated
+
+### 2026-12-16T06:08:26Z
+
+- Summary: I took no new action on S-0128. It is waiting on you, on thread TH-0254.
+- Items: none
+- Seconds: 20
+- Cost: 0.1847 USD, estimated
+
+### 2026-12-16T06:09:31Z
+
+- Summary: Recommended an answer on TH-0256, citing design/digest/D-0107-a-defect-in-flai-or-signet-is-fixed-in-that-project-not-here-its-issue-here-is.md
+- Items: S-0129
+- Seconds: 59
+- Cost: 1.0685 USD, estimated
+
+### 2026-12-16T06:10:12Z
+
+- Summary: draft:S-0129: posted a recommendation on its planner's thread TH-0256 (plan_backlog_stories; a scope change and a permission to write in system-flow, so not settled): option A, keep S-0129 to trace I-0109's cause and transfer it to system-flow with criterion 1 reworded, option B cancel; source D-0107. finalize_drafts: flai promote --drafts lists S-0129 complete (forecast 40m, delivery 2026-12-16T14:09Z, value 25 USD/week), but criterion 1 cannot be met in this repository and its tasks transfer rather than fix, so not finalized; opened TH-0257 saying so.
+- Items: S-0129, TH-0256, TH-0257
+- Seconds: 41
+- Cost: 0.8185 USD, estimated
+
+### 2026-12-16T06:10:23Z
+
+- Summary: draft:S-0127, S-0130 to S-0137: not finalized and no threads opened yet. flai promote --drafts lists each as incomplete, lacking only a forecast delivery and a cost of delay value. E-0008's planner (pid 1822670, started 05:52Z) is still running and set their forecast durations at 06:07Z, so those figures are its to set; a later run finalizes or raises them once it ends. promote_to_ready: candidates S-0109, S-0111, S-0112 left in the backlog, as in earlier runs: they are outside these reasons, and their plan threads TH-0203/TH-0204, TH-0202, TH-0218 still await the operator. Ready column unchanged (7 of 10), so no reorder.
+- Items: S-0127, S-0130, S-0131, S-0132, S-0133, S-0134, S-0135, S-0136, S-0137
+- Seconds: 11
+- Cost: 0.0000 USD
+
+### 2026-12-16T06:10:43Z
+
+- Summary: I acted on S-0129 and left the nine E-0008 drafts for a later run. No draft was finalized.
+- Items: none
+- Seconds: 20
+- Cost: 0.1348 USD, estimated
+
+### 2026-12-16T06:12:30Z
+
+- Summary: Finalized S-0127, S-0130, S-0131, S-0132 (flai promote --drafts: complete; criteria, touches, forecast, value consistent). Opened TH-0258 on S-0133 and TH-0259 on S-0134: their PyPI and Maven names rest on the planner's unanswered recommendation. S-0129 left as is (TH-0257 already says what is missing; TH-0256 already holds my recommendation). S-0105 in review left: accept_reviews is off.
+- Items: S-0127, S-0130, S-0131, S-0132, S-0133, S-0134, S-0129, S-0105
+- Seconds: 88
+- Cost: 1.4884 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -9849,4 +9947,9 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-12-16T02:03:24Z
 
 - Call: `flai manifest show --json`
+- Needs: none
+
+### 2026-12-16T06:03:11Z
+
+- Call: `flai manifest get orchestration`
 - Needs: none

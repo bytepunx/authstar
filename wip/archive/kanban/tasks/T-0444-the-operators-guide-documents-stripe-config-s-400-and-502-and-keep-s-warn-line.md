@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 7
-      output: 774
-      cache_read: 586171
-      cache_write: 7785
-      cost: 0.1932
+      input: 6
+      output: 590
+      cache_read: 586901
+      cache_write: 5450
+      cost: 0.1716
 ---
 # T-0444 The operators guide documents stripe-config's 400 and 502 and keep's warn line, and I-0085 is closed
 

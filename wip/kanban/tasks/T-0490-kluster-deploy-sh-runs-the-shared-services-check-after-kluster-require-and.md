@@ -3,16 +3,37 @@ id: T-0490
 type: task
 nature: remediation
 title: kluster-deploy.sh runs the shared-services check after kluster_require and before it creates, applies, or deletes anything in the cluster
-status: backlog
+status: done
 parent: S-0115
 owner: bytepunx
 created: 2026-12-16T02:36:51Z
-updated: 2026-12-16T02:36:51Z
-transitions: []
+updated: 2026-12-16T06:11:06Z
+transitions:
+  - to: ready
+    at: 2026-12-16T06:10:48Z
+    by: agent-S-0115
+  - to: in-progress
+    at: 2026-12-16T06:10:49Z
+    by: agent-S-0115
+  - to: done
+    at: 2026-12-16T06:11:06Z
+    by: agent-S-0115
 stream: S-0115
 tags: [kluster]
 touches: [scripts/kluster-deploy.sh]
 after: [T-0489]
+usage:
+  source: log
+  seconds: 17
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 2
+      output: 16
+      cache_read: 152721
+      cache_write: 927
+      cost: 0.0619
 ---
 # T-0490 kluster-deploy.sh runs the shared-services check after kluster_require and before it creates, applies, or deletes anything in the cluster
 

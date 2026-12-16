@@ -2,7 +2,7 @@
 id: D-0139
 title: system-flow.yaml's tests tiers and kluster.components are written with flai manifest set, by the story's agent, not by a task sub-agent or by hand
 kind: decision
-sources: [S-0072, S-0071]
+sources: [S-0072, S-0071, S-0108]
 topics: [kluster, workflow, all]
 paths: [system-flow.yaml]
 date: 2026-12-05
@@ -18,6 +18,8 @@ cited: [S-0088, S-0092, S-0093, S-0096, S-0117, T-0394, T-0400, T-0412, TH-0164]
 
 S-0072's narrative records under Decisions: "system-flow.yaml is flai's to write: any tier path change is made by the story's agent with flai manifest set, not by a task sub-agent." It did so when `scripts/check-harness-tower-urls.sh` began reading `chart/values.yaml`: "the scripts tier selects chart/values.yaml for it (flai manifest set)."
 
+No key covers one tier's paths alone: `tests` is a list, and `flai manifest set tests=...` writes the whole list. Its `--help` says each tier's comments stay with the tier while its name stays in the list. So give every tier, with the one you change. S-0093 did this for T-0394: "manifest tiers' paths written with flai manifest set tests=... by the story's agent (D-0139)." S-0108 edited the scripts tier's paths line by hand instead, recording "flai manifest set has no key for a tier's paths". That is true of a single tier, but `tests` covers the change. A hand edit is still right in one case: resolving a conflict in the manifest during a rebase, where `flai manifest set` cannot run (S-0093, D-0055).
+
 Keep the change with the story's agent, in the story's worktree, so that task sub-agents running in parallel do not write the manifest at once. Run `flai check --strict` after it. A component added there reaches a story's own deploy only once it is on main (D-0130).
 
-Source: S-0072 (`wip/archive/agents/S-0072.md` § Decisions); S-0071 (D-0137).
+Source: S-0072 (`wip/archive/agents/S-0072.md` § Decisions); S-0071 (D-0137); S-0108 (`wip/archive/agents/S-0108.md` § Decisions).

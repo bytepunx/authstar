@@ -1,0 +1,31 @@
+---
+id: T-0558
+type: task
+nature: feature
+title: Authstar.Client fetches a JWKS over HTTPS with cache, refetch, and cooldown, and resolves each tenant's JWKS from its domain
+status: backlog
+parent: S-0135
+owner: bytepunx
+created: 2026-12-16T06:04:13Z
+updated: 2026-12-16T06:04:13Z
+transitions: []
+stream: S-0135
+tags: [clients, dotnet]
+touches: [clients/dotnet/src/Authstar.Client/JwksKeySource.cs, clients/dotnet/src/Authstar.Client/PerTenantJwksKeySource.cs, clients/dotnet/tests/Authstar.Client.Tests/JwksKeySourceTests.cs, clients/dotnet/tests/Authstar.Client.Tests/PerTenantJwksKeySourceTests.cs]
+after: [T-0557]
+---
+# T-0558 Authstar.Client fetches a JWKS over HTTPS with cache, refetch, and cooldown, and resolves each tenant's JWKS from its domain
+
+## Work
+
+Write `JwksKeySource` and `PerTenantJwksKeySource`, each an `IKeySource`, on an `HttpClient` the caller may give (so `IHttpClientFactory` can supply it), as the contract in `clients/conformance/README.md` gives them: HTTPS only, cached up to 10 minutes, one more fetch on an unknown `kid` with a 30-second cooldown, a failed fetch as `key-resolution-failed`; the tenant value checked as a slug before it builds `https://authstar.<domain>/.well-known/jwks.json`, a resolver the caller gives, one source per tenant, and verifying with no fixed expected tenant. Both are thread-safe and asynchronous.
+
+Test them with a fake `HttpMessageHandler`: caching, a rotation picked up on a new `kid`, the cooldown, a refused `http://` URL, two tenants, and a tenant value with a dot or slash refused before any request.
+
+It waits for T-0557, whose `IKeySource` it implements. It adds no package, so it leaves the project files alone and runs beside the tier task.
+
+## Done when
+
+- `dotnet test` passes in `clients/dotnet`.
+
+## Notes

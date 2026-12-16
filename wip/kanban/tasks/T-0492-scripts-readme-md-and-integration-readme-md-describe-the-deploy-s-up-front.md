@@ -3,12 +3,18 @@ id: T-0492
 type: task
 nature: remediation
 title: scripts/README.md and integration/README.md describe the deploy's up-front shared-services check
-status: backlog
+status: in-progress
 parent: S-0115
 owner: bytepunx
 created: 2026-12-16T02:37:09Z
-updated: 2026-12-16T02:37:09Z
-transitions: []
+updated: 2026-12-16T06:11:45Z
+transitions:
+  - to: ready
+    at: 2026-12-16T06:11:45Z
+    by: agent-S-0115
+  - to: in-progress
+    at: 2026-12-16T06:11:45Z
+    by: agent-S-0115
 stream: S-0115
 tags: [kluster, docs]
 touches: [scripts/README.md, integration/README.md]

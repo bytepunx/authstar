@@ -3,13 +3,31 @@ id: E-0008
 type: epic
 nature: feature
 title: Full suite of authstar clients
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-16T05:51:58Z
-updated: 2026-12-16T05:57:03Z
-transitions: []
+updated: 2026-12-16T06:12:22Z
+transitions:
+  - to: ready
+    at: 2026-12-16T06:12:22Z
+    by: orchestrator
 tags: []
 touches: [clients]
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 66
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 18
+          output: 195
+          cache_read: 942411
+          cache_write: 97446
+          cost: 1.1165
 cost_of_delay:
   inputs:
     penalty_per_week: 500
@@ -35,5 +53,14 @@ For each, attempt to create a client that will plug in to middleware that is mos
 
 ## Stories
 - S-0127 Every authstar client passes one conformance suite, minted by portcullis's own signing code, and a new language's tier runs in a pinned Docker image
+- S-0130 Express, Hono, Koa, and NestJS packages verify the internal JWT as the Fastify plugin does, and publish to npm
+- S-0131 authstar-client gains a per-tenant key source and an actix-web feature, and publishes to crates.io
+- S-0132 A Go module verifies the internal JWT, with net/http, Gin, and Echo middleware, and is released as a Go module tag
+- S-0133 A Python package verifies the internal JWT, with Starlette and FastAPI, Django, and Flask integrations as extras, and publishes to PyPI
+- S-0134 Java libraries verify the internal JWT, with a Jakarta Servlet filter and a Spring Boot starter, and publish to Maven Central
+- S-0135 .NET packages verify the internal JWT, with an ASP.NET Core authentication scheme and authorization policies, and publish to NuGet
+- S-0136 A Ruby gem verifies the internal JWT, with Rack middleware and a Rails integration, and publishes to RubyGems
+- S-0137 An Elixir library verifies the internal JWT, with a Plug and a Phoenix integration, and publishes to Hex
 
 ## Notes
+- 2026-12-16T06:12:22Z: moved to ready: follows S-0127, which moved to ready

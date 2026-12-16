@@ -3,15 +3,36 @@ id: T-0489
 type: task
 nature: remediation
 title: lib-kluster.sh gains kluster_need_shared_services, which checks RabbitMQ, Postgres, ClickHouse, and signet and names every one missing in one message
-status: backlog
+status: done
 parent: S-0115
 owner: bytepunx
 created: 2026-12-16T02:36:43Z
-updated: 2026-12-16T02:36:43Z
-transitions: []
+updated: 2026-12-16T06:10:43Z
+transitions:
+  - to: ready
+    at: 2026-12-16T06:10:28Z
+    by: agent-S-0115
+  - to: in-progress
+    at: 2026-12-16T06:10:28Z
+    by: agent-S-0115
+  - to: done
+    at: 2026-12-16T06:10:43Z
+    by: agent-S-0115
 stream: S-0115
 tags: [kluster]
 touches: [scripts/lib-kluster.sh]
+usage:
+  source: log
+  seconds: 15
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 4
+      output: 13
+      cache_read: 290808
+      cache_write: 5600
+      cost: 0.1194
 ---
 # T-0489 lib-kluster.sh gains kluster_need_shared_services, which checks RabbitMQ, Postgres, ClickHouse, and signet and names every one missing in one message
 

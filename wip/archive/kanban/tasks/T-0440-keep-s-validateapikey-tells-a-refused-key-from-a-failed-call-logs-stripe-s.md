@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 23
-      output: 2727
-      cache_read: 2064226
-      cache_write: 27415
-      cost: 0.6805
+      input: 20
+      output: 2076
+      cache_read: 2066799
+      cache_write: 19193
+      cost: 0.6044
 ---
 # T-0440 keep's validateApiKey tells a refused key from a failed call, logs Stripe's error, and the PATCH answers 502 for a failed call
 

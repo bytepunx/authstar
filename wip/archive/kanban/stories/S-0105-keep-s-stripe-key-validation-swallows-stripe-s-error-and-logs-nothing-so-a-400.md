@@ -3,10 +3,10 @@ id: S-0105
 type: story
 nature: remediation
 title: Keep's Stripe key validation swallows Stripe's error and logs nothing, so a 400 at golden-path step 4c cannot say whether Stripe refused the key or the call failed
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-08T00:01:32Z
-updated: 2026-12-16T05:52:05Z
+updated: 2026-12-16T06:12:47Z
 transitions:
   - to: ready
     at: 2026-12-16T02:39:02Z
@@ -20,6 +20,12 @@ transitions:
   - to: in-progress
     at: 2026-12-16T05:51:32Z
     by: flai
+  - to: review
+    at: 2026-12-16T06:09:34Z
+    by: agent-S-0105
+  - to: done
+    at: 2026-12-16T06:12:47Z
+    by: bytepunx
 tags: [keep, web]
 topics: [logging, billing]
 touches: [keep/src/lib/stripe-client.ts, keep/src/routes/stripe-config.ts, keep/spec/lib/fake-stripe-client.ts, keep/spec/behavior/stripe-client.spec.ts, keep/spec/behavior/stripe-config.spec.ts, keep/TESTING.md, web/src/routes/(admin)/billing/stripe-config/+page.server.ts, web/spec/behavior/billing-stripe-config.spec.ts, docs/operators/index.md, design/issues/I-0085-keep-s-stripe-key-validation-swallows-stripe-s-error-and-logs-nothing-so-a-400.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0106-flai-serve-appends-a-transition-note-to-a-story-s-notes-directly-under-a-table.md, design/issues/I-0107-flai-s-send-back-from-review-appends-its-transition-line-straight-after-a-table.md, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md, design/issues/I-0104-the-move-to-review-rebases-a-story-s-branch-over-a-wip-only-main-commit-so-a.md]
@@ -30,26 +36,26 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 3510
+  seconds: 4588
   priced_by: harness
   turns:
     - day: 2026-12-16
-      ceremony: 6
+      ceremony: 8
       hand_edits: 1
-      work: 169
+      work: 239
   subagents:
     - type: fork
       runs: 2
       calls: 20
-      cost: 0.8932
+      cost: 0.7934
       last: 2026-12-16T02:58:41Z
   models:
     - model: claude-opus-5-5
-      input: 418
-      output: 48873
-      cache_read: 36995605
-      cache_write: 491338
-      cost: 12.1953
+      input: 566
+      output: 58012
+      cache_read: 57747355
+      cache_write: 536265
+      cost: 16.8884
   strategic:
     - kind: planner
       seconds: 69
@@ -68,15 +74,15 @@ usage:
           cache_write: 140729
           cost: 3.712
     - kind: orchestrator
-      seconds: 47
+      seconds: 58
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 25
-          output: 192
-          cache_read: 798571
-          cache_write: 163315
-          cost: 1.0302
+          input: 27
+          output: 224
+          cache_read: 955639
+          cache_write: 179555
+          cost: 1.2163
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m

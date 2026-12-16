@@ -3,14 +3,17 @@ id: S-0115
 type: story
 nature: remediation
 title: kluster-deploy.sh checks only RabbitMQ before deploying, so a kluster missing ClickHouse fails minutes later inside the chart's db-init hook
-status: ready
+status: in-progress
 owner: alex
 created: 2026-12-10T23:16:54Z
-updated: 2026-12-16T05:57:47Z
+updated: 2026-12-16T06:09:42Z
 transitions:
   - to: ready
     at: 2026-12-16T02:41:27Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-16T06:09:42Z
+    by: agent-S-0115
 tags: [kluster]
 topics: [kluster, integration, testing]
 touches: [scripts/kluster-deploy.sh, scripts/lib-kluster.sh, scripts/kluster-deploy.test.sh, scripts/README.md, integration/README.md]
@@ -20,9 +23,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 86
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-16
+      work: 12
+  models:
+    - model: claude-opus-5-5
+      input: 28
+      output: 194
+      cache_read: 1252310
+      cache_write: 139424
+      cost: 0.5606
   strategic:
     - kind: planner
       seconds: 327

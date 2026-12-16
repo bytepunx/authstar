@@ -1,0 +1,23 @@
+---
+id: D-0186
+title: "When flai accept fast-forwards main to a story's branch and removes its worktree but stops before its accept commit, the rebase job's sync runs in the leftover folder against main and sends the story back: remove the folder, then flai stream open and flai stream sync (I-0109)"
+kind: cause
+sources: [I-0109, S-0108, TH-0252]
+topics: [workflow, review, all]
+paths: []
+date: 2026-12-16
+status: active
+absorbed_by: ""
+asked_again: []
+cited: []
+---
+
+# D-0186 When flai accept fast-forwards main to a story's branch and removes its worktree but stops before its accept commit, the rebase job's sync runs in the leftover folder against main and sends the story back: remove the folder, then flai stream open and flai stream sync (I-0109)
+
+S-0108's acceptance fast-forwarded main to its branch, `merge story/S-0108: Fast-forward` to 09d96d03, and wrote no `accept and archive` commit after it. git's worktree list no longer had `.flai-cache/worktrees/S-0108`, but the folder was still there, holding only flai's component-props cache. flai serve's rebase-and-resolve job then ran `flai stream sync S-0108` in that folder. With no `.git` file there, git resolved the main checkout. The sync stopped on main's uncommitted `wip/` and `design/digest/` paths, and flai sent the story back on TH-0252: "stopped on no path in conflict, as when the worktree has uncommitted changes or git failed".
+
+S-0108's narrative records: "the send-back's cause was not the branch but flai's acceptance (I-0109)". Its fix, from I-0109: "rm -rf the leftover folder, as flai stream open asks, then flai stream open S-0108 and flai stream sync S-0108, which fast-forwarded the branch to main." The story's code was already on main. Its branch's only change against main was then I-0109's record. It went back to review, and the operator accepted it.
+
+So when a send-back says the worktree has uncommitted changes, check whether the story's worktree is still a git worktree before changing the branch. S-0129 remediates I-0109.
+
+Source: I-0109 (`design/issues/I-0109-flai-accept-fast-forwarded-main-to-a-story-s-branch-and-removed-its-worktree.md`); TH-0252; S-0108 (`wip/archive/agents/S-0108.md` § Decisions).
