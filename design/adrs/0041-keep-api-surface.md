@@ -78,7 +78,7 @@ accepted as an inert grant.
 | `/tenants/{tenantSlug}/activity` | `GET` | Same shared shape as tower's/herald's own activity routes. Gated by `activity:read` |
 | `/tenants/{tenantSlug}/revenue-summary` | `GET` | MRR, active-subscription counts by status/plan. Gated by `billing:read`, distinct from `billing:manage` |
 
-**Checkout**
+#### Checkout
 
 | Route | Method | Notes |
 |---|---|---|

@@ -115,7 +115,7 @@ installation-wide webhook had no tenant to resolve against. That reasoning no lo
 each tenant's own Stripe account posts to its own webhook, which is now naturally tenant-scoped
 the same way every other keep interaction is. The receiver moves to a reserved portcullis path:
 
-```
+```http
 POST /_authstar/webhooks/stripe
 ```
 

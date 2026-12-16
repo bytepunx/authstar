@@ -54,7 +54,7 @@ Two new read-only, webhook-populated actors — visibility first, no automatic e
 
 ### New routes, reusing the existing `billing:read` permission
 
-```
+```http
 GET /tenants/{tenantSlug}/refunds
 GET /tenants/{tenantSlug}/disputes
 ```

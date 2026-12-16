@@ -111,7 +111,7 @@ inside a consequent command): `accountId` must already be an org member.
 departure) — no distinction in the command itself, since the org-continuity concern is the same
 either way:
 
-```
+```text
 if accountId not in managers: no-op
 else if managers.length === 1 and managers[0] === accountId:
   if successors[accountId] exists:  -> event 'manager-succeeded' (see Succession, below)

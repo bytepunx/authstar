@@ -67,7 +67,7 @@ access.
 
 `enrich()` (or its real replacement) returns one of three outcomes, not a bare value:
 
-```
+```rust
 enum EnrichOutcome {
     Allow(Value),                          // extra claims; request proceeds
     Deny { status: u16, reason: String },  // tower's explicit decision — always enforced

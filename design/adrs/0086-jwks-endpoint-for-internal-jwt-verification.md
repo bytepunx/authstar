@@ -62,7 +62,7 @@ happens (ADR 0002) — a JWKS request is no different. No new resolution mechani
 slug in the path (which would require a caller to already know the mapping this endpoint
 exists to publish).
 
-```
+```http
 GET https://acme.authstar.app/.well-known/jwks.json
 ```
 

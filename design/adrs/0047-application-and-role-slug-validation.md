@@ -73,7 +73,7 @@ fail fast rather than let a bad reference sit dormant until someone tries to red
 
 ### New tower routes
 
-```
+```text
 GET, POST     /tenants/{tenantSlug}/role-definitions
 GET, PATCH, DELETE  /tenants/{tenantSlug}/role-definitions/{id}   # DELETE retires, doesn't remove
 ```
@@ -134,8 +134,8 @@ time. No story changes needed.
 
 - New tower actor (`roleDefinition`), two new routes, and validation added to three existing
   write paths (`account.roles`, `invite`, `inviteCode`).
-- New RabbitMQ event types tower publishes, consumed by a new `keep` component (small consumer
-  + two reference tables + a startup backfill).
+- New RabbitMQ event types tower publishes, consumed by a new `keep` component (small consumer +
+  two reference tables + a startup backfill).
 - Keep's plan-mapping write path gains a validation step.
 - `web`'s plan-mapping, invite, invite-code, and account-roles editors should all use live
   dropdowns rather than free-text entry for application/role fields.

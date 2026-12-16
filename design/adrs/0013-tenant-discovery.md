@@ -35,7 +35,7 @@ Tenant Discovery via Signet.
 Tower maintains a plain (non-secret) config document under portcullis's **own** service scope —
 not a tenant namespace — listing every active tenant and its hostname mapping:
 
-```
+```text
 config/<env>/authstar/portcullis.yaml
 ```
 

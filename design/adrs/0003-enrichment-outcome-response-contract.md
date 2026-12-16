@@ -45,7 +45,7 @@ of silently degrading access).
 
 The internal token gains an explicit claim:
 
-```
+```text
 enrichment_status: "ok" | "degraded"
 ```
 

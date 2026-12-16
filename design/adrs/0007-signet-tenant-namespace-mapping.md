@@ -61,7 +61,7 @@ Signet's own SOPS keys are scoped per-environment (`GetSOPSPublicKeyResponse.env
 matching the existing `config/<env>/...` / `secrets/<env>/...` convention from
 `docs/configuration.md`. Tenant namespace nests inside that:
 
-```
+```text
 config/prod/tenant-acme/portcullis.yaml
 secrets/prod/tenant-acme/portcullis/session-key.yaml
 secrets/prod/tenant-acme/portcullis/internal-key.yaml

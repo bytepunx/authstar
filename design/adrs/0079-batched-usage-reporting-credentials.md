@@ -49,7 +49,7 @@ hash-verify API-key pattern does.
 
 ### Issuance and revocation — `web`, reusing `applications:manage`
 
-```
+```text
 POST   /tenants/{tenantSlug}/applications/{appSlug}/usage-credentials   -- returns secret once
 GET    /tenants/{tenantSlug}/applications/{appSlug}/usage-credentials   -- metadata only
 DELETE /tenants/{tenantSlug}/applications/{appSlug}/usage-credentials/{credentialId}

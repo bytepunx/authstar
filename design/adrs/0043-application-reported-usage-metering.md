@@ -33,7 +33,7 @@ The app reports usage by calling back through the same gate, using only what it 
 
 ### The app reports usage by calling back through the same gate, using only what it already has
 
-```
+```http
 POST {X-Forwarded-Proto}://{X-Forwarded-Host}/_authstar/usage
 Authorization: Bearer <the same internal JWT the app received on the inbound request>
 

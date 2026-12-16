@@ -40,7 +40,7 @@ have their own API surface to receive the write directly.
 
 ### New keep route, filling the gap ADR 0046 left implicit
 
-```
+```text
 GET, PATCH  /tenants/{tenantSlug}/stripe-config
 ```
 

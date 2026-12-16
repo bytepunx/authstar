@@ -42,7 +42,7 @@ way its signing keys already are.
 At the OIDC callback (Story 006), immediately on receiving `idp_sub` from the provider's
 userinfo response, portcullis computes:
 
-```
+```text
 identityHash = HMAC-SHA256(identityHashKey, tenant + ':' + idp + ':' + idp_sub)
 ```
 

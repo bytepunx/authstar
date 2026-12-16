@@ -43,7 +43,7 @@ A URI identifies a resource, not a resource-at-a-particular-representation — b
 into the path conflates the two. Clients request a specific representation via content
 negotiation instead:
 
-```
+```http
 Accept: application/vnd.authstar.v1+json
 ```
 
@@ -77,7 +77,7 @@ Unversioned requests are answered but a request for a version tower no longer se
 
 ### Route inventory
 
-**Tenants**
+#### Tenants
 
 | Route | Method | Notes |
 |---|---|---|

@@ -47,7 +47,7 @@ include herald's bundle — the infrastructure for this was already installation
 simply never one of the recipients. New route, same bearer-token verification model as tower's
 operator API (ADR 0021):
 
-```
+```text
 POST /operator/rotate-keys
 { keys: ('payload-encryption' | 'unsubscribe-signing')[] }
 ```

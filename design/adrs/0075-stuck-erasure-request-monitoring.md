@@ -42,7 +42,7 @@ problem (e.g. one expected service silently failing to consume its queue at all,
 tenant's requests). New operator route, same bearer-token model as every other `steward`-facing
 call (ADR 0021/0048):
 
-```
+```http
 GET /operator/erasure-requests/stuck?olderThanHours=72
 ```
 

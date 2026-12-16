@@ -116,8 +116,8 @@ as a first-class scope alongside `{account}`/`{tenant}`; keep publishes one enti
 directly to the organization. Tower's `entitlement-consumer.ts` handles it the same way it
 already handles account/tenant scope, just dispatching `organization.grant-role`/`revoke-role`
 (appending to `organization.grantedRoles`) and `organization.set-seat-limit` instead. This is
-strictly simpler than ADR 0098's design *and* fixes the entitlement-leakage concern in Context
-#3 for free, since org-granted roles now live only on the organization record, never merged onto
+strictly simpler than ADR 0098's design *and* fixes the entitlement-leakage concern in Context #3
+for free, since org-granted roles now live only on the organization record, never merged onto
 any individual account's `roles`.
 
 `organization.seatLimit`: `null` means **one seat (the creator only)**, not "unlimited" —

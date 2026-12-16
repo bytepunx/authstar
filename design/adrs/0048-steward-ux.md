@@ -71,7 +71,7 @@ own `_admin`, the surface that would otherwise handle it.
 
 ### Tenant operator context — two sections, no sprawling nav
 
-**Admin Access**
+#### Admin Access
 - Read: accounts holding any `permissions` grant for this tenant — lets an operator see who
   already has elevated access before granting more. Fetched via the existing
   `GET /tenants/{tenantSlug}/accounts` and filtered client-side for non-empty `permissions`
@@ -84,7 +84,7 @@ own `_admin`, the surface that would otherwise handle it.
 - **Bootstrap path**: issue an elevated `invite` or `inviteCode` (ADR 0018/0019) — target email
   or code parameters, which `permissions` to grant on acceptance.
 
-**OIDC Providers**
+#### OIDC Providers
 - Read: configured providers and their non-secret fields (`discoveryUrl`, `clientId`, `scope`).
 - Add: full provider form including `clientSecret` — write-only, never redisplayed once saved
   (same discipline as every other secret in this design).
