@@ -19,6 +19,7 @@ cd "$(dirname "$0")/.."
 sh scripts/check-e2e-tiers.sh
 sh scripts/check-type-tiers.sh
 sh scripts/check-integration-tiers.sh
+sh scripts/check-accepted-landed.sh
 
 known="scripts $NODE_PROJECTS portcullis clients/rust"
 known="harness $known"
@@ -52,6 +53,8 @@ for p in "$@"; do
     sh scripts/check-type-tiers.test.sh
     echo "test.sh: scripts/check-integration-tiers.test.sh" >&2
     sh scripts/check-integration-tiers.test.sh
+    echo "test.sh: scripts/check-accepted-landed.test.sh" >&2
+    sh scripts/check-accepted-landed.test.sh
     echo "test.sh: scripts/release-image.test.sh" >&2
     sh scripts/release-image.test.sh
     echo "test.sh: scripts/chart-package.test.sh" >&2
