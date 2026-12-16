@@ -132,15 +132,16 @@ The chart's own Jobs do what the deploy used to do itself:
 The deploy still does, in order:
 
 1. It runs `scripts/check-harness-tower-urls.sh` (I-0006).
-2. It applies the Namespace alone, since the chart makes the service accounts, and `manifests/admin-rbac.yaml`.
-3. It deletes the eight services' Deployments, Services, and ServiceAccounts, and the two CronJobs, that release `authstar` does not own. kluster's profile, or the static manifests S-0072 deleted, left them, and Helm will not install over an object it does not own. In the default namespace this removes the profile's services, made from `latest`.
-4. It makes the namespace's RabbitMQ vhost and user. The chart names them a prerequisite and only checks them ([ADR-0119](../design/adrs/0119-the-chart-provisions-no-rabbitmq-vhost-or-users-they-are-an-install.md)).
-5. It makes Secret `authstar-database-admin` from the shared Postgres and ClickHouse admin credentials, and Secret `authstar-hook-signet-token` from a fresh signet-admin token. Neither value is printed.
-6. It writes the namespace's chart values.
-7. It makes Secret `authstar-tls` from the harness CA, ConfigMap `chronicle-tls-front` from [`scripts/chronicle-tls-front.mjs`](scripts/chronicle-tls-front.mjs), and ConfigMap `ws-echo` from `scripts/ws-echo-upstream.mjs`.
-8. It marks tower, keep, herald, chronicle, and portcullis, then runs helm.
-9. It applies `manifests/18-ws-echo.yaml`, the harness's own echo upstream, and waits for the eight services' rollouts and `ws-echo`'s.
-10. It waits for the restarts the hook set off. The hook replaces the five services' bundles with the namespace's keys, so a redeploy over running services restarts them under signet's restart lock after helm's wait has passed (I-0040). The waits are the golden path's (see "Waiting for the restarts the golden path sets off").
+2. It reads the shared services the chart needs: the RabbitMQ, Postgres, and ClickHouse pods, named by the `KLUSTER_*` namespace and pod variables, and signet's Deployment `signet/signet`. When any cannot be read, it stops before it changes anything in the cluster, with one message naming each missing service, its namespace and object, and kubectl's own error, and saying to bring the kluster up with its profile's shared services. A half-made kluster then fails in seconds, not minutes later inside the database Job (S-0115).
+3. It applies the Namespace alone, since the chart makes the service accounts, and `manifests/admin-rbac.yaml`.
+4. It deletes the eight services' Deployments, Services, and ServiceAccounts, and the two CronJobs, that release `authstar` does not own. kluster's profile, or the static manifests S-0072 deleted, left them, and Helm will not install over an object it does not own. In the default namespace this removes the profile's services, made from `latest`.
+5. It makes the namespace's RabbitMQ vhost and user. The chart names them a prerequisite and only checks them ([ADR-0119](../design/adrs/0119-the-chart-provisions-no-rabbitmq-vhost-or-users-they-are-an-install.md)).
+6. It makes Secret `authstar-database-admin` from the shared Postgres and ClickHouse admin credentials, and Secret `authstar-hook-signet-token` from a fresh signet-admin token. Neither value is printed.
+7. It writes the namespace's chart values.
+8. It makes Secret `authstar-tls` from the harness CA, ConfigMap `chronicle-tls-front` from [`scripts/chronicle-tls-front.mjs`](scripts/chronicle-tls-front.mjs), and ConfigMap `ws-echo` from `scripts/ws-echo-upstream.mjs`.
+9. It marks tower, keep, herald, chronicle, and portcullis, then runs helm.
+10. It applies `manifests/18-ws-echo.yaml`, the harness's own echo upstream, and waits for the eight services' rollouts and `ws-echo`'s.
+11. It waits for the restarts the hook set off. The hook replaces the five services' bundles with the namespace's keys, so a redeploy over running services restarts them under signet's restart lock after helm's wait has passed (I-0040). The waits are the golden path's (see "Waiting for the restarts the golden path sets off").
 
 The deploy keeps the namespace's operator tokens, for the golden path, in `.flai-cache/kluster/state/<namespace>/tokens.env`, and its fresh keys in `signet-secrets.json` beside it, so a redeploy writes the same ones.
 
