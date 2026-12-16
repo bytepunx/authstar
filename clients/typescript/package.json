@@ -8,10 +8,11 @@
     "core",
     "fastify",
     "express",
-    "hono"
+    "hono",
+    "koa"
   ],
   "scripts": {
-    "build": "npm run build -w core && npm run build -w fastify && npm run build -w express && npm run build -w hono",
+    "build": "npm run build -w core && npm run build -w fastify && npm run build -w express && npm run build -w hono && npm run build -w koa",
     "test": "npm run build -w core && npm run test --workspaces",
     "typecheck": "npm run build -w core && npm run typecheck --workspaces"
   },
