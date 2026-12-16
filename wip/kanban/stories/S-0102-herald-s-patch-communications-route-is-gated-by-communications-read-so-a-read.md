@@ -6,7 +6,7 @@ title: "Herald's PATCH communications route is gated by communications:read, so 
 status: in-progress
 owner: alex
 created: 2026-12-07T04:40:05Z
-updated: 2026-12-16T03:20:34Z
+updated: 2026-12-16T03:37:58Z
 transitions:
   - to: ready
     at: 2026-12-16T02:38:53Z
@@ -144,4 +144,5 @@ Figures:
 |--------|-------|-----|
 | Forecast | 28m, delivery 2026-12-16T08:15Z | `flai forecast` at size 13 with the 11 touches, left as it stands: three small tasks, each a few lines plus specs |
 | Cost of delay | 200 USD/week | `flai cod` from the operator's penalty of 200 USD/week, with no time lost per cycle |
+
 - 2026-12-16T03:20:09Z: moved to in-progress: flai serve's checks of S-0102 against its kluster namespace ended failed, at the check golden-path, at commit 61e3130f4eee
