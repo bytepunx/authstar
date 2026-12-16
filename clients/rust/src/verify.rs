@@ -2,6 +2,7 @@ use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use jsonwebtoken::errors::ErrorKind;
 use jsonwebtoken::{Algorithm, Validation};
 use serde::Deserialize;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::claims::{InternalClaims, Payload};
 use crate::error::{Error, ErrorReason};
@@ -63,10 +64,22 @@ pub fn decode_header(token: &str) -> Result<UnverifiedHeader, Error> {
 /// `tenant`. The tenant is checked before any key is looked up, so a token for another tenant
 /// never makes a fetching source fetch; the signature covers the header, so the `tenant` of a
 /// token that verifies is a verified one. A `degraded` token verifies and returns its claims.
+/// `exp` is checked against the system clock; [`verify_internal_jwt_at`] takes the time.
 pub async fn verify_internal_jwt<K: KeySource + ?Sized>(
     token: &str,
     keys: &K,
     expected_tenant: &str,
+) -> Result<InternalClaims, Error> {
+    verify_internal_jwt_at(token, keys, expected_tenant, SystemTime::now()).await
+}
+
+/// Verifies an internal JWT as [`verify_internal_jwt`] does, checking `exp` against `now`
+/// rather than the system clock, as the conformance vectors in `clients/conformance` need.
+pub async fn verify_internal_jwt_at<K: KeySource + ?Sized>(
+    token: &str,
+    keys: &K,
+    expected_tenant: &str,
+    now: SystemTime,
 ) -> Result<InternalClaims, Error> {
     let header = decode_header(token)?;
     if header.alg != "ES256" {
@@ -104,14 +117,28 @@ pub async fn verify_internal_jwt<K: KeySource + ?Sized>(
     };
     let key = keys.key(&kid).await?;
 
+    // jsonwebtoken reads `exp` against its own clock, so it only requires the claim here and
+    // the expiry is checked below against `now`, with the same leeway and the same bound.
     let mut validation = Validation::new(Algorithm::ES256);
-    validation.leeway = CLOCK_LEEWAY_SECS;
-    validation.validate_exp = true;
+    validation.validate_exp = false;
     validation.set_required_spec_claims(&["exp"]);
     let payload = jsonwebtoken::decode::<Payload>(token, &key, &validation)
         .map_err(map_jsonwebtoken_error)?
         .claims;
-    Ok(payload.into_claims(tenant))
+    let claims = payload.into_claims(tenant);
+    let now_secs = now
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs());
+    if claims.exp.saturating_add(CLOCK_LEEWAY_SECS) < now_secs {
+        return Err(Error::new(
+            ErrorReason::Expired,
+            format!(
+                "the token expired at {}, more than {CLOCK_LEEWAY_SECS} seconds before {now_secs}",
+                claims.exp
+            ),
+        ));
+    }
+    Ok(claims)
 }
 
 fn map_jsonwebtoken_error(err: jsonwebtoken::errors::Error) -> Error {
@@ -199,6 +226,31 @@ mod tests {
         payload["exp"] = (now() - 2).into();
         let token = sign(&key, &header(&key, "acme"), &payload);
         assert!(verify(&token, &keys_of(&key), "acme").is_ok());
+    }
+
+    #[test]
+    fn verify_at_checks_exp_against_the_time_given_not_the_clock() {
+        use std::time::{Duration, UNIX_EPOCH};
+        let key = generate_key("k1");
+        let payload = ok_payload();
+        let exp = payload["exp"].as_u64().unwrap();
+        let token = sign(&key, &header(&key, "acme"), &payload);
+        let at = |secs: u64| UNIX_EPOCH + Duration::from_secs(secs);
+        let keys = keys_of(&key);
+        assert!(block_on(verify_internal_jwt_at(&token, &keys, "acme", at(exp + 5))).is_ok());
+        assert_eq!(
+            reason(block_on(verify_internal_jwt_at(
+                &token,
+                &keys,
+                "acme",
+                at(exp + 6)
+            ))),
+            ErrorReason::Expired
+        );
+        let mut past = ok_payload();
+        past["exp"] = 1_000.into();
+        let old = sign(&key, &header(&key, "acme"), &past);
+        assert!(block_on(verify_internal_jwt_at(&old, &keys, "acme", at(990))).is_ok());
     }
 
     #[test]

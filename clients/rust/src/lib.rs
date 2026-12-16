@@ -2,7 +2,8 @@
 //! ES256 `Authorization: Bearer` token whose protected header carries the tenant (ADR-0089).
 //!
 //! The Rust counterpart of `@bytepunx/authstar-core`: verify the token against the tenant's
-//! keys with [`verify_internal_jwt`], and read the typed [`InternalClaims`] it returns. A
+//! keys with [`verify_internal_jwt`], or at a time the caller gives with
+//! [`verify_internal_jwt_at`], and read the typed [`InternalClaims`] it returns. A
 //! `degraded` token verifies like any other; what a degraded identity may do is the caller's
 //! choice.
 //!
@@ -26,7 +27,9 @@ pub use error::{Error, ErrorReason};
 #[cfg(feature = "jwks")]
 pub use jwks::{JwksKeys, DEFAULT_COOLDOWN, DEFAULT_MAX_AGE, DEFAULT_TIMEOUT};
 pub use keys::{KeySource, StaticKeys};
-pub use verify::{decode_header, verify_internal_jwt, UnverifiedHeader, CLOCK_LEEWAY_SECS};
+pub use verify::{
+    decode_header, verify_internal_jwt, verify_internal_jwt_at, UnverifiedHeader, CLOCK_LEEWAY_SECS,
+};
 
 /// Keys and tokens made in the test, signed the way portcullis's `sign_internal` signs.
 #[cfg(test)]
