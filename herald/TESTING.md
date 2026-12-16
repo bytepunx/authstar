@@ -266,8 +266,8 @@ by `suppressions:manage` like the rest of that route family, despite Story 006's
 originally excluding it as "the public suppression-create endpoint" — there was never a separate
 public route; this file's own pre-existing comment and Story 004's own framing both already
 described it as the admin/support-initiated action it actually is. `communications.ts`'s manual-
-retry `PATCH` route is gated by `communications:read` — the only grant ADR 0051's closed
-vocabulary defines for this resource family, since no separate `communications:manage` exists.
+retry `PATCH` route is gated by `communications:manage`, which ADR-0122 adds to ADR 0051's
+catalog: the retry dispatches a send, so `communications:read` gates the GET routes alone.
 `/unsubscribe` (routes/unsubscribe.ts) is deliberately **not** gated at all — a public,
 token-authenticated self-service flow, never a tenant-admin's internal JWT.
 

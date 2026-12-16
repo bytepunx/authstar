@@ -170,12 +170,10 @@ const communicationRoutes: FastifyPluginAsync = async function (app: FastifyInst
   // this story's route group is complete (Story 004). Runs through the
   // identical suppression/opt-out -> render -> dispatch sequence -- a
   // manually retried send to a since-suppressed contact still gets
-  // suppressed, not force-sent. Gated by `communications:read` -- neither
-  // Story 002 nor Story 006's own table names a distinct grant for this
-  // write action, and ADR 0051's closed permission vocabulary has no
-  // `communications:manage`; flagged here rather than inventing a new
-  // grant this design doesn't otherwise define.
-  app.patch('/tenants/:tenantSlug/communications/:id', { schema: { params: idParamsSchema, body: patchBodySchema }, preHandler: requirePermission('communications:read') }, async (request, reply) => {
+  // suppressed, not force-sent. Gated by `communications:manage`
+  // (ADR-0122): the retry dispatches a send, so the read grant that gates
+  // this file's GET routes does not reach it.
+  app.patch('/tenants/:tenantSlug/communications/:id', { schema: { params: idParamsSchema, body: patchBodySchema }, preHandler: requirePermission('communications:manage') }, async (request, reply) => {
     const { tenantSlug, id } = request.params as { tenantSlug: string, id: string }
 
     const current = await fetchCommunication(app, tenantSlug, id)

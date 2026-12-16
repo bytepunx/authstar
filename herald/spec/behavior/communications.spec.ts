@@ -24,6 +24,7 @@ describe('communication history -- API contract', () => {
   let jwt: InternalJwtFixture
   let headers: (tenant: string) => Promise<{ authorization: string }>
   let setupHeaders: (tenant: string) => Promise<{ authorization: string }>
+  let retryHeaders: (tenant: string) => Promise<{ authorization: string }>
 
   beforeEach(async () => {
     consequent = await buildInMemoryConsequent()
@@ -33,6 +34,7 @@ describe('communication history -- API contract', () => {
     app = await buildApp({ consequent, payloadKeyring, adapterFor: () => adapter, authstarGetKey: jwt.getKey })
     headers = async (tenant: string) => bearer(await jwt.signToken({ tenant, permissions: ['communications:read'] }))
     setupHeaders = async (tenant: string) => bearer(await jwt.signToken({ tenant, permissions: ['communication-types:manage'] }))
+    retryHeaders = async (tenant: string) => bearer(await jwt.signToken({ tenant, permissions: ['communications:manage'] }))
   })
 
   afterEach(async () => {
@@ -187,20 +189,38 @@ describe('communication history -- API contract', () => {
       adapter = new FakeSendAdapter([{ success: true, providerMessageId: 'msg-1' }])
       app.sendWorkerDeps.adapterFor = () => adapter
 
-      const response = await app.inject({ headers: await headers(tenant), method: 'PATCH', url: `/tenants/${tenant}/communications/${idempotencyKey}`, payload: { status: 'pending' } })
+      const response = await app.inject({ headers: await retryHeaders(tenant), method: 'PATCH', url: `/tenants/${tenant}/communications/${idempotencyKey}`, payload: { status: 'pending' } })
       expect(response.statusCode).toBe(200)
       expect(response.json().status).toBe('sent')
     })
 
     it('rejects retrying a communication that is not failed (409)', async () => {
       const { tenant, idempotencyKey } = await seedCommunication()
-      const response = await app.inject({ headers: await headers(tenant), method: 'PATCH', url: `/tenants/${tenant}/communications/${idempotencyKey}`, payload: { status: 'pending' } })
+      const response = await app.inject({ headers: await retryHeaders(tenant), method: 'PATCH', url: `/tenants/${tenant}/communications/${idempotencyKey}`, payload: { status: 'pending' } })
       expect(response.statusCode).toBe(409)
+    })
+
+    it('answers 403 to a token holding only communications:read, and leaves the communication failed and unsent (ADR-0122)', async () => {
+      const { tenant, idempotencyKey } = await seedCommunication()
+      const key = communicationActorId(tenant, idempotencyKey)
+      adapter = new FakeSendAdapter([{ success: false, error: { message: 'invalid recipient', transient: false } }])
+      app.sendWorkerDeps.adapterFor = () => adapter
+      const { processCommunication } = await import('../../src/lib/send-worker.js')
+      await processCommunication(app.sendWorkerDeps, tenant, idempotencyKey)
+
+      adapter = new FakeSendAdapter([{ success: true, providerMessageId: 'should-not-be-used' }])
+      app.sendWorkerDeps.adapterFor = () => adapter
+
+      const response = await app.inject({ headers: await headers(tenant), method: 'PATCH', url: `/tenants/${tenant}/communications/${idempotencyKey}`, payload: { status: 'pending' } })
+      expect(response.statusCode).toBe(403)
+      expect(adapter.sent).toHaveLength(0)
+      const state = await consequent.fetch('communication', key)
+      expect((state!.state as { status: string }).status).toBe('failed')
     })
 
     it('rejects any status other than "pending" at the schema level (400)', async () => {
       const { tenant, idempotencyKey } = await seedCommunication()
-      const response = await app.inject({ headers: await headers(tenant), method: 'PATCH', url: `/tenants/${tenant}/communications/${idempotencyKey}`, payload: { status: 'sent' } })
+      const response = await app.inject({ headers: await retryHeaders(tenant), method: 'PATCH', url: `/tenants/${tenant}/communications/${idempotencyKey}`, payload: { status: 'sent' } })
       expect(response.statusCode).toBe(400)
     })
   })

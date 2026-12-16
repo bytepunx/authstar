@@ -1,6 +1,6 @@
 ---
 title: "Story 006: Permission Enforcement Middleware"
-updated: 2026-12-08
+updated: 2026-12-16
 status: draft
 ---
 # Story 006 — Permission Enforcement Middleware
@@ -60,6 +60,7 @@ Tower, keep, and chronicle make the same check (S-0098, S-0095).
 |---|---|---|
 | Communication types/templates CRUD | `communication-types:manage` | [003](003-communication-types-and-templates.md) |
 | Communication history read | `communications:read` | [004](004-communication-history-opt-outs-and-suppressions.md) |
+| Communication manual retry (`PATCH /tenants/{tenantSlug}/communications/{id}`) | `communications:manage` | [002](002-send-worker-and-retry.md), [ADR-0122](../../adrs/0122-communications-manage-gates-herald-s-communication-retry.md) |
 | Opt-outs read/write | `opt-outs:manage` | [004](004-communication-history-opt-outs-and-suppressions.md) |
 | Suppressions read/write (admin-facing) | `suppressions:manage` | [004](004-communication-history-opt-outs-and-suppressions.md), [ADR 0074](../../adrs/0074-herald-bounce-complaint-and-suppression.md) |
 | Sending config read/write | `sending-config:manage` | [005](005-webhooks-config-rotation-and-activity.md) (ADR 0049) |

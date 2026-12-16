@@ -27,6 +27,7 @@ describe('unsubscribe and suppression, end to end', () => {
   let readHeaders: (tenant: string) => Promise<{ authorization: string }>
   let optOutsHeaders: (tenant: string) => Promise<{ authorization: string }>
   let suppressionsHeaders: (tenant: string) => Promise<{ authorization: string }>
+  let retryHeaders: (tenant: string) => Promise<{ authorization: string }>
 
   beforeEach(async () => {
     consequent = await buildInMemoryConsequent()
@@ -38,6 +39,7 @@ describe('unsubscribe and suppression, end to end', () => {
     readHeaders = async (tenant: string) => bearer(await jwt.signToken({ tenant, permissions: ['communications:read'] }))
     optOutsHeaders = async (tenant: string) => bearer(await jwt.signToken({ tenant, permissions: ['opt-outs:manage'] }))
     suppressionsHeaders = async (tenant: string) => bearer(await jwt.signToken({ tenant, permissions: ['suppressions:manage'] }))
+    retryHeaders = async (tenant: string) => bearer(await jwt.signToken({ tenant, permissions: ['communications:manage'] }))
   })
 
   afterEach(async () => {
@@ -114,7 +116,7 @@ describe('unsubscribe and suppression, end to end', () => {
     adapter = new FakeSendAdapter([{ success: true, providerMessageId: 'should-not-be-used' }])
     app.sendWorkerDeps.adapterFor = () => adapter
 
-    const retry = await app.inject({ headers: await readHeaders(tenant), method: 'PATCH', url: `/tenants/${tenant}/communications/${idempotencyKey}`, payload: { status: 'pending' } })
+    const retry = await app.inject({ headers: await retryHeaders(tenant), method: 'PATCH', url: `/tenants/${tenant}/communications/${idempotencyKey}`, payload: { status: 'pending' } })
     expect(retry.statusCode).toBe(200)
     expect(retry.json().status).toBe('suppressed')
     expect(adapter.sent).toHaveLength(0)
