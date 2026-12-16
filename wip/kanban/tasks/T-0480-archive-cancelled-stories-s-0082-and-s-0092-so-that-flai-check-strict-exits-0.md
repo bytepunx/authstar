@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 3
-      output: 755
-      cache_read: 290941
-      cache_write: 5899
-      cost: 0.1194
+      output: 462
+      cache_read: 290097
+      cache_write: 3296
+      cost: 0.0931
 ---
 # T-0480 Archive cancelled stories S-0082 and S-0092 so that flai check --strict exits 0
 

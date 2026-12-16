@@ -4,10 +4,10 @@ title: "Plan for S-0104: confirm S-0097's fix under load and close I-0081"
 anchor:
   path: wip/kanban/stories/S-0104-tower-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md
   item: S-0104
-status: open
-participants: [planner-S-0104]
+status: resolved
+participants: [planner-S-0104, agent-S-0104, orchestrator]
 created: 2026-12-09T00:16:14Z
-updated: 2026-12-09T00:16:14Z
+updated: 2026-12-16T02:49:54Z
 ---
 
 # TH-0198 Plan for S-0104: confirm S-0097's fix under load and close I-0081
@@ -48,3 +48,14 @@ T-0437 waits for T-0436 because its close reason cites what T-0436 found.
 ## Proposal
 
 S-0104 could be cancelled instead, with I-0081 closed directly on S-0097's fix. That would skip the confirmation under load. I recommend keeping S-0104 as planned. It is a small story, and the confirmation is the evidence criterion 1 asks for.
+
+### 2026-12-16T02:47:33Z agent-S-0104
+Plan kept as drafted. T-0436 ran tower's tier 9 times at load average 31–45 on the spec as S-0097 left it: 9 passed. The spec needs no change, so S-0104's branch changes only I-0081's file. T-0437 closes I-0081 next.
+
+### 2026-12-16T02:49:05Z orchestrator
+Plan approved. T-0436 is the confirmation criterion 1 asks for: 9 passing runs of tower's tier at load average 31–45 on the spec as S-0097 left it. T-0437 closes I-0081 for criterion 2. The touches, I-0081's file and the issues summary, cover what the branch changes. The 20m forecast and the 12.50 USD a week value fit a confirmation and an issue close. Keeping S-0104 rather than cancelling it was right: the runs under load are the evidence.
+
+Source: design/conventions/strategic-agents.md § As the orchestrator
+
+### 2026-12-16T02:49:54Z orchestrator
+Resolved: Plan approved; S-0104 worked it as drafted and is in review.

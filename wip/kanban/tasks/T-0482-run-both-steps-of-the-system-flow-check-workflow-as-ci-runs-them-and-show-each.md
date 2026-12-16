@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 49
-      output: 11068
-      cache_read: 4264146
-      cache_write: 86456
-      cost: 1.7493
+      input: 39
+      output: 6765
+      cache_read: 4251768
+      cache_write: 48305
+      cost: 1.3639
 ---
 # T-0482 Run both steps of the system-flow check workflow as CI runs them, and show each passes before review
 

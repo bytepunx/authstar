@@ -3,13 +3,20 @@ id: S-0102
 type: story
 nature: remediation
 title: "Herald's PATCH communications route is gated by communications:read, so a read grant can change a communication"
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-12-07T04:40:05Z
-updated: 2026-12-16T02:24:09Z
-transitions: []
+updated: 2026-12-16T02:47:57Z
+transitions:
+  - to: ready
+    at: 2026-12-16T02:38:53Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-12-16T02:38:59Z
+    by: agent-S-0102
 tags: [herald]
 topics: [authorization]
+touches: [herald/src/routes/communications.ts, herald/spec/behavior/communications.spec.ts, herald/spec/e2e/unsubscribe-and-suppression-flow.spec.ts, herald/TESTING.md, design/stories/herald/006-permission-enforcement-middleware.md, tower/src/lib/permissions.ts, tower/src/routes/provisioning.ts, "steward/src/routes/tenants/[slug]/+page.svelte", scripts/golden-path-admin-grants.test.sh, design/adrs/0122-communications-manage-gates-herald-s-communication-retry.md, design/adrs/README.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -21,30 +28,45 @@ usage:
   models: []
   strategic:
     - kind: planner
-      seconds: 62695
+      seconds: 63219
       estimated: true
       models:
+        - model: claude-haiku-5-5
+          input: 14
+          output: 8845
+          cache_read: 266342
+          cache_write: 67045
+          cost: 0.0155
         - model: claude-opus-5-5
-          input: 677
-          output: 36169
-          cache_read: 39723229
-          cache_write: 348990
-          cost: 13.3364
+          input: 715
+          output: 49049
+          cache_read: 41311597
+          cache_write: 439814
+          cost: 14.6384
     - kind: orchestrator
-      seconds: 29
+      seconds: 81
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 23
-          output: 163
-          cache_read: 706540
-          cache_write: 122655
-          cost: 0.8911
+          input: 37
+          output: 271
+          cache_read: 1147222
+          cache_write: 187311
+          cost: 1.4342
 cost_of_delay:
   inputs:
     penalty_per_week: 200
     by: bytepunx
     at: 2026-12-16T02:24:09Z
+  value: 200
+  by: planner-S-0102
+  at: 2026-12-16T02:33:55Z
+forecast:
+  duration: 28m
+  delivery: 2026-12-16T08:15:00Z
+  basis: "flai forecast: median 129 s per unit of size over 25 done remediation stories on claude-opus-5-5 in the large band, times size 13 (2 criteria, 11 touches), left as it stands"
+  by: planner-S-0102
+  at: 2026-12-16T02:33:55Z
 finalized:
   by: bytepunx
   at: 2026-12-07T20:02:06Z
@@ -56,10 +78,13 @@ finalized:
 S-0098's planner noticed that `herald/src/routes/communications.ts` (about line 178) gates its `PATCH` route with `communications:read`, so a token holding only a read grant can change a communication (TH-0176). Gate the write route with the write grant the rest of herald's write routes use, or record why the read grant is intended.
 
 ## Acceptance criteria
-- [ ] herald's PATCH communications route answers 403 to a token holding only `communications:read`, with a behavior spec, or the story records why the read grant is intended
-- [ ] the herald tier passes
+- [x] herald's PATCH communications route answers 403 to a token holding only `communications:read`, with a behavior spec, or the story records why the read grant is intended
+- [x] the herald tier passes
 
 ## Tasks
+- T-0486 ADR-0122 adds communications:manage to ADR-0051's grant catalog and gates herald's retry with it
+- T-0487 Tower issues communications:manage: the catalog, the first admin's grants, steward's list, and the admin-grants test
+- T-0488 Herald gates the communication retry with communications:manage and answers 403 to a read-only token
 
 ## Notes
 
@@ -67,12 +92,31 @@ Raised by the operator on TH-0176.
 
 ### Planning
 
-The plan waits on TH-0177. Herald has no write grant for communications: ADR-0051's closed vocabulary lists `communications:read` alone, and `herald/TESTING.md` records the read gate as deliberate. TH-0177 asks which grant gates the retry and for the cost of delay inputs. Its options are a new `communications:manage` (recommended), reusing `communication-types:manage`, or keeping the read gate.
+TH-0177 asked which grant gates the retry and for the cost of delay inputs. The operator resolved it and set the recommended penalty of 200 USD/week. The plan takes the recommended grant too: option A, a new `communications:manage`. ADR-0051's closed vocabulary lists `communications:read` alone, so a new ADR extends it, tower issues the grant, and herald gates the retry with it. Admins provisioned before the change get no backfill, as TH-0177 said. The plan's thread names this assumption.
 
-The touches, the tasks, and the figures follow the answer. `flai touches suggest` has nothing to start from while the story declares no touches. `flai forecast` gives 5m from size 2 with no touches; that will be reviewed once the touches are known. `flai cod` has no inputs to work from.
+The story has no `after`: it reads nothing another open story writes.
 
-Touches predicted from the code layout, per option, to be written once TH-0177 is answered:
+Touches. `flai touches suggest` had nothing to start from while the story declared none. Seeded with the route, `herald/TESTING.md`, and tower's catalog, its co-change list named herald's server, package files, and tower's account and organization routes, none of which the change reaches. Each touch below comes from the design or the code layout, confirmed by reading the files:
 
-- All options: `herald/TESTING.md`, which records the read gate today.
-- A and B: `herald/src/routes/communications.ts` (the gate and its comment), `herald/spec/behavior/communications.spec.ts` (the 403 spec and the retry tests' grant), and `design/stories/herald/006-permission-enforcement-middleware.md` (the route's grant row). The e2e and integration specs that retry with a read-only token would need the new grant: `herald/spec/e2e/comms-ingestion-and-delivery.spec.ts`, `herald/spec/e2e/template-versioning-flow.spec.ts`, `herald/spec/e2e/unsubscribe-and-suppression-flow.spec.ts`, and `herald/spec/integration/herald.integration.spec.ts`, each to be confirmed by reading it.
-- A only: a new ADR extending ADR-0051, `tower/src/lib/permissions.ts` (`PERMISSION_CATALOG`), `tower/src/routes/provisioning.ts` (the first admin's grants), `steward/src/routes/tenants/[slug]/+page.svelte` (the grants steward lists), and `scripts/golden-path-admin-grants.test.sh` (the first admin's expected grants). `web/src/lib/permissions.ts` already gates on `communications:manage`.
+| Touch | Source | Why |
+|-------|--------|-----|
+| `herald/src/routes/communications.ts` | design | the gate at line 178 and its comment at lines 169 to 177 |
+| `herald/spec/behavior/communications.spec.ts` | layout | the PATCH tests mint `communications:read` at line 34; the 403 spec goes here |
+| `herald/spec/e2e/unsubscribe-and-suppression-flow.spec.ts` | layout | its retry at line 117 uses a read-only token |
+| `herald/TESTING.md` | design | lines 262 to 270 record the read gate as deliberate |
+| `design/stories/herald/006-permission-enforcement-middleware.md` | design | its route table has no row for the retry |
+| `tower/src/lib/permissions.ts` | design | `PERMISSION_CATALOG` |
+| `tower/src/routes/provisioning.ts` | layout | the first admin's `FULL_TENANT_PERMISSIONS`, 21 grants today |
+| `steward/src/routes/tenants/[slug]/+page.svelte` | layout | steward's copy of `FULL_TENANT_PERMISSIONS` |
+| `scripts/golden-path-admin-grants.test.sh` | layout | asserts the first admin's 21 grants |
+| `design/adrs/0122-communications-manage-gates-herald-s-communication-retry.md` | design | the new ADR extending ADR-0051, numbered after ADR-0121 |
+| `design/adrs/README.md` | layout | the ADR index |
+
+The other e2e and integration specs, herald's integration spec, and the ingestion and template-versioning e2e specs only GET with a read token, so they stay out. `web/src/lib/permissions.ts` already gates Communications on `communications:manage`. No tower or steward spec asserts the catalog or the first admin's list.
+
+Figures:
+
+| Figure | Value | Why |
+|--------|-------|-----|
+| Forecast | 28m, delivery 2026-12-16T08:15Z | `flai forecast` at size 13 with the 11 touches, left as it stands: three small tasks, each a few lines plus specs |
+| Cost of delay | 200 USD/week | `flai cod` from the operator's penalty of 200 USD/week, with no time lost per cycle |

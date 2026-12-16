@@ -3,16 +3,31 @@ id: T-0437
 type: task
 nature: remediation
 title: Close I-0081 naming S-0097's fake-clock fix and the runs under load that confirm it
-status: backlog
+status: done
 parent: S-0104
 owner: bytepunx
 created: 2026-12-09T00:16:04Z
-updated: 2026-12-09T00:16:04Z
-transitions: []
+updated: 2026-12-16T02:47:45Z
+transitions:
+  - to: ready
+    at: 2026-12-16T02:47:39Z
+    by: agent-S-0104
+  - to: in-progress
+    at: 2026-12-16T02:47:39Z
+    by: agent-S-0104
+  - to: done
+    at: 2026-12-16T02:47:45Z
+    by: agent-S-0104
 stream: S-0104
 tags: [tower, tests]
 touches: [design/issues/I-0081-tower-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md]
 after: [T-0436]
+usage:
+  source: log
+  seconds: 6
+  estimated: true
+  priced_by: harness
+  models: []
 ---
 # T-0437 Close I-0081 naming S-0097's fake-clock fix and the runs under load that confirm it
 

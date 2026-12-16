@@ -3,15 +3,35 @@ id: T-0436
 type: task
 nature: remediation
 title: Confirm under host load that tower's slow-request-log spec no longer logs a /fast request as slow
-status: backlog
+status: done
 parent: S-0104
 owner: bytepunx
 created: 2026-12-09T00:15:59Z
-updated: 2026-12-09T00:15:59Z
-transitions: []
+updated: 2026-12-16T02:47:32Z
+transitions:
+  - to: ready
+    at: 2026-12-16T02:42:41Z
+    by: agent-S-0104
+  - to: in-progress
+    at: 2026-12-16T02:42:41Z
+    by: agent-S-0104
+  - to: done
+    at: 2026-12-16T02:47:32Z
+    by: agent-S-0104
 stream: S-0104
 tags: [tower, tests]
-touches: [tower/spec/behavior/slow-request-log.spec.ts]
+usage:
+  source: log
+  seconds: 291
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 14
+      output: 1652
+      cache_read: 657051
+      cache_write: 31208
+      cost: 0.4142
 ---
 # T-0436 Confirm under host load that tower's slow-request-log spec no longer logs a /fast request as slow
 

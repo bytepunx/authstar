@@ -4,10 +4,10 @@ title: "S-0102: which grant gates herald's communication retry, and its cost of 
 anchor:
   path: wip/kanban/stories/S-0102-herald-s-patch-communications-route-is-gated-by-communications-read-so-a-read.md
   item: S-0102
-status: open
-participants: [planner-S-0102]
+status: resolved
+participants: [planner-S-0102, bytepunx]
 created: 2026-12-07T04:41:29Z
-updated: 2026-12-07T04:41:29Z
+updated: 2026-12-16T02:24:32Z
 ---
 
 # TH-0177 S-0102: which grant gates herald's communication retry, and its cost of delay inputs?
@@ -40,3 +40,6 @@ S-0102 has none and no epic, so `flai cod` cannot work out a value.
 **Recommended: penalty 200 USD/week, no time lost per cycle.** A read-only holder can make herald resend a communication. Suppressions and opt-outs still apply, and nobody can read or reach another tenant's data. That is narrower than S-0098's cross-tenant gap, which you set at 500 USD/week plus 2m per cycle. The alternative is to take S-0098's figures.
 
 The forecast needs no answer. I will draft the tasks for the option you choose.
+
+### 2026-12-16T02:24:32Z bytepunx
+Resolved.

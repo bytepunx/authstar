@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 3
-      output: 681
-      cache_read: 262536
-      cache_write: 5323
-      cost: 0.1077
+      input: 2
+      output: 417
+      cache_read: 261774
+      cache_write: 2974
+      cost: 0.084
 ---
 # T-0475 One markdownlint ignore list, with a reason per entry, that the CI workflow and scripts/lint-md.sh both read
 

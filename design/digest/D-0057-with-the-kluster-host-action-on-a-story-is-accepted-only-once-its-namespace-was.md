@@ -2,14 +2,14 @@
 id: D-0057
 title: With the kluster host action on, a story is accepted only once its namespace was deployed and its checks passed at its branch head, even when it changes no service code
 kind: decision
-sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059, S-0061, S-0086, S-0087, S-0097, TH-0184, S-0093, TH-0185, S-0096, TH-0194, S-0116, TH-0231, TH-0233]
+sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059, S-0061, S-0086, S-0087, S-0097, TH-0184, S-0093, TH-0185, S-0096, TH-0194, S-0116, TH-0231, TH-0233, S-0103]
 topics: [kluster, workflow, review, all]
 paths: [system-flow.yaml, integration/scripts/scenario-golden-path.sh]
 date: 2026-11-15
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0092, S-0095, S-0103, S-0117, TH-0218]
+cited: [S-0092, S-0095, S-0103, TH-0218]
 ---
 
 # D-0057 With the kluster host action on, a story is accepted only once its namespace was deployed and its checks passed at its branch head, even when it changes no service code
@@ -48,4 +48,6 @@ S-0096 (accepted 2026-12-08) did the same: "Did not deploy to kluster before rev
 
 S-0116 (accepted 2026-12-16) did the same at first. Its narrative's Decisions: "No kluster deploy of s-0116: the diff changes only a test file's lint attributes and two documents, nothing that ships in an image, so a deploy would verify no criterion and would hold a scarce agent namespace (D-0072)." Its namespace was deployed and checked all the same. The golden path failed at Dex's login (TH-0224, D-0175) and then twice on I-0092 after redeploys in place (TH-0231, TH-0233, D-0159). The operator accepted it only after a fresh deploy's checks passed at its head, 949d2995.
 
-Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions), S-0061, S-0086 (`wip/archive/agents/S-0086.md` § Decisions), S-0087 (`wip/archive/agents/S-0087.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), TH-0184, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), TH-0185, S-0096 (`wip/archive/agents/S-0096.md` § Decisions), TH-0194, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), TH-0231, TH-0233.
+S-0103 (accepted 2026-12-16) did the same, citing this entry and S-0087's precedent. Its narrative's Decisions: "No kluster deploy of s-0103 before review ... the branch changes only herald's integration spec, TESTING.md, and I-0080's files, none of which an image runs, and a deploy would hold a scarce agent namespace (I-0049) without checking either criterion." flai serve's review deploy at 0594396 passed, and its checks passed at 2026-12-16T02:20Z, three minutes before the operator accepted it.
+
+Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions), S-0061, S-0086 (`wip/archive/agents/S-0086.md` § Decisions), S-0087 (`wip/archive/agents/S-0087.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), TH-0184, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), TH-0185, S-0096 (`wip/archive/agents/S-0096.md` § Decisions), TH-0194, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), TH-0231, TH-0233, S-0103 (`wip/archive/agents/S-0103.md` § Decisions).

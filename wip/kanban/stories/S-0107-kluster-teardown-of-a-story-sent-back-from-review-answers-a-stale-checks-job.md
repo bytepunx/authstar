@@ -3,11 +3,14 @@ id: S-0107
 type: story
 nature: remediation
 title: kluster_teardown of a story sent back from review answers a stale checks job and never runs, so its agent cannot get a fresh namespace
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-08T05:30:04Z
-updated: 2026-12-16T02:23:17Z
-transitions: []
+updated: 2026-12-16T02:39:07Z
+transitions:
+  - to: ready
+    at: 2026-12-16T02:39:07Z
+    by: bytepunx
 tags: [integration]
 topics: [kluster, workflow]
 touches: [design/issues/I-0086-kluster-teardown-of-a-story-sent-back-from-review-answers-a-stale-checks-job.md, design/issues/summary.md]

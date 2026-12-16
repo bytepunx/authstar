@@ -3,23 +3,46 @@ id: S-0104
 type: story
 nature: remediation
 title: "tower's slow-request-log spec fails under host load: a /fast request crosses its threshold and is logged as slow, as keep's did before S-0086"
-status: backlog
+status: done
 owner: bytepunx
 created: 2026-12-07T22:30:07Z
-updated: 2026-12-16T02:23:17Z
-transitions: []
+updated: 2026-12-16T02:57:39Z
+transitions:
+  - to: ready
+    at: 2026-12-16T02:38:58Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-12-16T02:42:04Z
+    by: agent-S-0104
+  - to: review
+    at: 2026-12-16T02:48:08Z
+    by: agent-S-0104
+  - to: done
+    at: 2026-12-16T02:57:39Z
+    by: bytepunx
 tags: [tower, tests]
 topics: [testing]
-touches: [tower/spec/behavior/slow-request-log.spec.ts, design/issues/I-0081-tower-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md]
+touches: [design/issues/I-0081-tower-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 375
+  priced_by: harness
+  turns:
+    - day: 2026-12-16
+      ceremony: 1
+      work: 22
+  models:
+    - model: claude-opus-5-5
+      input: 54
+      output: 6206
+      cache_read: 2468177
+      cache_write: 117231
+      cost: 1.5558
   strategic:
     - kind: planner
       seconds: 105
@@ -38,15 +61,15 @@ usage:
           cache_write: 616340
           cost: 4.0374
     - kind: orchestrator
-      seconds: 54
+      seconds: 173
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 28
-          output: 164
-          cache_read: 986803
-          cache_write: 108088
-          cost: 1.174
+          input: 54
+          output: 341
+          cache_read: 2184823
+          cache_write: 202834
+          cost: 2.5634
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -72,8 +95,8 @@ finalized:
 This story remediates [I-0081](../../../design/issues/I-0081-tower-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md), "tower's slow-request-log spec fails under host load: a /fast request crosses its threshold and is logged as slow, as keep's did before S-0086". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0081 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0081 is closed with `flai issue close I-0081 --reason` saying what fixed it
+- [x] The cause I-0081 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0081 is closed with `flai issue close I-0081 --reason` saying what fixed it
 
 ## Tasks
 - T-0436 Confirm under host load that tower's slow-request-log spec no longer logs a /fast request as slow

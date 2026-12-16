@@ -3,11 +3,14 @@ id: S-0108
 type: story
 nature: remediation
 title: "Accepted stories' code does not reach main: S-0002 and S-0004 were archived but their branches were never merged"
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-08T05:38:50Z
-updated: 2026-12-16T02:23:17Z
-transitions: []
+updated: 2026-12-16T02:39:14Z
+transitions:
+  - to: ready
+    at: 2026-12-16T02:39:14Z
+    by: bytepunx
 tags: []
 topics: [workflow, testing]
 touches: [scripts/check-accepted-landed.sh, scripts/check-accepted-landed.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, design/issues/I-0004-accepted-stories-code-does-not-reach-main-s-0002-and-s-0004-were-archived-but.md, design/issues/summary.md]

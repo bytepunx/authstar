@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 117.9664
-accrued_seconds: 13614
-tasks_completed: 87
-last_run: 2026-12-16T02:09:38Z
+accrued_cost: 118.9972
+accrued_seconds: 13740
+tasks_completed: 88
+last_run: 2026-12-16T02:25:28Z
 ---
 
 # Curator activity
@@ -707,3 +707,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0057, D-0141, D-0149, D-0152, D-0159, D-0168, D-0170, D-0174, D-0177, D-0179, D-0180, D-0181
 - Seconds: 352
 - Cost: 3.0215 USD, estimated
+
+### 2026-12-16T02:25:28Z
+
+- Summary: I wrote no new entries and merged S-0103 into D-0153 and D-0057. I absorbed none, because no design document, convention, or ADR has changed since the last run's full pass and neither edited entry is stated by one. `flai digest compact` compacted none.
+- Trigger: accepted S-0103
+- Items: D-0057, D-0153
+- Seconds: 126
+- Cost: 1.0308 USD, estimated

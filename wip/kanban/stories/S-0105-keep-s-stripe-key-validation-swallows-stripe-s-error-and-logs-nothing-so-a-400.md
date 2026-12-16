@@ -3,11 +3,14 @@ id: S-0105
 type: story
 nature: remediation
 title: Keep's Stripe key validation swallows Stripe's error and logs nothing, so a 400 at golden-path step 4c cannot say whether Stripe refused the key or the call failed
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-08T00:01:32Z
-updated: 2026-12-16T02:23:17Z
-transitions: []
+updated: 2026-12-16T02:39:02Z
+transitions:
+  - to: ready
+    at: 2026-12-16T02:39:02Z
+    by: bytepunx
 tags: [keep, web]
 topics: [logging, billing]
 touches: [keep/src/lib/stripe-client.ts, keep/src/routes/stripe-config.ts, keep/spec/lib/fake-stripe-client.ts, keep/spec/behavior/stripe-client.spec.ts, keep/spec/behavior/stripe-config.spec.ts, keep/TESTING.md, web/src/routes/(admin)/billing/stripe-config/+page.server.ts, web/spec/behavior/billing-stripe-config.spec.ts, docs/operators/index.md, design/issues/I-0085-keep-s-stripe-key-validation-swallows-stripe-s-error-and-logs-nothing-so-a-400.md]
