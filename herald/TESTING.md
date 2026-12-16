@@ -6,8 +6,8 @@ together (`npm run test:all`). All three build `src/` to `dist/` first (`pretest
 even under `tsx` — so every tier runs against the same compiled artifact the real server would
 load, not a test-only path. Same convention tower's own pilot established; nothing new here.
 
-Current status, counted from the spec files after S-0087: **199 tests** across 29 files — 164
-behavior in 21 files, 16 e2e in 4, 19 integration in 4. The per-pass counts in the sections below
+Current status, counted from the spec files after S-0103: **200 tests** across 29 files — 164
+behavior in 21 files, 16 e2e in 4, 20 integration in 4. The per-pass counts in the sections below
 are as each pass left them. (An
 earlier pass of this suite carried 3 `it.fails` tests in the Postgres integration file, documenting
 a then-confirmed upstream `consequent.find()` bug — that bug is now fixed upstream, see "Bugs found
@@ -803,10 +803,13 @@ check whether this is still an open issue.
   - `spec/integration/pg-connection-loss.integration.spec.ts` (5): tower's spec against herald's
     pool, with `pg_terminate_backend` dropping idle, checked-out, and consequent-postgres
     connections, and the query timeout.
-  - `spec/integration/boot-seed-pg-loss.integration.spec.ts` (3): the reproduction against a real
+  - `spec/integration/boot-seed-pg-loss.integration.spec.ts` (4): the reproduction against a real
     Postgres. An event trigger in the test's own database ends the backend that runs `CREATE TABLE`
     of `template_snapshot`, so the drop lands on the template store's creation every time, with no
-    timing. One consequent then cannot seed, `handle` throws I-0057's TypeError, and it still fails
-    once the trigger is dropped; `bootConsequent` with `server.ts`'s factory boots on attempt 2 and
-    seeds `seed-invite-sent-v1` once, and a store that stays down ends in the named error after
-    `BOOT_ATTEMPTS` attempts.
+    timing. Dropping the trigger, with `DROP EVENT TRIGGER IF EXISTS`, stands for Postgres coming
+    back, once however many times boot waits (I-0080). One consequent then cannot seed, `handle`
+    throws I-0057's TypeError, and it still fails once the trigger is dropped. `bootConsequent` with
+    `server.ts`'s factory fails attempt 1, recovers on a later attempt, and seeds
+    `seed-invite-sent-v1` once; a failure names each failed attempt's error. A boot whose attempt 2
+    fails after Postgres came back recovers on attempt 3, where the second drop failed before. A
+    store that stays down ends in the named error after `BOOT_ATTEMPTS` attempts.
