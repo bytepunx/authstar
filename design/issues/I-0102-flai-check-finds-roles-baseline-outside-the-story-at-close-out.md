@@ -3,10 +3,10 @@ id: I-0102
 title: "flai check finds `roles.baseline` outside the story at close-out"
 class: efficiency
 status: open
-count: 2
+count: 3
 first_reported: 2026-12-15T23:19:26Z
-last_reported: 2026-12-15T23:28:20Z
-updated: 2026-12-15T23:59:18Z
+last_reported: 2026-12-16T01:50:32Z
+updated: 2026-12-16T01:50:32Z
 ---
 
 # I-0102 flai check finds `roles.baseline` outside the story at close-out
@@ -23,6 +23,11 @@ flai check found outside the story:
 
 ### 2026-12-15T23:28:20Z
 Story: S-0099.
+flai check found outside the story:
+`design/workflows/roles/assistant.md`: design/workflows/roles/assistant.md is missing: flai runs the assistant from the baseline it carries; run flai upgrade to add the file from the template
+
+### 2026-12-16T01:50:32Z
+Story: S-0100.
 flai check found outside the story:
 `design/workflows/roles/assistant.md`: design/workflows/roles/assistant.md is missing: flai runs the assistant from the baseline it carries; run flai upgrade to add the file from the template
 
