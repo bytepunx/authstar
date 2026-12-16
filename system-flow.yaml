@@ -177,3 +177,11 @@ agent:
   model: claude-opus-5-5
   config:
     effort: high
+orchestration:
+  permissions:
+    finalize_drafts: true
+    order_ready: true
+    plan_backlog_epics: true
+    plan_backlog_stories: true
+    promote_to_ready: true
+    set_cost_of_delay: true
