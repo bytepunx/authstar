@@ -1,0 +1,50 @@
+{
+  "name": "@bytepunx/authstar-nestjs",
+  "version": "0.0.0",
+  "description": "NestJS guard and parameter decorator that verify authstar portcullis's internal JWT and hand the caller's claims to a handler",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bytepunx/authstar.git",
+    "directory": "clients/typescript/nestjs"
+  },
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "tsup && tsc -p tsconfig.test.json && node --test test-dist/**/*.test.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "jose": "^6.2.8"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^11.0.0 || ^12.0.0",
+    "@nestjs/core": "^11.0.0 || ^12.0.0"
+  },
+  "devDependencies": {
+    "@bytepunx/authstar-core": "^2.0.0",
+    "@nestjs/common": "^12.7.1",
+    "@nestjs/core": "^12.7.1",
+    "@nestjs/platform-express": "^12.7.1",
+    "@nestjs/platform-fastify": "^12.7.1",
+    "@types/node": "^22.15.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3"
+  }
+}

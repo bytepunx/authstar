@@ -9,10 +9,11 @@
     "fastify",
     "express",
     "hono",
-    "koa"
+    "koa",
+    "nestjs"
   ],
   "scripts": {
-    "build": "npm run build -w core && npm run build -w fastify && npm run build -w express && npm run build -w hono && npm run build -w koa",
+    "build": "npm run build -w core && npm run build -w fastify && npm run build -w express && npm run build -w hono && npm run build -w koa && npm run build -w nestjs",
     "test": "npm run build -w core && npm run test --workspaces",
     "typecheck": "npm run build -w core && npm run typecheck --workspaces"
   },
