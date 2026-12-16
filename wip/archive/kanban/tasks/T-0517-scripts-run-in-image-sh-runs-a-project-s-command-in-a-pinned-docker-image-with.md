@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 42
-      output: 14546
-      cache_read: 3179552
-      cache_write: 58841
-      cost: 1.3094
+      input: 38
+      output: 11516
+      cache_read: 3150160
+      cache_write: 47652
+      cost: 1.1773
 ---
 # T-0517 scripts/run-in-image.sh runs a project's command in a pinned Docker image with a cache volume, tested in the scripts tier
 

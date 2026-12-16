@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 35
-      output: 12160
-      cache_read: 2658043
-      cache_write: 49190
-      cost: 1.0946
+      input: 32
+      output: 9627
+      cache_read: 2633472
+      cache_write: 39836
+      cost: 0.9842
 ---
 # T-0518 The Rust crate passes every conformance vector at the vector's time, and a test fails when portcullis mints a claim the vectors lack
 

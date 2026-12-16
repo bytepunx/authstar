@@ -3,11 +3,11 @@ id: S-0127
 type: story
 nature: feature
 title: Every authstar client passes one conformance suite, minted by portcullis's own signing code, and a new language's tier runs in a pinned Docker image
-status: in-progress
+status: done
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T05:57:03Z
-updated: 2026-12-16T07:58:30Z
+updated: 2026-12-16T08:40:58Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:22Z
@@ -21,6 +21,12 @@ transitions:
   - to: in-progress
     at: 2026-12-16T07:58:03Z
     by: flai
+  - to: review
+    at: 2026-12-16T08:21:30Z
+    by: agent-S-0127
+  - to: done
+    at: 2026-12-16T08:40:58Z
+    by: bytepunx
 tags: [clients, rust, typescript, testing]
 topics: [jwt, documentation, testing]
 touches: [clients/conformance, clients/conformance/README.md, clients/conformance/jwks.json, clients/conformance/vectors.json, clients/rust/examples/conformance.rs, clients/rust/src/verify.rs, clients/rust/src/lib.rs, clients/rust/tests/conformance.rs, clients/typescript/core/src/verify.ts, clients/typescript/core/src/errors.ts, clients/typescript/core/src/conformance.test.ts, clients/typescript/fastify/src/plugin.ts, scripts/run-in-image.sh, scripts/run-in-image.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, clients/README.md, ".github/workflows/ci.yml", clients/typescript/fastify/src/plugin.test.ts, design/issues/I-0110-bytepunx-authstar-core-s-jwkskeyprovider-accepts-an-http-jwks-url-which-the.md, design/issues/summary.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md]
@@ -31,36 +37,36 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1463
+  seconds: 2870
   priced_by: harness
   turns:
     - day: 2026-12-16
-      ceremony: 3
-      work: 39
+      ceremony: 4
+      work: 69
   subagents:
     - type: fork
       runs: 5
       calls: 73
-      cost: 5.2968
+      cost: 4.7626
       last: 2026-12-16T07:04:05Z
   models:
     - model: claude-opus-5-5
-      input: 262
-      output: 90458
-      cache_read: 19773014
-      cache_write: 365921
-      cost: 8.1427
+      input: 328
+      output: 98257
+      cache_read: 26877178
+      cache_write: 406563
+      cost: 10.045
   strategic:
     - kind: orchestrator
-      seconds: 58
+      seconds: 77
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 24
-          output: 175
-          cache_read: 777033
-          cache_write: 139692
-          cost: 0.983
+          input: 34
+          output: 244
+          cache_read: 1060576
+          cache_write: 207864
+          cost: 1.3603
 cost_of_delay:
   value: 44.82
   by: planner-E-0008

@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 47
-      output: 16284
-      cache_read: 3559571
-      cache_write: 65874
-      cost: 1.4659
+      input: 43
+      output: 12893
+      cache_read: 3526666
+      cache_write: 53347
+      cost: 1.318
 ---
 # T-0516 clients/conformance states the client contract and holds vectors minted by portcullis's sign_internal
 

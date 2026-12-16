@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 28
-      output: 9806
-      cache_read: 2143530
-      cache_write: 39668
-      cost: 0.8827
+      input: 26
+      output: 7764
+      cache_read: 2123715
+      cache_write: 32125
+      cost: 0.7937
 ---
 # T-0520 clients/README.md says how a language is added, and the client tiers and CI filters run on clients/conformance changes
 

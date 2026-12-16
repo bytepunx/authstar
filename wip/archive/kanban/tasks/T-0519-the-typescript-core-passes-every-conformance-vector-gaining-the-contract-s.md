@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 45
-      output: 15424
-      cache_read: 3371528
-      cache_write: 62394
-      cost: 1.3884
+      input: 41
+      output: 12212
+      cache_read: 3340361
+      cache_write: 50529
+      cost: 1.2484
 ---
 # T-0519 The TypeScript core passes every conformance vector, gaining the contract's reasons it lacks without removing one
 
