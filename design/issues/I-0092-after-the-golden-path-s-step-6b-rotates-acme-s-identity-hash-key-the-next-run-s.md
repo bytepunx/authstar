@@ -3,11 +3,11 @@ id: I-0092
 title: After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
 class: defect
 status: open
-count: 8
-cost: 24m
+count: 9
+cost: 23m
 first_reported: 2026-12-08T23:37:38Z
-last_reported: 2026-12-16T03:20:34Z
-updated: 2026-12-16T03:20:34Z
+last_reported: 2026-12-16T05:13:05Z
+updated: 2026-12-16T05:13:05Z
 ---
 
 # I-0092 After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
@@ -47,6 +47,10 @@ S-0117 again, on TH-0243. A fresh namespace passed its checks at ac560c4b, 35 of
 ### 2026-12-16T03:20:34Z
 Story: S-0102.
 S-0102: the agent's deploy and golden path passed on s-0102 at b5fb712; after a sync rebased the branch to 61e3130 (wip and issue files only), the review redeployed s-0102 in place and its second golden-path run (checks log S-0102-20261216T031720Z) failed 3 of 27: the admin grant top-up made 0 grants, then web's billing settings answered 403 (no billing section), the plan choice 401, and chronicle's report 403 missing analytics:read. flai sent S-0102 back on TH-0246; a teardown and fresh deploy followed.
+
+### 2026-12-16T05:13:05Z
+Story: S-0105.
+S-0105: after a teardown, the fresh deploy at 2168b5c ran the golden path as its own checks step (35/0). Its agent took the namespace for unrun and redeployed in place at bb918b3 after a sync. That deploy's checks were the namespace's second golden-path run and failed 24/3: "admin grants: made 0 grant(s)", then web billing 403, choose-plan 401, and chronicle analytics:read 403. A deploy job runs the checks itself, so any redeploy in place after a passing deploy is a second run.
 
 ## Remediation
 
