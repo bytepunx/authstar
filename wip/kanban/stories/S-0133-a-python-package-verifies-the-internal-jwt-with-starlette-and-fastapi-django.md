@@ -7,7 +7,7 @@ status: backlog
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:00:59Z
-updated: 2026-12-16T06:13:20Z
+updated: 2026-12-16T07:50:39Z
 transitions: []
 tags: [clients, python]
 topics: [jwt, documentation, release, python]
@@ -40,10 +40,10 @@ cost_of_delay:
   at: 2026-12-16T06:10:31Z
 forecast:
   duration: 2h
-  delivery: 2026-12-16T22:00:00Z
-  basis: "Its own forecast of 2h; 21st in the pull order with an in-progress limit of 2, behind S-0107, S-0115, S-0127, S-0109, S-0111, S-0112, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0110, S-0114, S-0120, S-0123, S-0126, S-0128, S-0129, S-0130, S-0131 and S-0132."
+  delivery: 2026-12-16T22:30:00Z
+  basis: "Its own forecast of 2h; 20th in the pull order with an in-progress limit of 2, behind S-0107, S-0109, S-0111, S-0112, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0110, S-0114, S-0120, S-0123, S-0126, S-0128, S-0129, S-0130, S-0131 and S-0132."
   by: flai
-  at: 2026-12-16T06:13:20Z
+  at: 2026-12-16T07:50:39Z
 ---
 # S-0133 A Python package verifies the internal JWT, with Starlette and FastAPI, Django, and Flask integrations as extras, and publishes to PyPI
 
