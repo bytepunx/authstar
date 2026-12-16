@@ -6,7 +6,7 @@ title: haberdasher 2.0.0's hash queue never settles a caller's promise when its 
 status: ready
 owner: bytepunx
 created: 2026-12-08T05:38:50Z
-updated: 2026-12-16T06:12:26Z
+updated: 2026-12-16T06:12:47Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:20Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-09T00:17:29Z
 forecast:
   duration: 1h
-  delivery: 2026-12-16T14:36:00Z
+  delivery: 2026-12-16T14:20:00Z
   basis: "Its own forecast of 1h; 1st in the pull order with an in-progress limit of 2, behind S-0107 and S-0115."
   by: flai
-  at: 2026-12-16T06:12:26Z
+  at: 2026-12-16T06:12:47Z
 finalized:
   by: bytepunx
   at: 2026-12-09T05:17:52Z
