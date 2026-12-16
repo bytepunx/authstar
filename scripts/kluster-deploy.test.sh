@@ -7,8 +7,14 @@
 # no database itself, and makes Secrets authstar-database-admin and
 # authstar-hook-signet-token without printing a password. And when the main
 # manifest lacks a component this checkout's names, the deploy stops with
-# exit 3 before any cluster command, naming it (I-0072). Needs sh, node,
-# openssl, and bash; no helm, kubectl, or cluster.
+# exit 3 before any cluster command, naming it (I-0072). Then, reproducing
+# S-0115, it runs the deploy for real against fake kubectl and helm first on
+# PATH, which log each call: a kluster missing only ClickHouse stops at the
+# up-front shared-services check, naming ClickHouse's pod and kubectl's error,
+# with no apply, create, delete, exec, patch, or helm call and no state
+# written; one with RabbitMQ, Postgres, ClickHouse, and signet all there goes
+# past the check to its namespace step, where the fake stops it. Needs sh,
+# node, openssl, and bash; no real helm, kubectl, or cluster.
 #   kluster-deploy.test.sh [script]
 # The script under test defaults to scripts/kluster-deploy.sh; give another
 # path to run the cases against an older copy, which must sit in a checkout's
@@ -142,8 +148,117 @@ check_component_on_main_only() {
   return 0
 }
 
+# The fakes for the real runs: one script under the names kubectl and helm,
+# logging "<name> <args>" a line to FAKE_LOG. kubectl answers /readyz, and
+# answers a read of a shared service's pod or Deployment, given as
+# <namespace>/<name>, with NotFound when FAKE_MISSING names it. It refuses
+# `create namespace`, so a deploy that gets past the check stops at its first
+# cluster change with a marker rather than needing every later step faked.
+fake_bin="$work/bin"
+mkdir -p "$fake_bin"
+cat > "$fake_bin/fake" <<'FAKE'
+#!/usr/bin/env sh
+name="${0##*/}"
+printf '%s %s\n' "$name" "$*" >> "$FAKE_LOG"
+[ "$name" = kubectl ] || exit 0
+case " $* " in
+  *" get --raw /readyz "*) exit 0 ;;
+  *" create namespace "*) echo "fake: stop after the check" >&2; exit 1 ;;
+esac
+ns=""
+kind=""
+obj=""
+prev=""
+before=""
+for arg in "$@"; do
+  [ "$prev" = -n ] && ns="$arg"
+  if [ "$before" = get ] && { [ "$prev" = pod ] || [ "$prev" = deployment ]; }; then
+    kind="$prev"
+    obj="$arg"
+  fi
+  before="$prev"
+  prev="$arg"
+done
+if [ -n "$kind" ]; then
+  case " $FAKE_MISSING " in
+    *" $ns/$obj "*) echo "Error from server (NotFound): namespaces \"$ns\" not found" >&2; exit 1 ;;
+  esac
+  echo "$kind/$obj"
+fi
+exit 0
+FAKE
+chmod +x "$fake_bin/fake"
+ln -s fake "$fake_bin/kubectl"
+ln -s fake "$fake_bin/helm"
+
+# live <namespace> <prefix> <missing> runs the deploy, not in dry run, against
+# the fakes, with FAKE_MISSING set to <missing>, leaving its exit code in
+# $code, its output in $out, its state in $state, and the fakes' calls in $calls.
+live() {
+  state="$work/live-$1"
+  out="$work/live-$1.out"
+  calls="$work/live-$1.calls"
+  rm -rf "$state"
+  : > "$calls"
+  : > "$work/kubeconfig"
+  set +e
+  PATH="$fake_bin:$PATH" FAKE_LOG="$calls" FAKE_MISSING="$3" \
+    KLUSTER_DRY_RUN= KLUSTER_MAIN_MANIFEST="$main_manifest" \
+    FLAI_KLUSTER_NAMESPACE="$1" FLAI_KLUSTER_PREFIX="$2" \
+    FLAI_KLUSTER_TAG=t-0491 FLAI_KLUSTER_STATE="$state" \
+    FLAI_KLUSTER_CONTEXT=k3d-test KUBECONFIG="$work/kubeconfig" \
+    sh "$script" > "$out" 2>&1 < /dev/null
+  code=$?
+  set -e
+}
+
+# check_shared_services reproduces S-0115: a kluster missing only ClickHouse
+# stops at the up-front check, before any cluster change, naming ClickHouse;
+# one with every shared service goes past it.
+check_shared_services() {
+  live s-0115 s_0115_ "clickhouse/clickhouse-shard0-0"
+
+  case_name="S-0115: a kluster missing ClickHouse stops the deploy"
+  [ "$code" -ne 0 ] || fail "exit 0; the deploy passed the check with ClickHouse missing"
+  [ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+  case_name="S-0115: the stop names ClickHouse's pod and kubectl's error, and how to fix it"
+  grep -qF "ClickHouse: pod clickhouse/clickhouse-shard0-0 could not be read" "$out" \
+    || fail "ClickHouse's pod is not named: $(tail -n 5 "$out")"
+  grep -qF 'Error from server (NotFound): namespaces "clickhouse" not found' "$out" \
+    || fail "kubectl's own error is not in the output"
+  grep -qF "bring the kluster up with its profile's shared services" "$out" \
+    || fail "the fix is not given"
+  for present in RabbitMQ: Postgres: signet:; do
+    grep -qF "  $present " "$out" && fail "$present is named missing, though it is there"
+  done
+  [ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+  case_name="S-0115: no cluster change and no helm before the stop"
+  if grep -E '^kubectl .* (apply|create|delete|exec|patch)( |$)' "$calls" > /dev/null; then
+    fail "a cluster change ran: $(grep -E '^kubectl .* (apply|create|delete|exec|patch)( |$)' "$calls" | head -n 1)"
+  fi
+  grep -q '^helm ' "$calls" && fail "helm ran: $(grep '^helm ' "$calls" | head -n 1)"
+  [ ! -e "$state" ] || fail "the deploy wrote its state $state"
+  [ "$failed" -eq 0 ] && echo "ok   $case_name"
+
+  live s-0115 s_0115_ ""
+
+  case_name="S-0115: with every shared service there, the deploy goes past the check"
+  grep -qF "kubectl --context k3d-test create namespace s-0115" "$calls" \
+    || fail "the deploy did not reach its namespace step: $(tail -n 5 "$out")"
+  grep -qF "lacks shared services" "$out" && fail "the check failed with every service there: $(grep -F -A 4 'lacks shared services' "$out")"
+  for read in "-n rabbitmq get pod rabbitmq-0" "-n postgres get pod postgresql-0" \
+    "-n clickhouse get pod clickhouse-shard0-0" "-n signet get deployment signet"; do
+    grep -qF -- "$read" "$calls" || fail "no read '$read' before the namespace step"
+  done
+  [ "$failed" -eq 0 ] && echo "ok   $case_name"
+  return 0
+}
+
 check_chart s-0071 s_0071_
 check_chart authstar ""
 check_component_on_main_only
+check_shared_services
 
 exit "$failed"
