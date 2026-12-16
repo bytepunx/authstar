@@ -89,15 +89,16 @@ export interface ProvisioningConfig {
 // comms config, despite this constant's own name and stated purpose ("the
 // same 'manage everything in this tenant' set"). Those eight grants were
 // added to the catalog after this constant was originally written and never
-// backfilled.
+// backfilled. `communications:manage` joined with ADR-0122; first admins
+// provisioned before it do not get it backfilled either (TH-0177).
 const FULL_TENANT_PERMISSIONS = [
   'roles:manage', 'permissions:manage', 'invite:send', 'invite:code:issue',
   'accounts:manage', 'applications:manage', 'providers:manage',
   'contacts:read', 'contacts:erase', 'contacts:export',
   'erasure-requests:read', 'activity:read', 'tenant:manage',
   'billing:manage', 'billing:read', 'communication-types:manage',
-  'communications:read', 'opt-outs:manage', 'sending-config:manage',
-  'analytics:read', 'suppressions:manage',
+  'communications:read', 'communications:manage', 'opt-outs:manage',
+  'sending-config:manage', 'analytics:read', 'suppressions:manage',
 ].map((grant) => ({ grant, scope: 'tenant' as const, maxOutstanding: null }))
 
 const createTenantBodySchema = {

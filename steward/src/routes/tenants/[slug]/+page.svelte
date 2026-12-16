@@ -59,15 +59,15 @@
   // communications:read/opt-outs:manage/sending-config:manage/
   // analytics:read/suppressions:manage entirely until found live -- a
   // first-admin invite sent from this form could do everything except touch
-  // billing or comms config.
+  // billing or comms config. communications:manage joined with ADR-0122.
   const FULL_TENANT_PERMISSIONS: PermissionGrant[] = [
     'roles:manage', 'permissions:manage', 'invite:send', 'invite:code:issue',
     'accounts:manage', 'applications:manage', 'providers:manage',
     'contacts:read', 'contacts:erase', 'contacts:export',
     'erasure-requests:read', 'activity:read', 'tenant:manage',
     'billing:manage', 'billing:read', 'communication-types:manage',
-    'communications:read', 'opt-outs:manage', 'sending-config:manage',
-    'analytics:read', 'suppressions:manage',
+    'communications:read', 'communications:manage', 'opt-outs:manage',
+    'sending-config:manage', 'analytics:read', 'suppressions:manage',
   ].map((grant) => ({ grant, scope: 'tenant' as const, maxOutstanding: null }))
   let inviteEmail = $state('')
   let inviting = $state(false)

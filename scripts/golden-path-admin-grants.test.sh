@@ -6,8 +6,8 @@
 # the operator API: tower_operator answers the invite and account reads from
 # fixtures and records each grant posted. It runs ensure_admin_grants in five
 # cases, each in a subshell:
-#   a. an accepted invite carrying tower's 21 FULL_TENANT_PERMISSIONS and an
-#      account holding none (I-0076's state): all 21 are posted, each once;
+#   a. an accepted invite carrying tower's 22 FULL_TENANT_PERMISSIONS and an
+#      account holding none (I-0076's state): all 22 are posted, each once;
 #   b. an account holding some of them: only the rest are posted;
 #   c. an account holding them all: nothing is posted;
 #   d. a pending invite, this login's own redemption failing (I-0054):
@@ -40,10 +40,10 @@ accounts:manage applications:manage providers:manage
 contacts:read contacts:erase contacts:export
 erasure-requests:read activity:read tenant:manage
 billing:manage billing:read communication-types:manage
-communications:read opt-outs:manage sending-config:manage
-analytics:read suppressions:manage"
+communications:read communications:manage opt-outs:manage
+sending-config:manage analytics:read suppressions:manage"
 
-# fixture STATUS HELD writes the invite (status STATUS, the 21 permissions,
+# fixture STATUS HELD writes the invite (status STATUS, the 22 permissions,
 # no roles) and the account (holding the first HELD of them) as tower's
 # operator API answers them.
 fixture() {
@@ -93,27 +93,27 @@ posted() { wc -l <"$scratch/posts" | tr -d ' '; }
 fixture accepted 0
 run_case 201
 [[ "$(cat "$scratch/rc")" == 0 ]] || fail "a: ensure_admin_grants exited $(cat "$scratch/rc"): $(cat "$scratch/stderr")"
-[[ "$(posted)" == 21 ]] || fail "a: an account holding none of 21 grants got $(posted) posts, want 21"
+[[ "$(posted)" == 22 ]] || fail "a: an account holding none of 22 grants got $(posted) posts, want 22"
 for g in $permissions; do
   n="$(grep -c "^/accounts/acct-1/permissions {\"grant\":\"${g}\",\"scope\":\"tenant\",\"maxOutstanding\":null}\$" "$scratch/posts" || true)"
   [[ "$n" == 1 ]] || fail "a: ${g} was posted ${n} times, want once"
 done
 grep -q "analytics:read" "$scratch/posts" || fail "a: analytics:read, step 6's permission, was not granted"
 
-# b. An account holding the first 15: only the last 6 are posted.
+# b. An account holding the first 15: only the last 7 are posted.
 fixture accepted 15
 run_case 201
 [[ "$(cat "$scratch/rc")" == 0 ]] || fail "b: ensure_admin_grants exited $(cat "$scratch/rc"): $(cat "$scratch/stderr")"
-[[ "$(posted)" == 6 ]] || fail "b: an account holding 15 of 21 grants got $(posted) posts, want 6"
+[[ "$(posted)" == 7 ]] || fail "b: an account holding 15 of 22 grants got $(posted) posts, want 7"
 for g in roles:manage billing:manage; do
   ! grep -q "\"grant\":\"${g}\"" "$scratch/posts" || fail "b: ${g}, which the account holds, was posted again"
 done
-for g in communications:read analytics:read suppressions:manage; do
+for g in communications:read communications:manage analytics:read suppressions:manage; do
   grep -q "\"grant\":\"${g}\"" "$scratch/posts" || fail "b: ${g}, which the account lacks, was not posted"
 done
 
 # c. An account holding them all: nothing is posted.
-fixture accepted 21
+fixture accepted 22
 run_case 201
 [[ "$(cat "$scratch/rc")" == 0 ]] || fail "c: ensure_admin_grants exited $(cat "$scratch/rc"): $(cat "$scratch/stderr")"
 [[ "$(posted)" == 0 ]] || fail "c: an account holding every grant got $(posted) posts, want none"

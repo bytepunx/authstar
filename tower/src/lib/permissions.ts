@@ -9,7 +9,8 @@ import { filterRolesForApplication } from './roles.js'
 // both times). `routes/accounts.ts`'s `POST .../permissions` is this
 // catalog's first real consumer: Story 005 requires it "rejects anything
 // else outright rather than accepting and silently ignoring an
-// unrecognized grant string."
+// unrecognized grant string." ADR-0122 extends the table with
+// `communications:manage`, which gates herald's communication retry.
 export const PERMISSION_CATALOG = [
   'applications:manage',
   'accounts:manage',
@@ -22,6 +23,7 @@ export const PERMISSION_CATALOG = [
   'billing:manage',
   'communication-types:manage',
   'communications:read',
+  'communications:manage',
   'opt-outs:manage',
   'sending-config:manage',
   'erasure-requests:read',
