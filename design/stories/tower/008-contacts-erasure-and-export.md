@@ -106,7 +106,7 @@ so a lookup is always a direct key computation, never a search.
 - [ ] Gated by `contacts:export` — distinct from and broader than `contacts:read` (ADR 0056).
 - [ ] Response:
 
-```
+```text
 {
   contact: { email: '', name: '' },
   account: { accountId: '', status: '', grantedRoles: [], trialRoles: [], permissions: [], createdAt: '' },

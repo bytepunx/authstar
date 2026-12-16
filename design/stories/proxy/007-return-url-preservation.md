@@ -54,7 +54,7 @@ returns the user there after successful authentication.
 
 ## `is_safe_return_url`
 
-```
+```rust
 fn is_safe_return_url(url: &str) -> bool {
     url.starts_with('/') && !url.starts_with("//")
 }

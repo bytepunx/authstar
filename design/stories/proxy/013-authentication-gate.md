@@ -31,7 +31,7 @@ policy.
 
 ## Decision Flow
 
-```
+```text
 Incoming Request
       │
       ▼

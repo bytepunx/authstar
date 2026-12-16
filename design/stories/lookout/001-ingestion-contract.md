@@ -32,7 +32,7 @@ already ran upstream, not in URL or shape.
 ADR 0035 described both ingestion paths at the pattern level (mirrors portcullis→tower's SPIFFE
 model) but never named a literal path for lookout's own side — closed here.
 
-```
+```text
 POST /events
 {
   tenant: '', application: '', eventType: '',

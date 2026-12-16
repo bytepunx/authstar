@@ -40,7 +40,7 @@ definition.
 
 ## Request
 
-```
+```text
 POST /enrich
 {
   tenant: '',        // resolved tenant slug (portcullis already resolved from Host)
@@ -82,7 +82,7 @@ POST /enrich
       generic).
 - [ ] Otherwise → `Allow`:
 
-```
+```text
 {
   outcome: 'allow',
   accountId: '',

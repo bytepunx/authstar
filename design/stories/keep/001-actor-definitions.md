@@ -325,7 +325,7 @@ retired).
 
 ## `stripe-config` — secret storage, not an actor
 
-```
+```text
 GET, PATCH /tenants/{tenantSlug}/stripe-config
 ```
 

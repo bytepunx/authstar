@@ -37,7 +37,7 @@ roles apply atomically, from portcullis's perspective, in one round trip.
 
 ## Request
 
-```
+```text
 POST /identities/resolve
 {
   tenant: '', idp: '',
@@ -74,7 +74,7 @@ session it produces is what later `/enrich` calls will scope per-application.
 
 ### Response
 
-```
+```text
 {
   accountId: '',
   isNewAccount: false,   // true only when no candidate matched and a new account was created

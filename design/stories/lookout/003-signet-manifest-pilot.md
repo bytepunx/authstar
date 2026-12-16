@@ -26,6 +26,7 @@ rolling the same pattern to the remaining seven services.
 ### lookout
 
 - [ ] `signet-manifest.json` at repo root:
+
   ```json
   {
     "service": "lookout",
@@ -40,6 +41,7 @@ rolling the same pattern to the remaining seven services.
     ]
   }
   ```
+
   Authored directly as JSON, no YAML/compile step (ADR 0105).
 - [ ] `Dockerfile`'s final stage `COPY`s `signet-manifest.json` to `/signet-manifest.json` in the
       image.

@@ -97,7 +97,7 @@ changes is everything that now determines the internal token's contents.
 
 ## Header Added to Upstream Request
 
-```
+```http
 Authorization: Bearer eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 

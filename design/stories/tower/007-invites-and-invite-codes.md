@@ -76,7 +76,7 @@ Neither `invite` nor `inviteCode` redemption is a route a client calls directly 
 **inside** [Story 003](003-identity-resolution-at-login.md)'s `POST /identities/resolve`, via an
 optional request field:
 
-```
+```text
 POST /identities/resolve
 {
   ...Story 003's existing fields,

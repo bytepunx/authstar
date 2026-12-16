@@ -67,7 +67,7 @@ tenants:
 | `/api/users` | `/api` | `http://api-service:4412` | `/users` |
 | `/api/admin/roles` | `/api/admin` | `http://admin-service:4413` | `/roles` |
 | `/assets/logo.png` | `/assets` | `http://cdn-service:4414` | `/logo.png` |
-| `/dashboard` | _(none)_ | `http://web-service:4411` | `/dashboard` |
+| `/dashboard` | *(none)* | `http://web-service:4411` | `/dashboard` |
 
 ---
 

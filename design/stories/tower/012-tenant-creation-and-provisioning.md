@@ -112,7 +112,7 @@ provisioning:
 
 ## Response
 
-```
+```text
 { slug: '', adminHost: '' }
 ```
 

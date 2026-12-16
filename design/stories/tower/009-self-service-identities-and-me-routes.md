@@ -70,7 +70,7 @@ internal JWT; none of them accept or trust a client-supplied account identifier.
 
 ### `GET /me/account`
 
-```
+```text
 { status, grantedRoles, trialRoles, permissions, contactId, email, name, usage }
 ```
 
