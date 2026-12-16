@@ -2,6 +2,7 @@
 title: markdownlint-cli2
 updated: 2026-12-16
 status: active
+topics: [documentation, ci, testing]
 ---
 
 # markdownlint-cli2
