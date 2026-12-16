@@ -3,11 +3,11 @@ id: I-0092
 title: After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
 class: defect
 status: open
-count: 5
-cost: 22m
+count: 6
+cost: 23m
 first_reported: 2026-12-08T23:37:38Z
-last_reported: 2026-12-16T00:26:20Z
-updated: 2026-12-16T00:26:20Z
+last_reported: 2026-12-16T02:14:37Z
+updated: 2026-12-16T02:14:37Z
 ---
 
 # I-0092 After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
@@ -35,6 +35,10 @@ S-0116's namespace s-0116: the agent's deploy at aa82fd7 ran the golden path and
 ### 2026-12-16T00:26:20Z
 Story: S-0116.
 S-0116 again: the review redeployed s-0116 in place at 75c94781 after a passing fresh run at 4b1215a3, and the second run (S-0116-20261216T002258Z) made 0 admin grants and failed billing settings 403, plan 401, analytics 403.
+
+### 2026-12-16T02:14:37Z
+Story: S-0117.
+S-0117's namespace s-0117. The first checks run (S-0117-20261216T015418Z) passed 35 of 35 and ended with step 6b's identity-hash key rotation. The second run in the same namespace (S-0117-20261216T021108Z, at 12d3bb28, after a review redeploy in place) made 0 admin grants and failed the same three checks: web's billing settings 403 "does not have access to the billing section", choosing the plan 401, and chronicle's auth-funnel 403 "missing required permission: analytics:read". flai serve sent S-0117 back on TH-0234. S-0117 changes only markdown, lint config, and CI. Torn down and redeployed for a first run in a fresh namespace. The draft story for this issue is S-0122.
 
 ## Remediation
 
