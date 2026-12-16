@@ -6,7 +6,7 @@ title: "A kluster image build fails at once with docker's \"readdirent ... canno
 status: ready
 owner: bytepunx
 created: 2026-12-15T23:58:25Z
-updated: 2026-12-16T02:53:00Z
+updated: 2026-12-16T02:57:40Z
 transitions:
   - to: ready
     at: 2026-12-16T02:53:00Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-16T02:49:08Z
 forecast:
   duration: 25m
-  delivery: 2026-12-16T08:23:00Z
-  basis: "flai forecast's 5m (140 s per size unit over 49 done remediation stories, size 2 with no touches) raised to 25m, what S-0062's like change took: one regex alternation, one fake-docker case, two README rows, and an issue close."
-  by: planner-S-0119
-  at: 2026-12-16T02:49:08Z
+  delivery: 2026-12-16T07:33:00Z
+  basis: "Its own forecast of 25m; 6th in the pull order with an in-progress limit of 2, behind S-0102, S-0105, S-0107, S-0108, S-0115 and S-0118."
+  by: flai
+  at: 2026-12-16T02:57:40Z
 finalized:
   by: orchestrator
   at: 2026-12-16T02:52:29Z

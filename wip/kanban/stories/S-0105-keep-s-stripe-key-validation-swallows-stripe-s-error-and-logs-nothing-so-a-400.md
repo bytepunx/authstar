@@ -6,7 +6,7 @@ title: Keep's Stripe key validation swallows Stripe's error and logs nothing, so
 status: ready
 owner: bytepunx
 created: 2026-12-08T00:01:32Z
-updated: 2026-12-16T02:39:02Z
+updated: 2026-12-16T02:57:40Z
 transitions:
   - to: ready
     at: 2026-12-16T02:39:02Z
@@ -60,10 +60,10 @@ cost_of_delay:
   at: 2026-12-09T00:16:42Z
 forecast:
   duration: 2h
-  delivery: 2026-12-16T11:43:00Z
-  basis: "Its own forecast of 2h; 3rd in the pull order with an in-progress limit of 2, behind S-0117, S-0102 and S-0104."
+  delivery: 2026-12-16T12:12:00Z
+  basis: "Its own forecast of 2h; 1st in the pull order with an in-progress limit of 2, behind S-0102."
   by: flai
-  at: 2026-12-16T02:23:17Z
+  at: 2026-12-16T02:57:40Z
 finalized:
   by: bytepunx
   at: 2026-12-09T05:17:43Z

@@ -6,7 +6,7 @@ title: "flai check finds `roles.baseline` outside the story at close-out"
 status: backlog
 owner: bytepunx
 created: 2026-12-15T23:58:26Z
-updated: 2026-12-16T02:57:37Z
+updated: 2026-12-16T02:57:40Z
 transitions: []
 tags: [tooling, system-flow]
 topics: [tooling]
@@ -42,10 +42,10 @@ cost_of_delay:
   at: 2026-12-16T02:57:37Z
 forecast:
   duration: 45m
-  delivery: 2026-12-16T16:51:00Z
-  basis: "flai's 53m from 117 s per unit over size 27, lowered to 45m because one flai upgrade writes most of the 25 touches and S-0024's like upgrade took 27m; delivery is flai's, 13th in the pull order."
-  by: planner-S-0121
-  at: 2026-12-16T02:56:11Z
+  delivery: 2026-12-16T15:35:00Z
+  basis: "Its own forecast of 45m; 13th in the pull order with an in-progress limit of 2, behind S-0102, S-0105, S-0107, S-0108, S-0115, S-0118, S-0119, S-0109, S-0110, S-0111, S-0112, S-0114 and S-0120."
+  by: flai
+  at: 2026-12-16T02:57:40Z
 ---
 # S-0121 flai check finds `roles.baseline` outside the story at close-out
 
