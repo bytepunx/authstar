@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 114.9449
-accrued_seconds: 13262
-tasks_completed: 86
-last_run: 2026-12-16T00:39:54Z
+accrued_cost: 117.9664
+accrued_seconds: 13614
+tasks_completed: 87
+last_run: 2026-12-16T02:09:38Z
 ---
 
 # Curator activity
@@ -699,3 +699,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0057, D-0139, D-0159, D-0177, D-0179
 - Seconds: 141
 - Cost: 1.5481 USD, estimated
+
+### 2026-12-16T02:09:38Z
+
+- Summary: Wrote D-0181 (keep's boot-warm-pg-loss flake, I-0095); merged TH-0209's later answer B into D-0168, D-0170 and D-0174, D-0180 into the older D-0177, and S-0100's outcomes into D-0141, D-0149, D-0152, D-0159 and D-0179; absorbed none, since no design document states an active entry's fact in full; `flai digest compact` compacted none. D-0168's title still says the answer was A, because `flai digest edit` cannot change a title.
+- Trigger: accepted S-0100
+- Items: D-0057, D-0141, D-0149, D-0152, D-0159, D-0168, D-0170, D-0174, D-0177, D-0179, D-0180, D-0181
+- Seconds: 352
+- Cost: 3.0215 USD, estimated

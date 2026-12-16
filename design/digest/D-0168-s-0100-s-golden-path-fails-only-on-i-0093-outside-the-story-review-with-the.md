@@ -2,7 +2,7 @@
 id: D-0168
 title: "S-0100's golden path fails only on I-0093, outside the story: review with the live check waived, or deploy fresh once more: A"
 kind: answer
-sources: [TH-0209, S-0100]
+sources: [TH-0209, S-0100, TH-0211, S-0099]
 topics: [testing, integration, chronicle, keep, node, code, all]
 paths: [chronicle/spec/lib/rabbitmq-broker.ts, chronicle/spec/behavior/rabbitmq-broker.spec.ts, chronicle/spec/integration/rabbitmq.integration.spec.ts, chronicle/TESTING.md, keep/spec/lib/rabbitmq-broker.ts, keep/spec/behavior/rabbitmq-broker.spec.ts, keep/spec/integration/entitlement-publishing.integration.spec.ts, keep/TESTING.md, design/issues/I-0095-keep-s-boot-warm-pg-loss-integration-spec-fails-under-host-load-boot-takes-more.md, design/issues/summary.md, design/issues/I-0096-keep-s-slow-request-log-spec-failed-under-host-load-again-after-s-0086-s-fix-i.md, design/issues/I-0093-the-golden-path-fails-on-postgres-read-timeouts-in-tower-and-keep-while-several.md, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md]
 date: 2026-12-09
@@ -36,6 +36,16 @@ The operator, bytepunx, answered at 2026-12-09T01:05:32Z:
 A
 ```
 
-This follows D-0161, the same choice for S-0092, which also changed no service. Contrast D-0160: a fix whose criterion is the live check gets the live proof first. D-0170 says how to tell I-0093 from a branch fault.
+This followed D-0161, the same choice for S-0092, which also changed no service.
 
-Source: TH-0209, S-0100.
+The operator changed the answer a week later. bytepunx answered TH-0209 again at 2026-12-16T01:39:47Z:
+
+```text
+B
+```
+
+That is: tear `s-0100` down and deploy it fresh once more. By then the cluster's Postgres had been resized (TH-0211, D-0176), and S-0099's fresh deploy had passed on the same cause (D-0174). S-0100's narrative's Decisions: "Operator answered B on TH-0209 (after first answering A); carried out: the fresh deploy at 7f4d4f8 passed the golden path." After a sync onto main it tore `s-0100` down again and deployed fresh at 49ae362, where the deploy, the checks, and the close-out passed, and the operator accepted S-0100 on 2026-12-16 with no waiver.
+
+So the operator's last word on TH-0209 is B, not A: a story that changes no service, whose golden path fails only on the shared Postgres, gets a fresh deploy first, as a story that changes a service does (D-0174). D-0161's waiver came when no namespace could be had. Contrast D-0160: a fix whose criterion is the live check gets the live proof first. D-0170 says how to tell I-0093 from a branch fault.
+
+Source: TH-0209, S-0100 (`wip/archive/agents/S-0100.md` § Decisions), TH-0211, S-0099.

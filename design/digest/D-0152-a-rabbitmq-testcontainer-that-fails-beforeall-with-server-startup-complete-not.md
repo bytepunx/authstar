@@ -3,8 +3,8 @@ id: D-0152
 title: "A RabbitMQ testcontainer that fails beforeAll with 'Server startup complete not received after 30000ms' crossed @testcontainers/rabbitmq's 30 s startup timeout on a loaded host: herald starts it with 90 s through spec/lib/rabbitmq-broker.ts, and S-0100 gives keep and chronicle the same"
 kind: cause
 sources: [S-0087, I-0067, S-0100]
-topics: [testing, integration, herald, keep, chronicle, node]
-paths: [herald/spec/lib/rabbitmq-broker.ts, herald/spec/behavior/rabbitmq-broker.spec.ts, herald/spec/integration/rabbitmq.integration.spec.ts, keep/spec/integration/entitlement-publishing.integration.spec.ts, design/tech/testcontainers.md]
+topics: [testing, integration, herald, keep, chronicle, lookout, node]
+paths: [herald/spec/lib/rabbitmq-broker.ts, herald/spec/behavior/rabbitmq-broker.spec.ts, herald/spec/integration/rabbitmq.integration.spec.ts, keep/spec/integration/entitlement-publishing.integration.spec.ts, design/tech/testcontainers.md, keep/spec/lib/rabbitmq-broker.ts, keep/spec/behavior/rabbitmq-broker.spec.ts, chronicle/spec/lib/rabbitmq-broker.ts, chronicle/spec/behavior/rabbitmq-broker.spec.ts, chronicle/spec/integration/rabbitmq.integration.spec.ts, lookout/spec/integration/events.integration.spec.ts]
 date: 2026-12-07
 status: active
 absorbed_by: ""
@@ -18,6 +18,8 @@ S-0087's T-0362 reproduced I-0067 in 21 runs of herald's integration tier, at ho
 
 The fix, T-0363: `herald/spec/lib/rabbitmq-broker.ts` starts the broker with a 90 s startup timeout, about three times the slowest start measured, and the spec's `beforeAll` bound rose to 120 s so the consumers keep room after it. `herald/vitest.config.ts` stayed unchanged. `herald/spec/behavior/rabbitmq-broker.spec.ts` pins the bound by reading testcontainers' protected `startupTimeoutMs` field. That ties it to testcontainers 12.x internals, accepted because it is the only way to observe the bound without Docker. The RabbitMQ file then passed 10 of 10 loaded runs.
 
-keep's and chronicle's RabbitMQ integration specs still start the broker on the 30 s default. S-0100 (T-0415, T-0416) moves them onto a helper with S-0087's longer timeout. Until it lands, D-0141's rerun advice holds for them. lookout also uses `@testcontainers/rabbitmq` (`design/tech/testcontainers.md`).
+S-0100 (accepted 2026-12-16) gave keep and chronicle the same: `keep/spec/lib/rabbitmq-broker.ts` and `chronicle/spec/lib/rabbitmq-broker.ts` copy herald's helper, with `BROKER_STARTUP_TIMEOUT_MS = 90_000` and the 120 s hook bound, and each project's `spec/behavior/rabbitmq-broker.spec.ts` pins it. Its narrative's Decisions: chronicle-integration "passed 5 of 5 runs in a row, runs 1, 3, and 4 beside keep's integration tier; the behavior spec failed with the timeout set to 30 s", and keep's RabbitMQ file "passed every run that reached it". keep's other integration failures in those runs were I-0095 (D-0181).
 
-Source: S-0087 (`wip/archive/agents/S-0087.md` § Decisions); I-0067 § Remediation; S-0100.
+lookout's `spec/integration/events.integration.spec.ts` still starts `new RabbitMQContainer('rabbitmq:3-management')` on the 30 s default, with no helper (`design/tech/testcontainers.md`). A lookout setup failure with the 30000ms message is this cause.
+
+Source: S-0087 (`wip/archive/agents/S-0087.md` § Decisions); I-0067 § Remediation; S-0100 (`wip/archive/agents/S-0100.md` § Decisions).

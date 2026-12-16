@@ -2,9 +2,9 @@
 id: D-0149
 title: A slow-request-log spec judges its under-threshold cases on vitest fake timers for setTimeout, clearTimeout, and Date, so host load cannot make a fast request cross the threshold
 kind: decision
-sources: [S-0086, I-0066, TH-0149, I-0081, S-0090, S-0097]
+sources: [S-0086, I-0066, TH-0149, I-0081, S-0090, S-0097, I-0096, S-0100, S-0125]
 topics: [testing, keep, tower, node]
-paths: [keep/spec/behavior/slow-request-log.spec.ts, tower/spec/behavior/slow-request-log.spec.ts, keep/src/lib/slow-request-log.ts, design/issues/I-0081-tower-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md, tower/src/lib/slow-request-log.ts]
+paths: [keep/spec/behavior/slow-request-log.spec.ts, tower/spec/behavior/slow-request-log.spec.ts, keep/src/lib/slow-request-log.ts, design/issues/I-0081-tower-s-slow-request-log-spec-fails-under-host-load-a-fast-request-crosses-its.md, design/issues/I-0096-keep-s-slow-request-log-spec-failed-under-host-load-again-after-s-0086-s-fix-i.md]
 date: 2026-12-07
 status: active
 absorbed_by: ""
@@ -30,4 +30,6 @@ Tower's twin failed as keep's did on S-0090's first close-out (I-0081, open): "s
 
 S-0097 (accepted 2026-12-08) landed tower's fix in `tower/spec/behavior/slow-request-log.spec.ts`, so on a main that has it the paragraph above no longer applies. Tower's spec differs from keep's in one way. S-0097's narrative records under Decisions: "Tower's logSlow awaits a readiness check, unlike keep's, so the fake-clock cases advance with vi.advanceTimersByTimeAsync, which lets a line that would be logged settle before the assertion, and the real-clock /loaded case sleeps THRESHOLD_MS before it reads the lines, as tower's other slow cases do." So a slow-request-log spec of a service whose logger awaits anything advances its fake clock with the async form, not `vi.advanceTimersByTime`. I-0081 was still open after S-0097's acceptance, naming S-0104 as its remediation.
 
-Source: S-0086 (`wip/archive/agents/S-0086.md` § Decisions), I-0066, TH-0149, I-0081, S-0090 (`wip/archive/agents/S-0090.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions).
+The held-open case failed once anyway, on the real clock, after S-0086's fix (I-0096). S-0100's T-0416 ran keep's tier 9 times at host load average 44–91, and one run failed at `keep/spec/behavior/slow-request-log.spec.ts:106`, the held-open case's `elapsed_ms >= THRESHOLD_MS`: "49 ms measured against its 50 ms threshold, a timer-boundary failure." So the held-open line can carry an elapsed time 1 ms under the threshold its timer waited. S-0100 did not touch the file and left it to I-0096, from which S-0125 was made on 2026-12-16. Until S-0125 lands, a story whose keep tier fails only there, and that changes no slow-request-log file, records an instance on I-0096 and reruns.
+
+Source: S-0086 (`wip/archive/agents/S-0086.md` § Decisions), I-0066, TH-0149, I-0081, S-0090 (`wip/archive/agents/S-0090.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), I-0096, S-0100 (`wip/archive/agents/S-0100.md` § Decisions), S-0125.

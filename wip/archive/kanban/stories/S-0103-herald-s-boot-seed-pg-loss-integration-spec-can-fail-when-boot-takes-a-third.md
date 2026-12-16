@@ -3,10 +3,10 @@ id: S-0103
 type: story
 nature: remediation
 title: "Herald's boot-seed-pg-loss integration spec can fail when boot takes a third attempt: its sleep drops an event trigger already dropped"
-status: review
+status: done
 owner: bytepunx
 created: 2026-12-07T20:01:47Z
-updated: 2026-12-16T02:02:15Z
+updated: 2026-12-16T02:23:16Z
 transitions:
   - to: ready
     at: 2026-12-09T05:17:32Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-16T02:02:10Z
     by: agent-S-0103
+  - to: done
+    at: 2026-12-16T02:23:16Z
+    by: bytepunx
 tags: []
 topics: [testing]
 touches: [herald/spec/integration/boot-seed-pg-loss.integration.spec.ts, herald/TESTING.md, design/issues/I-0080-herald-s-boot-seed-pg-loss-integration-spec-can-fail-when-boot-takes-a-third.md, design/issues/summary.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md]
@@ -52,15 +55,15 @@ usage:
           cache_write: 143321
           cost: 2.0072
     - kind: orchestrator
-      seconds: 44
+      seconds: 73
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 35
-          output: 278
-          cache_read: 1136633
-          cache_write: 162948
-          cost: 1.3977
+          input: 47
+          output: 341
+          cache_read: 1663628
+          cache_write: 204265
+          cost: 2.0086
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m

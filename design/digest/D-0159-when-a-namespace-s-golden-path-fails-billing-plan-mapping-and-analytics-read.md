@@ -2,7 +2,7 @@
 id: D-0159
 title: "When a namespace's golden path fails billing, plan mapping, and analytics:read with 'admin grants: made 0 grant(s)' on a run after one that reached step 6b, the cause is I-0083, outside the story: tear the namespace down and deploy fresh, not rerun in place"
 kind: cause
-sources: [TH-0182, S-0092, TH-0184, S-0097, TH-0185, S-0093, S-0096, TH-0196, S-0094, I-0092, S-0116, TH-0231, TH-0233, S-0122]
+sources: [TH-0182, S-0092, TH-0184, S-0097, TH-0185, S-0093, S-0096, TH-0196, S-0094, I-0092, S-0116, TH-0231, TH-0233, S-0122, S-0100, TH-0207]
 topics: [kluster, integration, portcullis, tower, testing, all]
 paths: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib-admin-grants.sh, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md]
 date: 2026-12-08
@@ -36,4 +36,6 @@ S-0094 met it a fifth time, on TH-0196, on `s-0094`'s first golden-path run. Its
 
 S-0116 met it twice on 2026-12-16, both times through a redeploy in place after its own passing run. On TH-0231, a sync that changed only issue files moved the head, and the review redeployed in place. On TH-0233, the move to review itself rebased the branch onto a wip-only main commit, with the same result (I-0104, D-0179). Each time the agent bumped I-0092, tore `s-0116` down, and deployed fresh; the fresh deploy's checks passed.
 
-Source: TH-0182, S-0092, TH-0184, S-0097 (`wip/archive/agents/S-0097.md` § Decisions), I-0083 (on story/S-0092, filed again as I-0092), TH-0185, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0096 (`wip/archive/agents/S-0096.md` § Decisions), TH-0196, S-0094 (`wip/archive/agents/S-0094.md` § Decisions), TH-0231, TH-0233, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0122.
+S-0100 met it on TH-0207, on its review checks' namespace `s-0100`. Its narrative's Decisions: "Cited D-0159: the in-place rerun on s-0100 failed on I-0092 (I-0083), outside the story, so I tore the namespace down and deployed fresh rather than rerun it in place. I bumped I-0092 before the fresh deploy, so the head does not move after its checks pass." So bump the issue before the fresh deploy, not after it: a commit after the checks pass moves the head off the deployed commit, and review then redeploys in place.
+
+Source: TH-0182, S-0092, TH-0184, S-0097 (`wip/archive/agents/S-0097.md` § Decisions), I-0083 (on story/S-0092, filed again as I-0092), TH-0185, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0096 (`wip/archive/agents/S-0096.md` § Decisions), TH-0196, S-0094 (`wip/archive/agents/S-0094.md` § Decisions), TH-0231, TH-0233, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0122, S-0100 (`wip/archive/agents/S-0100.md` § Decisions), TH-0207.

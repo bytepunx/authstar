@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 374.5046
-accrued_seconds: 22337
-tasks_completed: 1182
-last_run: 2026-12-16T01:51:36Z
+accrued_cost: 377.0057
+accrued_seconds: 22531
+tasks_completed: 1188
+last_run: 2026-12-16T02:16:01Z
 ---
 
 # Orchestrator activity
@@ -8285,6 +8285,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 34
 - Cost: 0.1204 USD, estimated
+
+### 2026-12-16T02:03:43Z
+
+- Summary: Took no action on review:S-0103 or ready-empty. system-flow.yaml has no orchestration block, so accept_reviews, promote_to_ready, finalize_drafts, order_ready, and every other permission is off. S-0103 stays in review (close-out passed at bc32d89b; a new close-out job runs at head 2951fc66; kluster not deployed at head). Ready is 0/10; promote_candidates lists 7 (fifo rank 1 S-0104 through 7 S-0112), but promoting them is the operator's. Review holds 3 of a limit of 2 (S-0100, S-0103, S-0117).
+- Items: S-0103, S-0104
+- Seconds: 58
+- Cost: 1.2218 USD, estimated
+
+### 2026-12-16T02:04:18Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off, including `accept_reviews` and `promote_to_ready`.
+- Items: none
+- Seconds: 35
+- Cost: 0.0890 USD, estimated
+
+### 2026-12-16T02:05:18Z
+
+- Summary: review:S-0100: nothing to do, the operator (bytepunx) accepted S-0100 at 2026-12-16T02:03:40Z before this run. release: no action, system-flow.yaml has no orchestration block, so publish (and accept_reviews) are off; S-0099, S-0100, S-0116 stay unpublished for the operator (judgement policy, 3 stories, 142.5 USD/week per release_evaluate).
+- Items: S-0100, S-0099, S-0116
+- Seconds: 35
+- Cost: 0.6225 USD, estimated
+
+### 2026-12-16T02:05:40Z
+
+- Summary: I took no action on either reason: S-0100 was already accepted, and I'm not permitted to publish.
+- Items: none
+- Seconds: 22
+- Cost: 0.1037 USD, estimated
+
+### 2026-12-16T02:15:38Z
+
+- Summary: TH-0234 (S-0117 kluster checks failed): took no action. system-flow.yaml has no orchestration block, so answer_threads and every other permission are off. S-0117's agent attributes the failure to I-0092 (draft S-0122) and is tearing s-0117 down to redeploy fresh. flai serve resolves the thread when a checks run passes.
+- Items: S-0117
+- Seconds: 21
+- Cost: 0.3503 USD, estimated
+
+### 2026-12-16T02:16:01Z
+
+- Summary: I took no action on TH-0234 and logged that decision.
+- Items: none
+- Seconds: 23
+- Cost: 0.1138 USD, estimated
 
 ## Refusals
 

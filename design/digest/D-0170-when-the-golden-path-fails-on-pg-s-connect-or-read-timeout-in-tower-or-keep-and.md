@@ -2,7 +2,7 @@
 id: D-0170
 title: "When the golden path fails on pg's connect or read timeout in tower or keep and the Postgres snapshot gets no answer within its 30 s bound, the cause is the shared Postgres stalling (I-0093), outside the story: widen no service's pg bounds for it"
 kind: cause
-sources: [I-0093, TH-0210, S-0106, TH-0209, S-0113, TH-0214]
+sources: [I-0093, TH-0210, S-0106, TH-0209, S-0113, TH-0214, S-0100]
 topics: [kluster, integration, testing, postgres, tower, keep, node]
 paths: [integration/scripts/lib.sh, tower/src/lib/pg-pool.ts, keep/src/lib/pg-pool.ts, herald/src/lib/pg-pool.ts, integration/README.md, design/issues/I-0093-the-golden-path-fails-on-postgres-read-timeouts-in-tower-and-keep-while-several.md]
 date: 2026-12-09
@@ -24,12 +24,6 @@ S-0113 measured the cause and closed I-0093 on 2026-12-09. Its agent wrote on TH
 
 So when the golden path still fails on a pg connect or read timeout and the Postgres snapshot gets no answer within its bound, the cause is the shared Postgres, outside the story: record an instance of I-0093 and redeploy. Do not widen tower's or keep's pg bounds, and do not add a connect retry on the branch: S-0113 dropped its planned retry, since `code-quality.md` says not to hide a fault with retries.
 
-The operator, bytepunx, answered TH-0209 again at 2026-12-16T01:39:47Z.
+On TH-0209 the operator later changed S-0100's answer from a waiver to a fresh deploy (D-0168), and that deploy passed: since the cluster's Postgres was resized (D-0176), deploy fresh before asking for a waiver.
 
-The answer:
-
-```text
-B
-```
-
-Source: I-0093, TH-0210, S-0106 (`wip/archive/agents/S-0106.md` § Decisions), TH-0209, S-0113 (`wip/archive/agents/S-0113.md` § Decisions), TH-0214.
+Source: I-0093, TH-0210, S-0106 (`wip/archive/agents/S-0106.md` § Decisions), TH-0209, S-0113 (`wip/archive/agents/S-0113.md` § Decisions), TH-0214, S-0100.

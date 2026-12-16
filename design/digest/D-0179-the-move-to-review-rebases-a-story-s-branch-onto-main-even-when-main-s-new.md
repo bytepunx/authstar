@@ -2,9 +2,9 @@
 id: D-0179
 title: "The move to review rebases a story's branch onto main even when main's new commit changes only wip/, so a namespace checked at the old head is redeployed in place and fails on I-0092: sync before a fresh deploy, and move to review only while the branch holds main"
 kind: cause
-sources: [I-0104, S-0116, TH-0233, TH-0231, S-0123]
+sources: [I-0104, S-0116, TH-0233, TH-0231, S-0123, S-0100]
 topics: [kluster, workflow, review, integration, testing, all]
-paths: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib-admin-grants.sh]
+paths: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib-admin-grants.sh, design/issues/I-0104-the-move-to-review-rebases-a-story-s-branch-over-a-wip-only-main-commit-so-a.md]
 date: 2026-12-16
 status: active
 absorbed_by: ""
@@ -26,4 +26,6 @@ Its workaround, from TH-0233 and its narrative's Decisions, until S-0122 (I-0092
 
 The same reasoning kept it from syncing earlier, after TH-0231: "a rebase would move the head off the deployed commit, making the review redeploy in place and hit I-0092 again." The fresh deploy at `949d2995` passed its checks, the review held, and the operator accepted S-0116.
 
-Source: I-0104, TH-0233, TH-0231, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0123.
+S-0100 followed the workaround on 2026-12-16. Its narrative's Decisions: "Synced onto main after S-0099 and S-0116, and tore s-0100 down for a fresh deploy at the new head rather than let review rerun the golden path in place (D-0159, I-0092, I-0104)." The fresh deploy and checks passed at 49ae362, it moved to review at once, and the operator accepted it at that head.
+
+Source: I-0104, TH-0233, TH-0231, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0123, S-0100 (`wip/archive/agents/S-0100.md` § Decisions).

@@ -3,10 +3,10 @@ id: S-0117
 type: story
 nature: remediation
 title: "The system-flow check workflow has never passed: markdownlint finds 77 issues in 47 files, and flai check --strict fails on two unarchived cancelled stories"
-status: review
+status: in-progress
 owner: alex
 created: 2026-12-10T23:23:32Z
-updated: 2026-12-16T01:48:05Z
+updated: 2026-12-16T02:14:02Z
 transitions:
   - to: ready
     at: 2026-12-11T00:49:50Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-16T01:48:05Z
     by: agent-S-0117
+  - to: in-progress
+    at: 2026-12-16T02:14:02Z
+    by: flai
 blocked:
   - from: 2026-12-16T00:23:19Z
     until: 2026-12-16T01:42:40Z
@@ -63,15 +66,15 @@ usage:
           cache_write: 270832
           cost: 6.3716
     - kind: orchestrator
-      seconds: 138
+      seconds: 159
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 96
-          output: 648
-          cache_read: 3200225
-          cache_write: 519113
-          cost: 3.9966
+          input: 106
+          output: 728
+          cache_read: 3469832
+          cache_write: 575598
+          cost: 4.3469
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -184,3 +187,4 @@ The first run found what the plan did not foresee:
 Criterion 5 can be seen only on main after acceptance and publishing: `gh run list --workflow system-flow-check.yml --branch main --limit 1`.
 
 Criterion 5 is left unticked: no run of the workflow on main can exist before acceptance and publishing. Its waiver is asked on TH-0232.
+- 2026-12-16T02:14:02Z: moved to in-progress: flai serve's checks of S-0117 against its kluster namespace ended failed, at the check golden-path, at commit 12d3bb28eb3b
