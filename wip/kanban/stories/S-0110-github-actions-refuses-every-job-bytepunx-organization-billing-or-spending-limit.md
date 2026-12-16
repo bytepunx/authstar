@@ -6,7 +6,7 @@ title: "GitHub Actions refuses every job: bytepunx organization billing or spend
 status: backlog
 owner: bytepunx
 created: 2026-12-08T05:38:50Z
-updated: 2026-12-16T08:40:59Z
+updated: 2026-12-16T08:44:24Z
 transitions: []
 tags: []
 topics: [ci]
@@ -33,10 +33,10 @@ usage:
           cost: 0.302
 forecast:
   duration: 6m
-  delivery: 2026-12-16T14:21:00Z
-  basis: "Its own forecast of 6m; 12th in the pull order with an in-progress limit of 2, behind S-0107, S-0109, S-0111, S-0112, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0130, S-0131 and S-0132."
+  delivery: 2026-12-16T14:25:00Z
+  basis: "Its own forecast of 6m; 12th in the pull order with an in-progress limit of 2, behind S-0109, S-0111, S-0112, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0130, S-0131 and S-0132."
   by: flai
-  at: 2026-12-16T08:40:59Z
+  at: 2026-12-16T08:44:24Z
 finalized:
   by: bytepunx
   at: 2026-12-09T05:17:56Z
