@@ -1,0 +1,46 @@
+{
+  "name": "@bytepunx/authstar-hono",
+  "version": "0.0.0",
+  "description": "Hono middleware that verifies authstar portcullis's internal JWT and sets the caller's claims in the context",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bytepunx/authstar.git",
+    "directory": "clients/typescript/hono"
+  },
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "tsc -p tsconfig.test.json && node --test test-dist/**/*.test.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "jose": "^6.2.8"
+  },
+  "peerDependencies": {
+    "hono": "^4.0.0 || ^5.0.0"
+  },
+  "devDependencies": {
+    "@bytepunx/authstar-core": "^2.0.0",
+    "@hono/node-server": "^2.1.13",
+    "@types/node": "^22.15.0",
+    "hono": "^5.0.3",
+    "hono4": "npm:hono@^4.13.27",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3"
+  }
+}

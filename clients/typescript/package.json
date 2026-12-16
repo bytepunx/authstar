@@ -7,10 +7,11 @@
   "workspaces": [
     "core",
     "fastify",
-    "express"
+    "express",
+    "hono"
   ],
   "scripts": {
-    "build": "npm run build -w core && npm run build -w fastify && npm run build -w express",
+    "build": "npm run build -w core && npm run build -w fastify && npm run build -w express && npm run build -w hono",
     "test": "npm run build -w core && npm run test --workspaces",
     "typecheck": "npm run build -w core && npm run typecheck --workspaces"
   },
