@@ -6,7 +6,7 @@ title: "Herald's PATCH communications route is gated by communications:read, so 
 status: backlog
 owner: alex
 created: 2026-12-07T04:40:05Z
-updated: 2026-12-10T02:35:02Z
+updated: 2026-12-16T02:24:09Z
 transitions: []
 tags: [herald]
 topics: [authorization]
@@ -40,6 +40,11 @@ usage:
           cache_read: 706540
           cache_write: 122655
           cost: 0.8911
+cost_of_delay:
+  inputs:
+    penalty_per_week: 200
+    by: bytepunx
+    at: 2026-12-16T02:24:09Z
 finalized:
   by: bytepunx
   at: 2026-12-07T20:02:06Z
