@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import Fastify from 'fastify'
 import { SignJWT, exportJWK, generateKeyPair, calculateJwkThumbprint, type JWK } from 'jose'
-import { staticKeyProvider } from '@bytepunx/authstar-core'
+import { AuthstarJwtError, staticKeyProvider } from '@bytepunx/authstar-core'
 import authstarFastifyPlugin from './plugin.js'
 
 async function generateTestKey() {
@@ -41,6 +41,7 @@ test('rejects a request with no Authorization header (required by default)', asy
 
   const res = await app.inject({ method: 'GET', url: '/' })
   assert.equal(res.statusCode, 401)
+  assert.equal(res.headers['www-authenticate'], 'Bearer')
   assert.equal(JSON.parse(res.body).reason, 'malformed')
 })
 
@@ -94,4 +95,46 @@ test('required: false lets an unauthenticated request through with authstar left
   const res = await app.inject({ method: 'GET', url: '/' })
   assert.equal(res.statusCode, 200)
   assert.equal(JSON.parse(res.body).hasAuthstar, false)
+})
+
+test('rejects a token for another tenant with 401, wrong-tenant, and a Bearer challenge', async () => {
+  const { getKey, kid, privateKey } = await generateTestKey()
+  const app = Fastify()
+  await app.register(authstarFastifyPlugin, { getKeyForRequest: () => getKey, expectedTenantForRequest: () => 'globex' })
+  app.get('/', async (request) => ({ authstar: request.authstar }))
+
+  const token = await signInternalToken(privateKey, kid)
+  const res = await app.inject({ method: 'GET', url: '/', headers: { authorization: `Bearer ${token}` } })
+  assert.equal(res.statusCode, 401)
+  assert.equal(res.headers['www-authenticate'], 'Bearer')
+  assert.equal(JSON.parse(res.body).reason, 'wrong-tenant')
+})
+
+test('accepts a token for the expected tenant', async () => {
+  const { getKey, kid, privateKey } = await generateTestKey()
+  const app = Fastify()
+  await app.register(authstarFastifyPlugin, { getKeyForRequest: () => getKey, expectedTenantForRequest: () => 'acme' })
+  app.get('/', async (request) => ({ authstar: request.authstar }))
+
+  const token = await signInternalToken(privateKey, kid)
+  const res = await app.inject({ method: 'GET', url: '/', headers: { authorization: `Bearer ${token}` } })
+  assert.equal(res.statusCode, 200)
+  assert.equal((JSON.parse(res.body) as { authstar: { tenant: string } }).authstar.tenant, 'acme')
+})
+
+test('answers 503 without a Bearer challenge when the keys cannot be read', async () => {
+  const app = Fastify()
+  await app.register(authstarFastifyPlugin, {
+    getKeyForRequest: () => async () => {
+      throw new AuthstarJwtError('key-resolution-failed', 'JWKS unreachable')
+    },
+  })
+  app.get('/', async (request) => ({ authstar: request.authstar }))
+
+  const { kid, privateKey } = await generateTestKey()
+  const token = await signInternalToken(privateKey, kid)
+  const res = await app.inject({ method: 'GET', url: '/', headers: { authorization: `Bearer ${token}` } })
+  assert.equal(res.statusCode, 503)
+  assert.equal(res.headers['www-authenticate'], undefined)
+  assert.equal(JSON.parse(res.body).reason, 'key-resolution-failed')
 })

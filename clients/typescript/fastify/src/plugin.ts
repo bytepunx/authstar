@@ -1,5 +1,5 @@
 import fp from 'fastify-plugin'
-import type { FastifyPluginAsync, FastifyRequest } from 'fastify'
+import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify'
 import {
   verifyInternalJwt,
   extractBearerToken,
@@ -42,10 +42,26 @@ export interface AuthstarFastifyOptions {
   required?: boolean
   /** Forwarded to verifyInternalJwt -- see its own doc comment. Default 5s. */
   clockToleranceSeconds?: number
+  /**
+   * The tenant slug a request must carry, forwarded to verifyInternalJwt as
+   * `expectedTenant`: a token for another tenant gets a 401 with reason `wrong-tenant`.
+   * A service reached at one tenant's host returns that tenant. Left out, or answering
+   * undefined, any tenant's token whose key `getKeyForRequest` resolves is accepted, as
+   * before.
+   */
+  expectedTenantForRequest?: (request: FastifyRequest) => string | undefined | Promise<string | undefined>
 }
 
 function statusForReason(reason: AuthstarJwtError['reason']): number {
   return reason === 'key-resolution-failed' ? 503 : 401
+}
+
+// A 401 names the scheme it wants, as RFC 6750 asks and clients/conformance/README.md's
+// middleware answers say; a 503 (keys unreadable) is not a challenge.
+async function refuse(reply: FastifyReply, reason: AuthstarJwtError['reason']): Promise<void> {
+  const status = statusForReason(reason)
+  if (status === 401) reply.header('www-authenticate', 'Bearer')
+  await reply.code(status).send({ error: 'unauthorized', reason })
 }
 
 const authstarFastifyPlugin: FastifyPluginAsync<AuthstarFastifyOptions> = async (fastify, options) => {
@@ -59,20 +75,20 @@ const authstarFastifyPlugin: FastifyPluginAsync<AuthstarFastifyOptions> = async 
       token = extractBearerToken(request.headers.authorization)
     } catch (err) {
       if (!required) return
-      const reason = err instanceof AuthstarJwtError ? err.reason : 'malformed'
-      await reply.code(statusForReason(reason)).send({ error: 'unauthorized', reason })
+      await refuse(reply, err instanceof AuthstarJwtError ? err.reason : 'malformed')
       return
     }
 
     try {
       const getKey = await options.getKeyForRequest(request)
+      const expectedTenant = await options.expectedTenantForRequest?.(request)
       request.authstar = await verifyInternalJwt(token, getKey, {
         clockToleranceSeconds: options.clockToleranceSeconds,
+        expectedTenant,
       })
     } catch (err) {
       if (!required) return
-      const reason = err instanceof AuthstarJwtError ? err.reason : 'malformed'
-      await reply.code(statusForReason(reason)).send({ error: 'unauthorized', reason })
+      await refuse(reply, err instanceof AuthstarJwtError ? err.reason : 'malformed')
     }
   })
 }

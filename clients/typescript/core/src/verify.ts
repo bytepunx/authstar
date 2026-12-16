@@ -1,4 +1,4 @@
-import { jwtVerify, errors as joseErrors, type JWTVerifyGetKey } from 'jose'
+import { jwtVerify, decodeProtectedHeader, errors as joseErrors, type JWTVerifyGetKey } from 'jose'
 import type { EnrichmentStatus, InternalClaims, SessionClaims } from './types.js'
 import { AuthstarJwtError } from './errors.js'
 
@@ -19,6 +19,9 @@ function mapJoseError(err: unknown): AuthstarJwtError {
   if (err instanceof joseErrors.JWTClaimValidationFailed) {
     const reason = err.claim === 'iss' ? 'wrong-issuer' : err.claim === 'aud' ? 'wrong-audience' : 'malformed'
     return new AuthstarJwtError(reason, `claim validation failed: ${err.claim}`, { cause: err })
+  }
+  if (err instanceof joseErrors.JOSEAlgNotAllowed) {
+    return new AuthstarJwtError('wrong-algorithm', 'token algorithm is not ES256', { cause: err })
   }
   if (err instanceof joseErrors.JWSSignatureVerificationFailed) {
     return new AuthstarJwtError('signature-invalid', 'signature verification failed', { cause: err })
@@ -43,6 +46,8 @@ export interface VerifySessionJwtOptions {
    * skew tolerance meaningfully erodes its already-short validity window.
    */
   clockToleranceSeconds?: number
+  /** The time to verify at, such as a conformance vector's. Default: the clock. */
+  currentDate?: Date
 }
 
 /** Verifies the long-lived `jwt` session cookie. See SessionClaims's doc comment. */
@@ -56,6 +61,7 @@ export async function verifySessionJwt(
     audience: options.audience,
     algorithms: ['ES256'],
     clockTolerance: options.clockToleranceSeconds ?? 5,
+    currentDate: options.currentDate,
   }).catch((err: unknown) => {
     throw mapJoseError(err)
   })
@@ -78,6 +84,39 @@ export async function verifySessionJwt(
 export interface VerifyInternalJwtOptions {
   /** See VerifySessionJwtOptions.clockToleranceSeconds -- same default, same reasoning. */
   clockToleranceSeconds?: number
+  /** The time to verify at, such as a conformance vector's. Default: the clock. */
+  currentDate?: Date
+  /**
+   * The tenant slug the caller serves. When given, a token whose header `tenant` is
+   * another is refused `wrong-tenant`, and one with no `tenant` `missing-claim`, before
+   * any key is looked up (clients/conformance/README.md). When left out, any tenant's
+   * token whose key `getKey` resolves verifies, as before.
+   */
+  expectedTenant?: string
+}
+
+// Checks what the unverified header decides before any key is looked up: the algorithm,
+// and the tenant when the caller names one. Refusing on an unverified value is safe, as
+// `kid`-based key choice is: a forged header can only make a token fail. A token whose
+// header does not decode is refused as malformed here.
+function checkHeader(token: string, expectedTenant: string | undefined): void {
+  let header: Record<string, unknown>
+  try {
+    header = decodeProtectedHeader(token)
+  } catch (err) {
+    throw new AuthstarJwtError('malformed', err instanceof Error ? err.message : 'invalid token', { cause: err })
+  }
+  if (header.alg !== 'ES256') {
+    throw new AuthstarJwtError('wrong-algorithm', `token algorithm is ${JSON.stringify(header.alg)}, not ES256`)
+  }
+  if (expectedTenant === undefined) return
+  const tenant = header.tenant
+  if (typeof tenant !== 'string' || tenant.length === 0) {
+    throw new AuthstarJwtError('missing-claim', 'internal JWT header missing tenant claim')
+  }
+  if (tenant !== expectedTenant) {
+    throw new AuthstarJwtError('wrong-tenant', `token is for tenant ${JSON.stringify(tenant)}, not ${JSON.stringify(expectedTenant)}`)
+  }
 }
 
 /**
@@ -108,9 +147,11 @@ export async function verifyInternalJwt(
   getKey: JWTVerifyGetKey,
   options: VerifyInternalJwtOptions = {},
 ): Promise<InternalClaims> {
+  checkHeader(token, options.expectedTenant)
   const { payload, protectedHeader } = await jwtVerify(token, getKey, {
     algorithms: ['ES256'],
     clockTolerance: options.clockToleranceSeconds ?? 5,
+    currentDate: options.currentDate,
   }).catch((err: unknown) => {
     throw mapJoseError(err)
   })
@@ -142,6 +183,7 @@ export async function verifyInternalJwt(
     permissions: Array.isArray(payload.permissions) ? (payload.permissions as string[]) : [],
     usage: payload.usage,
     isNewAccount: typeof payload.isNewAccount === 'boolean' ? payload.isNewAccount : undefined,
+    apiKeyId: typeof payload.apiKeyId === 'string' ? payload.apiKeyId : undefined,
     iat: payload.iat as number,
     exp: payload.exp as number,
   }

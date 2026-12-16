@@ -7,11 +7,15 @@ export type AuthstarJwtErrorReason =
   | 'wrong-issuer'
   | 'missing-claim'
   | 'key-resolution-failed'
+  | 'wrong-algorithm'
+  | 'wrong-tenant'
 
 /**
  * A single error type with a discriminated `reason`, not one class per failure mode --
- * lets middleware map failures to HTTP responses (expired/signature-invalid/unknown-kid
- * -> 401, key-resolution-failed -> 503, the rest -> 400) without a long instanceof chain.
+ * lets middleware map failures to HTTP responses (key-resolution-failed -> 503, every
+ * other reason -> 401) without a long instanceof chain. The reasons the internal JWT's
+ * contract names are those of clients/conformance/README.md; `wrong-audience` and
+ * `wrong-issuer` are the session JWT's own.
  */
 export class AuthstarJwtError extends Error {
   readonly reason: AuthstarJwtErrorReason
