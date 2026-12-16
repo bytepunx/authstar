@@ -6,7 +6,7 @@ title: portcullis does not pick up a config pushed into its signet bundle while 
 status: ready
 owner: alex
 created: 2026-12-11T19:50:15Z
-updated: 2026-12-16T02:57:40Z
+updated: 2026-12-16T03:34:46Z
 transitions:
   - to: ready
     at: 2026-12-16T02:49:45Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-16T02:47:19Z
 forecast:
   duration: 2h
-  delivery: 2026-12-17T05:20:00Z
-  basis: "Its own forecast of 2h; 5th in the pull order with an in-progress limit of 2, behind S-0102, S-0105, S-0107, S-0108 and S-0115."
+  delivery: 2026-12-17T02:20:00Z
+  basis: "Its own forecast of 2h; 4th in the pull order with an in-progress limit of 2, behind S-0102, S-0105, S-0107, S-0108 and S-0115."
   by: flai
-  at: 2026-12-16T02:57:40Z
+  at: 2026-12-16T03:34:46Z
 ---
 # S-0118 portcullis does not pick up a config pushed into its signet bundle while it runs, so new application hosts answer 404 until it restarts
 

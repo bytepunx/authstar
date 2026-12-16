@@ -6,7 +6,7 @@ title: kluster_teardown of a story sent back from review answers a stale checks 
 status: ready
 owner: bytepunx
 created: 2026-12-08T05:30:04Z
-updated: 2026-12-16T02:57:40Z
+updated: 2026-12-16T03:34:46Z
 transitions:
   - to: ready
     at: 2026-12-16T02:39:07Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-09T00:16:52Z
 forecast:
   duration: 45m
-  delivery: 2026-12-16T05:00:00Z
-  basis: "Its own forecast of 45m; 2nd in the pull order with an in-progress limit of 2, behind S-0102 and S-0105."
+  delivery: 2026-12-16T05:27:00Z
+  basis: "Its own forecast of 45m; 1st in the pull order with an in-progress limit of 2, behind S-0102 and S-0105."
   by: flai
-  at: 2026-12-16T02:57:40Z
+  at: 2026-12-16T03:34:46Z
 finalized:
   by: bytepunx
   at: 2026-12-10T21:51:35Z

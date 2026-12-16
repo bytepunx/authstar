@@ -6,7 +6,7 @@ title: With two kluster agent namespaces held by other stories, a story cannot d
 status: backlog
 owner: bytepunx
 created: 2026-12-09T01:07:18Z
-updated: 2026-12-16T02:57:40Z
+updated: 2026-12-16T03:34:46Z
 transitions: []
 tags: []
 topics: [kluster, workflow]
@@ -51,10 +51,10 @@ cost_of_delay:
   at: 2026-12-10T20:40:09Z
 forecast:
   duration: 20m
-  delivery: 2026-12-16T10:20:00Z
-  basis: "Its own forecast of 20m; 10th in the pull order with an in-progress limit of 2, behind S-0102, S-0105, S-0107, S-0108, S-0115, S-0118, S-0119, S-0109, S-0110 and S-0111."
+  delivery: 2026-12-16T13:34:00Z
+  basis: "Its own forecast of 20m; 13th in the pull order with an in-progress limit of 2, behind S-0102, S-0105, S-0107, S-0108, S-0115, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0109, S-0110 and S-0111."
   by: flai
-  at: 2026-12-16T02:57:40Z
+  at: 2026-12-16T03:34:46Z
 finalized:
   by: bytepunx
   at: 2026-12-10T21:51:31Z

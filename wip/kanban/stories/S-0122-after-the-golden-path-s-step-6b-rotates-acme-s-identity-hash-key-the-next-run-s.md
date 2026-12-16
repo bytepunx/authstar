@@ -6,7 +6,7 @@ title: After the golden path's step 6b rotates acme's identity-hash key, the nex
 status: ready
 owner: alex
 created: 2026-12-16T00:03:26Z
-updated: 2026-12-16T03:06:12Z
+updated: 2026-12-16T03:34:46Z
 transitions:
   - to: ready
     at: 2026-12-16T03:06:12Z
@@ -60,10 +60,10 @@ cost_of_delay:
   at: 2026-12-16T03:03:14Z
 forecast:
   duration: 2h
-  delivery: 2026-12-16T12:15:00Z
-  basis: flai forecast's 29m (190 s per unit of size over 16 done remediation stories, size 9), raised to 2h because T-0503 and T-0506 each need two kluster deploys and golden-path runs in one namespace, which took 15 to 50 minutes a pair in I-0092's instances.
-  by: planner-S-0122
-  at: 2026-12-16T03:03:14Z
+  delivery: 2026-12-16T16:29:00Z
+  basis: "Its own forecast of 2h; 7th in the pull order with an in-progress limit of 2, behind S-0102, S-0105, S-0107, S-0108, S-0115, S-0118, S-0119 and S-0121."
+  by: flai
+  at: 2026-12-16T03:34:46Z
 finalized:
   by: orchestrator
   at: 2026-12-16T03:04:41Z
