@@ -6,7 +6,7 @@ title: kluster_teardown of a story sent back from review answers a stale checks 
 status: backlog
 owner: bytepunx
 created: 2026-12-08T05:30:04Z
-updated: 2026-12-15T23:58:25Z
+updated: 2026-12-16T00:37:30Z
 transitions: []
 tags: [integration]
 topics: [kluster, workflow]
@@ -51,10 +51,10 @@ cost_of_delay:
   at: 2026-12-09T00:16:52Z
 forecast:
   duration: 45m
-  delivery: 2026-12-16T10:37:00Z
-  basis: "Its own forecast of 45m; 6th in the pull order with an in-progress limit of 2, behind S-0100, S-0116, S-0117, S-0103, S-0102, S-0104 and S-0105."
+  delivery: 2026-12-16T10:57:00Z
+  basis: "Its own forecast of 45m; 5th in the pull order with an in-progress limit of 2, behind S-0100, S-0117, S-0103, S-0102, S-0104 and S-0105."
   by: flai
-  at: 2026-12-15T23:58:25Z
+  at: 2026-12-16T00:37:30Z
 finalized:
   by: bytepunx
   at: 2026-12-10T21:51:35Z
