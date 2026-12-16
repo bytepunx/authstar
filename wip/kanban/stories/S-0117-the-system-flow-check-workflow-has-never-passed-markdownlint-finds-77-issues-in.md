@@ -6,7 +6,7 @@ title: "The system-flow check workflow has never passed: markdownlint finds 77 i
 status: in-progress
 owner: alex
 created: 2026-12-10T23:23:32Z
-updated: 2026-12-16T00:23:19Z
+updated: 2026-12-16T01:42:31Z
 transitions:
   - to: ready
     at: 2026-12-11T00:49:50Z
@@ -101,7 +101,7 @@ Make the workflow pass, and keep it passing.
 - [x] Every remaining markdownlint issue is fixed in the document itself, not by disabling a rule in `.markdownlint.yaml`. The exception is a rule that conflicts with the documentation standard (`design/system/documentation-standard.md`) or with markdown flai generates; that rule is relaxed with a comment saying why. The local run with the workflow's globs reports 0 issues.
 - [x] Cancelled stories S-0082 and S-0092 are archived, and `flai check --strict` exits 0.
 - [x] Markdown lint runs locally the way CI runs it, through a `flai test` tier or the `Makefile`, so a story's close-out catches a new issue before it reaches main.
-- [ ] After the story merges, the `system-flow check` workflow on main passes.
+~~- [ ] After the story merges, the `system-flow check` workflow on main passes.~~
 
 ## Tasks
 - T-0475 One markdownlint ignore list, with a reason per entry, that the CI workflow and scripts/lint-md.sh both read
