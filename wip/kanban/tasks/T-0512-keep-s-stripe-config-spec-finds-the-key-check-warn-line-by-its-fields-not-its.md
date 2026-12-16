@@ -25,7 +25,7 @@ usage:
   source: log
   seconds: 17
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models: []
 ---
 # T-0512 keep's stripe-config spec finds the key-check warn line by its fields, not its message text

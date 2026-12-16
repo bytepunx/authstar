@@ -6,7 +6,7 @@ title: Keep's Stripe key validation swallows Stripe's error and logs nothing, so
 status: in-progress
 owner: bytepunx
 created: 2026-12-08T00:01:32Z
-updated: 2026-12-16T03:23:56Z
+updated: 2026-12-16T03:35:53Z
 transitions:
   - to: ready
     at: 2026-12-16T02:39:02Z
@@ -16,7 +16,7 @@ transitions:
     by: agent-S-0105
 tags: [keep, web]
 topics: [logging, billing]
-touches: [keep/src/lib/stripe-client.ts, keep/src/routes/stripe-config.ts, keep/spec/lib/fake-stripe-client.ts, keep/spec/behavior/stripe-client.spec.ts, keep/spec/behavior/stripe-config.spec.ts, keep/TESTING.md, web/src/routes/(admin)/billing/stripe-config/+page.server.ts, web/spec/behavior/billing-stripe-config.spec.ts, docs/operators/index.md, design/issues/I-0085-keep-s-stripe-key-validation-swallows-stripe-s-error-and-logs-nothing-so-a-400.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md]
+touches: [keep/src/lib/stripe-client.ts, keep/src/routes/stripe-config.ts, keep/spec/lib/fake-stripe-client.ts, keep/spec/behavior/stripe-client.spec.ts, keep/spec/behavior/stripe-config.spec.ts, keep/TESTING.md, web/src/routes/(admin)/billing/stripe-config/+page.server.ts, web/spec/behavior/billing-stripe-config.spec.ts, docs/operators/index.md, design/issues/I-0085-keep-s-stripe-key-validation-swallows-stripe-s-error-and-logs-nothing-so-a-400.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0106-flai-serve-appends-a-transition-note-to-a-story-s-notes-directly-under-a-table.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -24,27 +24,26 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1607
-  estimated: true
-  priced_by: estimate
+  seconds: 2314
+  priced_by: harness
   turns:
     - day: 2026-12-16
-      ceremony: 2
+      ceremony: 3
       hand_edits: 1
-      work: 81
+      work: 130
   subagents:
     - type: fork
       runs: 2
       calls: 20
-      cost: 1.0972
+      cost: 0.8185
       last: 2026-12-16T02:58:41Z
   models:
     - model: claude-opus-5-5
-      input: 220
-      output: 2539
-      cache_read: 15945762
-      cache_write: 209390
-      cost: 6.5054
+      input: 330
+      output: 40133
+      cache_read: 26733975
+      cache_write: 247837
+      cost: 8.0198
   strategic:
     - kind: planner
       seconds: 69

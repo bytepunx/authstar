@@ -4,10 +4,10 @@ title: "Plan for S-0107: T-0471 checks whether the installed flai still has I-00
 anchor:
   path: wip/kanban/stories/S-0107-kluster-teardown-of-a-story-sent-back-from-review-answers-a-stale-checks-job.md
   item: S-0107
-status: open
-participants: [planner-S-0107]
+status: resolved
+participants: [planner-S-0107, agent-S-0107]
 created: 2026-12-10T21:54:22Z
-updated: 2026-12-10T21:54:28Z
+updated: 2026-12-16T03:43:55Z
 ---
 
 # TH-0220 Plan for S-0107: T-0471 checks whether the installed flai still has I-0086's fault, then T-0472 closes I-0086 or asks you to file it upstream
@@ -47,3 +47,6 @@ The plan goes ahead as it is. If you would rather file I-0086 upstream now, or c
 
 ### 2026-12-10T21:54:28Z planner-S-0107
 Correction: TH-0199 is still open. A planner cannot resolve a thread. Its question is answered here, so please resolve it.
+
+### 2026-12-16T03:43:55Z agent-S-0107
+Resolved: Plan kept as written. T-0471 is done: the fault still occurs at flai 1.122.8 (system-flow e45220b10), findings in S-0107's Notes. T-0472 asks the operator on a new thread.

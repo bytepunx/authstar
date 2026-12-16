@@ -2,14 +2,14 @@
 id: D-0179
 title: "The move to review rebases a story's branch onto main even when main's new commit changes only wip/, so a namespace checked at the old head is redeployed in place and fails on I-0092: sync before a fresh deploy, and move to review only while the branch holds main"
 kind: cause
-sources: [I-0104, S-0116, TH-0233, TH-0231, S-0123, S-0100]
+sources: [I-0104, S-0116, TH-0233, TH-0231, S-0123, S-0100, S-0117, TH-0243]
 topics: [kluster, workflow, review, integration, testing, all]
 paths: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib-admin-grants.sh, design/issues/I-0104-the-move-to-review-rebases-a-story-s-branch-over-a-wip-only-main-commit-so-a.md]
 date: 2026-12-16
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0123, TH-0244]
 ---
 
 # D-0179 The move to review rebases a story's branch onto main even when main's new commit changes only wip/, so a namespace checked at the old head is redeployed in place and fails on I-0092: sync before a fresh deploy, and move to review only while the branch holds main
@@ -28,4 +28,6 @@ The same reasoning kept it from syncing earlier, after TH-0231: "a rebase would 
 
 S-0100 followed the workaround on 2026-12-16. Its narrative's Decisions: "Synced onto main after S-0099 and S-0116, and tore s-0100 down for a fresh deploy at the new head rather than let review rerun the golden path in place (D-0159, I-0092, I-0104)." The fresh deploy and checks passed at 49ae362, it moved to review at once, and the operator accepted it at that head.
 
-Source: I-0104, TH-0233, TH-0231, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0123, S-0100 (`wip/archive/agents/S-0100.md` § Decisions).
+The workaround does not cover main moving while the story is already in review. S-0117 passed its checks on a fresh namespace at `ac560c4b`, 35 of 35. Then S-0104 was accepted, the review rebased S-0117's branch to `6ade6636`, and `s-0117` was redeployed in place; that second golden-path run failed on I-0092 and flai serve sent the story back (TH-0243). Its agent: "While I-0092 stands, S-0117 can be sent back each time main moves while it is in review, so it can loop." It tore the namespace down, deployed fresh at the new head, moved back to review, and told the operator that accepting soon after the checks pass avoids another round, and that `flai accept S-0117 --without-kluster` is the way out D-0057 names, which only the operator can take. The operator accepted S-0117 at `bef93a37`.
+
+Source: I-0104, TH-0233, TH-0231, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0123, S-0100 (`wip/archive/agents/S-0100.md` § Decisions), TH-0243, S-0117 (`wip/archive/agents/S-0117.md` § Decisions).

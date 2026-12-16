@@ -13,6 +13,21 @@ stream: S-0123
 tags: [kluster, workflow]
 touches: [design/issues/I-0104-the-move-to-review-rebases-a-story-s-branch-over-a-wip-only-main-commit-so-a.md, design/issues/summary.md]
 after: [T-0507]
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 9
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 4
+          output: 23
+          cache_read: 124203
+          cache_write: 24080
+          cost: 0.1586
 ---
 # T-0508 Show that a deploy still counts after a rebase over a wip-only main commit, and close I-0104
 

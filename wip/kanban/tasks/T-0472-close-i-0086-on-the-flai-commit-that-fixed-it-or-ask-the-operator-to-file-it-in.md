@@ -3,16 +3,37 @@ id: T-0472
 type: task
 nature: remediation
 title: Close I-0086 on the flai commit that fixed it, or ask the operator to file it in system-flow
-status: backlog
+status: in-progress
 parent: S-0107
 owner: bytepunx
 created: 2026-12-10T21:53:36Z
-updated: 2026-12-10T21:53:36Z
-transitions: []
+updated: 2026-12-16T03:44:13Z
+transitions:
+  - to: ready
+    at: 2026-12-16T03:43:56Z
+    by: agent-S-0107
+  - to: in-progress
+    at: 2026-12-16T03:43:56Z
+    by: agent-S-0107
+blocked:
+  - from: 2026-12-16T03:44:13Z
+    reason: "awaiting the operator on TH-0249: record I-0086's fault in system-flow, and waive or reword criterion 1"
 stream: S-0107
 tags: [integration]
 touches: [design/issues/I-0086-kluster-teardown-of-a-story-sent-back-from-review-answers-a-stale-checks-job.md, design/issues/summary.md]
 after: [T-0471]
+usage:
+  source: log
+  seconds: 32
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 11
+      output: 2707
+      cache_read: 648644
+      cache_write: 29105
+      cost: 0.4168
 ---
 # T-0472 Close I-0086 on the flai commit that fixed it, or ask the operator to file it in system-flow
 

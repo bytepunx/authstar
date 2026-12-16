@@ -3,10 +3,10 @@ id: S-0102
 type: story
 nature: remediation
 title: "Herald's PATCH communications route is gated by communications:read, so a read grant can change a communication"
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-07T04:40:05Z
-updated: 2026-12-16T03:37:58Z
+updated: 2026-12-16T05:01:01Z
 transitions:
   - to: ready
     at: 2026-12-16T02:38:53Z
@@ -20,9 +20,15 @@ transitions:
   - to: in-progress
     at: 2026-12-16T03:20:09Z
     by: flai
+  - to: review
+    at: 2026-12-16T03:41:18Z
+    by: agent-S-0102
+  - to: done
+    at: 2026-12-16T05:01:01Z
+    by: bytepunx
 tags: [herald]
 topics: [authorization]
-touches: [herald/src/routes/communications.ts, herald/spec/behavior/communications.spec.ts, herald/spec/e2e/unsubscribe-and-suppression-flow.spec.ts, herald/TESTING.md, design/stories/herald/006-permission-enforcement-middleware.md, tower/src/lib/permissions.ts, tower/src/routes/provisioning.ts, "steward/src/routes/tenants/[slug]/+page.svelte", scripts/golden-path-admin-grants.test.sh, design/adrs/0122-communications-manage-gates-herald-s-communication-retry.md, design/adrs/README.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/summary.md, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md]
+touches: [herald/src/routes/communications.ts, herald/spec/behavior/communications.spec.ts, herald/spec/e2e/unsubscribe-and-suppression-flow.spec.ts, herald/TESTING.md, design/stories/herald/006-permission-enforcement-middleware.md, tower/src/lib/permissions.ts, tower/src/routes/provisioning.ts, "steward/src/routes/tenants/[slug]/+page.svelte", scripts/golden-path-admin-grants.test.sh, design/adrs/0122-communications-manage-gates-herald-s-communication-retry.md, design/adrs/README.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/summary.md, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md, design/issues/I-0107-flai-s-send-back-from-review-appends-its-transition-line-straight-after-a-table.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -30,26 +36,27 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1650
+  seconds: 2921
   priced_by: harness
   turns:
     - day: 2026-12-16
-      ceremony: 5
-      test_runs: 2
-      work: 146
+      ceremony: 6
+      test_runs: 3
+      hand_edits: 1
+      work: 216
   subagents:
     - type: fork
       runs: 2
       calls: 15
-      cost: 0.6188
+      cost: 0.5831
       last: 2026-12-16T02:40:29Z
   models:
     - model: claude-opus-5-5
-      input: 354
-      output: 31109
-      cache_read: 29203289
-      cache_write: 229301
-      cost: 8.2029
+      input: 506
+      output: 46555
+      cache_read: 46940764
+      cache_write: 277837
+      cost: 12.4482
   strategic:
     - kind: planner
       seconds: 63219
@@ -68,15 +75,15 @@ usage:
           cache_write: 439814
           cost: 14.6384
     - kind: orchestrator
-      seconds: 101
+      seconds: 117
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 46
-          output: 348
-          cache_read: 1404432
-          cache_write: 244287
-          cost: 1.7705
+          input: 54
+          output: 413
+          cache_read: 1641696
+          cache_write: 316500
+          cost: 2.1013
 cost_of_delay:
   inputs:
     penalty_per_week: 200

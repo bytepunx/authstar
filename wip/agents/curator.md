@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 120.5399
-accrued_seconds: 13985
-tasks_completed: 89
-last_run: 2026-12-16T03:01:51Z
+accrued_cost: 122.1203
+accrued_seconds: 14175
+tasks_completed: 90
+last_run: 2026-12-16T03:38:01Z
 ---
 
 # Curator activity
@@ -723,3 +723,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0012, D-0114, D-0149
 - Seconds: 245
 - Cost: 1.5427 USD, estimated
+
+### 2026-12-16T03:38:01Z
+
+- Summary: I took in S-0117's 13 harvest candidates: 2 new entries, 3 merges, 1 absorption, and nothing compacted. No question needed the operator.
+- Trigger: accepted S-0117
+- Items: D-0048, D-0057, D-0107, D-0108, D-0109, D-0114, D-0149, D-0159, D-0179, D-0182, D-0183
+- Seconds: 190
+- Cost: 1.5804 USD, estimated

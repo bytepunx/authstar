@@ -2,14 +2,14 @@
 id: D-0159
 title: "When a namespace's golden path fails billing, plan mapping, and analytics:read with 'admin grants: made 0 grant(s)' on a run after one that reached step 6b, the cause is I-0083, outside the story: tear the namespace down and deploy fresh, not rerun in place"
 kind: cause
-sources: [TH-0182, S-0092, TH-0184, S-0097, TH-0185, S-0093, S-0096, TH-0196, S-0094, I-0092, S-0116, TH-0231, TH-0233, S-0122, S-0100, TH-0207]
+sources: [TH-0182, S-0092, TH-0184, S-0097, TH-0185, S-0093, S-0096, TH-0196, S-0094, I-0092, S-0116, TH-0231, TH-0233, S-0122, S-0100, TH-0207, TH-0234, TH-0243, S-0117]
 topics: [kluster, integration, portcullis, tower, testing, all]
 paths: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib-admin-grants.sh, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md]
 date: 2026-12-08
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0094, S-0096, S-0099, S-0100, S-0101, T-0429, TH-0188, TH-0191, TH-0196, TH-0208, TH-0209, TH-0211]
+cited: [S-0094, S-0096, S-0099, S-0100, S-0101, S-0105, T-0429, TH-0188, TH-0191, TH-0196, TH-0208, TH-0209, TH-0211]
 ---
 
 # D-0159 When a namespace's golden path fails billing, plan mapping, and analytics:read with 'admin grants: made 0 grant(s)' on a run after one that reached step 6b, the cause is I-0083, outside the story: tear the namespace down and deploy fresh, not rerun in place
@@ -38,4 +38,6 @@ S-0116 met it twice on 2026-12-16, both times through a redeploy in place after 
 
 S-0100 met it on TH-0207, on its review checks' namespace `s-0100`. Its narrative's Decisions: "Cited D-0159: the in-place rerun on s-0100 failed on I-0092 (I-0083), outside the story, so I tore the namespace down and deployed fresh rather than rerun it in place. I bumped I-0092 before the fresh deploy, so the head does not move after its checks pass." So bump the issue before the fresh deploy, not after it: a commit after the checks pass moves the head off the deployed commit, and review then redeploys in place.
 
-Source: TH-0182, S-0092, TH-0184, S-0097 (`wip/archive/agents/S-0097.md` § Decisions), I-0083 (on story/S-0092, filed again as I-0092), TH-0185, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0096 (`wip/archive/agents/S-0096.md` § Decisions), TH-0196, S-0094 (`wip/archive/agents/S-0094.md` § Decisions), TH-0231, TH-0233, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0122, S-0100 (`wip/archive/agents/S-0100.md` § Decisions), TH-0207.
+S-0117 met it on TH-0234, on `s-0117`'s second run: the first passed 35 of 35 and ended with step 6b, and the second made 0 admin grants and failed the three I-0092 checks. S-0117 changed only markdown, its lint config, a test tier, and the CI workflow, so its agent left the branch unchanged, bumped I-0092, and tore the namespace down for a fresh deploy, whose checks passed. It met it again on TH-0243, through a rebase in review after another story's acceptance (D-0179).
+
+Source: TH-0182, S-0092, TH-0184, S-0097 (`wip/archive/agents/S-0097.md` § Decisions), I-0083 (on story/S-0092, filed again as I-0092), TH-0185, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0096 (`wip/archive/agents/S-0096.md` § Decisions), TH-0196, S-0094 (`wip/archive/agents/S-0094.md` § Decisions), TH-0231, TH-0233, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0122, S-0100 (`wip/archive/agents/S-0100.md` § Decisions), TH-0207, TH-0234, TH-0243, S-0117 (`wip/archive/agents/S-0117.md` § Decisions).

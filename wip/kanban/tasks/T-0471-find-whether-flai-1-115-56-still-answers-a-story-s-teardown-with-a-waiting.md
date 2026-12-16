@@ -3,15 +3,35 @@ id: T-0471
 type: task
 nature: research
 title: Find whether flai 1.115.56 still answers a story's teardown with a waiting checks job that never runs
-status: backlog
+status: done
 parent: S-0107
 owner: bytepunx
 created: 2026-12-10T21:53:29Z
-updated: 2026-12-10T21:53:29Z
-transitions: []
+updated: 2026-12-16T03:43:49Z
+transitions:
+  - to: ready
+    at: 2026-12-16T03:41:46Z
+    by: agent-S-0107
+  - to: in-progress
+    at: 2026-12-16T03:41:46Z
+    by: agent-S-0107
+  - to: done
+    at: 2026-12-16T03:43:48Z
+    by: agent-S-0107
 stream: S-0107
 tags: [integration]
-touches: [design/issues/I-0086-kluster-teardown-of-a-story-sent-back-from-review-answers-a-stale-checks-job.md]
+usage:
+  source: log
+  seconds: 122
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 39
+      output: 9301
+      cache_read: 2228347
+      cache_write: 99987
+      cost: 1.4317
 ---
 # T-0471 Find whether flai 1.115.56 still answers a story's teardown with a waiting checks job that never runs
 

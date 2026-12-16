@@ -3,14 +3,20 @@ id: S-0107
 type: story
 nature: remediation
 title: kluster_teardown of a story sent back from review answers a stale checks job and never runs, so its agent cannot get a fresh namespace
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-08T05:30:04Z
-updated: 2026-12-16T03:34:46Z
+updated: 2026-12-16T03:44:28Z
 transitions:
   - to: ready
     at: 2026-12-16T02:39:07Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-16T03:41:24Z
+    by: agent-S-0107
+blocked:
+  - from: 2026-12-16T03:44:28Z
+    reason: awaiting the operator on TH-0249
 tags: [integration]
 topics: [kluster, workflow]
 touches: [design/issues/I-0086-kluster-teardown-of-a-story-sent-back-from-review-answers-a-stale-checks-job.md, design/issues/summary.md]
@@ -20,9 +26,19 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 185
+  priced_by: harness
+  turns:
+    - day: 2026-12-16
+      work: 27
+  models:
+    - model: claude-opus-5-5
+      input: 60
+      output: 14471
+      cache_read: 3466931
+      cache_write: 155563
+      cost: 2.2276
   strategic:
     - kind: planner
       seconds: 319
@@ -35,15 +51,15 @@ usage:
           cache_write: 399213
           cost: 4.9317
     - kind: orchestrator
-      seconds: 43
+      seconds: 60
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 31
-          output: 204
-          cache_read: 973589
-          cache_write: 198572
-          cost: 1.2573
+          input: 41
+          output: 275
+          cache_read: 1225065
+          cache_write: 256430
+          cost: 1.5882
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -106,3 +122,35 @@ Figures:
 
 - Forecast 45m, up from flai's 10m. flai's figure is 140 s per unit of size over 47 done remediation stories, times size 4. It does not see T-0471's reading of flai serve's code and journal, about 25m, nor the close-out, about 10m. The delivery moves by the same 35m, to 2026-12-11T01:15:00Z.
 - Cost of delay 37.50 USD a week, as `flai cod S-0107` works it out from the operator's input: 15m lost per 168h cycle at 150 USD an hour. It stands: it is what each recurrence costs a story sent back from review, until flai's queue is fixed.
+
+### Findings
+
+T-0471, 2026-12-16. Read-only, in `/home/alex/git/bytepunx/system-flow` and `~/.flai/serve/serve.log`.
+
+Installed flai: 1.122.8, system-flow commit `e45220b10` (built 2026-12-16T03:15:14Z), not the 1.115.56 the plan names. system-flow's main is at the same commit.
+
+Why S-0093's checks job waited, from the serve log (all times 2026-12-07, UTC):
+
+| Time | Event |
+|------|-------|
+| 23:25:52.854Z | S-0093's deploy job, asked by its agent (`S-0093-deploy-20261207T231530Z`), starts |
+| 23:28:30.235Z | that deploy passes; its checks tail starts |
+| 23:29:27.506Z | a look queues `checks S-0093` for its review state: `S-0093-checks-20261207T232927Z` |
+| 23:32:57.992Z | the deploy's checks tail fails; S-0092's deploy starts next |
+| 23:37:21.358Z | S-0097's deploy starts; S-0093's checks still waits, first in the queue |
+| 23:39:43Z | the operator sends S-0093 back to in-progress (TH-0185) |
+| 23:40:18Z to 23:40:46Z | three teardowns of S-0093 are answered with the checks job, `job_kind checks`, `ahead 1` |
+| 23:44:24.988Z | S-0097's deploy ends; the checks job is taken and refused without a log line, since S-0093 is in progress and was not asked for it |
+| 23:44:24.996Z | S-0092's teardown starts, the next job |
+
+So the cause is a job ahead, not an upgrade's drain and not an entry left after its job ended. The checks job was redundant: the look queued it while the story's own deploy, with its checks tail, was running. It waited 15 minutes behind two other stories' deploys and then ran as a silent no-op. A teardown asked after 23:44:24 would have queued. The agent could not know that: the answer named a checks job as its own, and `flai kluster deployments` listed nothing for s-0093.
+
+Whether it can still occur at `e45220b10`: yes. Three places in `flai/internal/serve/` still let it:
+
+- `kluster_requests.go`, `answerRequest`, the rule under "one job per story" (line 217): `found && (kind == kluster.KindChecks || running || waiting.kind != kind || ...)` answers a teardown with any job of the story that waits, whatever its kind, and queues nothing.
+- `kluster.go`, `enqueue`: a look's job is skipped only when a running job has the same kind, story, and head. A look's checks job is queued while the story's deploy, whose tail runs the same checks, is running.
+- `kluster.go`, `runIn`: a look's checks job for a story that has left the state is refused, and since nobody asked for it, nothing is logged or told. The agent answered with it sees no end.
+
+system-flow has no issue for this: its `design/issues` holds none on a teardown answered with another kind's job.
+
+Fix to propose upstream: answer a teardown with a job of the story only when that job is a teardown or runs; let a teardown take the place of the story's waiting checks or deploy job that no agent asked for. Also drop a look's checks job for a story whose deploy with a checks tail runs, and drop a story's look jobs when it leaves the state that queued them.

@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 398.0025
-accrued_seconds: 24400
-tasks_completed: 1256
-last_run: 2026-12-16T03:32:48Z
+accrued_cost: 400.0840
+accrued_seconds: 24562
+tasks_completed: 1264
+last_run: 2026-12-16T03:45:16Z
 ---
 
 # Orchestrator activity
@@ -8803,6 +8803,62 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 19
 - Cost: 0.1693 USD, estimated
+
+### 2026-12-16T03:35:38Z
+
+- Summary: Release-due reason after S-0117's acceptance: took no action, because orchestration.permissions.publish is off in system-flow.yaml. Publishing is the operator's call (policy judgement; prime's figures: 5 accepted unreleased stories, 180 USD/week).
+- Items: S-0117
+- Seconds: 17
+- Cost: 0.3016 USD, estimated
+
+### 2026-12-16T03:36:03Z
+
+- Summary: I published nothing. The trigger was the release-due notice that came after S-0117 was accepted, but `orchestration.permissions.publish` is off in `system-flow.yaml`. With it off, I don't evaluate or publish a release.
+- Items: none
+- Seconds: 25
+- Cost: 0.1251 USD, estimated
+
+### 2026-12-16T03:42:09Z
+
+- Summary: S-0102 entered review (verify passed at 2ee00384ca20, branch head); left it in review untouched because orchestration.permissions.accept_reviews is off in system-flow.yaml, so acceptance is the operator's. TH-0246 on S-0102 is still unresolved and is a queue/accept blocker (thread_open), and s-0102 is not deployed at the head.
+- Items: S-0102
+- Seconds: 16
+- Cost: 0.3308 USD, estimated
+
+### 2026-12-16T03:42:31Z
+
+- Summary: I left S-0102 in review and did nothing else to it. Accepting it is yours, because `accept_reviews` is off in `system-flow.yaml`.
+- Items: none
+- Seconds: 22
+- Cost: 0.1640 USD, estimated
+
+### 2026-12-16T03:43:40Z
+
+- Summary: planned:S-0123: the planner's rerun kept T-0507 and T-0508 and ended waiting on TH-0244, where my D-0107 recommendation still awaits the operator. Left S-0123 a draft: flai promote --drafts lists it complete, but criterion 1 and its forecast delivery still depend on a system-flow flai release, as TH-0245 says. Opened no new thread and changed nothing.
+- Items: S-0123, T-0507, T-0508
+- Seconds: 27
+- Cost: 0.4758 USD, estimated
+
+### 2026-12-16T03:44:00Z
+
+- Summary: I made no changes to S-0123. It stays a draft until you answer TH-0244.
+- Items: none
+- Seconds: 20
+- Cost: 0.2318 USD, estimated
+
+### 2026-12-16T03:44:58Z
+
+- Summary: Left TH-0249 (S-0107: record I-0086 upstream in system-flow, waive or reword criterion 1) to the operator: answer_threads is not set in orchestration.permissions, so it is off; the thread is also marked for the operator alone. No other action this reason needed.
+- Items: S-0107
+- Seconds: 17
+- Cost: 0.3309 USD, estimated
+
+### 2026-12-16T03:45:16Z
+
+- Summary: I didn't reply on TH-0249, so it still waits for your answer. `answer_threads` isn't set under `orchestration.permissions` in `system-flow.yaml`, which leaves it off. The story's agent also marked the thread as yours alone.
+- Items: none
+- Seconds: 18
+- Cost: 0.1215 USD, estimated
 
 ## Refusals
 

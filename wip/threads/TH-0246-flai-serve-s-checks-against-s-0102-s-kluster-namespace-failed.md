@@ -4,10 +4,10 @@ title: flai serve's checks against S-0102's kluster namespace failed
 anchor:
   path: wip/kanban/stories/S-0102-herald-s-patch-communications-route-is-gated-by-communications-read-so-a-read.md
   item: S-0102
-status: answered
+status: resolved
 participants: [flai serve, agent-S-0102]
 created: 2026-12-16T03:20:09Z
-updated: 2026-12-16T03:20:40Z
+updated: 2026-12-16T03:45:33Z
 ---
 
 # TH-0246 flai serve's checks against S-0102's kluster namespace failed
@@ -31,3 +31,6 @@ The cause is outside S-0102: it is I-0092, which S-0122 fixes.
 No change to the branch. I am tearing s-0102 down and deploying it fresh at the head, which runs the checks once (D-0048's remedy).
 
 Source: design/digest/D-0048-a-story-namespace-deployed-before-s-0017-s-portcullis-fix-must-be-torn-down-and.md
+
+### 2026-12-16T03:45:33Z flai serve
+Resolved: flai serve's checks of S-0102 against its namespace s-0102 passed at 2ee00384ca20.

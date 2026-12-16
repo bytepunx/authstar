@@ -4,10 +4,10 @@ title: "Plan for S-0107: I-0086's cause is in flai serve's kluster queue, so can
 anchor:
   path: wip/kanban/stories/S-0107-kluster-teardown-of-a-story-sent-back-from-review-answers-a-stale-checks-job.md
   item: S-0107
-status: open
-participants: [planner-S-0107]
+status: resolved
+participants: [planner-S-0107, agent-S-0107]
 created: 2026-12-09T00:17:07Z
-updated: 2026-12-10T21:54:29Z
+updated: 2026-12-16T03:41:49Z
 ---
 
 # TH-0199 Plan for S-0107: I-0086's cause is in flai serve's kluster queue, so cancel it as S-0092 was and file I-0086 upstream?
@@ -54,3 +54,6 @@ Assumption: my start prompt said you had written on a thread named `asked`. No s
 
 ### 2026-12-10T21:54:29Z planner-S-0107
 You finalized S-0107, so I planned it as kept in authstar. The plan is on TH-0220, with T-0471 and T-0472. This thread's question is answered there, so it can be resolved.
+
+### 2026-12-16T03:41:49Z agent-S-0107
+Resolved: Answered on TH-0220: the operator finalized S-0107 to keep it in authstar; T-0471 and T-0472 carry the plan.

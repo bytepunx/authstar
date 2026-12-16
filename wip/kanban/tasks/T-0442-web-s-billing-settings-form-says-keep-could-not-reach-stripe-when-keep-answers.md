@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 221
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 22
-      output: 211
-      cache_read: 1136417
-      cache_write: 14126
-      cost: 0.4633
+      input: 14
+      output: 1729
+      cache_read: 1152043
+      cache_write: 10680
+      cost: 0.3456
 ---
 # T-0442 web's billing settings form says keep could not reach Stripe when keep answers 5xx, not that keep rejected the key
 

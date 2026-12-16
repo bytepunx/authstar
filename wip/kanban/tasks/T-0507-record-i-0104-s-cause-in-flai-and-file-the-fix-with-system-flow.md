@@ -12,6 +12,21 @@ transitions: []
 stream: S-0123
 tags: [kluster, workflow, upstream]
 touches: [design/issues/I-0104-the-move-to-review-rebases-a-story-s-branch-over-a-wip-only-main-commit-so-a.md, design/issues/summary.md]
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 9
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 4
+          output: 23
+          cache_read: 124204
+          cache_write: 24080
+          cost: 0.1586
 ---
 # T-0507 Record I-0104's cause in flai and file the fix with system-flow
 
