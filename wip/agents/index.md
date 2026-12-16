@@ -1,6 +1,6 @@
 ---
 title: Active streams
-updated: 2026-12-16T06:13:20Z
+updated: 2026-12-16T07:50:39Z
 ---
 
 # Active streams
@@ -8,12 +8,12 @@ updated: 2026-12-16T06:13:20Z
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
 | [S-0107](S-0107.md) | kluster_teardown of a story sent back from review answers a stale checks job and never runs, so its agent cannot get a fresh namespace | in-progress | agent-S-0107 | 2026-12-16T03:44:19Z |
-| [S-0115](S-0115.md) | kluster-deploy.sh checks only RabbitMQ before deploying, so a kluster missing ClickHouse fails minutes later inside the chart's db-init hook | in-progress | agent-S-0115 | 2026-12-16T06:11:06Z |
+| [S-0127](S-0127.md) | Every authstar client passes one conformance suite, minted by portcullis's own signing code, and a new language's tier runs in a pinned Docker image | review | agent-S-0127 | 2026-12-16T07:16:34Z |
 
 ## Strategic agents
 
 | Agent | Activities | Cost | Seconds | Last run |
 |-------|------------|------|---------|----------|
-| [planner](planner.md) | 109 | 287.5306 USD | 179944 | 2026-12-16T06:13:05Z |
-| [orchestrator](orchestrator.md) | 1296 | 410.3155 USD | 25359 | 2026-12-16T06:12:41Z |
-| [curator](curator.md) | 92 | 125.8665 USD | 15173 | 2026-12-16T06:02:45Z |
+| [planner](planner.md) | 110 | 287.6480 USD | 179962 | 2026-12-16T06:13:23Z |
+| [orchestrator](orchestrator.md) | 1306 | 414.3478 USD | 25650 | 2026-12-16T07:17:53Z |
+| [curator](curator.md) | 93 | 127.8985 USD | 15431 | 2026-12-16T06:17:11Z |

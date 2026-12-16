@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 410.3155
-accrued_seconds: 25348
-tasks_completed: 1295
-last_run: 2026-12-16T06:12:30Z
+accrued_cost: 414.3478
+accrued_seconds: 25650
+tasks_completed: 1306
+last_run: 2026-12-16T07:17:53Z
 ---
 
 # Orchestrator activity
@@ -9076,6 +9076,83 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0127, S-0130, S-0131, S-0132, S-0133, S-0134, S-0129, S-0105
 - Seconds: 88
 - Cost: 1.4884 USD, estimated
+
+### 2026-12-16T06:12:41Z
+
+- Summary: Promoted S-0109, S-0111, S-0112, S-0127 to ready, ranks 1-4 of flai promote --candidates under fifo, filling ready to its limit of 10 (E-0008 followed S-0127 to ready); then applied flai order --by fifo: S-0109, S-0111, S-0112, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0127.
+- Items: S-0109, S-0111, S-0112, S-0127
+- Seconds: 11
+- Cost: 0.0000 USD
+
+### 2026-12-16T06:13:08Z
+
+- Summary: I finalized four of the seven drafts and moved four stories to ready. The ready column is now at its limit of 10. All my reasons are handled, so the run ends.
+- Items: none
+- Seconds: 27
+- Cost: 0.3013 USD, estimated
+
+### 2026-12-16T06:14:25Z
+
+- Summary: finalize_drafts: flai promote --drafts lists S-0135, S-0136 and S-0137 as complete, and their criteria, touches, forecasts (2h15m, 1h45m, 2h) and values (67.23, 52.29, 59.76 USD/week) agree. None was finalized, because each registry name rests on the planner's unanswered recommendation on TH-0260 (S-0135 also on its two-package split). Opened TH-0261, TH-0262 and TH-0263, as for S-0133 and S-0134.
+- Items: S-0135, S-0136, S-0137, TH-0261, TH-0262, TH-0263
+- Seconds: 59
+- Cost: 0.9303 USD, estimated
+
+### 2026-12-16T06:15:05Z
+
+- Summary: ready: applied flai order --by fifo, which kept S-0127 first where the operator placed it at 06:13:18Z and left S-0109…S-0125 unchanged. No promotion: ready is at its limit of 10/10 (candidates S-0130 rank 1, S-0131 rank 2). release (S-0105): publish is off, so no evaluation or publish. TH-0260: answer_threads is off, so it stays with the operator. planned:E-0008: flai plan --candidates has nothing to plan, and the drafts are handled above.
+- Items: S-0127, S-0130, S-0131, S-0105, E-0008
+- Seconds: 40
+- Cost: 0.8215 USD, estimated
+
+### 2026-12-16T06:15:33Z
+
+- Summary: I finalized none of the three new E-0008 drafts (S-0135, S-0136, S-0137). Each one's package name is only the planner's suggestion on TH-0260, and you haven't confirmed any of the names there.
+- Items: none
+- Seconds: 28
+- Cost: 0.0990 USD, estimated
+
+### 2026-12-16T06:16:14Z
+
+- Summary: planned:S-0129: no new action. TH-0256 (planner's plan thread) already carries my recommendation of 06:09:31Z (option A, source D-0107), awaiting the operator, since it asks for a scope change (reword criterion 1) and permission to write in system-flow. S-0129 stays a draft though flai promote --drafts lists it complete: criterion 1 cannot be met here as worded until TH-0256 is answered; TH-0256 already says so, so no second thread.
+- Items: S-0129, TH-0256
+- Seconds: 34
+- Cost: 0.5594 USD, estimated
+
+### 2026-12-16T06:16:36Z
+
+- Summary: I took no new action on S-0129. It is waiting on your answer to TH-0256.
+- Items: none
+- Seconds: 22
+- Cost: 0.1911 USD, estimated
+
+### 2026-12-16T06:53:11Z
+
+- Summary: S-0115 moved to review: left it there for the operator. accept_reviews is off in system-flow.yaml, so I did not verify, enqueue, or accept it. Note for the operator: its last flai verify passed at c19a7462655, but the branch head is now 6a8651bf12bb (queue reason verify_stale). The kluster deploy passed at 6a8651bf12bb.
+- Items: S-0115
+- Seconds: 18
+- Cost: 0.3991 USD, estimated
+
+### 2026-12-16T06:53:30Z
+
+- Summary: S-0115 is still in review and waits for you to accept it. I didn't verify, enqueue or accept it because `accept_reviews` is off in `system-flow.yaml`.
+- Items: none
+- Seconds: 19
+- Cost: 0.2126 USD, estimated
+
+### 2026-12-16T07:17:32Z
+
+- Summary: S-0127 moved to review: left it there, because orchestration.permissions.accept_reviews is off in system-flow.yaml. The operator accepts it. Its close-out job S-0127-20261216T071635Z is running at head 807d21c9007e; the last passing verify was at c058bb7e03ef.
+- Items: S-0127
+- Seconds: 23
+- Cost: 0.3743 USD, estimated
+
+### 2026-12-16T07:17:53Z
+
+- Summary: I left S-0127 in review for you to accept. `accept_reviews` is off in `system-flow.yaml`, so I can't accept it.
+- Items: none
+- Seconds: 21
+- Cost: 0.1437 USD, estimated
 
 ## Refusals
 

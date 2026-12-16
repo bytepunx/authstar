@@ -3,10 +3,10 @@ id: S-0115
 type: story
 nature: remediation
 title: kluster-deploy.sh checks only RabbitMQ before deploying, so a kluster missing ClickHouse fails minutes later inside the chart's db-init hook
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-10T23:16:54Z
-updated: 2026-12-16T06:09:42Z
+updated: 2026-12-16T07:50:39Z
 transitions:
   - to: ready
     at: 2026-12-16T02:41:27Z
@@ -14,9 +14,15 @@ transitions:
   - to: in-progress
     at: 2026-12-16T06:09:42Z
     by: agent-S-0115
+  - to: review
+    at: 2026-12-16T06:52:17Z
+    by: agent-S-0115
+  - to: done
+    at: 2026-12-16T07:50:39Z
+    by: bytepunx
 tags: [kluster]
 topics: [kluster, integration, testing]
-touches: [scripts/kluster-deploy.sh, scripts/lib-kluster.sh, scripts/kluster-deploy.test.sh, scripts/README.md, integration/README.md]
+touches: [scripts/kluster-deploy.sh, scripts/lib-kluster.sh, scripts/kluster-deploy.test.sh, scripts/README.md, integration/README.md, design/issues/I-0108-flai-guard-refuses-a-task-sub-agent-s-sh-run-of-a-script-under-its-own-task.md, design/issues/summary.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -24,19 +30,27 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 86
-  estimated: true
-  priced_by: estimate
+  seconds: 2566
+  priced_by: harness
+  empty_wakes: 1
   turns:
     - day: 2026-12-16
-      work: 12
+      ceremony: 4
+      empty_wakes: 1
+      work: 39
+  subagents:
+    - type: fork
+      runs: 2
+      calls: 11
+      cost: 0.8205
+      last: 2026-12-16T06:12:14Z
   models:
     - model: claude-opus-5-5
-      input: 28
-      output: 194
-      cache_read: 1252310
-      cache_write: 139424
-      cost: 0.5606
+      input: 126
+      output: 29182
+      cache_read: 10025454
+      cache_write: 223624
+      cost: 4.3111
   strategic:
     - kind: planner
       seconds: 327
@@ -49,15 +63,15 @@ usage:
           cache_write: 162245
           cost: 3.0523
     - kind: orchestrator
-      seconds: 148
+      seconds: 166
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 44
-          output: 326
-          cache_read: 1545353
-          cache_write: 221332
-          cost: 1.8988
+          input: 54
+          output: 395
+          cache_read: 1854486
+          cache_write: 284754
+          cost: 2.2979
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -87,11 +101,11 @@ On 2026-12-10 a promotion of main into the default namespace (TH-0217) ran again
 Before it changes anything in the cluster, check every shared service the deploy needs and stop with one message that names all the missing ones. A half-made kluster should then fail in seconds, with the fix spelled out, instead of minutes later inside a Helm hook. The kluster-side defect, that `kluster up` can leave a cluster missing addons, is kluster's S-0009.
 
 ## Acceptance criteria
-- [ ] `kluster-deploy.sh` checks the RabbitMQ, Postgres, ClickHouse, and signet pods (from the `KLUSTER_*` namespace and pod variables, plus signet's) after `kluster_require` and before its namespace step. It creates, applies, or deletes nothing in the cluster before that check passes.
-- [ ] When one or more of these pods cannot be read, the deploy exits non-zero with one message that names each missing service with its namespace/pod and kubectl's own error, and says to bring the kluster up with its profile's shared services (or set the `KLUSTER_*` variables).
-- [ ] `scripts/kluster-deploy.test.sh` covers a cluster missing only ClickHouse: the deploy stops at the check, names ClickHouse, and runs no `apply`, `create`, `delete`, or `helm` command. It also covers a cluster with every service present, where the deploy goes past the check as today.
-- [ ] `kluster-teardown.sh`'s existing per-service checks and `deploy_rabbitmq` keep working. The RabbitMQ check is not run twice, or running it twice is harmless.
-- [ ] `scripts/README.md` (or the script's header) describes the up-front check.
+- [x] `kluster-deploy.sh` checks the RabbitMQ, Postgres, ClickHouse, and signet pods (from the `KLUSTER_*` namespace and pod variables, plus signet's) after `kluster_require` and before its namespace step. It creates, applies, or deletes nothing in the cluster before that check passes.
+- [x] When one or more of these pods cannot be read, the deploy exits non-zero with one message that names each missing service with its namespace/pod and kubectl's own error, and says to bring the kluster up with its profile's shared services (or set the `KLUSTER_*` variables).
+- [x] `scripts/kluster-deploy.test.sh` covers a cluster missing only ClickHouse: the deploy stops at the check, names ClickHouse, and runs no `apply`, `create`, `delete`, or `helm` command. It also covers a cluster with every service present, where the deploy goes past the check as today.
+- [x] `kluster-teardown.sh`'s existing per-service checks and `deploy_rabbitmq` keep working. The RabbitMQ check is not run twice, or running it twice is harmless.
+- [x] `scripts/README.md` (or the script's header) describes the up-front check.
 
 ## Tasks
 - T-0489 lib-kluster.sh gains kluster_need_shared_services, which checks RabbitMQ, Postgres, ClickHouse, and signet and names every one missing in one message

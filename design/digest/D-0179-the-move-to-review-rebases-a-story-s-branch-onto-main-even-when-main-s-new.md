@@ -2,7 +2,7 @@
 id: D-0179
 title: "The move to review rebases a story's branch onto main even when main's new commit changes only wip/, so a namespace checked at the old head is redeployed in place and fails on I-0092: sync before a fresh deploy, and move to review only while the branch holds main"
 kind: cause
-sources: [I-0104, S-0116, TH-0233, TH-0231, S-0123, S-0100, S-0117, TH-0243, S-0102, TH-0246]
+sources: [I-0104, S-0116, TH-0233, TH-0231, S-0123, S-0100, S-0117, TH-0243, S-0102, TH-0246, S-0105, TH-0253]
 topics: [kluster, workflow, review, integration, testing, all]
 paths: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib-admin-grants.sh, design/issues/I-0104-the-move-to-review-rebases-a-story-s-branch-over-a-wip-only-main-commit-so-a.md]
 date: 2026-12-16
@@ -32,4 +32,6 @@ S-0102 shows why step 1 cannot be skipped. Its deploy and checks passed on `s-01
 
 The workaround does not cover main moving while the story is already in review. S-0117 passed its checks on a fresh namespace at `ac560c4b`, 35 of 35. Then S-0104 was accepted, the review rebased S-0117's branch to `6ade6636`, and `s-0117` was redeployed in place; that second golden-path run failed on I-0092 and flai serve sent the story back (TH-0243). Its agent: "While I-0092 stands, S-0117 can be sent back each time main moves while it is in review, so it can loop." It tore the namespace down, deployed fresh at the new head, moved back to review, and told the operator that accepting soon after the checks pass avoids another round, and that `flai accept S-0117 --without-kluster` is the way out D-0057 names, which only the operator can take. The operator accepted S-0117 at `bef93a37`.
 
-Source: I-0104, TH-0233, TH-0231, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0123, S-0100 (`wip/archive/agents/S-0100.md` § Decisions), S-0102 (`wip/archive/agents/S-0102.md` § Decisions), TH-0246, TH-0243, S-0117 (`wip/archive/agents/S-0117.md` § Decisions).
+S-0105 met it on TH-0253 on 2026-12-16. `s-0105` had passed the golden path 35/0 on a fresh deploy at `c9751b7`. The move to review rebased the branch over a wip-only main commit to `5b46023`, the review redeployed in place, and the second run failed on I-0092. Its agent on TH-0253: "S-0105's code is unchanged between the two heads." It bumped I-0104 and I-0092 before tearing `s-0105` down and deploying fresh, "so no commit follows the passing checks"; those checks passed at `35d05e7`.
+
+Source: I-0104, TH-0233, TH-0231, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0123, S-0100 (`wip/archive/agents/S-0100.md` § Decisions), S-0102 (`wip/archive/agents/S-0102.md` § Decisions), TH-0246, TH-0243, S-0117 (`wip/archive/agents/S-0117.md` § Decisions), S-0105 (`wip/archive/agents/S-0105.md` § Decisions), TH-0253.

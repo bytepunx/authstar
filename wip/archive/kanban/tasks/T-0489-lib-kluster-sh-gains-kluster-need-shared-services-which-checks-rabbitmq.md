@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 15
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 4
-      output: 13
-      cache_read: 290808
-      cache_write: 5600
-      cost: 0.1194
+      output: 874
+      cache_read: 300139
+      cache_write: 6695
+      cost: 0.1291
 ---
 # T-0489 lib-kluster.sh gains kluster_need_shared_services, which checks RabbitMQ, Postgres, ClickHouse, and signet and names every one missing in one message
 

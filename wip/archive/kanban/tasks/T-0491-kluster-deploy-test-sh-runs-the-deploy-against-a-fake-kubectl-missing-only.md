@@ -3,11 +3,11 @@ id: T-0491
 type: task
 nature: remediation
 title: kluster-deploy.test.sh runs the deploy against a fake kubectl missing only ClickHouse, and against one with every service present
-status: in-progress
+status: done
 parent: S-0115
 owner: bytepunx
 created: 2026-12-16T02:37:01Z
-updated: 2026-12-16T06:11:45Z
+updated: 2026-12-16T06:14:14Z
 transitions:
   - to: ready
     at: 2026-12-16T06:11:45Z
@@ -15,10 +15,25 @@ transitions:
   - to: in-progress
     at: 2026-12-16T06:11:45Z
     by: agent-S-0115
+  - to: done
+    at: 2026-12-16T06:14:14Z
+    by: agent-S-0115
 stream: S-0115
 tags: [kluster, testing]
 touches: [scripts/kluster-deploy.test.sh]
 after: [T-0490]
+usage:
+  source: log
+  seconds: 149
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 19
+      output: 4317
+      cache_read: 1482953
+      cache_write: 33078
+      cost: 0.6377
 ---
 # T-0491 kluster-deploy.test.sh runs the deploy against a fake kubectl missing only ClickHouse, and against one with every service present
 

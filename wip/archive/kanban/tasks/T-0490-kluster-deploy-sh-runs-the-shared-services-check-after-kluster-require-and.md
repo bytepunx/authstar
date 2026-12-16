@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 17
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 2
-      output: 16
-      cache_read: 152721
-      cache_write: 927
-      cost: 0.0619
+      output: 453
+      cache_read: 155582
+      cache_write: 3470
+      cost: 0.0669
 ---
 # T-0490 kluster-deploy.sh runs the shared-services check after kluster_require and before it creates, applies, or deletes anything in the cluster
 

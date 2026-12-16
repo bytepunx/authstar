@@ -3,16 +3,37 @@ id: T-0520
 type: task
 nature: feature
 title: clients/README.md says how a language is added, and the client tiers and CI filters run on clients/conformance changes
-status: backlog
+status: done
 parent: S-0127
 owner: bytepunx
 created: 2026-12-16T05:57:44Z
-updated: 2026-12-16T05:57:44Z
-transitions: []
+updated: 2026-12-16T07:06:20Z
+transitions:
+  - to: ready
+    at: 2026-12-16T07:03:53Z
+    by: agent-S-0127
+  - to: in-progress
+    at: 2026-12-16T07:03:53Z
+    by: agent-S-0127
+  - to: done
+    at: 2026-12-16T07:06:20Z
+    by: agent-S-0127
 stream: S-0127
 tags: [clients, documentation, ci]
 touches: [clients/README.md, system-flow.yaml, ".github/workflows/ci.yml"]
 after: [T-0517, T-0518, T-0519]
+usage:
+  source: log
+  seconds: 147
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 28
+      output: 9806
+      cache_read: 2143530
+      cache_write: 39668
+      cost: 0.8827
 ---
 # T-0520 clients/README.md says how a language is added, and the client tiers and CI filters run on clients/conformance changes
 

@@ -3,15 +3,36 @@ id: T-0517
 type: task
 nature: feature
 title: scripts/run-in-image.sh runs a project's command in a pinned Docker image with a cache volume, tested in the scripts tier
-status: backlog
+status: done
 parent: S-0127
 owner: bytepunx
 created: 2026-12-16T05:57:20Z
-updated: 2026-12-16T05:57:20Z
-transitions: []
+updated: 2026-12-16T06:59:24Z
+transitions:
+  - to: ready
+    at: 2026-12-16T06:53:00Z
+    by: agent-S-0127
+  - to: in-progress
+    at: 2026-12-16T06:53:00Z
+    by: agent-S-0127
+  - to: done
+    at: 2026-12-16T06:59:24Z
+    by: agent-S-0127
 stream: S-0127
 tags: [scripts, testing, docker]
 touches: [scripts/run-in-image.sh, scripts/run-in-image.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml]
+usage:
+  source: log
+  seconds: 384
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 42
+      output: 14546
+      cache_read: 3179552
+      cache_write: 58841
+      cost: 1.3094
 ---
 # T-0517 scripts/run-in-image.sh runs a project's command in a pinned Docker image with a cache volume, tested in the scripts tier
 

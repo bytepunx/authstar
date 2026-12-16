@@ -3,31 +3,61 @@ id: E-0008
 type: epic
 nature: feature
 title: Full suite of authstar clients
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-16T05:51:58Z
-updated: 2026-12-16T06:12:22Z
+updated: 2026-12-16T06:52:24Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:22Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-16T06:52:24Z
+    by: agent-S-0127
 tags: []
 touches: [clients]
 usage:
   source: sum
-  seconds: 0
-  models: []
+  seconds: 1463
+  priced_by: harness
+  turns:
+    - day: 2026-12-16
+      ceremony: 3
+      work: 39
+  subagents:
+    - type: fork
+      runs: 5
+      calls: 73
+      cost: 5.2968
+      last: 2026-12-16T07:04:05Z
+  models:
+    - model: claude-opus-5-5
+      input: 262
+      output: 90458
+      cache_read: 19773014
+      cache_write: 365921
+      cost: 8.1427
   strategic:
-    - kind: orchestrator
-      seconds: 66
+    - kind: planner
+      seconds: 372
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 18
-          output: 195
-          cache_read: 942411
-          cache_write: 97446
-          cost: 1.1165
+          input: 165
+          output: 49963
+          cache_read: 12135926
+          cache_write: 243787
+          cost: 5.8622
+    - kind: orchestrator
+      seconds: 180
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 56
+          output: 414
+          cache_read: 2598944
+          cache_write: 270154
+          cost: 3.0783
 cost_of_delay:
   inputs:
     penalty_per_week: 500
@@ -64,3 +94,4 @@ For each, attempt to create a client that will plug in to middleware that is mos
 
 ## Notes
 - 2026-12-16T06:12:22Z: moved to ready: follows S-0127, which moved to ready
+- 2026-12-16T06:52:24Z: moved to in-progress: follows S-0127, which moved to in-progress
