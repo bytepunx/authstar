@@ -3,15 +3,36 @@ id: T-0431
 type: task
 nature: remediation
 title: Let Postgres come back once in herald's boot-seed-pg-loss spec, and reproduce a boot that takes a third attempt
-status: backlog
+status: done
 parent: S-0103
 owner: bytepunx
 created: 2026-12-07T22:17:14Z
-updated: 2026-12-07T22:17:14Z
-transitions: []
+updated: 2026-12-16T01:53:04Z
+transitions:
+  - to: ready
+    at: 2026-12-16T01:48:57Z
+    by: agent-S-0103
+  - to: in-progress
+    at: 2026-12-16T01:48:57Z
+    by: agent-S-0103
+  - to: done
+    at: 2026-12-16T01:53:04Z
+    by: agent-S-0103
 stream: S-0103
 tags: [herald, testing]
 touches: [herald/spec/integration/boot-seed-pg-loss.integration.spec.ts]
+usage:
+  source: log
+  seconds: 247
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 13
+      output: 2698
+      cache_read: 718011
+      cache_write: 24265
+      cost: 0.3917
 ---
 # T-0431 Let Postgres come back once in herald's boot-seed-pg-loss spec, and reproduce a boot that takes a third attempt
 

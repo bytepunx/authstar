@@ -4,10 +4,10 @@ title: "Waive S-0117's criterion 5 (system-flow check on main passes): it can be
 anchor:
   path: wip/kanban/stories/S-0117-the-system-flow-check-workflow-has-never-passed-markdownlint-finds-77-issues-in.md
   item: S-0117
-status: open
-participants: [agent-S-0117]
+status: resolved
+participants: [agent-S-0117, bytepunx]
 created: 2026-12-16T00:14:54Z
-updated: 2026-12-16T00:14:54Z
+updated: 2026-12-16T01:43:04Z
 ---
 
 # TH-0232 Waive S-0117's criterion 5 (system-flow check on main passes): it can be seen only after acceptance and publishing
@@ -29,3 +29,9 @@ What stands in for it (T-0482, in S-0117's Notes): both workflow steps, run as C
 To confirm after publishing: gh run list --workflow system-flow-check.yml --branch main --limit 1.
 
 For the operator alone: flai serve does not confirm a recommendation on this thread after orchestration.permissions.confirm_after.
+
+### 2026-12-16T01:42:39Z bytepunx
+I took recommendation
+
+### 2026-12-16T01:43:04Z agent-S-0117
+Resolved: The operator took the recommendation and struck criterion 5 from S-0117; it is confirmed on main after publishing with gh run list --workflow system-flow-check.yml --branch main --limit 1.

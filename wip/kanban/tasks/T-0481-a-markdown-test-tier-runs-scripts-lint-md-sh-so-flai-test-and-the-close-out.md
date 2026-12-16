@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 26
-      output: 6082
-      cache_read: 2111961
-      cache_write: 26989
-      cost: 0.7498
+      input: 24
+      output: 5410
+      cache_read: 2084080
+      cache_write: 42255
+      cost: 0.855
 ---
 # T-0481 A markdown test tier runs scripts/lint-md.sh, so flai test and the close-out lint markdown as CI does
 

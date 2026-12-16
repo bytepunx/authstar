@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 51
-      output: 7251
-      cache_read: 3973491
-      cache_write: 38567
-      cost: 1.2275
+      input: 46
+      output: 6156
+      cache_read: 3943128
+      cache_write: 56020
+      cost: 1.3453
 ---
 # T-0416 keep's entitlement-publishing integration spec starts the broker through a helper with S-0087's longer startup timeout
 

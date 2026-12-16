@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 33
-      output: 4677
-      cache_read: 2562588
-      cache_write: 24873
-      cost: 0.7917
+      input: 29
+      output: 3970
+      cache_read: 2543006
+      cache_write: 36128
+      cost: 0.8676
 ---
 # T-0415 chronicle's RabbitMQ integration spec starts the broker through a helper with S-0087's longer startup timeout
 

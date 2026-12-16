@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 8
-      output: 1781
-      cache_read: 618552
-      cache_write: 7905
-      cost: 0.2196
+      input: 7
+      output: 1584
+      cache_read: 610386
+      cache_write: 12376
+      cost: 0.2504
 ---
 # T-0484 Move the markdownlint ignore list where flai does not read it, and pass it with --config in the script and the workflow
 

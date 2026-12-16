@@ -3,26 +3,43 @@ id: S-0103
 type: story
 nature: remediation
 title: "Herald's boot-seed-pg-loss integration spec can fail when boot takes a third attempt: its sleep drops an event trigger already dropped"
-status: ready
+status: review
 owner: bytepunx
 created: 2026-12-07T20:01:47Z
-updated: 2026-12-16T00:37:30Z
+updated: 2026-12-16T02:02:15Z
 transitions:
   - to: ready
     at: 2026-12-09T05:17:32Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-16T01:48:11Z
+    by: agent-S-0103
+  - to: review
+    at: 2026-12-16T02:02:10Z
+    by: agent-S-0103
 tags: []
 topics: [testing]
-touches: [herald/spec/integration/boot-seed-pg-loss.integration.spec.ts, herald/TESTING.md, design/issues/I-0080-herald-s-boot-seed-pg-loss-integration-spec-can-fail-when-boot-takes-a-third.md, design/issues/summary.md]
+touches: [herald/spec/integration/boot-seed-pg-loss.integration.spec.ts, herald/TESTING.md, design/issues/I-0080-herald-s-boot-seed-pg-loss-integration-spec-can-fail-when-boot-takes-a-third.md, design/issues/summary.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 858
+  priced_by: harness
+  turns:
+    - day: 2026-12-16
+      ceremony: 3
+      work: 30
+  models:
+    - model: claude-opus-5-5
+      input: 72
+      output: 15518
+      cache_read: 4129066
+      cache_write: 139541
+      cost: 2.2528
   strategic:
     - kind: planner
       seconds: 132
@@ -69,8 +86,8 @@ finalized:
 This story remediates [I-0080](../../../design/issues/I-0080-herald-s-boot-seed-pg-loss-integration-spec-can-fail-when-boot-takes-a-third.md), "Herald's boot-seed-pg-loss integration spec can fail when boot takes a third attempt: its sleep drops an event trigger already dropped". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0080 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0080 is closed with `flai issue close I-0080 --reason` saying what fixed it
+- [x] The cause I-0080 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0080 is closed with `flai issue close I-0080 --reason` saying what fixed it
 
 ## Tasks
 - T-0431 Let Postgres come back once in herald's boot-seed-pg-loss spec, and reproduce a boot that takes a third attempt

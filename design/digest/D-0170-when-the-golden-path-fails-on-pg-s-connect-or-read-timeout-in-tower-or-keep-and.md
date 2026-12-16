@@ -24,4 +24,12 @@ S-0113 measured the cause and closed I-0093 on 2026-12-09. Its agent wrote on TH
 
 So when the golden path still fails on a pg connect or read timeout and the Postgres snapshot gets no answer within its bound, the cause is the shared Postgres, outside the story: record an instance of I-0093 and redeploy. Do not widen tower's or keep's pg bounds, and do not add a connect retry on the branch: S-0113 dropped its planned retry, since `code-quality.md` says not to hide a fault with retries.
 
+The operator, bytepunx, answered TH-0209 again at 2026-12-16T01:39:47Z.
+
+The answer:
+
+```text
+B
+```
+
 Source: I-0093, TH-0210, S-0106 (`wip/archive/agents/S-0106.md` § Decisions), TH-0209, S-0113 (`wip/archive/agents/S-0113.md` § Decisions), TH-0214.

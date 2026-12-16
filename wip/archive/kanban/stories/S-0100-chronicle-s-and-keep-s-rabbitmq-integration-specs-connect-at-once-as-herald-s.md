@@ -3,10 +3,10 @@ id: S-0100
 type: story
 nature: improvement
 title: chronicle's and keep's RabbitMQ integration specs connect at once, as herald's did before S-0087
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-07T01:31:37Z
-updated: 2026-12-09T01:08:45Z
+updated: 2026-12-16T02:03:40Z
 transitions:
   - to: ready
     at: 2026-12-07T22:15:47Z
@@ -20,6 +20,12 @@ transitions:
   - to: in-progress
     at: 2026-12-09T00:32:58Z
     by: flai
+  - to: review
+    at: 2026-12-16T02:02:47Z
+    by: agent-S-0100
+  - to: done
+    at: 2026-12-16T02:03:40Z
+    by: bytepunx
 blocked:
   - from: 2026-12-09T00:58:14Z
     until: 2026-12-09T01:08:45Z
@@ -35,19 +41,28 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 2635
+  seconds: 3440
   priced_by: harness
   turns:
     - day: 2026-12-09
       ceremony: 2
       work: 108
+    - day: 2026-12-16
+      ceremony: 1
+      work: 40
+  subagents:
+    - type: fork
+      runs: 2
+      calls: 43
+      cost: 1.989
+      last: 2026-12-09T00:06:26Z
   models:
     - model: claude-opus-5-5
-      input: 332
-      output: 47134
-      cache_read: 25827812
-      cache_write: 250689
-      cost: 7.979
+      input: 420
+      output: 56541
+      cache_read: 36216008
+      cache_write: 514517
+      cost: 12.3558
   strategic:
     - kind: planner
       seconds: 4107
@@ -60,15 +75,15 @@ usage:
           cache_write: 266110
           cost: 24.5028
     - kind: orchestrator
-      seconds: 117
+      seconds: 126
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 76
-          output: 489
-          cache_read: 2212836
-          cache_write: 380830
-          cost: 2.7778
+          input: 82
+          output: 530
+          cache_read: 2327343
+          cache_write: 422866
+          cost: 2.946
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2m

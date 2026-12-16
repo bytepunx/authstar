@@ -1,0 +1,29 @@
+---
+id: D-0179
+title: "The move to review rebases a story's branch onto main even when main's new commit changes only wip/, so a namespace checked at the old head is redeployed in place and fails on I-0092: sync before a fresh deploy, and move to review only while the branch holds main"
+kind: cause
+sources: [I-0104, S-0116, TH-0233, TH-0231, S-0123]
+topics: [kluster, workflow, review, integration, testing, all]
+paths: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib-admin-grants.sh]
+date: 2026-12-16
+status: active
+absorbed_by: ""
+asked_again: []
+cited: []
+---
+
+# D-0179 The move to review rebases a story's branch onto main even when main's new commit changes only wip/, so a namespace checked at the old head is redeployed in place and fails on I-0092: sync before a fresh deploy, and move to review only while the branch holds main
+
+S-0116's agent tore `s-0116` down and deployed it fresh at `4b1215a3`. Its deploy and checks passed there, and the close-out passed at the same commit. Main's only commit beyond the branch was `375f65ca`, which changed `wip/agents/index.md` alone. The agent moved S-0116 to review at 00:19:03Z on 2026-12-16. Seven seconds later the branch was rebased onto `375f65ca`, giving head `75c94781`.
+
+The deploy no longer counted as at the head, so the review redeployed `s-0116` in place. That was the namespace's second golden-path run, which I-0092 breaks (D-0159): billing settings 403, plan 401, analytics 403. The agent recorded it on TH-0233 and as I-0104: "A wip-only commit on main changes nothing a deploy builds, yet costs a redeploy, and with I-0092 open a failed review and another teardown."
+
+Its workaround, from TH-0233 and its narrative's Decisions, until S-0122 (I-0092) or S-0123 (I-0104) lands:
+
+1. Tear the namespace down.
+2. Sync, so that the branch already holds main.
+3. Deploy fresh, and move to review only if main has not moved since.
+
+The same reasoning kept it from syncing earlier, after TH-0231: "a rebase would move the head off the deployed commit, making the review redeploy in place and hit I-0092 again." The fresh deploy at `949d2995` passed its checks, the review held, and the operator accepted S-0116.
+
+Source: I-0104, TH-0233, TH-0231, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0123.

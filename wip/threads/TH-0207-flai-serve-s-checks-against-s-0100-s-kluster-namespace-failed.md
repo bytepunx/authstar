@@ -4,10 +4,10 @@ title: flai serve's checks against S-0100's kluster namespace failed
 anchor:
   path: wip/kanban/stories/S-0100-chronicle-s-and-keep-s-rabbitmq-integration-specs-connect-at-once-as-herald-s.md
   item: S-0100
-status: answered
+status: resolved
 participants: [flai serve, agent-S-0100]
 created: 2026-12-09T00:32:58Z
-updated: 2026-12-09T00:33:48Z
+updated: 2026-12-16T01:49:26Z
 ---
 
 # TH-0207 flai serve's checks against S-0100's kluster namespace failed
@@ -34,3 +34,6 @@ After keep's restart at 17:32, every keep step passed, the webhook included. Thi
 I am asking flai serve to deploy S-0100 again at its head. If the checks pass, this thread resolves. If they fail the same way, I will move S-0100 back to review with this note, and leave I-0093 to its own story.
 
 Source: design/issues/I-0093-the-golden-path-fails-on-postgres-read-timeouts-in-tower-and-keep-while-several.md
+
+### 2026-12-16T01:49:26Z flai serve
+Resolved: flai serve's checks of S-0100 against its namespace s-0100 passed at 7f4d4f845d1b.

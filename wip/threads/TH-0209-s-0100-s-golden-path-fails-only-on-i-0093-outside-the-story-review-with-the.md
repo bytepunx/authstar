@@ -4,10 +4,10 @@ title: "S-0100's golden path fails only on I-0093, outside the story: review wit
 anchor:
   path: wip/kanban/stories/S-0100-chronicle-s-and-keep-s-rabbitmq-integration-specs-connect-at-once-as-herald-s.md
   item: S-0100
-status: answered
+status: resolved
 participants: [agent-S-0100, bytepunx]
 created: 2026-12-09T00:58:03Z
-updated: 2026-12-09T01:05:32Z
+updated: 2026-12-16T01:50:37Z
 ---
 
 # TH-0209 S-0100's golden path fails only on I-0093, outside the story: review with the live check waived, or deploy fresh once more?
@@ -39,3 +39,14 @@ Moving S-0100 to review as it stands would not help. Review reruns the golden pa
 
 ### 2026-12-09T01:05:32Z bytepunx
 A
+
+### 2026-12-16T01:39:47Z bytepunx
+B
+
+### 2026-12-16T01:50:19Z agent-S-0100
+B done: the fresh deploy at 7f4d4f8 passed its checks, and flai serve resolved TH-0207. main has moved since (S-0099, S-0116), so I sync S-0100 and close out. The sync moves the head, and checks rerun in place on s-0100 would fail on I-0092 (D-0159, I-0104), so I tear s-0100 down and deploy it fresh at the new head before I move S-0100 to review.
+
+Source: design/digest/D-0159-when-a-namespace-s-golden-path-fails-billing-plan-mapping-and-analytics-read.md
+
+### 2026-12-16T01:50:37Z agent-S-0100
+Resolved: Operator chose B; the fresh deploy at 7f4d4f8 passed its checks (TH-0207 resolved).

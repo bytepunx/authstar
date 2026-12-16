@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 16
-      output: 3794
-      cache_read: 1317537
-      cache_write: 16837
-      cost: 0.4678
+      input: 15
+      output: 3375
+      cache_read: 1300143
+      cache_write: 26360
+      cost: 0.5334
 ---
 # T-0479 Fix the markdownlint findings in herald's and keep's TESTING.md and portcullis's TESTING.md and README.md
 

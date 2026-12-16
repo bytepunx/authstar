@@ -3,16 +3,37 @@ id: T-0433
 type: task
 nature: remediation
 title: Run herald's integration tier repeatedly under load and close I-0080
-status: backlog
+status: done
 parent: S-0103
 owner: bytepunx
 created: 2026-12-07T22:17:26Z
-updated: 2026-12-07T22:17:26Z
-transitions: []
+updated: 2026-12-16T02:00:48Z
+transitions:
+  - to: ready
+    at: 2026-12-16T01:53:13Z
+    by: agent-S-0103
+  - to: in-progress
+    at: 2026-12-16T01:53:13Z
+    by: agent-S-0103
+  - to: done
+    at: 2026-12-16T02:00:48Z
+    by: agent-S-0103
 stream: S-0103
 tags: [herald, testing]
 touches: [design/issues/I-0080-herald-s-boot-seed-pg-loss-integration-spec-can-fail-when-boot-takes-a-third.md, design/issues/summary.md]
 after: [T-0431]
+usage:
+  source: log
+  seconds: 455
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 15
+      output: 3256
+      cache_read: 866269
+      cache_write: 29275
+      cost: 0.4726
 ---
 # T-0433 Run herald's integration tier repeatedly under load and close I-0080
 

@@ -3,10 +3,10 @@ id: S-0117
 type: story
 nature: remediation
 title: "The system-flow check workflow has never passed: markdownlint finds 77 issues in 47 files, and flai check --strict fails on two unarchived cancelled stories"
-status: in-progress
+status: review
 owner: alex
 created: 2026-12-10T23:23:32Z
-updated: 2026-12-16T01:42:31Z
+updated: 2026-12-16T01:48:05Z
 transitions:
   - to: ready
     at: 2026-12-11T00:49:50Z
@@ -14,12 +14,16 @@ transitions:
   - to: in-progress
     at: 2026-12-16T00:01:34Z
     by: agent-S-0117
+  - to: review
+    at: 2026-12-16T01:48:05Z
+    by: agent-S-0117
 blocked:
   - from: 2026-12-16T00:23:19Z
+    until: 2026-12-16T01:42:40Z
     reason: awaiting the operator on TH-0232
 tags: [ci, herald, keep, portcullis]
 topics: [ci, documentation, testing, tooling]
-touches: [scripts/lint-md.sh, ".github/workflows/system-flow-check.yml", system-flow.yaml, scripts/README.md, design/tech/markdownlint-cli2.md, design/tech/README.md, wip/kanban/stories/S-0082-portcullis-s-answers-502-when-the-upstream-is-unreachable-reuses-a-freed-port.md, wip/kanban/stories/S-0092-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, wip/agents/S-0092.md, design/adrs/0001-claims-enrichment-via-tower.md, design/adrs/0003-enrichment-outcome-response-contract.md, design/adrs/0007-signet-tenant-namespace-mapping.md, design/adrs/0013-tenant-discovery.md, design/adrs/0016-application-layer-and-sso-scope.md, design/adrs/0027-portcullis-computed-identity-hash.md, design/adrs/0030-tower-api-surface.md, design/adrs/0041-keep-api-surface.md, design/adrs/0043-application-reported-usage-metering.md, design/adrs/0046-tenant-owned-stripe-configuration.md, design/adrs/0047-application-and-role-slug-validation.md, design/adrs/0048-steward-ux.md, design/adrs/0052-keep-herald-own-signet-access.md, design/adrs/0075-stuck-erasure-request-monitoring.md, design/adrs/0077-keep-refunds-and-disputes.md, design/adrs/0079-batched-usage-reporting-credentials.md, design/adrs/0081-herald-key-rotation.md, design/adrs/0086-jwks-endpoint-for-internal-jwt-verification.md, design/adrs/0090-organizations-shared-billing-administration-and-succession.md, design/adrs/0100-organization-membership-and-open-role-catalog.md, design/issues/I-0006-harness-herald-yaml-and-keep-yaml-point-towerbaseurl-at-http-while-tower-serves.md, design/issues/I-0007-the-integration-harness-cannot-serve-a-tenant-s-jwks-in-cluster-at-https.md, design/issues/I-0014-a-story-branch-cannot-change-the-harness-s-signet-config-signet-syncs-it-from.md, design/issues/I-0073-tower-hard-codes-the-admin-application-s-upstream-as-web-authstar-platform-so-a.md, design/issues/I-0084-after-their-signet-coordinated-restarts-in-a-fresh-namespace-portcullis-s-call.md, design/issues/I-0085-keep-s-stripe-key-validation-swallows-stripe-s-error-and-logs-nothing-so-a-400.md, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md, design/stories/keep/001-actor-definitions.md, design/stories/lookout/001-ingestion-contract.md, design/stories/lookout/003-signet-manifest-pilot.md, design/stories/proxy/007-return-url-preservation.md, design/stories/proxy/010-internal-jwt-generation.md, design/stories/proxy/012-prefix-route-matching.md, design/stories/proxy/013-authentication-gate.md, design/stories/tower/002-claims-enrichment-endpoint.md, design/stories/tower/003-identity-resolution-at-login.md, design/stories/tower/007-invites-and-invite-codes.md, design/stories/tower/008-contacts-erasure-and-export.md, design/stories/tower/009-self-service-identities-and-me-routes.md, design/stories/tower/012-tenant-creation-and-provisioning.md, herald/TESTING.md, keep/TESTING.md, portcullis/README.md, portcullis/TESTING.md, wip/kanban/tasks/T-0393-i-0060-s-instance-is-confirmed-covered-by-s-0085-s-refused-upstream-helper-and.md, wip/kanban/tasks/T-0398-check-kluster-namespace-room-sh-fails-when-the-board-s-in-progress-limit.md, wip/kanban/tasks/T-0400-the-scripts-tier-runs-check-kluster-namespace-room-sh-and-its-test-and-scripts.md, wip/kanban/tasks/T-0402-integration-readme-md-states-that-the-in-progress-limit-stays-at-most-kluster.md, wip/kanban/tasks/T-0406-close-i-0049-with-the-reason-that-the-in-progress-limit-now-stays-within-the.md, wip/kanban/tasks/T-0434-clients-rust-cargo-lock-takes-signet-client-0-7-2-as-portcullis-s-authstar.md, scripts/lint-md.markdownlint-cli2.yaml, design/issues/I-0103-flai-lints-wip-markdown-with-markdownlint-cli2-yaml-in-place-of-markdownlint.md, design/issues/summary.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md]
+touches: [scripts/lint-md.sh, ".github/workflows/system-flow-check.yml", system-flow.yaml, scripts/README.md, design/tech/markdownlint-cli2.md, design/tech/README.md, wip/kanban/stories/S-0082-portcullis-s-answers-502-when-the-upstream-is-unreachable-reuses-a-freed-port.md, wip/kanban/stories/S-0092-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, wip/agents/S-0092.md, design/adrs/0001-claims-enrichment-via-tower.md, design/adrs/0003-enrichment-outcome-response-contract.md, design/adrs/0007-signet-tenant-namespace-mapping.md, design/adrs/0013-tenant-discovery.md, design/adrs/0016-application-layer-and-sso-scope.md, design/adrs/0027-portcullis-computed-identity-hash.md, design/adrs/0030-tower-api-surface.md, design/adrs/0041-keep-api-surface.md, design/adrs/0043-application-reported-usage-metering.md, design/adrs/0046-tenant-owned-stripe-configuration.md, design/adrs/0047-application-and-role-slug-validation.md, design/adrs/0048-steward-ux.md, design/adrs/0052-keep-herald-own-signet-access.md, design/adrs/0075-stuck-erasure-request-monitoring.md, design/adrs/0077-keep-refunds-and-disputes.md, design/adrs/0079-batched-usage-reporting-credentials.md, design/adrs/0081-herald-key-rotation.md, design/adrs/0086-jwks-endpoint-for-internal-jwt-verification.md, design/adrs/0090-organizations-shared-billing-administration-and-succession.md, design/adrs/0100-organization-membership-and-open-role-catalog.md, design/issues/I-0006-harness-herald-yaml-and-keep-yaml-point-towerbaseurl-at-http-while-tower-serves.md, design/issues/I-0007-the-integration-harness-cannot-serve-a-tenant-s-jwks-in-cluster-at-https.md, design/issues/I-0014-a-story-branch-cannot-change-the-harness-s-signet-config-signet-syncs-it-from.md, design/issues/I-0073-tower-hard-codes-the-admin-application-s-upstream-as-web-authstar-platform-so-a.md, design/issues/I-0084-after-their-signet-coordinated-restarts-in-a-fresh-namespace-portcullis-s-call.md, design/issues/I-0085-keep-s-stripe-key-validation-swallows-stripe-s-error-and-logs-nothing-so-a-400.md, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md, design/stories/keep/001-actor-definitions.md, design/stories/lookout/001-ingestion-contract.md, design/stories/lookout/003-signet-manifest-pilot.md, design/stories/proxy/007-return-url-preservation.md, design/stories/proxy/010-internal-jwt-generation.md, design/stories/proxy/012-prefix-route-matching.md, design/stories/proxy/013-authentication-gate.md, design/stories/tower/002-claims-enrichment-endpoint.md, design/stories/tower/003-identity-resolution-at-login.md, design/stories/tower/007-invites-and-invite-codes.md, design/stories/tower/008-contacts-erasure-and-export.md, design/stories/tower/009-self-service-identities-and-me-routes.md, design/stories/tower/012-tenant-creation-and-provisioning.md, herald/TESTING.md, keep/TESTING.md, portcullis/README.md, portcullis/TESTING.md, wip/kanban/tasks/T-0393-i-0060-s-instance-is-confirmed-covered-by-s-0085-s-refused-upstream-helper-and.md, wip/kanban/tasks/T-0398-check-kluster-namespace-room-sh-fails-when-the-board-s-in-progress-limit.md, wip/kanban/tasks/T-0400-the-scripts-tier-runs-check-kluster-namespace-room-sh-and-its-test-and-scripts.md, wip/kanban/tasks/T-0402-integration-readme-md-states-that-the-in-progress-limit-stays-at-most-kluster.md, wip/kanban/tasks/T-0406-close-i-0049-with-the-reason-that-the-in-progress-limit-now-stays-within-the.md, wip/kanban/tasks/T-0434-clients-rust-cargo-lock-takes-signet-client-0-7-2-as-portcullis-s-authstar.md, scripts/lint-md.markdownlint-cli2.yaml, design/issues/I-0103-flai-lints-wip-markdown-with-markdownlint-cli2-yaml-in-place-of-markdownlint.md, design/issues/summary.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0100-the-shared-kluster-dex-no-longer-registers-https-acme-authstar-app-oauth2-dex.md, design/issues/I-0105-flai-issue-new-and-bump-write-bare-urls-into-design-issues-which-the-markdown.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -27,26 +31,26 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1304
+  seconds: 1629
   priced_by: harness
   turns:
     - day: 2026-12-16
-      ceremony: 3
-      test_runs: 18
-      work: 71
+      ceremony: 4
+      test_runs: 19
+      work: 88
   subagents:
     - type: fork
       runs: 4
       calls: 21
-      cost: 1.1226
+      cost: 1.2801
       last: 2026-12-16T00:04:44Z
   models:
     - model: claude-opus-5-5
-      input: 252
-      output: 59363
-      cache_read: 20615162
-      cache_write: 263445
-      cost: 7.3189
+      input: 294
+      output: 66234
+      cache_read: 25517380
+      cache_write: 517365
+      cost: 10.4683
   strategic:
     - kind: planner
       seconds: 4097
@@ -59,15 +63,15 @@ usage:
           cache_write: 270832
           cost: 6.3716
     - kind: orchestrator
-      seconds: 99
+      seconds: 138
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 78
-          output: 525
-          cache_read: 2537964
-          cache_write: 416365
-          cost: 3.1746
+          input: 96
+          output: 648
+          cache_read: 3200225
+          cache_write: 519113
+          cost: 3.9966
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -113,6 +117,7 @@ Make the workflow pass, and keep it passing.
 - T-0481 A markdown test tier runs scripts/lint-md.sh, so flai test and the close-out lint markdown as CI does
 - T-0482 Run both steps of the system-flow check workflow as CI runs them, and show each passes before review
 - T-0484 Move the markdownlint ignore list where flai does not read it, and pass it with --config in the script and the workflow
+- T-0485 Fix the markdownlint findings in I-0100, which S-0116's acceptance brought to main
 
 ## Notes
 
