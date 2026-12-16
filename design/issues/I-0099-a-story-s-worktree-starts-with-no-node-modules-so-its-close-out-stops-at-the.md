@@ -3,11 +3,11 @@ id: I-0099
 title: A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
 class: efficiency
 status: open
-count: 1
-cost: 12m
+count: 2
+cost: 9m
 first_reported: 2026-12-09T16:16:52Z
-last_reported: 2026-12-09T16:16:52Z
-updated: 2026-12-09T19:27:57Z
+last_reported: 2026-12-16T00:17:47Z
+updated: 2026-12-16T00:17:47Z
 ---
 
 # I-0099 A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
@@ -20,6 +20,10 @@ A story's worktree starts with no node_modules, so its close-out stops at the fi
 ### 2026-12-09T16:16:52Z
 Story: S-0113.
 S-0113's worktree, opened by flai story start, had no node_modules in any npm project. flai test on tower, keep, and herald needed a hand `npm ci` in each, and the first close-out job (S-0113-20261209T160524Z) stopped at tier hook: "test.sh: chart/hook has no node_modules; run make install". Running scripts/install.sh in the worktree (about 3 minutes) let the second close-out pass. Recommendation: have the worktree's opening, or the close-out, run the install, or have test.sh install a missing project's dependencies from its lockfile.
+
+### 2026-12-16T00:17:47Z
+Story: S-0117.
+S-0117's first close-out (job S-0117-20261216T001505Z, at ae0a3c8) stopped at the herald tier: "test.sh: herald has no node_modules; run make install". The story changes herald/TESTING.md, a markdown file only. make install in the worktree, then the close-out was asked for again.
 
 ## Remediation
 
