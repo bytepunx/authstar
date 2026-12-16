@@ -3,11 +3,11 @@ id: I-0092
 title: After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
 class: defect
 status: open
-count: 2
-cost: 30m
+count: 3
+cost: 27m
 first_reported: 2026-12-08T23:37:38Z
-last_reported: 2026-12-09T19:00:52Z
-updated: 2026-12-16T00:03:26Z
+last_reported: 2026-12-16T00:10:14Z
+updated: 2026-12-16T00:10:14Z
 ---
 
 # I-0092 After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
@@ -23,6 +23,10 @@ First recorded on story/S-0092 as I-0083 at 2026-12-07T22:59:27Z; S-0092 was can
 ### 2026-12-09T19:00:52Z
 Story: S-0113.
 S-0113's namespace s-0113 at 7c09bac: the review's checks run (S-0113-20261209T170709Z) passed 35 of 35. The second run in the same namespace (S-0113-20261209T185718Z, after S-0113 was sent back) made 0 admin grants and failed three checks: web's billing settings answered 403 "does not have access to the billing section", choosing the plan answered 401, and chronicle's report answered 403 "missing required permission: analytics:read". Torn down and redeployed to get a first run in a fresh namespace.
+
+### 2026-12-16T00:10:14Z
+Story: S-0116.
+S-0116's namespace s-0116: the agent's deploy at aa82fd7 ran the golden path and passed (S-0116-20261215T231600Z), ending with step 6b. After the sync rebased the branch to 0c2931d (only issue files changed), the review deployed again in place and its checks run (S-0116-20261216T000645Z) made 0 admin grants and failed the same three checks: web's billing settings 403 "does not have access to the billing section", choosing the plan 401, and chronicle's report 403 "missing required permission: analytics:read". The review's redeploy in place of an already-checked namespace is what made it a second run.
 
 ## Remediation
 
