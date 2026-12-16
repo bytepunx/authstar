@@ -97,6 +97,35 @@ It prints one JSON line per customer, subscription, trial, dispute, or refund th
 
 Start here.
 
+## Publishing the client packages to npm
+
+Each TypeScript client package under `clients/typescript` is published to npm by its own workflow, started by the release tag release-please makes for it. The workflow authenticates with npm Trusted Publishing: npm trusts the workflow's GitHub OIDC token, so the repository stores no npm token. npm accepts that token only from the repository and workflow file registered as the package's trusted publisher on npmjs.com. Registering it is the operator's step, once per package, by an owner of the `@bytepunx` scope ([D-0006](../../design/digest/D-0006-archiving-the-old-per-component-authstar-repositories-and-re-registering-npm.md)).
+
+| Package | Release tag | Workflow file | State on npm |
+|---------|-------------|---------------|--------------|
+| `@bytepunx/authstar-core` | `core-v*` | `publish-core.yml` | Published; its publisher names `bytepunx/authstar-clients` and must be registered again |
+| `@bytepunx/authstar-fastify` | `fastify-v*` | `publish-fastify.yml` | Published; its publisher names `bytepunx/authstar-clients` and must be registered again |
+| `@bytepunx/authstar-express` | `express-v*` | `publish-express.yml` | Not yet published |
+| `@bytepunx/authstar-hono` | `hono-v*` | `publish-hono.yml` | Not yet published |
+| `@bytepunx/authstar-koa` | `koa-v*` | `publish-koa.yml` | Not yet published |
+| `@bytepunx/authstar-nestjs` | `nestjs-v*` | `publish-nestjs.yml` | Not yet published |
+
+For each package, on npmjs.com, open the package's settings, add a trusted publisher of type GitHub Actions, and give it:
+
+- Organization or user: `bytepunx`
+- Repository: `authstar`
+- Workflow filename: the package's workflow file from the table, such as `publish-express.yml`
+- Environment: none
+
+npm offers the trusted-publisher setting only on a package that exists already. A package not yet published needs its first version published once by an owner from their own machine, with their own npm login:
+
+1. Check out the package's release tag, such as `express-v0.1.0`.
+2. In `clients/typescript`, run `npm ci`, then `npm run build -w core`.
+3. In the package's folder, run `npm run build`, `npm test`, and `npm publish --access public`.
+4. Register the trusted publisher as above.
+
+Every later release publishes from its workflow. A workflow run that failed for want of the publisher can be run again for its tag: dispatch the workflow with `--ref <tag>`, as `gh workflow run publish-express.yml --ref express-v0.1.0`.
+
 ## The dashboard
 
 `flai dashboard` runs the system-flow dashboard for this project, and `flai serve` on the host connects it to the project. A release of flai with the published dashboard image runs as it is: flai checks that the image is on a signed digest list, and flai and the dashboard check each other's release stamp when they connect.

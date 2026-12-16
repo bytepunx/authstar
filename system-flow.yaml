@@ -59,6 +59,18 @@ projects:
   - name: chart
     path: chart
     kind: helm
+  - name: express
+    path: clients/typescript/express
+    kind: node
+  - name: hono
+    path: clients/typescript/hono
+    kind: node
+  - name: koa
+    path: clients/typescript/koa
+    kind: node
+  - name: nestjs
+    path: clients/typescript/nestjs
+    kind: node
 dashboard:
   image: ghcr.io/bytepunx/flaiover
   tag: latest

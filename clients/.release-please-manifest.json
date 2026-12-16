@@ -1,4 +1,8 @@
 {
   "typescript/core": "2.1.0",
-  "typescript/fastify": "2.0.1"
+  "typescript/fastify": "2.0.1",
+  "typescript/express": "0.0.0",
+  "typescript/hono": "0.0.0",
+  "typescript/koa": "0.0.0",
+  "typescript/nestjs": "0.0.0"
 }

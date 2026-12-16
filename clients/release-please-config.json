@@ -9,6 +9,22 @@
     "typescript/fastify": {
       "release-type": "node",
       "component": "fastify"
+    },
+    "typescript/express": {
+      "release-type": "node",
+      "component": "express"
+    },
+    "typescript/hono": {
+      "release-type": "node",
+      "component": "hono"
+    },
+    "typescript/koa": {
+      "release-type": "node",
+      "component": "koa"
+    },
+    "typescript/nestjs": {
+      "release-type": "node",
+      "component": "nestjs"
     }
   }
 }
