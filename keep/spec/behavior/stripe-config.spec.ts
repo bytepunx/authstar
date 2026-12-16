@@ -74,7 +74,8 @@ describe('stripe-config -- API contract', () => {
       await logged.app.close()
     })
 
-    const checkLines = () => lines.filter((l) => l.msg === 'stripe secret key check did not pass')
+    // Pins the field names, not the message text (logging.md).
+    const checkLines = () => lines.filter((l) => l.outcome === 'rejected' || l.outcome === 'failed')
 
     it('answers 502 when the Stripe call fails, stores nothing, and logs Stripe\'s error at warn without the key', async () => {
       const headers = await logged.headers({ permissions: ['billing:manage'] })
