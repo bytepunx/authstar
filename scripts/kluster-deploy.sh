@@ -27,7 +27,11 @@
 # timeout on an image that never reached the cluster (I-0072). The component
 # lands on main first (D-0130). KLUSTER_MAIN_MANIFEST names another file to
 # compare with, for the test. Then it runs scripts/check-harness-tower-urls.sh,
-# and stops when a harness file calls tower over http (I-0006).
+# and stops when a harness file calls tower over http (I-0006). Then, after
+# kluster_require and before it creates, applies, or deletes anything in the
+# cluster, it reads the shared services the chart needs, RabbitMQ's, Postgres's,
+# and ClickHouse's pods (the KLUSTER_* variables) and signet's Deployment, and
+# stops with one message naming each it cannot read, with kubectl's error (S-0115).
 # KLUSTER_DRY_RUN=1 prints each cluster command instead of running it.
 # KLUSTER_HELM_DEPLOY_TIMEOUT (default 15m) bounds helm upgrade --install, its
 # hook Jobs and rollouts included; KLUSTER_ROLLOUT_TIMEOUT (default 300s) bounds
@@ -87,6 +91,12 @@ sh scripts/check-harness-tower-urls.sh
 kluster_require
 kluster_need openssl
 kluster_dry_run || kluster_need helm
+
+# Before anything is changed in the cluster: every shared service the chart
+# needs is there, so a half-made kluster fails here, naming each one missing,
+# rather than minutes later inside the chart's db-init hook (S-0115).
+kluster_step "shared services: RabbitMQ, Postgres, ClickHouse, and signet"
+kluster_need_shared_services
 mkdir -p "$FLAI_KLUSTER_STATE"
 
 ns="$FLAI_KLUSTER_NAMESPACE"
@@ -106,7 +116,6 @@ apply_rendered() {
 # deploy_rabbitmq makes the namespace's RabbitMQ vhost and user and writes amqp-url.
 deploy_rabbitmq() {
   kluster_step "rabbitmq: vhost and user $ns"
-  kluster_need_pod "$KLUSTER_RMQ_NAMESPACE" "$KLUSTER_RMQ_POD" RabbitMQ
   amqp_password="$FLAI_KLUSTER_STATE/amqp-password"
   if [ ! -s "$amqp_password" ]; then
     (umask 077 && openssl rand -hex 24 > "$amqp_password")
