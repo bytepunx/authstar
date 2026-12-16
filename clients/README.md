@@ -11,6 +11,12 @@ itself, such as on a WebSocket upgrade, is in the
 
 ## What this validates
 
+The contract every client keeps when it verifies the internal JWT, whatever its language,
+is [`conformance/README.md`](conformance/README.md): the checks, the claims a client
+returns, the key sources, the middleware's answers, and one reason code per refusal. Its
+vectors, minted by portcullis's own `sign_internal`, are what every client's test tier
+passes.
+
 portcullis mints two distinct JWTs, both ES256, both carrying a `kid` (a stable
 fingerprint of the signing key, for rotation) — see
 `authstar/portcullis/crates/authstar-middleware/src/jwt/{session,internal}.rs` for the
@@ -78,9 +84,11 @@ typescript/
   core/      @bytepunx/authstar-core    -- JWT parsing/verification, framework-agnostic
   fastify/   @bytepunx/authstar-fastify -- Fastify plugin, bundles core's source in
 rust/        authstar-client            -- one crate: verification, JWKS fetch, axum layer as a feature
+conformance/ the contract and the vectors every client passes
 ```
 
-No other language has a directory yet.
+No other language has a directory yet; [Adding a language](#adding-a-language) says how
+one is added.
 
 ## Core, and how framework packages consume it
 
@@ -134,7 +142,9 @@ Key sources, each a `KeySource`:
 - **`StaticKeys`** — keys the caller supplies, from a JWKS document: for tests, or to pin
   keys. With `default-features = false` the crate brings no HTTP client.
 
-`verify_internal_jwt(token, &keys, expected_tenant)` verifies a token directly. The `axum`
+`verify_internal_jwt(token, &keys, expected_tenant)` verifies a token directly, and
+`verify_internal_jwt_at(token, &keys, expected_tenant, now)` verifies it at a given
+`SystemTime`, as the conformance vectors need. The `axum`
 feature, off by default, adds `authstar_client::axum`: `InternalJwtLayer`, a plain
 `tower::Layer` that works on any tower and `http` 1 server, and the `Claims` extractor.
 The layer answers 401, with `WWW-Authenticate: Bearer`, when the `Authorization: Bearer`
@@ -167,5 +177,70 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 This example is the doctest of `rust/src/axum.rs`, so `cargo test --all-features` compiles
 it. The crate's tests verify tokens minted by portcullis's own `sign_internal`, so a claim
-portcullis adds fails them until the crate carries it. Run them with
-`scripts/test.sh clients/rust`.
+portcullis adds fails them until the crate carries it. `tests/conformance.rs` passes every
+vector in [`conformance/`](conformance/), and fails when portcullis mints a claim no vector
+carries. Run them with `scripts/test.sh clients/rust`. The generator that mints the
+vectors is `rust/examples/conformance.rs`.
+
+## TypeScript
+
+`verifyInternalJwt(token, getKey, options)` in `@bytepunx/authstar-core` takes two options
+beside `clockToleranceSeconds`: `expectedTenant`, the tenant the caller serves, which
+refuses a token whose header `tenant` is missing (`missing-claim`) or another
+(`wrong-tenant`) before any key is looked up; and `currentDate`, the time to verify at,
+the clock by default. A token whose `alg` is not ES256 is `wrong-algorithm`. The Fastify
+plugin takes `expectedTenantForRequest(request)` for the first, and answers each 401 with
+`WWW-Authenticate: Bearer`. `core/src/conformance.test.ts` passes every vector in
+[`conformance/`](conformance/).
+
+`jwksKeyProvider` still accepts an `http://` URL, which the contract's "HTTPS only" rule
+forbids; refusing it would break a caller that uses one.
+
+## Adding a language
+
+A new language's client is one story. It adds:
+
+1. **Its directory**, `clients/<lang>/`, holding the core and each framework integration
+   in the ecosystem's own way, as [Core, and how framework packages consume
+   it](#core-and-how-framework-packages-consume-it) says, and a line in [Layout](#layout).
+2. **Its sub-project and test tier.** Add the sub-project with `flai subproject`, which owns
+   `system-flow.yaml`'s projects. Add a test tier whose command is
+   `[scripts/test.sh, clients/<lang>]` and whose paths are `clients/<lang>/**`,
+   `clients/conformance/**`, `scripts/test.sh`, `scripts/lib-projects.sh`, and
+   `scripts/run-in-image.sh`. `scripts/test.sh` needs a branch for `clients/<lang>`, and
+   the name in its `known` list. The host has no toolchain for most languages, so the
+   branch runs it through [`scripts/run-in-image.sh`](../scripts/run-in-image.sh) in an
+   image pinned by tag or digest (`latest` is refused):
+
+   ```sh
+   elif [ "$p" = clients/python ]; then
+     sh scripts/run-in-image.sh python:3.13-slim clients/python \
+       sh -c 'pip install -e ".[test]" && pytest'
+   ```
+
+   The script mounts the repository at `/work`, runs the command in
+   `/work/clients/<lang>` as the host's user, and keeps a cache volume per image at
+   `/cache`, which is `HOME`. A toolchain whose cache is not under `HOME` is pointed at it
+   with `-e`, such as `-e CARGO_HOME=/cache/cargo` or `-e GEM_HOME=/cache/gem`, so a second
+   run downloads nothing.
+3. **Its CI job** in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml): on the
+   language's declared minimum version and on the latest, as `rust-client` runs on stable
+   and on its `rust-version`. Give it a change filter in the `changes` job's `clients`
+   step, with `clients/<lang>/**` and `clients/conformance/**`, as `rust` has.
+4. **The conformance vectors.** Its tests read `../conformance/jwks.json` as a static key
+   source and `../conformance/vectors.json`, and pass every vector at the vector's time,
+   as [Reading the vectors](conformance/README.md#reading-the-vectors) says. Its reason
+   codes are the contract's, spelt as it spells them.
+5. **Its release.** An entry per package in
+   [`release-please-config.json`](release-please-config.json) and
+   [`.release-please-manifest.json`](.release-please-manifest.json), and a publish workflow
+   under `.github/workflows/` started by the package's release tag, as
+   `publish-core.yml` and `publish-fastify.yml` publish the TypeScript packages on
+   `core-v*` and `fastify-v*`. The registry's one-time setup, such as a trusted publisher
+   or a token, is the operator's: list it in
+   [`docs/operators/index.md`](../docs/operators/index.md).
+6. **The documents.** This file's section for the language; its row in
+   [`design/tech/tech-stack.md`](../design/tech/tech-stack.md), with its version and why;
+   the clients row in [`design/system/overview.md`](../design/system/overview.md); and the
+   [application developers guide](../docs/developers/index.md), on how an upstream depends
+   on it.

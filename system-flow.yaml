@@ -114,7 +114,7 @@ tests:
     format: plain
   - name: typescript
     command: [scripts/test.sh, clients/typescript]
-    paths: ["clients/typescript/**", scripts/test.sh, scripts/lib-projects.sh]
+    paths: ["clients/typescript/**", "clients/conformance/**", scripts/test.sh, scripts/lib-projects.sh]
     format: plain
   - name: chronicle
     command: [scripts/test.sh, chronicle]
@@ -150,7 +150,7 @@ tests:
     format: plain
   - name: authstar-client
     command: [scripts/test.sh, clients/rust]
-    paths: ["clients/rust/**", portcullis/crates/authstar-middleware/src/jwt/internal.rs, portcullis/crates/authstar-middleware/src/keys.rs, scripts/test.sh, scripts/lib-projects.sh]
+    paths: ["clients/rust/**", "clients/conformance/**", portcullis/crates/authstar-middleware/src/jwt/internal.rs, portcullis/crates/authstar-middleware/src/keys.rs, scripts/test.sh, scripts/lib-projects.sh]
     format: plain
   - name: chronicle-integration
     command: [scripts/integration.sh, chronicle]

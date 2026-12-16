@@ -27,13 +27,15 @@ jobs:
             tower: [tower/**]
             web: [web/**]
       # Kept out of `filter`, whose list of changes is publish's matrix of images.
-      # The crate's drift tests verify tokens minted by portcullis's signing code.
+      # The crate's drift tests verify tokens minted by portcullis's signing code, and its
+      # conformance test reads clients/conformance's vectors.
       - id: clients
         uses: dorny/paths-filter@v3
         with:
           filters: |
             rust:
               - clients/rust/**
+              - clients/conformance/**
               - portcullis/crates/authstar-middleware/src/jwt/internal.rs
               - portcullis/crates/authstar-middleware/src/keys.rs
 
