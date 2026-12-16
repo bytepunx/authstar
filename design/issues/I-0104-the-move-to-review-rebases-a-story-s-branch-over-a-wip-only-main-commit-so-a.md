@@ -1,0 +1,24 @@
+---
+id: I-0104
+title: The move to review rebases a story's branch over a wip-only main commit, so a namespace the agent deployed and checked at the old head is redeployed in place and its second golden-path run fails on I-0092
+class: efficiency
+status: open
+count: 1
+cost: 30m
+first_reported: 2026-12-16T00:26:18Z
+last_reported: 2026-12-16T00:26:18Z
+updated: 2026-12-16T00:26:18Z
+---
+
+# I-0104 The move to review rebases a story's branch over a wip-only main commit, so a namespace the agent deployed and checked at the old head is redeployed in place and its second golden-path run fails on I-0092
+
+## Description
+The move to review rebases a story's branch over a wip-only main commit, so a namespace the agent deployed and checked at the old head is redeployed in place and its second golden-path run fails on I-0092
+
+## Instances
+
+### 2026-12-16T00:26:18Z
+Story: S-0116.
+S-0116 tore s-0116 down and deployed it fresh at 4b1215a3; deploy and checks passed (S-0116-20261216T001537Z), and the close-out passed at the same commit. Main's only commit beyond the branch was 375f65ca, which changes wip/agents/index.md alone and which the close-out passes over. The agent moved S-0116 to review at 00:19:03Z; at 00:19:10Z the branch was rebased onto 375f65ca (reflog: rebase (finish) onto 375f65ca), giving head 75c94781. The deploy no longer counted as at the head, so the review redeployed s-0116 in place, and the namespace's second golden-path run (S-0116-20261216T002258Z) failed I-0092's three checks: billing settings 403, plan 401, analytics 403. A wip-only commit on main changes nothing a deploy builds, yet costs a redeploy, and with I-0092 open a failed review and another teardown.
+
+## Remediation
