@@ -63,6 +63,8 @@ for p in "$@"; do
     sh scripts/aggregate-manifest.test.sh
     echo "test.sh: scripts/test-bounded.test.sh" >&2
     sh scripts/test-bounded.test.sh
+    echo "test.sh: scripts/run-in-image.test.sh" >&2
+    sh scripts/run-in-image.test.sh
   elif [ "$p" = harness ]; then
     echo "test.sh: scripts/harness-config.test.mjs" >&2
     sh scripts/test-bounded.sh "${HARNESS_CONFIG_TEST_LIMIT:-60}" node --test scripts/harness-config.test.mjs
