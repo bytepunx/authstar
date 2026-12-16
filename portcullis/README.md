@@ -14,7 +14,7 @@ deferred.
 
 ## Workspace layout
 
-```
+```text
 crates/
   authstar-config/      signet integration: bootstrap env, SPIFFE mTLS dial, bundle fetch,
                          typed bundle model, secret decoding, startup validation

@@ -285,14 +285,14 @@ found (full reproduction steps below, since the live registration was cleaned up
    own `echo-rust.yaml` manifest.
 5. **First run failed** — see "Real bug #1" below. Fixed, rebuilt, redeployed, **passed**:
 
-```
-SMOKE: dialing signet at signet.signet.svc.cluster.local:8443 (namespace=smoke-portcullis, service=portcullis, trust_domain=smoke.cluster.local)
-SMOKE: SPIFFE mTLS connection established
-SMOKE: fetched bundle, config_version=2, tenants=1
-SMOKE: tenant 'acme' present, cookie.domain=app.acme.test, 1 application(s), 1 provider(s)
-SMOKE: decoded tenant-acme-session-key secret, looks like a PEM private key (240 bytes)
-SMOKE: session key parses as a real ES256 keypair
-```
+   ```text
+   SMOKE: dialing signet at signet.signet.svc.cluster.local:8443 (namespace=smoke-portcullis, service=portcullis, trust_domain=smoke.cluster.local)
+   SMOKE: SPIFFE mTLS connection established
+   SMOKE: fetched bundle, config_version=2, tenants=1
+   SMOKE: tenant 'acme' present, cookie.domain=app.acme.test, 1 application(s), 1 provider(s)
+   SMOKE: decoded tenant-acme-session-key secret, looks like a PEM private key (240 bytes)
+   SMOKE: session key parses as a real ES256 keypair
+   ```
 
 6. Extended the smoke test to also exercise the restart-lock RPC path (`wait_for_restart`), which
    surfaced **anomaly #2** below (documented, not root-caused — see that section for why it
@@ -308,7 +308,7 @@ from `GetServiceBundle` as the float `30.0`. The first version of `struct_json.r
 integer deserialization rejected it outright against every `u64`/`u32` bundle field
 (`timeout`, `maxAge`, `version`, …):
 
-```
+```text
 SMOKE_FAIL: GetServiceBundle failed: parse bundle config: invalid type: floating point `30.0`, expected u64
 ```
 
@@ -331,7 +331,7 @@ smoke test raced `wait_for_restart(ttl, debounce, cancel)` against a timer that 
 call, but `wait_for_restart` itself did not return — a 20-second `tokio::time::timeout` wrapped
 around the call also elapsed:
 
-```
+```text
 SMOKE: about to call wait_for_restart at 9.625µs
 SMOKE: cancel timer fired at 3.002235543s
 SMOKE: cancel.cancel() called, is_cancelled=true

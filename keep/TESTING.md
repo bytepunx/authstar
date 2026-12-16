@@ -80,7 +80,7 @@ entitlement-publishing dependencies.
 - Run with `npm run test:live` (not part of `npm test`/`test:e2e`/`test:integration`, though
   `npm run test:all`'s unfiltered `vitest run` does pick it up). Requires
   `STRIPE_LIVE_TEST_SECRET_KEY` (a real `sk_test_`/`rk_test_` key from a free Stripe account,
-  https://dashboard.stripe.com/test/apikeys — test mode needs no business verification or bank
+  <https://dashboard.stripe.com/test/apikeys> — test mode needs no business verification or bank
   details) to be exported before running. Every spec file is wrapped in
   `describe.skipIf(!process.env.STRIPE_LIVE_TEST_SECRET_KEY, ...)`, so the suite skips cleanly
   (not a failure) when the var is unset — safe to leave wired into a CI job with no Stripe
@@ -108,7 +108,7 @@ entitlement-publishing dependencies.
   (best-effort — Stripe Prices can't be hard-deleted once created, only deactivated).
 - **`getSubscription` (via a real `checkout.session.completed` event)** creates a genuinely
   `active` Subscription entirely through the API — Stripe's documented `pm_card_visa` test
-  PaymentMethod token (https://docs.stripe.com/testing#cards) attaches and charges
+  PaymentMethod token (<https://docs.stripe.com/testing#cards>) attaches and charges
   successfully with no Checkout/Elements UI involved — then proves `getSubscription`'s real
   field mapping (`stripe-client.ts:114-128`) against Stripe's actual response shape, including
   the specific gotcha its own code comment flags: `current_period_end` lives on each
@@ -618,10 +618,12 @@ actor pilot slice did.
    **A second, more serious bug sits directly underneath this one, and it's not keep's to fix:**
    `consequent`'s own `search.js` (the wrapper every `consequent.find()` call actually goes
    through, regardless of which adapter is configured) never awaits the adapter's `find()`:
+
    ```js
    const ids = search.find(criteria);
    if (ids.length) { ... } else { return Promise.resolve([]); }
    ```
+
    This is silently correct against consequent's own default in-memory adapter, whose `find()`
    really is synchronous. `consequent-postgres`'s adapter is `async` (confirmed against its own
    declared and implemented signature) — so `ids` is an unawaited `Promise`, `ids.length` is

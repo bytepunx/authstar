@@ -482,7 +482,7 @@ different implementation entirely unaffected by it.
 > `consequent@^2.0.1`/`consequent-postgres@^2.0.4` (resolving to those exact versions in
 > `node_modules`) — both patches ahead of the `2.0.0`/`2.0.3` versions this bug was originally
 > found against. `spec/integration/herald.integration.spec.ts`'s own header comment already
-> documents this ("*** FIXED upstream -- history kept here for context ***") and all six of its
+> documents this (`*** FIXED upstream -- history kept here for context ***`) and all six of its
 > tests are plain `it`, not `it.fails` — this file's own prose below just hadn't been updated to
 > match when this pass started (see the correction under `spec/integration/*` above). Left the
 > original write-up intact below as historical record of what was found and how, but treat the
@@ -666,7 +666,7 @@ The **actual** cause: `communication`'s composite actor id (previously the raw
 `${tenant}:${idempotencyKey}` string) routinely exceeds `consequent-postgres`'s
 `character(42)` id column — the exact same platform-level constraint tower's own
 TESTING.md already documents hitting for contact ids and invite tokens. tower's real
-invite-sent publish uses `idempotencyKey: \`invite:${token}:sent\`` (52 characters on its
+invite-sent publish uses `` idempotencyKey: `invite:${token}:sent` `` (52 characters on its
 own, `token` already 40 hex chars) — `${tenant}:${idempotencyKey}` for a real tenant
 routinely lands at 50-60+ characters. `communication.create`'s underlying Postgres INSERT
 failed with "value too long for type character(42)" identically on every single
