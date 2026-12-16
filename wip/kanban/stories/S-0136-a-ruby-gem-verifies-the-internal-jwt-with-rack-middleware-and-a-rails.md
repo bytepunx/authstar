@@ -7,7 +7,7 @@ status: backlog
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:05:09Z
-updated: 2026-12-16T06:13:04Z
+updated: 2026-12-16T06:13:20Z
 transitions: []
 tags: [clients, ruby]
 topics: [jwt, documentation, release, ruby]
@@ -25,10 +25,10 @@ cost_of_delay:
   at: 2026-12-16T06:11:47Z
 forecast:
   duration: 1h45m
-  delivery: 2026-12-17T00:37:00Z
-  basis: "Its own forecast of 1h45m; 24th in the pull order with an in-progress limit of 2, behind S-0107, S-0115, S-0109, S-0111, S-0112, S-0118, S-0119, S-0121, S-0127, S-0122, S-0124, S-0125, S-0110, S-0114, S-0120, S-0123, S-0126, S-0128, S-0129, S-0130, S-0131, S-0132, S-0133, S-0134 and S-0135."
+  delivery: 2026-12-17T00:26:00Z
+  basis: "Its own forecast of 1h45m; 24th in the pull order with an in-progress limit of 2, behind S-0107, S-0115, S-0127, S-0109, S-0111, S-0112, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0110, S-0114, S-0120, S-0123, S-0126, S-0128, S-0129, S-0130, S-0131, S-0132, S-0133, S-0134 and S-0135."
   by: flai
-  at: 2026-12-16T06:13:04Z
+  at: 2026-12-16T06:13:20Z
 ---
 # S-0136 A Ruby gem verifies the internal JWT, with Rack middleware and a Rails integration, and publishes to RubyGems
 
