@@ -2,12 +2,12 @@
 id: I-0085
 title: Keep's Stripe key validation swallows Stripe's error and logs nothing, so a 400 at golden-path step 4c cannot say whether Stripe refused the key or the call failed
 class: defect
-status: open
+status: closed
 count: 2
 cost: 13m
 first_reported: 2026-12-07T23:26:58Z
 last_reported: 2026-12-08T21:20:31Z
-updated: 2026-12-08T21:20:31Z
+updated: 2026-12-16T03:04:06Z
 ---
 
 # I-0085 Keep's Stripe key validation swallows Stripe's error and logs nothing, so a 400 at golden-path step 4c cannot say whether Stripe refused the key or the call failed
@@ -28,3 +28,4 @@ S-0096's first kluster checks run at 054f6bf failed golden-path step 4c: web's b
 ## Remediation
 
 Story S-0105 remediates this issue, created from it at 2026-12-08T00:01:32Z.
+Closed 2026-12-16T03:04:06Z: Fixed by S-0105. keep's validateApiKey now answers valid, rejected (Stripe's authentication error, HTTP 401), or failed (any other error: timeout, connection, TLS, rate limit, 5xx), carrying Stripe's error type, code, and statusCode. PATCH /tenants/{tenantSlug}/stripe-config logs a non-valid check at warn as 'stripe secret key check did not pass' with tenantSlug, outcome, stripeErrorType, stripeErrorCode, and stripeStatusCode, never the key; it answers 400 for a refused key and 502 for a failed call, storing nothing. web's billing settings form says keep could not reach Stripe for a keep 5xx instead of saying the key was rejected. docs/operators/index.md documents both answers and the warn line.

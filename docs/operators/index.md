@@ -1,6 +1,6 @@
 ---
 title: Operators guide
-updated: 2026-12-03
+updated: 2026-12-16
 status: draft
 ---
 
@@ -62,6 +62,28 @@ Content-Type: application/json
 ```
 
 `GET /tenants/{tenantSlug}/stripe-config` returns `configured` and the value in effect, `3` for a tenant that never set it, and 404 for a tenant that has set neither its Stripe keys nor the threshold. A value of `0` or a fraction is refused with 400.
+
+#### Setting the Stripe keys
+
+A `PATCH` that carries `secretKey` and `webhookSecret` checks the secret key with one cheap Stripe call before keep stores either. Keep answers one of three ways, and stores nothing unless the check passes:
+
+| Stripe's answer to the check | Keep answers | Body | Web's billing settings form shows |
+|------------------------------|--------------|------|-----------------------------------|
+| Accepted the key | 200 | `configured` and `paymentFailureAttempts` | the saved settings |
+| Refused the key: an authentication error, HTTP 401 | 400 | `{"error":"stripe secret key failed validation"}` | `keep rejected this key -- check it against the tenant's actual Stripe account and try again` |
+| No answer, or any other error: timeout, connection or TLS failure, rate limit, 5xx | 502 | `{"error":"could not reach stripe to check the secret key; nothing was stored, try again"}` | `keep could not reach Stripe to check this key -- nothing was saved, try again in a moment` |
+
+For a 400 or a 502, keep logs one warn line with the message `stripe secret key check did not pass`. Its fields say which it was and what Stripe said; the key is never logged:
+
+| Field | Value |
+|-------|-------|
+| `tenantSlug` | the tenant |
+| `outcome` | `rejected` for the 400, `failed` for the 502 |
+| `stripeErrorType` | the Stripe SDK's error class, such as `StripeAuthenticationError` or `StripeConnectionError` |
+| `stripeErrorCode` | Stripe's error `code`, when it gave one |
+| `stripeStatusCode` | Stripe's HTTP status, absent when Stripe never answered |
+
+A 502 means the key was not checked: retry it once Stripe is reachable from keep's pod. A 400 means Stripe refused the key: check it against the tenant's Stripe account.
 
 ### Report records with the retired tenant scope
 
