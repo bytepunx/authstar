@@ -2,9 +2,9 @@
 id: D-0072
 title: "With both kluster agent namespaces held by other stories, a story's deploy waits without bound, since review frees none: close a fix on its dry-run test and leave the live report to the review deploy and the acceptance teardown"
 kind: decision
-sources: [S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228, S-0037, T-0204, S-0032, S-0048, S-0043, S-0063, T-0269, S-0106, T-0457, S-0113]
+sources: [S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228, S-0037, T-0204, S-0032, S-0048, S-0043, S-0063, T-0269, S-0106, T-0457, S-0113, S-0115]
 topics: [kluster, integration, testing, workflow]
-paths: [scripts/kluster-teardown.sh, scripts/kluster-teardown.test.sh, integration/README.md, integration/scripts/scenario-golden-path.sh]
+paths: [scripts/kluster-teardown.sh, scripts/kluster-teardown.test.sh, scripts/kluster-deploy.sh, scripts/kluster-deploy.test.sh, integration/README.md, integration/scripts/scenario-golden-path.sh]
 date: 2026-11-27
 status: active
 absorbed_by: ""
@@ -38,4 +38,6 @@ S-0106 did the same for I-0084, after its T-0457 had planned the live run. Its n
 
 S-0113 did the same for I-0093, and adds a warning on teardown. Its T-0460 measured the cause locally because "kluster_deploy refused a namespace (S-0099 and S-0100 hold both)". Its narrative then records: "Tore down s-0113 to get a fresh first run past I-0092. An in-progress story cannot redeploy while S-0099 and S-0100 hold both agent namespaces, so the slot was lost; the review's deploy makes a fresh namespace." So a story in progress that has a namespace keeps it until review while other stories hold both agent namespaces: tearing it down gives it up, and the story's next deploy is refused. The operator approved its live criterion on the runs it had (TH-0215, D-0173) and accepted S-0113 on 2026-12-09.
 
-Source: S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228, S-0037, T-0204, S-0032, S-0048, S-0043, S-0063, T-0269, S-0106, T-0457, S-0113.
+S-0115 went to review without a pre-review deploy by choice, not because `kluster_deploy` refused it. Its narrative records: "No kluster deploy before review: the change only adds reads before the deploy's first cluster step, and the fake-kubectl test reproduces the half-made kluster without a cluster. The review deploy checks the passing path live (D-0072)." Its fix was proven by `scripts/kluster-deploy.test.sh`, which runs the deploy against fake `kubectl` and `helm`. Its narrative's Current state then records the kluster deploy and the namespace checks passed on s-0115 at 6a8651b, and the operator accepted S-0115 on 2026-12-16. So a deploy-script change that only adds reads before the deploy's first cluster step, with a test that reproduces the fault without a cluster, may also leave the live check to the review deploy.
+
+Source: S-0028, T-0167, I-0024, S-0031, S-0010, TH-0043, S-0052, T-0228, S-0037, T-0204, S-0032, S-0048, S-0043, S-0063, T-0269, S-0106, T-0457, S-0113, S-0115 (`wip/archive/agents/S-0115.md` § Decisions).

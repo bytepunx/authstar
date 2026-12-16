@@ -3,12 +3,15 @@ id: S-0132
 type: story
 nature: feature
 title: A Go module verifies the internal JWT, with net/http, Gin, and Echo middleware, and is released as a Go module tag
-status: backlog
+status: ready
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T05:59:53Z
-updated: 2026-12-16T07:50:39Z
-transitions: []
+updated: 2026-12-16T08:15:05Z
+transitions:
+  - to: ready
+    at: 2026-12-16T08:15:05Z
+    by: bytepunx
 tags: [clients, go]
 topics: [jwt, documentation, release, go]
 touches: [clients/go, clients/go/go.mod, clients/go/go.sum, clients/go/doc.go, clients/go/claims.go, clients/go/errors.go, clients/go/verify.go, clients/go/keys.go, clients/go/verify_test.go, clients/go/conformance_test.go, clients/go/jwks.go, clients/go/tenant.go, clients/go/jwks_test.go, clients/go/tenant_test.go, clients/go/authstarhttp/middleware.go, clients/go/authstarhttp/middleware_test.go, clients/go/authstargin/middleware.go, clients/go/authstargin/middleware_test.go, clients/go/authstarecho/middleware.go, clients/go/authstarecho/middleware_test.go, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-go.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]

@@ -3,12 +3,15 @@ id: S-0130
 type: story
 nature: feature
 title: Express, Hono, Koa, and NestJS packages verify the internal JWT as the Fastify plugin does, and publish to npm
-status: backlog
+status: ready
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T05:58:12Z
-updated: 2026-12-16T07:50:39Z
-transitions: []
+updated: 2026-12-16T08:14:54Z
+transitions:
+  - to: ready
+    at: 2026-12-16T08:14:54Z
+    by: bytepunx
 tags: [clients, typescript]
 topics: [jwt, documentation, release]
 touches: [clients/typescript/express, clients/typescript/hono, clients/typescript/koa, clients/typescript/nestjs, clients/typescript/express/package.json, clients/typescript/express/tsconfig.json, clients/typescript/express/tsconfig.test.json, clients/typescript/express/tsup.config.ts, clients/typescript/express/src/index.ts, clients/typescript/express/src/middleware.ts, clients/typescript/express/src/middleware.test.ts, clients/typescript/hono/package.json, clients/typescript/hono/tsconfig.json, clients/typescript/hono/tsconfig.test.json, clients/typescript/hono/tsup.config.ts, clients/typescript/hono/src/index.ts, clients/typescript/hono/src/middleware.ts, clients/typescript/hono/src/middleware.test.ts, clients/typescript/koa/package.json, clients/typescript/koa/tsconfig.json, clients/typescript/koa/tsconfig.test.json, clients/typescript/koa/tsup.config.ts, clients/typescript/koa/src/index.ts, clients/typescript/koa/src/middleware.ts, clients/typescript/koa/src/middleware.test.ts, clients/typescript/nestjs/package.json, clients/typescript/nestjs/tsconfig.json, clients/typescript/nestjs/tsconfig.test.json, clients/typescript/nestjs/tsup.config.ts, clients/typescript/nestjs/src/index.ts, clients/typescript/nestjs/src/guard.ts, clients/typescript/nestjs/src/decorators.ts, clients/typescript/nestjs/src/guard.test.ts, clients/typescript/package.json, clients/typescript/package-lock.json, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-express.yml", ".github/workflows/publish-hono.yml", ".github/workflows/publish-koa.yml", ".github/workflows/publish-nestjs.yml", docs/operators/index.md, system-flow.yaml, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]

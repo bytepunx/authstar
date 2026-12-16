@@ -3,14 +3,20 @@ id: S-0109
 type: story
 nature: remediation
 title: haberdasher 2.0.0's hash queue never settles a caller's promise when its task rejects, so a failed consequent command hangs its caller with nothing logged
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-08T05:38:50Z
-updated: 2026-12-16T07:50:39Z
+updated: 2026-12-16T07:52:03Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:20Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-16T07:50:46Z
+    by: agent-S-0109
+blocked:
+  - from: 2026-12-16T07:52:03Z
+    reason: awaiting the operator on TH-0264
 tags: [keep, tower, herald]
 topics: [node, dependencies]
 touches: [keep/package.json, keep/package-lock.json, keep/spec/behavior/haberdasher-queue.spec.ts, keep/src/lib/bounded-handle.ts, tower/package.json, tower/package-lock.json, tower/spec/behavior/haberdasher-queue.spec.ts, herald/package.json, herald/package-lock.json, herald/spec/behavior/haberdasher-queue.spec.ts, design/tech/tech-stack.md, design/issues/I-0059-haberdasher-2-0-0-s-hash-queue-never-settles-a-caller-s-promise-when-its-task.md]
@@ -20,9 +26,19 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 80
+  priced_by: harness
+  turns:
+    - day: 2026-12-16
+      work: 13
+  models:
+    - model: claude-opus-5-5
+      input: 32
+      output: 5862
+      cache_read: 1076125
+      cache_write: 85272
+      cost: 1.0148
   strategic:
     - kind: planner
       seconds: 14
@@ -35,15 +51,15 @@ usage:
           cache_write: 16358
           cost: 0.5399
     - kind: orchestrator
-      seconds: 19
+      seconds: 42
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 10
-          output: 57
-          cache_read: 409371
-          cache_write: 49122
-          cost: 0.4899
+          input: 18
+          output: 121
+          cache_read: 597846
+          cache_write: 100655
+          cost: 0.7473
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 23m

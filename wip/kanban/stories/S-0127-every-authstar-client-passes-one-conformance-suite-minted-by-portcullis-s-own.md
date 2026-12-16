@@ -3,11 +3,11 @@ id: S-0127
 type: story
 nature: feature
 title: Every authstar client passes one conformance suite, minted by portcullis's own signing code, and a new language's tier runs in a pinned Docker image
-status: review
+status: in-progress
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T05:57:03Z
-updated: 2026-12-16T07:16:34Z
+updated: 2026-12-16T07:58:30Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:22Z
@@ -18,9 +18,12 @@ transitions:
   - to: review
     at: 2026-12-16T07:16:34Z
     by: agent-S-0127
+  - to: in-progress
+    at: 2026-12-16T07:58:03Z
+    by: flai
 tags: [clients, rust, typescript, testing]
 topics: [jwt, documentation, testing]
-touches: [clients/conformance, clients/conformance/README.md, clients/conformance/jwks.json, clients/conformance/vectors.json, clients/rust/examples/conformance.rs, clients/rust/src/verify.rs, clients/rust/src/lib.rs, clients/rust/tests/conformance.rs, clients/typescript/core/src/verify.ts, clients/typescript/core/src/errors.ts, clients/typescript/core/src/conformance.test.ts, clients/typescript/fastify/src/plugin.ts, scripts/run-in-image.sh, scripts/run-in-image.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, clients/README.md, ".github/workflows/ci.yml", clients/typescript/fastify/src/plugin.test.ts, design/issues/I-0110-bytepunx-authstar-core-s-jwkskeyprovider-accepts-an-http-jwks-url-which-the.md, design/issues/summary.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md]
+touches: [clients/conformance, clients/conformance/README.md, clients/conformance/jwks.json, clients/conformance/vectors.json, clients/rust/examples/conformance.rs, clients/rust/src/verify.rs, clients/rust/src/lib.rs, clients/rust/tests/conformance.rs, clients/typescript/core/src/verify.ts, clients/typescript/core/src/errors.ts, clients/typescript/core/src/conformance.test.ts, clients/typescript/fastify/src/plugin.ts, scripts/run-in-image.sh, scripts/run-in-image.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, clients/README.md, ".github/workflows/ci.yml", clients/typescript/fastify/src/plugin.test.ts, design/issues/I-0110-bytepunx-authstar-core-s-jwkskeyprovider-accepts-an-http-jwks-url-which-the.md, design/issues/summary.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -49,15 +52,15 @@ usage:
       cost: 8.1427
   strategic:
     - kind: orchestrator
-      seconds: 42
+      seconds: 58
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 16
-          output: 111
-          cache_read: 588071
-          cache_write: 87797
-          cost: 0.7247
+          input: 24
+          output: 175
+          cache_read: 777033
+          cache_write: 139692
+          cost: 0.983
 cost_of_delay:
   value: 44.82
   by: planner-E-0008
@@ -134,3 +137,4 @@ Figures:
 
 - Forecast: `flai forecast` gave 50m, the median 114 s per unit of size over 12 done large feature stories, times size 26. Raised to 1h30m. The generator builds portcullis's middleware, with `signet-client`, `tonic`, and `spiffe`, which S-0054 found slow cold and raised its own forecast for; and the story works in three toolchains, Rust, TypeScript, and shell with Docker. The delivery is flai's play-out with the 40 minutes added.
 - Cost of delay: 44.82 USD a week, `flai cod`'s share of E-0008's 500 USD a week penalty, by this story's 1h30m of the epic's open forecast. Kept: the epic's input is for the suite as a whole, and nothing the operator gave sets one story's worth apart.
+- 2026-12-16T07:58:03Z: moved to in-progress: flai serve's checks of S-0127 against its kluster namespace ended failed, at the check golden-path, at commit 918c7baa4478

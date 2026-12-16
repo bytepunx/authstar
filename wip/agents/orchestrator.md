@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 414.3478
-accrued_seconds: 25650
-tasks_completed: 1306
-last_run: 2026-12-16T07:17:53Z
+accrued_cost: 415.6783
+accrued_seconds: 25828
+tasks_completed: 1312
+last_run: 2026-12-16T08:00:03Z
 ---
 
 # Orchestrator activity
@@ -9153,6 +9153,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 21
 - Cost: 0.1437 USD, estimated
+
+### 2026-12-16T07:51:30Z
+
+- Summary: release-due on S-0115's acceptance: did not evaluate or publish, because orchestration.permissions.publish is off; the 8 accepted unreleased stories (467.5 USD/week, policy judgement) are the operator's to release
+- Items: S-0115
+- Seconds: 14
+- Cost: 0.1948 USD, estimated
+
+### 2026-12-16T07:52:39Z
+
+- Summary: I didn't evaluate or publish a release for the release-due on S-0115: `orchestration.permissions.publish` is off in `system-flow.yaml`, so releasing is yours.
+- Items: none
+- Seconds: 69
+- Cost: 0.2080 USD, estimated
+
+### 2026-12-16T07:53:34Z
+
+- Summary: TH-0264 (S-0109 waits on TH-0204: publish haberdasher 2.0.1 or patch 2.0.0) left to the operator: answer_threads is off in system-flow.yaml, and the thread is marked for the operator alone (npm publishing needs the operator's credentials). No reply, no move.
+- Items: S-0109
+- Seconds: 23
+- Cost: 0.2574 USD, estimated
+
+### 2026-12-16T07:54:07Z
+
+- Summary: S-0109 is stuck until you answer TH-0204 or TH-0264. I didn't reply to either thread.
+- Items: none
+- Seconds: 33
+- Cost: 0.2082 USD, estimated
+
+### 2026-12-16T07:59:40Z
+
+- Summary: TH-0265 (S-0127 kluster checks failed on I-0092, outside the story): left to the operator, since answer_threads is not set in orchestration.permissions (off). S-0127's agent is tearing down s-0127 and redeploying fresh at 5f3f5d77; flai serve resolves the thread once checks pass. No action taken.
+- Items: S-0127
+- Seconds: 16
+- Cost: 0.2583 USD, estimated
+
+### 2026-12-16T08:00:03Z
+
+- Summary: I didn't act on TH-0265. Replying to threads needs the `answer_threads` permission, and it is off: `system-flow.yaml` doesn't set it.
+- Items: none
+- Seconds: 23
+- Cost: 0.2038 USD, estimated
 
 ## Refusals
 

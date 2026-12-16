@@ -3,12 +3,15 @@ id: S-0131
 type: story
 nature: feature
 title: authstar-client gains a per-tenant key source and an actix-web feature, and publishes to crates.io
-status: backlog
+status: ready
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T05:59:08Z
-updated: 2026-12-16T07:50:39Z
-transitions: []
+updated: 2026-12-16T08:15:02Z
+transitions:
+  - to: ready
+    at: 2026-12-16T08:15:02Z
+    by: bytepunx
 tags: [clients, rust]
 topics: [jwt, documentation, release]
 touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/verify.rs, clients/rust/src/tenant.rs, clients/rust/tests/per_tenant.rs, clients/rust/src/actix.rs, clients/rust/tests/actix_layer.rs, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-rust.yml", ".github/workflows/ci.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md]
