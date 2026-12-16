@@ -3,11 +3,14 @@ id: S-0112
 type: story
 nature: improvement
 title: With two kluster agent namespaces held by other stories, a story cannot deploy before review
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-09T01:07:18Z
-updated: 2026-12-16T05:57:47Z
-transitions: []
+updated: 2026-12-16T06:12:26Z
+transitions:
+  - to: ready
+    at: 2026-12-16T06:12:21Z
+    by: orchestrator
 tags: []
 topics: [kluster, workflow]
 touches: [design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, design/issues/summary.md]
@@ -51,10 +54,10 @@ cost_of_delay:
   at: 2026-12-10T20:40:09Z
 forecast:
   duration: 20m
-  delivery: 2026-12-16T13:15:00Z
-  basis: "Its own forecast of 20m; 11th in the pull order with an in-progress limit of 2, behind S-0105, S-0107, S-0115, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0109, S-0110 and S-0111."
+  delivery: 2026-12-16T10:28:00Z
+  basis: "Its own forecast of 20m; 3rd in the pull order with an in-progress limit of 2, behind S-0107, S-0115, S-0109 and S-0111."
   by: flai
-  at: 2026-12-16T05:57:47Z
+  at: 2026-12-16T06:12:26Z
 finalized:
   by: bytepunx
   at: 2026-12-10T21:51:31Z

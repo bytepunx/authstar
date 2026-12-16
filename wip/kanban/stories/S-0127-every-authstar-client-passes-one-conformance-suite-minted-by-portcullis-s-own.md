@@ -3,21 +3,36 @@ id: S-0127
 type: story
 nature: feature
 title: Every authstar client passes one conformance suite, minted by portcullis's own signing code, and a new language's tier runs in a pinned Docker image
-status: backlog
+status: ready
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T05:57:03Z
-updated: 2026-12-16T05:57:44Z
-transitions: []
+updated: 2026-12-16T06:12:26Z
+transitions:
+  - to: ready
+    at: 2026-12-16T06:12:22Z
+    by: orchestrator
 tags: [clients, rust, typescript, testing]
 topics: [jwt, documentation, testing]
-touches: [clients/conformance, clients/conformance/README.md, clients/conformance/jwks.json, clients/conformance/vectors.json, clients/rust/examples/conformance.rs, clients/rust/Cargo.toml, clients/rust/src/verify.rs, clients/rust/src/lib.rs, clients/rust/tests/conformance.rs, clients/typescript/core/src/verify.ts, clients/typescript/core/src/errors.ts, clients/typescript/core/src/conformance.test.ts, clients/typescript/fastify/src/plugin.ts, scripts/run-in-image.sh, scripts/run-in-image.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, clients/README.md, ".github/workflows/ci.yml"]
+touches: [clients/conformance, clients/conformance/README.md, clients/conformance/jwks.json, clients/conformance/vectors.json, clients/rust/examples/conformance.rs, clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/verify.rs, clients/rust/src/lib.rs, clients/rust/tests/conformance.rs, clients/typescript/core/src/verify.ts, clients/typescript/core/src/errors.ts, clients/typescript/core/src/index.ts, clients/typescript/core/src/conformance.test.ts, clients/typescript/fastify/src/plugin.ts, scripts/run-in-image.sh, scripts/run-in-image.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, clients/README.md, ".github/workflows/ci.yml"]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
-draft: true
+cost_of_delay:
+  value: 44.82
+  by: planner-E-0008
+  at: 2026-12-16T06:08:59Z
+forecast:
+  duration: 1h30m
+  delivery: 2026-12-16T14:25:00Z
+  basis: "Its own forecast of 1h30m; 10th in the pull order with an in-progress limit of 2, behind S-0107, S-0115, S-0109, S-0111, S-0112, S-0118, S-0119, S-0121, S-0122, S-0124 and S-0125."
+  by: flai
+  at: 2026-12-16T06:12:26Z
+finalized:
+  by: orchestrator
+  at: 2026-12-16T06:12:02Z
 ---
 # S-0127 Every authstar client passes one conformance suite, minted by portcullis's own signing code, and a new language's tier runs in a pinned Docker image
 
@@ -49,6 +64,14 @@ Drafted by the planner for E-0008. Every new-language story of E-0008 builds on 
 
 ### Planning
 
+Tasks and layers:
+
+| Layer | Tasks | Why |
+|-------|-------|-----|
+| 1 | T-0516, T-0517 | The contract and vectors; the Docker runner. No path in common |
+| 2 | T-0518, T-0519 | The Rust crate and the TypeScript core pass the vectors T-0516 wrote; no path in common |
+| 3 | T-0520 | The adding-a-language section names T-0517's script; the tier paths run T-0518's and T-0519's tests; it writes `system-flow.yaml` after T-0517 |
+
 Touches, and where each came from (none was declared before this plan):
 
 | Touch | Source |
@@ -56,11 +79,20 @@ Touches, and where each came from (none was declared before this plan):
 | `clients/conformance` (folder) | design: a new directory. It is kept as a folder touch because the agent may split the vectors into more files than the tasks can name yet; no other open story touches below it |
 | `clients/conformance/README.md`, `jwks.json`, `vectors.json` | criteria 1 and 2 |
 | `clients/rust/examples/conformance.rs`, `clients/rust/Cargo.toml` | criterion 3: the generator lives beside the crate's existing dev-dependency on portcullis's middleware |
+| `clients/rust/Cargo.lock` | co-change (5%): the generator may need a dependency the lock records |
 | `clients/rust/src/verify.rs`, `src/lib.rs`, `tests/conformance.rs` | criterion 4: verifying at a given time, and the drift test |
 | `clients/typescript/core/src/verify.ts`, `errors.ts`, `conformance.test.ts` | criterion 4 |
+| `clients/typescript/core/src/index.ts` | co-change (4%): it exports the options type the time option joins |
 | `clients/typescript/fastify/src/plugin.ts` | layout: the plugin maps each reason to an answer, so a new reason needs its status there |
 | `scripts/run-in-image.sh`, `scripts/run-in-image.test.sh`, `scripts/test.sh`, `scripts/README.md` | criterion 5; `test.sh` runs the `scripts` tier's tests |
 | `system-flow.yaml` | criteria 5 and 6: tier paths |
 | `clients/README.md`, `.github/workflows/ci.yml` | criterion 6 |
 
-No `after`: this story reads no other open story's output.
+`flai touches suggest` also listed `integration/README.md` (18%), the core's `types.ts`, `identity.ts`, `key-providers.ts` and their tests, the kluster scripts, and convention files. This story changes none of them, so they are left out.
+
+No `after`: this story reads no other open story's output. Six stories of E-0008 name it in their `after`, so `flai check` may advise `wip.after-hub`; each of them reads its vectors and script.
+
+Figures:
+
+- Forecast: `flai forecast` gave 50m, the median 114 s per unit of size over 12 done large feature stories, times size 26. Raised to 1h30m. The generator builds portcullis's middleware, with `signet-client`, `tonic`, and `spiffe`, which S-0054 found slow cold and raised its own forecast for; and the story works in three toolchains, Rust, TypeScript, and shell with Docker. The delivery is flai's play-out with the 40 minutes added.
+- Cost of delay: 44.82 USD a week, `flai cod`'s share of E-0008's 500 USD a week penalty, by this story's 1h30m of the epic's open forecast. Kept: the epic's input is for the suite as a whole, and nothing the operator gave sets one story's worth apart.

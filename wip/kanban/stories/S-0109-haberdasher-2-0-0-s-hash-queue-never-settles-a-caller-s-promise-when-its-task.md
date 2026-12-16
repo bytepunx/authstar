@@ -3,11 +3,14 @@ id: S-0109
 type: story
 nature: remediation
 title: haberdasher 2.0.0's hash queue never settles a caller's promise when its task rejects, so a failed consequent command hangs its caller with nothing logged
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-08T05:38:50Z
-updated: 2026-12-16T05:57:47Z
-transitions: []
+updated: 2026-12-16T06:12:26Z
+transitions:
+  - to: ready
+    at: 2026-12-16T06:12:20Z
+    by: orchestrator
 tags: [keep, tower, herald]
 topics: [node, dependencies]
 touches: [keep/package.json, keep/package-lock.json, keep/spec/behavior/haberdasher-queue.spec.ts, keep/src/lib/bounded-handle.ts, tower/package.json, tower/package-lock.json, tower/spec/behavior/haberdasher-queue.spec.ts, herald/package.json, herald/package-lock.json, herald/spec/behavior/haberdasher-queue.spec.ts, design/tech/tech-stack.md, design/issues/I-0059-haberdasher-2-0-0-s-hash-queue-never-settles-a-caller-s-promise-when-its-task.md]
@@ -51,10 +54,10 @@ cost_of_delay:
   at: 2026-12-09T00:17:29Z
 forecast:
   duration: 1h
-  delivery: 2026-12-16T17:21:00Z
-  basis: "Its own forecast of 1h; 8th in the pull order with an in-progress limit of 2, behind S-0105, S-0107, S-0115, S-0118, S-0119, S-0121, S-0122, S-0124 and S-0125."
+  delivery: 2026-12-16T14:36:00Z
+  basis: "Its own forecast of 1h; 1st in the pull order with an in-progress limit of 2, behind S-0107 and S-0115."
   by: flai
-  at: 2026-12-16T05:57:47Z
+  at: 2026-12-16T06:12:26Z
 finalized:
   by: bytepunx
   at: 2026-12-09T05:17:52Z

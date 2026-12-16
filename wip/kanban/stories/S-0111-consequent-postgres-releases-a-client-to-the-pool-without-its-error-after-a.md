@@ -3,11 +3,14 @@ id: S-0111
 type: story
 nature: remediation
 title: consequent-postgres releases a client to the pool without its error after a failed query, so the pool can hand out a connection Postgres already dropped
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-08T06:18:18Z
-updated: 2026-12-16T05:57:47Z
-transitions: []
+updated: 2026-12-16T06:12:26Z
+transitions:
+  - to: ready
+    at: 2026-12-16T06:12:21Z
+    by: orchestrator
 tags: [keep, tower, herald]
 topics: [keep, tower, herald, postgres, node, dependencies]
 touches: [keep/package.json, keep/package-lock.json, tower/package.json, tower/package-lock.json, herald/package.json, herald/package-lock.json, keep/spec/integration/boot-warm-pg-loss.integration.spec.ts, keep/TESTING.md, design/tech/tech-stack.md, design/issues/I-0089-consequent-postgres-releases-a-client-to-the-pool-without-its-error-after-a.md, design/issues/summary.md]
@@ -51,10 +54,10 @@ cost_of_delay:
   at: 2026-12-09T00:18:03Z
 forecast:
   duration: 1h
-  delivery: 2026-12-16T18:21:00Z
-  basis: "Its own forecast of 1h; 10th in the pull order with an in-progress limit of 2, behind S-0105, S-0107, S-0115, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0109 and S-0110."
+  delivery: 2026-12-16T15:18:00Z
+  basis: "Its own forecast of 1h; 2nd in the pull order with an in-progress limit of 2, behind S-0107, S-0115 and S-0109."
   by: flai
-  at: 2026-12-16T05:57:47Z
+  at: 2026-12-16T06:12:26Z
 finalized:
   by: bytepunx
   at: 2026-12-09T05:17:59Z

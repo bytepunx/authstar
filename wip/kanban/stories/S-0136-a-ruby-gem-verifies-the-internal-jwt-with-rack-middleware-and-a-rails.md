@@ -1,0 +1,92 @@
+---
+id: S-0136
+type: story
+nature: feature
+title: A Ruby gem verifies the internal JWT, with Rack middleware and a Rails integration, and publishes to RubyGems
+status: backlog
+parent: E-0008
+owner: bytepunx
+created: 2026-12-16T06:05:09Z
+updated: 2026-12-16T06:12:26Z
+transitions: []
+tags: [clients, ruby]
+topics: [jwt, documentation, release, ruby]
+touches: [clients/ruby, clients/ruby/authstar-client.gemspec, clients/ruby/Gemfile, clients/ruby/Gemfile.lock, clients/ruby/Rakefile, clients/ruby/lib/authstar/client.rb, clients/ruby/lib/authstar/client/version.rb, clients/ruby/lib/authstar/client/claims.rb, clients/ruby/lib/authstar/client/errors.rb, clients/ruby/lib/authstar/client/verifier.rb, clients/ruby/lib/authstar/client/static_keys.rb, clients/ruby/lib/authstar/client/jwks_keys.rb, clients/ruby/lib/authstar/client/per_tenant_keys.rb, clients/ruby/lib/authstar/client/rack.rb, clients/ruby/lib/authstar/client/rails.rb, clients/ruby/test/test_helper.rb, clients/ruby/test/verifier_test.rb, clients/ruby/test/conformance_test.rb, clients/ruby/test/jwks_keys_test.rb, clients/ruby/test/per_tenant_keys_test.rb, clients/ruby/test/rack_test.rb, clients/ruby/test/rails_test.rb, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-ruby.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
+after: [S-0127]
+agent:
+  harness: claude-code
+  model: claude-opus-5-5
+  config:
+    effort: high
+draft: true
+cost_of_delay:
+  value: 52.29
+  by: planner-E-0008
+  at: 2026-12-16T06:11:47Z
+forecast:
+  duration: 1h45m
+  delivery: 2026-12-17T00:33:00Z
+  basis: "Its own forecast of 1h45m; 24th in the pull order with an in-progress limit of 2, behind S-0107, S-0115, S-0109, S-0111, S-0112, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0127, S-0110, S-0114, S-0120, S-0123, S-0126, S-0128, S-0129, S-0130, S-0131, S-0132, S-0133, S-0134 and S-0135."
+  by: flai
+  at: 2026-12-16T06:12:26Z
+---
+# S-0136 A Ruby gem verifies the internal JWT, with Rack middleware and a Rails integration, and publishes to RubyGems
+
+## Goal
+
+A Ruby application behind portcullis verifies the internal JWT with a gem from this repository instead of hand-rolling it. `clients/` has no Ruby directory yet. The gem lives at `clients/ruby`, named `authstar-client` and required as `authstar/client`, with module `Authstar::Client`: one gem whose Rails integration loads only under Rails, as `clients/README.md` says for a language whose registry cannot link local sources.
+
+It keeps the contract in `clients/conformance/README.md` and passes every vector there. Rack middleware covers every Rack application, Rails, Sinatra, Hanami, and Roda among them; Rails, the most used, gets an integration of its own.
+
+## Acceptance criteria
+
+- [ ] The gem verifies an internal JWT as the contract says, returns frozen claims with `enrichment_status` as a value, `roles` and `permissions` apart, and an `email` helper, raises an error carrying the contract's reason code, and passes every vector in `clients/conformance` at the vector's time
+- [ ] It offers the contract's three key sources, a fixed JWKS URL, the per-tenant source with a resolver the caller gives, and static keys, each thread-safe for threaded servers such as Puma
+- [ ] Its Rack middleware puts the claims in the Rack env and answers as the contract says; its Rails integration configures that middleware from Rails configuration and gives controllers the claims and `require_authstar_role` and `require_authstar_permission` filters; each is tested for a valid, a degraded, an expired, a wrong-tenant, and a missing token, and a WebSocket upgrade request
+- [ ] `clients/ruby` is a sub-project in `system-flow.yaml` with a test tier that runs its tests and lint through `scripts/run-in-image.sh` in a pinned Ruby image, and CI runs them on the gem's declared minimum Ruby and the latest
+- [ ] It is a release-please component with a publish workflow that publishes to RubyGems through Trusted Publishing on its tag; registering the trusted publisher on RubyGems.org is listed in `docs/operators/index.md` as the operator's step
+- [ ] `clients/README.md` and `docs/developers/index.md` show a Rack and a Rails upstream verifying the token, `design/tech/tech-stack.md` records each dependency, and `design/system/overview.md`'s `clients` row names Ruby
+
+## Tasks
+- T-0564 The authstar-client gem verifies an internal JWT against static keys, returns frozen claims, and passes every conformance vector
+- T-0565 The authstar-client gem fetches a JWKS over HTTPS with cache, refetch, and cooldown, and resolves each tenant's JWKS from its domain
+- T-0566 clients/ruby is a sub-project with a test tier in a pinned Ruby image, and CI runs it on its minimum and the latest Ruby
+- T-0567 Authstar::Client::Rack verifies the Bearer token in Rack middleware and puts the claims in the Rack env
+- T-0568 The gem's Rails integration configures the Rack middleware from Rails config and gives controllers the claims and role and permission filters
+- T-0569 The authstar-client gem is a release-please component that a workflow publishes to RubyGems through Trusted Publishing on its tag
+- T-0570 clients/README.md and the developers guide show a Rack and a Rails upstream verifying the token, and tech-stack.md records the gem's dependencies
+
+## Notes
+
+Drafted by the planner for E-0008. The gem name is the planner's recommendation on the plan's thread. The host has no Ruby: the tier runs it in Docker, as S-0127's `scripts/run-in-image.sh` allows.
+
+### Planning
+
+Tasks and layers:
+
+| Layer | Tasks | Why |
+|-------|-------|-----|
+| 1 | T-0564 | The gem, its claims, errors with their HTTP status, and verification against static keys |
+| 2 | T-0565, T-0566, T-0567 | Key sources, the tier, and the Rack middleware all build on T-0564; no path in common |
+| 3 | T-0568 | Rails; after T-0565, whose key sources it builds from config, and T-0567, whose middleware it inserts and which changes the gemspec before it |
+| 4 | T-0569, T-0570 | Release and docs, once the gem is whole; no path in common |
+
+Touches, and where each came from (none was declared before this plan):
+
+| Touch | Source |
+|-------|--------|
+| `clients/ruby` (folder) | layout: a new directory. Kept as a folder touch because the agent may add files there, such as a lint config or fixtures, that no task can name yet; no other open story touches below it |
+| `clients/ruby/*.gemspec`, `Gemfile`, `Gemfile.lock`, `Rakefile`, `lib/` and `test/` files | design: `clients/README.md` § Core; criteria 1 to 3 |
+| `system-flow.yaml`, `scripts/test.sh`, `.github/workflows/ci.yml`, `docs/contributors/index.md` | layout: how S-0054 added the Rust crate's tier; criterion 4 |
+| `scripts/README.md` | co-change (20%): it describes what `scripts/test.sh` runs |
+| `clients/release-please-config.json`, `clients/.release-please-manifest.json`, `.github/workflows/publish-ruby.yml`, `docs/operators/index.md` | criterion 5 |
+| `clients/README.md`, `docs/developers/index.md`, `design/tech/tech-stack.md`, `design/system/overview.md` | criterion 6 |
+
+`flai touches suggest` also listed `integration/README.md`, `chart/README.md`, `portcullis/TESTING.md`, and the TypeScript packages' files. This story changes none of them.
+
+`after`: S-0127. This story reads S-0127's contract (`clients/conformance/README.md`), its vectors (`clients/conformance/vectors.json` and `jwks.json`), and `scripts/run-in-image.sh`, which its tier runs.
+
+Figures:
+
+- Forecast: `flai forecast` gave 1h17m, the median 114 s per unit of size over 12 done large feature stories, times size 40. Raised to 1h45m. Ruby exists only in Docker here, and the Rails integration needs a minimal Rails application in the tests. The delivery is flai's play-out with the 28 minutes added.
+- Cost of delay: 52.29 USD a week, `flai cod`'s share of E-0008's 500 USD a week penalty by this story's forecast. Kept, for the reason S-0127 gives.
