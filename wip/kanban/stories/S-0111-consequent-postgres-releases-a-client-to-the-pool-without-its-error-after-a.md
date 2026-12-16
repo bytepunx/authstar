@@ -6,7 +6,7 @@ title: consequent-postgres releases a client to the pool without its error after
 status: ready
 owner: bytepunx
 created: 2026-12-08T06:18:18Z
-updated: 2026-12-16T07:50:39Z
+updated: 2026-12-16T08:40:59Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:21Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-09T00:18:03Z
 forecast:
   duration: 1h
-  delivery: 2026-12-16T15:20:00Z
-  basis: "Its own forecast of 1h; 2nd in the pull order with an in-progress limit of 2, behind S-0107 and S-0109."
+  delivery: 2026-12-16T16:10:00Z
+  basis: "Its own forecast of 1h; 1st in the pull order with an in-progress limit of 2, behind S-0107 and S-0109."
   by: flai
-  at: 2026-12-16T07:50:39Z
+  at: 2026-12-16T08:40:59Z
 finalized:
   by: bytepunx
   at: 2026-12-09T05:17:59Z
