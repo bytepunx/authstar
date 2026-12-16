@@ -1,0 +1,24 @@
+{
+  "keys": [
+    {
+      "alg": "ES256",
+      "crv": "P-256",
+      "kid": "MgHLJuFnPz4bi87UKaLmQg",
+      "kty": "EC",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEpyLre4oFEl8g0vxRG0OlYLQ22A/X\nzB4VFv4rEp31unm3kKCtagGwqAnhaAIhPoVxlk58LkxhMp0jL+hIu2V2Hw==\n-----END PUBLIC KEY-----\n",
+      "use": "sig",
+      "x": "pyLre4oFEl8g0vxRG0OlYLQ22A_XzB4VFv4rEp31unk",
+      "y": "t5CgrWoBsKgJ4WgCIT6FcZZOfC5MYTKdIy_oSLtldh8"
+    },
+    {
+      "alg": "ES256",
+      "crv": "P-256",
+      "kid": "8zcA5OvZ8SvYmGJxDeNfzQ",
+      "kty": "EC",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEYfe0FtNFCUYUwGF9nJUFuN7ZVfb/\n2A95bSqs7RP1zioAz1O6c+VE/mRO3ft9b6cvNWJuSMlbw3/oXGqF2UEb5A==\n-----END PUBLIC KEY-----\n",
+      "use": "sig",
+      "x": "Yfe0FtNFCUYUwGF9nJUFuN7ZVfb_2A95bSqs7RP1zio",
+      "y": "AM9TunPlRP5kTt37fW-nLzVibkjJW8N_6FxqhdlBG-Q"
+    }
+  ]
+}

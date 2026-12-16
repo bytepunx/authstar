@@ -1,0 +1,263 @@
+{
+  "description": "Conformance vectors for the internal JWT. Each client verifies every token at its `at` for its `tenant` against jwks.json, and returns `claims` or refuses with `reason`. See README.md.",
+  "generator": "clients/rust/examples/conformance.rs",
+  "vectors": [
+    {
+      "at": 1767225600,
+      "claims": {
+        "accountId": "acct-1",
+        "apiKeyId": null,
+        "enrichmentStatus": "ok",
+        "exp": 1767225650,
+        "iat": 1767225590,
+        "identityHash": "3f2b9c1e7a",
+        "idp": "dex",
+        "isNewAccount": null,
+        "organizationMemberships": [],
+        "permissions": [
+          "tenant:manage"
+        ],
+        "roles": [
+          "member"
+        ],
+        "sub": "admin@example.com",
+        "tenant": "acme",
+        "usage": null
+      },
+      "description": "An enriched token under the current key verifies and returns its claims.",
+      "name": "valid",
+      "tenant": "acme",
+      "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImtpZCI6Ik1nSExKdUZuUHo0Ymk4N1VLYUxtUWciLCJ0ZW5hbnQiOiJhY21lIn0.eyJzdWIiOiJhZG1pbkBleGFtcGxlLmNvbSIsImlkcCI6ImRleCIsImlkZW50aXR5SGFzaCI6IjNmMmI5YzFlN2EiLCJlbnJpY2htZW50U3RhdHVzIjoib2siLCJhY2NvdW50SWQiOiJhY2N0LTEiLCJyb2xlcyI6WyJtZW1iZXIiXSwicGVybWlzc2lvbnMiOlsidGVuYW50Om1hbmFnZSJdLCJpYXQiOjE3NjcyMjU1OTAsImV4cCI6MTc2NzIyNTY1MH0.FJiQU4vLjWv_LKTmhrFmFjr0_pfyCUL7mF2LbytG2Hl820U5WfoQ-Ck-2Osh1Cf3-EQ_cuqcz8F_J9_U3Q24mQ"
+    },
+    {
+      "at": 1767225600,
+      "claims": {
+        "accountId": "acct-1",
+        "apiKeyId": null,
+        "enrichmentStatus": "ok",
+        "exp": 1767225650,
+        "iat": 1767225590,
+        "identityHash": "3f2b9c1e7a",
+        "idp": "dex",
+        "isNewAccount": null,
+        "organizationMemberships": [],
+        "permissions": [
+          "tenant:manage"
+        ],
+        "roles": [
+          "member"
+        ],
+        "sub": "admin@example.com",
+        "tenant": "acme",
+        "usage": null
+      },
+      "description": "A token under the previous key generation, still published, verifies: the key is chosen by kid.",
+      "name": "valid-previous-key",
+      "tenant": "acme",
+      "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImtpZCI6Ijh6Y0E1T3ZaOFN2WW1HSnhEZU5melEiLCJ0ZW5hbnQiOiJhY21lIn0.eyJzdWIiOiJhZG1pbkBleGFtcGxlLmNvbSIsImlkcCI6ImRleCIsImlkZW50aXR5SGFzaCI6IjNmMmI5YzFlN2EiLCJlbnJpY2htZW50U3RhdHVzIjoib2siLCJhY2NvdW50SWQiOiJhY2N0LTEiLCJyb2xlcyI6WyJtZW1iZXIiXSwicGVybWlzc2lvbnMiOlsidGVuYW50Om1hbmFnZSJdLCJpYXQiOjE3NjcyMjU1OTAsImV4cCI6MTc2NzIyNTY1MH0.PkPgoBI3miqEcgq3fMehiNICMau0UMpHgcuJq7TDHA84d8QTo-8cx1kd6IGzErXCCYeQeotOflzzujR-Qjjghg"
+    },
+    {
+      "at": 1767225600,
+      "claims": {
+        "accountId": null,
+        "apiKeyId": null,
+        "enrichmentStatus": "degraded",
+        "exp": 1767225650,
+        "iat": 1767225590,
+        "identityHash": "3f2b9c1e7a",
+        "idp": "dex",
+        "isNewAccount": null,
+        "organizationMemberships": [],
+        "permissions": [],
+        "roles": [],
+        "sub": "admin@example.com",
+        "tenant": "acme",
+        "usage": null
+      },
+      "description": "A degraded token verifies and returns its claims, with no account, roles, permissions, or memberships: never an error.",
+      "name": "degraded",
+      "tenant": "acme",
+      "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImtpZCI6Ik1nSExKdUZuUHo0Ymk4N1VLYUxtUWciLCJ0ZW5hbnQiOiJhY21lIn0.eyJzdWIiOiJhZG1pbkBleGFtcGxlLmNvbSIsImlkcCI6ImRleCIsImlkZW50aXR5SGFzaCI6IjNmMmI5YzFlN2EiLCJlbnJpY2htZW50U3RhdHVzIjoiZGVncmFkZWQiLCJpYXQiOjE3NjcyMjU1OTAsImV4cCI6MTc2NzIyNTY1MH0.8s_k9smqZEVMbsEOBvGTT6uIhZO5RY0zgReyA_IzUNxyYgqw3MRjHmBDGqc1jy0yqpiTZkMrAEOPRcavu2Pfkw"
+    },
+    {
+      "at": 1767225600,
+      "claims": {
+        "accountId": "acct-1",
+        "apiKeyId": "key-7f3a",
+        "enrichmentStatus": "ok",
+        "exp": 1767225650,
+        "iat": 1767225590,
+        "identityHash": "key-7f3a",
+        "idp": "api-key",
+        "isNewAccount": null,
+        "organizationMemberships": [],
+        "permissions": [],
+        "roles": [
+          "reader"
+        ],
+        "sub": "admin@example.com",
+        "tenant": "acme",
+        "usage": null
+      },
+      "description": "A token minted from an API key verifies and returns its apiKeyId.",
+      "name": "api-key",
+      "tenant": "acme",
+      "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImtpZCI6Ik1nSExKdUZuUHo0Ymk4N1VLYUxtUWciLCJ0ZW5hbnQiOiJhY21lIn0.eyJzdWIiOiJhZG1pbkBleGFtcGxlLmNvbSIsImlkcCI6ImFwaS1rZXkiLCJpZGVudGl0eUhhc2giOiJrZXktN2YzYSIsImVucmljaG1lbnRTdGF0dXMiOiJvayIsImFjY291bnRJZCI6ImFjY3QtMSIsInJvbGVzIjpbInJlYWRlciJdLCJhcGlLZXlJZCI6ImtleS03ZjNhIiwiaWF0IjoxNzY3MjI1NTkwLCJleHAiOjE3NjcyMjU2NTB9.r4eEziXa-PhBlBr6H91Tq470FVauG1K0GAIlKIXEnGYCyC0Zb9-HpuCX8jVgBIQyJ4tnInfBrkpCcq5N2mip0A"
+    },
+    {
+      "at": 1767225600,
+      "claims": {
+        "accountId": "acct-1",
+        "apiKeyId": null,
+        "enrichmentStatus": "ok",
+        "exp": 1767225650,
+        "iat": 1767225590,
+        "identityHash": "3f2b9c1e7a",
+        "idp": "dex",
+        "isNewAccount": true,
+        "organizationMemberships": [
+          {
+            "organizationId": "org-1",
+            "roles": [
+              "manager",
+              "member"
+            ]
+          },
+          {
+            "organizationId": "org-2",
+            "roles": [
+              "member"
+            ]
+          }
+        ],
+        "permissions": [
+          "tenant:manage",
+          "billing:manage"
+        ],
+        "roles": [
+          "member",
+          "beta"
+        ],
+        "sub": "admin@example.com",
+        "tenant": "acme",
+        "usage": {
+          "seats": {
+            "limit": 5,
+            "used": 3
+          }
+        }
+      },
+      "description": "A token with every claim portcullis sets, organization memberships, usage, and isNewAccount among them, returns each as signed.",
+      "name": "organization-memberships",
+      "tenant": "acme",
+      "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImtpZCI6Ik1nSExKdUZuUHo0Ymk4N1VLYUxtUWciLCJ0ZW5hbnQiOiJhY21lIn0.eyJzdWIiOiJhZG1pbkBleGFtcGxlLmNvbSIsImlkcCI6ImRleCIsImlkZW50aXR5SGFzaCI6IjNmMmI5YzFlN2EiLCJlbnJpY2htZW50U3RhdHVzIjoib2siLCJhY2NvdW50SWQiOiJhY2N0LTEiLCJvcmdhbml6YXRpb25NZW1iZXJzaGlwcyI6W3sib3JnYW5pemF0aW9uSWQiOiJvcmctMSIsInJvbGVzIjpbIm1hbmFnZXIiLCJtZW1iZXIiXX0seyJvcmdhbml6YXRpb25JZCI6Im9yZy0yIiwicm9sZXMiOlsibWVtYmVyIl19XSwicm9sZXMiOlsibWVtYmVyIiwiYmV0YSJdLCJwZXJtaXNzaW9ucyI6WyJ0ZW5hbnQ6bWFuYWdlIiwiYmlsbGluZzptYW5hZ2UiXSwidXNhZ2UiOnsic2VhdHMiOnsibGltaXQiOjUsInVzZWQiOjN9fSwiaXNOZXdBY2NvdW50Ijp0cnVlLCJpYXQiOjE3NjcyMjU1OTAsImV4cCI6MTc2NzIyNTY1MH0.sl4sfQKB1kbTYA1m9Oh2XazeCMjjb2BcnYuzOI2EIl4mhjCEuM1F5OFnP8I6csd9__LZGIvCTAwqxOVRNnRoFQ"
+    },
+    {
+      "at": 1767225600,
+      "claims": {
+        "accountId": "acct-1",
+        "apiKeyId": null,
+        "enrichmentStatus": "ok",
+        "exp": 1767225597,
+        "iat": 1767225537,
+        "identityHash": "3f2b9c1e7a",
+        "idp": "dex",
+        "isNewAccount": null,
+        "organizationMemberships": [],
+        "permissions": [
+          "tenant:manage"
+        ],
+        "roles": [
+          "member"
+        ],
+        "sub": "admin@example.com",
+        "tenant": "acme",
+        "usage": null
+      },
+      "description": "A token 3 seconds past its exp, inside the 5-second leeway, verifies.",
+      "name": "inside-leeway",
+      "tenant": "acme",
+      "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImtpZCI6Ik1nSExKdUZuUHo0Ymk4N1VLYUxtUWciLCJ0ZW5hbnQiOiJhY21lIn0.eyJzdWIiOiJhZG1pbkBleGFtcGxlLmNvbSIsImlkcCI6ImRleCIsImlkZW50aXR5SGFzaCI6IjNmMmI5YzFlN2EiLCJlbnJpY2htZW50U3RhdHVzIjoib2siLCJhY2NvdW50SWQiOiJhY2N0LTEiLCJyb2xlcyI6WyJtZW1iZXIiXSwicGVybWlzc2lvbnMiOlsidGVuYW50Om1hbmFnZSJdLCJpYXQiOjE3NjcyMjU1MzcsImV4cCI6MTc2NzIyNTU5N30.NKuLuc7QinWqKxZT80ZBEnkt-RkC062O-4WXRE22h4k-QPuF0e9qt72-nbF1VOHZo9azIsn6Q7-XyuRl63Lzyw"
+    },
+    {
+      "at": 1767225600,
+      "description": "A token an hour past its exp is refused as expired.",
+      "name": "expired",
+      "reason": "expired",
+      "tenant": "acme",
+      "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImtpZCI6Ik1nSExKdUZuUHo0Ymk4N1VLYUxtUWciLCJ0ZW5hbnQiOiJhY21lIn0.eyJzdWIiOiJhZG1pbkBleGFtcGxlLmNvbSIsImlkcCI6ImRleCIsImlkZW50aXR5SGFzaCI6IjNmMmI5YzFlN2EiLCJlbnJpY2htZW50U3RhdHVzIjoib2siLCJhY2NvdW50SWQiOiJhY2N0LTEiLCJyb2xlcyI6WyJtZW1iZXIiXSwicGVybWlzc2lvbnMiOlsidGVuYW50Om1hbmFnZSJdLCJpYXQiOjE3NjcyMjE5NDAsImV4cCI6MTc2NzIyMjAwMH0.smzVpIR5GsTYEeNvg5QZxC5JBQQXvRjUPa91vm933VwwL_Y6rwRzL3ArtNg9H_p7TI9uzDJGYx_GdDonCimvzA"
+    },
+    {
+      "at": 1767225600,
+      "description": "A token portcullis minted for tenant globex is refused by a client that expects acme.",
+      "name": "wrong-tenant",
+      "reason": "wrong-tenant",
+      "tenant": "acme",
+      "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImtpZCI6Ik1nSExKdUZuUHo0Ymk4N1VLYUxtUWciLCJ0ZW5hbnQiOiJnbG9iZXgifQ.eyJzdWIiOiJhZG1pbkBleGFtcGxlLmNvbSIsImlkcCI6ImRleCIsImlkZW50aXR5SGFzaCI6IjNmMmI5YzFlN2EiLCJlbnJpY2htZW50U3RhdHVzIjoib2siLCJhY2NvdW50SWQiOiJhY2N0LTEiLCJyb2xlcyI6WyJtZW1iZXIiXSwicGVybWlzc2lvbnMiOlsidGVuYW50Om1hbmFnZSJdLCJpYXQiOjE3NjcyMjU1OTAsImV4cCI6MTc2NzIyNTY1MH0.MnueWPzzfIB7aQkBhOC844jzVMLs719bl4K1Cvr2ixpAM6ImsLMBjPNAw5-ia0rwg4z83PiVIcwG3EpoMkAC3Q"
+    },
+    {
+      "at": 1767225600,
+      "description": "A token under a key the JWKS does not hold is refused as unknown-kid.",
+      "name": "unknown-kid",
+      "reason": "unknown-kid",
+      "tenant": "acme",
+      "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImtpZCI6Ink0ZzZrZnpqZy02NDFGakNHOV9yM0EiLCJ0ZW5hbnQiOiJhY21lIn0.eyJzdWIiOiJhZG1pbkBleGFtcGxlLmNvbSIsImlkcCI6ImRleCIsImlkZW50aXR5SGFzaCI6IjNmMmI5YzFlN2EiLCJlbnJpY2htZW50U3RhdHVzIjoib2siLCJhY2NvdW50SWQiOiJhY2N0LTEiLCJyb2xlcyI6WyJtZW1iZXIiXSwicGVybWlzc2lvbnMiOlsidGVuYW50Om1hbmFnZSJdLCJpYXQiOjE3NjcyMjU1OTAsImV4cCI6MTc2NzIyNTY1MH0.1XLZlskbi7flG7pz8XCjfMiY3rsEDinvLe1v8UDvqGGUT-SWYFSV6tkScoO9XbfQoY9NuM1I1OdUrKn3-JQuQg"
+    },
+    {
+      "at": 1767225600,
+      "description": "A token naming the current key's kid but signed by another key is refused as signature-invalid.",
+      "name": "forged-signature",
+      "reason": "signature-invalid",
+      "tenant": "acme",
+      "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImtpZCI6Ik1nSExKdUZuUHo0Ymk4N1VLYUxtUWciLCJ0ZW5hbnQiOiJhY21lIn0.eyJzdWIiOiJhZG1pbkBleGFtcGxlLmNvbSIsImlkcCI6ImRleCIsImlkZW50aXR5SGFzaCI6IjNmMmI5YzFlN2EiLCJlbnJpY2htZW50U3RhdHVzIjoib2siLCJhY2NvdW50SWQiOiJhY2N0LTEiLCJyb2xlcyI6WyJtZW1iZXIiXSwicGVybWlzc2lvbnMiOlsidGVuYW50Om1hbmFnZSJdLCJpYXQiOjE3NjcyMjU1OTAsImV4cCI6MTc2NzIyNTY1MH0.bD-iGHn6rjFK1S3WzwvQNp65Y_-HHHdY8Upm8r9DzK4rH9m85vCoexoggDdk89nC4B_0UrmSq89v6cjOVU5z6w"
+    },
+    {
+      "at": 1767225600,
+      "description": "A token signed HS256 with the public key's PEM as the secret is refused as wrong-algorithm.",
+      "name": "wrong-algorithm-hs256",
+      "reason": "wrong-algorithm",
+      "tenant": "acme",
+      "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6Ik1nSExKdUZuUHo0Ymk4N1VLYUxtUWciLCJ0ZW5hbnQiOiJhY21lIiwidHlwIjoiSldUIn0.eyJhY2NvdW50SWQiOiJhY2N0LTEiLCJlbnJpY2htZW50U3RhdHVzIjoib2siLCJleHAiOjE3NjcyMjU2NTAsImlhdCI6MTc2NzIyNTU5MCwiaWRlbnRpdHlIYXNoIjoiM2YyYjljMWU3YSIsImlkcCI6ImRleCIsInBlcm1pc3Npb25zIjpbInRlbmFudDptYW5hZ2UiXSwicm9sZXMiOlsibWVtYmVyIl0sInN1YiI6ImFkbWluQGV4YW1wbGUuY29tIn0.Yi1aCJ-cxB3VZBd8zfIZK_E7T6r4VC1XTTsusLdocdU"
+    },
+    {
+      "at": 1767225600,
+      "description": "An unsigned token, alg none, is refused as wrong-algorithm.",
+      "name": "wrong-algorithm-none",
+      "reason": "wrong-algorithm",
+      "tenant": "acme",
+      "token": "eyJhbGciOiJub25lIiwia2lkIjoiTWdITEp1Rm5QejRiaTg3VUthTG1RZyIsInRlbmFudCI6ImFjbWUiLCJ0eXAiOiJKV1QifQ.eyJhY2NvdW50SWQiOiJhY2N0LTEiLCJlbnJpY2htZW50U3RhdHVzIjoib2siLCJleHAiOjE3NjcyMjU2NTAsImlhdCI6MTc2NzIyNTU5MCwiaWRlbnRpdHlIYXNoIjoiM2YyYjljMWU3YSIsImlkcCI6ImRleCIsInBlcm1pc3Npb25zIjpbInRlbmFudDptYW5hZ2UiXSwicm9sZXMiOlsibWVtYmVyIl0sInN1YiI6ImFkbWluQGV4YW1wbGUuY29tIn0."
+    },
+    {
+      "at": 1767225600,
+      "description": "A token whose protected header has no tenant, otherwise valid, is refused as missing-claim.",
+      "name": "missing-tenant",
+      "reason": "missing-claim",
+      "tenant": "acme",
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6Ik1nSExKdUZuUHo0Ymk4N1VLYUxtUWciLCJ0eXAiOiJKV1QifQ.eyJhY2NvdW50SWQiOiJhY2N0LTEiLCJlbnJpY2htZW50U3RhdHVzIjoib2siLCJleHAiOjE3NjcyMjU2NTAsImlhdCI6MTc2NzIyNTU5MCwiaWRlbnRpdHlIYXNoIjoiM2YyYjljMWU3YSIsImlkcCI6ImRleCIsInBlcm1pc3Npb25zIjpbInRlbmFudDptYW5hZ2UiXSwicm9sZXMiOlsibWVtYmVyIl0sInN1YiI6ImFkbWluQGV4YW1wbGUuY29tIn0.W7EDVunhTZwX8IWvWMlgHjh7vqwG4eXkFjAYFMnIHFyVmLng4hPopC8nzXebQVDRmqO-Gy8qaz4OEfip2YxDIQ"
+    },
+    {
+      "at": 1767225600,
+      "description": "A token with no sub, otherwise valid, is refused as missing-claim.",
+      "name": "missing-sub",
+      "reason": "missing-claim",
+      "tenant": "acme",
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6Ik1nSExKdUZuUHo0Ymk4N1VLYUxtUWciLCJ0ZW5hbnQiOiJhY21lIiwidHlwIjoiSldUIn0.eyJhY2NvdW50SWQiOiJhY2N0LTEiLCJlbnJpY2htZW50U3RhdHVzIjoib2siLCJleHAiOjE3NjcyMjU2NTAsImlhdCI6MTc2NzIyNTU5MCwiaWRlbnRpdHlIYXNoIjoiM2YyYjljMWU3YSIsImlkcCI6ImRleCIsInBlcm1pc3Npb25zIjpbInRlbmFudDptYW5hZ2UiXSwicm9sZXMiOlsibWVtYmVyIl19.43uEjcmTZqehrfIiAMSImA1kKg6MZeKoAWCWcp4aO8uxulu5fnokp2rOMlUrVeGxf1KC8ZVp1Uys4ulXcFAtsQ"
+    },
+    {
+      "at": 1767225600,
+      "description": "A token of two segments is refused as malformed.",
+      "name": "malformed-segments",
+      "reason": "malformed",
+      "tenant": "acme",
+      "token": "eyJhbGciOiJFUzI1NiJ9.e30"
+    },
+    {
+      "at": 1767225600,
+      "description": "A token whose header is not base64url JSON is refused as malformed.",
+      "name": "malformed-header",
+      "reason": "malformed",
+      "tenant": "acme",
+      "token": "!!.e30.c2ln"
+    }
+  ]
+}
