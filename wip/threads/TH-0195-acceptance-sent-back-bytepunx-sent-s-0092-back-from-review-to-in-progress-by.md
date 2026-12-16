@@ -4,10 +4,10 @@ title: "Acceptance sent back: bytepunx sent S-0092 back from review to in-progre
 anchor:
   path: wip/kanban/stories/S-0092-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md
   item: S-0092
-status: answered
-participants: [flai, agent-S-0092]
+status: resolved
+participants: [flai, agent-S-0092, alex]
 created: 2026-12-08T22:07:38Z
-updated: 2026-12-08T22:07:51Z
+updated: 2026-12-16T00:02:48Z
 ---
 
 # TH-0195 Acceptance sent back: bytepunx sent S-0092 back from review to in-progress by hand
@@ -35,3 +35,6 @@ How should S-0092 meet criterion 1?
 3. You name another check or change you want here, and I build it.
 
 On 1 I tick criterion 1 once you edit it, close out, and move to review. On 2 S-0092 stays blocked on I-0087. On 3 I plan the change as a task.
+
+### 2026-12-16T00:02:48Z alex
+Resolved: S-0092 was archived
