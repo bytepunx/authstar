@@ -3,11 +3,11 @@ id: I-0092
 title: After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
 class: defect
 status: open
-count: 9
+count: 10
 cost: 23m
 first_reported: 2026-12-08T23:37:38Z
-last_reported: 2026-12-16T05:13:05Z
-updated: 2026-12-16T05:13:05Z
+last_reported: 2026-12-16T07:58:30Z
+updated: 2026-12-16T07:58:30Z
 ---
 
 # I-0092 After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
@@ -51,6 +51,10 @@ S-0102: the agent's deploy and golden path passed on s-0102 at b5fb712; after a 
 ### 2026-12-16T05:13:05Z
 Story: S-0105.
 S-0105: after a teardown, the fresh deploy at 2168b5c ran the golden path as its own checks step (35/0). Its agent took the namespace for unrun and redeployed in place at bb918b3 after a sync. That deploy's checks were the namespace's second golden-path run and failed 24/3: "admin grants: made 0 grant(s)", then web billing 403, choose-plan 401, and chronicle analytics:read 403. A deploy job runs the checks itself, so any redeploy in place after a passing deploy is a second run.
+
+### 2026-12-16T07:58:30Z
+Story: S-0127.
+S-0127's review checks on s-0127 at 918c7baa failed the golden path 24/3: 'admin grants: made 0 grant(s)', then web's billing settings 403, choosing the plan 401, and chronicle's auth-funnel 403 for missing analytics:read (TH-0265). S-0127 changes only client libraries, a script, docs, and CI, none of which the namespace runs. Remedy per D-0159: tear the namespace down and deploy fresh.
 
 ## Remediation
 
