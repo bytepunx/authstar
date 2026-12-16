@@ -1,6 +1,6 @@
 ---
 title: Tech Stack Reference
-updated: 2026-12-09
+updated: 2026-12-16
 status: active
 topics: [all]
 ---
@@ -139,6 +139,35 @@ What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this 
   `.cargo/config.toml`, which an agent cannot write or remove (I-0063, S-0094).
   `resolver = "3"` in `Cargo.toml` would need neither, but Rust 1.78 cannot parse it. CI's
   `rust-client` job checks the library on 1.78 with `--locked`.
+
+## authstar TypeScript clients (npm workspace)
+
+`clients/typescript`: one npm workspace, `core` beside one package per framework. Each
+framework package bundles core's compiled output with `tsup` and depends at runtime on `jose`
+alone; its framework is a peer dependency. Versions are those `clients/typescript/package-lock.json`
+resolved.
+
+- **Framework packages** (S-0130): each names its framework as a peer, over the majors in use,
+  and tests on each of them. Where two majors are tested, the newer is installed by its name and
+  the older under an npm alias, since one workspace cannot install a package twice by one name.
+  - `@bytepunx/authstar-express`: peer `express` `^4.17.0 || ^5.0.0`. Tested on `express` 5.3.0
+    and `express4` (`npm:express`) 4.22.3, typed by `@types/express` 5.0.6, which both majors'
+    request types build on.
+  - `@bytepunx/authstar-hono`: peer `hono` `^4.0.0 || ^5.0.0`. Tested on `hono` 5.0.3 and `hono4`
+    (`npm:hono`) 4.13.27, on Node through `@hono/node-server` 2.1.13, a dev dependency only. Hono
+    ships its own types. Alternative considered: `app.request()` with no server, rejected because
+    it does not run a WebSocket upgrade through Node's HTTP server.
+  - `@bytepunx/authstar-koa`: peer `koa` `^2.13.0 || ^3.0.0`. Tested on `koa` 3.3.0 and `koa2`
+    (`npm:koa`) 2.16.4, typed by `@types/koa` 3.0.6.
+  - `@bytepunx/authstar-nestjs`: peers `@nestjs/common` and `@nestjs/core` `^11.0.0 || ^12.0.0`.
+    Tested on 12.7.1 of `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express`, and
+    `@nestjs/platform-fastify`, with `reflect-metadata` 0.2.2 and `rxjs` 7.8.2, which Nest needs.
+    Nest 11 cannot be installed beside 12, since its packages require `@nestjs/common` by name;
+    the built package was checked once by hand on 11.2.14. The guard names its options' injection
+    token with `@Inject`, because esbuild, under `tsup`, emits no decorator metadata.
+- **Hoisted fastify**: `@nestjs/platform-fastify` pins `fastify` 5.12.8, so the workspace's
+  hoisted `fastify`, the Fastify package's test dependency, moved from 5.11.3 to 5.12.8, inside
+  its `^5.6.1`.
 
 ## tower, keep, herald (Node — event-sourced services)
 

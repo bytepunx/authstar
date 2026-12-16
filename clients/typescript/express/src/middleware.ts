@@ -28,7 +28,7 @@ export interface AuthstarExpressOptions {
    * Resolves which tenant's verification key(s) to use for a request. A service at one
    * tenant's host returns the same `jwksKeyProvider`/`staticKeyProvider` result every
    * time; a service shared by every tenant returns the same
-   * `perTenantJwksKeyProvider(baseDomain)` instance, which picks the tenant from the
+   * `perTenantJwksKeyProvider(resolveDomain)` instance, which picks the tenant from the
    * token's own header (ADR 0089).
    */
   getKeyForRequest: (request: Request) => JWTVerifyGetKey | Promise<JWTVerifyGetKey>

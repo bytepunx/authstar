@@ -83,6 +83,10 @@ helper rather than making every consumer rediscover that fact.
 typescript/
   core/      @bytepunx/authstar-core    -- JWT parsing/verification, framework-agnostic
   fastify/   @bytepunx/authstar-fastify -- Fastify plugin, bundles core's source in
+  express/   @bytepunx/authstar-express -- Express 4 and 5 middleware, bundles core's source in
+  hono/      @bytepunx/authstar-hono    -- Hono 4 and 5 middleware, bundles core's source in
+  koa/       @bytepunx/authstar-koa     -- Koa 2 and 3 middleware, bundles core's source in
+  nestjs/    @bytepunx/authstar-nestjs  -- NestJS 11 and 12 guard and claims decorator, bundles core's source in
 rust/        authstar-client            -- one crate: verification, JWKS fetch, axum layer as a feature
 conformance/ the contract and the vectors every client passes
 ```
@@ -98,7 +102,8 @@ separately-published, separately-versioned package dependency — the goal is av
 version-skew between core and N framework wrappers. The concrete mechanism is
 ecosystem-appropriate, not identical across languages:
 
-- **TypeScript**: an npm workspace (`core` and `fastify` as sibling packages); each
+- **TypeScript**: an npm workspace (`core` beside `fastify`, `express`, `hono`, `koa`, and
+  `nestjs` as sibling packages); each
   framework package's build (`tsup`) bundles core's compiled output directly into its
   own published `dist` — the published package has zero runtime dependency on a
   separately-published core. `core` is *also* published standalone, for non-HTTP
@@ -192,6 +197,135 @@ the clock by default. A token whose `alg` is not ES256 is `wrong-algorithm`. The
 plugin takes `expectedTenantForRequest(request)` for the first, and answers each 401 with
 `WWW-Authenticate: Bearer`. `core/src/conformance.test.ts` passes every vector in
 [`conformance/`](conformance/).
+
+### Framework packages
+
+Each framework package verifies the `Authorization: Bearer` token on every request and
+answers as [the middleware's answers](conformance/README.md#the-middlewares-answers) say:
+
+- 401 with `WWW-Authenticate: Bearer` and `{ "error": "unauthorized", "reason": "<reason>" }`
+  when the token is missing or refused.
+- 503, with no challenge, when the keys cannot be read (`key-resolution-failed`).
+- A degraded token reaches the handler with its claims.
+- A WebSocket upgrade request is verified as any other request.
+
+Each takes the same options: `getKeyForRequest(request)`, which returns the key provider;
+`expectedTenantForRequest(request)`, the tenant the request must carry; `required`, true by
+default, which when false lets a request without a valid token through with no claims set;
+and `clockToleranceSeconds`, 5 by default. Each re-exports core's key providers,
+`AuthstarJwtError`, and its types.
+
+| Package | Framework | Claims |
+|---------|-----------|--------|
+| `@bytepunx/authstar-fastify` | Fastify 5 | `request.authstar` |
+| `@bytepunx/authstar-express` | Express 4 and 5 | `req.authstar`, or `getAuthstarClaims(req)` |
+| `@bytepunx/authstar-hono` | Hono 4 and 5, on Node | `c.get('authstar')`, or `getAuthstarClaims(c)` |
+| `@bytepunx/authstar-koa` | Koa 2 and 3 | `ctx.state.authstar`, or `getAuthstarClaims(ctx)` |
+| `@bytepunx/authstar-nestjs` | NestJS 11 and 12, on its Express and Fastify platforms | `@AuthstarClaims()`, or `request.authstar` |
+
+The Express, Hono, and Koa packages are tested on both majors. The NestJS package is tested
+on Nest 12; its built package was checked once by hand on Nest 11.
+
+Import the key providers and `AuthstarJwtError` from the framework package, not from
+`@bytepunx/authstar-core`. Each framework package bundles its own copy of core, so the
+published core's classes are other classes. A custom key provider that throws the published
+core's `AuthstarJwtError('key-resolution-failed')` is not recognised: the request is answered
+401 `malformed`, not 503.
+
+Fastify:
+
+```ts
+import Fastify from 'fastify'
+import { authstarFastifyPlugin, jwksKeyProvider } from '@bytepunx/authstar-fastify'
+
+const getKey = jwksKeyProvider('https://acme.example.com/.well-known/jwks.json')
+const app = Fastify()
+await app.register(authstarFastifyPlugin, {
+  getKeyForRequest: () => getKey,
+  expectedTenantForRequest: () => 'acme',
+})
+app.get('/me', async (request) => request.authstar)
+```
+
+Express:
+
+```ts
+import express from 'express'
+import { authstarExpress, jwksKeyProvider } from '@bytepunx/authstar-express'
+
+const getKey = jwksKeyProvider('https://acme.example.com/.well-known/jwks.json')
+const app = express()
+app.use(authstarExpress({ getKeyForRequest: () => getKey, expectedTenantForRequest: () => 'acme' }))
+app.get('/me', (req, res) => {
+  res.json(req.authstar)
+})
+```
+
+Hono:
+
+```ts
+import { Hono } from 'hono'
+import { authstarHono, jwksKeyProvider, type AuthstarEnv } from '@bytepunx/authstar-hono'
+
+const getKey = jwksKeyProvider('https://acme.example.com/.well-known/jwks.json')
+const app = new Hono<AuthstarEnv>()
+app.use(authstarHono({ getKeyForRequest: () => getKey, expectedTenantForRequest: () => 'acme' }))
+app.get('/me', (c) => c.json(c.get('authstar')))
+```
+
+Koa:
+
+```ts
+import Koa from 'koa'
+import { authstarKoa, jwksKeyProvider, type AuthstarState } from '@bytepunx/authstar-koa'
+
+const getKey = jwksKeyProvider('https://acme.example.com/.well-known/jwks.json')
+const app = new Koa<AuthstarState>()
+app.use(authstarKoa({ getKeyForRequest: () => getKey, expectedTenantForRequest: () => 'acme' }))
+app.use((ctx) => {
+  ctx.body = ctx.state.authstar
+})
+```
+
+NestJS: `AuthstarModule.forRoot` is global and provides `AuthstarGuard`. Apply the guard to a
+controller or route with `@UseGuards(AuthstarGuard)`, or to every route with
+`{ provide: APP_GUARD, useExisting: AuthstarGuard }`. The guard covers HTTP routes and
+WebSocket upgrade requests that reach them; it does not cover Nest gateways, which run on
+Nest's WebSocket adapter.
+
+```ts
+import { Controller, Get, Module, UseGuards } from '@nestjs/common'
+import {
+  AuthstarClaims,
+  AuthstarGuard,
+  AuthstarModule,
+  jwksKeyProvider,
+  type InternalClaims,
+} from '@bytepunx/authstar-nestjs'
+
+const getKey = jwksKeyProvider('https://acme.example.com/.well-known/jwks.json')
+
+@Controller()
+@UseGuards(AuthstarGuard)
+class MeController {
+  @Get('me')
+  me(@AuthstarClaims() claims: InternalClaims) {
+    return claims
+  }
+}
+
+@Module({
+  imports: [AuthstarModule.forRoot({ getKeyForRequest: () => getKey, expectedTenantForRequest: () => 'acme' })],
+  controllers: [MeController],
+})
+export class AppModule {}
+```
+
+A service shared by every tenant passes the same `perTenantJwksKeyProvider(resolveDomain)`
+instance from `getKeyForRequest` instead: it picks the tenant from the token's own header
+(ADR 0089) and asks `resolveDomain` for that tenant's domain.
+
+### HTTPS
 
 `jwksKeyProvider` still accepts an `http://` URL, which the contract's "HTTPS only" rule
 forbids; refusing it would break a caller that uses one.

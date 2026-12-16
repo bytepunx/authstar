@@ -1,6 +1,6 @@
 ---
 title: Application developers guide
-updated: 2026-11-29
+updated: 2026-12-16
 status: draft
 ---
 
@@ -9,6 +9,22 @@ status: draft
 This guide is for developers of an application that a tenant puts behind portcullis, authstar's reverse proxy. Portcullis signs users in, resolves their roles, and forwards each request to your upstream with a short-lived internal JWT. Your upstream verifies that token and decides what the user may do.
 
 How to verify the internal JWT, which claims it carries, and which client library to use is in [`clients/README.md`](../../clients/README.md). This guide does not repeat it.
+
+## Node upstreams
+
+A Node upstream verifies the internal JWT with the package for its framework. Each needs Node 22 or later, verifies the `Authorization: Bearer` token on every request, a WebSocket handshake included, and lets a degraded token reach your handler.
+
+| Framework | Install | Wire it |
+|-----------|---------|---------|
+| Fastify 5 | `npm install @bytepunx/authstar-fastify` | `app.register(authstarFastifyPlugin, options)` |
+| Express 4 or 5 | `npm install @bytepunx/authstar-express` | `app.use(authstarExpress(options))` |
+| Hono 4 or 5 | `npm install @bytepunx/authstar-hono` | `app.use(authstarHono(options))` |
+| Koa 2 or 3 | `npm install @bytepunx/authstar-koa` | `app.use(authstarKoa(options))` |
+| NestJS 11 or 12 | `npm install @bytepunx/authstar-nestjs` | import `AuthstarModule.forRoot(options)`, then `@UseGuards(AuthstarGuard)` |
+
+Each package bundles the verification code it needs, so you install no other authstar package. Import the key providers, such as `jwksKeyProvider`, from the same package. The options, the claims each framework hands your handler, and an example for each are in [`clients/README.md` § Framework packages](../../clients/README.md#framework-packages).
+
+The Express, Hono, Koa, and NestJS packages reach npm with their first release from this repository; until then they are not installable.
 
 ## Rust upstreams
 

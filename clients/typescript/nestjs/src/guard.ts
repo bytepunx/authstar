@@ -37,7 +37,7 @@ export interface AuthstarNestOptions<TRequest = AuthstarRequest> {
    * Resolves which tenant's verification key(s) to use for a request: Express's request on
    * Nest's Express platform, Fastify's on its Fastify platform. A service at one tenant's
    * host returns the same `jwksKeyProvider`/`staticKeyProvider` result every time; a
-   * service shared by every tenant returns the same `perTenantJwksKeyProvider(baseDomain)`
+   * service shared by every tenant returns the same `perTenantJwksKeyProvider(resolveDomain)`
    * instance, which picks the tenant from the token's own header (ADR 0089).
    */
   getKeyForRequest: (request: TRequest) => JWTVerifyGetKey | Promise<JWTVerifyGetKey>
