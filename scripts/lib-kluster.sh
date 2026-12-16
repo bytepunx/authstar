@@ -252,6 +252,30 @@ kluster_need_pod() {
     || kluster_die "$3's pod $1/$2 could not be read on context ${FLAI_KLUSTER_CONTEXT:-}: ${_knp_err:-kubectl failed with no message}; bring the kluster up with its profile's shared services, or set the KLUSTER_* pod variables"
 }
 
+# kluster_need_shared_services fails when any shared service the chart needs
+# cannot be read: RabbitMQ's, Postgres's, and ClickHouse's pods, from the
+# KLUSTER_* namespace and pod variables, and signet's Deployment signet/signet.
+# It reads all four before it fails, and names each one missing, with its
+# namespace/object and kubectl's own error, in one message (S-0115).
+kluster_need_shared_services() {
+  _knss_missing=""
+  _knss_read RabbitMQ "$KLUSTER_RMQ_NAMESPACE" pod "$KLUSTER_RMQ_POD"
+  _knss_read Postgres "$KLUSTER_PG_NAMESPACE" pod "$KLUSTER_PG_POD"
+  _knss_read ClickHouse "$KLUSTER_CH_NAMESPACE" pod "$KLUSTER_CH_POD"
+  _knss_read signet signet deployment signet
+  [ -n "$_knss_missing" ] || return 0
+  kluster_die "the kluster on context ${FLAI_KLUSTER_CONTEXT:-} lacks shared services this needs:$_knss_missing
+bring the kluster up with its profile's shared services (RabbitMQ, Postgres, ClickHouse, and signet), or set the KLUSTER_* namespace and pod variables to where they run"
+}
+
+# _knss_read <service> <namespace> <kind> <name> adds a line naming the service
+# and kubectl's error to _knss_missing when the object cannot be read.
+_knss_read() {
+  _knss_err="$(kc -n "$2" get "$3" "$4" -o name 2>&1 >/dev/null)" && return 0
+  _knss_missing="$_knss_missing
+  $1: $3 $2/$4 could not be read: ${_knss_err:-kubectl failed with no message}"
+}
+
 # pg_exec runs SQL as postgres on database $1 in the shared Postgres pod.
 pg_exec() {
   kc -n "$KLUSTER_PG_NAMESPACE" exec "$KLUSTER_PG_POD" -- \
