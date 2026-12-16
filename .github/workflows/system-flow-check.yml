@@ -13,7 +13,8 @@ jobs:
       - name: Lint markdown
         uses: DavidAnson/markdownlint-cli2-action@v20
         with:
-          # The paths left out are in .markdownlint-cli2.yaml, which scripts/lint-md.sh reads too.
+          # The paths left out are in scripts/lint-md.markdownlint-cli2.yaml, which scripts/lint-md.sh reads too.
+          config: scripts/lint-md.markdownlint-cli2.yaml
           globs: "**/*.md"
       - name: Install flai
         run: go install github.com/bytepunx/system-flow/flai@latest

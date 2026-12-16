@@ -1,5 +1,6 @@
-# markdownlint-cli2 reads this file by itself, locally (scripts/lint-md.sh) and in CI
-# (.github/workflows/system-flow-check.yml), so both lint the same files.
+# The markdown lint's ignore list. scripts/lint-md.sh (--config) and CI (the action's config input)
+# both read it, so both lint the same files. It is not at the repository root because flai
+# would then lint wip/ with it in place of .markdownlint.yaml (T-0484).
 # Rules are in .markdownlint.yaml. Leave a path out here only when its markdown is
 # not written by hand in this repository, and say why beside it.
 gitignore: true # what git ignores is not the repository's markdown

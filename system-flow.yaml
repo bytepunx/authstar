@@ -94,7 +94,7 @@ kluster:
 tests:
   - name: markdown
     command: [scripts/lint-md.sh]
-    paths: ["**/*.md", ".markdownlint.yaml", ".markdownlint-cli2.yaml", scripts/lint-md.sh]
+    paths: ["**/*.md", ".markdownlint.yaml", scripts/lint-md.markdownlint-cli2.yaml, scripts/lint-md.sh]
     format: plain
   - name: scripts
     command: [scripts/test.sh, scripts]
