@@ -26,6 +26,11 @@ Story: S-0099.
 flai check found outside the story:
 `design/workflows/roles/assistant.md`: design/workflows/roles/assistant.md is missing: flai runs the assistant from the baseline it carries; run flai upgrade to add the file from the template
 
+### 2026-12-16T00:15:51Z
+Story: S-0117.
+flai check found outside the story:
+`design/workflows/roles/assistant.md`: design/workflows/roles/assistant.md is missing: flai runs the assistant from the baseline it carries; run flai upgrade to add the file from the template
+
 ### 2026-12-16T01:50:32Z
 Story: S-0100.
 flai check found outside the story:
