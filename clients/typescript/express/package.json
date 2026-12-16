@@ -1,0 +1,46 @@
+{
+  "name": "@bytepunx/authstar-express",
+  "version": "0.0.0",
+  "description": "Express middleware that verifies authstar portcullis's internal JWT and puts the caller's claims on the request",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bytepunx/authstar.git",
+    "directory": "clients/typescript/express"
+  },
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "tsc -p tsconfig.test.json && node --test test-dist/**/*.test.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "jose": "^6.2.8"
+  },
+  "peerDependencies": {
+    "express": "^4.17.0 || ^5.0.0"
+  },
+  "devDependencies": {
+    "@bytepunx/authstar-core": "^2.0.0",
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.15.0",
+    "express": "^5.1.0",
+    "express4": "npm:express@^4.21.2",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3"
+  }
+}
