@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 400.0840
-accrued_seconds: 24562
-tasks_completed: 1264
-last_run: 2026-12-16T03:45:16Z
+accrued_cost: 404.1819
+accrued_seconds: 24914
+tasks_completed: 1281
+last_run: 2026-12-16T05:53:01Z
 ---
 
 # Orchestrator activity
@@ -8859,6 +8859,125 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 18
 - Cost: 0.1215 USD, estimated
+
+### 2026-12-16T05:01:53Z
+
+- Summary: Release-due on S-0102's acceptance: did nothing, because orchestration.permissions.publish is off. Six accepted stories are unreleased (S-0099, S-0100, S-0102, S-0103, S-0116, S-0117; 380 USD/week under judgement, as the prime pack gave it). Publishing them is the operator's call.
+- Items: S-0102
+- Seconds: 15
+- Cost: 0.2128 USD, estimated
+
+### 2026-12-16T05:02:20Z
+
+- Summary: I didn't evaluate or publish a release, because the `publish` permission is off in `system-flow.yaml` (`orchestration.permissions` doesn't include it).
+- Items: none
+- Seconds: 27
+- Cost: 0.2093 USD, estimated
+
+### 2026-12-16T05:05:19Z
+
+- Summary: Recommended an answer on TH-0250, citing design/digest/D-0107-a-defect-in-flai-or-signet-is-fixed-in-that-project-not-here-its-issue-here-is.md
+- Items: S-0126
+- Seconds: 35
+- Cost: 0.4272 USD, estimated
+
+### 2026-12-16T05:05:42Z
+
+- Summary: TH-0250 (planner-S-0126): recommended option A, transfer I-0107 to system-flow with criterion 1 reworded, per D-0107; left open because it is a scope change and needs the operator's permission to write in another repository. S-0126 not finalized: flai promote --drafts lists it complete, but criterion 1 cannot be met here; opened TH-0251 saying so. Forecast 20m, cost of delay 25.00 USD/week are consistent.
+- Items: S-0126, TH-0250, TH-0251
+- Seconds: 23
+- Cost: 0.1087 USD, estimated
+
+### 2026-12-16T05:06:06Z
+
+- Summary: I've handled both reasons. S-0126 stays a draft until you answer TH-0250.
+- Items: none
+- Seconds: 24
+- Cost: 0.2433 USD, estimated
+
+### 2026-12-16T05:21:58Z
+
+- Summary: S-0105 moved to review: left in review for the operator, because orchestration.permissions.accept_reviews is off in system-flow.yaml. Its close-out passed at the branch head c9751b79d798, with the kluster deploy and checks passing at that head. No thread opened: no reason found not to accept it.
+- Items: S-0105
+- Seconds: 21
+- Cost: 0.4549 USD, estimated
+
+### 2026-12-16T05:22:16Z
+
+- Summary: I left S-0105 in review: accepting it is yours, because `accept_reviews` is off in `system-flow.yaml`.
+- Items: none
+- Seconds: 18
+- Cost: 0.1467 USD, estimated
+
+### 2026-12-16T05:37:43Z
+
+- Summary: Answered TH-0205, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0108
+- Seconds: 21
+- Cost: 0.4043 USD, estimated
+
+### 2026-12-16T05:38:05Z
+
+- Summary: Approved and resolved TH-0205, planner-S-0108's plan, under plan_backlog_stories: three tasks worked as planned, forecast 1h, cost of delay 22.50 USD/week, close-out passed at 09d96d03.
+- Items: S-0108
+- Seconds: 22
+- Cost: 0.1179 USD, estimated
+
+### 2026-12-16T05:38:22Z
+
+- Summary: Left S-0108 in review: accept_reviews is off in orchestration.permissions, so its acceptance is the operator's. Its close-out passed at the branch head 09d96d03.
+- Items: S-0108
+- Seconds: 17
+- Cost: 0.1200 USD, estimated
+
+### 2026-12-16T05:38:47Z
+
+- Summary: I approved the plan on TH-0205 and resolved the thread. S-0108 stays in review because accepting it is your call: `accept_reviews` is off.
+- Items: none
+- Seconds: 25
+- Cost: 0.2465 USD, estimated
+
+### 2026-12-16T05:39:17Z
+
+- Summary: planned:S-0126: nothing new to do. TH-0250 (planner's plan) already carries the orchestrator's recommendation (option A, transfer I-0107 to system-flow per D-0107) awaiting the operator; TH-0251 already says why the draft is not finalized (criterion 1 cannot be met here). S-0126 stays a draft until the operator answers TH-0250.
+- Items: S-0126
+- Seconds: 14
+- Cost: 0.2560 USD, estimated
+
+### 2026-12-16T05:39:36Z
+
+- Summary: I took no new action on S-0126, because an earlier orchestrator run had already done everything this reason calls for. S-0126 stays a draft until you answer TH-0250.
+- Items: none
+- Seconds: 19
+- Cost: 0.1454 USD, estimated
+
+### 2026-12-16T05:47:52Z
+
+- Summary: S-0108 moved to review (head fc84a4ea, close-out passed): left in review for the operator, since orchestration.permissions.accept_reviews is off; nothing else on this reason is within my permissions.
+- Items: S-0108
+- Seconds: 20
+- Cost: 0.3653 USD, estimated
+
+### 2026-12-16T05:48:14Z
+
+- Summary: S-0108 is still in review, waiting for you to accept it. I can't accept stories: `accept_reviews` is off in `orchestration.permissions` in `system-flow.yaml`.
+- Items: none
+- Seconds: 22
+- Cost: 0.2305 USD, estimated
+
+### 2026-12-16T05:52:46Z
+
+- Summary: TH-0253 (S-0105's failed kluster checks): left alone. answer_threads is not set in orchestration.permissions, so it is off. The thread needs no decision: S-0105's agent named the cause as I-0092's second-run failure (D-0159) and is deploying fresh. flai serve resolves the thread once a checks run passes.
+- Items: S-0105, TH-0253
+- Seconds: 14
+- Cost: 0.2733 USD, estimated
+
+### 2026-12-16T05:53:01Z
+
+- Summary: I left TH-0253 alone and didn't reply on it, because the permission to answer threads (`answer_threads`) isn't set in `system-flow.yaml`, so it is off.
+- Items: none
+- Seconds: 15
+- Cost: 0.1358 USD, estimated
 
 ## Refusals
 

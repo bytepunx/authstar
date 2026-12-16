@@ -3,15 +3,36 @@ id: T-0447
 type: task
 nature: remediation
 title: check-accepted-landed.sh fails when a done story's branch holds work main lacks, with a test reproducing I-0004
-status: backlog
+status: done
 parent: S-0108
 owner: bytepunx
 created: 2026-12-09T00:17:37Z
-updated: 2026-12-09T00:17:37Z
-transitions: []
+updated: 2026-12-16T05:23:40Z
+transitions:
+  - to: ready
+    at: 2026-12-16T05:21:59Z
+    by: agent-S-0108
+  - to: in-progress
+    at: 2026-12-16T05:21:59Z
+    by: agent-S-0108
+  - to: done
+    at: 2026-12-16T05:23:40Z
+    by: agent-S-0108
 stream: S-0108
 tags: [scripts]
 touches: [scripts/check-accepted-landed.sh, scripts/check-accepted-landed.test.sh]
+usage:
+  source: log
+  seconds: 101
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 23
+      output: 4182
+      cache_read: 1502519
+      cache_write: 28363
+      cost: 0.6055
 ---
 # T-0447 check-accepted-landed.sh fails when a done story's branch holds work main lacks, with a test reproducing I-0004
 

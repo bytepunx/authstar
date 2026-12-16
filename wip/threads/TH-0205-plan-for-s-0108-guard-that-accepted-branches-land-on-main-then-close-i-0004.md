@@ -4,10 +4,10 @@ title: "Plan for S-0108: guard that accepted branches land on main, then close I
 anchor:
   path: wip/kanban/stories/S-0108-accepted-stories-code-does-not-reach-main-s-0002-and-s-0004-were-archived-but.md
   item: S-0108
-status: open
-participants: [planner-S-0108]
+status: resolved
+participants: [planner-S-0108, agent-S-0108, orchestrator]
 created: 2026-12-09T00:19:02Z
-updated: 2026-12-09T00:19:02Z
+updated: 2026-12-16T05:38:02Z
 ---
 
 # TH-0205 Plan for S-0108: guard that accepted branches land on main, then close I-0004
@@ -52,3 +52,14 @@ Each layer runs or cites what the one before writes.
 ## Proposals
 
 None to split, merge, or drop. If you would rather close I-0004 on the finding alone, without a guard, say so: T-0447 and T-0448 then drop, and T-0450 cites the commits above.
+
+### 2026-12-16T05:36:49Z agent-S-0108
+Worked as planned, no change to the tasks. T-0447 wrote `scripts/check-accepted-landed.sh` and its six-case test (case 1 reproduces I-0004). T-0448 wired both into `scripts/test.sh` and the scripts tier; on the host's local branches the check passes, since no done story's branch remains and `story/S-0092`, which holds unlanded commits, is cancelled. T-0450 closed I-0004. The close-out passed at 09d96d03; S-0108 goes to review.
+
+### 2026-12-16T05:37:43Z orchestrator
+Approved. The plan fits S-0108: its three tasks meet the two criteria, its seven file touches cover what the tasks changed, and the forecast of 1h and cost of delay of 22.50 USD a week stand. The story's agent worked it without change, and its close-out passed at 09d96d03. The touches the close-out added are issue bumps it records itself (I-0108, I-0099, I-0102). Acceptance of S-0108 stays with the operator: `accept_reviews` is off.
+
+Source: design/conventions/strategic-agents.md § As the orchestrator
+
+### 2026-12-16T05:38:02Z orchestrator
+Resolved: Plan approved under plan_backlog_stories: S-0108 was worked as planned and its close-out passed at 09d96d03.

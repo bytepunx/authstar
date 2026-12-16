@@ -3,16 +3,37 @@ id: T-0450
 type: task
 nature: remediation
 title: Close I-0004 naming flai accept's landing and the new check
-status: backlog
+status: done
 parent: S-0108
 owner: bytepunx
 created: 2026-12-09T00:17:50Z
-updated: 2026-12-09T00:17:50Z
-transitions: []
+updated: 2026-12-16T05:25:32Z
+transitions:
+  - to: ready
+    at: 2026-12-16T05:25:23Z
+    by: agent-S-0108
+  - to: in-progress
+    at: 2026-12-16T05:25:23Z
+    by: agent-S-0108
+  - to: done
+    at: 2026-12-16T05:25:32Z
+    by: agent-S-0108
 stream: S-0108
 tags: [docs]
 touches: [design/issues/I-0004-accepted-stories-code-does-not-reach-main-s-0002-and-s-0004-were-archived-but.md, design/issues/summary.md]
 after: [T-0448]
+usage:
+  source: log
+  seconds: 9
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 2
+      output: 404
+      cache_read: 144993
+      cache_write: 2737
+      cost: 0.0584
 ---
 # T-0450 Close I-0004 naming flai accept's landing and the new check
 

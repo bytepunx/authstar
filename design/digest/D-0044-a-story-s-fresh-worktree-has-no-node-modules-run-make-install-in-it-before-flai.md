@@ -2,7 +2,7 @@
 id: D-0044
 title: "A story's fresh worktree has no node_modules: run make install in it before flai test, whose tier stops on a project with none"
 kind: decision
-sources: [S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064, S-0091, S-0097, S-0093]
+sources: [S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064, S-0091, S-0097, S-0093, S-0102, S-0114]
 topics: [testing, node, workflow, all]
 paths: [scripts/install.sh, scripts/test.sh, scripts/lib-projects.sh, Makefile]
 date: 2026-11-14
@@ -32,4 +32,6 @@ S-0097 (accepted 2026-12-08) changed one tower spec and installed tower alone: "
 
 S-0093 (accepted 2026-12-08) changed `scripts/test.sh` and met it as S-0030 did: "The first close-out stopped at the hook tier because the new worktree had no node_modules; ran scripts/install.sh in the worktree (no tracked change) and the second close-out passed."
 
-Source: S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064 (`wip/archive/agents/S-0064.md` § Decisions), S-0091 (`wip/archive/agents/S-0091.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), S-0093 (`wip/archive/agents/S-0093.md` § Decisions).
+S-0102 (accepted 2026-12-16) ran two tasks as parallel sub-agents. Each installed the `node_modules` its own tier needed. Its narrative's Decisions: "Each installed node_modules in the worktree for its tier (S-0114's known gap)." S-0114 is the story drafted to close the gap.
+
+Source: S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064 (`wip/archive/agents/S-0064.md` § Decisions), S-0091 (`wip/archive/agents/S-0091.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0102 (`wip/archive/agents/S-0102.md` § Decisions), S-0114.

@@ -3,16 +3,37 @@ id: T-0448
 type: task
 nature: remediation
 title: The scripts tier runs check-accepted-landed.sh and its test
-status: backlog
+status: done
 parent: S-0108
 owner: bytepunx
 created: 2026-12-09T00:17:43Z
-updated: 2026-12-09T00:17:43Z
-transitions: []
+updated: 2026-12-16T05:25:19Z
+transitions:
+  - to: ready
+    at: 2026-12-16T05:23:45Z
+    by: agent-S-0108
+  - to: in-progress
+    at: 2026-12-16T05:23:45Z
+    by: agent-S-0108
+  - to: done
+    at: 2026-12-16T05:25:19Z
+    by: agent-S-0108
 stream: S-0108
 tags: [scripts]
 touches: [scripts/test.sh, system-flow.yaml, scripts/README.md]
 after: [T-0447]
+usage:
+  source: log
+  seconds: 94
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 11
+      output: 1925
+      cache_read: 691797
+      cache_write: 13059
+      cost: 0.2788
 ---
 # T-0448 The scripts tier runs check-accepted-landed.sh and its test
 

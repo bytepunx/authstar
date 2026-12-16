@@ -1,0 +1,66 @@
+---
+id: S-0127
+type: story
+nature: feature
+title: Every authstar client passes one conformance suite, minted by portcullis's own signing code, and a new language's tier runs in a pinned Docker image
+status: backlog
+parent: E-0008
+owner: bytepunx
+created: 2026-12-16T05:57:03Z
+updated: 2026-12-16T05:57:44Z
+transitions: []
+tags: [clients, rust, typescript, testing]
+topics: [jwt, documentation, testing]
+touches: [clients/conformance, clients/conformance/README.md, clients/conformance/jwks.json, clients/conformance/vectors.json, clients/rust/examples/conformance.rs, clients/rust/Cargo.toml, clients/rust/src/verify.rs, clients/rust/src/lib.rs, clients/rust/tests/conformance.rs, clients/typescript/core/src/verify.ts, clients/typescript/core/src/errors.ts, clients/typescript/core/src/conformance.test.ts, clients/typescript/fastify/src/plugin.ts, scripts/run-in-image.sh, scripts/run-in-image.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, clients/README.md, ".github/workflows/ci.yml"]
+agent:
+  harness: claude-code
+  model: claude-opus-5-5
+  config:
+    effort: high
+draft: true
+---
+# S-0127 Every authstar client passes one conformance suite, minted by portcullis's own signing code, and a new language's tier runs in a pinned Docker image
+
+## Goal
+
+Every client under `clients/` verifies portcullis's internal JWT the same way, whatever its language. Today the TypeScript core and the Rust crate each test against tokens of their own making, and their refusal reasons differ: the Rust crate has `wrong-tenant` and `wrong-algorithm`, the TypeScript core has neither. E-0008 adds six languages. Without one shared set of cases, each would encode the contract its own way and drift from portcullis.
+
+This story writes the contract once, as a document and as test vectors minted by portcullis's own `sign_internal`, and makes the two existing clients pass them. It also gives a new language's test tier a pinned toolchain through Docker: the host has no .NET, Ruby, or Java, and `tooling.md` says local testing runs in Docker and no tool is installed on the host.
+
+## Acceptance criteria
+
+- [ ] `clients/conformance/README.md` states the contract every client keeps: ES256 only; the key chosen by `kid`; `exp` enforced with 5 seconds of leeway; the protected header's `tenant` checked against the expected tenant (ADR-0089); `enrichmentStatus: "degraded"` returned as claims, never as an error; `roles` and `permissions` apart; `sub` as the email; the JWKS key source (HTTPS only, cached up to 10 minutes, fetched again on an unknown `kid` with a 30-second cooldown, a failed fetch as `key-resolution-failed`); the per-tenant key source (the `tenant` header, the caller's domain resolver, `https://authstar.<domain>/.well-known/jwks.json`, and the guard on the tenant value before it builds a URL); the middleware's answers (401 with `WWW-Authenticate: Bearer` for a missing or failing token, 503 when the keys cannot be read, a degraded token reaching the handler, a WebSocket upgrade verified as any request); and one reason code per refusal
+- [ ] `clients/conformance/` holds a JWKS and a vectors file. Each vector gives a token, the time to verify it at, the expected tenant, and the claims expected or the reason code. They cover at least a valid token, a degraded one, an API-key token, one with organization memberships, an expired one, one inside the leeway, a wrong tenant, an unknown `kid`, a forged signature under a known `kid`, a non-ES256 `alg`, a missing `tenant` header, and a malformed token
+- [ ] The vectors are minted by portcullis's `sign_internal` through a generator in `clients/rust`, and a test fails when portcullis mints a claim the vectors do not carry, so the vectors cannot drift from portcullis unnoticed
+- [ ] The Rust crate and the TypeScript core each pass every vector in their own test tier, verifying at the vector's time rather than the clock. Where the TypeScript core lacks a reason the contract names, it gains it without removing one it has, so the change is not breaking for `@bytepunx/authstar-core`
+- [ ] `scripts/run-in-image.sh` runs a command in a project directory inside a pinned Docker image, with a cache volume per image, and its test runs in the `scripts` tier
+- [ ] `clients/README.md` has a section on adding a language: its directory, its sub-project and test tier through `scripts/run-in-image.sh`, its CI job, the conformance vectors, its release-please entry and publish workflow, and the documents to update. The `typescript` and `authstar-client` tiers' paths, and CI's change filters, include `clients/conformance/**`
+
+## Tasks
+- T-0516 clients/conformance states the client contract and holds vectors minted by portcullis's sign_internal
+- T-0517 scripts/run-in-image.sh runs a project's command in a pinned Docker image with a cache volume, tested in the scripts tier
+- T-0518 The Rust crate passes every conformance vector at the vector's time, and a test fails when portcullis mints a claim the vectors lack
+- T-0519 The TypeScript core passes every conformance vector, gaining the contract's reasons it lacks without removing one
+- T-0520 clients/README.md says how a language is added, and the client tiers and CI filters run on clients/conformance changes
+
+## Notes
+
+Drafted by the planner for E-0008. Every new-language story of E-0008 builds on this one's contract, vectors, and `scripts/run-in-image.sh`.
+
+### Planning
+
+Touches, and where each came from (none was declared before this plan):
+
+| Touch | Source |
+|-------|--------|
+| `clients/conformance` (folder) | design: a new directory. It is kept as a folder touch because the agent may split the vectors into more files than the tasks can name yet; no other open story touches below it |
+| `clients/conformance/README.md`, `jwks.json`, `vectors.json` | criteria 1 and 2 |
+| `clients/rust/examples/conformance.rs`, `clients/rust/Cargo.toml` | criterion 3: the generator lives beside the crate's existing dev-dependency on portcullis's middleware |
+| `clients/rust/src/verify.rs`, `src/lib.rs`, `tests/conformance.rs` | criterion 4: verifying at a given time, and the drift test |
+| `clients/typescript/core/src/verify.ts`, `errors.ts`, `conformance.test.ts` | criterion 4 |
+| `clients/typescript/fastify/src/plugin.ts` | layout: the plugin maps each reason to an answer, so a new reason needs its status there |
+| `scripts/run-in-image.sh`, `scripts/run-in-image.test.sh`, `scripts/test.sh`, `scripts/README.md` | criterion 5; `test.sh` runs the `scripts` tier's tests |
+| `system-flow.yaml` | criteria 5 and 6: tier paths |
+| `clients/README.md`, `.github/workflows/ci.yml` | criterion 6 |
+
+No `after`: this story reads no other open story's output.

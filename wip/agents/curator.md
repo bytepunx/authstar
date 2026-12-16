@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 122.1203
-accrued_seconds: 14175
-tasks_completed: 90
-last_run: 2026-12-16T03:38:01Z
+accrued_cost: 124.3570
+accrued_seconds: 14881
+tasks_completed: 91
+last_run: 2026-12-16T05:12:55Z
 ---
 
 # Curator activity
@@ -731,3 +731,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0048, D-0057, D-0107, D-0108, D-0109, D-0114, D-0149, D-0159, D-0179, D-0182, D-0183
 - Seconds: 190
 - Cost: 1.5804 USD, estimated
+
+### 2026-12-16T05:12:55Z
+
+- Summary: I wrote D-0184 (I-0107: after a send-back from review, MD058 fails on main) and merged S-0102 into D-0179 and D-0159 (TH-0246 added to both) and into D-0044; none absorbed, since the sweep found no active entry a design document states, and flai digest compact compacted none (it updated the citers on 2 entries).
+- Trigger: accepted S-0102
+- Items: D-0044, D-0055, D-0107, D-0159, D-0179, D-0184
+- Seconds: 706
+- Cost: 2.2367 USD, estimated

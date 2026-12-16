@@ -6,7 +6,7 @@ title: Keep's Stripe key validation swallows Stripe's error and logs nothing, so
 status: in-progress
 owner: bytepunx
 created: 2026-12-08T00:01:32Z
-updated: 2026-12-16T03:35:53Z
+updated: 2026-12-16T05:52:05Z
 transitions:
   - to: ready
     at: 2026-12-16T02:39:02Z
@@ -14,9 +14,15 @@ transitions:
   - to: in-progress
     at: 2026-12-16T02:57:46Z
     by: agent-S-0105
+  - to: review
+    at: 2026-12-16T05:21:01Z
+    by: agent-S-0105
+  - to: in-progress
+    at: 2026-12-16T05:51:32Z
+    by: flai
 tags: [keep, web]
 topics: [logging, billing]
-touches: [keep/src/lib/stripe-client.ts, keep/src/routes/stripe-config.ts, keep/spec/lib/fake-stripe-client.ts, keep/spec/behavior/stripe-client.spec.ts, keep/spec/behavior/stripe-config.spec.ts, keep/TESTING.md, web/src/routes/(admin)/billing/stripe-config/+page.server.ts, web/spec/behavior/billing-stripe-config.spec.ts, docs/operators/index.md, design/issues/I-0085-keep-s-stripe-key-validation-swallows-stripe-s-error-and-logs-nothing-so-a-400.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0106-flai-serve-appends-a-transition-note-to-a-story-s-notes-directly-under-a-table.md]
+touches: [keep/src/lib/stripe-client.ts, keep/src/routes/stripe-config.ts, keep/spec/lib/fake-stripe-client.ts, keep/spec/behavior/stripe-client.spec.ts, keep/spec/behavior/stripe-config.spec.ts, keep/TESTING.md, web/src/routes/(admin)/billing/stripe-config/+page.server.ts, web/spec/behavior/billing-stripe-config.spec.ts, docs/operators/index.md, design/issues/I-0085-keep-s-stripe-key-validation-swallows-stripe-s-error-and-logs-nothing-so-a-400.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0106-flai-serve-appends-a-transition-note-to-a-story-s-notes-directly-under-a-table.md, design/issues/I-0107-flai-s-send-back-from-review-appends-its-transition-line-straight-after-a-table.md, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md, design/issues/I-0104-the-move-to-review-rebases-a-story-s-branch-over-a-wip-only-main-commit-so-a.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -24,26 +30,26 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 2314
+  seconds: 3510
   priced_by: harness
   turns:
     - day: 2026-12-16
-      ceremony: 3
+      ceremony: 6
       hand_edits: 1
-      work: 130
+      work: 169
   subagents:
     - type: fork
       runs: 2
       calls: 20
-      cost: 0.8185
+      cost: 0.8932
       last: 2026-12-16T02:58:41Z
   models:
     - model: claude-opus-5-5
-      input: 330
-      output: 40133
-      cache_read: 26733975
-      cache_write: 247837
-      cost: 8.0198
+      input: 418
+      output: 48873
+      cache_read: 36995605
+      cache_write: 491338
+      cost: 12.1953
   strategic:
     - kind: planner
       seconds: 69
@@ -62,15 +68,15 @@ usage:
           cache_write: 140729
           cost: 3.712
     - kind: orchestrator
-      seconds: 12
+      seconds: 47
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 7
-          output: 35
-          cache_read: 254072
-          cache_write: 28493
-          cost: 0.302
+          input: 25
+          output: 192
+          cache_read: 798571
+          cache_write: 163315
+          cost: 1.0302
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m
@@ -96,7 +102,7 @@ finalized:
 This story remediates [I-0085](../../../design/issues/I-0085-keep-s-stripe-key-validation-swallows-stripe-s-error-and-logs-nothing-so-a-400.md), "Keep's Stripe key validation swallows Stripe's error and logs nothing, so a 400 at golden-path step 4c cannot say whether Stripe refused the key or the call failed". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0085 describes no longer occurs, with a test that reproduces it where one fits
+- [x] The cause I-0085 describes no longer occurs, with a test that reproduces it where one fits
 - [x] I-0085 is closed with `flai issue close I-0085 --reason` saying what fixed it
 
 ## Tasks
@@ -139,3 +145,4 @@ Figures:
 - Forecast: 2h, adjusted from flai's 6m. flai's figure is 153 s per unit of size times size 2, which counts the two criteria and no touches. The work is three tasks across two services and a guide, and kluster deploy and checks apply to this story before review. Delivery is moved from 02:53Z to 05:00Z to match, keeping flai's place in the pull order (fourth).
 - Cost of delay: 50 USD a week, as `flai cod` works it out from the 20m input (20m a cycle at 150 USD an hour). It stands. I-0085 now records two occurrences, 13m in all, against the input's one. The input belongs to the operator, so it stays as written.
 - No `after`: nothing this story builds on is written by another open story.
+- 2026-12-16T05:51:32Z: moved to in-progress: flai serve's checks of S-0105 against its kluster namespace ended failed, at the check golden-path, at commit 5b460231ea3f

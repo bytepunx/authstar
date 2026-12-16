@@ -7,7 +7,6 @@ wip_limits:
   in-progress: 2
   review: 2
 order:
-  - S-0108
   - S-0115
   - S-0118
   - S-0119

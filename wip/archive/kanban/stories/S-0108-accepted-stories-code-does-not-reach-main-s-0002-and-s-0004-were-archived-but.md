@@ -3,10 +3,10 @@ id: S-0108
 type: story
 nature: remediation
 title: "Accepted stories' code does not reach main: S-0002 and S-0004 were archived but their branches were never merged"
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-08T05:38:50Z
-updated: 2026-12-16T05:45:08Z
+updated: 2026-12-16T05:57:47Z
 transitions:
   - to: ready
     at: 2026-12-16T02:39:14Z
@@ -20,9 +20,15 @@ transitions:
   - to: in-progress
     at: 2026-12-16T05:45:08Z
     by: flai
+  - to: review
+    at: 2026-12-16T05:46:56Z
+    by: agent-S-0108
+  - to: done
+    at: 2026-12-16T05:57:47Z
+    by: bytepunx
 tags: []
 topics: [workflow, testing]
-touches: [scripts/check-accepted-landed.sh, scripts/check-accepted-landed.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, design/issues/I-0004-accepted-stories-code-does-not-reach-main-s-0002-and-s-0004-were-archived-but.md, design/issues/summary.md, design/issues/I-0108-flai-guard-refuses-a-task-sub-agent-s-sh-run-of-a-script-under-its-own-task.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md]
+touches: [scripts/check-accepted-landed.sh, scripts/check-accepted-landed.test.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, design/issues/I-0004-accepted-stories-code-does-not-reach-main-s-0002-and-s-0004-were-archived-but.md, design/issues/summary.md, design/issues/I-0108-flai-guard-refuses-a-task-sub-agent-s-sh-run-of-a-script-under-its-own-task.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0109-flai-accept-fast-forwarded-main-to-a-story-s-branch-and-removed-its-worktree.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -30,26 +36,26 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 961
+  seconds: 1071
   priced_by: harness
   turns:
     - day: 2026-12-16
-      ceremony: 2
+      ceremony: 4
       hand_edits: 1
-      work: 41
+      work: 56
   subagents:
     - type: fork
       runs: 1
       calls: 6
-      cost: 0.3493
+      cost: 0.3069
       last: 2026-12-16T05:22:09Z
   models:
     - model: claude-opus-5-5
-      input: 118
-      output: 21622
-      cache_read: 6754919
-      cache_write: 168915
-      cost: 3.0974
+      input: 156
+      output: 27952
+      cache_read: 10043736
+      cache_write: 189597
+      cost: 4.0474
   strategic:
     - kind: planner
       seconds: 31
@@ -62,15 +68,15 @@ usage:
           cache_write: 24934
           cost: 0.8252
     - kind: orchestrator
-      seconds: 74
+      seconds: 94
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 21
-          output: 168
-          cache_read: 794246
-          cache_write: 118236
-          cost: 0.9771
+          input: 31
+          output: 240
+          cache_read: 1069349
+          cache_write: 183718
+          cost: 1.3424
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 9m
