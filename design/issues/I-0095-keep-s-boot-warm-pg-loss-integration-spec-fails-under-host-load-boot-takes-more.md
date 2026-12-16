@@ -7,7 +7,7 @@ count: 2
 cost: 7m
 first_reported: 2026-12-09T00:19:28Z
 last_reported: 2026-12-09T00:22:08Z
-updated: 2026-12-09T00:22:08Z
+updated: 2026-12-16T01:50:51Z
 ---
 
 # I-0095 keep's boot-warm-pg-loss integration spec fails under host load: boot takes more attempts than it expects, as herald's boot-seed-pg-loss does (I-0080)
@@ -26,3 +26,5 @@ Story: S-0100.
 S-0100's close-out job S-0100-20261209T001942Z, at 046a52e, stopped at keep-integration: boot-warm-pg-loss.integration.spec.ts:165, warmStores rejected with "Failed to initialize search adapter" rather than StoreUnavailableError. Every other keep-integration file passed, the RabbitMQ one included (4 of 5 files, 17 of 18 tests).
 
 ## Remediation
+
+Story S-0124 remediates this issue, created from it at 2026-12-16T01:50:51Z.
