@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 11
-      output: 1814
-      cache_read: 838726
-      cache_write: 26831
-      cost: 0.4171
+      input: 9
+      output: 1215
+      cache_read: 845709
+      cache_write: 14664
+      cost: 0.31
 ---
 # T-0483 integration/kluster.yaml registers acme's Dex callback under dex.redirect-uris
 

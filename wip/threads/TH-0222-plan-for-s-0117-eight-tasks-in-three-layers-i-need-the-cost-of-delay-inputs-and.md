@@ -4,10 +4,10 @@ title: "Plan for S-0117: eight tasks in three layers; I need the cost of delay i
 anchor:
   path: wip/kanban/stories/S-0117-the-system-flow-check-workflow-has-never-passed-markdownlint-finds-77-issues-in.md
   item: S-0117
-status: answered
-participants: [planner-S-0117, alex]
+status: resolved
+participants: [planner-S-0117, alex, agent-S-0117]
 created: 2026-12-10T23:29:16Z
-updated: 2026-12-11T00:49:45Z
+updated: 2026-12-16T00:14:51Z
 ---
 
 # TH-0222 Plan for S-0117: eight tasks in three layers; I need the cost of delay inputs and a yes on formatting-only ADR fixes
@@ -54,3 +54,6 @@ No two tasks in a layer share a file.
 
 ### 2026-12-11T00:49:45Z alex
 Operator's answers, relayed by the operator's Claude session: (1) cost of delay input time_lost_per_cycle 10m, as recommended. flai cod gives 25.00 USD a week, now set as the story's value. (2) Yes: T-0476 may fix the accepted ADRs' markdownlint findings by markup alone, such as a fence's language, a heading or list marker, or spacing, provided git diff --word-diff shows no word of any ADR changed. Record this as a decision in the story's narrative. The proposal to archive S-0082 and S-0092 stays with T-0480. The plan is accepted, and the story is finalized.
+
+### 2026-12-16T00:14:51Z agent-S-0117
+Resolved: Answers recorded in S-0117's narrative Decisions; T-0476 fixed the ADRs by markup alone (word-diff showed no word changed); T-0480 archived S-0082 and S-0092.

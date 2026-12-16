@@ -3,16 +3,37 @@ id: T-0482
 type: task
 nature: remediation
 title: Run both steps of the system-flow check workflow as CI runs them, and show each passes before review
-status: backlog
+status: done
 parent: S-0117
 owner: bytepunx
 created: 2026-12-10T23:28:31Z
-updated: 2026-12-10T23:28:31Z
-transitions: []
+updated: 2026-12-16T00:14:46Z
+transitions:
+  - to: ready
+    at: 2026-12-16T00:09:47Z
+    by: agent-S-0117
+  - to: in-progress
+    at: 2026-12-16T00:09:47Z
+    by: agent-S-0117
+  - to: done
+    at: 2026-12-16T00:14:46Z
+    by: agent-S-0117
 stream: S-0117
 tags: [ci]
 touches: [".github/workflows/system-flow-check.yml"]
-after: [T-0480, T-0481]
+after: [T-0480, T-0481, T-0484]
+usage:
+  source: log
+  seconds: 299
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 53
+      output: 12443
+      cache_read: 4321193
+      cache_write: 55221
+      cost: 1.5341
 ---
 # T-0482 Run both steps of the system-flow check workflow as CI runs them, and show each passes before review
 

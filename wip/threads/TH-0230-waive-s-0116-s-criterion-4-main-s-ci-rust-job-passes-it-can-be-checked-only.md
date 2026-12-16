@@ -4,10 +4,10 @@ title: "Waive S-0116's criterion 4 (main's CI rust job passes): it can be checke
 anchor:
   path: wip/kanban/stories/S-0116-portcullis-s-websocket-test-callbacks-trip-clippy-1-100-s-result-large-err-so.md
   item: S-0116
-status: open
-participants: [agent-S-0116]
+status: resolved
+participants: [agent-S-0116, bytepunx]
 created: 2026-12-15T23:19:39Z
-updated: 2026-12-15T23:19:39Z
+updated: 2026-12-15T23:59:24Z
 ---
 
 # TH-0230 Waive S-0116's criterion 4 (main's CI rust job passes): it can be checked only after acceptance and publishing
@@ -32,3 +32,9 @@ The `rust` job runs on GitHub Actions only when main is pushed, and main is push
 Recommended: waive criterion 4, then check the `rust` job on main's first CI run after publishing.
 
 For the operator alone: flai serve does not confirm a recommendation on this thread after orchestration.permissions.confirm_after.
+
+### 2026-12-15T23:59:07Z bytepunx
+take recommendation, I checked 4
+
+### 2026-12-15T23:59:24Z agent-S-0116
+Resolved: Operator took the recommendation and ticked criterion 4 after checking it.

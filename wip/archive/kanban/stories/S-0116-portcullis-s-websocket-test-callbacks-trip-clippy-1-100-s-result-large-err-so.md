@@ -3,10 +3,10 @@ id: S-0116
 type: story
 nature: remediation
 title: portcullis's WebSocket test callbacks trip clippy 1.100's result_large_err, so main's CI rust job has failed since 2026-11-28
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-10T23:23:32Z
-updated: 2026-12-15T23:58:54Z
+updated: 2026-12-16T00:37:29Z
 transitions:
   - to: ready
     at: 2026-12-11T00:49:49Z
@@ -20,6 +20,24 @@ transitions:
   - to: in-progress
     at: 2026-12-11T07:42:49Z
     by: flai
+  - to: review
+    at: 2026-12-16T00:01:30Z
+    by: agent-S-0116
+  - to: in-progress
+    at: 2026-12-16T00:09:51Z
+    by: flai
+  - to: review
+    at: 2026-12-16T00:19:04Z
+    by: agent-S-0116
+  - to: in-progress
+    at: 2026-12-16T00:25:54Z
+    by: flai
+  - to: review
+    at: 2026-12-16T00:34:19Z
+    by: agent-S-0116
+  - to: done
+    at: 2026-12-16T00:37:29Z
+    by: bytepunx
 blocked:
   - from: 2026-12-11T07:55:34Z
     until: 2026-12-15T21:28:50Z
@@ -31,10 +49,11 @@ blocked:
     until: 2026-12-15T23:12:45Z
     reason: awaiting the operator on TH-0229
   - from: 2026-12-15T23:19:48Z
+    until: 2026-12-15T23:59:08Z
     reason: awaiting the operator on TH-0230
 tags: [portcullis]
 topics: [ci, rust]
-touches: [portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/TESTING.md, docs/contributors/index.md, design/issues/I-0100-the-shared-kluster-dex-no-longer-registers-https-acme-authstar-app-oauth2-dex.md, design/issues/summary.md, integration/README.md, integration/kluster.yaml]
+touches: [portcullis/crates/authstar-proxy/tests/websocket_tests.rs, portcullis/TESTING.md, docs/contributors/index.md, design/issues/I-0100-the-shared-kluster-dex-no-longer-registers-https-acme-authstar-app-oauth2-dex.md, design/issues/summary.md, integration/README.md, integration/kluster.yaml, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md, design/issues/I-0104-the-move-to-review-rebases-a-story-s-branch-over-a-wip-only-main-commit-so-a.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -42,7 +61,7 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 3280
+  seconds: 4488
   priced_by: harness
   turns:
     - day: 2026-12-11
@@ -50,20 +69,23 @@ usage:
       work: 63
     - day: 2026-12-15
       ceremony: 3
-      work: 40
+      work: 48
+    - day: 2026-12-16
+      ceremony: 3
+      work: 62
   subagents:
     - type: fork
       runs: 2
       calls: 8
-      cost: 0.4689
+      cost: 0.3485
       last: 2026-12-11T06:56:13Z
   models:
     - model: claude-opus-5-5
-      input: 264
-      output: 43175
-      cache_read: 19962311
-      cache_write: 638600
-      cost: 9.9268
+      input: 420
+      output: 58376
+      cache_read: 40620797
+      cache_write: 704332
+      cost: 14.889
   strategic:
     - kind: planner
       seconds: 51
@@ -76,15 +98,15 @@ usage:
           cache_write: 4417
           cost: 0.0947
     - kind: orchestrator
-      seconds: 146
+      seconds: 266
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 116
-          output: 847
-          cache_read: 3773888
-          cache_write: 636105
-          cost: 4.7399
+          input: 192
+          output: 1338
+          cache_read: 6429909
+          cache_write: 956177
+          cost: 7.9433
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m
@@ -146,3 +168,5 @@ Cost of delay. The story has no inputs and no epic, so `flai cod` cannot work ou
 
 Criterion 4 can be checked only after acceptance and publishing, when CI runs on main; the story's agent leaves it unticked and says so.
 - 2026-12-11T07:42:49Z: moved to in-progress: flai serve's checks of S-0116 against its kluster namespace ended failed, at the check golden-path, at commit 4df7002db07d
+- 2026-12-16T00:09:51Z: moved to in-progress: flai serve's checks of S-0116 against its kluster namespace ended failed, at the check golden-path, at commit 0c2931d17525
+- 2026-12-16T00:25:54Z: moved to in-progress: flai serve's checks of S-0116 against its kluster namespace ended failed, at the check golden-path, at commit 75c94781ba94

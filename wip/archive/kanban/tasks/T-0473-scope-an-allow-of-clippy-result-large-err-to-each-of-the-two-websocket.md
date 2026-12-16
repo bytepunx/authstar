@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 12
-      output: 1897
-      cache_read: 877277
-      cache_write: 28064
-      cost: 0.4363
+      input: 9
+      output: 1271
+      cache_read: 884580
+      cache_write: 15338
+      cost: 0.3242
 ---
 # T-0473 Scope an allow of clippy::result_large_err to each of the two WebSocket handshake callbacks
 

@@ -9,7 +9,7 @@ date: 2026-12-02
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0117, T-0481, TH-0222]
 ---
 
 # D-0114 No test tier runs scripts/lint-md.sh, and main carries markdownlint findings: a story lints the markdown it changed and leaves the findings on lines it did not touch

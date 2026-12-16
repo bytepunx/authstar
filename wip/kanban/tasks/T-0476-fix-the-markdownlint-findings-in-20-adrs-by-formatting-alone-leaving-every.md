@@ -3,15 +3,36 @@ id: T-0476
 type: task
 nature: remediation
 title: Fix the markdownlint findings in 20 ADRs by formatting alone, leaving every decision's words as they are
-status: backlog
+status: done
 parent: S-0117
 owner: bytepunx
 created: 2026-12-10T23:27:28Z
-updated: 2026-12-10T23:27:42Z
-transitions: []
+updated: 2026-12-16T00:06:24Z
+transitions:
+  - to: ready
+    at: 2026-12-16T00:02:23Z
+    by: agent-S-0117
+  - to: in-progress
+    at: 2026-12-16T00:02:24Z
+    by: agent-S-0117
+  - to: done
+    at: 2026-12-16T00:06:24Z
+    by: agent-S-0117
 stream: S-0117
 tags: [ci, docs]
 touches: [design/adrs/0001-claims-enrichment-via-tower.md, design/adrs/0003-enrichment-outcome-response-contract.md, design/adrs/0007-signet-tenant-namespace-mapping.md, design/adrs/0013-tenant-discovery.md, design/adrs/0016-application-layer-and-sso-scope.md, design/adrs/0027-portcullis-computed-identity-hash.md, design/adrs/0030-tower-api-surface.md, design/adrs/0041-keep-api-surface.md, design/adrs/0043-application-reported-usage-metering.md, design/adrs/0046-tenant-owned-stripe-configuration.md, design/adrs/0047-application-and-role-slug-validation.md, design/adrs/0048-steward-ux.md, design/adrs/0052-keep-herald-own-signet-access.md, design/adrs/0075-stuck-erasure-request-monitoring.md, design/adrs/0077-keep-refunds-and-disputes.md, design/adrs/0079-batched-usage-reporting-credentials.md, design/adrs/0081-herald-key-rotation.md, design/adrs/0086-jwks-endpoint-for-internal-jwt-verification.md, design/adrs/0090-organizations-shared-billing-administration-and-succession.md, design/adrs/0100-organization-membership-and-open-role-catalog.md]
+usage:
+  source: log
+  seconds: 240
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 14
+      output: 3350
+      cache_read: 1163339
+      cache_write: 14867
+      cost: 0.413
 ---
 # T-0476 Fix the markdownlint findings in 20 ADRs by formatting alone, leaving every decision's words as they are
 

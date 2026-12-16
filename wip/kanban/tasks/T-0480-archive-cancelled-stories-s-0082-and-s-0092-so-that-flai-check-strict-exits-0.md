@@ -3,15 +3,36 @@ id: T-0480
 type: task
 nature: remediation
 title: Archive cancelled stories S-0082 and S-0092 so that flai check --strict exits 0
-status: backlog
+status: done
 parent: S-0117
 owner: bytepunx
 created: 2026-12-10T23:28:10Z
-updated: 2026-12-10T23:28:10Z
-transitions: []
+updated: 2026-12-16T00:04:24Z
+transitions:
+  - to: ready
+    at: 2026-12-16T00:02:25Z
+    by: agent-S-0117
+  - to: in-progress
+    at: 2026-12-16T00:02:25Z
+    by: agent-S-0117
+  - to: done
+    at: 2026-12-16T00:04:24Z
+    by: agent-S-0117
 stream: S-0117
 tags: [ci]
 touches: [wip/kanban/stories/S-0082-portcullis-s-answers-502-when-the-upstream-is-unreachable-reuses-a-freed-port.md, wip/kanban/stories/S-0092-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, wip/agents/S-0092.md, wip/kanban/tasks/T-0393-i-0060-s-instance-is-confirmed-covered-by-s-0085-s-refused-upstream-helper-and.md, wip/kanban/tasks/T-0398-check-kluster-namespace-room-sh-fails-when-the-board-s-in-progress-limit.md, wip/kanban/tasks/T-0400-the-scripts-tier-runs-check-kluster-namespace-room-sh-and-its-test-and-scripts.md, wip/kanban/tasks/T-0402-integration-readme-md-states-that-the-in-progress-limit-stays-at-most-kluster.md, wip/kanban/tasks/T-0406-close-i-0049-with-the-reason-that-the-in-progress-limit-now-stays-within-the.md, wip/kanban/tasks/T-0434-clients-rust-cargo-lock-takes-signet-client-0-7-2-as-portcullis-s-authstar.md]
+usage:
+  source: log
+  seconds: 119
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 4
+      output: 849
+      cache_read: 294833
+      cache_write: 3768
+      cost: 0.1047
 ---
 # T-0480 Archive cancelled stories S-0082 and S-0092 so that flai check --strict exits 0
 

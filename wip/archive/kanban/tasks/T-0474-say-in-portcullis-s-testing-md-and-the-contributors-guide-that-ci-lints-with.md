@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 8
-      output: 1375
-      cache_read: 635811
-      cache_write: 20340
-      cost: 0.3162
+      input: 7
+      output: 921
+      cache_read: 641105
+      cache_write: 11116
+      cost: 0.235
 ---
 # T-0474 Say in portcullis's TESTING.md and the contributors guide that CI lints with the latest stable clippy
 

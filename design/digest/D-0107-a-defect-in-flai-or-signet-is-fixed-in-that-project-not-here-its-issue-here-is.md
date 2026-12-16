@@ -2,7 +2,7 @@
 id: D-0107
 title: "A defect in flai or signet is fixed in that project, not here: its issue here is closed as transferred, naming the other project's issue and draft story, and its remediation story here is cancelled"
 kind: decision
-sources: [I-0036, I-0044, I-0047, I-0045, I-0020, I-0022, I-0034, I-0037, I-0039, I-0074, I-0072, S-0035, S-0044, S-0045, S-0041, S-0047, S-0050, S-0051, S-0036, S-0040, S-0089, S-0079, TH-0150, TH-0168]
+sources: [I-0036, I-0044, I-0047, I-0045, I-0020, I-0022, I-0034, I-0037, I-0039, I-0074, I-0072, S-0035, S-0044, S-0045, S-0041, S-0047, S-0050, S-0051, S-0036, S-0040, S-0089, S-0079, TH-0150, TH-0168, TH-0173, S-0099]
 topics: [workflow, issues, tooling, signet, kluster, all]
 paths: [design/issues]
 date: 2026-11-29
@@ -39,3 +39,7 @@ So the story here neither waits blocked on the flai release nor is cancelled: it
 A story's agent records the issue in the other project only with the operator's permission, since `safety.md` bars changing another repository unless the story says so. On TH-0150 and TH-0168 the operator allowed the issue alone, not a story there. S-0089's and S-0079's agents recorded it with `flai issue new --autocommit` in system-flow's main checkout, as I-0430 to I-0432 were: that commits only the issue file and `summary.md`, leaving others' uncommitted changes there alone, and pushes nothing.
 
 Source: each issue's closing reason under `design/issues/`, the stories above, TH-0150 with `wip/archive/agents/S-0089.md` § Decisions, and TH-0168 with `wip/archive/agents/S-0079.md` § Decisions.
+
+## A signet-client defect the operator raises on signet's board
+
+On TH-0173 (2026-12-07), S-0099's planner found that `@bytepunx/signet-client` 0.9.0's `dialWorkload` fetches one SVID per dial and never renews it. The operator, alex, answered: "Yes, raise the signet-client dialWorkload SVID rotation upstream: I am adding it to signet's board." S-0099 then made authstar's own workaround: each Node service dials signet afresh for each watch and lock stream of its restart wait, as `design/system/overview.md` § Cross-cutting states. So a story does not fix SVID rotation in signet-client from here, and keeps the per-dial workaround until signet-client renews its SVID.

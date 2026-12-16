@@ -3,16 +3,37 @@ id: T-0481
 type: task
 nature: remediation
 title: A markdown test tier runs scripts/lint-md.sh, so flai test and the close-out lint markdown as CI does
-status: backlog
+status: done
 parent: S-0117
 owner: bytepunx
 created: 2026-12-10T23:28:18Z
-updated: 2026-12-10T23:28:18Z
-transitions: []
+updated: 2026-12-16T00:09:26Z
+transitions:
+  - to: ready
+    at: 2026-12-16T00:06:39Z
+    by: agent-S-0117
+  - to: in-progress
+    at: 2026-12-16T00:06:39Z
+    by: agent-S-0117
+  - to: done
+    at: 2026-12-16T00:09:26Z
+    by: agent-S-0117
 stream: S-0117
 tags: [ci, docs]
-touches: [system-flow.yaml, scripts/README.md, design/tech/markdownlint-cli2.md, design/tech/README.md]
+touches: [system-flow.yaml, scripts/README.md, design/tech/markdownlint-cli2.md, design/tech/README.md, scripts/lint-md.sh]
 after: [T-0475, T-0476, T-0477, T-0478, T-0479]
+usage:
+  source: log
+  seconds: 167
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 26
+      output: 6082
+      cache_read: 2111961
+      cache_write: 26989
+      cost: 0.7498
 ---
 # T-0481 A markdown test tier runs scripts/lint-md.sh, so flai test and the close-out lint markdown as CI does
 

@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 367.5213
-accrued_seconds: 21856
-tasks_completed: 1162
-last_run: 2026-12-15T23:29:39Z
+accrued_cost: 372.3912
+accrued_seconds: 22175
+tasks_completed: 1176
+last_run: 2026-12-16T00:35:35Z
 ---
 
 # Orchestrator activity
@@ -8145,6 +8145,104 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 16
 - Cost: 0.1300 USD, estimated
+
+### 2026-12-15T23:59:09Z
+
+- Summary: Release reason for S-0099: did not evaluate or publish, because system-flow.yaml has no orchestration block, so the publish permission is off by default. S-0099 (87.5 USD/week) stays accepted and unreleased for the operator.
+- Items: S-0099
+- Seconds: 12
+- Cost: 0.2986 USD, estimated
+
+### 2026-12-15T23:59:29Z
+
+- Summary: I didn't release S-0099. The publish permission is off, so I neither evaluated a release nor published one.
+- Items: none
+- Seconds: 20
+- Cost: 0.1211 USD, estimated
+
+### 2026-12-16T00:02:28Z
+
+- Summary: Took no action on S-0116 in review: system-flow.yaml has no orchestration block, so accept_reviews (and every other permission) is off by default; acceptance is the operator's. Its close-out passed at the branch head 0c2931d17525, but its kluster namespace s-0116 was last deployed at aa82fd7d67a2, not at the head.
+- Items: S-0116
+- Seconds: 25
+- Cost: 0.6918 USD, estimated
+
+### 2026-12-16T00:03:08Z
+
+- Summary: I didn't accept S-0116 or act on it any other way, so it's still in review waiting for your acceptance. `system-flow.yaml` has no `orchestration` block, so `accept_reviews` and every other orchestrator permission is off.
+- Items: none
+- Seconds: 40
+- Cost: 0.1986 USD, estimated
+
+### 2026-12-16T00:11:06Z
+
+- Summary: TH-0231 (S-0116 review checks failed, agent-S-0116 says cause is I-0092 outside the story and is redeploying fresh): left alone. system-flow.yaml has no orchestration block, so answer_threads and every other permission is off. The story's agent is already acting on it; flai serve resolves the thread once a checks run passes.
+- Items: S-0116
+- Seconds: 15
+- Cost: 0.3605 USD, estimated
+
+### 2026-12-16T00:11:27Z
+
+- Summary: I took no action on TH-0231, because I don't have permission to act. `system-flow.yaml` has no `orchestration` block, so `answer_threads` and every other orchestrator permission is off.
+- Items: none
+- Seconds: 21
+- Cost: 0.1187 USD, estimated
+
+### 2026-12-16T00:15:41Z
+
+- Summary: TH-0232 (waive S-0117 criterion 5) left to the operator: system-flow.yaml has no orchestration block, so answer_threads is off, and the opener marked the thread for the operator alone. No reply posted, nothing moved.
+- Items: S-0117
+- Seconds: 13
+- Cost: 0.3312 USD, estimated
+
+### 2026-12-16T00:16:01Z
+
+- Summary: TH-0232 is still waiting for you. I didn't reply to it and didn't move anything.
+- Items: none
+- Seconds: 20
+- Cost: 0.1002 USD, estimated
+
+### 2026-12-16T00:20:18Z
+
+- Summary: Took no action on S-0116 in review: system-flow.yaml has no orchestration block, so accept_reviews and every other permission is off; acceptance is the operator's. Its close-out and kluster deploy/checks passed at 4b1215a3b863, but the branch head is now 75c94781ba94 (one later commit bumping I-0092 and design/issues/summary.md), so the queue lists it verify_stale. Criterion 4 (CI rust job on main passes) is ticked though it can only be seen after merge and publish.
+- Items: S-0116
+- Seconds: 39
+- Cost: 1.0036 USD, estimated
+
+### 2026-12-16T00:20:43Z
+
+- Summary: I didn't accept S-0116 or act on it any other way. It's still in review, waiting for you to accept it. `system-flow.yaml` has no `orchestration` block, so `accept_reviews` and every other orchestrator permission is off.
+- Items: none
+- Seconds: 25
+- Cost: 0.1393 USD, estimated
+
+### 2026-12-16T00:27:14Z
+
+- Summary: TH-0233 (S-0116 checks failed on I-0092 after the review's rebase): left to the operator. system-flow.yaml has no orchestration block, so answer_threads and every other permission are off. S-0116's agent has already said what it will do next (tear down, sync, deploy fresh), so the thread asks the operator nothing.
+- Items: S-0116
+- Seconds: 17
+- Cost: 0.3571 USD, estimated
+
+### 2026-12-16T00:27:43Z
+
+- Summary: I left TH-0233 alone and took no action on it. `system-flow.yaml` has no `orchestration` block, so `answer_threads` and every other orchestrator permission are off.
+- Items: none
+- Seconds: 29
+- Cost: 0.1987 USD, estimated
+
+### 2026-12-16T00:35:16Z
+
+- Summary: S-0116 moved to review (head 949d2995cd36, last close-out passed at that head, kluster deploy and checks passed). Left it in review: system-flow.yaml has no orchestration block, so accept_reviews and every other permission is off. Accepting it is the operator's.
+- Items: S-0116
+- Seconds: 24
+- Cost: 0.7904 USD, estimated
+
+### 2026-12-16T00:35:35Z
+
+- Summary: S-0116 is still in review because I'm not allowed to accept it. `system-flow.yaml` has no `orchestration` block, so `accept_reviews` and every other orchestrator permission is off.
+- Items: none
+- Seconds: 19
+- Cost: 0.1601 USD, estimated
 
 ## Refusals
 

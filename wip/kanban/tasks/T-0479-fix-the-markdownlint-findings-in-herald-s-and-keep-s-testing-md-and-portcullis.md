@@ -3,15 +3,36 @@ id: T-0479
 type: task
 nature: remediation
 title: Fix the markdownlint findings in herald's and keep's TESTING.md and portcullis's TESTING.md and README.md
-status: backlog
+status: done
 parent: S-0117
 owner: bytepunx
 created: 2026-12-10T23:28:02Z
-updated: 2026-12-10T23:28:02Z
-transitions: []
+updated: 2026-12-16T00:06:33Z
+transitions:
+  - to: ready
+    at: 2026-12-16T00:02:24Z
+    by: agent-S-0117
+  - to: in-progress
+    at: 2026-12-16T00:02:24Z
+    by: agent-S-0117
+  - to: done
+    at: 2026-12-16T00:06:33Z
+    by: agent-S-0117
 stream: S-0117
 tags: [ci, docs]
 touches: [herald/TESTING.md, keep/TESTING.md, portcullis/TESTING.md, portcullis/README.md]
+usage:
+  source: log
+  seconds: 249
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 16
+      output: 3794
+      cache_read: 1317537
+      cache_write: 16837
+      cost: 0.4678
 ---
 # T-0479 Fix the markdownlint findings in herald's and keep's TESTING.md and portcullis's TESTING.md and README.md
 

@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 111.7209
-accrued_seconds: 12954
-tasks_completed: 84
-last_run: 2026-12-09T19:32:19Z
+accrued_cost: 113.3968
+accrued_seconds: 13121
+tasks_completed: 85
+last_run: 2026-12-16T00:01:15Z
 ---
 
 # Curator activity
@@ -683,3 +683,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0018, D-0072, D-0131, D-0170, D-0171, D-0172, D-0173
 - Seconds: 259
 - Cost: 1.7453 USD, estimated
+
+### 2026-12-16T00:01:15Z
+
+- Summary: Wrote D-0178; merged S-0099, TH-0173, S-0116, and their threads into D-0174, D-0175, D-0176, and D-0107; absorbed none; `flai digest compact` compacted D-0012, D-0017, D-0020, D-0023, D-0024, D-0025, D-0037, D-0038, D-0039, D-0040, D-0043, D-0047, D-0049, D-0058, and D-0059.
+- Trigger: accepted S-0099
+- Items: D-0012, D-0017, D-0020, D-0023, D-0024, D-0025, D-0037, D-0038, D-0039, D-0040, D-0043, D-0044, D-0047, D-0049, D-0057, D-0058, D-0059, D-0072, D-0107, D-0114, D-0174, D-0175, D-0176, D-0177, D-0178
+- Seconds: 167
+- Cost: 1.6759 USD, estimated

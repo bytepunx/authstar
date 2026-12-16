@@ -3,15 +3,36 @@ id: T-0475
 type: task
 nature: remediation
 title: One markdownlint ignore list, with a reason per entry, that the CI workflow and scripts/lint-md.sh both read
-status: backlog
+status: done
 parent: S-0117
 owner: bytepunx
 created: 2026-12-10T23:27:19Z
-updated: 2026-12-10T23:27:19Z
-transitions: []
+updated: 2026-12-16T00:04:19Z
+transitions:
+  - to: ready
+    at: 2026-12-16T00:02:23Z
+    by: agent-S-0117
+  - to: in-progress
+    at: 2026-12-16T00:02:23Z
+    by: agent-S-0117
+  - to: done
+    at: 2026-12-16T00:04:19Z
+    by: agent-S-0117
 stream: S-0117
 tags: [ci]
-touches: [".markdownlint-cli2.yaml", ".markdownlint.yaml", scripts/lint-md.sh, ".github/workflows/system-flow-check.yml"]
+touches: [".markdownlint-cli2.yaml", scripts/lint-md.sh, ".github/workflows/system-flow-check.yml"]
+usage:
+  source: log
+  seconds: 116
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 3
+      output: 766
+      cache_read: 266048
+      cache_write: 3400
+      cost: 0.0945
 ---
 # T-0475 One markdownlint ignore list, with a reason per entry, that the CI workflow and scripts/lint-md.sh both read
 
