@@ -1,19 +1,19 @@
 ---
 title: Active streams
-updated: 2026-12-16T02:57:40Z
+updated: 2026-12-16T03:34:45Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
-| [S-0102](S-0102.md) | Herald's PATCH communications route is gated by communications:read, so a read grant can change a communication | in-progress | agent-S-0102 | 2026-12-16T02:48:04Z |
-| [S-0117](S-0117.md) | The system-flow check workflow has never passed: markdownlint finds 77 issues in 47 files, and flai check --strict fails on two unarchived cancelled stories | review | agent-S-0117 | 2026-12-16T02:41:56Z |
+| [S-0102](S-0102.md) | Herald's PATCH communications route is gated by communications:read, so a read grant can change a communication | in-progress | agent-S-0102 | 2026-12-16T03:20:48Z |
+| [S-0105](S-0105.md) | Keep's Stripe key validation swallows Stripe's error and logs nothing, so a 400 at golden-path step 4c cannot say whether Stripe refused the key or the call failed | in-progress | agent-S-0105 | 2026-12-16T03:24:53Z |
 
 ## Strategic agents
 
 | Agent | Activities | Cost | Seconds | Last run |
 |-------|------------|------|---------|----------|
-| [planner](planner.md) | 101 | 258.8195 USD | 174955 | 2026-12-16T02:52:00Z |
-| [orchestrator](orchestrator.md) | 1221 | 386.6827 USD | 23499 | 2026-12-16T02:57:13Z |
-| [curator](curator.md) | 88 | 118.9972 USD | 13740 | 2026-12-16T02:25:28Z |
+| [planner](planner.md) | 105 | 269.1042 USD | 175990 | 2026-12-16T03:26:49Z |
+| [orchestrator](orchestrator.md) | 1256 | 398.0025 USD | 24400 | 2026-12-16T03:32:48Z |
+| [curator](curator.md) | 89 | 120.5399 USD | 13985 | 2026-12-16T03:01:51Z |

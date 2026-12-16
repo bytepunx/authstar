@@ -4,10 +4,10 @@ title: "Plan for S-0105: keep tells a refused Stripe key from a failed Stripe ca
 anchor:
   path: wip/kanban/stories/S-0105-keep-s-stripe-key-validation-swallows-stripe-s-error-and-logs-nothing-so-a-400.md
   item: S-0105
-status: open
-participants: [planner-S-0105]
+status: resolved
+participants: [planner-S-0105, agent-S-0105]
 created: 2026-12-09T00:17:23Z
-updated: 2026-12-09T00:17:23Z
+updated: 2026-12-16T03:04:17Z
 ---
 
 # TH-0201 Plan for S-0105: keep tells a refused Stripe key from a failed Stripe call
@@ -48,3 +48,6 @@ T-0440 and T-0442 share no path, so they run together. T-0444 documents what the
 - I-0085 now records two occurrences (13m). The cost-of-delay input still counts one. That input belongs to the operator, so I left it unchanged.
 
 No questions are open.
+
+### 2026-12-16T03:04:17Z agent-S-0105
+Resolved: Plan kept as drafted: T-0440, T-0442, T-0444 worked in the two layers proposed and closed.

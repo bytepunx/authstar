@@ -3,16 +3,37 @@ id: T-0444
 type: task
 nature: remediation
 title: The operators guide documents stripe-config's 400 and 502 and keep's warn line, and I-0085 is closed
-status: backlog
+status: done
 parent: S-0105
 owner: bytepunx
 created: 2026-12-09T00:17:12Z
-updated: 2026-12-09T00:17:12Z
-transitions: []
+updated: 2026-12-16T03:04:09Z
+transitions:
+  - to: ready
+    at: 2026-12-16T02:58:18Z
+    by: agent-S-0105
+  - to: in-progress
+    at: 2026-12-16T03:03:39Z
+    by: agent-S-0105
+  - to: done
+    at: 2026-12-16T03:04:09Z
+    by: agent-S-0105
 stream: S-0105
 tags: [keep, docs]
-touches: [docs/operators/index.md, design/issues/I-0085-keep-s-stripe-key-validation-swallows-stripe-s-error-and-logs-nothing-so-a-400.md]
+touches: [docs/operators/index.md, design/issues/I-0085-keep-s-stripe-key-validation-swallows-stripe-s-error-and-logs-nothing-so-a-400.md, design/issues/summary.md]
 after: [T-0440, T-0442]
+usage:
+  source: log
+  seconds: 30
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 10
+      output: 67
+      cache_read: 580228
+      cache_write: 9248
+      cost: 0.2374
 ---
 # T-0444 The operators guide documents stripe-config's 400 and 502 and keep's warn line, and I-0085 is closed
 

@@ -22,9 +22,17 @@ stream: S-0102
 tags: [herald, tower]
 touches: [design/adrs/0122-communications-manage-gates-herald-s-communication-retry.md, design/adrs/README.md]
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 34
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 8
+      output: 690
+      cache_read: 647840
+      cache_write: 5087
+      cost: 0.182
   strategic:
     - kind: orchestrator
       seconds: 4

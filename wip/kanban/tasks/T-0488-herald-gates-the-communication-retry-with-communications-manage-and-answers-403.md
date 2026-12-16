@@ -23,9 +23,17 @@ tags: [herald]
 touches: [herald/src/routes/communications.ts, herald/spec/behavior/communications.spec.ts, herald/spec/e2e/unsubscribe-and-suppression-flow.spec.ts, herald/TESTING.md, design/stories/herald/006-permission-enforcement-middleware.md]
 after: [T-0486]
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 274
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 20
+      output: 1796
+      cache_read: 1685904
+      cache_write: 13238
+      cost: 0.4736
   strategic:
     - kind: orchestrator
       seconds: 3

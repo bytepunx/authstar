@@ -3,10 +3,10 @@ id: S-0117
 type: story
 nature: remediation
 title: "The system-flow check workflow has never passed: markdownlint finds 77 issues in 47 files, and flai check --strict fails on two unarchived cancelled stories"
-status: review
+status: done
 owner: alex
 created: 2026-12-10T23:23:32Z
-updated: 2026-12-16T02:41:56Z
+updated: 2026-12-16T03:34:45Z
 transitions:
   - to: ready
     at: 2026-12-11T00:49:50Z
@@ -23,6 +23,15 @@ transitions:
   - to: review
     at: 2026-12-16T02:41:56Z
     by: agent-S-0117
+  - to: in-progress
+    at: 2026-12-16T03:06:04Z
+    by: flai
+  - to: review
+    at: 2026-12-16T03:31:39Z
+    by: agent-S-0117
+  - to: done
+    at: 2026-12-16T03:34:45Z
+    by: bytepunx
 blocked:
   - from: 2026-12-16T00:23:19Z
     until: 2026-12-16T01:42:40Z
@@ -40,26 +49,26 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 2771
+  seconds: 4305
   priced_by: harness
   turns:
     - day: 2026-12-16
       ceremony: 4
-      test_runs: 20
-      work: 167
+      test_runs: 21
+      work: 255
   subagents:
     - type: fork
       runs: 4
       calls: 21
-      cost: 0.998
+      cost: 0.8757
       last: 2026-12-16T00:04:44Z
   models:
     - model: claude-opus-5-5
-      input: 462
-      output: 80638
-      cache_read: 50679097
-      cache_write: 575771
-      cost: 16.2567
+      input: 642
+      output: 93780
+      cache_read: 83012902
+      cache_write: 625303
+      cost: 23.3833
   strategic:
     - kind: planner
       seconds: 4097
@@ -72,15 +81,15 @@ usage:
           cache_write: 270832
           cost: 6.3716
     - kind: orchestrator
-      seconds: 185
+      seconds: 207
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 116
-          output: 796
-          cache_read: 3769084
-          cache_write: 637877
-          cost: 4.7353
+          input: 125
+          output: 872
+          cache_read: 4029023
+          cache_write: 702511
+          cost: 5.082
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -194,3 +203,4 @@ Criterion 5 can be seen only on main after acceptance and publishing: `gh run li
 
 Criterion 5 is left unticked: no run of the workflow on main can exist before acceptance and publishing. Its waiver is asked on TH-0232.
 - 2026-12-16T02:14:02Z: moved to in-progress: flai serve's checks of S-0117 against its kluster namespace ended failed, at the check golden-path, at commit 12d3bb28eb3b
+- 2026-12-16T03:06:04Z: moved to in-progress: flai serve's checks of S-0117 against its kluster namespace ended failed, at the check golden-path, at commit 6ade663688e8

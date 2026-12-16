@@ -3,15 +3,36 @@ id: T-0440
 type: task
 nature: remediation
 title: keep's validateApiKey tells a refused key from a failed call, logs Stripe's error, and the PATCH answers 502 for a failed call
-status: backlog
+status: done
 parent: S-0105
 owner: bytepunx
 created: 2026-12-09T00:17:02Z
-updated: 2026-12-09T00:17:02Z
-transitions: []
+updated: 2026-12-16T03:01:55Z
+transitions:
+  - to: ready
+    at: 2026-12-16T02:58:18Z
+    by: agent-S-0105
+  - to: in-progress
+    at: 2026-12-16T02:58:18Z
+    by: agent-S-0105
+  - to: done
+    at: 2026-12-16T03:01:55Z
+    by: agent-S-0105
 stream: S-0105
 tags: [keep]
 touches: [keep/src/lib/stripe-client.ts, keep/src/routes/stripe-config.ts, keep/spec/lib/fake-stripe-client.ts, keep/spec/behavior/stripe-client.spec.ts, keep/spec/behavior/stripe-config.spec.ts, keep/TESTING.md]
+usage:
+  source: log
+  seconds: 217
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 34
+      output: 272
+      cache_read: 2043160
+      cache_write: 32709
+      cost: 0.8359
 ---
 # T-0440 keep's validateApiKey tells a refused key from a failed call, logs Stripe's error, and the PATCH answers 502 for a failed call
 

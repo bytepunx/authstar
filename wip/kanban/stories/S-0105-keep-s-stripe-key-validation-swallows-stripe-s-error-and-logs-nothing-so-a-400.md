@@ -3,26 +3,48 @@ id: S-0105
 type: story
 nature: remediation
 title: Keep's Stripe key validation swallows Stripe's error and logs nothing, so a 400 at golden-path step 4c cannot say whether Stripe refused the key or the call failed
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-08T00:01:32Z
-updated: 2026-12-16T02:57:40Z
+updated: 2026-12-16T03:23:56Z
 transitions:
   - to: ready
     at: 2026-12-16T02:39:02Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-16T02:57:46Z
+    by: agent-S-0105
 tags: [keep, web]
 topics: [logging, billing]
-touches: [keep/src/lib/stripe-client.ts, keep/src/routes/stripe-config.ts, keep/spec/lib/fake-stripe-client.ts, keep/spec/behavior/stripe-client.spec.ts, keep/spec/behavior/stripe-config.spec.ts, keep/TESTING.md, web/src/routes/(admin)/billing/stripe-config/+page.server.ts, web/spec/behavior/billing-stripe-config.spec.ts, docs/operators/index.md, design/issues/I-0085-keep-s-stripe-key-validation-swallows-stripe-s-error-and-logs-nothing-so-a-400.md]
+touches: [keep/src/lib/stripe-client.ts, keep/src/routes/stripe-config.ts, keep/spec/lib/fake-stripe-client.ts, keep/spec/behavior/stripe-client.spec.ts, keep/spec/behavior/stripe-config.spec.ts, keep/TESTING.md, web/src/routes/(admin)/billing/stripe-config/+page.server.ts, web/spec/behavior/billing-stripe-config.spec.ts, docs/operators/index.md, design/issues/I-0085-keep-s-stripe-key-validation-swallows-stripe-s-error-and-logs-nothing-so-a-400.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1607
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-16
+      ceremony: 2
+      hand_edits: 1
+      work: 81
+  subagents:
+    - type: fork
+      runs: 2
+      calls: 20
+      cost: 1.0972
+      last: 2026-12-16T02:58:41Z
+  models:
+    - model: claude-opus-5-5
+      input: 220
+      output: 2539
+      cache_read: 15945762
+      cache_write: 209390
+      cost: 6.5054
   strategic:
     - kind: planner
       seconds: 69
@@ -76,12 +98,13 @@ This story remediates [I-0085](../../../design/issues/I-0085-keep-s-stripe-key-v
 
 ## Acceptance criteria
 - [ ] The cause I-0085 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0085 is closed with `flai issue close I-0085 --reason` saying what fixed it
+- [x] I-0085 is closed with `flai issue close I-0085 --reason` saying what fixed it
 
 ## Tasks
 - T-0440 keep's validateApiKey tells a refused key from a failed call, logs Stripe's error, and the PATCH answers 502 for a failed call
 - T-0442 web's billing settings form says keep could not reach Stripe when keep answers 5xx, not that keep rejected the key
 - T-0444 The operators guide documents stripe-config's 400 and 502 and keep's warn line, and I-0085 is closed
+- T-0512 keep's stripe-config spec finds the key-check warn line by its fields, not its message text
 
 ## Notes
 

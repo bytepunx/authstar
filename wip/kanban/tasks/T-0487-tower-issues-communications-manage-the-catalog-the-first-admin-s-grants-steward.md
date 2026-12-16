@@ -23,9 +23,17 @@ tags: [tower, steward]
 touches: [tower/src/lib/permissions.ts, tower/src/routes/provisioning.ts, "steward/src/routes/tenants/[slug]/+page.svelte", scripts/golden-path-admin-grants.test.sh]
 after: [T-0486]
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 270
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 17
+      output: 1462
+      cache_read: 1372224
+      cache_write: 10775
+      cost: 0.3854
   strategic:
     - kind: orchestrator
       seconds: 3

@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 10
-      output: 1821
-      cache_read: 1144649
-      cache_write: 13004
-      cost: 0.3672
+      input: 9
+      output: 1292
+      cache_read: 1143690
+      cache_write: 8615
+      cost: 0.3222
 ---
 # T-0476 Fix the markdownlint findings in 20 ADRs by formatting alone, leaving every decision's words as they are
 

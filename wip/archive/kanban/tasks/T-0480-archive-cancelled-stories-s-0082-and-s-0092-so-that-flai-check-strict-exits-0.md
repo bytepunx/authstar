@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 3
-      output: 462
-      cache_read: 290097
-      cache_write: 3296
-      cost: 0.0931
+      input: 2
+      output: 327
+      cache_read: 289854
+      cache_write: 2183
+      cost: 0.0816
 ---
 # T-0480 Archive cancelled stories S-0082 and S-0092 so that flai check --strict exits 0
 

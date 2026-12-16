@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 2
-      output: 417
-      cache_read: 261774
-      cache_write: 2974
-      cost: 0.084
+      output: 295
+      cache_read: 261554
+      cache_write: 1970
+      cost: 0.0737
 ---
 # T-0475 One markdownlint ignore list, with a reason per entry, that the CI workflow and scripts/lint-md.sh both read
 

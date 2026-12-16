@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 2
-      output: 418
-      cache_read: 262465
-      cache_write: 2982
-      cost: 0.0842
+      output: 296
+      cache_read: 262245
+      cache_write: 1975
+      cost: 0.0739
 ---
 # T-0485 Fix the markdownlint findings in I-0100, which S-0116's acceptance brought to main
 

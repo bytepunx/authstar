@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 386.6827
-accrued_seconds: 23499
-tasks_completed: 1221
-last_run: 2026-12-16T02:57:13Z
+accrued_cost: 398.0025
+accrued_seconds: 24400
+tasks_completed: 1256
+last_run: 2026-12-16T03:32:48Z
 ---
 
 # Orchestrator activity
@@ -8558,6 +8558,251 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0121
 - Seconds: 24
 - Cost: 0.1064 USD, estimated
+
+### 2026-12-16T02:57:36Z
+
+- Summary: S-0121 is still a draft. Its plan is approved and it has its first cost of delay input, but no cost of delay value yet, so it isn't ready to finalize.
+- Items: none
+- Seconds: 23
+- Cost: 0.1845 USD, estimated
+
+### 2026-12-16T02:58:14Z
+
+- Summary: Finalized draft S-0121: flai promote --drafts lists it complete; its 2 criteria, 25 touches of the template upgrade and I-0102 close, 45m forecast and 25 USD/week value (from the 10m time_lost_per_cycle input) are consistent. TH-0241 was already resolved by the orchestrator's earlier run (plan approved), so nothing more to do on it.
+- Items: S-0121
+- Seconds: 32
+- Cost: 0.3651 USD, estimated
+
+### 2026-12-16T02:58:41Z
+
+- Summary: Promoted S-0121 to ready under promote_to_ready (flai promote --candidates rank 4 under fifo, created 2026-12-15T23:58:26Z; forecast 45m, value 25 USD/week; ready 6 of 10 after). Applied flai order --by fifo: S-0121 is sixth, after S-0119. Left candidates S-0109, S-0111, S-0112 in the backlog: they are outside this run's reasons, and their plan threads (TH-0203/TH-0204, TH-0202, TH-0218) still await the operator.
+- Items: S-0121
+- Seconds: 27
+- Cost: 0.4188 USD, estimated
+
+### 2026-12-16T02:58:58Z
+
+- Summary: I finalized S-0121 and moved it to ready. TH-0241 needed nothing more: an earlier run of mine had already approved the plan and resolved the thread.
+- Items: none
+- Seconds: 17
+- Cost: 0.1859 USD, estimated
+
+### 2026-12-16T02:59:34Z
+
+- Summary: planned:S-0121 needs nothing more: the planner's T-0501 and T-0502 were approved on TH-0241 (resolved), the first cost of delay input (time_lost_per_cycle 10m, value 25/week) is set, S-0121 is finalized and in ready, and the ready column already matches the fifo order (S-0121 6th of 6).
+- Items: S-0121
+- Seconds: 25
+- Cost: 0.5513 USD, estimated
+
+### 2026-12-16T02:59:54Z
+
+- Summary: S-0121's plan needed no further action, and I changed nothing.
+- Items: none
+- Seconds: 20
+- Cost: 0.1049 USD, estimated
+
+### 2026-12-16T03:03:09Z
+
+- Summary: Left draft S-0122 as it is and opened no thread. flai promote --drafts lists it as incomplete (no forecast duration, no forecast delivery, no cost of delay value), but its planner is still running (pid 759442, started 02:57:51Z). That planner made the tags, topics, and touches edit that started this run, and it sets the missing figures. The draft is judged again once the planner's run ends.
+- Items: S-0122
+- Seconds: 25
+- Cost: 0.3430 USD, estimated
+
+### 2026-12-16T03:03:32Z
+
+- Summary: I didn't finalize S-0122 and didn't open a thread on it. It's still a draft, because its planner hadn't finished.
+- Items: none
+- Seconds: 23
+- Cost: 0.2261 USD, estimated
+
+### 2026-12-16T03:04:29Z
+
+- Summary: Answered TH-0242, citing no source
+- Items: S-0122
+- Seconds: 37
+- Cost: 0.4598 USD, estimated
+
+### 2026-12-16T03:04:45Z
+
+- Summary: Approved and resolved TH-0242 (S-0122's plan: 4 tasks in 3 layers, 7 file touches, forecast 2h, cost of delay 150 USD/week) under plan_backlog_stories, leaving the cost of delay input to the operator. Finalized S-0122 under finalize_drafts: flai promote --drafts lists it complete at position 3 (fifo), and its criteria, touches, forecast, and value are consistent.
+- Items: S-0122
+- Seconds: 16
+- Cost: 0.0000 USD
+
+### 2026-12-16T03:05:05Z
+
+- Summary: I approved S-0122's plan, resolved TH-0242, and finalized S-0122. Both reasons for this run are done.
+- Items: none
+- Seconds: 20
+- Cost: 0.2469 USD, estimated
+
+### 2026-12-16T03:06:20Z
+
+- Summary: Promoted S-0122 to ready under promote_to_ready (flai promote --candidates rank 4 under fifo, created 2026-12-16T00:03:26Z; forecast 2h, value 150 USD/week; ready 7 of 10 after); its plan was already approved and resolved on TH-0242 and it was finalized. Applied flai order --by fifo: S-0122 is seventh, after S-0121. Left candidates S-0109, S-0111, S-0112 in the backlog: outside this run's reason, and their plan threads (TH-0203/TH-0204, TH-0202, TH-0218) still await the operator.
+- Items: S-0122
+- Seconds: 56
+- Cost: 0.9714 USD, estimated
+
+### 2026-12-16T03:06:43Z
+
+- Summary: I moved S-0122 to ready. It is seventh in the ready column, last in fifo order.
+- Items: none
+- Seconds: 23
+- Cost: 0.2313 USD, estimated
+
+### 2026-12-16T03:08:05Z
+
+- Summary: Recommended an answer on TH-0244, citing design/digest/D-0107-a-defect-in-flai-or-signet-is-fixed-in-that-project-not-here-its-issue-here-is.md
+- Items: S-0123
+- Seconds: 66
+- Cost: 0.9301 USD, estimated
+
+### 2026-12-16T03:08:29Z
+
+- Summary: S-0123 (draft, complete per flai promote --drafts, CoD 75.00 USD/week, forecast 1h): left as a draft. Recommended on its planner's TH-0244, from D-0107, transferring I-0104 to system-flow rather than blocking on a flai release (a scope change, left open for the operator). Opened TH-0245 because criterion 1 and the delivery depend on a system-flow release.
+- Items: S-0123, TH-0244, TH-0245
+- Seconds: 24
+- Cost: 0.1323 USD, estimated
+
+### 2026-12-16T03:08:43Z
+
+- Summary: S-0102 in review (verify passed at 61e3130f, the branch head; kluster deploy at b5fb7121 not at the head): no action, because orchestration.permissions.accept_reviews is off. TH-0243 (S-0117, last entry by agent-S-0117, awaiting the operator): no action, because answer_threads is off.
+- Items: S-0102, S-0117, TH-0243
+- Seconds: 14
+- Cost: 0.1337 USD, estimated
+
+### 2026-12-16T03:09:10Z
+
+- Summary: I've handled all three reasons. I left S-0123 as a draft and recommended an answer on its planning question. S-0102 and TH-0243 need you, because `accept_reviews` and `answer_threads` are off.
+- Items: none
+- Seconds: 27
+- Cost: 0.2197 USD, estimated
+
+### 2026-12-16T03:09:55Z
+
+- Summary: TH-0244 (S-0123 plan): no action. Its last entry is my recommendation of 2026-12-16T03:08:05Z (transfer I-0104 to system-flow per D-0107), still pending the operator's confirmation; I neither answer my own entry nor confirm it.
+- Items: S-0123
+- Seconds: 11
+- Cost: 0.2413 USD, estimated
+
+### 2026-12-16T03:10:20Z
+
+- Summary: I took no action on TH-0244, the plan for S-0123, because the operator still has to answer it.
+- Items: none
+- Seconds: 25
+- Cost: 0.1492 USD, estimated
+
+### 2026-12-16T03:21:27Z
+
+- Summary: TH-0246 (S-0102 checks failed on I-0092, outside the story): no reply, because answer_threads is not set in orchestration.permissions, so it is off. S-0102's agent is tearing s-0102 down and deploying it fresh (D-0048); flai serve resolves the thread once a checks run passes.
+- Items: S-0102
+- Seconds: 13
+- Cost: 0.2694 USD, estimated
+
+### 2026-12-16T03:21:42Z
+
+- Summary: I left TH-0246 alone and posted no reply. `answer_threads` isn't set under `orchestration.permissions` in `system-flow.yaml`, so it is off.
+- Items: none
+- Seconds: 15
+- Cost: 0.1318 USD, estimated
+
+### 2026-12-16T03:22:50Z
+
+- Summary: Left draft S-0124 as is: flai promote --drafts lists it incomplete (no forecast duration, no forecast delivery, no cost of delay value), but its planner is still running (pid 961194, started 2026-12-16T03:20:33Z) and will set those figures. No thread opened; the planner's next edit brings the draft back for finalizing.
+- Items: S-0124
+- Seconds: 23
+- Cost: 0.4415 USD, estimated
+
+### 2026-12-16T03:23:06Z
+
+- Summary: I didn't finalize draft S-0124 and opened no thread on it, because its planner is still working on it.
+- Items: none
+- Seconds: 16
+- Cost: 0.2012 USD, estimated
+
+### 2026-12-16T03:24:31Z
+
+- Summary: Answered TH-0247, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0124
+- Seconds: 24
+- Cost: 0.4680 USD, estimated
+
+### 2026-12-16T03:24:52Z
+
+- Summary: Approved and resolved TH-0247, planner-S-0124's plan for S-0124 (3 tasks, 2 layers, 4 file touches; forecast 40m, cost of delay 35 USD/week), under plan_backlog_stories; then finalized S-0124 (draft false) under finalize_drafts, which flai promote --drafts listed complete, at position 4 under fifo.
+- Items: S-0124, TH-0247
+- Seconds: 21
+- Cost: 0.2153 USD, estimated
+
+### 2026-12-16T03:25:35Z
+
+- Summary: Promoted S-0124 to ready under promote_to_ready (flai promote --candidates rank 4 under fifo, created 2026-12-16T01:50:51Z; forecast 40m, value 35 USD/week; ready 8 of 10 after), and applied flai order --by fifo: S-0124 is eighth, after S-0122. Left candidates S-0109, S-0111, S-0112 in the backlog: they are outside this run's reasons, and their plan threads (TH-0203/TH-0204, TH-0202, TH-0218) still await the operator.
+- Items: S-0124
+- Seconds: 43
+- Cost: 0.5640 USD, estimated
+
+### 2026-12-16T03:26:02Z
+
+- Summary: I settled TH-0247, S-0124 is now ready, and both of this run's reasons are done.
+- Items: none
+- Seconds: 27
+- Cost: 0.1622 USD, estimated
+
+### 2026-12-16T03:27:05Z
+
+- Summary: Answered TH-0248, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0125
+- Seconds: 52
+- Cost: 0.9193 USD, estimated
+
+### 2026-12-16T03:27:24Z
+
+- Summary: Approved and resolved planner-S-0125's plan thread TH-0248 (T-0513, T-0514 fit both criteria; tower left out as recommended), then finalized S-0125, which flai promote --drafts lists as complete (forecast 20m, value 5.00 USD/week)
+- Items: S-0125
+- Seconds: 19
+- Cost: 0.2345 USD, estimated
+
+### 2026-12-16T03:28:01Z
+
+- Summary: Promoted S-0125 to ready under promote_to_ready (flai promote --candidates rank 4 under fifo, created 2026-12-16T01:50:54Z; forecast 20m, value 5 USD/week; ready 9 of 10 after), and applied flai order --by fifo: S-0125 is ninth, after S-0124. planned:S-0124 needed nothing: its plan thread TH-0247 was resolved and it was finalized and promoted in an earlier run. Left candidates S-0109, S-0111, S-0112 in the backlog: they are outside this run's reasons, and their plan threads (TH-0203/TH-0204, TH-0202, TH-0218) still await the operator.
+- Items: S-0125, S-0124
+- Seconds: 37
+- Cost: 0.3660 USD, estimated
+
+### 2026-12-16T03:28:32Z
+
+- Summary: Both reasons are dealt with. S-0125 is now finalized and in ready, ninth in the pull order.
+- Items: none
+- Seconds: 31
+- Cost: 0.2353 USD, estimated
+
+### 2026-12-16T03:29:10Z
+
+- Summary: S-0125's reasons were already settled by the previous run: TH-0248 plan approved and resolved, S-0125 finalized and moved to ready. The ready column already matches the fifo order (S-0125 9th of 9, created 2026-12-16T01:50:54Z), so nothing was applied.
+- Items: S-0125
+- Seconds: 18
+- Cost: 0.4293 USD, estimated
+
+### 2026-12-16T03:29:27Z
+
+- Summary: I changed nothing on this run: the previous orchestrator run had already handled all three reasons for S-0125.
+- Items: none
+- Seconds: 17
+- Cost: 0.1375 USD, estimated
+
+### 2026-12-16T03:32:29Z
+
+- Summary: S-0117 moved to review at bef93a37 (last flai verify passed at that head; kluster deploy passed). Left it in review for the operator: orchestration.permissions.accept_reviews is off, so accepting or enqueuing it is not the orchestrator's.
+- Items: S-0117
+- Seconds: 15
+- Cost: 0.2799 USD, estimated
+
+### 2026-12-16T03:32:48Z
+
+- Summary: I left S-0117 in review for you to accept. Accepting is off for me: `accept_reviews` is not set under `orchestration.permissions` in `system-flow.yaml`.
+- Items: none
+- Seconds: 19
+- Cost: 0.1693 USD, estimated
 
 ## Refusals
 

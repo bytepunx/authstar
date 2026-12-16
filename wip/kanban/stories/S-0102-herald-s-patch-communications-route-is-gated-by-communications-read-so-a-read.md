@@ -6,7 +6,7 @@ title: "Herald's PATCH communications route is gated by communications:read, so 
 status: in-progress
 owner: alex
 created: 2026-12-07T04:40:05Z
-updated: 2026-12-16T02:47:57Z
+updated: 2026-12-16T03:20:34Z
 transitions:
   - to: ready
     at: 2026-12-16T02:38:53Z
@@ -14,18 +14,42 @@ transitions:
   - to: in-progress
     at: 2026-12-16T02:38:59Z
     by: agent-S-0102
+  - to: review
+    at: 2026-12-16T03:06:18Z
+    by: agent-S-0102
+  - to: in-progress
+    at: 2026-12-16T03:20:09Z
+    by: flai
 tags: [herald]
 topics: [authorization]
-touches: [herald/src/routes/communications.ts, herald/spec/behavior/communications.spec.ts, herald/spec/e2e/unsubscribe-and-suppression-flow.spec.ts, herald/TESTING.md, design/stories/herald/006-permission-enforcement-middleware.md, tower/src/lib/permissions.ts, tower/src/routes/provisioning.ts, "steward/src/routes/tenants/[slug]/+page.svelte", scripts/golden-path-admin-grants.test.sh, design/adrs/0122-communications-manage-gates-herald-s-communication-retry.md, design/adrs/README.md]
+touches: [herald/src/routes/communications.ts, herald/spec/behavior/communications.spec.ts, herald/spec/e2e/unsubscribe-and-suppression-flow.spec.ts, herald/TESTING.md, design/stories/herald/006-permission-enforcement-middleware.md, tower/src/lib/permissions.ts, tower/src/routes/provisioning.ts, "steward/src/routes/tenants/[slug]/+page.svelte", scripts/golden-path-admin-grants.test.sh, design/adrs/0122-communications-manage-gates-herald-s-communication-retry.md, design/adrs/README.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/summary.md, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1650
+  priced_by: harness
+  turns:
+    - day: 2026-12-16
+      ceremony: 5
+      test_runs: 2
+      work: 146
+  subagents:
+    - type: fork
+      runs: 2
+      calls: 15
+      cost: 0.6188
+      last: 2026-12-16T02:40:29Z
+  models:
+    - model: claude-opus-5-5
+      input: 354
+      output: 31109
+      cache_read: 29203289
+      cache_write: 229301
+      cost: 8.2029
   strategic:
     - kind: planner
       seconds: 63219
@@ -44,15 +68,15 @@ usage:
           cache_write: 439814
           cost: 14.6384
     - kind: orchestrator
-      seconds: 81
+      seconds: 101
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 37
-          output: 271
-          cache_read: 1147222
-          cache_write: 187311
-          cost: 1.4342
+          input: 46
+          output: 348
+          cache_read: 1404432
+          cache_write: 244287
+          cost: 1.7705
 cost_of_delay:
   inputs:
     penalty_per_week: 200
@@ -120,3 +144,4 @@ Figures:
 |--------|-------|-----|
 | Forecast | 28m, delivery 2026-12-16T08:15Z | `flai forecast` at size 13 with the 11 touches, left as it stands: three small tasks, each a few lines plus specs |
 | Cost of delay | 200 USD/week | `flai cod` from the operator's penalty of 200 USD/week, with no time lost per cycle |
+- 2026-12-16T03:20:09Z: moved to in-progress: flai serve's checks of S-0102 against its kluster namespace ended failed, at the check golden-path, at commit 61e3130f4eee

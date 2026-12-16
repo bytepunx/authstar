@@ -3,15 +3,36 @@ id: T-0442
 type: task
 nature: remediation
 title: web's billing settings form says keep could not reach Stripe when keep answers 5xx, not that keep rejected the key
-status: backlog
+status: done
 parent: S-0105
 owner: bytepunx
 created: 2026-12-09T00:17:06Z
-updated: 2026-12-09T00:17:06Z
-transitions: []
+updated: 2026-12-16T03:01:59Z
+transitions:
+  - to: ready
+    at: 2026-12-16T02:58:18Z
+    by: agent-S-0105
+  - to: in-progress
+    at: 2026-12-16T02:58:18Z
+    by: agent-S-0105
+  - to: done
+    at: 2026-12-16T03:01:59Z
+    by: agent-S-0105
 stream: S-0105
 tags: [web]
 touches: [web/src/routes/(admin)/billing/stripe-config/+page.server.ts, web/spec/behavior/billing-stripe-config.spec.ts]
+usage:
+  source: log
+  seconds: 221
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 22
+      output: 211
+      cache_read: 1136417
+      cache_write: 14126
+      cost: 0.4633
 ---
 # T-0442 web's billing settings form says keep could not reach Stripe when keep answers 5xx, not that keep rejected the key
 

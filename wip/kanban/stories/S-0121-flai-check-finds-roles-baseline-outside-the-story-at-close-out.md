@@ -3,11 +3,14 @@ id: S-0121
 type: story
 nature: improvement
 title: "flai check finds `roles.baseline` outside the story at close-out"
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-15T23:58:26Z
-updated: 2026-12-16T02:57:40Z
-transitions: []
+updated: 2026-12-16T02:58:34Z
+transitions:
+  - to: ready
+    at: 2026-12-16T02:58:34Z
+    by: orchestrator
 tags: [tooling, system-flow]
 topics: [tooling]
 touches: [design/workflows/roles/assistant.md, design/workflows/roles/README.md, design/workflows/roles/orchestrator.md, design/workflows/roles/planner.md, design/workflows/roles/curator.md, design/workflows/README.md, design/workflows/board.md, design/workflows/formulas/README.md, design/workflows/formulas/publish.md, design/conventions/delegation.md, design/conventions/git.md, design/conventions/strategic-agents.md, design/conventions/tooling.md, design/conventions/work-management.md, docs/operators/index.md, ".github/workflows/system-flow-check.yml", scripts/close-out.sh, scripts/README.md, scripts/fetch.sh, opencode.json, ".opencode/plugins/flai-guard.js", system-flow.yaml, system-flow.lock.yaml, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/summary.md]
@@ -21,17 +24,26 @@ usage:
   seconds: 0
   models: []
   strategic:
-    - kind: orchestrator
-      seconds: 65
+    - kind: planner
+      seconds: 334
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 18
-          output: 124
-          cache_read: 624837
-          cache_write: 73996
-          cost: 0.7488
-draft: true
+          input: 84
+          output: 25883
+          cache_read: 4198182
+          cache_write: 124054
+          cost: 2.3501
+    - kind: orchestrator
+      seconds: 149
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 50
+          output: 330
+          cache_read: 1730387
+          cache_write: 215188
+          cost: 2.084
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -46,6 +58,9 @@ forecast:
   basis: "Its own forecast of 45m; 13th in the pull order with an in-progress limit of 2, behind S-0102, S-0105, S-0107, S-0108, S-0115, S-0118, S-0119, S-0109, S-0110, S-0111, S-0112, S-0114 and S-0120."
   by: flai
   at: 2026-12-16T02:57:40Z
+finalized:
+  by: orchestrator
+  at: 2026-12-16T02:58:10Z
 ---
 # S-0121 flai check finds `roles.baseline` outside the story at close-out
 
