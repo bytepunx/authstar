@@ -3,11 +3,11 @@ id: I-0092
 title: After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
 class: defect
 status: open
-count: 6
-cost: 23m
+count: 7
+cost: 24m
 first_reported: 2026-12-08T23:37:38Z
-last_reported: 2026-12-16T02:14:37Z
-updated: 2026-12-16T02:14:37Z
+last_reported: 2026-12-16T03:06:34Z
+updated: 2026-12-16T03:06:34Z
 ---
 
 # I-0092 After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
@@ -39,6 +39,10 @@ S-0116 again: the review redeployed s-0116 in place at 75c94781 after a passing 
 ### 2026-12-16T02:14:37Z
 Story: S-0117.
 S-0117's namespace s-0117. The first checks run (S-0117-20261216T015418Z) passed 35 of 35 and ended with step 6b's identity-hash key rotation. The second run in the same namespace (S-0117-20261216T021108Z, at 12d3bb28, after a review redeploy in place) made 0 admin grants and failed the same three checks: web's billing settings 403 "does not have access to the billing section", choosing the plan 401, and chronicle's auth-funnel 403 "missing required permission: analytics:read". flai serve sent S-0117 back on TH-0234. S-0117 changes only markdown, lint config, and CI. Torn down and redeployed for a first run in a fresh namespace. The draft story for this issue is S-0122.
+
+### 2026-12-16T03:06:34Z
+Story: S-0117.
+S-0117 again, on TH-0243. A fresh namespace passed its checks at ac560c4b, 35 of 35 (S-0117-20261216T024021Z), and S-0117 went to review. After S-0104's acceptance the branch was rebased in review to 6ade6636, and flai serve redeployed s-0117 in place. Its checks (S-0117-20261216T030310Z) were the namespace's second golden-path run: 0 admin grants, and billing 403, plan 401, and analytics 403 failed. So while I-0092 stands, a story in review is sent back each time main moves under it, whatever it changes, unless the namespace is torn down before the redeploy. S-0117 changes no service or harness file.
 
 ## Remediation
 
