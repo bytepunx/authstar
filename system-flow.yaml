@@ -71,6 +71,9 @@ projects:
   - name: nestjs
     path: clients/typescript/nestjs
     kind: node
+  - name: authstar-go
+    path: clients/go
+    kind: go
 dashboard:
   image: ghcr.io/bytepunx/flaiover
   tag: latest
@@ -163,6 +166,10 @@ tests:
   - name: authstar-client
     command: [scripts/test.sh, clients/rust]
     paths: ["clients/rust/**", "clients/conformance/**", portcullis/crates/authstar-middleware/src/jwt/internal.rs, portcullis/crates/authstar-middleware/src/keys.rs, scripts/test.sh, scripts/lib-projects.sh]
+    format: plain
+  - name: go-client
+    command: [scripts/test.sh, clients/go]
+    paths: ["clients/go/**", "clients/conformance/**", scripts/test.sh, scripts/lib-projects.sh, scripts/run-in-image.sh]
     format: plain
   - name: chronicle-integration
     command: [scripts/integration.sh, chronicle]

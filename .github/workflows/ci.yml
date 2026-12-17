@@ -12,6 +12,7 @@ jobs:
     outputs:
       services: ${{ steps.filter.outputs.changes }}
       rust_client: ${{ steps.clients.outputs.rust }}
+      go_client: ${{ steps.clients.outputs.go }}
     steps:
       - uses: actions/checkout@v5
       - id: filter
@@ -28,7 +29,7 @@ jobs:
             web: [web/**]
       # Kept out of `filter`, whose list of changes is publish's matrix of images.
       # The crate's drift tests verify tokens minted by portcullis's signing code, and its
-      # conformance test reads clients/conformance's vectors.
+      # conformance test reads clients/conformance's vectors, as the Go module's does.
       - id: clients
         uses: dorny/paths-filter@v3
         with:
@@ -38,6 +39,9 @@ jobs:
               - clients/conformance/**
               - portcullis/crates/authstar-middleware/src/jwt/internal.rs
               - portcullis/crates/authstar-middleware/src/keys.rs
+            go:
+              - clients/go/**
+              - clients/conformance/**
 
   node:
     # Behavior and e2e tiers, exactly what each project's own `npm test` runs.
@@ -118,6 +122,30 @@ jobs:
       # The library alone: dev-dependencies, such as portcullis's middleware, may need a newer Rust.
       - uses: dtolnay/rust-toolchain@1.78
       - run: cargo +1.78 check --all-features --locked
+
+  go-client:
+    # The Go module github.com/bytepunx/authstar/clients/go: format, vet, and tests with
+    # the race detector, as scripts/test.sh runs them, on the module's declared minimum
+    # Go (go.mod's go line, 1.26) and on the latest stable Go.
+    needs: changes
+    if: needs.changes.outputs.go_client == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ['1.26.x', stable]
+    defaults:
+      run:
+        working-directory: clients/go
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+          cache-dependency-path: clients/go/go.mod
+      - run: test -z "$(gofmt -l .)" || { gofmt -l . >&2; exit 1; }
+      - run: go vet ./...
+      - run: go test -race ./...
 
   publish:
     # Builds and pushes an image for each service whose directory changed on main.

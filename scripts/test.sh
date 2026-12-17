@@ -1,13 +1,14 @@
 #!/usr/bin/env sh
 # Behavior tests: fast, no external dependencies. Run on every iteration (`make test`).
 # Each npm project's own `npm test` is its behavior and e2e tiers; portcullis and clients/rust
-# run cargo test and clippy;
+# run cargo test and clippy; clients/go runs gofmt, go vet, and go test -race in a pinned
+# Go image through scripts/run-in-image.sh, so it needs Docker and no Go on the host;
 # `scripts` runs the shell scripts' own tests, which need no node_modules and no Docker.
 # `harness` runs the integration harness's own tests, which need neither either.
 # Usage: scripts/test.sh [project...]
 #   With no argument, every project, `scripts` first. With arguments, only those: each
-#   a path in NODE_PROJECTS (scripts/lib-projects.sh), `portcullis`, `clients/rust`, or
-#   `scripts`, as the manifest's per-project test tiers call it.
+#   a path in NODE_PROJECTS (scripts/lib-projects.sh), `portcullis`, `clients/rust`,
+#   `clients/go`, or `scripts`, as the manifest's per-project test tiers call it.
 #   `harness` is a known name too, and runs first. Each of its tests runs under
 #   scripts/test-bounded.sh, so one that never ends fails named instead of holding the
 #   caller (I-0058). Limits in seconds: HARNESS_CONFIG_TEST_LIMIT (default 60),
@@ -21,7 +22,7 @@ sh scripts/check-type-tiers.sh
 sh scripts/check-integration-tiers.sh
 sh scripts/check-accepted-landed.sh
 
-known="scripts $NODE_PROJECTS portcullis clients/rust"
+known="scripts $NODE_PROJECTS portcullis clients/rust clients/go"
 known="harness $known"
 # The project list is space-separated paths with no spaces or globs, so splitting it is intended.
 # shellcheck disable=SC2086
@@ -87,6 +88,18 @@ for p in "$@"; do
     # job set it too.
     run_in clients/rust env CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo test --all-features
     run_in clients/rust env CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo clippy --all-targets --all-features -- -D warnings
+  elif [ "$p" = clients/go ]; then
+    # The image is the module's minimum Go (go.mod's go line), so the tier proves the floor;
+    # CI's go-client job adds the latest. The image's GOPATH, /go, is root's, so the module
+    # cache goes to the cache volume; GOCACHE is already under XDG_CACHE_HOME there.
+    # -race needs cgo, which the Debian-based golang image has.
+    echo "==> clients/go: gofmt, go vet, go test -race (golang:1.26.10)"
+    sh scripts/run-in-image.sh -e GOPATH=/cache/go golang:1.26.10 clients/go sh -c '
+      set -e
+      unformatted="$(gofmt -l .)"
+      if [ -n "$unformatted" ]; then echo "gofmt: not formatted, run gofmt -w:" >&2; echo "$unformatted" >&2; exit 1; fi
+      go vet ./...
+      go test -race ./...'
   else
     [ -d "$p/node_modules" ] || { echo "test.sh: $p has no node_modules; run make install" >&2; exit 2; }
     run_in "$p" npm test
