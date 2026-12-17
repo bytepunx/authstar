@@ -2,11 +2,11 @@
 id: I-0102
 title: "flai check finds `roles.baseline` outside the story at close-out"
 class: efficiency
-status: open
+status: closed
 count: 16
 first_reported: 2026-12-15T23:19:26Z
 last_reported: 2026-12-17T11:21:28Z
-updated: 2026-12-17T11:21:28Z
+updated: 2026-12-17T12:56:53Z
 ---
 
 # I-0102 flai check finds `roles.baseline` outside the story at close-out
@@ -104,3 +104,4 @@ flai check found outside the story:
 ## Remediation
 
 Story S-0121 remediates this issue, created from it at 2026-12-15T23:58:26Z.
+Closed 2026-12-17T12:56:53Z: Fixed by S-0121: flai upgrade --keep-all took the system-flow template from 1.1.24 to 1.1.86, which ships design/workflows/roles/assistant.md, so flai reads the assistant role from the file and flai check no longer warns roles.baseline.
