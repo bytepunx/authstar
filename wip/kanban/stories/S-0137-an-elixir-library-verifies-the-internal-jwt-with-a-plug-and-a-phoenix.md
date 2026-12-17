@@ -3,12 +3,15 @@ id: S-0137
 type: story
 nature: feature
 title: An Elixir library verifies the internal JWT, with a Plug and a Phoenix integration, and publishes to Hex
-status: backlog
+status: ready
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:06:25Z
-updated: 2026-12-17T11:16:59Z
-transitions: []
+updated: 2026-12-17T11:17:04Z
+transitions:
+  - to: ready
+    at: 2026-12-17T11:17:04Z
+    by: bytepunx
 tags: [clients, elixir]
 topics: [jwt, documentation, release, elixir]
 touches: [clients/elixir, clients/elixir/mix.exs, clients/elixir/mix.lock, clients/elixir/.formatter.exs, clients/elixir/lib/authstar_client.ex, clients/elixir/lib/authstar_client/claims.ex, clients/elixir/lib/authstar_client/error.ex, clients/elixir/lib/authstar_client/verifier.ex, clients/elixir/lib/authstar_client/static_keys.ex, clients/elixir/lib/authstar_client/jwks_keys.ex, clients/elixir/lib/authstar_client/per_tenant_keys.ex, clients/elixir/lib/authstar_client/plug.ex, clients/elixir/lib/authstar_client/phoenix.ex, clients/elixir/test/test_helper.exs, clients/elixir/test/authstar_client/verifier_test.exs, clients/elixir/test/authstar_client/conformance_test.exs, clients/elixir/test/authstar_client/jwks_keys_test.exs, clients/elixir/test/authstar_client/per_tenant_keys_test.exs, clients/elixir/test/authstar_client/plug_test.exs, clients/elixir/test/authstar_client/phoenix_test.exs, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-elixir.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]

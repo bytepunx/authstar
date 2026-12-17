@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 96
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 22
-      output: 145
-      cache_read: 2374166
-      cache_write: 17078
-      cost: 0.9682
+      input: 23
+      output: 6314
+      cache_read: 2403133
+      cache_write: 28248
+      cost: 0.7889
 ---
 # T-0496 The operators guide and the overview say how portcullis picks up a pushed config, and which log lines show a push it missed
 

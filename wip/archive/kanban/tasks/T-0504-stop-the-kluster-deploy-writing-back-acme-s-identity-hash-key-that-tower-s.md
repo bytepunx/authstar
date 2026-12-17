@@ -3,16 +3,37 @@ id: T-0504
 type: task
 nature: remediation
 title: Stop the kluster deploy writing back acme's identity-hash key that tower's provisioning owns
-status: backlog
+status: done
 parent: S-0122
 owner: bytepunx
 created: 2026-12-16T03:02:43Z
-updated: 2026-12-16T03:02:43Z
-transitions: []
+updated: 2026-12-17T10:39:04Z
+transitions:
+  - to: ready
+    at: 2026-12-17T10:35:15Z
+    by: agent-S-0122
+  - to: in-progress
+    at: 2026-12-17T10:35:42Z
+    by: agent-S-0122
+  - to: done
+    at: 2026-12-17T10:39:04Z
+    by: agent-S-0122
 stream: S-0122
 tags: [integration, kluster]
-touches: [integration/scripts/lib-secrets.sh, scripts/harness-config.test.mjs, integration/README.md]
+touches: [integration/scripts/lib-secrets.sh, scripts/harness-config.test.mjs, integration/README.md, scripts/kluster-signet-remove.mjs, integration/config/authstar/portcullis.yaml]
 after: [T-0503]
+usage:
+  source: log
+  seconds: 202
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 45
+      output: 9496
+      cache_read: 3358580
+      cache_write: 55962
+      cost: 1.2777
 ---
 # T-0504 Stop the kluster deploy writing back acme's identity-hash key that tower's provisioning owns
 

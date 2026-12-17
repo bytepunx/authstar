@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 812
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 143
-      output: 876
-      cache_read: 13609376
-      cache_write: 125628
-      cost: 5.5614
+      input: 131
+      output: 36267
+      cache_read: 13803304
+      cache_write: 162254
+      cost: 4.5312
 ---
 # T-0494 The golden path pushes a portcullis.yaml that adds an application with signet bundle push --config-path, and asserts the running portcullis routes the new host
 

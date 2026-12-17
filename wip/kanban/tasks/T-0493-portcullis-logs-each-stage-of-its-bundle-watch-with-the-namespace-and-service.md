@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 807
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 33
-      output: 247
-      cache_read: 1974927
-      cache_write: 172290
-      cost: 0.8695
+      input: 21
+      output: 5670
+      cache_read: 2157902
+      cache_write: 25366
+      cost: 0.7084
 ---
 # T-0493 portcullis logs each stage of its bundle watch with the namespace and service, so its log tells a push it never saw from one it saw and did not apply
 

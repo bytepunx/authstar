@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 137.3894
-accrued_seconds: 16951
-tasks_completed: 98
-last_run: 2026-12-17T10:00:40Z
+accrued_cost: 138.1871
+accrued_seconds: 17011
+tasks_completed: 99
+last_run: 2026-12-17T10:34:40Z
 ---
 
 # Curator activity
@@ -795,3 +795,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0057, D-0090, D-0097, D-0108, D-0150, D-0156, D-0178, D-0181, D-0193
 - Seconds: 756
 - Cost: 3.5948 USD, estimated
+
+### 2026-12-17T10:34:40Z
+
+- Summary: I took in S-0119 and wrote no new entries. I merged it into D-0178 (I-0097 is now fixed by S-0119, and `kluster-build.sh` retries "cannot allocate memory"), absorbed none, and `flai digest compact` compacted none. No design document has changed since the last run's absorption sweep, so I re-checked only D-0178 and D-0097, which design/ still does not state.
+- Trigger: accepted S-0119
+- Items: D-0057, D-0178
+- Seconds: 60
+- Cost: 0.7977 USD, estimated

@@ -3,15 +3,36 @@ id: T-0503
 type: task
 nature: research
 title: Confirm in a kluster namespace that an in-place redeploy, not step 6b, makes the second admin account
-status: backlog
+status: done
 parent: S-0122
 owner: bytepunx
 created: 2026-12-16T03:02:32Z
-updated: 2026-12-16T03:02:32Z
-transitions: []
+updated: 2026-12-17T10:35:36Z
+transitions:
+  - to: ready
+    at: 2026-12-17T10:35:15Z
+    by: agent-S-0122
+  - to: in-progress
+    at: 2026-12-17T10:35:15Z
+    by: agent-S-0122
+  - to: done
+    at: 2026-12-17T10:35:36Z
+    by: agent-S-0122
 stream: S-0122
 tags: [integration, kluster]
 touches: [design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md, design/issues/summary.md]
+usage:
+  source: log
+  seconds: 21
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 4
+      output: 813
+      cache_read: 287547
+      cache_write: 4791
+      cost: 0.1094
 ---
 # T-0503 Confirm in a kluster namespace that an in-place redeploy, not step 6b, makes the second admin account
 

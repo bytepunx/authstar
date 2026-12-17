@@ -3,26 +3,54 @@ id: S-0122
 type: story
 nature: remediation
 title: After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
-status: ready
+status: done
 owner: alex
 created: 2026-12-16T00:03:26Z
-updated: 2026-12-17T10:33:34Z
+updated: 2026-12-17T12:54:37Z
 transitions:
   - to: ready
     at: 2026-12-16T03:06:12Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-17T10:33:46Z
+    by: agent-S-0122
+  - to: review
+    at: 2026-12-17T12:43:59Z
+    by: agent-S-0122
+  - to: done
+    at: 2026-12-17T12:54:37Z
+    by: bytepunx
 tags: [integration, kluster, golden-path]
 topics: [identity-hash, golden-path, kluster]
-touches: [integration/scripts/lib-secrets.sh, scripts/harness-config.test.mjs, integration/README.md, integration/scripts/lib-admin-grants.sh, scripts/golden-path-admin-grants.test.sh, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md, design/issues/summary.md]
+touches: [integration/scripts/lib-secrets.sh, scripts/harness-config.test.mjs, integration/README.md, integration/scripts/lib-admin-grants.sh, scripts/golden-path-admin-grants.test.sh, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md, design/issues/summary.md, integration/config/authstar/portcullis.yaml, scripts/kluster-signet-remove.mjs, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0112-flai-check-finds-manifest-roles-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 7826
+  priced_by: harness
+  empty_wakes: 1
+  turns:
+    - day: 2026-12-17
+      ceremony: 3
+      empty_wakes: 1
+      work: 55
+  subagents:
+    - type: fork
+      runs: 2
+      calls: 25
+      cost: 1.5909
+      last: 2026-12-17T10:36:03Z
+  models:
+    - model: claude-opus-5-5
+      input: 188
+      output: 39501
+      cache_read: 13970438
+      cache_write: 232783
+      cost: 5.3148
   strategic:
     - kind: planner
       seconds: 339
@@ -41,15 +69,15 @@ usage:
           cache_write: 100017
           cost: 1.467
     - kind: orchestrator
-      seconds: 118
+      seconds: 135
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 44
-          output: 282
-          cache_read: 1451409
-          cache_write: 204939
-          cost: 1.7742
+          input: 52
+          output: 346
+          cache_read: 1608587
+          cache_write: 291976
+          cost: 2.0371
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1h
@@ -75,8 +103,8 @@ finalized:
 This story remediates [I-0092](../../../design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md), "After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0092 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0092 is closed with `flai issue close I-0092 --reason` saying what fixed it
+- [x] The cause I-0092 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0092 is closed with `flai issue close I-0092 --reason` saying what fixed it
 
 ## Tasks
 - T-0503 Confirm in a kluster namespace that an in-place redeploy, not step 6b, makes the second admin account

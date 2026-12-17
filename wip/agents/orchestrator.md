@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 428.7694
-accrued_seconds: 27056
-tasks_completed: 1365
-last_run: 2026-12-17T10:23:05Z
+accrued_cost: 430.0305
+accrued_seconds: 27160
+tasks_completed: 1371
+last_run: 2026-12-17T12:50:35Z
 ---
 
 # Orchestrator activity
@@ -9566,6 +9566,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 21
 - Cost: 0.2094 USD, estimated
+
+### 2026-12-17T10:34:21Z
+
+- Summary: release-due after S-0119's acceptance: nothing published, because orchestration.permissions.publish is off in system-flow.yaml. The pending batch is S-0109, S-0111, S-0119, S-0127, S-0130, under the judgement policy, which my pack gives as not met: 5 stories, 216.61 USD/week. Releasing it is the operator's call.
+- Items: S-0119
+- Seconds: 11
+- Cost: 0.1678 USD, estimated
+
+### 2026-12-17T10:34:39Z
+
+- Summary: I published nothing for S-0119's release-due reason, because the `publish` permission is off in `system-flow.yaml`. Without it I neither weigh a release nor publish one.
+- Items: none
+- Seconds: 18
+- Cost: 0.1230 USD, estimated
+
+### 2026-12-17T12:44:50Z
+
+- Summary: S-0122 moved to review: left for the operator, since orchestration.permissions.accept_reviews is off. Note for the acceptor: its last flai verify passed at ec776cff774d, but story/S-0122's head is cd7cdbee39fc, and its kluster namespace s-0122 was last deployed at 94db07b59b58, not at the head. So verify must run again before acceptance.
+- Items: S-0122
+- Seconds: 17
+- Cost: 0.2629 USD, estimated
+
+### 2026-12-17T12:45:14Z
+
+- Summary: I did not accept S-0122. It stays in review for you, because `orchestration.permissions.accept_reviews` is off.
+- Items: none
+- Seconds: 24
+- Cost: 0.3392 USD, estimated
+
+### 2026-12-17T12:50:17Z
+
+- Summary: S-0118 moved to review (close-out passed at 4cad87f, kluster deploy and checks passed at head); left it in review for the operator, since orchestration.permissions.accept_reviews is off, so no verify, acceptance, or release evaluation was made
+- Items: S-0118
+- Seconds: 16
+- Cost: 0.2510 USD, estimated
+
+### 2026-12-17T12:50:35Z
+
+- Summary: I left S-0118 in review and took no action on it. Accepting stories isn't turned on for me (`accept_reviews` is off in `system-flow.yaml`), so S-0118 needs your review and acceptance.
+- Items: none
+- Seconds: 18
+- Cost: 0.1172 USD, estimated
 
 ## Refusals
 

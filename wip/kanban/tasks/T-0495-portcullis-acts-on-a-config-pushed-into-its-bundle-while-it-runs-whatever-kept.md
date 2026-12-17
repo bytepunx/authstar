@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 612
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 58
-      output: 326
-      cache_read: 6487725
-      cache_write: 58471
-      cost: 2.6506
+      input: 63
+      output: 17285
+      cache_read: 6578740
+      cache_write: 77331
+      cost: 2.1596
 ---
 # T-0495 portcullis acts on a config pushed into its bundle while it runs, whatever kept its watch from seeing or applying BroadKeep's push
 
