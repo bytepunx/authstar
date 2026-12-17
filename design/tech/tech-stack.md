@@ -108,7 +108,8 @@ What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this 
 ## authstar-client (Rust client crate)
 
 `clients/rust` (S-0054): the crate a Rust upstream verifies the internal JWT with. Edition
-2021, `rust-version = "1.78"`, not published (`publish = false`). Versions are those
+2021, `rust-version = "1.78"`, published to crates.io by `publish-rust.yml` on each
+`rust-v*` release tag (S-0131). Versions are those
 `clients/rust/Cargo.lock` resolved.
 
 - **JWT**: `jsonwebtoken` 9.3.1, as portcullis signs with it, so the crate verifies ES256 with
@@ -126,14 +127,28 @@ What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this 
   1.5.0, each with default features off. The layer is plain tower and http; only the extractor
   needs axum. The crate targets axum 0.8, which spotter uses, though portcullis is on 0.7; a
   0.7 server can still use the tower layer through `http` 1.
+- **actix-web middleware** (the `actix` feature, off by default, S-0131): `actix-web` 4.12.1
+  with default features off, so it brings no TLS or compression of its own. actix-web is
+  the other most used Rust web framework, beside axum. It uses `http` 0.2, so the module
+  keeps its own `Rejection` and Bearer parsing rather than sharing the axum layer's.
+  Alternatives considered: leaving actix-web applications to wire `verify_internal_jwt` by
+  hand, rejected because every one would repeat the 401 and 503 answers; and a separate
+  `authstar-actix` crate, rejected because the crate keeps each framework a feature.
 - **Test-only**: `ring` 0.17.14, to generate ES256 keys in the unit tests; `wiremock` 0.6.4, a
-  local JWKS server for the fetcher's tests; tokio with `macros`, `net`, and `rt`; tower's
-  `util` for `oneshot`; and `authstar-middleware` by path, so the drift tests verify tokens
-  portcullis's own `sign_internal` mints. Cargo drops a path-only dev-dependency when it
-  packages a crate.
+  local JWKS server for the fetcher's tests; tokio with `io-util`, `macros`, `net`, and `rt`;
+  tower's `util` for `oneshot`; `rcgen` 0.13.2, a test CA and leaf certificate, and
+  `tokio-rustls` 0.26.6 on the `ring` provider, the local HTTPS server
+  `tests/per_tenant.rs` fetches each tenant's JWKS from; actix-web with `macros`, for
+  `tests/actix_layer.rs` and the actix module's doctest; and `authstar-middleware` by path,
+  so the drift tests verify tokens portcullis's own `sign_internal` mints. Cargo drops a
+  path-only dev-dependency when it packages a crate.
 - **Held for the 1.78 floor**: `time` 0.3.36 and `simple_asn1` 0.6.3, under `jsonwebtoken`
   (later `time` releases need Rust 1.88), and `wiremock` 0.6.4 (0.6.5 is edition 2024, which
-  Rust 1.78 cannot parse). The environment variable
+  Rust 1.78 cannot parse), and `actix-router` 0.5.4 under actix-web (0.5.5 to 0.5.9 carry a
+  `[lints.cargo]` table cargo 1.78 cannot parse; their `rust-version` allows 1.78, so the
+  fallback resolver does not hold them back, and a plain `cargo update` raises it and breaks
+  the 1.78 check: keep it with `cargo update -p actix-router --precise 0.5.4`). The
+  environment variable
   `CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback` asks cargo for MSRV-aware resolution.
   `scripts/test.sh`, `scripts/install.sh`, and CI's `rust-client` job set it; set it too when
   you run `cargo update` in `clients/rust` by hand. It lives there rather than in a

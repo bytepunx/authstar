@@ -87,7 +87,7 @@ typescript/
   hono/      @bytepunx/authstar-hono    -- Hono 4 and 5 middleware, bundles core's source in
   koa/       @bytepunx/authstar-koa     -- Koa 2 and 3 middleware, bundles core's source in
   nestjs/    @bytepunx/authstar-nestjs  -- NestJS 11 and 12 guard and claims decorator, bundles core's source in
-rust/        authstar-client            -- one crate: verification, JWKS fetch, axum layer as a feature
+rust/        authstar-client            -- one crate: verification, JWKS fetch, per-tenant keys, axum and actix as features
 conformance/ the contract and the vectors every client passes
 ```
 
@@ -111,8 +111,8 @@ ecosystem-appropriate, not identical across languages:
   published artifact themselves.
 - **Go** (when added): a single module with subpackages needs no bundling trick at all.
 - **Rust**: one crate, `authstar-client`, with each framework integration a cargo feature
-  rather than a crate of its own. It is not published to crates.io yet (`publish = false`):
-  an upstream depends on it by git or path. See [Rust](#rust).
+  rather than a crate of its own. It publishes to crates.io, so an upstream depends on it
+  by version. See [Rust](#rust).
 - **Python / C#** (when added): PyPI/NuGet publishing constraints make true local-only
   linking impractical for a *published* artifact — the idiomatic equivalent there is one
   published package per language with framework integrations as optional extras, rather
@@ -121,8 +121,15 @@ ecosystem-appropriate, not identical across languages:
 ## Rust
 
 `authstar-client`, at [`rust/`](rust/), verifies the internal JWT in a Rust upstream. It
-is its own cargo workspace, edition 2021, and needs Rust 1.78 or later. How an upstream
-depends on it, by git or path, is in the
+is its own cargo workspace, edition 2021, and needs Rust 1.78 or later. It publishes to
+crates.io; an upstream depends on it by version, turning on the features it uses:
+
+```toml
+[dependencies]
+authstar-client = { version = "0.1", features = ["actix"] }
+```
+
+Depending by git or path instead is in the
 [application developers guide](../docs/developers/index.md#rust-upstreams).
 
 It treats the token as the TypeScript core does:
@@ -143,13 +150,44 @@ Key sources, each a `KeySource`:
   not `https://`, caches the keys for up to 10 minutes, and fetches once more on a `kid`
   it lacks, so a key rotation needs no restart; a 30-second cooldown stops forged `kid`s
   from fetching on every request. A failed fetch is `KeyResolutionFailed`, never
-  `UnknownKid`. The crate has no per-tenant resolver like `perTenantJwksKeyProvider` yet.
+  `UnknownKid`.
 - **`StaticKeys`** — keys the caller supplies, from a JWKS document: for tests, or to pin
   keys. With `default-features = false` the crate brings no HTTP client.
 
 `verify_internal_jwt(token, &keys, expected_tenant)` verifies a token directly, and
 `verify_internal_jwt_at(token, &keys, expected_tenant, now)` verifies it at a given
-`SystemTime`, as the conformance vectors need. The `axum`
+`SystemTime`, as the conformance vectors need.
+
+A service shared by every tenant, such as tower or keep, has no one tenant to expect. It
+verifies with `verify_internal_jwt_per_tenant(token, &keys)`, or
+`verify_internal_jwt_per_tenant_at(token, &keys, now)`, and a `TenantKeySource`. These
+check everything `verify_internal_jwt` checks but the tenant: the key comes from the key
+set of the token's own `tenant` header, and the signature covers that header, so a token
+that verifies is its tenant's own (ADR 0089, ADR 0091).
+
+- **`PerTenantJwksKeys`** (the `jwks` feature) — the `TenantKeySource` that
+  `perTenantJwksKeyProvider` is for TypeScript. `PerTenantJwksKeys::new(resolve)` takes
+  an async resolver from tenant slug to the tenant's domain, returning
+  `Result<Option<String>, BoxError>`. It refuses a `tenant` that is not a slug, one
+  lower-case DNS label, as `MissingClaim`, before it asks the resolver or builds a URL.
+  It then fetches `https://authstar.<domain>/.well-known/jwks.json` and keeps one
+  `JwksKeys` per tenant for the life of the source, with its cache, refetch, and
+  cooldown. A resolver that answers `None` or an error is `KeyResolutionFailed`, and is
+  not kept, so a tenant created later is found. A domain that would not stay a plain
+  host in that URL is `KeyResolutionFailed` too. `with_client` takes the
+  `reqwest::Client` it fetches with, such as one that trusts a private CA.
+
+```rust
+use authstar_client::{verify_internal_jwt_per_tenant, BoxError, PerTenantJwksKeys};
+
+let keys = PerTenantJwksKeys::new(|tenant: String| async move {
+    // Look the tenant's domain up in tower, and cache it.
+    Ok::<_, BoxError>(lookup_domain(&tenant).await)
+});
+let claims = verify_internal_jwt_per_tenant(&token, &keys).await?;
+```
+
+The `axum`
 feature, off by default, adds `authstar_client::axum`: `InternalJwtLayer`, a plain
 `tower::Layer` that works on any tower and `http` 1 server, and the `Claims` extractor.
 The layer answers 401, with `WWW-Authenticate: Bearer`, when the `Authorization: Bearer`
@@ -181,7 +219,48 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 This example is the doctest of `rust/src/axum.rs`, so `cargo test --all-features` compiles
-it. The crate's tests verify tokens minted by portcullis's own `sign_internal`, so a claim
+it.
+
+The `actix` feature, off by default, adds `authstar_client::actix` for actix-web 4:
+`InternalJwt`, a middleware for `App::wrap` or `Scope::wrap`, and the `Claims` extractor.
+`InternalJwt::new(keys, expected_tenant)` verifies for one tenant with a `KeySource`;
+`InternalJwt::per_tenant(keys)` verifies for the token's own tenant with a
+`TenantKeySource` such as `PerTenantJwksKeys`. It answers as the axum layer does, with an
+empty body: 401, with `WWW-Authenticate: Bearer`, when the token is missing or does not
+verify, and 503 when the key source cannot be read. The response's extensions hold the
+`Rejection`, for an outer middleware to log. It verifies a WebSocket upgrade request as
+any other, and a degraded token reaches the handler. `Claims` answers 401 on a route the
+middleware does not cover:
+
+```rust
+use authstar_client::actix::{Claims, InternalJwt};
+use authstar_client::{EnrichmentStatus, JwksKeys};
+use actix_web::{web, App, HttpServer};
+
+async fn me(Claims(claims): Claims) -> String {
+    match claims.enrichment_status {
+        EnrichmentStatus::Ok => format!("{} holds {:?}", claims.email(), claims.roles),
+        EnrichmentStatus::Degraded => format!("{}: roles unavailable", claims.email()),
+    }
+}
+
+#[actix_web::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let keys = JwksKeys::new("https://acme.example.com/.well-known/jwks.json")?;
+    let jwt = InternalJwt::new(keys, "acme");
+    HttpServer::new(move || {
+        App::new()
+            .wrap(jwt.clone())
+            .route("/me", web::get().to(me))
+    })
+    .bind(("0.0.0.0", 8080))?
+    .run()
+    .await?;
+    Ok(())
+}
+```
+
+This example is the doctest of `rust/src/actix.rs`. The crate's tests verify tokens minted by portcullis's own `sign_internal`, so a claim
 portcullis adds fails them until the crate carries it. `tests/conformance.rs` passes every
 vector in [`conformance/`](conformance/), and fails when portcullis mints a claim no vector
 carries. Run them with `scripts/test.sh clients/rust`. The generator that mints the

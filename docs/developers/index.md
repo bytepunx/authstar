@@ -1,6 +1,6 @@
 ---
 title: Application developers guide
-updated: 2026-12-16
+updated: 2026-12-17
 status: draft
 ---
 
@@ -28,9 +28,16 @@ The Express, Hono, Koa, and NestJS packages reach npm with their first release f
 
 ## Rust upstreams
 
-A Rust upstream verifies the internal JWT with the crate `authstar-client`, at [`clients/rust/`](../../clients/rust/). Its `axum` feature gives a tower layer that verifies the `Authorization: Bearer` token on every request, a WebSocket handshake included, and an extractor that hands the claims to a handler. The example and the cases the crate handles are in [`clients/README.md` § Rust](../../clients/README.md#rust).
+A Rust upstream verifies the internal JWT with the crate `authstar-client`, at [`clients/rust/`](../../clients/rust/). Its `axum` feature gives a tower layer, and its `actix` feature an actix-web 4 middleware. Each verifies the `Authorization: Bearer` token on every request, a WebSocket handshake included, and gives an extractor that hands the claims to a handler. A service shared by every tenant verifies each token for its own tenant with `PerTenantJwksKeys`, which resolves the tenant's domain through a function you give and fetches that tenant's JWKS. The examples and the cases the crate handles are in [`clients/README.md` § Rust](../../clients/README.md#rust).
 
-The crate is not published to crates.io. Depend on it by git, pinned to a tag or commit so an update is a choice you make:
+Depend on it from crates.io, with the features you use:
+
+```toml
+[dependencies]
+authstar-client = { version = "0.1", features = ["actix"] }
+```
+
+Or by git, pinned to a tag or commit so an update is a choice you make:
 
 ```toml
 [dependencies]
