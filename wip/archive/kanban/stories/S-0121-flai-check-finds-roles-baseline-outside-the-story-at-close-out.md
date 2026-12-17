@@ -3,10 +3,10 @@ id: S-0121
 type: story
 nature: improvement
 title: "flai check finds `roles.baseline` outside the story at close-out"
-status: review
+status: done
 owner: bytepunx
 created: 2026-12-15T23:58:26Z
-updated: 2026-12-17T12:57:57Z
+updated: 2026-12-17T20:30:52Z
 transitions:
   - to: ready
     at: 2026-12-16T02:58:34Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-17T12:57:57Z
     by: agent-S-0121
+  - to: done
+    at: 2026-12-17T20:30:52Z
+    by: bytepunx
 tags: [tooling, system-flow]
 topics: [tooling]
 touches: [design/workflows/roles/assistant.md, design/workflows/roles/README.md, design/workflows/roles/orchestrator.md, design/workflows/roles/planner.md, design/workflows/roles/curator.md, design/workflows/README.md, design/workflows/board.md, design/workflows/formulas/README.md, design/workflows/formulas/publish.md, design/conventions/delegation.md, design/conventions/git.md, design/conventions/strategic-agents.md, design/conventions/tooling.md, design/conventions/work-management.md, scripts/close-out.sh, opencode.json, ".opencode/plugins/flai-guard.js", system-flow.yaml, system-flow.lock.yaml, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/summary.md, design/conventions/continuous-improvement.md]

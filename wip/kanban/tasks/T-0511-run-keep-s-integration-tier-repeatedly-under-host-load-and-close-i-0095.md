@@ -3,16 +3,37 @@ id: T-0511
 type: task
 nature: remediation
 title: Run keep's integration tier repeatedly under host load and close I-0095
-status: backlog
+status: done
 parent: S-0124
 owner: bytepunx
 created: 2026-12-16T03:22:33Z
-updated: 2026-12-16T03:22:39Z
-transitions: []
+updated: 2026-12-17T13:19:32Z
+transitions:
+  - to: ready
+    at: 2026-12-17T13:07:47Z
+    by: agent-S-0124
+  - to: in-progress
+    at: 2026-12-17T13:07:47Z
+    by: agent-S-0124
+  - to: done
+    at: 2026-12-17T13:19:32Z
+    by: agent-S-0124
 stream: S-0124
 tags: [keep, testing]
 touches: [design/issues/I-0095-keep-s-boot-warm-pg-loss-integration-spec-fails-under-host-load-boot-takes-more.md, design/issues/summary.md]
 after: [T-0509]
+usage:
+  source: log
+  seconds: 705
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 30
+      output: 5663
+      cache_read: 1871051
+      cache_write: 47980
+      cost: 0.8714
 ---
 # T-0511 Run keep's integration tier repeatedly under host load and close I-0095
 

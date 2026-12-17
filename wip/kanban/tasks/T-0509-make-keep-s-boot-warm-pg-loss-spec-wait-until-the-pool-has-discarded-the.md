@@ -3,12 +3,15 @@ id: T-0509
 type: task
 nature: remediation
 title: Make keep's boot-warm-pg-loss spec wait until the pool has discarded the connection Postgres dropped before each next attempt
-status: backlog
+status: cancelled
 parent: S-0124
 owner: bytepunx
 created: 2026-12-16T03:22:21Z
-updated: 2026-12-16T03:22:21Z
-transitions: []
+updated: 2026-12-17T13:07:44Z
+transitions:
+  - to: cancelled
+    at: 2026-12-17T13:07:44Z
+    by: agent-S-0124
 stream: S-0124
 tags: [keep, testing]
 touches: [keep/spec/integration/boot-warm-pg-loss.integration.spec.ts]
@@ -36,3 +39,4 @@ This task waits for nothing, and the other two tasks wait for it.
 - The narrative records the cause as confirmed, or names the cause found instead.
 
 ## Notes
+- 2026-12-17T13:07:44Z: moved to cancelled: S-0111 (accepted 2026-12-17) fixed the cause at its root: consequent-postgres 2.1.1 releases the client a dropped connection failed with its error, so pg-pool destroys it before the next checkout, and S-0111 added the case that reproduces I-0089 (fails every run on 2.1.0). A wait on pool.totalCount would wait for nothing: the pool already holds no dropped client when the next attempt starts. Recorded in S-0124's Decisions.

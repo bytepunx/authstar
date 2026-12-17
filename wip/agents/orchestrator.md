@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 430.8596
-accrued_seconds: 27229
-tasks_completed: 1375
-last_run: 2026-12-17T12:59:09Z
+accrued_cost: 431.6320
+accrued_seconds: 27297
+tasks_completed: 1379
+last_run: 2026-12-17T13:21:29Z
 ---
 
 # Orchestrator activity
@@ -9636,6 +9636,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 22
 - Cost: 0.2934 USD, estimated
+
+### 2026-12-17T13:06:33Z
+
+- Summary: release-due after S-0118's acceptance: orchestration.permissions.publish is off in system-flow.yaml, so no evaluation and no publish; 7 accepted stories stay unreleased (S-0109, S-0111, S-0118, S-0119, S-0122, S-0127, S-0130; 416.61 USD/week under the judgement policy, as the pack's release figures gave them). Releasing is the operator's.
+- Items: S-0118
+- Seconds: 10
+- Cost: 0.1692 USD, estimated
+
+### 2026-12-17T13:06:50Z
+
+- Summary: I didn't publish a release after S-0118 was accepted. The publish permission is off in `system-flow.yaml`, so I didn't evaluate a release either.
+- Items: none
+- Seconds: 17
+- Cost: 0.1969 USD, estimated
+
+### 2026-12-17T13:21:05Z
+
+- Summary: S-0124 moved to review: left it for the operator. accept_reviews is not among orchestration.permissions in system-flow.yaml, so the orchestrator neither verifies nor accepts it. Its close-out job S-0124-20261217T132018Z is still running at 3d9b81cf; the last verify passed at 647d73f5. The ready column did not change, so nothing to promote or reorder.
+- Items: S-0124
+- Seconds: 17
+- Cost: 0.2572 USD, estimated
+
+### 2026-12-17T13:21:29Z
+
+- Summary: I left S-0124 in review for you to accept. `accept_reviews` isn't turned on in `orchestration.permissions`, so I didn't verify it, accept it or queue it.
+- Items: none
+- Seconds: 24
+- Cost: 0.1491 USD, estimated
 
 ## Refusals
 

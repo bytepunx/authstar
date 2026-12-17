@@ -6,7 +6,7 @@ title: With two kluster agent namespaces held by other stories, a story cannot d
 status: in-progress
 owner: bytepunx
 created: 2026-12-09T01:07:18Z
-updated: 2026-12-17T10:01:49Z
+updated: 2026-12-17T20:30:46Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:21Z
@@ -28,6 +28,7 @@ blocked:
     until: 2026-12-17T09:10:01Z
     reason: awaiting the operator on TH-0270
   - from: 2026-12-17T10:01:49Z
+    until: 2026-12-17T20:30:46Z
     reason: awaiting the operator on TH-0273
 tags: []
 topics: [kluster, workflow]

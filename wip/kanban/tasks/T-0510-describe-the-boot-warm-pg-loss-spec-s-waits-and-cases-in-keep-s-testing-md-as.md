@@ -3,16 +3,37 @@ id: T-0510
 type: task
 nature: remediation
 title: Describe the boot-warm-pg-loss spec's waits and cases in keep's TESTING.md as the fix leaves them
-status: backlog
+status: done
 parent: S-0124
 owner: bytepunx
 created: 2026-12-16T03:22:28Z
-updated: 2026-12-16T03:22:28Z
-transitions: []
+updated: 2026-12-17T13:19:18Z
+transitions:
+  - to: ready
+    at: 2026-12-17T13:07:48Z
+    by: agent-S-0124
+  - to: in-progress
+    at: 2026-12-17T13:07:48Z
+    by: agent-S-0124
+  - to: done
+    at: 2026-12-17T13:19:18Z
+    by: agent-S-0124
 stream: S-0124
 tags: [keep, testing, docs]
 touches: [keep/TESTING.md]
 after: [T-0509]
+usage:
+  source: log
+  seconds: 690
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 21
+      output: 3934
+      cache_read: 1299738
+      cache_write: 33330
+      cost: 0.6053
 ---
 # T-0510 Describe the boot-warm-pg-loss spec's waits and cases in keep's TESTING.md as the fix leaves them
 

@@ -3,26 +3,44 @@ id: S-0124
 type: story
 nature: remediation
 title: "keep's boot-warm-pg-loss integration spec fails under host load: boot takes more attempts than it expects, as herald's boot-seed-pg-loss does (I-0080)"
-status: ready
+status: review
 owner: bytepunx
 created: 2026-12-16T01:50:51Z
-updated: 2026-12-17T13:05:48Z
+updated: 2026-12-17T13:20:18Z
 transitions:
   - to: ready
     at: 2026-12-16T03:25:26Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-17T13:05:53Z
+    by: agent-S-0124
+  - to: review
+    at: 2026-12-17T13:20:14Z
+    by: agent-S-0124
 tags: [keep]
 topics: [testing, keep, postgres]
-touches: [keep/spec/integration/boot-warm-pg-loss.integration.spec.ts, keep/TESTING.md, design/issues/I-0095-keep-s-boot-warm-pg-loss-integration-spec-fails-under-host-load-boot-takes-more.md, design/issues/summary.md]
+touches: [keep/spec/integration/boot-warm-pg-loss.integration.spec.ts, keep/TESTING.md, design/issues/I-0095-keep-s-boot-warm-pg-loss-integration-spec-fails-under-host-load-boot-takes-more.md, design/issues/summary.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0112-flai-check-finds-manifest-roles-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 879
+  priced_by: harness
+  turns:
+    - day: 2026-12-17
+      ceremony: 4
+      test_runs: 1
+      work: 37
+  models:
+    - model: claude-opus-5-5
+      input: 90
+      output: 16980
+      cache_read: 5610512
+      cache_write: 143873
+      cost: 2.613
   strategic:
     - kind: planner
       seconds: 195
@@ -35,15 +53,15 @@ usage:
           cache_write: 115718
           cost: 3.0014
     - kind: orchestrator
-      seconds: 129
+      seconds: 146
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 41
-          output: 357
-          cache_read: 1599487
-          cache_write: 148930
-          cost: 1.8718
+          input: 49
+          output: 421
+          cache_read: 1778684
+          cache_write: 208138
+          cost: 2.129
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 14m
@@ -69,8 +87,8 @@ finalized:
 This story remediates [I-0095](../../../design/issues/I-0095-keep-s-boot-warm-pg-loss-integration-spec-fails-under-host-load-boot-takes-more.md), "keep's boot-warm-pg-loss integration spec fails under host load: boot takes more attempts than it expects, as herald's boot-seed-pg-loss does (I-0080)". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0095 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0095 is closed with `flai issue close I-0095 --reason` saying what fixed it
+- [x] The cause I-0095 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0095 is closed with `flai issue close I-0095 --reason` saying what fixed it
 
 ## Tasks
 - T-0509 Make keep's boot-warm-pg-loss spec wait until the pool has discarded the connection Postgres dropped before each next attempt
