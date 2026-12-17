@@ -3,16 +3,37 @@ id: T-0495
 type: task
 nature: remediation
 title: portcullis acts on a config pushed into its bundle while it runs, whatever kept its watch from seeing or applying BroadKeep's push
-status: backlog
+status: done
 parent: S-0118
 owner: bytepunx
 created: 2026-12-16T02:43:52Z
-updated: 2026-12-16T02:43:52Z
-transitions: []
+updated: 2026-12-17T10:01:43Z
+transitions:
+  - to: ready
+    at: 2026-12-17T09:51:31Z
+    by: agent-S-0118
+  - to: in-progress
+    at: 2026-12-17T09:51:31Z
+    by: agent-S-0118
+  - to: done
+    at: 2026-12-17T10:01:43Z
+    by: agent-S-0118
 stream: S-0118
 tags: [portcullis, signet]
 touches: [portcullis/crates/authstar-config/src/client.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/crates/authstar-config/Cargo.toml, portcullis/Cargo.lock, portcullis/TESTING.md]
 after: [T-0493, T-0494]
+usage:
+  source: log
+  seconds: 612
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 58
+      output: 326
+      cache_read: 6487725
+      cache_write: 58471
+      cost: 2.6506
 ---
 # T-0495 portcullis acts on a config pushed into its bundle while it runs, whatever kept its watch from seeing or applying BroadKeep's push
 

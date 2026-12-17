@@ -32,7 +32,7 @@ usage:
       output: 247
       cache_read: 1974927
       cache_write: 172290
-      cost: 0.8691
+      cost: 0.8695
 ---
 # T-0493 portcullis logs each stage of its bundle watch with the namespace and service, so its log tells a push it never saw from one it saw and did not apply
 

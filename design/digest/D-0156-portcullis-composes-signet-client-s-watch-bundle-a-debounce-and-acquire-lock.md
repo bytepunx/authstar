@@ -9,7 +9,7 @@ date: 2026-12-07
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0118]
 ---
 
 # D-0156 Portcullis composes signet_client's watch_bundle, a debounce, and acquire_lock itself in authstar-config's client.rs, in place of signet_client::wait_for_restart, so each restart stage is logged and the watch races cancellation

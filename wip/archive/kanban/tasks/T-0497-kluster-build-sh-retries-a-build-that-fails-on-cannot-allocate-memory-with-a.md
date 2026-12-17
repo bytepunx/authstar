@@ -3,19 +3,36 @@ id: T-0497
 type: task
 nature: remediation
 title: "kluster-build.sh retries a build that fails on \"cannot allocate memory\", with a fake-docker case that reproduces I-0097"
-status: backlog
+status: done
 parent: S-0119
 owner: bytepunx
 created: 2026-12-16T02:49:23Z
-updated: 2026-12-16T02:49:23Z
-transitions: []
+updated: 2026-12-17T09:51:17Z
+transitions:
+  - to: ready
+    at: 2026-12-17T09:48:37Z
+    by: agent-S-0119
+  - to: in-progress
+    at: 2026-12-17T09:48:38Z
+    by: agent-S-0119
+  - to: done
+    at: 2026-12-17T09:51:17Z
+    by: agent-S-0119
 stream: S-0119
 tags: [kluster]
 touches: [scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/README.md, integration/README.md]
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 159
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 29
+      output: 3306
+      cache_read: 1804877
+      cache_write: 36495
+      cost: 0.705
   strategic:
     - kind: orchestrator
       seconds: 7

@@ -6,7 +6,7 @@ title: portcullis does not pick up a config pushed into its signet bundle while 
 status: in-progress
 owner: alex
 created: 2026-12-11T19:50:15Z
-updated: 2026-12-17T09:10:27Z
+updated: 2026-12-17T10:03:39Z
 transitions:
   - to: ready
     at: 2026-12-16T02:49:45Z
@@ -16,7 +16,7 @@ transitions:
     by: agent-S-0118
 tags: [portcullis]
 topics: [portcullis, signet, configuration, integration]
-touches: [portcullis, portcullis/crates/authstar-config/src/client.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/crates/authstar-config/Cargo.toml, portcullis/Cargo.lock, portcullis/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/scripts/lib.sh, integration/README.md, docs/operators/install.md, design/system/overview.md]
+touches: [portcullis, portcullis/crates/authstar-config/src/client.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/crates/authstar-config/Cargo.toml, portcullis/Cargo.lock, portcullis/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/scripts/lib.sh, integration/README.md, docs/operators/install.md, design/system/overview.md, design/tech/tech-stack.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -24,25 +24,26 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 841
+  seconds: 3193
   estimated: true
   priced_by: estimate
   turns:
     - day: 2026-12-17
-      work: 15
+      ceremony: 2
+      work: 64
   subagents:
     - type: fork
-      runs: 2
-      calls: 77
-      cost: 5.955
-      last: 2026-12-17T09:11:29Z
+      runs: 4
+      calls: 105
+      cost: 8.6509
+      last: 2026-12-17T10:02:15Z
   models:
     - model: claude-opus-5-5
-      input: 194
-      output: 1200
-      cache_read: 16022098
-      cache_write: 408463
-      cost: 6.6503
+      input: 360
+      output: 2142
+      cache_read: 32613516
+      cache_write: 556513
+      cost: 13.4309
   strategic:
     - kind: planner
       seconds: 434

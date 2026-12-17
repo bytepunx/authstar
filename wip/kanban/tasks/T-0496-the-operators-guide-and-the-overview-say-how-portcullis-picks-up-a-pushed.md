@@ -3,16 +3,37 @@ id: T-0496
 type: task
 nature: remediation
 title: The operators guide and the overview say how portcullis picks up a pushed config, and which log lines show a push it missed
-status: backlog
+status: done
 parent: S-0118
 owner: bytepunx
 created: 2026-12-16T02:44:01Z
-updated: 2026-12-16T02:44:01Z
-transitions: []
+updated: 2026-12-17T10:03:39Z
+transitions:
+  - to: ready
+    at: 2026-12-17T10:02:03Z
+    by: agent-S-0118
+  - to: in-progress
+    at: 2026-12-17T10:02:03Z
+    by: agent-S-0118
+  - to: done
+    at: 2026-12-17T10:03:39Z
+    by: agent-S-0118
 stream: S-0118
 tags: [portcullis, signet]
-touches: [docs/operators/install.md, design/system/overview.md]
+touches: [docs/operators/install.md, design/system/overview.md, design/tech/tech-stack.md]
 after: [T-0495]
+usage:
+  source: log
+  seconds: 96
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 22
+      output: 145
+      cache_read: 2374166
+      cache_write: 17078
+      cost: 0.9682
 ---
 # T-0496 The operators guide and the overview say how portcullis picks up a pushed config, and which log lines show a push it missed
 

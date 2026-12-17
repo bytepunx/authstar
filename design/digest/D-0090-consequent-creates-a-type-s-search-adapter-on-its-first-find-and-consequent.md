@@ -6,8 +6,8 @@ sources: [S-0053, I-0051, T-0229, S-0101, T-0435, I-0079]
 topics: [tower, keep, node, code, kluster, postgres]
 paths: [tower/src/server.ts, tower/spec/integration/readiness.integration.spec.ts, keep/src/server.ts, keep/src/lib/boot-consequent.ts, keep/spec/integration/boot-warm-pg-loss.integration.spec.ts]
 date: 2026-11-28
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "design/tech/tech-stack.md#tower-keep-herald-node--event-sourced-services"
 asked_again: []
 cited: []
 ---

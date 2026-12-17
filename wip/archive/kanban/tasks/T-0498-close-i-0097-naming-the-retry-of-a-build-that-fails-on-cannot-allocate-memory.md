@@ -3,20 +3,37 @@ id: T-0498
 type: task
 nature: remediation
 title: "Close I-0097 naming the retry of a build that fails on \"cannot allocate memory\""
-status: backlog
+status: done
 parent: S-0119
 owner: bytepunx
 created: 2026-12-16T02:49:28Z
-updated: 2026-12-16T02:49:28Z
-transitions: []
+updated: 2026-12-17T09:52:37Z
+transitions:
+  - to: ready
+    at: 2026-12-17T09:52:27Z
+    by: agent-S-0119
+  - to: in-progress
+    at: 2026-12-17T09:52:27Z
+    by: agent-S-0119
+  - to: done
+    at: 2026-12-17T09:52:37Z
+    by: agent-S-0119
 stream: S-0119
 tags: [kluster]
 touches: [design/issues/I-0097-a-kluster-image-build-fails-at-once-with-docker-s-readdirent-cannot-allocate.md, design/issues/summary.md]
 after: [T-0497]
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 10
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 2
+      output: 254
+      cache_read: 138868
+      cache_write: 2808
+      cost: 0.0542
   strategic:
     - kind: orchestrator
       seconds: 6

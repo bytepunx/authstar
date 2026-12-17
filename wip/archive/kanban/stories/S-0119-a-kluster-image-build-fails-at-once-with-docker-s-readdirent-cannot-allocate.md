@@ -3,14 +3,23 @@ id: S-0119
 type: story
 nature: remediation
 title: "A kluster image build fails at once with docker's \"readdirent ... cannot allocate memory\" on its context directory, and kluster-build.sh does not retry it"
-status: ready
+status: done
 owner: bytepunx
 created: 2026-12-15T23:58:25Z
-updated: 2026-12-17T09:47:56Z
+updated: 2026-12-17T10:33:34Z
 transitions:
   - to: ready
     at: 2026-12-16T02:53:00Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-17T09:48:04Z
+    by: agent-S-0119
+  - to: review
+    at: 2026-12-17T10:21:47Z
+    by: agent-S-0119
+  - to: done
+    at: 2026-12-17T10:33:34Z
+    by: bytepunx
 tags: [kluster]
 topics: [kluster, testing]
 touches: [scripts/kluster-build.sh, scripts/test-kluster-build.sh, scripts/README.md, integration/README.md, design/issues/I-0097-a-kluster-image-build-fails-at-once-with-docker-s-readdirent-cannot-allocate.md, design/issues/summary.md]
@@ -20,9 +29,26 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 2034
+  priced_by: harness
+  turns:
+    - day: 2026-12-17
+      ceremony: 1
+      work: 49
+  subagents:
+    - type: fork
+      runs: 1
+      calls: 10
+      cost: 0.5123
+      last: 2026-12-17T09:48:48Z
+  models:
+    - model: claude-opus-5-5
+      input: 134
+      output: 15288
+      cache_read: 8347026
+      cache_write: 168780
+      cost: 3.2604
   strategic:
     - kind: planner
       seconds: 99
@@ -35,15 +61,15 @@ usage:
           cache_write: 72533
           cost: 0.9497
     - kind: orchestrator
-      seconds: 95
+      seconds: 118
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 25
-          output: 233
-          cache_read: 1080614
-          cache_write: 79686
-          cost: 1.2457
+          input: 35
+          output: 309
+          cache_read: 1341752
+          cache_write: 138598
+          cost: 1.59
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -69,8 +95,8 @@ finalized:
 This story remediates [I-0097](../../../design/issues/I-0097-a-kluster-image-build-fails-at-once-with-docker-s-readdirent-cannot-allocate.md), "A kluster image build fails at once with docker's "readdirent ... cannot allocate memory" on its context directory, and kluster-build.sh does not retry it". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0097 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0097 is closed with `flai issue close I-0097 --reason` saying what fixed it
+- [x] The cause I-0097 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0097 is closed with `flai issue close I-0097 --reason` saying what fixed it
 
 ## Tasks
 - T-0497 kluster-build.sh retries a build that fails on "cannot allocate memory", with a fake-docker case that reproduces I-0097

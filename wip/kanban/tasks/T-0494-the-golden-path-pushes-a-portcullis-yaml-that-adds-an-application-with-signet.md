@@ -23,16 +23,16 @@ tags: [portcullis, signet, integration]
 touches: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib.sh, integration/README.md]
 usage:
   source: log
-  seconds: 806
+  seconds: 812
   estimated: true
   priced_by: estimate
   models:
     - model: claude-opus-5-5
-      input: 141
-      output: 852
-      cache_read: 13457496
-      cache_write: 118807
-      cost: 5.4949
+      input: 143
+      output: 876
+      cache_read: 13609376
+      cache_write: 125628
+      cost: 5.5614
 ---
 # T-0494 The golden path pushes a portcullis.yaml that adds an application with signet bundle push --config-path, and asserts the running portcullis routes the new host
 

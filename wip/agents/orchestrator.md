@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 427.5920
-accrued_seconds: 26919
-tasks_completed: 1359
-last_run: 2026-12-17T09:13:41Z
+accrued_cost: 428.7694
+accrued_seconds: 27056
+tasks_completed: 1365
+last_run: 2026-12-17T10:23:05Z
 ---
 
 # Orchestrator activity
@@ -9524,6 +9524,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 34
 - Cost: 0.1912 USD, estimated
+
+### 2026-12-17T09:48:52Z
+
+- Summary: release-due on S-0111: no publish; orchestration.permissions.publish is off, so I neither evaluate nor publish. Pending as the pack gave it: 4 stories (S-0109, S-0111, S-0127, S-0130), 179.11 USD/week, judgement policy, not met.
+- Items: S-0111
+- Seconds: 18
+- Cost: 0.1853 USD, estimated
+
+### 2026-12-17T09:49:31Z
+
+- Summary: I did not publish a release for S-0111, because `orchestration.permissions.publish` is off in `system-flow.yaml`. With it off, I'm not allowed to evaluate a release or publish one.
+- Items: none
+- Seconds: 39
+- Cost: 0.1160 USD, estimated
+
+### 2026-12-17T10:02:18Z
+
+- Summary: TH-0273 (S-0112 checks failed): left alone. answer_threads is off in system-flow.yaml, so the thread is the operator's. Its last entry is agent-S-0112's: it puts the failure on I-0092 and says it is redeploying s-0112 fresh at the head. flai serve resolves the thread once a checks run passes.
+- Items: S-0112
+- Seconds: 16
+- Cost: 0.1904 USD, estimated
+
+### 2026-12-17T10:02:38Z
+
+- Summary: I did not act on TH-0273, because `answer_threads` is not set in `system-flow.yaml`, so it is off and the thread is yours.
+- Items: none
+- Seconds: 20
+- Cost: 0.1320 USD, estimated
+
+### 2026-12-17T10:22:44Z
+
+- Summary: S-0119 moved to review; accept_reviews is off in orchestration.permissions, so its acceptance is the operator's and nothing was done. Note: its last verify passed at 08b46a6eaf7d but the branch head is 923fd7242e22, so flai verify S-0119 must run again at the head before acceptance.
+- Items: S-0119
+- Seconds: 23
+- Cost: 0.3443 USD, estimated
+
+### 2026-12-17T10:23:05Z
+
+- Summary: I didn't accept S-0119. It's in review, and accepting it is up to you because `accept_reviews` is not turned on in `orchestration.permissions`.
+- Items: none
+- Seconds: 21
+- Cost: 0.2094 USD, estimated
 
 ## Refusals
 

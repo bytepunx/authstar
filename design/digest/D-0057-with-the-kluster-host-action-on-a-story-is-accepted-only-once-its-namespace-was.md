@@ -9,7 +9,7 @@ date: 2026-11-15
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0092, S-0095, S-0103, S-0117, S-0129, TH-0218, TH-0243, TH-0256]
+cited: [S-0092, S-0095, S-0103, S-0112, S-0117, S-0129, TH-0218, TH-0243, TH-0256]
 ---
 
 # D-0057 With the kluster host action on, a story is accepted only once its namespace was deployed and its checks passed at its branch head, even when it changes no service code

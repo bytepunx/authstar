@@ -9,7 +9,7 @@ date: 2026-11-28
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0119]
 ---
 
 # D-0097 scripts/kluster-build.sh retries a build whose base-image pull fails on a DNS lookup (no such host, Temporary failure in name resolution, server misbehaving), within KLUSTER_BUILD_ATTEMPTS, so a passing resolver outage no longer fails a kluster deploy (I-0053, fixed by S-0062)

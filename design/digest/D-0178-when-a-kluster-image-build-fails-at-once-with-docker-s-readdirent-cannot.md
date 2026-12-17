@@ -9,7 +9,7 @@ date: 2026-12-16
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0119]
 ---
 
 # D-0178 When a kluster image build fails at once with docker's 'readdirent ... cannot allocate memory' on its context directory, the host was short of memory (I-0097), outside the story: record an instance and redeploy at the same head
