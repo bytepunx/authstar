@@ -3,11 +3,11 @@ id: I-0092
 title: After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
 class: defect
 status: open
-count: 10
-cost: 23m
+count: 11
+cost: 22m
 first_reported: 2026-12-08T23:37:38Z
-last_reported: 2026-12-16T07:58:30Z
-updated: 2026-12-16T07:58:30Z
+last_reported: 2026-12-17T10:35:23Z
+updated: 2026-12-17T10:35:23Z
 ---
 
 # I-0092 After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
@@ -55,6 +55,10 @@ S-0105: after a teardown, the fresh deploy at 2168b5c ran the golden path as its
 ### 2026-12-16T07:58:30Z
 Story: S-0127.
 S-0127's review checks on s-0127 at 918c7baa failed the golden path 24/3: 'admin grants: made 0 grant(s)', then web's billing settings 403, choosing the plan 401, and chronicle's auth-funnel 403 for missing analytics:read (TH-0265). S-0127 changes only client libraries, a script, docs, and CI, none of which the namespace runs. Remedy per D-0159: tear the namespace down and deploy fresh.
+
+### 2026-12-17T10:35:23Z
+Story: S-0122.
+S-0122's T-0503 confirmed the cause from the code. Step 6b is not it; an in-place redeploy is. On a namespace's first golden-path run, step 1's provisioning (tower/src/routes/provisioning.ts, while secretsProvisioned is false) pushes a random portcullis/tenant-acme-identity-hash-key-1, and the admin's identity is hashed with it. Every kluster deploy's chart hook pushes the same secret again with the fixed placeholder in integration/scripts/lib-secrets.sh (SECRET_ENTRIES, via scripts/kluster-signet-push.mjs), and SyncBundle overwrites a secret of the same name (ADR-0120). Provisioning does not run again, because the tenant is provisioned already. So after an in-place redeploy, portcullis hashes the next login under a key no identity was hashed with. None of the candidates it sends tower (ADR-0028) matches, and tower makes a new account. Step 6b only appends generation 2, whose secret the hook does not write; the candidate under generation 2 would not match either, since no login ran after the rotation. Every instance above had a deploy in front of its second run: the S-0117 log S-0117-20261216T021108Z, S-0116-20261216T000645Z, S-0102-20261216T031720Z, and S-0105's bb918b3 redeploy. A live run of the failure before the fix was not repeated; T-0506 runs the golden path twice around an in-place redeploy with the fix, step 6b included in the first run.
 
 ## Remediation
 
