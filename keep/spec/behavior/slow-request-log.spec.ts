@@ -5,11 +5,10 @@ import { registerSlowRequestLog } from '../../src/lib/slow-request-log.js'
 
 // Behavior tier for keep's slow-request log (I-0056): a request slower than
 // the threshold logs one `warn` line while it is still open; a fast one logs
-// nothing. The fast cases run on a fake clock (I-0066).
+// nothing. The fast cases run on a fake clock (I-0066), and so does the
+// held-open case (I-0096).
 
 const THRESHOLD_MS = 50
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 describe('slow-request log', () => {
   let app: FastifyInstance | undefined
@@ -20,7 +19,7 @@ describe('slow-request log', () => {
     app = undefined
   })
 
-  async function appWithLog(): Promise<{ app: FastifyInstance, lines: Record<string, unknown>[], release: () => void }> {
+  async function appWithLog(): Promise<{ app: FastifyInstance, lines: Record<string, unknown>[], release: () => void, entered: Promise<void> }> {
     const lines: Record<string, unknown>[] = []
     const stream = new Writable({
       write(chunk, _enc, done) {
@@ -30,6 +29,9 @@ describe('slow-request log', () => {
     })
     let release: () => void = () => {}
     const held = new Promise<void>((resolve) => { release = resolve })
+    // Resolves once the held route runs, so its onRequest hook has started the timer.
+    let enter: () => void = () => {}
+    const entered = new Promise<void>((resolve) => { enter = resolve })
     const instance = Fastify({ logger: { level: 'warn', stream } })
     registerSlowRequestLog(instance, { thresholdMs: THRESHOLD_MS })
     // Routes in their own plugin, registered after the hooks, as build-app.ts does.
@@ -43,12 +45,13 @@ describe('slow-request log', () => {
         return { ok: true }
       })
       scoped.post('/held/:id', async () => {
+        enter()
         await held
         return { ok: true }
       })
     })
     app = instance
-    return { app: instance, lines, release: () => release() }
+    return { app: instance, lines, release: () => release(), entered }
   }
 
   const slowLines = (lines: Record<string, unknown>[]) => lines.filter((l) => l.msg === 'slow request')
@@ -89,10 +92,38 @@ describe('slow-request log', () => {
     expect(slowLines(lines)).toHaveLength(0)
   })
 
+  // I-0096: on the real clock the held-open line once carried 49 ms against a
+  // 50 ms threshold. Node times a timer from the event loop's cached time,
+  // read before the hook stamps `started` with Date.now(), so the timer can
+  // fire a millisecond short of the threshold by Date.now(). Faking the timer
+  // alone, with Date left real, puts the two on different clocks as that
+  // failure did, and the open line falls under the threshold without load.
+  it('logs an open line under the threshold when the timer and Date run on different clocks, as I-0096 saw', async () => {
+    const { app, lines, release, entered } = await appWithLog()
+    await app.ready()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const pending = app.inject({ method: 'POST', url: '/held/1' })
+    await entered
+    vi.advanceTimersByTime(THRESHOLD_MS)
+
+    const logged = slowLines(lines)
+    expect(logged).toHaveLength(1)
+    expect(logged[0].phase).toBe('open')
+    expect(logged[0].elapsed_ms as number).toBeLessThan(THRESHOLD_MS)
+
+    release()
+    expect((await pending).statusCode).toBe(200)
+  })
+
+  // The held-open case runs on one fake clock for the timer and Date, so the
+  // line carries exactly the time the test advanced, whatever the host's load.
   it('logs one warn line while a request is held open past the threshold, with its route pattern', async () => {
-    const { app, lines, release } = await appWithLog()
+    const { app, lines, release, entered } = await appWithLog()
+    await app.ready()
+    useFakeClock()
     const pending = app.inject({ method: 'POST', url: '/held/sub-123?token=secret' })
-    await sleep(THRESHOLD_MS * 3)
+    await entered
+    vi.advanceTimersByTime(THRESHOLD_MS * 3)
 
     // Still open: the line names the route before the request ends.
     const logged = slowLines(lines)
@@ -103,7 +134,8 @@ describe('slow-request log', () => {
     expect(line.route).toBe('/held/:id')
     expect(line.method).toBe('POST')
     expect(line.phase).toBe('open')
-    expect(line.elapsed_ms as number).toBeGreaterThanOrEqual(THRESHOLD_MS)
+    // The timer fires at the threshold, and Date has moved by exactly that.
+    expect(line.elapsed_ms).toBe(THRESHOLD_MS)
     expect(line.threshold_ms).toBe(THRESHOLD_MS)
     // No identifier, query, or header reaches the line.
     expect(JSON.stringify(line)).not.toContain('sub-123')
