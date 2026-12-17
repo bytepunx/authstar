@@ -1,6 +1,6 @@
 ---
 title: Install authstar beside signet
-updated: 2026-12-07
+updated: 2026-12-17
 status: active
 ---
 
@@ -683,11 +683,47 @@ kubectl -n <release-namespace> logs deployment/tower -f
 kubectl -n <release-namespace> logs deployment/portcullis -f
 ```
 
-portcullis logs at info only when its `RUST_LOG` allows it, such as `RUST_LOG=info`.
+portcullis logs at info unless its `RUST_LOG` sets another level.
 
 Start the `kubectl port-forward` to tower again if it ended.
 
 **Run by the golden path on kluster**: step 1 of [`integration/scripts/scenario-golden-path.sh`](../../integration/scripts/scenario-golden-path.sh) sends this `POST /tenants`, then the `PATCH` when the tenant has no domain, and waits for both restarts by these log lines and readiness.
+
+#### A config pushed into portcullis's bundle
+
+A config that you or a consumer pushes into portcullis's bundle with `signet bundle push <repo> --config-path <dir>` reaches a running portcullis the same way. portcullis's bundle watch sees the change, waits out a 5 s debounce and signet's restart lock, and restarts inside its container. The hosts the new config registers are routed within seconds, with no rollout, and the pod's `RESTARTS` count does not rise.
+
+Read portcullis's watch lines since the push:
+
+```sh
+kubectl -n <release-namespace> logs deployment/portcullis --since=10m | grep -E 'signet bundle|restart lock|listening on'
+```
+
+Each watch line carries `namespace` and `service`, the bundle portcullis watches. A push it acts on logs these, in this order:
+
+| Line | Means |
+|------|-------|
+| `signet bundle watch opening`, then `signet bundle watch opened` | The watch opened a stream, at startup or on a reopen (`reopen=true`) |
+| `signet bundle watch ignored event`, with `event_type` and `revision` | An event that is not a change, such as the one signet sends when a stream opens |
+| `signet bundle changed while the watch was closed`, with `last_revision` and `revision` | The bundle changed while no stream was open; it counts as a change |
+| `signet bundle change noticed` | The watch saw a change |
+| `waiting for signet restart lock` | The debounce ended |
+| `signet restart lock acquired` | portcullis holds the lock and restarts |
+| `portcullis listening on` | The new process serves the new config |
+
+A missing line tells you where it stopped:
+
+| What the log shows | What happened |
+|--------------------|---------------|
+| No `change noticed` after the last `opened` | The watch never saw the push. Check that the `namespace` and `service` match what you pushed |
+| `opening` with no `opened` after it | The stream's open is still waiting on signet |
+| `signet bundle watch ended` again and again | The stream keeps breaking; its `err` field says why |
+| `waiting for signet restart lock` with no `restart lock acquired` | The watch saw the push and waits for the lock another replica holds |
+| `restart lock acquired` with no `listening on` | The restart did not finish |
+
+[`portcullis/TESTING.md` § Bundle watch log lines](../../portcullis/TESTING.md#bundle-watch-log-lines-s-0118) gives the fields of each line.
+
+Read the push's own output too. signet merges a pushed config three ways against the content of the last push to that bundle ([signet#45](https://github.com/bytepunx/signet/issues/45)). Tower patches portcullis's config whenever it provisions a tenant or rotates a key. After such a patch, a second push that changes the same keys can be reported as `config(s) conflicted` and applied nowhere, while the CLI still exits 0. portcullis then has nothing to pick up.
 
 ### Register the application in tower
 
