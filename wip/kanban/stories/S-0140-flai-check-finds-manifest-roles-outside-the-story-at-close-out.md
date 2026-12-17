@@ -6,7 +6,7 @@ title: "flai check finds `manifest.roles` outside the story at close-out"
 status: backlog
 owner: bytepunx
 created: 2026-12-17T08:24:51Z
-updated: 2026-12-17T13:05:48Z
+updated: 2026-12-17T20:30:53Z
 transitions: []
 tags: [tooling, system-flow]
 topics: [tooling]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-17T08:27:54Z
 forecast:
   duration: 10m
-  delivery: 2026-12-18T01:25:00Z
-  basis: "Its own forecast of 10m; 19th in the pull order with an in-progress limit of 2, behind S-0112, S-0124, S-0125, S-0131, S-0132, S-0138, S-0139, S-0137, S-0110, S-0114, S-0120, S-0123, S-0126, S-0128, S-0129, S-0133, S-0134, S-0135 and S-0136."
+  delivery: 2026-12-18T08:31:00Z
+  basis: "Its own forecast of 10m; 18th in the pull order with an in-progress limit of 2, behind S-0112, S-0125, S-0131, S-0132, S-0138, S-0139, S-0137, S-0110, S-0114, S-0120, S-0123, S-0126, S-0128, S-0129, S-0133, S-0134, S-0135 and S-0136."
   by: flai
-  at: 2026-12-17T13:05:48Z
+  at: 2026-12-17T20:30:53Z
 finalized:
   by: orchestrator
   at: 2026-12-17T08:29:03Z

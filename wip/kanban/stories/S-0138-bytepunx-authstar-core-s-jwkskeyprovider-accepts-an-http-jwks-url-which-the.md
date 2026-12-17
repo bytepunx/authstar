@@ -6,7 +6,7 @@ title: "@bytepunx/authstar-core's jwksKeyProvider accepts an http:// JWKS URL, w
 status: ready
 owner: bytepunx
 created: 2026-12-16T08:40:59Z
-updated: 2026-12-17T13:05:48Z
+updated: 2026-12-17T20:30:53Z
 transitions:
   - to: ready
     at: 2026-12-17T03:30:47Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-16T08:43:52Z
 forecast:
   duration: 35m
-  delivery: 2026-12-17T17:17:00Z
-  basis: "Its own forecast of 35m; 5th in the pull order with an in-progress limit of 2, behind S-0112, S-0124, S-0125, S-0131 and S-0132."
+  delivery: 2026-12-18T00:22:00Z
+  basis: "Its own forecast of 35m; 4th in the pull order with an in-progress limit of 2, behind S-0112, S-0125, S-0131 and S-0132."
   by: flai
-  at: 2026-12-17T13:05:48Z
+  at: 2026-12-17T20:30:53Z
 finalized:
   by: orchestrator
   at: 2026-12-16T08:47:16Z

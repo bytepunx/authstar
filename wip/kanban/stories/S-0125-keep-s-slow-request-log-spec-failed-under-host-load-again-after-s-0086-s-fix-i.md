@@ -6,7 +6,7 @@ title: keep's slow-request-log spec failed under host load again after S-0086's 
 status: ready
 owner: bytepunx
 created: 2026-12-16T01:50:54Z
-updated: 2026-12-17T13:05:48Z
+updated: 2026-12-17T20:30:53Z
 transitions:
   - to: ready
     at: 2026-12-16T03:27:53Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-16T03:25:34Z
 forecast:
   duration: 20m
-  delivery: 2026-12-17T13:56:00Z
-  basis: "Its own forecast of 20m; 2nd in the pull order with an in-progress limit of 2, behind S-0112 and S-0124."
+  delivery: 2026-12-17T21:21:00Z
+  basis: "Its own forecast of 20m; 1st in the pull order with an in-progress limit of 2, behind S-0112."
   by: flai
-  at: 2026-12-17T13:05:48Z
+  at: 2026-12-17T20:30:53Z
 finalized:
   by: orchestrator
   at: 2026-12-16T03:27:20Z
