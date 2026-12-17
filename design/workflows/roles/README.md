@@ -1,19 +1,32 @@
 # roles
 
-One file per strategic role, `<name>.md`: an agent `flai serve` starts as a session of its own behind a host action. flai reads every `*.md` here but this README. [ADR-0207](../../adrs/0207-a-strategic-role-is-a-markdown-file-under-design-workflows-roles-whose-front.md) defines the format.
+One file per strategic role, `<name>.md`: an agent `flai serve` starts as a session of its own behind a host action, or, for the assistant, one turn of the operator's conversation. flai reads every `*.md` here but this README. [ADR-0207](../../adrs/0207-a-strategic-role-is-a-markdown-file-under-design-workflows-roles-whose-front.md) defines the format.
 
-A role file's front matter names the role (`name`, `role`), the harness definition flai generates for it (`definition`: `description`, `tools`, `model`), the host action that gates it (`action`), what starts it (`trigger`), the items a run takes (`item`), its `topics`, how its usage is charged (`charge`), and the calls the guard allows it: flai's MCP tools (`tools`), flai's commands (`commands`), the folders it may edit (`files`), the calls only an operator's setting allows (`permissions`), and what one run is told (`start`). A call is named plainly or under a condition flai implements. The body is the definition's prompt, with the baseline marker; a project adds its own below it, under `## Project additions`, and keeps it through `flai upgrade`, as it keeps its `topics`.
+A role file's front matter names the role (`name`, `role`), the harness definition flai generates for it (`definition`: `description`, `tools`, `model`), the host action that gates it (`action`), what starts it (`trigger`), the items a run takes (`item`), its `topics`, how its usage is charged (`charge`), and the calls the guard allows it: flai's MCP tools (`tools`), flai's commands (`commands`), the folders it may edit (`files`), the calls only an operator's setting allows (`permissions`), what one run is told (`start`), and, optionally, how the dashboard shows a run of it under way (`indicator`, [The indicator](#the-indicator)). A call is named plainly or under a condition flai implements. An entry of `permissions` names its `setting` and the `tools` and `commands` it allows; the assistant's under `run_scripts` has `scripts: true`, which allows it a script run from a file, the one under `run_commands` has `writes: true`, which allows its shell commands to write files outside the temporary folder, the one under `import_projects` names `git clone` and `flai import`, each `when: under-import-root`, the one under `publish_repos` names `flai release` `when: pending-only`, and `git push` and `git remote add` `when: outside-project`, the one under `commit_repos` names `git add`, `git commit`, `git tag`, `git fetch`, `git ls-remote`, `git switch`, `git checkout`, `git merge`, and `git pull`, and the one under `publish_packages` names `npm publish`, `pnpm publish`, and `yarn publish`, each `when: outside-project`. A role file may name no other command of git or of a package manager than these. The body is the definition's prompt, with the baseline marker; a project adds its own below it, under `## Project additions`, and keeps it through `flai upgrade`, as it keeps its `topics`.
 
-The template ships four baseline roles. A role file the template does not ship is the project's own. `flai role list` prints every role; `flai check` reports `roles.file`, `roles.grant`, and `roles.definition`, and advises `roles.baseline` for each of the four the project lacks, whose baseline flai runs in its place. Convention: [strategic-agents.md](../../conventions/strategic-agents.md).
+The template ships five baseline roles. A role file the template does not ship is the project's own. `flai role list` prints every role; `flai check` reports `roles.file`, `roles.grant`, and `roles.definition`, and advises `roles.baseline` for each of the five the project lacks, whose baseline flai runs in its place. Convention: [strategic-agents.md](../../conventions/strategic-agents.md).
 
 The trigger column says what each baseline file's `trigger` names. `flai serve` starts each role on its file's entries alone ([Triggers](#triggers)).
 
 | File | Role | Action | Trigger |
 |------|------|--------|---------|
 | [planner.md](planner.md) | `plan` | `plan` | Asked; an edit that makes a story's figures stale; an acceptance, cancellation, or reorder while `planning.replan` is `agent`; `planning.schedule`, for every ready story |
-| [orchestrator.md](orchestrator.md) | `orchestrate` | `orchestrate` | Asked; a thread that awaits it or the operator; a move to review or to backlog; an edit of a draft; a planner's run that wrote items; `release-due`; `ready-empty`; a reorder; `orchestration.schedule`. Each run acts on its reasons and ends |
+| [orchestrator.md](orchestrator.md) | `orchestrate` | `orchestrate` | Asked; a thread that awaits it or the operator; a move to review or to backlog; a job that passed on a story in review; an edit of a draft; a planner's run that wrote items; `release-due`; `ready-empty`; a reorder; `orchestration.schedule`. Each run acts on its reasons and ends |
 | [analyzer.md](analyzer.md) | `analyze` | `analyze` | Asked; `analysis.schedule` |
 | [curator.md](curator.md) | `curate` | `curate` | Asked; an acceptance; `digest.schedule` |
+| [assistant.md](assistant.md) | `assist` | `assistant` | Asked: each message the operator sends runs one turn ([ADR-0373](../../adrs/0373-the-operator-s-assistant-is-a-built-in-role-behind-the-assistant-host-action.md)). It has no `start`: a turn's prompt is the message |
+
+## The indicator
+
+`indicator` is optional: `{hue: <hue>, icon: <icon>, label: <words>}`. The dashboard draws a run of the role under way on an item as a dot in the hue with the icon centred in it, and gives the label to a screen reader and a tooltip. A role you define names its own here, with no change to flai or the dashboard.
+
+| Key | Takes |
+|-----|-------|
+| `hue` | `blue`, `green`, `yellow`, `orange`, `red`, `purple`, `grey` |
+| `icon` | `brain`, `pencil`, `hourglass`, `question`, `conversation`, `test-tube`, `cross`, `search`, `eye`, `wrench`, `shield`, `sparkles`, `bot`, `book`, `merge`, `rocket`, `bug`, `checklist`, `helm` |
+| `label` | Words, such as `planning` |
+
+The baseline planner names `{hue: blue, icon: brain, label: planning}`; the other baseline roles name none. A project's file for a built-in role that names no `indicator`, as one made before the key existed does, shows the baseline's, which the next `flai upgrade` writes there. `flai check` reports `roles.file` for an empty `indicator`, a hue or icon not in its list, or a label with no words.
 
 ## The harness definition
 
@@ -65,6 +78,7 @@ A `trigger` entry is `asked`, `{event: <event>, when?: <condition>}`, or `{sched
 | Orchestrator | The events its file names, under their conditions, and `{schedule: orchestration.schedule}` | One run for the reasons queued meanwhile, as [ADR-0209](../../adrs/0209-the-orchestrator-runs-for-a-reason-and-ends-started-by-flai-serve-on-the-events.md) says |
 | Analyzer | `{schedule: <setting>}` | Once each time the setting comes round, for all three focuses, or the formula `analysis.formula` names |
 | Curator | `{event: accepted}`; `{schedule: <setting>}` | Once for the acceptances seen meanwhile, and once each time the setting comes round |
+| Assistant | `asked` alone | Once for each message the operator sends, by the process that takes the message |
 
 `flai check` reports `roles.file` for an entry a built-in role's launcher does not serve, naming those it serves. It also reports a schedule entry without `when: each-ready-story` on a role that takes an item, since such a run has no item to be on, and one under `when: each-ready-story` on a role whose `item` does not list `story`, which no ready story could start. A role you define that takes stories, under `{schedule: <setting>, when: each-ready-story}`, is started once for each ready story, in pull order, each time the setting comes round. Taking an entry out of a file stops the role's starts on it: a planner's file without `{schedule: planning.schedule, when: each-ready-story}` queues nothing when `planning.schedule` comes round. Replaying the forecasts after an acceptance, a cancellation, or a reorder is flai's own work under `planning.replan`, and no entry gates it.
 
@@ -84,8 +98,9 @@ A project changes a built-in role's start prompt for good by adding a `### Start
 | `planned` | A planner's run wrote items beyond the item it planned |
 | `ready-empty` | The ready count fell below the in-progress room, once per draining |
 | `release-due` | An acceptance changed what `flai release --evaluate` answers |
+| `verified` | A close-out, rebase-and-resolve, or state job `flai serve` ran for a story ended, or a request for one was answered from the verify record |
 
-[ADR-0207](../../adrs/0207-a-strategic-role-is-a-markdown-file-under-design-workflows-roles-whose-front.md) defines the first seven. [ADR-0211](../../adrs/0211-the-orchestrator-s-trigger-vocabulary-gains-the-events-moved-thread-planned.md) adds `moved`, `thread`, `planned`, `ready-empty`, and `release-due`.
+[ADR-0207](../../adrs/0207-a-strategic-role-is-a-markdown-file-under-design-workflows-roles-whose-front.md) defines the first seven. [ADR-0211](../../adrs/0211-the-orchestrator-s-trigger-vocabulary-gains-the-events-moved-thread-planned.md) adds `moved`, `thread`, `planned`, `ready-empty`, and `release-due`. [ADR-0329](../../adrs/0329-a-passed-close-out-or-rebase-and-resolve-job-of-a-story-still-in-review-starts.md) adds `verified` and its condition `passed-in-review`.
 
 A condition narrows a trigger to the events it holds for. flai implements each one.
 
@@ -94,9 +109,9 @@ A condition narrows a trigger to the events it holds for. flai implements each o
 | `stale-figures` | `edited` | Someone other than a planner or the story's own agent edited a backlog or ready story's goal, criteria, or touches when its forecast or cost of delay value is older than the edit, or its cost of delay's inputs after its value |
 | `replan-agent` | `accepted`, `cancelled`, `reordered` | `planning.replan` is `agent`; for each story whose delivery moved, in the order the replay moved them |
 | `each-ready-story` | a schedule | Once for every ready story, in pull order |
-| `to-review` | `moved` | The item moved to review |
-| `to-backlog` | `moved` | The item moved to backlog; on a call, `item_move` and `flai move`, it allows only a move to backlog |
+| `to`, written `{to: <state>}` | `moved` | The item moved to `<state>`, any state the workflow has; on a call, `item_move` and `flai move`, it allows only a move to `<state>`, which must be the workflow's initial state, `backlog` in the baseline |
 | `draft-changed` | `edited` | The item edited is a story that is a draft after the edit |
-| `awaits-orchestrator` | `thread` | The thread awaits the orchestrator or the operator |
+| `awaits-orchestrator` | `thread` | The thread awaits the orchestrator, or awaits the operator and its newest entry is by a story's agent, `agent-S-nnnn`, or a planner. It does not hold for a thread that awaits the operator and whose newest entry is by `flai serve`, by the orchestrator, or by anyone else ([ADR-0350](../../adrs/0350-the-condition-awaits-orchestrator-holds-for-a-thread-that-awaits-the-operator.md)) |
+| `passed-in-review` | `verified` | The verdict is `passed`, a job ran rather than the verify record answering, and the story is in a state of the workflow's waiting kind, `review` in the baseline, when `flai serve` looks |
 
-ADR-0211 adds the last four.
+ADR-0211 adds `draft-changed`, `awaits-orchestrator`, and the two conditions `to-review` and `to-backlog`, which [ADR-0304](../../adrs/0304-a-role-file-names-the-state-a-move-goes-to-with-one-condition-to-written-when.md) makes one, `to`. An entry reads `{event: moved, when: {to: review}}` or `{call: item_move, when: {to: backlog}}`. A state the workflow lacks is `roles.file`, and on a call a state other than the initial state is `roles.grant`. `when: to-review` and `when: to-backlog` still work, with no finding: flai reads them as `{to: review}` and `{to: backlog}`, which a file writes instead.
