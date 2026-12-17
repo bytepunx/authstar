@@ -88,6 +88,7 @@ typescript/
   koa/       @bytepunx/authstar-koa     -- Koa 2 and 3 middleware, bundles core's source in
   nestjs/    @bytepunx/authstar-nestjs  -- NestJS 11 and 12 guard and claims decorator, bundles core's source in
 rust/        authstar-client            -- one crate: verification, JWKS fetch, per-tenant keys, axum and actix as features
+go/          github.com/bytepunx/authstar/clients/go -- one module: verification, key sources, net/http, Gin, and Echo subpackages
 conformance/ the contract and the vectors every client passes
 ```
 
@@ -109,7 +110,8 @@ ecosystem-appropriate, not identical across languages:
   separately-published core. `core` is *also* published standalone, for non-HTTP
   consumers (workers, CLI tools) — framework packages just never depend on that
   published artifact themselves.
-- **Go** (when added): a single module with subpackages needs no bundling trick at all.
+- **Go**: one module, `github.com/bytepunx/authstar/clients/go`, with each framework
+  integration a subpackage, needs no bundling trick at all. See [Go](#go).
 - **Rust**: one crate, `authstar-client`, with each framework integration a cargo feature
   rather than a crate of its own. It publishes to crates.io, so an upstream depends on it
   by version. See [Rust](#rust).
@@ -408,6 +410,111 @@ instance from `getKeyForRequest` instead: it picks the tenant from the token's o
 
 `jwksKeyProvider` still accepts an `http://` URL, which the contract's "HTTPS only" rule
 forbids; refusing it would break a caller that uses one.
+
+## Go
+
+The module `github.com/bytepunx/authstar/clients/go`, at [`go/`](go/), verifies the
+internal JWT in a Go upstream. It needs Go 1.26 or later. Its core, package `authstar`,
+uses the standard library alone; each framework integration is a subpackage, so an
+upstream downloads Gin or Echo only when it imports their package. How an upstream adds it
+is in the [application developers guide](../docs/developers/index.md#go-upstreams):
+
+```sh
+go get github.com/bytepunx/authstar/clients/go@latest
+```
+
+It treats the token as the contract says:
+
+- ES256 only, the key chosen by `kid`, `exp` enforced with 5 seconds of leeway, and the
+  protected header's `tenant` checked against the tenant the upstream serves (ADR 0089).
+  A refusal is an `*authstar.Error` whose `Reason` is the contract's reason code;
+  `authstar.ReasonOf(err)` reads it.
+- `authstar.Claims` is a typed struct with every claim above, `Tenant` included.
+  `EnrichmentStatus` is `EnrichmentOK` or `EnrichmentDegraded`: a degraded token verifies
+  and returns its claims for the caller to handle. `Roles` and `Permissions` are separate
+  fields. `Email()` returns `sub`.
+
+Key sources, each an `authstar.KeySource`:
+
+- **`NewJWKSKeys(url)`**: one fixed JWKS URL, `https://<tenant-host>/.well-known/jwks.json`,
+  for an upstream reached at a tenant's host. It refuses a URL that is not `https://`,
+  caches the keys for up to 10 minutes, and fetches once more on a `kid` it lacks, so a key
+  rotation needs no restart; a 30-second cooldown stops forged `kid`s from fetching on every
+  request. A failed fetch is `key-resolution-failed`, never `unknown-kid`.
+- **`NewPerTenantKeys(resolver)`**: for a service that serves every tenant at its own
+  address, such as tower, keep, or herald. It checks the header's `tenant` as one DNS label,
+  asks the caller's `DomainResolver` for the tenant's domain once, and fetches
+  `https://authstar.<domain>/.well-known/jwks.json` through a JWKS source of its own per
+  tenant. Verify with it through `authstar.VerifyPerTenant`, or give the middleware
+  `authstarhttp.WithAnyTenant()`: each token is then checked against its own tenant's keys,
+  and `claims.Tenant` names the tenant.
+- **`StaticKeysFromJWKS(document)`** or **`NewStaticKeys(keys...)`**: keys the caller
+  supplies, for tests, or to pin keys.
+
+`authstar.VerifyInternalJWT(ctx, token, keys, expectedTenant)` verifies a token directly;
+`authstar.WithTime(t)` verifies it at a given time, as the conformance vectors need.
+
+Each middleware reads the `Authorization: Bearer` token and answers alike: 401, with
+`WWW-Authenticate: Bearer`, when the token is missing or does not verify, with
+`error="invalid_token"` on a refused token; 503 when the key source cannot be read. The body
+is JSON naming the reason code, never more. It verifies a WebSocket upgrade request as any
+other. A degraded token reaches the handler, which decides what it may do.
+
+**net/http**, package `authstarhttp`: `Middleware(keys, tenant)` wraps any `http.Handler`,
+so it fits `http.ServeMux` and any router built on `http.Handler`, such as chi or
+gorilla/mux. `ClaimsFrom(r.Context())` hands the claims to the handler:
+
+```go
+keys, err := authstar.NewJWKSKeys("https://acme.example.com/.well-known/jwks.json")
+if err != nil {
+    log.Fatal(err)
+}
+mux := http.NewServeMux()
+mux.HandleFunc("GET /me", func(w http.ResponseWriter, r *http.Request) {
+    claims, _ := authstarhttp.ClaimsFrom(r.Context())
+    if claims.EnrichmentStatus == authstar.EnrichmentDegraded {
+        fmt.Fprintf(w, "%s: roles unavailable\n", claims.Email())
+        return
+    }
+    fmt.Fprintf(w, "%s holds %v\n", claims.Email(), claims.Roles)
+})
+log.Fatal(http.ListenAndServe(":8080", authstarhttp.Middleware(keys, "acme")(mux)))
+```
+
+**Gin**, package `authstargin`: `Middleware(keys, tenant)` is a `gin.HandlerFunc`, and
+`ClaimsFrom(c)` reads the claims:
+
+```go
+r := gin.New()
+r.Use(authstargin.Middleware(keys, "acme"))
+r.GET("/me", func(c *gin.Context) {
+    claims, _ := authstargin.ClaimsFrom(c)
+    c.JSON(http.StatusOK, gin.H{"email": claims.Email(), "status": claims.EnrichmentStatus})
+})
+log.Fatal(r.Run(":8080"))
+```
+
+**Echo** v5, package `authstarecho`: `Middleware(keys, tenant)` is an
+`echo.MiddlewareFunc`. It writes the answer itself rather than returning an
+`echo.HTTPError`, so the app's error handler cannot change it. An app on Echo v4 cannot use
+it.
+
+```go
+e := echo.New()
+e.Use(authstarecho.Middleware(keys, "acme"))
+e.GET("/me", func(c *echo.Context) error {
+    claims, _ := authstarecho.ClaimsFrom(c)
+    return c.JSON(http.StatusOK, map[string]any{"email": claims.Email(), "status": claims.EnrichmentStatus})
+})
+log.Fatal(e.Start(":8080"))
+```
+
+The Gin and Echo middleware also put the claims on the request's context, so
+`authstarhttp.ClaimsFrom(r.Context())` works under them too. These examples are
+`go/example_test.go`, so the tier compiles them. `go/conformance_test.go` passes every
+vector in [`conformance/`](conformance/). Run the tests with `scripts/test.sh clients/go`,
+which runs gofmt, `go vet`, and `go test -race` in a pinned Go image, so it needs Docker
+and no Go on the host.
 
 ## Adding a language
 

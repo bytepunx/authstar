@@ -156,6 +156,34 @@ What `ref-proxy` doesn't have, that real portcullis needs (the genuine gap this 
   `resolver = "3"` in `Cargo.toml` would need neither, but Rust 1.78 cannot parse it. CI's
   `rust-client` job checks the library on 1.78 with `--locked`.
 
+## authstar Go client module
+
+`clients/go` (S-0132): the module a Go upstream verifies the internal JWT with,
+`github.com/bytepunx/authstar/clients/go`, one module whose framework integrations are
+subpackages. Versions are those `clients/go/go.mod` requires.
+
+- **Go floor**: `go 1.26` in `go.mod`, the oldest release the Go team still supported on
+  2026-12-17, with no `toolchain` line. The test tier runs in `golang:1.26.10`, so it proves
+  the floor; CI's `go-client` job runs 1.26 and the latest stable Go.
+- **JWT**: the standard library alone, `crypto/ecdsa`, `crypto/sha256`, `encoding/base64`,
+  and `encoding/json`, for the core and its key sources, `net/http` with a 10-second timeout
+  included. The contract allows one algorithm, ES256, and each of its reason codes maps onto
+  one check the package makes itself; the module brings nothing a core-only upstream must
+  vet. Alternatives considered: `github.com/golang-jwt/jwt/v5` and
+  `github.com/go-jose/go-jose/v4`, rejected because their errors do not map one to one onto
+  the contract's reason codes and they add a dependency for one algorithm.
+- **Gin** (package `authstargin`): `github.com/gin-gonic/gin` v1.12.0, which needs Go 1.25.
+  Its indirect dependencies, such as `bytedance/sonic`, are downloaded only by an upstream
+  that imports `authstargin`.
+- **Echo** (package `authstarecho`): `github.com/labstack/echo/v5` v5.5.0, which needs Go
+  1.25. Alternative considered: Echo v4 (v4.16.6), still maintained, rejected because v5 has
+  been Echo's stable major since 2026-01-18 and new code targets it; an app on v4 cannot use
+  the package.
+- **net/http** (package `authstarhttp`): the standard library alone.
+- **Release**: no registry. A release is a git tag `clients/go/vX.Y.Z`, the form the Go
+  toolchain needs for a module in that subdirectory, and the Go module proxy lists it once
+  asked for it.
+
 ## authstar TypeScript clients (npm workspace)
 
 `clients/typescript`: one npm workspace, `core` beside one package per framework. Each

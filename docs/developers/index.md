@@ -53,6 +53,24 @@ authstar-client = { path = "../authstar/clients/rust", features = ["axum"] }
 
 It needs Rust 1.78 or later.
 
+## Go upstreams
+
+A Go upstream verifies the internal JWT with the module `github.com/bytepunx/authstar/clients/go`, at [`clients/go/`](../../clients/go/). It needs Go 1.26 or later:
+
+```sh
+go get github.com/bytepunx/authstar/clients/go@latest
+```
+
+Each framework has its own package, which verifies the `Authorization: Bearer` token on every request, a WebSocket handshake included, and lets a degraded token reach your handler.
+
+| Framework | Import | Wire it |
+|-----------|--------|---------|
+| net/http, and any router built on `http.Handler`, such as chi | `github.com/bytepunx/authstar/clients/go/authstarhttp` | `authstarhttp.Middleware(keys, "acme")(mux)` |
+| Gin | `github.com/bytepunx/authstar/clients/go/authstargin` | `r.Use(authstargin.Middleware(keys, "acme"))` |
+| Echo v5 | `github.com/bytepunx/authstar/clients/go/authstarecho` | `e.Use(authstarecho.Middleware(keys, "acme"))` |
+
+Your module downloads Gin or Echo only when it imports their package. The key sources, the claims each package hands your handler, and an example for each are in [`clients/README.md` § Go](../../clients/README.md#go). A release is a tag `clients/go/vX.Y.Z`; `@latest` takes the newest.
+
 ## WebSockets
 
 Portcullis passes WebSocket connections through ([Story 011a](../../design/stories/proxy/011a-websocket-upgrade-and-passthrough.md)). It checks the handshake once, like any other request, and then copies bytes between the client and your upstream. It never reads a WebSocket frame.
