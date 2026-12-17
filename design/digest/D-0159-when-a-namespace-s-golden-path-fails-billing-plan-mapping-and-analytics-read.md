@@ -3,16 +3,28 @@ id: D-0159
 title: "When a namespace's golden path fails billing, plan mapping, and analytics:read with 'admin grants: made 0 grant(s)' on a run after one that reached step 6b, the cause is I-0083, outside the story: tear the namespace down and deploy fresh, not rerun in place"
 kind: cause
 sources: [TH-0182, S-0092, TH-0184, S-0097, TH-0185, S-0093, S-0096, TH-0196, S-0094, I-0092, S-0116, TH-0231, TH-0233, S-0122, S-0100, TH-0207, TH-0234, TH-0243, S-0117, S-0102, TH-0246, S-0105, TH-0253, S-0127, TH-0265]
-topics: [kluster, integration, portcullis, tower, testing, all]
-paths: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib-admin-grants.sh, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md]
+topics: [kluster, integration, portcullis, tower, testing, identity-hash, golden-path, all]
+paths: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib-admin-grants.sh, integration/scripts/lib-secrets.sh, scripts/harness-config.test.mjs, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md]
 date: 2026-12-08
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0094, S-0096, S-0099, S-0100, S-0101, S-0105, S-0127, T-0429, TH-0188, TH-0191, TH-0196, TH-0208, TH-0209, TH-0211, TH-0253, TH-0265]
+cited: [S-0094, S-0096, S-0099, S-0100, S-0101, S-0105, S-0122, S-0127, T-0429, TH-0188, TH-0191, TH-0196, TH-0208, TH-0209, TH-0211, TH-0253, TH-0265]
 ---
 
 # D-0159 When a namespace's golden path fails billing, plan mapping, and analytics:read with 'admin grants: made 0 grant(s)' on a run after one that reached step 6b, the cause is I-0083, outside the story: tear the namespace down and deploy fresh, not rerun in place
+
+**Fixed by S-0122 on 2026-12-17: the teardown this entry's title names is no longer needed.** I-0092's cause was the kluster deploy, not step 6b. I-0092's closing note: "Every deploy's chart hook pushed a fixed placeholder as portcullis/tenant-acme-identity-hash-key-1. That overwrote the random key tower's provisioning had pushed on the first golden-path run, which the admin's identity was hashed with. So after an in-place redeploy, the next login matched no account and made a new one."
+
+S-0122's fix:
+
+- T-0504 moved the key from `SECRET_ENTRIES` to `PROVISIONED_SECRET_ENTRIES` in `integration/scripts/lib-secrets.sh`. The push no longer writes it, and the teardown still deletes it (`integration/README.md` § Regenerating placeholder secrets). `scripts/harness-config.test.mjs` fails if the push writes an identity-hash key.
+- T-0505 makes `login_account_id` in `integration/scripts/lib-admin-grants.sh` fail by name when a login's email has more than one account, so a duplicate admin account no longer shows only as "admin grants: made 0 grant(s)".
+- Session and internal keys and tower's contact-hash pepper stay in `SECRET_ENTRIES`. Its narrative's Decisions: "the hook overwriting them invalidates sessions but loses no account."
+
+Live proof on `s-0122`: a fresh deploy's golden path passed 35/0 with step 6b, then an in-place redeploy at the same head passed 34/0, and the second login reached the same account. Its agent "deployed in place at each new head instead of tearing down, against D-0159's remedy: with the fix, a redeploy in place is the very case under test, and every such run passed."
+
+So on a branch that holds S-0122's fix, redeploy a namespace in place as needed. The history below records the workaround stories used before the fix.
 
 S-0092's namespace `s-0092` passed its first golden-path run 34/0. That run ended with step 6b, which rotates acme's identity-hash key and restarts portcullis. Its next two runs failed the same three checks: web's billing settings 403, choosing the plan 401, and chronicle's auth-funnel 403 for a missing `analytics:read`. Both logged "admin grants: made 0 grant(s)". S-0092's agent found the cause on TH-0182 and recorded it as I-0083: "After step 6b's identity-hash rotation, the next login made a second account for `admin@example.com` ... which holds none." The first account still held all 21 permissions. S-0090's grant top-up (`integration/scripts/lib-admin-grants.sh`, D-0048) reads `accounts[0]`, the old account, so it granted nothing. "Any namespace that runs the golden path a second time fails the same way, and the long-lived authstar namespace does too."
 

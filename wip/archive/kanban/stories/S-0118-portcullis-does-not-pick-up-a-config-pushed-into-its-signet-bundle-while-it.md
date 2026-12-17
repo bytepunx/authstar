@@ -3,10 +3,10 @@ id: S-0118
 type: story
 nature: remediation
 title: portcullis does not pick up a config pushed into its signet bundle while it runs, so new application hosts answer 404 until it restarts
-status: review
+status: done
 owner: alex
 created: 2026-12-11T19:50:15Z
-updated: 2026-12-17T12:49:26Z
+updated: 2026-12-17T13:05:47Z
 transitions:
   - to: ready
     at: 2026-12-16T02:49:45Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-17T12:49:26Z
     by: agent-S-0118
+  - to: done
+    at: 2026-12-17T13:05:47Z
+    by: bytepunx
 tags: [portcullis]
 topics: [portcullis, signet, configuration, integration]
 touches: [portcullis, portcullis/crates/authstar-config/src/client.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/crates/authstar-config/Cargo.toml, portcullis/Cargo.lock, portcullis/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/scripts/lib.sh, integration/README.md, docs/operators/install.md, design/system/overview.md, design/tech/tech-stack.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0112-flai-check-finds-manifest-roles-outside-the-story-at-close-out.md, design/issues/summary.md]

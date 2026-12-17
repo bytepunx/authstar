@@ -3,26 +3,43 @@ id: S-0121
 type: story
 nature: improvement
 title: "flai check finds `roles.baseline` outside the story at close-out"
-status: ready
+status: review
 owner: bytepunx
 created: 2026-12-15T23:58:26Z
-updated: 2026-12-17T12:54:37Z
+updated: 2026-12-17T12:57:57Z
 transitions:
   - to: ready
     at: 2026-12-16T02:58:34Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-17T12:54:43Z
+    by: agent-S-0121
+  - to: review
+    at: 2026-12-17T12:57:57Z
+    by: agent-S-0121
 tags: [tooling, system-flow]
 topics: [tooling]
-touches: [design/workflows/roles/assistant.md, design/workflows/roles/README.md, design/workflows/roles/orchestrator.md, design/workflows/roles/planner.md, design/workflows/roles/curator.md, design/workflows/README.md, design/workflows/board.md, design/workflows/formulas/README.md, design/workflows/formulas/publish.md, design/conventions/delegation.md, design/conventions/git.md, design/conventions/strategic-agents.md, design/conventions/tooling.md, design/conventions/work-management.md, docs/operators/index.md, ".github/workflows/system-flow-check.yml", scripts/close-out.sh, scripts/README.md, scripts/fetch.sh, opencode.json, ".opencode/plugins/flai-guard.js", system-flow.yaml, system-flow.lock.yaml, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/summary.md]
+touches: [design/workflows/roles/assistant.md, design/workflows/roles/README.md, design/workflows/roles/orchestrator.md, design/workflows/roles/planner.md, design/workflows/roles/curator.md, design/workflows/README.md, design/workflows/board.md, design/workflows/formulas/README.md, design/workflows/formulas/publish.md, design/conventions/delegation.md, design/conventions/git.md, design/conventions/strategic-agents.md, design/conventions/tooling.md, design/conventions/work-management.md, scripts/close-out.sh, opencode.json, ".opencode/plugins/flai-guard.js", system-flow.yaml, system-flow.lock.yaml, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/summary.md, design/conventions/continuous-improvement.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 203
+  priced_by: harness
+  turns:
+    - day: 2026-12-17
+      ceremony: 2
+      work: 21
+  models:
+    - model: claude-opus-5-5
+      input: 50
+      output: 7090
+      cache_read: 2667478
+      cache_write: 131227
+      cost: 1.7253
   strategic:
     - kind: planner
       seconds: 334
@@ -35,15 +52,15 @@ usage:
           cache_write: 124054
           cost: 2.3501
     - kind: orchestrator
-      seconds: 149
+      seconds: 164
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 50
-          output: 330
-          cache_read: 1730387
-          cache_write: 215188
-          cost: 2.084
+          input: 56
+          output: 402
+          cache_read: 1842969
+          cache_write: 256764
+          cost: 2.2502
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -69,8 +86,8 @@ finalized:
 This story remediates [I-0102](../../../design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md), "flai check finds `roles.baseline` outside the story at close-out". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0102 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0102 is closed with `flai issue close I-0102 --reason` saying what fixed it
+- [x] The cause I-0102 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0102 is closed with `flai issue close I-0102 --reason` saying what fixed it
 
 ## Tasks
 - T-0501 Upgrade the system-flow template from 1.1.24 to its newest release so design/workflows/roles/assistant.md exists

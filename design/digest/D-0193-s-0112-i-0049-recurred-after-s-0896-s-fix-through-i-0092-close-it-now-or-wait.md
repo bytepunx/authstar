@@ -26,4 +26,6 @@ Option 1 read: "close I-0049 now. The reason names S-0896, ADR-0349, I-0453, and
 
 So until S-0122 lands, a deploy refused because a sent-back story's fresh namespace holds a slot is an instance of I-0092, not a reopening of I-0049. A story refused this way still follows D-0072.
 
+S-0122 was accepted on 2026-12-17 and closed I-0092: the deploy no longer overwrites acme's identity-hash key, so a redeploy in place passes (D-0159). A sent-back story can now redeploy its namespace in place, so this residual trigger of a refused deploy is gone.
+
 Source: TH-0270, S-0112, I-0049, I-0092, S-0122.

@@ -3,15 +3,36 @@ id: T-0501
 type: task
 nature: improvement
 title: Upgrade the system-flow template from 1.1.24 to its newest release so design/workflows/roles/assistant.md exists
-status: backlog
+status: done
 parent: S-0121
 owner: bytepunx
 created: 2026-12-16T02:55:26Z
-updated: 2026-12-16T02:55:26Z
-transitions: []
+updated: 2026-12-17T12:56:00Z
+transitions:
+  - to: ready
+    at: 2026-12-17T12:55:23Z
+    by: agent-S-0121
+  - to: in-progress
+    at: 2026-12-17T12:55:23Z
+    by: agent-S-0121
+  - to: done
+    at: 2026-12-17T12:56:00Z
+    by: agent-S-0121
 stream: S-0121
 tags: [tooling, system-flow]
-touches: [design/workflows/roles/assistant.md, design/workflows/roles/README.md, design/workflows/roles/orchestrator.md, design/workflows/roles/planner.md, design/workflows/roles/curator.md, design/workflows/README.md, design/workflows/board.md, design/workflows/formulas/README.md, design/workflows/formulas/publish.md, design/conventions/delegation.md, design/conventions/git.md, design/conventions/strategic-agents.md, design/conventions/tooling.md, design/conventions/work-management.md, docs/operators/index.md, ".github/workflows/system-flow-check.yml", scripts/close-out.sh, scripts/README.md, scripts/fetch.sh, opencode.json, ".opencode/plugins/flai-guard.js", system-flow.yaml, system-flow.lock.yaml]
+touches: [design/workflows/roles/assistant.md, design/workflows/roles/README.md, design/workflows/roles/orchestrator.md, design/workflows/roles/planner.md, design/workflows/roles/curator.md, design/workflows/README.md, design/workflows/board.md, design/workflows/formulas/README.md, design/workflows/formulas/publish.md, design/conventions/delegation.md, design/conventions/git.md, design/conventions/strategic-agents.md, design/conventions/tooling.md, design/conventions/work-management.md, scripts/close-out.sh, opencode.json, ".opencode/plugins/flai-guard.js", system-flow.yaml, system-flow.lock.yaml, design/conventions/continuous-improvement.md]
+usage:
+  source: log
+  seconds: 37
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 11
+      output: 1591
+      cache_read: 598623
+      cache_write: 29449
+      cost: 0.3872
 ---
 # T-0501 Upgrade the system-flow template from 1.1.24 to its newest release so design/workflows/roles/assistant.md exists
 

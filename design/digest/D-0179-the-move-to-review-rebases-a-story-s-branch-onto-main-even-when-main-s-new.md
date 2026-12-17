@@ -2,7 +2,7 @@
 id: D-0179
 title: "The move to review rebases a story's branch onto main even when main's new commit changes only wip/, so a namespace checked at the old head is redeployed in place and fails on I-0092: sync before a fresh deploy, and move to review only while the branch holds main"
 kind: cause
-sources: [I-0104, S-0116, TH-0233, TH-0231, S-0123, S-0100, S-0117, TH-0243, S-0102, TH-0246, S-0105, TH-0253, S-0127, S-0109, TH-0271]
+sources: [I-0104, S-0116, TH-0233, TH-0231, S-0123, S-0100, S-0117, TH-0243, S-0102, TH-0246, S-0105, TH-0253, S-0127, S-0109, TH-0271, S-0122, I-0092]
 topics: [kluster, workflow, review, integration, testing, all]
 paths: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib-admin-grants.sh, design/issues/I-0104-the-move-to-review-rebases-a-story-s-branch-over-a-wip-only-main-commit-so-a.md]
 date: 2026-12-16
@@ -13,6 +13,8 @@ cited: [S-0123, S-0127, TH-0244]
 ---
 
 # D-0179 The move to review rebases a story's branch onto main even when main's new commit changes only wip/, so a namespace checked at the old head is redeployed in place and fails on I-0092: sync before a fresh deploy, and move to review only while the branch holds main
+
+**Since S-0122 (accepted 2026-12-17), a redeploy in place no longer fails on I-0092** (D-0159). S-0122 stopped the deploy's chart hook from overwriting acme's identity-hash key, and an in-place redeploy at the same head then passed 34/0 on `s-0122`. So the teardown-before-review workaround below is no longer needed: when the move to review rebases the branch, the review's redeploy in place is expected to pass. The rebase over a wip-only main commit still costs a redeploy, which I-0104 and S-0123 track. The history below records what stories did while I-0092 stood.
 
 S-0116's agent tore `s-0116` down and deployed it fresh at `4b1215a3`. Its deploy and checks passed there, and the close-out passed at the same commit. Main's only commit beyond the branch was `375f65ca`, which changed `wip/agents/index.md` alone. The agent moved S-0116 to review at 00:19:03Z on 2026-12-16. Seven seconds later the branch was rebased onto `375f65ca`, giving head `75c94781`.
 

@@ -3,16 +3,37 @@ id: T-0502
 type: task
 nature: improvement
 title: Close I-0102 naming the template upgrade that added assistant.md
-status: backlog
+status: done
 parent: S-0121
 owner: bytepunx
 created: 2026-12-16T02:55:31Z
-updated: 2026-12-16T02:55:31Z
-transitions: []
+updated: 2026-12-17T12:56:56Z
+transitions:
+  - to: ready
+    at: 2026-12-17T12:56:53Z
+    by: agent-S-0121
+  - to: in-progress
+    at: 2026-12-17T12:56:53Z
+    by: agent-S-0121
+  - to: done
+    at: 2026-12-17T12:56:56Z
+    by: agent-S-0121
 stream: S-0121
 tags: [issues]
 touches: [design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/summary.md]
 after: [T-0501]
+usage:
+  source: log
+  seconds: 3
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 2
+      output: 343
+      cache_read: 129198
+      cache_write: 6356
+      cost: 0.0836
 ---
 # T-0502 Close I-0102 naming the template upgrade that added assistant.md
 

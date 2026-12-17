@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 430.0305
-accrued_seconds: 27160
-tasks_completed: 1371
-last_run: 2026-12-17T12:50:35Z
+accrued_cost: 430.8596
+accrued_seconds: 27229
+tasks_completed: 1375
+last_run: 2026-12-17T12:59:09Z
 ---
 
 # Orchestrator activity
@@ -9608,6 +9608,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 18
 - Cost: 0.1172 USD, estimated
+
+### 2026-12-17T12:55:25Z
+
+- Summary: release-due after S-0122's acceptance: did not evaluate or publish, because orchestration.permissions.publish is off in system-flow.yaml. Release is the operator's call: policy judgement, 6 accepted stories not yet released (S-0109, S-0111, S-0119, S-0122, S-0127, S-0130), 366.61 USD/week, per the pack's release_evaluate.
+- Items: S-0122
+- Seconds: 13
+- Cost: 0.1690 USD, estimated
+
+### 2026-12-17T12:55:44Z
+
+- Summary: I did not publish a release after S-0122 was accepted. The `publish` permission is off in `system-flow.yaml` (`orchestration.permissions`), so a release is not mine to evaluate or make.
+- Items: none
+- Seconds: 19
+- Cost: 0.2005 USD, estimated
+
+### 2026-12-17T12:58:47Z
+
+- Summary: S-0121 moved to review (head 18b41779, last verify passed at the head): left in review untouched. accept_reviews is off, and the queue marks S-0121 operator-only since it changes the workflow file design/workflows/board.md (ADR-0301 §7). Acceptance is the operator's.
+- Items: S-0121
+- Seconds: 15
+- Cost: 0.1662 USD, estimated
+
+### 2026-12-17T12:59:09Z
+
+- Summary: I left S-0121 in review without accepting it. Accepting it is yours.
+- Items: none
+- Seconds: 22
+- Cost: 0.2934 USD, estimated
 
 ## Refusals
 
