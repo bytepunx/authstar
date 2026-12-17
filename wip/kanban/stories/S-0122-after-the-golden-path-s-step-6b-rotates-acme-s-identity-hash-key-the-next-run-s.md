@@ -6,7 +6,7 @@ title: After the golden path's step 6b rotates acme's identity-hash key, the nex
 status: ready
 owner: alex
 created: 2026-12-16T00:03:26Z
-updated: 2026-12-17T09:47:56Z
+updated: 2026-12-17T10:33:34Z
 transitions:
   - to: ready
     at: 2026-12-16T03:06:12Z
@@ -60,10 +60,10 @@ cost_of_delay:
   at: 2026-12-16T03:03:14Z
 forecast:
   duration: 2h
-  delivery: 2026-12-17T20:12:00Z
-  basis: "Its own forecast of 2h; 3rd in the pull order with an in-progress limit of 2, behind S-0118, S-0119 and S-0121."
+  delivery: 2026-12-17T20:11:00Z
+  basis: "Its own forecast of 2h; 2nd in the pull order with an in-progress limit of 2, behind S-0112, S-0118 and S-0121."
   by: flai
-  at: 2026-12-17T09:47:56Z
+  at: 2026-12-17T10:33:34Z
 finalized:
   by: orchestrator
   at: 2026-12-16T03:04:41Z
