@@ -2,12 +2,12 @@
 id: I-0049
 title: With two kluster agent namespaces held by other stories, a story cannot deploy before review
 class: efficiency
-status: open
+status: closed
 count: 4
 cost: 10m
 first_reported: 2026-11-28T00:37:45Z
 last_reported: 2026-12-17T04:53:32Z
-updated: 2026-12-17T04:53:32Z
+updated: 2026-12-17T09:10:24Z
 ---
 
 # I-0049 With two kluster agent namespaces held by other stories, a story cannot deploy before review
@@ -38,3 +38,4 @@ Found by S-0112 in `flai kluster deployments --json --with-limit`, on a flai tha
 Story S-0092 remediates this issue, created from it at 2026-12-05T23:39:35Z.
 
 Story S-0112 remediates this issue, created from it at 2026-12-09T01:07:18Z.
+Closed 2026-12-17T09:10:24Z: Fixed in flai by system-flow S-0896 (accepted 2026-12-09), which closed system-flow I-0453 under ADR-0349. A story's kluster namespace kept from review across a send-back no longer counts against `kluster.agent_namespaces`. `TestStoriesSentBackFromReviewDoNotCountAgainstTheLimit` in `flai/internal/serve` reproduces the fault and fails without the fix. The host's flai 1.127.1 (commit 411d78eae) contains S-0896's 48c288375, and `flai kluster deployments --json --with-limit` answers the `kept` list (S-0112). The one refusal after the fix (S-0102, 2026-12-16T03:26Z) came through I-0092. A story sent back for a failed golden-path check tears its namespace down to avoid a second run, and the fresh namespace counts by ADR-0349's design. That trigger is tracked under I-0092, remediated by S-0122 (operator, TH-0270).
