@@ -192,7 +192,7 @@ describe('keep boot through a Postgres that drops a planMapping store -- real Po
     await dbAdmin.query(DROP_ON_ACTOR_STORE)
     const { log, attempts } = recordingBootLog()
     let waits = 0
-    const sleep = async () => { await (++waits === 2 ? letThrough() : dbAdmin.query('SELECT 1')) }
+    const sleep = async () => { if (++waits === 2) await letThrough() }
 
     const consequent = await bootConsequent({ build, log, sleep })
 
@@ -201,22 +201,33 @@ describe('keep boot through a Postgres that drops a planMapping store -- real Po
     expect(uncaught.errors).toEqual([])
   })
 
-  it('gives up with the last error after the bound when the store stays down', async () => {
+  it('gives up with the actor store\'s error after the bound when the store stays down, with no wait between attempts', async () => {
     await dbAdmin.query(DROP_ON_ACTOR_STORE)
     const { log, attempts } = recordingBootLog()
 
-    // A round trip between attempts, as boot's 1-8 s waits give, lets the pool
-    // discard the connection the drop ended: consequent-postgres releases a
-    // client after a failed query without telling the pool it failed (I-0089),
-    // so with no wait the next attempt can take that dead connection for another type.
-    const sleep = () => dbAdmin.query('SELECT 1').then(() => undefined)
+    // No wait: each attempt checks out a connection at once after the drop
+    // ended one. consequent-postgres 2.1.1 releases the failed client with its
+    // error, so the pool destroys it and every attempt fails at the actor
+    // store, never on a dead connection at another type's store (I-0089).
+    const failure = bootConsequent({ build, log, sleep: async () => {} })
 
-    // The last attempt fails either at the actor store (StoreUnavailableError)
-    // or, when it takes a connection the drop ended (I-0089), at a search store's
-    // DDL: which one is a race, so the case holds boot to the bound, not the kind.
-    await expect(bootConsequent({ build, log, sleep })).rejects.toBeInstanceOf(Error)
-
+    await expect(failure).rejects.toBeInstanceOf(StoreUnavailableError)
+    await expect(failure).rejects.toMatchObject({ actorType: 'planMapping' })
     expect(attempts).toHaveLength(BOOT_ATTEMPTS - 1)
+    expect(uncaught.errors).toEqual([])
+  })
+
+  it('takes a client whose connection Postgres dropped out of the pool at once, so the next checkout gets a live one (I-0089)', async () => {
+    const adapters = initializePostgresAdapters({ pool })
+
+    await expect(
+      adapters.client((client) => client.query('SELECT pg_terminate_backend(pg_backend_pid())')),
+    ).rejects.toThrow(/terminating connection/)
+
+    // With no wait: 2.1.0 pooled the dead client again, and this checkout took it.
+    expect(pool.totalCount).toBe(0)
+    const result = await adapters.client((client) => client.query('SELECT 1 AS live'))
+    expect(result.rows).toEqual([{ live: 1 }])
     expect(uncaught.errors).toEqual([])
   })
 })

@@ -710,13 +710,18 @@ ids ordered by wall time in specs that compare them; it no longer guards against
   - `spec/behavior/boot-consequent.spec.ts` (8): the warm-up creates every type's stores and
     writes nothing, a failed actor or search store fails it, and the retry with a fresh consequent,
     its bound, and its delays, against in-memory stores whose `create` rejects.
-  - `spec/integration/boot-warm-pg-loss.integration.spec.ts` (5): an event trigger drops the
+  - `spec/integration/boot-warm-pg-loss.integration.spec.ts` (6): an event trigger drops the
     connection running the `planMapping` actor store's or search store's DDL. One consequent stays
-    unable to handle a plan mapping after Postgres comes back, boot recovers on the second or
-    third attempt and handles one, and boot gives up after the bound while the store stays down.
-    The 3 recovery cases fail with `attempts: 1`. The trigger is dropped with `IF EXISTS`, and each
-    wait between attempts makes a round trip, so the spec does not depend on how many attempts
-    boot takes (S-0103's flaw in herald's spec).
+    unable to handle a plan mapping after Postgres comes back, and boot recovers on the second or
+    third attempt and handles one. While the store stays down, boot gives up after the bound with
+    the actor store's `StoreUnavailableError`. The 3 recovery cases fail with `attempts: 1`.
+    The trigger is dropped with `IF EXISTS`, so the spec does not depend on how many attempts boot
+    takes (S-0103's flaw in herald's spec). No wait between attempts is needed. Since
+    consequent-postgres 2.1.1, a client whose query failed goes back to the pool with its error,
+    and pg-pool destroys it, so the next attempt never takes the dropped connection (I-0089).
+    The sixth case reproduces I-0089: after a query ends its own backend, the pool holds no client
+    and the next checkout answers. On 2.1.0 that case fails every run (`totalCount` 1), and the
+    give-up case fails on the race at a search store's DDL.
 
 ## A related, non-bug design quirk worth knowing
 
