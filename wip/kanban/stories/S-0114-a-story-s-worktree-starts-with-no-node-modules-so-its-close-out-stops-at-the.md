@@ -6,7 +6,7 @@ title: A story's worktree starts with no node_modules, so its close-out stops at
 status: backlog
 owner: bytepunx
 created: 2026-12-09T19:27:57Z
-updated: 2026-12-17T20:44:20Z
+updated: 2026-12-17T21:02:11Z
 transitions: []
 tags: []
 topics: [testing, tooling]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-10T20:39:57Z
 forecast:
   duration: 50m
-  delivery: 2026-12-18T10:01:00Z
-  basis: "Its own forecast of 50m; 7th in the pull order with an in-progress limit of 2, behind S-0112, S-0131, S-0132, S-0138, S-0139, S-0137 and S-0110."
+  delivery: 2026-12-18T10:06:00Z
+  basis: "Its own forecast of 50m; 6th in the pull order with an in-progress limit of 2, behind S-0112, S-0131, S-0132, S-0138, S-0139, S-0137 and S-0110."
   by: flai
-  at: 2026-12-17T20:44:20Z
+  at: 2026-12-17T21:02:11Z
 ---
 # S-0114 A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
 

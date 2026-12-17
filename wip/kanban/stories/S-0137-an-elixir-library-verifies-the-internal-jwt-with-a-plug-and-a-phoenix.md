@@ -7,7 +7,7 @@ status: ready
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:06:25Z
-updated: 2026-12-17T20:44:20Z
+updated: 2026-12-17T21:02:11Z
 transitions:
   - to: ready
     at: 2026-12-17T11:17:04Z
@@ -42,10 +42,10 @@ cost_of_delay:
   at: 2026-12-16T06:12:09Z
 forecast:
   duration: 2h
-  delivery: 2026-12-18T03:45:00Z
-  basis: "Its own forecast of 2h; 5th in the pull order with an in-progress limit of 2, behind S-0112, S-0131, S-0132, S-0138 and S-0139."
+  delivery: 2026-12-18T03:57:00Z
+  basis: "Its own forecast of 2h; 4th in the pull order with an in-progress limit of 2, behind S-0112, S-0131, S-0132, S-0138 and S-0139."
   by: flai
-  at: 2026-12-17T20:44:20Z
+  at: 2026-12-17T21:02:11Z
 finalized:
   by: bytepunx
   at: 2026-12-17T11:16:59Z
