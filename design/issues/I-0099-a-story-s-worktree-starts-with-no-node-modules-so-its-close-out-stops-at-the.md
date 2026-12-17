@@ -3,11 +3,11 @@ id: I-0099
 title: A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
 class: efficiency
 status: open
-count: 5
-cost: 7m
+count: 6
+cost: 6m
 first_reported: 2026-12-09T16:16:52Z
-last_reported: 2026-12-16T07:09:34Z
-updated: 2026-12-16T07:09:34Z
+last_reported: 2026-12-17T20:33:03Z
+updated: 2026-12-17T20:33:03Z
 ---
 
 # I-0099 A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
@@ -36,6 +36,10 @@ S-0108's first close-out (job S-0108-20261216T052601Z) stopped at the hook tier:
 ### 2026-12-16T07:09:34Z
 Story: S-0127.
 S-0127's first close-out stopped at the hook tier: chart/hook had no node_modules in the story's worktree. scripts/install.sh in the worktree fixed it (exit 0), and the close-out was asked for again.
+
+### 2026-12-17T20:33:03Z
+Story: S-0125.
+S-0125's first flai test on keep/spec/behavior/slow-request-log.spec.ts failed at test.sh: "keep has no node_modules; run make install". Ran npm ci in keep and check-install-scripts.sh keep in the worktree, then the tier passed.
 
 ## Remediation
 
