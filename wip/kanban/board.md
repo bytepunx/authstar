@@ -7,7 +7,6 @@ wip_limits:
   in-progress: 2
   review: 2
 order:
-  - S-0118
   - S-0119
   - S-0121
   - S-0122
@@ -16,6 +15,7 @@ order:
   - S-0131
   - S-0132
   - S-0138
+  - S-0139
 ---
 
 # Board

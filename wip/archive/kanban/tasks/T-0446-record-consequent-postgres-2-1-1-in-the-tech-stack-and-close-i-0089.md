@@ -3,16 +3,37 @@ id: T-0446
 type: task
 nature: remediation
 title: Record consequent-postgres 2.1.1 in the tech stack and close I-0089
-status: backlog
+status: done
 parent: S-0111
 owner: bytepunx
 created: 2026-12-09T00:17:23Z
-updated: 2026-12-09T00:17:29Z
-transitions: []
+updated: 2026-12-17T08:34:26Z
+transitions:
+  - to: ready
+    at: 2026-12-17T08:33:59Z
+    by: agent-S-0111
+  - to: in-progress
+    at: 2026-12-17T08:33:59Z
+    by: agent-S-0111
+  - to: done
+    at: 2026-12-17T08:34:26Z
+    by: agent-S-0111
 stream: S-0111
 tags: [keep, tower, herald]
 touches: [design/tech/tech-stack.md, design/issues/I-0089-consequent-postgres-releases-a-client-to-the-pool-without-its-error-after-a.md, design/issues/summary.md]
 after: [T-0445]
+usage:
+  source: log
+  seconds: 27
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 13
+      output: 2775
+      cache_read: 1057449
+      cache_write: 36783
+      cost: 0.5613
 ---
 # T-0446 Record consequent-postgres 2.1.1 in the tech stack and close I-0089
 

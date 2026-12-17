@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 424.3219
-accrued_seconds: 26566
-tasks_completed: 1346
-last_run: 2026-12-17T05:10:25Z
+accrued_cost: 427.5920
+accrued_seconds: 26919
+tasks_completed: 1359
+last_run: 2026-12-17T09:13:41Z
 ---
 
 # Orchestrator activity
@@ -9433,6 +9433,97 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 18
 - Cost: 0.1340 USD, estimated
+
+### 2026-12-17T08:25:39Z
+
+- Summary: release-due on S-0109's acceptance: no action, orchestration.permissions.publish is off in system-flow.yaml; the pack's figures (judgement policy, not met, 3 pending: S-0109, S-0127, S-0130, 154.11 USD/week) are the operator's to act on
+- Items: S-0109
+- Seconds: 11
+- Cost: 0.1839 USD, estimated
+
+### 2026-12-17T08:25:57Z
+
+- Summary: I didn't publish anything for the release-due reason on S-0109, because the `publish` permission is off in `system-flow.yaml` under `orchestration.permissions`.
+- Items: none
+- Seconds: 18
+- Cost: 0.2695 USD, estimated
+
+### 2026-12-17T08:27:41Z
+
+- Summary: Answered TH-0272, citing no source
+- Items: S-0140
+- Seconds: 38
+- Cost: 0.4231 USD, estimated
+
+### 2026-12-17T08:28:03Z
+
+- Summary: Recommended an answer on TH-0272, citing design/conventions/strategic-agents.md § Rules
+- Items: S-0140
+- Seconds: 22
+- Cost: 0.1866 USD, estimated
+
+### 2026-12-17T08:28:22Z
+
+- Summary: Settled the planner's TH-0272 on draft S-0140: approved its plan (T-0589, two issue touches, after S-0121, 10m forecast). Set its first cost of delay input, time_lost_per_cycle 5m, the planner's recommended figure (no inputs on the story; no epic). Posted a recommendation to keep S-0140 separate rather than merge it into S-0121, since merging changes a finalized story's scope; the thread stays open for the operator.
+- Items: S-0140
+- Seconds: 19
+- Cost: 0.0000 USD
+
+### 2026-12-17T08:29:11Z
+
+- Summary: Finalized draft S-0140 (draft false): flai promote --drafts lists it complete. Its criteria, its two issue touches, its 10m forecast, and its 12.50 USD/week value, worked out by the planner from the 5m time_lost_per_cycle input, are consistent. It is not promoted: flai promote --candidates holds it (after) until S-0121 is done. TH-0272's merge-into-S-0121 recommendation awaits the operator.
+- Items: S-0140
+- Seconds: 49
+- Cost: 0.5071 USD, estimated
+
+### 2026-12-17T08:29:47Z
+
+- Summary: I finalized S-0140. It stays in the backlog because it waits for S-0121, as it should.
+- Items: none
+- Seconds: 36
+- Cost: 0.0788 USD, estimated
+
+### 2026-12-17T08:30:29Z
+
+- Summary: S-0140: nothing left to do. A prior run already finalized it (08:29:03Z) and approved its plan (T-0589) on TH-0272. TH-0272's last entry is my recommendation to keep S-0140 apart from S-0121, which awaits the operator. S-0140 cannot be promoted: flai promote --candidates holds it until S-0121 is done.
+- Items: S-0140, T-0589, TH-0272
+- Seconds: 31
+- Cost: 0.3536 USD, estimated
+
+### 2026-12-17T08:30:56Z
+
+- Summary: I took no action on S-0140 in this run, because an earlier orchestrator run had already handled all four of my reasons.
+- Items: none
+- Seconds: 27
+- Cost: 0.2251 USD, estimated
+
+### 2026-12-17T09:11:13Z
+
+- Summary: S-0111 moved to review: left for the operator, since orchestration.permissions.accept_reviews is off. Its last verify passed at a22b2cc485d7, but the branch head is fbf9c19cbd7d (queue reports verify_stale), so it needs verifying again at the head before acceptance.
+- Items: S-0111
+- Seconds: 16
+- Cost: 0.2605 USD, estimated
+
+### 2026-12-17T09:11:36Z
+
+- Summary: I didn't accept S-0111: it stays in review for you. `accept_reviews` is off in `orchestration.permissions`, so accepting it is your call.
+- Items: none
+- Seconds: 23
+- Cost: 0.1509 USD, estimated
+
+### 2026-12-17T09:13:07Z
+
+- Summary: Reason review:S-0112: left S-0112 in review, since accept_reviews is off (its close-out passed at f50204d; a new close-out job runs at head ae5a14b). Promoted S-0139 to ready, the sole promote_candidates candidate (rank 1, fifo, created 2026-12-17T03:26:57Z), with ready at 8 of 10; applied flai order --by fifo, S-0139 9th.
+- Items: S-0112, S-0139
+- Seconds: 29
+- Cost: 0.4398 USD, estimated
+
+### 2026-12-17T09:13:41Z
+
+- Summary: I left S-0112 in review without accepting it, because `accept_reviews` is off in `system-flow.yaml`. Accepting it is yours.
+- Items: none
+- Seconds: 34
+- Cost: 0.1912 USD, estimated
 
 ## Refusals
 

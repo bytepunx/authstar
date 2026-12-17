@@ -3,15 +3,36 @@ id: T-0494
 type: task
 nature: remediation
 title: The golden path pushes a portcullis.yaml that adds an application with signet bundle push --config-path, and asserts the running portcullis routes the new host
-status: backlog
+status: done
 parent: S-0118
 owner: bytepunx
 created: 2026-12-16T02:43:39Z
-updated: 2026-12-16T02:43:39Z
-transitions: []
+updated: 2026-12-17T09:24:33Z
+transitions:
+  - to: ready
+    at: 2026-12-17T09:11:01Z
+    by: agent-S-0118
+  - to: in-progress
+    at: 2026-12-17T09:11:01Z
+    by: agent-S-0118
+  - to: done
+    at: 2026-12-17T09:24:33Z
+    by: agent-S-0118
 stream: S-0118
 tags: [portcullis, signet, integration]
 touches: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib.sh, integration/README.md]
+usage:
+  source: log
+  seconds: 806
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 141
+      output: 852
+      cache_read: 13457496
+      cache_write: 118807
+      cost: 5.4949
 ---
 # T-0494 The golden path pushes a portcullis.yaml that adds an application with signet bundle push --config-path, and asserts the running portcullis routes the new host
 

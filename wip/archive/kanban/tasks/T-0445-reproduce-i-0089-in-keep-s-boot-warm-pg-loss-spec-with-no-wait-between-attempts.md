@@ -3,11 +3,11 @@ id: T-0445
 type: task
 nature: remediation
 title: Reproduce I-0089 in keep's boot-warm-pg-loss spec with no wait between attempts, and drop its SELECT 1 workaround
-status: in-progress
+status: done
 parent: S-0111
 owner: bytepunx
 created: 2026-12-09T00:17:18Z
-updated: 2026-12-17T08:21:41Z
+updated: 2026-12-17T08:29:28Z
 transitions:
   - to: ready
     at: 2026-12-17T08:21:41Z
@@ -15,10 +15,25 @@ transitions:
   - to: in-progress
     at: 2026-12-17T08:21:41Z
     by: agent-S-0111
+  - to: done
+    at: 2026-12-17T08:29:28Z
+    by: agent-S-0111
 stream: S-0111
 tags: [keep]
 touches: [keep/spec/integration/boot-warm-pg-loss.integration.spec.ts, keep/TESTING.md]
 after: [T-0443]
+usage:
+  source: log
+  seconds: 467
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 22
+      output: 4464
+      cache_read: 1701207
+      cache_write: 59176
+      cost: 0.903
 ---
 # T-0445 Reproduce I-0089 in keep's boot-warm-pg-loss spec with no wait between attempts, and drop its SELECT 1 workaround
 
@@ -37,3 +52,13 @@ after: [T-0443]
 - The spec passes 5 runs in a row, and `keep/TESTING.md` describes it as it is.
 
 ## Notes
+
+2026-12-17, agent-S-0111:
+
+- The third-attempt case and the give-up case now have no wait between attempts. The workaround comments are gone.
+- The give-up case now expects `StoreUnavailableError` for `planMapping`.
+- A sixth case reproduces I-0089 without depending on a race. A query that ends its own backend (`pg_terminate_backend(pg_backend_pid())`) through consequent-postgres's `client` must leave `pool.totalCount` at 0, and the next checkout must answer `SELECT 1`.
+- Run against 2.1.0 (installed with `npm install --no-save`), 3 times:
+  - The sixth case failed every run with `expected 1 to be +0`: the dead client stayed pooled.
+  - The give-up case failed 1 run of 3 with "Failed to initialize search adapter", the race I-0089 describes.
+- Run against 2.1.1 with `flai test` on the spec: passed 5 runs in a row, both the keep and keep-integration tiers.

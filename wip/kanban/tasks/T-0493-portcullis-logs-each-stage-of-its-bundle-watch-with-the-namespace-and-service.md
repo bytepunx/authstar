@@ -3,15 +3,36 @@ id: T-0493
 type: task
 nature: remediation
 title: portcullis logs each stage of its bundle watch with the namespace and service, so its log tells a push it never saw from one it saw and did not apply
-status: backlog
+status: done
 parent: S-0118
 owner: bytepunx
 created: 2026-12-16T02:43:10Z
-updated: 2026-12-16T02:43:10Z
-transitions: []
+updated: 2026-12-17T09:24:27Z
+transitions:
+  - to: ready
+    at: 2026-12-17T09:11:00Z
+    by: agent-S-0118
+  - to: in-progress
+    at: 2026-12-17T09:11:00Z
+    by: agent-S-0118
+  - to: done
+    at: 2026-12-17T09:24:27Z
+    by: agent-S-0118
 stream: S-0118
 tags: [portcullis, signet]
 touches: [portcullis/crates/authstar-config/src/client.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/TESTING.md]
+usage:
+  source: log
+  seconds: 807
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 33
+      output: 247
+      cache_read: 1974927
+      cache_write: 172290
+      cost: 0.8691
 ---
 # T-0493 portcullis logs each stage of its bundle watch with the namespace and service, so its log tells a push it never saw from one it saw and did not apply
 

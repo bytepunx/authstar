@@ -24,14 +24,14 @@ usage:
   source: log
   seconds: 148
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 46
-      output: 9856
-      cache_read: 2420798
-      cache_write: 266830
-      cost: 1.7141
+      input: 33
+      output: 6815
+      cache_read: 2597295
+      cache_write: 90346
+      cost: 1.3787
 ---
 # T-0441 Prepare the consequent-postgres patch that releases a client with its error after a failed query, and ask the operator to publish it
 

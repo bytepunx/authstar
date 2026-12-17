@@ -3,14 +3,17 @@ id: S-0118
 type: story
 nature: remediation
 title: portcullis does not pick up a config pushed into its signet bundle while it runs, so new application hosts answer 404 until it restarts
-status: ready
+status: in-progress
 owner: alex
 created: 2026-12-11T19:50:15Z
-updated: 2026-12-17T08:24:51Z
+updated: 2026-12-17T09:10:27Z
 transitions:
   - to: ready
     at: 2026-12-16T02:49:45Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-17T09:10:27Z
+    by: agent-S-0118
 tags: [portcullis]
 topics: [portcullis, signet, configuration, integration]
 touches: [portcullis, portcullis/crates/authstar-config/src/client.rs, portcullis/crates/authstar-proxy/src/main.rs, portcullis/crates/authstar-config/Cargo.toml, portcullis/Cargo.lock, portcullis/TESTING.md, integration/scripts/scenario-golden-path.sh, integration/scripts/lib.sh, integration/README.md, docs/operators/install.md, design/system/overview.md]
@@ -20,9 +23,26 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 841
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-17
+      work: 15
+  subagents:
+    - type: fork
+      runs: 2
+      calls: 77
+      cost: 5.955
+      last: 2026-12-17T09:11:29Z
+  models:
+    - model: claude-opus-5-5
+      input: 194
+      output: 1200
+      cache_read: 16022098
+      cache_write: 408463
+      cost: 6.6503
   strategic:
     - kind: planner
       seconds: 434

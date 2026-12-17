@@ -3,11 +3,11 @@ id: T-0468
 type: task
 nature: remediation
 title: Confirm the installed flai counts no namespace kept from review, and close I-0049 on system-flow S-0896's fix
-status: in-progress
+status: done
 parent: S-0112
 owner: bytepunx
 created: 2026-12-10T20:40:18Z
-updated: 2026-12-17T04:53:21Z
+updated: 2026-12-17T09:10:29Z
 transitions:
   - to: ready
     at: 2026-12-17T04:53:21Z
@@ -15,21 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-12-17T04:53:21Z
     by: agent-S-0112
+  - to: done
+    at: 2026-12-17T09:10:29Z
+    by: agent-S-0112
 stream: S-0112
 tags: [kluster, docs]
 touches: [design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, design/issues/summary.md]
 usage:
   source: log
-  seconds: 80
+  seconds: 99
   estimated: true
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 34
-      output: 8408
-      cache_read: 1882472
-      cache_write: 89265
-      cost: 1.2589
+      input: 37
+      output: 8686
+      cache_read: 2558472
+      cache_write: 138057
+      cost: 1.79
 ---
 # T-0468 Confirm the installed flai counts no namespace kept from review, and close I-0049 on system-flow S-0896's fix
 

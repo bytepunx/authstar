@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 56
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 6
-      output: 30
-      cache_read: 525237
-      cache_write: 5007
-      cost: 0.337
+      output: 1344
+      cache_read: 512419
+      cache_write: 17824
+      cost: 0.272
 ---
 # T-0443 Bump consequent-postgres to ^2.1.1 in keep, tower, and herald
 

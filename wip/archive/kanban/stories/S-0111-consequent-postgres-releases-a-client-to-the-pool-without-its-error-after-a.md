@@ -3,10 +3,10 @@ id: S-0111
 type: story
 nature: remediation
 title: consequent-postgres releases a client to the pool without its error after a failed query, so the pool can hand out a connection Postgres already dropped
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-08T06:18:18Z
-updated: 2026-12-17T08:17:54Z
+updated: 2026-12-17T09:47:55Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:21Z
@@ -14,6 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-12-16T08:44:30Z
     by: agent-S-0111
+  - to: review
+    at: 2026-12-17T09:10:21Z
+    by: agent-S-0111
+  - to: done
+    at: 2026-12-17T09:47:55Z
+    by: bytepunx
 blocked:
   - from: 2026-12-16T08:47:04Z
     until: 2026-12-16T08:47:22Z
@@ -23,7 +29,7 @@ blocked:
     reason: awaiting the operator on TH-0268
 tags: [keep, tower, herald]
 topics: [keep, tower, herald, postgres, node, dependencies]
-touches: [keep/package.json, keep/package-lock.json, tower/package.json, tower/package-lock.json, herald/package.json, herald/package-lock.json, keep/spec/integration/boot-warm-pg-loss.integration.spec.ts, keep/TESTING.md, design/tech/tech-stack.md, design/issues/I-0089-consequent-postgres-releases-a-client-to-the-pool-without-its-error-after-a.md, design/issues/summary.md]
+touches: [keep/package.json, keep/package-lock.json, tower/package.json, tower/package-lock.json, herald/package.json, herald/package-lock.json, keep/spec/integration/boot-warm-pg-loss.integration.spec.ts, keep/TESTING.md, design/tech/tech-stack.md, design/issues/I-0089-consequent-postgres-releases-a-client-to-the-pool-without-its-error-after-a.md, design/issues/summary.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0112-flai-check-finds-manifest-roles-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -31,22 +37,23 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 245
-  estimated: true
-  priced_by: estimate
+  seconds: 3326
+  priced_by: harness
   turns:
     - day: 2026-12-16
       test_runs: 3
       work: 20
     - day: 2026-12-17
-      work: 7
+      ceremony: 1
+      test_runs: 1
+      work: 37
   models:
     - model: claude-opus-5-5
-      input: 70
-      output: 12734
-      cache_read: 3929099
-      cache_write: 317273
-      cost: 2.7064
+      input: 140
+      output: 28978
+      cache_read: 11044210
+      cache_write: 384170
+      cost: 5.8623
   strategic:
     - kind: planner
       seconds: 14
@@ -59,15 +66,15 @@ usage:
           cache_write: 25433
           cost: 0.7155
     - kind: orchestrator
-      seconds: 51
+      seconds: 67
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 24
-          output: 134
-          cache_read: 835141
-          cache_write: 108559
-          cost: 1.0101
+          input: 32
+          output: 215
+          cache_read: 1016916
+          cache_write: 169187
+          cost: 1.2706
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -93,8 +100,8 @@ finalized:
 This story remediates [I-0089](../../../design/issues/I-0089-consequent-postgres-releases-a-client-to-the-pool-without-its-error-after-a.md), "consequent-postgres releases a client to the pool without its error after a failed query, so the pool can hand out a connection Postgres already dropped". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0089 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0089 is closed with `flai issue close I-0089 --reason` saying what fixed it
+- [x] The cause I-0089 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0089 is closed with `flai issue close I-0089 --reason` saying what fixed it
 
 ## Tasks
 - T-0441 Prepare the consequent-postgres patch that releases a client with its error after a failed query, and ask the operator to publish it

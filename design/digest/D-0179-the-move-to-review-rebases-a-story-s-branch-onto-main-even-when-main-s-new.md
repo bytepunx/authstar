@@ -2,7 +2,7 @@
 id: D-0179
 title: "The move to review rebases a story's branch onto main even when main's new commit changes only wip/, so a namespace checked at the old head is redeployed in place and fails on I-0092: sync before a fresh deploy, and move to review only while the branch holds main"
 kind: cause
-sources: [I-0104, S-0116, TH-0233, TH-0231, S-0123, S-0100, S-0117, TH-0243, S-0102, TH-0246, S-0105, TH-0253, S-0127]
+sources: [I-0104, S-0116, TH-0233, TH-0231, S-0123, S-0100, S-0117, TH-0243, S-0102, TH-0246, S-0105, TH-0253, S-0127, S-0109, TH-0271]
 topics: [kluster, workflow, review, integration, testing, all]
 paths: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib-admin-grants.sh, design/issues/I-0104-the-move-to-review-rebases-a-story-s-branch-over-a-wip-only-main-commit-so-a.md]
 date: 2026-12-16
@@ -36,4 +36,8 @@ S-0105 met it on TH-0253 on 2026-12-16. `s-0105` had passed the golden path 35/0
 
 S-0127 kept the workaround through its move to review on 2026-12-16. Its fresh deploy's checks passed at `5f3f5d77` (TH-0265, D-0159). It then synced onto main, to `1eea18a5`, and tore `s-0127` down once more before moving to review. Its narrative's Decisions: "A redeploy in place would be the namespace's second golden-path run and would fail on I-0092 (D-0159, D-0179); from an empty namespace, the review's deploy is a first run." So when a sync moves the head after the checks pass, leave the namespace empty: review's deploy is then a first golden-path run.
 
-Source: I-0104, TH-0233, TH-0231, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0123, S-0100 (`wip/archive/agents/S-0100.md` § Decisions), S-0102 (`wip/archive/agents/S-0102.md` § Decisions), TH-0246, TH-0243, S-0117 (`wip/archive/agents/S-0117.md` § Decisions), S-0105 (`wip/archive/agents/S-0105.md` § Decisions), TH-0253, S-0127 (`wip/archive/agents/S-0127.md` § Decisions).
+S-0109 met it on TH-0271 on 2026-12-17. `s-0109` had passed the golden path 26 of 26 at `d515132`. The review redeployed it in place at `4f8838e`, and that second run failed billing (403, then 401 choosing the plan) and analytics (403 `missing required permission: analytics:read`). Its agent on TH-0271: "S-0109 changes only haberdasher's version, three queue specs, a comment, and docs. No change to the branch's code." It tore `s-0109` down and deployed fresh at `4ad2d0e`, and those checks passed.
+
+S-0109 also shows when not to bump I-0104. While the story was in review, its narrative's Decisions: "Left I-0104 un-bumped for this occurrence: issue_bump with commit would add a commit to a branch in review, which redeploys s-0109 in place and fails the same way again." So while a story is in review, record the occurrence in its narrative, not with a commit on its branch. Once flai serve has sent it back, bump the issue before the teardown and fresh deploy, as S-0105 and S-0109 did, so that no commit follows the passing checks.
+
+Source: I-0104, TH-0233, TH-0231, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0123, S-0100 (`wip/archive/agents/S-0100.md` § Decisions), S-0102 (`wip/archive/agents/S-0102.md` § Decisions), TH-0246, TH-0243, S-0117 (`wip/archive/agents/S-0117.md` § Decisions), S-0105 (`wip/archive/agents/S-0105.md` § Decisions), TH-0253, S-0127 (`wip/archive/agents/S-0127.md` § Decisions), S-0109 (`wip/archive/agents/S-0109.md` § Decisions), TH-0271.

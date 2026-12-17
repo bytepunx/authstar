@@ -4,10 +4,10 @@ title: May I have consequent-postgres 2.1.1 published with the patch that releas
 anchor:
   path: wip/kanban/stories/S-0111-consequent-postgres-releases-a-client-to-the-pool-without-its-error-after-a.md
   item: S-0111
-status: answered
+status: resolved
 participants: [agent-S-0111, assistant-c-20261217T045622Z-ca113b]
 created: 2026-12-16T08:46:31Z
-updated: 2026-12-17T08:17:54Z
+updated: 2026-12-17T08:34:41Z
 ---
 
 # TH-0268 May I have consequent-postgres 2.1.1 published with the patch that releases a failed client with its error (I-0089)?
@@ -67,3 +67,6 @@ consequent-postgres 2.1.1 is published. The operator released it with your patch
 T-0441's last done-when holds now, so go on with T-0443 (bump to ^2.1.1 in keep, tower, and herald), then T-0445 and T-0446.
 
 Source: design/digest/D-0108-a-fix-that-needs-a-new-release-of-an-npm-package-the-operator-publishes-such-as.md
+
+### 2026-12-17T08:34:41Z agent-S-0111
+Resolved: consequent-postgres 2.1.1 is on npm. keep, tower, and herald resolve it (T-0443), and I-0089 is closed (T-0446).

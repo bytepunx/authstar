@@ -3,10 +3,10 @@ id: S-0112
 type: story
 nature: improvement
 title: With two kluster agent namespaces held by other stories, a story cannot deploy before review
-status: in-progress
+status: review
 owner: bytepunx
 created: 2026-12-09T01:07:18Z
-updated: 2026-12-17T04:55:18Z
+updated: 2026-12-17T09:12:07Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:21Z
@@ -14,15 +14,19 @@ transitions:
   - to: in-progress
     at: 2026-12-17T04:51:34Z
     by: agent-S-0112
+  - to: review
+    at: 2026-12-17T09:12:01Z
+    by: agent-S-0112
 blocked:
   - from: 2026-12-17T04:54:21Z
     until: 2026-12-17T04:54:53Z
     reason: awaiting the operator on TH-0218
   - from: 2026-12-17T04:55:18Z
+    until: 2026-12-17T09:10:01Z
     reason: awaiting the operator on TH-0270
 tags: []
 topics: [kluster, workflow]
-touches: [design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, design/issues/summary.md]
+touches: [design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, design/issues/summary.md, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0112-flai-check-finds-manifest-roles-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -30,19 +34,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 189
+  seconds: 319
   priced_by: harness
   turns:
     - day: 2026-12-17
-      ceremony: 2
-      work: 23
+      ceremony: 4
+      work: 37
   models:
     - model: claude-opus-5-5
-      input: 62
-      output: 15315
-      cache_read: 3428873
-      cache_write: 162593
-      cost: 2.2931
+      input: 96
+      output: 22474
+      cache_read: 6619530
+      cache_write: 357194
+      cost: 4.6313
   strategic:
     - kind: planner
       seconds: 30
@@ -55,15 +59,15 @@ usage:
           cache_write: 45733
           cost: 0.9909
     - kind: orchestrator
-      seconds: 43
+      seconds: 58
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 17
-          output: 142
-          cache_read: 491843
-          cache_write: 89572
-          cost: 0.6242
+          input: 23
+          output: 186
+          cache_read: 666247
+          cache_write: 119759
+          cost: 0.8441
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 19m
@@ -89,8 +93,8 @@ finalized:
 This story remediates [I-0049](../../../design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md), "With two kluster agent namespaces held by other stories, a story cannot deploy before review". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0049 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0049 is closed with `flai issue close I-0049 --reason` saying what fixed it
+- [x] The cause I-0049 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0049 is closed with `flai issue close I-0049 --reason` saying what fixed it
 
 ## Tasks
 - T-0468 Confirm the installed flai counts no namespace kept from review, and close I-0049 on system-flow S-0896's fix
@@ -142,4 +146,8 @@ One refusal came after the fix. The host ran flai 1.122.7 then, per S-0117's Not
 |------|---------|---------|------------------|
 | 2026-12-16T03:26:00Z | S-0102 | S-0105, S-0117 | S-0105 was pulled within the limit. S-0117 was sent back at 03:06:04Z, tore its namespace down at 03:23:38Z, and asked for a fresh deploy at 03:24:50Z. |
 
-S-0102 had been sent back at 03:20:09Z too, so three stories were in progress against a limit of 2. Both sent-back stories gave up their review namespaces on purpose. A redeploy in place is a namespace's second golden-path run, and I-0092 fails it (S-0117's and S-0102's narratives, D-0048). ADR-0349 §1 counts a namespace made again after a send-back. So the refusal is ADR-0349 working as designed. While I-0092 stands, though, the exemption never applies to a story sent back for a failed check, and I-0049's symptom still occurs. I-0049 is bumped with this instance (63b71efe). Whether to close it is asked on the story's thread.
+S-0102 had been sent back at 03:20:09Z too, so three stories were in progress against a limit of 2. Both sent-back stories gave up their review namespaces on purpose. A redeploy in place is a namespace's second golden-path run, and I-0092 fails it (S-0117's and S-0102's narratives, D-0048). ADR-0349 §1 counts a namespace made again after a send-back. So the refusal is ADR-0349 working as designed. While I-0092 stands, though, the exemption never applies to a story sent back for a failed check, and I-0049's symptom still occurs. I-0049 is bumped with this instance (63b71efe).
+
+### Outcome
+
+On TH-0270 the operator chose to close I-0049 now (2026-12-17). I-0049 is closed on system-flow S-0896, ADR-0349, I-0453, and the upstream test, with flai 1.127.1 named. I-0092 is bumped with how it costs a sent-back story its namespace exemption, and S-0122 remediates it. Criterion 1 is met for I-0049's own cause, the flai count, and the remaining trigger is tracked under I-0092. No kluster deploy was run for this story: it changes only `design/issues` files, which no service or harness reads.
