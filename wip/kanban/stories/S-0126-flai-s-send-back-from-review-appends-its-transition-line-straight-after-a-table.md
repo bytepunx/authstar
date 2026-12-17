@@ -6,7 +6,7 @@ title: flai's send-back from review appends its transition line straight after a
 status: backlog
 owner: bytepunx
 created: 2026-12-16T05:01:02Z
-updated: 2026-12-16T08:40:59Z
+updated: 2026-12-17T03:26:57Z
 transitions: []
 tags: [workflow, upstream, markdown]
 topics: [review, workflow]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-16T05:04:08Z
 forecast:
   duration: 20m
-  delivery: 2026-12-16T16:30:00Z
-  basis: "Its own forecast of 20m; 16th in the pull order with an in-progress limit of 2, behind S-0107, S-0109, S-0111, S-0112, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0130, S-0131, S-0132, S-0110, S-0114, S-0120 and S-0123."
+  delivery: 2026-12-17T09:48:00Z
+  basis: "Its own forecast of 20m; 14th in the pull order with an in-progress limit of 2, behind S-0109, S-0111, S-0112, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0131, S-0132, S-0110, S-0114, S-0120 and S-0123."
   by: flai
-  at: 2026-12-16T08:40:59Z
+  at: 2026-12-17T03:26:57Z
 ---
 # S-0126 flai's send-back from review appends its transition line straight after a table in the story's Notes, so the markdown tier fails MD058 on main
 

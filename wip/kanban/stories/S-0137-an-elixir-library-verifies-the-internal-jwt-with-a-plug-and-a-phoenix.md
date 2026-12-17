@@ -7,7 +7,7 @@ status: backlog
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:06:25Z
-updated: 2026-12-16T08:44:24Z
+updated: 2026-12-17T03:26:57Z
 transitions: []
 tags: [clients, elixir]
 topics: [jwt, documentation, release, elixir]
@@ -40,10 +40,10 @@ cost_of_delay:
   at: 2026-12-16T06:12:09Z
 forecast:
   duration: 2h
-  delivery: 2026-12-17T02:45:00Z
-  basis: "Its own forecast of 2h; 23rd in the pull order with an in-progress limit of 2, behind S-0109, S-0111, S-0112, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0130, S-0131, S-0132, S-0110, S-0114, S-0120, S-0123, S-0126, S-0128, S-0129, S-0133, S-0134, S-0135 and S-0136."
+  delivery: 2026-12-17T20:02:00Z
+  basis: "Its own forecast of 2h; 21st in the pull order with an in-progress limit of 2, behind S-0109, S-0111, S-0112, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0131, S-0132, S-0110, S-0114, S-0120, S-0123, S-0126, S-0128, S-0129, S-0133, S-0134, S-0135 and S-0136."
   by: flai
-  at: 2026-12-16T08:44:24Z
+  at: 2026-12-17T03:26:57Z
 ---
 # S-0137 An Elixir library verifies the internal JWT, with a Plug and a Phoenix integration, and publishes to Hex
 

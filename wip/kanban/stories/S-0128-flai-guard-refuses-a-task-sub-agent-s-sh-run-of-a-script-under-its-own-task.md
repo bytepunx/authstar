@@ -6,7 +6,7 @@ title: flai guard refuses a task sub-agent's sh run of a script under its own ta
 status: backlog
 owner: bytepunx
 created: 2026-12-16T05:57:47Z
-updated: 2026-12-16T08:40:59Z
+updated: 2026-12-17T03:26:57Z
 transitions: []
 tags: [workflow, upstream, scripts, testing]
 topics: [workflow, delegation]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-16T06:00:49Z
 forecast:
   duration: 50m
-  delivery: 2026-12-17T08:48:00Z
-  basis: "Its own forecast of 50m; 17th in the pull order with an in-progress limit of 2, behind S-0107, S-0109, S-0111, S-0112, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0130, S-0131, S-0132, S-0110, S-0114, S-0120, S-0123 and S-0126."
+  delivery: 2026-12-18T02:06:00Z
+  basis: "Its own forecast of 50m; 15th in the pull order with an in-progress limit of 2, behind S-0109, S-0111, S-0112, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0131, S-0132, S-0110, S-0114, S-0120, S-0123 and S-0126."
   by: flai
-  at: 2026-12-16T08:40:59Z
+  at: 2026-12-17T03:26:57Z
 ---
 # S-0128 flai guard refuses a task sub-agent's sh run of a script under its own task that holds git commands, even read-only ones, so the sub-agent cannot run its own test
 
