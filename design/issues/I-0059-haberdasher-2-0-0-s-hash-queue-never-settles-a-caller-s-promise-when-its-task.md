@@ -2,12 +2,12 @@
 id: I-0059
 title: haberdasher 2.0.0's hash queue never settles a caller's promise when its task rejects, so a failed consequent command hangs its caller with nothing logged
 class: defect
-status: open
+status: closed
 count: 1
 cost: 30m
 first_reported: 2026-11-28T22:53:36Z
 last_reported: 2026-11-28T22:53:36Z
-updated: 2026-12-08T05:38:50Z
+updated: 2026-12-17T04:10:56Z
 ---
 
 # I-0059 haberdasher 2.0.0's hash queue never settles a caller's promise when its task rejects, so a failed consequent command hangs its caller with nothing logged
@@ -24,3 +24,4 @@ Found by S-0061 while looking for I-0056's cause. In `keep/node_modules/haberdas
 ## Remediation
 
 Story S-0109 remediates this issue, created from it at 2026-12-08T05:38:50Z.
+Closed 2026-12-17T04:10:56Z: Fixed by S-0109: the operator published haberdasher 2.0.1 (arobson/haberdasher v2.0.1, c5f72c7), whose looper rejects the caller's promise with the task's error and runs the next task. keep, tower, and herald ask for haberdasher ^2.0.1 and their lockfiles resolve only 2.0.1; each service's spec/behavior/haberdasher-queue.spec.ts fails on 2.0.0 and passes on 2.0.1, and keep's also shows consequent.handle rejects when an event apply throws. No consequent release was needed: consequent asks for ^2.0.0.

@@ -1,6 +1,6 @@
 ---
 title: Tech Stack Reference
-updated: 2026-12-16
+updated: 2026-12-17
 status: active
 topics: [all]
 ---
@@ -187,6 +187,14 @@ resolved.
   (I-0033). 2.1.1 holds its last time and keeps counting instead, so ids stay unique and
   k-ordered. consequent's own `^2.1.0` range resolves the same 2.1.1, so no lockfile may keep a
   nested 2.1.0.
+  herald, keep, and tower ask for `haberdasher` `^2.0.1` too, the consistent-hash queue that runs
+  each consequent command in order per actor. 2.0.0 caught a task's rejection without settling its
+  caller, so a command whose fetch, persist, or event apply failed left `consequent.handle()`
+  pending for good, with nothing logged (I-0059). 2.0.1 rejects the caller with the task's error
+  and runs the next task. consequent's own `^2.0.0` range resolves the same 2.0.1, so no lockfile
+  may keep a nested 2.0.0. Each service's `spec/behavior/haberdasher-queue.spec.ts` fails on 2.0.0.
+  keep still bounds each consequent call on its webhook path (`keep/src/lib/bounded-handle.ts`),
+  as a defence against any other call that never settles.
   **No separate ORM or query builder** — `consequent-postgres` owns all Postgres access for
   every event-sourced actor in this design; nothing here needs raw SQL.
   tower asks for `consequent-postgres` `^2.1.0` and opens one `pg` pool, built by `createPgPool`
