@@ -68,6 +68,12 @@
 #   - tower's tenant key rotation (step 6b, S-0029): tower's operator bearer
 #     token on rotate-keys for the tenant's identity-hash key, then tower's
 #     own log, read with kubectl, for a prune failure (I-0025)
+#   - a consumer's config push (step 6c, S-0118): signet's admin API, through
+#     a port-forward of deploy/signet and a signet-admin service-account token
+#     (lib.sh's signet_admin_connect); it reads portcullis's config with
+#     GetServiceConfig, adds an application on PUSHED_HOST, pushes it with
+#     `signet bundle push --config-path`, waits for portcullis's restart, and
+#     requests the new host through portcullis
 #
 # Previously blocked on two real bugs, both fixed and live-verified (full
 # writeup in README.md's "A critical, unresolved bug" / "A second, deeper,
@@ -1175,6 +1181,141 @@ if [[ "$rotate_hash_status" == "200" && " ${rotated_keys} " == *" identity-hash 
 else
   fail "tower identity-hash rotation (HTTP ${rotate_hash_status}, rotated: '${rotated_keys}'): $(echo "$rotate_hash_body" | head -c 300)"
 fi
+
+##############################################################################
+step "6c: a config pushed with signet bundle push --config-path reaches the running portcullis (S-0118)"
+##############################################################################
+# A consumer such as BroadKeep registers its applications by pushing a
+# portcullis.yaml into portcullis's bundle with the signet CLI while portcullis
+# runs. Portcullis's bundle watch should see the change and restart in its
+# container under signet's restart lock, so the new application's host is
+# routed with no rollout. BroadKeep's host answered portcullis's unknown-host
+# 404 until the deployment was restarted (S-0118). This step pushes as
+# BroadKeep did: it reads the config portcullis's bundle holds now, with what
+# tower wrote in it, adds one application on PUSHED_HOST, and pushes the whole
+# document with `signet bundle push --config-path`. It is the last step, after
+# 6b, so the restart it waits for disturbs no earlier step.
+#
+# Signet merges a pushed config three ways against the last push's content
+# (signet#45). On a namespace that was pushed to before, tower's step 6b patch
+# to portcullis's key generations since that push touches a path the pushed
+# document also changes, so signet reports a conflict and applies nothing. The
+# step therefore runs on the first checks run after a fresh deploy, and skips,
+# saying why, when PUSHED_HOST is routed already or signet reports the conflict.
+PUSHED_APP="${PUSHED_APP:-pushed}"
+PUSHED_HOST="${PUSHED_HOST:-pushed.${TENANT_DOMAIN}}"
+
+# pushed_host_answer prints portcullis's answer to GET / on PUSHED_HOST: the
+# HTTP status, a space, and the body's first 200 bytes on one line.
+pushed_host_answer() {
+  local out
+  out="$(curl -s -m 10 "${PORTCULLIS_URL}/" -H "Host: ${PUSHED_HOST}" -w '\n%{http_code}' 2>/dev/null)" || true
+  printf '%s %s' "$(tail -1 <<<"$out")" "$(sed '$d' <<<"$out" | tr -d '\n' | head -c 200)"
+}
+
+# unknown_host_answer <answer> succeeds when the answer is portcullis's
+# unknown-host 404, {"error":"not found"}.
+unknown_host_answer() {
+  case "$1" in
+    '404 '*'"error":"not found"'*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# pushed_config_step runs step 6c; it returns at the first pass, fail, or skip
+# that ends it.
+pushed_config_step() {
+  local before answer signet_ns signet_svc push_out push_status=0 configs push_since mark
+  if ! command -v signet >/dev/null 2>&1 || ! command -v git >/dev/null 2>&1; then
+    fail "step 6c needs the signet CLI (v0.12.0 or later) and git on PATH, to push portcullis's config as a consumer does"
+    return 0
+  fi
+  log "signet CLI: $(signet --version 2>&1 | head -1)"
+
+  refresh_port_forward portcullis PORTCULLIS_LOCAL_PORT 3710
+  before="$(pushed_host_answer)"
+  if [[ "$before" == "000 "* || "$before" == " "* ]]; then
+    fail "portcullis did not answer GET / on ${PUSHED_HOST} before the push (${before})"
+    return 0
+  fi
+  if ! unknown_host_answer "$before"; then
+    skip "${PUSHED_HOST} is routed before the push (${before%% *}), as after an earlier run's push on this namespace; deploy fresh to run step 6c again"
+    return 0
+  fi
+
+  # What the chart gave portcullis's container, so the push names the bundle
+  # portcullis watches.
+  signet_ns="$(kube get deploy portcullis -n "$AUTHSTAR_NAMESPACE" \
+    -o jsonpath='{.spec.template.spec.containers[*].env[?(@.name=="SIGNET_NAMESPACE")].value}' 2>/dev/null \
+    | awk '{print $1}')" || signet_ns=""
+  signet_svc="$(kube get deploy portcullis -n "$AUTHSTAR_NAMESPACE" \
+    -o jsonpath='{.spec.template.spec.containers[*].env[?(@.name=="SIGNET_SERVICE")].value}' 2>/dev/null \
+    | awk '{print $1}')" || signet_svc=""
+  if [[ -z "$signet_ns" || -z "$signet_svc" ]]; then
+    fail "portcullis's deployment names no SIGNET_NAMESPACE or SIGNET_SERVICE (namespace '${signet_ns}', service '${signet_svc}')"
+    return 0
+  fi
+  log "portcullis watches signet bundle ${signet_ns}/${signet_svc}"
+
+  if ! signet_admin_connect; then
+    fail "could not make a signet-admin token in namespace ${SIGNET_SYSTEM_NAMESPACE}"
+    return 0
+  fi
+  if ! signet_service_config "$signet_ns" "$signet_svc" >"$WORKDIR/portcullis-config.json"; then
+    fail "could not read portcullis's config ${signet_ns}/${signet_svc} from signet's admin API"
+    return 0
+  fi
+  # The new application copies web's, on PUSHED_HOST alone, so it passes
+  # portcullis's bundle validation as web does.
+  if ! python3 -I -c '
+import json, sys
+src, dst, tenant, app, host = sys.argv[1:]
+doc = json.load(open(src))
+apps = doc["tenants"][tenant]["applications"]
+new = json.loads(json.dumps(apps["web"]))
+new["hosts"] = [host]
+new.setdefault("server", {})["publicUrl"] = "https://" + host
+if isinstance(new.get("cors"), dict):
+    new["cors"]["origin"] = "https://" + host
+apps[app] = new
+json.dump(doc, open(dst, "w"), indent=2)
+' "$WORKDIR/portcullis-config.json" "$WORKDIR/portcullis-pushed.json" "$TENANT_SLUG" "$PUSHED_APP" "$PUSHED_HOST"; then
+    fail "could not add application ${PUSHED_APP} to portcullis's config (does it hold tenants.${TENANT_SLUG}.applications.web?)"
+    return 0
+  fi
+
+  push_since="$(restart_since)"
+  mark="$(restart_mark "$AUTHSTAR_NAMESPACE" portcullis)"
+  push_out="$(signet_push_config "$signet_ns" "$signet_svc" "$WORKDIR/portcullis-pushed.json")" || push_status=$?
+  log "signet bundle push --config-path config/ (exit ${push_status}): $(tr '\n' ' ' <<<"$push_out")"
+  configs="$(sed -n 's/^ *configs: *\([0-9][0-9]*\).*/\1/p' <<<"$push_out" | head -1)"
+  if (( push_status != 0 )); then
+    fail "signet bundle push --config-path failed (exit ${push_status})"
+    return 0
+  fi
+  if grep -q 'conflicted' <<<"$push_out"; then
+    skip "signet applied no config: its three-way merge found a conflict with a change since this namespace's last push; deploy fresh to run step 6c again"
+    return 0
+  fi
+  if [[ "$configs" != "1" ]] || grep -q '^Errors:' <<<"$push_out"; then
+    fail "signet bundle push applied ${configs:-no} config(s), not 1, for ${signet_ns}/${signet_svc}"
+    return 0
+  fi
+  pass "signet bundle push --config-path applied portcullis's config with application ${PUSHED_APP} on ${PUSHED_HOST}"
+
+  wait_for_signet_restart "$AUTHSTAR_NAMESPACE" portcullis "$mark" "$push_since" required
+  refresh_port_forward portcullis PORTCULLIS_LOCAL_PORT 3710
+  answer="$(pushed_host_answer)"
+  if unknown_host_answer "$answer"; then
+    fail "portcullis answers ${PUSHED_HOST} with its unknown-host 404 after the push (${answer})"
+    log "portcullis's log since the push:"
+    kube logs -n "$AUTHSTAR_NAMESPACE" -l app=portcullis --all-containers=true --tail=-1 --since-time="$push_since" 2>&1 \
+      | tail -n "${DIAG_LOG_LINES:-60}" >&2 || true
+    return 0
+  fi
+  pass "the running portcullis routes ${PUSHED_HOST} after the push (${answer%% *}), with no rollout"
+}
+pushed_config_step
 
 ##############################################################################
 log "golden path complete: ${PASS} passed, ${FAIL} failed, ${SKIP} skipped"

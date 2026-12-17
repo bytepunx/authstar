@@ -422,14 +422,15 @@ Each port-forward starts from its default local port, such as `TOWER_LOCAL_PORT`
 
 ### Waiting for the restarts the golden path sets off
 
-Four steps change signet bundles, and each workload whose bundle changes restarts under signet's fleet-wide restart lock. A step that ran inside such a restart failed: the login's callback answered 500, chronicle's report answered 401, or tower encrypted the invite with a key herald no longer held ([I-0035](../design/issues/I-0035-golden-path-s-login-races-tower-s-restart-after-tenant-provisioning-changes-its.md)). So the scenario waits for each restart it sets off before the next step:
+Five steps change signet bundles, and each workload whose bundle changes restarts under signet's fleet-wide restart lock. A step that ran inside such a restart failed: the login's callback answered 500, chronicle's report answered 401, or tower encrypted the invite with a key herald no longer held ([I-0035](../design/issues/I-0035-golden-path-s-login-races-tower-s-restart-after-tenant-provisioning-changes-its.md)). So the scenario waits for each restart it sets off before the next step:
 
 | Step | Changes the bundles of | Waits before |
 |------|------------------------|--------------|
 | 1, provisioning and the tenant's domain | tower, portcullis | step 2's login |
 | 4c, keep's Stripe key through web's billing settings | keep | step 4c's plan mapping and checkout |
 | 5, herald's key rotation | herald, tower | step 5's invite |
-| 6b, tower's identity-hash rotation for the tenant | portcullis | the end of the run, so a rerun starts on a settled portcullis |
+| 6b, tower's identity-hash rotation for the tenant | portcullis | step 6c |
+| 6c, a consumer's `signet bundle push --config-path` of portcullis's config | portcullis | step 6c's request to the new host, and the end of the run, so a rerun starts on a settled portcullis |
 
 Before the step it takes each workload's restart mark (`restart_mark` in [`scripts/lib.sh`](scripts/lib.sh)): its pod's name and restart count. After it, `wait_for_signet_restart` counts the restart as begun when the mark changes, a container stops being Ready, or the workload logs its restart-lock line. It then waits until the restart has ended and the pod is Ready, and starts the step's port-forwards again where they died. When no restart begins within the settle window, as on a rerun that changes no bundle, it goes on. Each wait logs a `restart wait:` line with its outcome and duration.
 
@@ -750,7 +751,27 @@ After step 6, the scenario rotates the tenant's identity-hash key through tower'
 | The rotation | HTTP `200`, with `identity-hash` among the answer's `rotated` keys |
 | Tower's log since the call | `kubectl logs -l app=tower --since-time=<the call>` holds neither `pruning past-retention key generations failed` nor `GetServiceConfig` |
 
-The first rotation after provisioning prunes nothing, since generation 1 is still inside its retention window, so the log check is what guards against I-0025 coming back. The step rotates identity-hash only: it is the one generations array provisioning writes. The rotation changes portcullis's bundle, so the step waits for portcullis's signet-coordinated restart. It is the last step, so no later step runs inside that restart. The wait is `required`, since the rotation always changes portcullis's bundle. Live on S-0029's namespace, before signet-client 0.7.2, portcullis began no restart after the rotation ([I-0061](../design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md)).
+The first rotation after provisioning prunes nothing, since generation 1 is still inside its retention window, so the log check is what guards against I-0025 coming back. The step rotates identity-hash only: it is the one generations array provisioning writes. The rotation changes portcullis's bundle, so the step waits for portcullis's signet-coordinated restart, and step 6c does not run inside it. The wait is `required`, since the rotation always changes portcullis's bundle. Live on S-0029's namespace, before signet-client 0.7.2, portcullis began no restart after the rotation ([I-0061](../design/issues/I-0061-portcullis-begins-no-signet-coordinated-restart-after-tower-s-identity-hash.md)).
+
+## Step 6c: a consumer's config push reaches the running portcullis (added by S-0118)
+
+A consumer such as BroadKeep registers its applications by pushing a `portcullis.yaml` into portcullis's bundle with `signet bundle push <repo> --config-path config/` while portcullis runs. BroadKeep's new host answered portcullis's unknown-host `404 {"error":"not found"}` until it restarted portcullis's deployment (S-0118). Step 6c pushes the same way, after 6b:
+
+1. It requests `GET /` on `PUSHED_HOST` (`pushed.<TENANT_DOMAIN>` by default) through portcullis, and expects the unknown-host 404.
+2. It reads `SIGNET_NAMESPACE` and `SIGNET_SERVICE` from portcullis's deployment, the bundle portcullis watches.
+3. It reaches signet's admin API as an operator does: a port-forward of `deploy/signet` in namespace `signet` to its loopback-only admin port 8444, and a 15-minute `signet-admin` service-account token (`signet_admin_connect` in [`scripts/lib.sh`](scripts/lib.sh), as `scripts/lib-kluster.sh`'s `signet_connect`).
+4. It reads the config portcullis's bundle holds now, with what tower wrote in it, through the admin API's `GitOpsService/GetServiceConfig` (`signet_service_config`). The signet CLI has no command that reads a config, so the call is made with node's own `http2` module and needs no package.
+5. It adds application `PUSHED_APP` (`pushed`), a copy of the tenant's `web` application on `PUSHED_HOST` alone, so it passes portcullis's bundle validation.
+6. It pushes the whole document as `config/<namespace>/<service>.yaml` from a one-commit git repository with `signet bundle push --config-path config/` (`signet_push_config`), as BroadKeep's `make up` does. It needs the signet CLI v0.12.0 or later and `git` on `PATH`.
+7. It waits, `required`, for portcullis's signet-coordinated restart, then requests `PUSHED_HOST` again.
+
+| Check | What passes |
+|-------|-------------|
+| The push | the CLI exits 0 and reports `configs: 1` with no `Errors:` |
+| The restart | `wait_for_signet_restart ... required` sees portcullis restart in its container and come back Ready |
+| The new host | anything but the unknown-host 404; on that 404 the step prints portcullis's log since the push |
+
+Signet merges a pushed config three ways against the content of the namespace's last push (signet#45). Once a namespace has been pushed to, step 6b's patch to portcullis's identity-hash key generations changes a path the next pushed document changes too, so signet reports `config(s) conflicted` and applies nothing. The step therefore runs on the first checks run after a fresh deploy (tear the namespace down, then deploy it). On a rerun it skips, saying why: `PUSHED_HOST` is routed already from the earlier push, or signet reported the conflict.
 
 ## Not yet done
 

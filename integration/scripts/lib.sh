@@ -99,9 +99,14 @@ port_free() {
 # since another process may answer on it. It stops at once, with kubectl's own
 # output, when kubectl exits: a wrong context or a service with no ready pod
 # ends kubectl. kubectl's output goes to $WORKDIR/pf-<svc>.log; the caller
-# sets WORKDIR. The namespace defaults to AUTHSTAR_NAMESPACE.
+# sets WORKDIR. The namespace defaults to AUTHSTAR_NAMESPACE. <svc> names a
+# service; a kind/name such as deploy/signet forwards to that object instead,
+# for a port no service exposes, such as signet's admin port (step 6c).
 port_forward() {
   local svc="$1" port_var="$2" remote_port="$3" namespace="${4:-$AUTHSTAR_NAMESPACE}" pid local_port tries=0
+  local target="svc/$1" pf_log
+  [[ "$svc" != */* ]] || target="$svc"
+  pf_log="$WORKDIR/pf-${svc//\//-}.log"
   local_port="${!port_var}"
   until port_free "$local_port"; do
     (( ++tries <= 50 )) || die "no free local port for $svc from ${!port_var} to ${local_port}"
@@ -114,26 +119,26 @@ port_forward() {
   if declare -F set_urls >/dev/null; then
     set_urls
   fi
-  : >"$WORKDIR/pf-${svc}.log"
+  : >"$pf_log"
   # kubectl itself, not kube: a shell function in the background is a
   # subshell, $! would be its PID, and the EXIT trap's kill would leave kubectl
   # running, holding the port, after the run.
   kubectl ${KLUSTER_KUBE_CONTEXT:+--context "$KLUSTER_KUBE_CONTEXT"} \
-    port-forward -n "$namespace" "svc/$svc" "${local_port}:${remote_port}" \
-    >>"$WORKDIR/pf-${svc}.log" 2>&1 &
+    port-forward -n "$namespace" "$target" "${local_port}:${remote_port}" \
+    >>"$pf_log" 2>&1 &
   pid="$!"
   PF_PIDS+=("$pid")
   PF_NAMES+=("$svc")
   disown
   for _ in $(seq 1 20); do
-    grep -q "^Forwarding from 127.0.0.1:${local_port} " "$WORKDIR/pf-${svc}.log" && kill -0 "$pid" 2>/dev/null && return 0
+    grep -q "^Forwarding from 127.0.0.1:${local_port} " "$pf_log" && kill -0 "$pid" 2>/dev/null && return 0
     if ! kill -0 "$pid" 2>/dev/null; then
-      log "kubectl port-forward to $namespace/svc/$svc exited: $(tail -5 "$WORKDIR/pf-${svc}.log" 2>/dev/null | tr '\n' ' ')"
+      log "kubectl port-forward to $namespace/$target exited: $(tail -5 "$pf_log" 2>/dev/null | tr '\n' ' ')"
       die "port-forward to $svc:$remote_port ended before it forwarded from local port ${local_port}"
     fi
     sleep 0.5
   done
-  log "kubectl port-forward to $namespace/svc/$svc: $(tail -5 "$WORKDIR/pf-${svc}.log" 2>/dev/null | tr '\n' ' ')"
+  log "kubectl port-forward to $namespace/$target: $(tail -5 "$pf_log" 2>/dev/null | tr '\n' ' ')"
   die "port-forward to $svc:$remote_port never forwarded from local port ${local_port}"
 }
 
@@ -419,4 +424,131 @@ wait_for_signet_restart() {
     fi
     sleep 2
   done
+}
+
+# Signet's admin API, reached as an operator reaches it (golden-path step 6c,
+# S-0118): signet's admin gRPC listener answers on its pod's loopback only, so
+# it is port-forwarded from deploy/signet in SIGNET_SYSTEM_NAMESPACE, and every
+# call carries a short-lived token of the signet-admin service account, made as
+# scripts/lib-kluster.sh's signet_connect makes one.
+SIGNET_SYSTEM_NAMESPACE="signet"
+SIGNET_ADMIN_LOCAL_PORT="${SIGNET_ADMIN_LOCAL_PORT:-19444}"
+
+# signet_admin_connect writes a signet-admin token, valid 15 minutes, to
+# $WORKDIR/signet-admin.token (mode 0600), port-forwards signet's admin port
+# 8444, and sets SIGNET_ADMIN_SERVER and SIGNET_ADMIN_TOKEN_FILE. It never
+# prints the token. It fails when the token cannot be made; port_forward dies
+# when the forward does not come up.
+signet_admin_connect() {
+  SIGNET_ADMIN_TOKEN_FILE="$WORKDIR/signet-admin.token"
+  (umask 077 && kube -n "$SIGNET_SYSTEM_NAMESPACE" create token signet-admin --audience signet --duration=15m \
+    >"$SIGNET_ADMIN_TOKEN_FILE") || return 1
+  port_forward deploy/signet SIGNET_ADMIN_LOCAL_PORT 8444 "$SIGNET_SYSTEM_NAMESPACE"
+  SIGNET_ADMIN_SERVER="localhost:${SIGNET_ADMIN_LOCAL_PORT}"
+}
+
+# The gRPC call signet_service_config makes, with node's own http2 module and
+# a hand-written protobuf codec, so it needs no package installed. Arguments:
+# the admin address, the token file, the namespace, and the service. It prints
+# the document as JSON, or a line naming the gRPC status and exits 1.
+read -r -d '' _SIGNET_GET_CONFIG_JS <<'JS' || true
+const http2 = require('node:http2')
+const fs = require('node:fs')
+const [addr, tokenFile, ns, svc] = process.argv.slice(1)
+const varint = (n) => { const b = []; while (n > 127) { b.push((n & 127) | 128); n >>>= 7 } b.push(n); return Buffer.from(b) }
+const str = (field, s) => { const v = Buffer.from(s, 'utf8'); return Buffer.concat([Buffer.from([(field << 3) | 2]), varint(v.length), v]) }
+const readVarint = (buf, i) => { let n = 0, mul = 1, b; do { b = buf[i++]; n += (b & 127) * mul; mul *= 128 } while (b & 128); return [n, i] }
+function fields(buf) {
+  const out = []
+  let i = 0
+  while (i < buf.length) {
+    let tag, v, len
+    ;[tag, i] = readVarint(buf, i)
+    const f = Math.floor(tag / 8), w = tag & 7
+    if (w === 0) { [v, i] = readVarint(buf, i); out.push([f, v]) }
+    else if (w === 1) { out.push([f, buf.readDoubleLE(i)]); i += 8 }
+    else if (w === 2) { [len, i] = readVarint(buf, i); out.push([f, buf.subarray(i, i + len)]); i += len }
+    else if (w === 5) { i += 4 }
+    else throw new Error(`unsupported protobuf wire type ${w}`)
+  }
+  return out
+}
+// google.protobuf.Value, Struct, and ListValue.
+function value(buf) {
+  for (const [f, v] of fields(buf)) {
+    if (f === 1) return null
+    if (f === 2) return v
+    if (f === 3) return v.toString('utf8')
+    if (f === 4) return v !== 0
+    if (f === 5) return struct(v)
+    if (f === 6) return fields(v).filter(([g]) => g === 1).map(([, e]) => value(e))
+  }
+  return null
+}
+function struct(buf) {
+  const o = {}
+  for (const [f, entry] of fields(buf)) {
+    if (f !== 1) continue
+    let key = '', val = null
+    for (const [g, x] of fields(entry)) { if (g === 1) key = x.toString('utf8'); if (g === 2) val = value(x) }
+    o[key] = val
+  }
+  return o
+}
+const msg = Buffer.concat([str(1, ns), str(2, svc)])
+const frame = Buffer.alloc(5)
+frame.writeUInt32BE(msg.length, 1)
+const client = http2.connect(`http://${addr}`)
+client.on('error', (e) => { console.error(`GetServiceConfig ${ns}/${svc}: ${e.message}`); process.exit(1) })
+const req = client.request({
+  ':method': 'POST', ':path': '/admin.v1.GitOpsService/GetServiceConfig',
+  'content-type': 'application/grpc', te: 'trailers',
+  authorization: `Bearer ${fs.readFileSync(tokenFile, 'utf8').trim()}`,
+})
+const chunks = []
+let status = null, message = ''
+const note = (h) => { if (h['grpc-status'] !== undefined) { status = h['grpc-status']; message = decodeURIComponent(h['grpc-message'] ?? '') } }
+req.on('response', note)
+req.on('trailers', note)
+req.on('data', (c) => chunks.push(c))
+req.on('end', () => {
+  client.close()
+  if (status !== '0') { console.error(`GetServiceConfig ${ns}/${svc}: grpc-status ${status} ${message}`); process.exit(1) }
+  const body = Buffer.concat(chunks)
+  const reply = body.subarray(5, 5 + body.readUInt32BE(1))
+  const content = fields(reply).find(([f]) => f === 1)
+  if (!content) { console.error(`GetServiceConfig ${ns}/${svc}: the reply holds no content`); process.exit(1) }
+  process.stdout.write(JSON.stringify(value(content[1])) + '\n')
+})
+req.end(Buffer.concat([frame, msg]))
+JS
+
+# signet_service_config <namespace> <service> prints, as JSON, the config
+# document signet holds for <namespace>/<service>, read with the admin API's
+# GitOpsService/GetServiceConfig. The signet CLI has no command that reads a
+# config. Call signet_admin_connect first.
+signet_service_config() {
+  node -e "$_SIGNET_GET_CONFIG_JS" "$SIGNET_ADMIN_SERVER" "$SIGNET_ADMIN_TOKEN_FILE" "$1" "$2"
+}
+
+# signet_push_config <namespace> <service> <file> pushes <file>, a YAML or JSON
+# mapping, as <namespace>/<service>'s config document, the way a consumer such
+# as BroadKeep does (S-0118): it lays the file out as
+# config/<namespace>/<service>.yaml in a fresh one-commit git repository, the
+# shape `signet bundle push --config-path` reads, and pushes that repository
+# with no secrets. It prints the CLI's report and exits as the CLI does. The
+# CLI exits 0 even when signet applied no config, so the caller reads the
+# report's "configs:" count and its "Errors:" list. Call signet_admin_connect
+# first.
+signet_push_config() {
+  local namespace="$1" service="$2" file="$3" repo="$WORKDIR/signet-push"
+  rm -rf "$repo"
+  mkdir -p "$repo/config/$namespace"
+  cp "$file" "$repo/config/$namespace/$service.yaml"
+  git -C "$repo" init -q
+  git -C "$repo" add config
+  git -C "$repo" -c user.name=golden-path -c user.email=golden-path@localhost -c commit.gpgsign=false \
+    commit -q -m "push ${namespace}/${service} config"
+  signet --server "$SIGNET_ADMIN_SERVER" --token-file "$SIGNET_ADMIN_TOKEN_FILE" \
+    bundle push "$repo" --config-path config/ 2>&1
 }
