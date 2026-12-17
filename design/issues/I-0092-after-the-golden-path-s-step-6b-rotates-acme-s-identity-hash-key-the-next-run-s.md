@@ -3,8 +3,8 @@ id: I-0092
 title: After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
 class: defect
 status: closed
-count: 12
-cost: 21m
+count: 13
+cost: 20m
 first_reported: 2026-12-08T23:37:38Z
 last_reported: 2026-12-17T10:35:23Z
 updated: 2026-12-17T11:20:15Z
@@ -59,6 +59,10 @@ S-0127's review checks on s-0127 at 918c7baa failed the golden path 24/3: 'admin
 ### 2026-12-17T09:10:18Z
 Story: S-0112.
 Found by S-0112. I-0092 also costs a story sent back from review its kluster namespace exemption, and so brings back I-0049. ADR-0349, in flai since system-flow S-0896, does not count a namespace kept from review against `kluster.agent_namespaces`. A story sent back for a failed golden-path check cannot keep its namespace, though: redeploying in place is the namespace's second golden-path run, which I-0092 fails. So it tears the namespace down and deploys fresh, and the fresh namespace counts. On 2026-12-16, S-0117 (sent back 03:06:04Z, torn down 03:23:38Z, fresh deploy queued 03:24:50Z) and S-0105 held both agent namespaces. S-0102, itself sent back at 03:20:09Z and torn down at 03:24:41Z, was then refused its deploy at 03:26:00Z. Its check was left to the review's deploy. I-0049 is closed on S-0896, with this trigger tracked here (operator, TH-0270).
+
+### 2026-12-17T10:01:12Z
+Story: S-0112.
+S-0112's namespace s-0112. The review's first checks run (S-0112-20261217T091735Z) passed 35 of 35 and ended with step 6b's identity-hash key rotation. After S-0111's acceptance, the branch was rebased in review to b9ca20c3. flai serve redeployed s-0112 in place, and that second golden-path run (S-0112-20261217T095654Z) made 0 admin grants and failed three checks, 24 passed: web's billing settings 403, choosing the plan 401, and chronicle's auth-funnel 403 for missing analytics:read. S-0112 changes only `design/issues` files, and the send-back is TH-0273. The fix was a teardown and a fresh deploy.
 
 ### 2026-12-17T10:35:23Z
 Story: S-0122.
