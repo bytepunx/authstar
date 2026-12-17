@@ -714,14 +714,18 @@ ids ordered by wall time in specs that compare them; it no longer guards against
     connection running the `planMapping` actor store's or search store's DDL. One consequent stays
     unable to handle a plan mapping after Postgres comes back, and boot recovers on the second or
     third attempt and handles one. While the store stays down, boot gives up after the bound with
-    the actor store's `StoreUnavailableError`. The 3 recovery cases fail with `attempts: 1`.
-    The trigger is dropped with `IF EXISTS`, so the spec does not depend on how many attempts boot
-    takes (S-0103's flaw in herald's spec). No wait between attempts is needed. Since
-    consequent-postgres 2.1.1, a client whose query failed goes back to the pool with its error,
-    and pg-pool destroys it, so the next attempt never takes the dropped connection (I-0089).
-    The sixth case reproduces I-0089: after a query ends its own backend, the pool holds no client
-    and the next checkout answers. On 2.1.0 that case fails every run (`totalCount` 1), and the
-    give-up case fails on the race at a search store's DDL.
+    the actor store's `StoreUnavailableError`. The 3 recovery cases expect exactly the failed
+    attempts boot logs: `[1]` when the actor store or the search store fails once, and `[1, 2]`
+    when Postgres comes back only before the third attempt. The trigger is dropped with
+    `IF EXISTS`, so a third attempt drops nothing twice (S-0103's flaw in herald's spec). No wait
+    between attempts is needed. Since consequent-postgres 2.1.1, a client whose query failed goes
+    back to the pool with its error, and pg-pool destroys it, so the next attempt never takes the
+    dropped connection (I-0089). The sixth case reproduces I-0089: after a query ends its own
+    backend, the pool holds no client and the next checkout answers. On 2.1.0 that case fails every
+    run (`totalCount` 1), and the give-up case fails on the race at a search store's DDL. The same
+    race made the recovery cases log one attempt more than they expect under host load (I-0095),
+    so they hold on 2.1.1 without a wait: S-0124 ran the tier 10 times at load averages up to 69
+    with no failure.
 
 ## A related, non-bug design quirk worth knowing
 
