@@ -179,11 +179,13 @@ dependencies = [
  "base64 0.22.1",
  "http",
  "jsonwebtoken",
+ "rcgen",
  "reqwest",
  "ring",
  "serde",
  "serde_json",
  "tokio",
+ "tokio-rustls",
  "tower",
  "wiremock",
 ]
@@ -2168,6 +2170,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "rcgen"
+version = "0.13.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "75e669e5202259b5314d1ea5397316ad400819437857b90861765f24c4cf80a2"
+dependencies = [
+ "pem",
+ "ring",
+ "rustls-pki-types",
+ "time",
+ "yasna",
+]
+
+[[package]]
 name = "redox_syscall"
 version = "0.5.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2650,13 +2665,14 @@ dependencies = [
 
 [[package]]
 name = "signet-client"
-version = "0.7.2"
+version = "0.7.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b0642166f9b165c294d2d9bee6ad58b053ef44a034d304056e98848daf4c84b1"
+checksum = "fe2135f676e06d72c58fed104b1e4646fe6491e4d1706c4c620b8e3335fb69f9"
 dependencies = [
  "aes-gcm",
  "age",
  "base64 0.22.1",
+ "hyper",
  "hyper-util",
  "prost",
  "prost-types",
@@ -2674,6 +2690,7 @@ dependencies = [
  "tokio-util",
  "tonic",
  "tonic-prost",
+ "x509-parser",
 ]
 
 [[package]]
@@ -3603,6 +3620,15 @@ dependencies = [
  "oid-registry",
  "rusticata-macros",
  "thiserror 2.0.21",
+ "time",
+]
+
+[[package]]
+name = "yasna"
+version = "0.5.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e17bb3549cc1321ae1296b9cdc2698e2b6cb1992adfa19a8c72e5b7a738f44cd"
+dependencies = [
  "time",
 ]
 

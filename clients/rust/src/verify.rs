@@ -1,12 +1,13 @@
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use jsonwebtoken::errors::ErrorKind;
-use jsonwebtoken::{Algorithm, Validation};
+use jsonwebtoken::{Algorithm, DecodingKey, Validation};
 use serde::Deserialize;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::claims::{InternalClaims, Payload};
 use crate::error::{Error, ErrorReason};
 use crate::keys::KeySource;
+use crate::tenant::TenantKeySource;
 
 /// The clock skew `exp` is allowed, in seconds, as the TypeScript core allows. Kept small: the
 /// token lives 60 seconds.
@@ -81,6 +82,43 @@ pub async fn verify_internal_jwt_at<K: KeySource + ?Sized>(
     expected_tenant: &str,
     now: SystemTime,
 ) -> Result<InternalClaims, Error> {
+    let (tenant, kid) = check_header(token, Some(expected_tenant))?;
+    let key = keys.key(&kid).await?;
+    verify_under(token, &key, tenant, now)
+}
+
+/// Verifies an internal JWT for whichever tenant its header names, against that tenant's keys
+/// from `keys`, and returns its claims: the mode of a service that serves every tenant, such as
+/// one using [`PerTenantJwksKeys`](crate::PerTenantJwksKeys).
+///
+/// It checks what [`verify_internal_jwt`] checks but the tenant: the key is looked up in the
+/// key set of the header's own `tenant`, and the signature covers the header, so a token that
+/// verifies was signed with its own tenant's key and its `tenant` is a verified one (ADR-0089,
+/// ADR-0091). A token whose header has no `tenant` is `MissingClaim`. `exp` is checked against
+/// the system clock; [`verify_internal_jwt_per_tenant_at`] takes the time.
+pub async fn verify_internal_jwt_per_tenant<K: TenantKeySource + ?Sized>(
+    token: &str,
+    keys: &K,
+) -> Result<InternalClaims, Error> {
+    verify_internal_jwt_per_tenant_at(token, keys, SystemTime::now()).await
+}
+
+/// Verifies an internal JWT as [`verify_internal_jwt_per_tenant`] does, checking `exp`
+/// against `now` rather than the system clock.
+pub async fn verify_internal_jwt_per_tenant_at<K: TenantKeySource + ?Sized>(
+    token: &str,
+    keys: &K,
+    now: SystemTime,
+) -> Result<InternalClaims, Error> {
+    let (tenant, kid) = check_header(token, None)?;
+    let key = keys.key(&tenant, &kid).await?;
+    verify_under(token, &key, tenant, now)
+}
+
+/// The header's `tenant` and `kid`, once its `alg` is ES256 and its `tenant`, when
+/// `expected_tenant` is given, is that one. Nothing is looked up, so a token refused here never
+/// makes a fetching source fetch.
+fn check_header(token: &str, expected_tenant: Option<&str>) -> Result<(String, String), Error> {
     let header = decode_header(token)?;
     if header.alg != "ES256" {
         return Err(Error::new(
@@ -100,11 +138,13 @@ pub async fn verify_internal_jwt_at<K: KeySource + ?Sized>(
             ))
         }
     };
-    if tenant != expected_tenant {
-        return Err(Error::new(
-            ErrorReason::WrongTenant,
-            format!("the token is for tenant {tenant:?}, not {expected_tenant:?}"),
-        ));
+    if let Some(expected) = expected_tenant {
+        if tenant != expected {
+            return Err(Error::new(
+                ErrorReason::WrongTenant,
+                format!("the token is for tenant {tenant:?}, not {expected:?}"),
+            ));
+        }
     }
     let kid = match header.kid {
         Some(kid) if !kid.is_empty() => kid,
@@ -115,14 +155,23 @@ pub async fn verify_internal_jwt_at<K: KeySource + ?Sized>(
             ))
         }
     };
-    let key = keys.key(&kid).await?;
+    Ok((tenant, kid))
+}
 
+/// The claims of `token` once its signature verifies under `key` and it is not past its `exp`
+/// at `now` beyond the leeway.
+fn verify_under(
+    token: &str,
+    key: &DecodingKey,
+    tenant: String,
+    now: SystemTime,
+) -> Result<InternalClaims, Error> {
     // jsonwebtoken reads `exp` against its own clock, so it only requires the claim here and
     // the expiry is checked below against `now`, with the same leeway and the same bound.
     let mut validation = Validation::new(Algorithm::ES256);
     validation.validate_exp = false;
     validation.set_required_spec_claims(&["exp"]);
-    let payload = jsonwebtoken::decode::<Payload>(token, &key, &validation)
+    let payload = jsonwebtoken::decode::<Payload>(token, key, &validation)
         .map_err(map_jsonwebtoken_error)?
         .claims;
     let claims = payload.into_claims(tenant);
@@ -365,6 +414,78 @@ mod tests {
                 "{claim}"
             );
         }
+    }
+
+    /// Each tenant's keys by tenant slug, for the per-tenant mode.
+    struct ByTenant(std::collections::HashMap<String, StaticKeys>);
+
+    impl TenantKeySource for ByTenant {
+        fn key(
+            &self,
+            tenant: &str,
+            kid: &str,
+        ) -> impl std::future::Future<Output = Result<std::sync::Arc<DecodingKey>, Error>> + Send
+        {
+            let found = match self.0.get(tenant) {
+                Some(keys) => keys
+                    .get(kid)
+                    .ok_or_else(|| Error::new(ErrorReason::UnknownKid, kid)),
+                None => Err(Error::new(ErrorReason::KeyResolutionFailed, tenant)),
+            };
+            std::future::ready(found)
+        }
+    }
+
+    fn by_tenant(entries: &[(&str, &TestKey)]) -> ByTenant {
+        ByTenant(
+            entries
+                .iter()
+                .map(|(tenant, key)| (tenant.to_string(), keys_of(key)))
+                .collect(),
+        )
+    }
+
+    #[test]
+    fn per_tenant_verifies_each_tenants_token_under_its_own_keys() {
+        let (acme, globex) = (generate_key("k1"), generate_key("k2"));
+        let keys = by_tenant(&[("acme", &acme), ("globex", &globex)]);
+        for (tenant, key) in [("acme", &acme), ("globex", &globex)] {
+            let token = sign(key, &header(key, tenant), &ok_payload());
+            let claims = block_on(verify_internal_jwt_per_tenant(&token, &keys)).unwrap();
+            assert_eq!(claims.tenant, tenant);
+        }
+    }
+
+    #[test]
+    fn per_tenant_refuses_a_token_signed_by_another_tenants_key() {
+        let (acme, globex) = (generate_key("k1"), generate_key("k1"));
+        let keys = by_tenant(&[("acme", &acme), ("globex", &globex)]);
+        // Signed with globex's key, but its header claims acme.
+        let token = sign(&globex, &header(&globex, "acme"), &ok_payload());
+        assert_eq!(
+            reason(block_on(verify_internal_jwt_per_tenant(&token, &keys))),
+            ErrorReason::SignatureInvalid
+        );
+    }
+
+    #[test]
+    fn per_tenant_refuses_a_token_without_a_tenant_and_an_expired_one() {
+        let key = generate_key("k1");
+        let keys = by_tenant(&[("acme", &key)]);
+        let mut h = header(&key, "acme");
+        h.as_object_mut().unwrap().remove("tenant");
+        let token = sign(&key, &h, &ok_payload());
+        assert_eq!(
+            reason(block_on(verify_internal_jwt_per_tenant(&token, &keys))),
+            ErrorReason::MissingClaim
+        );
+        let mut payload = ok_payload();
+        payload["exp"] = (now() - 60).into();
+        let token = sign(&key, &header(&key, "acme"), &payload);
+        assert_eq!(
+            reason(block_on(verify_internal_jwt_per_tenant(&token, &keys))),
+            ErrorReason::Expired
+        );
     }
 
     #[test]

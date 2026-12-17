@@ -10,6 +10,12 @@
 //! Keys come from a [`KeySource`]: [`JwksKeys`] fetches the tenant's JWKS over HTTPS and
 //! caches it (the default `jwks` feature), and [`StaticKeys`] holds keys the caller supplies.
 //!
+//! A service that serves every tenant verifies with [`verify_internal_jwt_per_tenant`] and a
+//! [`TenantKeySource`] instead, naming no expected tenant: [`PerTenantJwksKeys`] (the `jwks`
+//! feature) reads the token's own `tenant`, resolves the tenant's domain through a resolver
+//! the caller gives, and fetches `https://authstar.<domain>/.well-known/jwks.json`
+//! (ADR-0091), one cached [`JwksKeys`] per tenant.
+//!
 //! With the `axum` feature, the `axum` module verifies the `Authorization: Bearer` token on
 //! every request in a tower layer and hands its claims to an axum handler.
 
@@ -20,6 +26,7 @@ mod error;
 #[cfg(feature = "jwks")]
 mod jwks;
 mod keys;
+mod tenant;
 mod verify;
 
 pub use claims::{EnrichmentStatus, InternalClaims, OrganizationMembership};
@@ -27,8 +34,12 @@ pub use error::{Error, ErrorReason};
 #[cfg(feature = "jwks")]
 pub use jwks::{JwksKeys, DEFAULT_COOLDOWN, DEFAULT_MAX_AGE, DEFAULT_TIMEOUT};
 pub use keys::{KeySource, StaticKeys};
+pub use tenant::TenantKeySource;
+#[cfg(feature = "jwks")]
+pub use tenant::{BoxError, PerTenantJwksKeys};
 pub use verify::{
-    decode_header, verify_internal_jwt, verify_internal_jwt_at, UnverifiedHeader, CLOCK_LEEWAY_SECS,
+    decode_header, verify_internal_jwt, verify_internal_jwt_at, verify_internal_jwt_per_tenant,
+    verify_internal_jwt_per_tenant_at, UnverifiedHeader, CLOCK_LEEWAY_SECS,
 };
 
 /// Keys and tokens made in the test, signed the way portcullis's `sign_internal` signs.
