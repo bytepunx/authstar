@@ -25,6 +25,10 @@
     "typescript/nestjs": {
       "release-type": "node",
       "component": "nestjs"
+    },
+    "rust": {
+      "release-type": "rust",
+      "component": "rust"
     }
   }
 }

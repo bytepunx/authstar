@@ -1,0 +1,61 @@
+name: Publish authstar-client
+
+on:
+  push:
+    tags:
+      - "rust-v*"
+  # Lets a maintainer re-run a publish for an existing tag (e.g. after setting
+  # up the trusted publisher) without deleting and re-pushing the tag itself
+  # -- dispatch with --ref <tag> to check out and publish that exact tag.
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  # Required for crates.io Trusted Publishing (OIDC): crates.io exchanges this
+  # job's GitHub-issued OIDC token for a short-lived publish token, so the
+  # repository stores no long-lived crates.io token. crates.io accepts it only
+  # from the repository and workflow file registered as the crate's trusted
+  # publisher (bytepunx/authstar, publish-rust.yml), which can be registered
+  # only once the crate exists. Until then the CARGO_REGISTRY_TOKEN secret
+  # publishes it; both steps are the operator's, listed in
+  # docs/operators/index.md.
+  id-token: write
+
+jobs:
+  publish:
+    name: Test and publish to crates.io
+    runs-on: ubuntu-latest
+    env:
+      # MSRV-aware resolution for the 1.78 floor, as ci.yml's rust-client job sets it.
+      CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
+    defaults:
+      run:
+        working-directory: clients/rust
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Test
+        run: cargo test --all-features --locked
+
+      # With the CARGO_REGISTRY_TOKEN secret set, cargo publishes with it, for the
+      # crate's first version; without it, the trusted publisher's token. A step's if
+      # cannot read secrets, so this step alone sees the secret and says whether it is set:
+      # the test step, which builds and runs third-party code, never holds it.
+      - name: Whether a first-publish token is set
+        id: token
+        env:
+          FIRST_PUBLISH_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          if [ -n "$FIRST_PUBLISH_TOKEN" ]; then echo "set=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Authenticate with crates.io Trusted Publishing
+        id: auth
+        if: steps.token.outputs.set != 'true'
+        uses: rust-lang/crates-io-auth-action@v1
+
+      - name: Publish to crates.io
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN || steps.auth.outputs.token }}
+        run: cargo publish --locked

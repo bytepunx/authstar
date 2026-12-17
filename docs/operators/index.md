@@ -1,6 +1,6 @@
 ---
 title: Operators guide
-updated: 2026-12-16
+updated: 2026-12-17
 status: draft
 ---
 
@@ -125,6 +125,24 @@ npm offers the trusted-publisher setting only on a package that exists already. 
 4. Register the trusted publisher as above.
 
 Every later release publishes from its workflow. A workflow run that failed for want of the publisher can be run again for its tag: dispatch the workflow with `--ref <tag>`, as `gh workflow run publish-express.yml --ref express-v0.1.0`.
+
+## Publishing the Rust client crate to crates.io
+
+The Rust client crate, `authstar-client` in `clients/rust`, is published to crates.io by `publish-rust.yml`, started by its release tag `rust-v*`, which release-please makes for its `rust` component. The workflow tests the crate, then runs `cargo publish`. It authenticates with crates.io Trusted Publishing, as the npm workflows do, unless the repository secret `CARGO_REGISTRY_TOKEN` is set, which it then publishes with.
+
+crates.io offers a trusted publisher only on a crate that exists already, and the crate has never been published. The operator's steps, once:
+
+1. Sign in to crates.io with the GitHub account that is to own the crate. Its first publisher becomes its owner; add other owners afterwards with `cargo owner --add`.
+2. Under Account Settings, API Tokens, make a token with the `publish-new` and `publish-update` scopes, limited to the crate `authstar-client`, with a short expiry.
+3. Publish the first version, either way:
+   - set the token as the repository secret `CARGO_REGISTRY_TOKEN` and let the workflow publish on the first `rust-v*` tag, or dispatch it for that tag with `gh workflow run publish-rust.yml --ref <tag>`
+   - or, from your own machine, check out the tag and run `cargo publish --locked` in `clients/rust` with the token in `CARGO_REGISTRY_TOKEN`
+4. On the crate's page on crates.io, under Settings, Trusted Publishing, add a GitHub publisher with:
+   - Repository owner: `bytepunx`
+   - Repository name: `authstar`
+   - Workflow filename: `publish-rust.yml`
+   - Environment: none
+5. Delete the repository secret `CARGO_REGISTRY_TOKEN` and revoke the token on crates.io. Every later release publishes through the trusted publisher.
 
 ## The dashboard
 

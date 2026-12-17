@@ -112,6 +112,9 @@ jobs:
       - run: cargo test --all-features --locked
       - run: cargo clippy --all-targets --all-features --locked -- -D warnings
       - run: cargo fmt --check
+      # Packages the crate as crates.io gets it and builds the package, uploading nothing:
+      # publish-rust.yml publishes it on its rust-v* tag.
+      - run: cargo publish --dry-run --locked
       # The library alone: dev-dependencies, such as portcullis's middleware, may need a newer Rust.
       - uses: dtolnay/rust-toolchain@1.78
       - run: cargo +1.78 check --all-features --locked

@@ -1,11 +1,18 @@
 [package]
 name = "authstar-client"
-version = "0.1.0"
+version = "0.0.0"
 edition = "2021"
 rust-version = "1.78"
 description = "Verifies the internal JWT authstar's portcullis forwards to its upstreams"
 license = "Apache-2.0"
-publish = false
+repository = "https://github.com/bytepunx/authstar"
+documentation = "https://docs.rs/authstar-client"
+readme = "README.md"
+keywords = ["authstar", "jwt", "jwks", "actix-web", "axum"]
+categories = ["authentication", "web-programming::http-server"]
+# The library and its manifest only: the tests and the example read the conformance vectors
+# beside the crate, and the tests need portcullis's middleware, so neither builds from the package.
+include = ["/src", "/Cargo.toml", "/Cargo.lock", "/README.md"]
 
 # Its own workspace root, apart from portcullis's, so cargo never folds it into another.
 [workspace]
