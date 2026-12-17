@@ -1,0 +1,24 @@
+---
+id: I-0112
+title: "flai check finds `manifest.roles` outside the story at close-out"
+class: efficiency
+status: open
+count: 1
+first_reported: 2026-12-17T05:00:18Z
+last_reported: 2026-12-17T05:00:18Z
+updated: 2026-12-17T05:00:18Z
+---
+
+# I-0112 flai check finds `manifest.roles` outside the story at close-out
+
+## Description
+flai check finds `manifest.roles` outside the story at close-out
+
+## Instances
+
+### 2026-12-17T05:00:18Z
+Story: S-0109.
+flai check found outside the story:
+`system-flow.yaml`: roles.assistant names no role a role file defines, so nothing reads it; give the role a file under workflows/roles in the design folder, or remove it
+
+## Remediation
