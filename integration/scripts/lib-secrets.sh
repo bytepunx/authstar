@@ -59,8 +59,20 @@ SECRET_ENTRIES=(
   "chronicle/rabbitmqUrl"
   "portcullis/tenant-acme-session-key"
   "portcullis/tenant-acme-internal-key"
-  "portcullis/tenant-acme-identity-hash-key-1"
   "portcullis/tenant-acme-provider-dex-client-secret"
+)
+
+# service/name pairs that tower's provisioning writes, not the deploy. They
+# have no SECRET_VALUE__ here: the push never writes them, and
+# scripts/kluster-signet-remove.mjs still deletes them on a teardown.
+# tower/src/routes/provisioning.ts pushes acme's identity-hash key once, with
+# a random value, on the golden path's first run, and the admin's identity is
+# hashed with it. The deploy used to push a fixed value under the same name on
+# every deploy, so an in-place redeploy replaced the key and the next login
+# made a second admin account with no grants (I-0092). The hook deletes no
+# key (ADR-0120), so a namespace keeps the key provisioning wrote.
+PROVISIONED_SECRET_ENTRIES=(
+  "portcullis/tenant-acme-identity-hash-key-1"
 )
 
 SECRET_VALUE__tower__dbConnectionString='postgres://postgres:postgres@postgresql.postgres.svc.cluster.local:5432/tower?sslmode=disable'
@@ -187,5 +199,4 @@ MHcCAQEEIO77VY/8Hh9nOuOSBgdidh0t92eokYaI4amZNM9YG1DooAoGCCqGSM49
 AwEHoUQDQgAEblgFtkLLvfvpDP/MyEIuRYBU90CKoTVUHnrXv8K7jP6Ei6Ywb6iM
 0B4EBQJ802IYk3lOR54IrlRLeS1KyfGqNg==
 -----END EC PRIVATE KEY-----'
-SECRET_VALUE__portcullis__tenant_acme_identity_hash_key_1='dev-placeholder-5I4jwdzEOyLx-C4WG2Km7U3Y9lxyhWuc_qFGGdHeUYM'
 SECRET_VALUE__portcullis__tenant_acme_provider_dex_client_secret='authstar-dev-secret'

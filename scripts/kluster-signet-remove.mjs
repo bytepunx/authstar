@@ -3,7 +3,9 @@
 // which runs it: for each service with a config in integration/config/authstar,
 // its config and every secret integration/scripts/lib-secrets.sh lists for it,
 // under signet namespace $FLAI_KLUSTER_NAMESPACE. Those are what the chart's
-// hook writes from the values scripts/kluster-signet-push.mjs builds. A config or secret already gone is
+// hook writes from the values scripts/kluster-signet-push.mjs builds
+// (SECRET_ENTRIES), and what tower's provisioning writes in their place
+// (PROVISIONED_SECRET_ENTRIES, I-0092). A config or secret already gone is
 // passed over, so a second run passes.
 //
 // It deletes through signet's AdminService DeleteConfig and DeleteSecret with
@@ -52,11 +54,12 @@ function services() {
     .map((n) => basename(n, '.yaml'))
 }
 
-// The secret names lib-secrets.sh lists, by service; never their values.
+// The secret names lib-secrets.sh lists, by service, those the push writes and
+// those tower's provisioning writes; never their values.
 function secretNames() {
   const lib = join(root, 'integration/scripts/lib-secrets.sh')
   const dump = `. "$1"
-for e in "\${SECRET_ENTRIES[@]}"; do
+for e in "\${SECRET_ENTRIES[@]}" "\${PROVISIONED_SECRET_ENTRIES[@]}"; do
   printf '%s\\0%s\\0' "\${e%%/*}" "\${e#*/}"
 done`
   const parts = execFileSync('bash', ['-c', dump, 'lib-secrets', lib], { encoding: 'utf8' }).split('\0')

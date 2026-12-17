@@ -212,6 +212,15 @@ authoring time). To rotate a placeholder value, edit `lib-secrets.sh`'s
 values it was given in `.flai-cache/kluster/state/<namespace>/signet-secrets.json`, so a
 redeploy writes the same ones; remove that file to give it new ones.
 
+The deploy does not write portcullis's `tenant-acme-identity-hash-key-1`. Tower's
+provisioning writes it once, with a random value, on the golden path's first run, and the
+admin's identity is hashed with it (`tower/src/routes/provisioning.ts`). A deploy that wrote
+it again replaced it on every in-place redeploy, so the next login made a second admin
+account with no grants ([I-0092](../design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md)).
+`lib-secrets.sh` lists it under `PROVISIONED_SECRET_ENTRIES`, with no value, so that a
+teardown still deletes it. Until the first provisioning, portcullis starts with a warning
+that the key is missing and drops that generation.
+
 ## What's provisioned, per service
 
 Confirmed against each service's **actual code**, not just ADRs (see the task's own
@@ -227,7 +236,7 @@ the other 6 is extrapolated from ADR 0004's generic pattern plus tower/keep/hera
 | herald | `dbConnectionString`, `rabbitmqUrl`, `operatorToken` | `dbConnectionString`, `rabbitmqUrl`, `towerBaseUrl` | Yes |
 | lookout | `rabbitmqUrl` | `rabbitmqUrl` | **No** — reads `LOOKOUT_RABBITMQ_URL` env var directly; scope provisioned ahead of the wiring landing (the chart sets its bootstrap `SIGNET_*` env vars, `chart/templates/lookout/deployment.yaml`, but they take effect only once lookout's own companion PR merges) |
 | chronicle | `clickhousePassword`, `rabbitmqUrl` | `clickhouseUrl`, `clickhouseUsername`, `clickhouseDatabase`, `towerBaseUrl`, `retentionMonths`, `maxDateRangeDays`, `queryTimeoutMs`, `rateLimitMax`, `rateLimitWindowMs` | Yes — `SIGNET_*`, which the chart sets from `global.signet.*`, selects Signet-Configured Mode; no shared JWT secret since S-0009 (see `docs/operators/chronicle-configuration.md`) |
-| portcullis | `tenant-acme-session-key`, `tenant-acme-internal-key`, `tenant-acme-identity-hash-key-1`, `tenant-acme-provider-dex-client-secret` | `webUpstream`, `towerUpstream`, `tenants.acme.*` (full `Bundle` struct shape) | Yes (Rust, `authstar-config` crate) |
+| portcullis | `tenant-acme-session-key`, `tenant-acme-internal-key`, `tenant-acme-provider-dex-client-secret` (`tenant-acme-identity-hash-key-1` is tower's provisioning's, see above) | `webUpstream`, `towerUpstream`, `tenants.acme.*` (full `Bundle` struct shape) | Yes (Rust, `authstar-config` crate) |
 | steward | *(none)* | `towerUrl`, `heraldUrl` | Yes — `SIGNET_*`, which the chart sets from `global.signet.*`, selects Signet-Configured Mode, whose `towerUrl` overrides `TOWER_URL` (`steward/src/lib/server/env.ts`); `heraldUrl` is no longer read |
 | web | *(none)* | `towerBaseUrl`, `keepBaseUrl`, `chronicleBaseUrl`, `publicTowerBaseUrl`, `internalJwtJwksUrl` | Yes — `SIGNET_*`, which the chart sets from `global.signet.*`, selects Signet-Configured Mode (`web/src/lib/server/config.ts`); without `SIGNET_ADDR` web reads plain env vars |
 

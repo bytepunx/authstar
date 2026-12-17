@@ -10,6 +10,9 @@
 // repository, adds a field the checkout's portcullis.yaml lacks, and runs the
 // push with KLUSTER_DRY_RUN=1, which prints each bundle's config and secret
 // names, never a secret's value, and touches no cluster and no network.
+// From that dry run it also reproduces I-0092: the push wrote portcullis's
+// identity-hash key, which tower's provisioning owns. The teardown's dry run
+// checks that a teardown still deletes that key.
 //
 // It also reproduces I-0032: a curl that cannot connect inside a golden-path
 // step, run under integration/scripts/lib.sh's trap_step_failure, ends in a
@@ -37,6 +40,7 @@ const self = fileURLToPath(import.meta.url)
 // What the push reads, relative to the repository's root.
 const copied = [
   'scripts/kluster-signet-push.mjs',
+  'scripts/kluster-signet-remove.mjs',
   'integration/config/authstar',
   'integration/scripts/lib-secrets.sh',
 ]
@@ -66,12 +70,13 @@ function printedConfig(out, ns, svc) {
   return out.slice(from + header.length, to)
 }
 
-test("a story namespace's push carries the checkout's portcullis.yaml change", () => {
+// The push's dry run for story namespace s-0000, from the temporary tree.
+function pushDryRun() {
   const ns = 's-0000'
   const state = join(tree, 'state')
   mkdirSync(state, { recursive: true })
   writeFileSync(join(state, 'amqp-url'), 'amqp://test@rabbitmq.rabbitmq.svc.cluster.local:5672/s-0000\n')
-  const out = execFileSync('node', [join(tree, 'scripts/kluster-signet-push.mjs')], {
+  return execFileSync('node', [join(tree, 'scripts/kluster-signet-push.mjs')], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
     env: {
@@ -84,7 +89,41 @@ test("a story namespace's push carries the checkout's portcullis.yaml change", (
       HERALD_OPERATOR_TOKEN: 'test-herald-token',
     },
   })
-  assert.ok(printedConfig(out, ns, 'portcullis').split('\n').includes(probe), 'the pushed portcullis config lacks the checkout\'s added field')
+}
+
+test("a story namespace's push carries the checkout's portcullis.yaml change", () => {
+  assert.ok(printedConfig(pushDryRun(), 's-0000', 'portcullis').split('\n').includes(probe), 'the pushed portcullis config lacks the checkout\'s added field')
+})
+
+// I-0092: tower's provisioning writes portcullis's identity-hash key once, and
+// the admin's identity is hashed with it. A push that writes the key again
+// replaces it on every in-place redeploy, and the next login makes a second
+// admin account with no grants.
+test('the push writes no identity-hash key for portcullis (I-0092)', () => {
+  const out = pushDryRun()
+  const start = out.indexOf('--- bundle s-0000/portcullis\n')
+  assert.notEqual(start, -1, 'the dry run printed no bundle s-0000/portcullis')
+  const line = out.slice(start).split('\n')[1]
+  assert.match(line, /^secrets: /, 'the dry run printed no secrets line for portcullis')
+  const keys = line.slice('secrets: '.length).split(', ').filter((n) => /identity-hash-key/.test(n))
+  assert.deepEqual(keys, [], `the push writes ${keys.join(', ')}, which tower's provisioning owns (I-0092)`)
+})
+
+test("a teardown still deletes the identity-hash key tower's provisioning wrote (I-0092)", () => {
+  const out = execFileSync('node', [join(tree, 'scripts/kluster-signet-remove.mjs')], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    env: {
+      PATH: process.env.PATH,
+      KLUSTER_DRY_RUN: '1',
+      FLAI_KLUSTER_NAMESPACE: 's-0000',
+      FLAI_KLUSTER_PREFIX: 's_0000_',
+    },
+  })
+  assert.ok(
+    out.split('\n').includes('+ DeleteSecret s-0000/portcullis/tenant-acme-identity-hash-key-1'),
+    'the teardown no longer deletes portcullis/tenant-acme-identity-hash-key-1',
+  )
 })
 
 // Every file under dir, but node_modules.

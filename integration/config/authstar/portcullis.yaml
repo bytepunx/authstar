@@ -4,7 +4,8 @@
 # confirmed from the Rust struct definitions, not guessed from ADR 0014's
 # skeleton). Per-tenant secret key material (session-key, internal-key,
 # identity-hash-key-<n>, provider-<name>-client-secret) is secret-only, its
-# values in integration/scripts/lib-secrets.sh, instead — see secrets.rs's own comment that
+# values in integration/scripts/lib-secrets.sh, except identity-hash-key-1,
+# which tower's provisioning writes (I-0092), instead — see secrets.rs's own comment that
 # ProviderConfig deliberately has no client_secret field.
 #
 # towerUpstream is a judgment call (not explicitly named in the crate's
