@@ -6,9 +6,11 @@
 //! The restart wait is portcullis's own composition of signet's primitives rather than
 //! `signet_client::wait_for_restart`: it watches the bundle with its own loop, debounces, then
 //! calls `signet_client::acquire_lock`. It behaves as `wait_for_restart` does, but logs each
-//! stage (the change notice, the end of the debounce, and every time the watch stream ends), so
-//! a notice signet never delivered and a wait in the restart-lock queue no longer look the same
-//! in portcullis's log (I-0061). The open of the watch stream is raced against cancellation too.
+//! stage (each open of the watch stream, an event it ignores, the change notice, the end of the
+//! debounce, the lock taken, and every time the watch stream ends), each with the namespace and
+//! service, so a notice signet never delivered, one it delivered that was not a change, and a wait
+//! in the restart-lock queue no longer look the same in portcullis's log (I-0061, S-0118). The
+//! open of the watch stream is raced against cancellation too.
 //!
 //! `acquire_lock` needs signet-client 0.7.2 or later. 0.6.0 awaited the `AcquireRestartLock` call
 //! before sending its first request, and signet sends no response headers until it reads that
@@ -142,16 +144,46 @@ impl SignetSource {
             &cancel,
         )
         .await?;
-        let lock = acquire_lock(self.client, self.namespace, self.service, ttl).await?;
+        let lock = acquire_lock(
+            self.client,
+            self.namespace.clone(),
+            self.service.clone(),
+            ttl,
+        )
+        .await?;
+        // Matches the golden path's `restart_lock_logged` (integration/scripts/lib.sh).
+        tracing::info!(
+            namespace = self.namespace,
+            service = self.service,
+            "signet restart lock acquired"
+        );
         Ok(lock)
+    }
+}
+
+/// One event on a `WatchServiceBundle` stream.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum WatchEvent {
+    /// `EVENT_TYPE_CHANGED`: the bundle changed.
+    Changed,
+    /// Any other event type, by its raw value; the watch logs it and ignores it.
+    Other(i32),
+}
+
+impl WatchEvent {
+    fn from_event_type(event_type: i32) -> Self {
+        if event_type == EventType::Changed as i32 {
+            Self::Changed
+        } else {
+            Self::Other(event_type)
+        }
     }
 }
 
 /// One open `WatchServiceBundle` stream.
 trait WatchStream: Send {
-    /// The next event: `Ok(Some(true))` for a change, `Ok(Some(false))` for any other event,
-    /// `Ok(None)` when the stream ended cleanly, `Err` when it broke.
-    fn recv(&mut self) -> impl Future<Output = Result<Option<bool>, String>> + Send;
+    /// The next event, `Ok(None)` when the stream ended cleanly, `Err` when it broke.
+    fn recv(&mut self) -> impl Future<Output = Result<Option<WatchEvent>, String>> + Send;
 }
 
 /// Opens a `WatchServiceBundle` stream for one namespace/service.
@@ -185,20 +217,22 @@ impl WatchOpener for GrpcWatchOpener {
 }
 
 impl WatchStream for Streaming<WatchServiceBundleResponse> {
-    async fn recv(&mut self) -> Result<Option<bool>, String> {
+    async fn recv(&mut self) -> Result<Option<WatchEvent>, String> {
         self.message()
             .await
-            .map(|event| event.map(|e| e.event_type == EventType::Changed as i32))
+            .map(|event| event.map(|e| WatchEvent::from_event_type(e.event_type)))
             .map_err(|status| status.to_string())
     }
 }
 
 /// Portcullis's bundle watch: keeps one stream open, reopening it with backoff whenever it
-/// ends, and logging each end.
+/// ends, and logging each open, each ignored event, and each end.
 struct BundleWatch<'a, O: WatchOpener> {
     opener: &'a mut O,
     stream: Option<O::Stream>,
     backoff: Duration,
+    /// Opens attempted so far, the current one included; the first is 1.
+    attempt: u64,
     namespace: &'a str,
     service: &'a str,
 }
@@ -209,6 +243,7 @@ impl<'a, O: WatchOpener> BundleWatch<'a, O> {
             opener,
             stream: None,
             backoff: WATCH_BACKOFF_MIN,
+            attempt: 0,
             namespace,
             service,
         }
@@ -218,12 +253,32 @@ impl<'a, O: WatchOpener> BundleWatch<'a, O> {
     async fn next_change(&mut self, cancel: &CancellationToken) -> bool {
         loop {
             let Some(stream) = self.stream.as_mut() else {
+                self.attempt += 1;
+                // signet sends a server stream's headers only with its first message, so the
+                // open below may not answer until the first change (TESTING.md, Anomaly #2):
+                // "opening" with no "opened" after it is an open still waiting on signet.
+                tracing::info!(
+                    namespace = self.namespace,
+                    service = self.service,
+                    attempt = self.attempt,
+                    reopen = self.attempt > 1,
+                    "signet bundle watch opening"
+                );
                 let opened = tokio::select! {
                     () = cancel.cancelled() => return false,
                     opened = self.opener.open() => opened,
                 };
                 match opened {
-                    Ok(stream) => self.stream = Some(stream),
+                    Ok(stream) => {
+                        tracing::info!(
+                            namespace = self.namespace,
+                            service = self.service,
+                            attempt = self.attempt,
+                            reopen = self.attempt > 1,
+                            "signet bundle watch opened"
+                        );
+                        self.stream = Some(stream);
+                    }
                     Err(err) => {
                         if !self.ended_then_back_off(&err, cancel).await {
                             return false;
@@ -238,11 +293,18 @@ impl<'a, O: WatchOpener> BundleWatch<'a, O> {
                 received = stream.recv() => received,
             };
             match received {
-                Ok(Some(changed)) => {
+                Ok(Some(WatchEvent::Changed)) => {
                     self.backoff = WATCH_BACKOFF_MIN;
-                    if changed {
-                        return true;
-                    }
+                    return true;
+                }
+                Ok(Some(WatchEvent::Other(event_type))) => {
+                    self.backoff = WATCH_BACKOFF_MIN;
+                    tracing::info!(
+                        namespace = self.namespace,
+                        service = self.service,
+                        event_type,
+                        "signet bundle watch ignored event"
+                    );
                 }
                 Ok(None) => {
                     self.stream = None;
@@ -326,20 +388,26 @@ mod tests {
     const SVC: &str = "portcullis";
     const DEBOUNCE: Duration = Duration::from_secs(5);
 
+    const CHANGED: WatchEvent = WatchEvent::Changed;
+    /// `EVENT_TYPE_UNSPECIFIED`, the one event type signet's proto has besides a change.
+    const UNSPECIFIED: WatchEvent = WatchEvent::Other(0);
+
+    type FakeSender = mpsc::UnboundedSender<Result<WatchEvent, String>>;
+
     /// A scripted stream: each item sent is the next `recv`; dropping the sender ends it cleanly.
-    struct FakeStream(mpsc::UnboundedReceiver<Result<bool, String>>);
+    struct FakeStream(mpsc::UnboundedReceiver<Result<WatchEvent, String>>);
 
     impl WatchStream for FakeStream {
-        async fn recv(&mut self) -> Result<Option<bool>, String> {
+        async fn recv(&mut self) -> Result<Option<WatchEvent>, String> {
             match self.0.recv().await {
-                Some(Ok(changed)) => Ok(Some(changed)),
+                Some(Ok(event)) => Ok(Some(event)),
                 Some(Err(err)) => Err(err),
                 None => Ok(None),
             }
         }
     }
 
-    fn fake_stream() -> (mpsc::UnboundedSender<Result<bool, String>>, FakeStream) {
+    fn fake_stream() -> (FakeSender, FakeStream) {
         let (tx, rx) = mpsc::unbounded_channel();
         (tx, FakeStream(rx))
     }
@@ -374,7 +442,7 @@ mod tests {
     async fn settles_one_debounce_after_the_first_change() {
         let (tx, stream) = fake_stream();
         let mut opener = opener(vec![Ok(stream)]);
-        tx.send(Ok(true)).unwrap();
+        tx.send(Ok(CHANGED)).unwrap();
         let cancel = CancellationToken::new();
         let start = Instant::now();
 
@@ -390,10 +458,10 @@ mod tests {
     async fn a_later_change_restarts_the_debounce() {
         let (tx, stream) = fake_stream();
         let mut opener = opener(vec![Ok(stream)]);
-        tx.send(Ok(true)).unwrap();
+        tx.send(Ok(CHANGED)).unwrap();
         let feeder = tokio::spawn(async move {
             tokio::time::sleep(Duration::from_secs(3)).await;
-            tx.send(Ok(true)).unwrap();
+            tx.send(Ok(CHANGED)).unwrap();
             tx
         });
         let cancel = CancellationToken::new();
@@ -411,10 +479,10 @@ mod tests {
     async fn an_event_that_is_not_a_change_is_ignored() {
         let (tx, stream) = fake_stream();
         let mut opener = opener(vec![Ok(stream)]);
-        tx.send(Ok(false)).unwrap();
+        tx.send(Ok(UNSPECIFIED)).unwrap();
         let feeder = tokio::spawn(async move {
             tokio::time::sleep(Duration::from_secs(2)).await;
-            tx.send(Ok(true)).unwrap();
+            tx.send(Ok(CHANGED)).unwrap();
             tx
         });
         let cancel = CancellationToken::new();
@@ -432,7 +500,7 @@ mod tests {
     async fn cancel_during_the_debounce_is_cancelled() {
         let (tx, stream) = fake_stream();
         let mut opener = opener(vec![Ok(stream)]);
-        tx.send(Ok(true)).unwrap();
+        tx.send(Ok(CHANGED)).unwrap();
         let cancel = CancellationToken::new();
         let canceller = cancel.clone();
         tokio::spawn(async move {
@@ -471,7 +539,7 @@ mod tests {
         let (broken_tx, broken) = fake_stream();
         broken_tx.send(Err("transport error".to_string())).unwrap();
         let (tx, stream) = fake_stream();
-        tx.send(Ok(true)).unwrap();
+        tx.send(Ok(CHANGED)).unwrap();
         let mut opener = opener(vec![Ok(broken), Ok(stream)]);
         let cancel = CancellationToken::new();
         let start = Instant::now();
@@ -490,7 +558,7 @@ mod tests {
         let (ended_tx, ended) = fake_stream();
         drop(ended_tx);
         let (tx, stream) = fake_stream();
-        tx.send(Ok(true)).unwrap();
+        tx.send(Ok(CHANGED)).unwrap();
         let mut opener = opener(vec![Ok(ended), Ok(stream)]);
         let cancel = CancellationToken::new();
 
@@ -505,7 +573,7 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn failed_opens_back_off_doubling() {
         let (tx, stream) = fake_stream();
-        tx.send(Ok(true)).unwrap();
+        tx.send(Ok(CHANGED)).unwrap();
         let mut opener = opener(vec![
             Err("unavailable".to_string()),
             Err("unavailable".to_string()),
@@ -521,5 +589,160 @@ mod tests {
         assert_eq!(opener.opens, 3);
         assert_eq!(start.elapsed().as_secs(), 3, "1 s, then 2 s");
         drop(tx);
+    }
+
+    /// A minimal `tracing` subscriber that keeps each event as its message and fields, so the
+    /// tests can read the watch's log lines without a capture crate.
+    mod capture {
+        use std::fmt;
+        use std::sync::{Arc, Mutex};
+
+        use tracing::field::{Field, Visit};
+        use tracing::span::{Attributes, Id, Record};
+        use tracing::{Event, Metadata, Subscriber};
+
+        /// One captured event: its `message` and every other field, as `name=value` text.
+        #[derive(Debug, Clone)]
+        pub struct Line {
+            pub message: String,
+            pub fields: Vec<(String, String)>,
+        }
+
+        impl Line {
+            pub fn field(&self, name: &str) -> Option<&str> {
+                self.fields
+                    .iter()
+                    .find(|(n, _)| n == name)
+                    .map(|(_, v)| v.as_str())
+            }
+        }
+
+        #[derive(Clone, Default)]
+        pub struct Capture(pub Arc<Mutex<Vec<Line>>>);
+
+        impl Capture {
+            pub fn lines(&self, message: &str) -> Vec<Line> {
+                self.0
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .filter(|l| l.message == message)
+                    .cloned()
+                    .collect()
+            }
+        }
+
+        struct Visitor<'a>(&'a mut Line);
+
+        impl Visit for Visitor<'_> {
+            fn record_str(&mut self, field: &Field, value: &str) {
+                self.put(field, value.to_string());
+            }
+
+            fn record_debug(&mut self, field: &Field, value: &dyn fmt::Debug) {
+                self.put(field, format!("{value:?}"));
+            }
+        }
+
+        impl Visitor<'_> {
+            fn put(&mut self, field: &Field, value: String) {
+                if field.name() == "message" {
+                    self.0.message = value;
+                } else {
+                    self.0.fields.push((field.name().to_string(), value));
+                }
+            }
+        }
+
+        impl Subscriber for Capture {
+            fn enabled(&self, _: &Metadata<'_>) -> bool {
+                true
+            }
+
+            fn new_span(&self, _: &Attributes<'_>) -> Id {
+                Id::from_u64(1)
+            }
+
+            fn record(&self, _: &Id, _: &Record<'_>) {}
+
+            fn record_follows_from(&self, _: &Id, _: &Id) {}
+
+            fn event(&self, event: &Event<'_>) {
+                let mut line = Line {
+                    message: String::new(),
+                    fields: Vec::new(),
+                };
+                event.record(&mut Visitor(&mut line));
+                self.0.lock().unwrap().push(line);
+            }
+
+            fn enter(&self, _: &Id) {}
+
+            fn exit(&self, _: &Id) {}
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_reopened_stream_logs_its_open_with_the_namespace_and_service() {
+        let capture = capture::Capture::default();
+        let _guard = tracing::subscriber::set_default(capture.clone());
+        let (ended_tx, ended) = fake_stream();
+        drop(ended_tx);
+        let (tx, stream) = fake_stream();
+        tx.send(Ok(CHANGED)).unwrap();
+        let mut opener = opener(vec![Ok(ended), Ok(stream)]);
+        let cancel = CancellationToken::new();
+
+        wait_for_settled_change(&mut opener, NS, SVC, Duration::ZERO, &cancel)
+            .await
+            .unwrap();
+
+        for message in ["signet bundle watch opening", "signet bundle watch opened"] {
+            let lines = capture.lines(message);
+            assert_eq!(lines.len(), 2, "{message}: {lines:?}");
+            for (line, (attempt, reopen)) in lines.iter().zip([("1", "false"), ("2", "true")]) {
+                assert_eq!(line.field("namespace"), Some(NS), "{line:?}");
+                assert_eq!(line.field("service"), Some(SVC), "{line:?}");
+                assert_eq!(line.field("attempt"), Some(attempt), "{line:?}");
+                assert_eq!(line.field("reopen"), Some(reopen), "{line:?}");
+            }
+        }
+        assert_eq!(capture.lines("signet bundle watch ended").len(), 1);
+        drop(tx);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_ignored_event_logs_its_type() {
+        let capture = capture::Capture::default();
+        let _guard = tracing::subscriber::set_default(capture.clone());
+        let (tx, stream) = fake_stream();
+        tx.send(Ok(UNSPECIFIED)).unwrap();
+        tx.send(Ok(CHANGED)).unwrap();
+        let mut opener = opener(vec![Ok(stream)]);
+        let cancel = CancellationToken::new();
+
+        wait_for_settled_change(&mut opener, NS, SVC, Duration::ZERO, &cancel)
+            .await
+            .unwrap();
+
+        let ignored = capture.lines("signet bundle watch ignored event");
+        assert_eq!(ignored.len(), 1, "{ignored:?}");
+        assert_eq!(ignored[0].field("event_type"), Some("0"));
+        assert_eq!(ignored[0].field("namespace"), Some(NS));
+        assert_eq!(ignored[0].field("service"), Some(SVC));
+        assert_eq!(capture.lines("signet bundle change noticed").len(), 1);
+        drop(tx);
+    }
+
+    #[test]
+    fn only_event_type_changed_is_a_change() {
+        assert_eq!(
+            WatchEvent::from_event_type(EventType::Changed as i32),
+            WatchEvent::Changed
+        );
+        assert_eq!(
+            WatchEvent::from_event_type(EventType::Unspecified as i32),
+            WatchEvent::Other(0)
+        );
     }
 }

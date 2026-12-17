@@ -279,7 +279,12 @@ async fn main() {
                     exit_code = RESTART_EXIT_CODE;
                 }
                 Err(e) => {
-                    tracing::error!(error = %e, "restart-wait failed");
+                    tracing::error!(
+                        error = %e,
+                        namespace = %env.namespace,
+                        service = %env.service,
+                        "restart-wait failed"
+                    );
                     cancel.cancel();
                 }
             }

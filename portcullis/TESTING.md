@@ -258,6 +258,43 @@ children, through the library and through the built `portcullis-supervisor` bina
 line reads `portcullis listening on`, which the golden path's `relisten_logged`
 (`integration/scripts/lib.sh`) reads as the end of an in-container restart.
 
+### Bundle watch log lines (S-0118)
+
+`client.rs` logs every stage of the bundle watch at `info`, and each line carries `namespace` and
+`service`. A push that portcullis picks up logs these lines, in this order:
+
+| Line | Fields beyond namespace and service | Logged when |
+|------|-------------------------------------|-------------|
+| `signet bundle watch opening` | `attempt`, `reopen` | Before each open of `WatchServiceBundle`, the first (`attempt=1`) and every reopen |
+| `signet bundle watch opened` | `attempt`, `reopen` | When the open answers. signet sends a stream's headers only with its first message, so this can come only with the first change |
+| `signet bundle watch ignored event` | `event_type` | An event that is not `EVENT_TYPE_CHANGED` (1), which the watch skips |
+| `signet bundle change noticed` | | The first change |
+| `waiting for signet restart lock` | | The debounce ended |
+| `signet restart lock acquired` | | `acquire_lock` returned |
+| `bundle changed and restart lock acquired — shutting down` | | `main.rs` begins the restart |
+| `portcullis listening on` | | The new process serves again |
+
+`signet bundle watch ended` (`err`, `backoff_ms`) is logged whenever a stream ends or an open
+fails. The watch reopens the stream after the backoff, and then `opening` follows. The restart wait
+fails only on cancellation, and `main.rs` then logs `restart-wait failed` with the namespace and
+service.
+
+What each failure looks like in the log after a push:
+
+| Case | What the log shows |
+|------|--------------------|
+| The watch never saw the push | The last `opening` or `opened` line has no `change noticed` after it. A wrong namespace or service shows in those lines' fields |
+| An open still waiting on signet | `opening` with no `opened` after it |
+| The stream died | Repeated `watch ended` lines, each followed by `opening` |
+| signet sent an event that is not a change | `ignored event`, with its `event_type`, and no `change noticed` |
+| The watch saw the push and is stuck on the lock | `waiting for signet restart lock` with no `restart lock acquired` after it |
+| The lock was taken but the restart did not finish | `restart lock acquired` with no `listening on` after it |
+
+The golden path's `restart_lock_logged` and `relisten_logged` match `restart lock acquired`, which
+both the `client.rs` line and the `main.rs` line contain. Unit tests in `client.rs` pin the open and
+ignored-event lines: `a_reopened_stream_logs_its_open_with_the_namespace_and_service` and
+`an_ignored_event_logs_its_type`.
+
 ## Real signet integration
 
 This was **actually run**, not just written and left unverified. Summary of what was done and
