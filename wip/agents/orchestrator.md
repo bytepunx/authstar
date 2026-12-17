@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 431.6320
-accrued_seconds: 27297
-tasks_completed: 1379
-last_run: 2026-12-17T13:21:29Z
+accrued_cost: 432.7048
+accrued_seconds: 27383
+tasks_completed: 1383
+last_run: 2026-12-17T20:35:20Z
 ---
 
 # Orchestrator activity
@@ -9664,6 +9664,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 24
 - Cost: 0.1491 USD, estimated
+
+### 2026-12-17T20:32:51Z
+
+- Summary: S-0124 in review, verified passed at its head dea6b347c10b; left for the operator to accept: orchestration.permissions.accept_reviews is off in system-flow.yaml, so no verify, preview, or acceptance by the orchestrator.
+- Items: S-0124
+- Seconds: 22
+- Cost: 0.3803 USD, estimated
+
+### 2026-12-17T20:33:19Z
+
+- Summary: S-0124 stays in review for you to accept, because `orchestration.permissions.accept_reviews` is off in `system-flow.yaml`.
+- Items: none
+- Seconds: 28
+- Cost: 0.1798 USD, estimated
+
+### 2026-12-17T20:35:02Z
+
+- Summary: S-0125 in review, close-out passed at its branch head 68cae03c; not accepted, since orchestration.permissions.accept_reviews is off in system-flow.yaml. Acceptance stays the operator's. Review is full (2 of 2: S-0124, S-0125), so no story can be pulled until one is accepted or sent back.
+- Items: S-0125
+- Seconds: 18
+- Cost: 0.3778 USD, estimated
+
+### 2026-12-17T20:35:20Z
+
+- Summary: S-0125 is ready for your acceptance. I did not accept it, because `orchestration.permissions.accept_reviews` is off in `system-flow.yaml`.
+- Items: none
+- Seconds: 18
+- Cost: 0.1349 USD, estimated
 
 ## Refusals
 

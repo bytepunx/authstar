@@ -3,15 +3,36 @@ id: T-0513
 type: task
 nature: remediation
 title: keep's slow-request-log spec judges the held-open case on a fake clock, so the open line's elapsed time cannot fall under the threshold
-status: backlog
+status: done
 parent: S-0125
 owner: bytepunx
 created: 2026-12-16T03:25:51Z
-updated: 2026-12-16T03:25:51Z
-transitions: []
+updated: 2026-12-17T20:33:12Z
+transitions:
+  - to: ready
+    at: 2026-12-17T20:31:25Z
+    by: agent-S-0125
+  - to: in-progress
+    at: 2026-12-17T20:31:26Z
+    by: agent-S-0125
+  - to: done
+    at: 2026-12-17T20:33:12Z
+    by: agent-S-0125
 stream: S-0125
 tags: [keep, tests]
 touches: [keep/spec/behavior/slow-request-log.spec.ts]
+usage:
+  source: log
+  seconds: 106
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 23
+      output: 3639
+      cache_read: 1171693
+      cache_write: 44785
+      cost: 0.6655
 ---
 # T-0513 keep's slow-request-log spec judges the held-open case on a fake clock, so the open line's elapsed time cannot fall under the threshold
 

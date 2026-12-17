@@ -9,7 +9,7 @@ date: 2026-12-16
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0124]
 ---
 
 # D-0181 When keep's boot-warm-pg-loss integration spec fails under host load, at line 165, 186, or 199, boot took more attempts than the spec expects (I-0095), outside the story: record an instance and rerun the tier

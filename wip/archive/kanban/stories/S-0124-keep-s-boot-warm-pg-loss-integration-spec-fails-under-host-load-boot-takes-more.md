@@ -3,10 +3,10 @@ id: S-0124
 type: story
 nature: remediation
 title: "keep's boot-warm-pg-loss integration spec fails under host load: boot takes more attempts than it expects, as herald's boot-seed-pg-loss does (I-0080)"
-status: review
+status: done
 owner: bytepunx
 created: 2026-12-16T01:50:51Z
-updated: 2026-12-17T13:20:18Z
+updated: 2026-12-17T20:44:20Z
 transitions:
   - to: ready
     at: 2026-12-16T03:25:26Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-17T13:20:14Z
     by: agent-S-0124
+  - to: done
+    at: 2026-12-17T20:44:20Z
+    by: bytepunx
 tags: [keep]
 topics: [testing, keep, postgres]
 touches: [keep/spec/integration/boot-warm-pg-loss.integration.spec.ts, keep/TESTING.md, design/issues/I-0095-keep-s-boot-warm-pg-loss-integration-spec-fails-under-host-load-boot-takes-more.md, design/issues/summary.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0112-flai-check-finds-manifest-roles-outside-the-story-at-close-out.md]
@@ -53,15 +56,15 @@ usage:
           cache_write: 115718
           cost: 3.0014
     - kind: orchestrator
-      seconds: 146
+      seconds: 168
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 49
-          output: 421
-          cache_read: 1778684
-          cache_write: 208138
-          cost: 2.129
+          input: 59
+          output: 494
+          cache_read: 2038693
+          cache_write: 300545
+          cost: 2.5093
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 14m

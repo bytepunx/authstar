@@ -3,26 +3,43 @@ id: S-0125
 type: story
 nature: remediation
 title: keep's slow-request-log spec failed under host load again after S-0086's fix (I-0066)
-status: ready
+status: review
 owner: bytepunx
 created: 2026-12-16T01:50:54Z
-updated: 2026-12-17T20:30:53Z
+updated: 2026-12-17T20:34:10Z
 transitions:
   - to: ready
     at: 2026-12-16T03:27:53Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-17T20:30:57Z
+    by: agent-S-0125
+  - to: review
+    at: 2026-12-17T20:34:10Z
+    by: agent-S-0125
 tags: [keep, tests]
 topics: [testing]
-touches: [keep/spec/behavior/slow-request-log.spec.ts, design/issues/I-0096-keep-s-slow-request-log-spec-failed-under-host-load-again-after-s-0086-s-fix-i.md, design/issues/summary.md]
+touches: [keep/spec/behavior/slow-request-log.spec.ts, design/issues/I-0096-keep-s-slow-request-log-spec-failed-under-host-load-again-after-s-0086-s-fix-i.md, design/issues/summary.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 203
+  priced_by: harness
+  turns:
+    - day: 2026-12-17
+      ceremony: 2
+      work: 26
+  models:
+    - model: claude-opus-5-5
+      input: 66
+      output: 10267
+      cache_read: 3305915
+      cache_write: 126359
+      cost: 1.8777
   strategic:
     - kind: planner
       seconds: 167
@@ -35,15 +52,15 @@ usage:
           cache_write: 106016
           cost: 3.3107
     - kind: orchestrator
-      seconds: 108
+      seconds: 126
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 37
-          output: 343
-          cache_read: 1492886
-          cache_write: 159314
-          cost: 1.7661
+          input: 47
+          output: 408
+          cache_read: 1777696
+          cache_write: 224244
+          cost: 2.1439
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2m
@@ -69,8 +86,8 @@ finalized:
 This story remediates [I-0096](../../../design/issues/I-0096-keep-s-slow-request-log-spec-failed-under-host-load-again-after-s-0086-s-fix-i.md), "keep's slow-request-log spec failed under host load again after S-0086's fix (I-0066)". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0096 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0096 is closed with `flai issue close I-0096 --reason` saying what fixed it
+- [x] The cause I-0096 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0096 is closed with `flai issue close I-0096 --reason` saying what fixed it
 
 ## Tasks
 - T-0513 keep's slow-request-log spec judges the held-open case on a fake clock, so the open line's elapsed time cannot fall under the threshold
