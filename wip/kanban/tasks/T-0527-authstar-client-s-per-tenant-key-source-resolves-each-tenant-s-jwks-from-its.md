@@ -3,15 +3,36 @@ id: T-0527
 type: task
 nature: feature
 title: authstar-client's per-tenant key source resolves each tenant's JWKS from its domain, and a shared service verifies without one expected tenant
-status: backlog
+status: done
 parent: S-0131
 owner: bytepunx
 created: 2026-12-16T05:59:17Z
-updated: 2026-12-16T05:59:17Z
-transitions: []
+updated: 2026-12-17T20:52:21Z
+transitions:
+  - to: ready
+    at: 2026-12-17T20:44:49Z
+    by: agent-S-0131
+  - to: in-progress
+    at: 2026-12-17T20:44:49Z
+    by: agent-S-0131
+  - to: done
+    at: 2026-12-17T20:52:21Z
+    by: agent-S-0131
 stream: S-0131
 tags: [clients, rust]
 touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/verify.rs, clients/rust/src/tenant.rs, clients/rust/tests/per_tenant.rs]
+usage:
+  source: log
+  seconds: 452
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 58
+      output: 318
+      cache_read: 4672822
+      cache_write: 99638
+      cost: 1.9364
 ---
 # T-0527 authstar-client's per-tenant key source resolves each tenant's JWKS from its domain, and a shared service verifies without one expected tenant
 

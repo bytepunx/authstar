@@ -18,25 +18,28 @@ tags: []
 touches: [clients]
 usage:
   source: sum
-  seconds: 4090
-  priced_by: harness
+  seconds: 4965
+  estimated: true
+  priced_by: estimate
   turns:
     - day: 2026-12-16
       ceremony: 8
       work: 114
+    - day: 2026-12-17
+      work: 16
   subagents:
     - type: fork
-      runs: 11
-      calls: 146
-      cost: 9.9657
-      last: 2026-12-16T09:24:57Z
+      runs: 13
+      calls: 184
+      cost: 12.809
+      last: 2026-12-17T20:52:46Z
   models:
     - model: claude-opus-5-5
-      input: 612
-      output: 194630
-      cache_read: 48094837
-      cache_write: 751637
-      cost: 18.5659
+      input: 730
+      output: 195280
+      cache_read: 56628953
+      cache_write: 1030829
+      cost: 22.1419
   strategic:
     - kind: planner
       seconds: 372

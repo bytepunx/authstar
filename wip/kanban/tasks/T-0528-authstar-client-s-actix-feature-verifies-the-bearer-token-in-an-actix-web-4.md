@@ -3,16 +3,37 @@ id: T-0528
 type: task
 nature: feature
 title: authstar-client's actix feature verifies the Bearer token in an actix-web 4 middleware and hands the claims to an extractor
-status: backlog
+status: done
 parent: S-0131
 owner: bytepunx
 created: 2026-12-16T05:59:24Z
-updated: 2026-12-16T05:59:24Z
-transitions: []
+updated: 2026-12-17T20:58:57Z
+transitions:
+  - to: ready
+    at: 2026-12-17T20:52:33Z
+    by: agent-S-0131
+  - to: in-progress
+    at: 2026-12-17T20:52:33Z
+    by: agent-S-0131
+  - to: done
+    at: 2026-12-17T20:58:57Z
+    by: agent-S-0131
 stream: S-0131
 tags: [clients, rust, actix]
 touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/actix.rs, clients/rust/tests/actix_layer.rs]
 after: [T-0527]
+usage:
+  source: log
+  seconds: 384
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 38
+      output: 181
+      cache_read: 3063936
+      cache_write: 67119
+      cost: 1.2704
 ---
 # T-0528 authstar-client's actix feature verifies the Bearer token in an actix-web 4 middleware and hands the claims to an extractor
 

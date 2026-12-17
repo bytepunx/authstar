@@ -3,10 +3,10 @@ id: S-0125
 type: story
 nature: remediation
 title: keep's slow-request-log spec failed under host load again after S-0086's fix (I-0066)
-status: review
+status: done
 owner: bytepunx
 created: 2026-12-16T01:50:54Z
-updated: 2026-12-17T20:34:10Z
+updated: 2026-12-17T21:02:10Z
 transitions:
   - to: ready
     at: 2026-12-16T03:27:53Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-17T20:34:10Z
     by: agent-S-0125
+  - to: done
+    at: 2026-12-17T21:02:10Z
+    by: bytepunx
 tags: [keep, tests]
 topics: [testing]
 touches: [keep/spec/behavior/slow-request-log.spec.ts, design/issues/I-0096-keep-s-slow-request-log-spec-failed-under-host-load-again-after-s-0086-s-fix-i.md, design/issues/summary.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md]
@@ -52,15 +55,15 @@ usage:
           cache_write: 106016
           cost: 3.3107
     - kind: orchestrator
-      seconds: 126
+      seconds: 138
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 47
-          output: 408
-          cache_read: 1777696
-          cache_write: 224244
-          cost: 2.1439
+          input: 55
+          output: 455
+          cache_read: 2007340
+          cache_write: 289851
+          cost: 2.463
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2m

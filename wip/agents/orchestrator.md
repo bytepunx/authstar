@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 432.7048
-accrued_seconds: 27383
-tasks_completed: 1383
-last_run: 2026-12-17T20:35:20Z
+accrued_cost: 433.4943
+accrued_seconds: 27460
+tasks_completed: 1387
+last_run: 2026-12-17T20:51:05Z
 ---
 
 # Orchestrator activity
@@ -9692,6 +9692,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 18
 - Cost: 0.1349 USD, estimated
+
+### 2026-12-17T20:45:08Z
+
+- Summary: release-due on S-0124's acceptance: published nothing, because orchestration.permissions.publish is off in system-flow.yaml. Pending under the judgement policy: 8 accepted unreleased stories worth 451.61 USD/week (S-0109, S-0111, S-0118, S-0119, S-0122, S-0124, S-0127, S-0130). Releasing is left to the operator.
+- Items: S-0124
+- Seconds: 12
+- Cost: 0.1978 USD, estimated
+
+### 2026-12-17T20:45:34Z
+
+- Summary: I didn't publish a release. The `publish` permission is off in `system-flow.yaml`, so releasing is up to you.
+- Items: none
+- Seconds: 26
+- Cost: 0.1228 USD, estimated
+
+### 2026-12-17T20:50:38Z
+
+- Summary: S-0125 in review, close-out passed at branch head 1b4ac4cedc31; left it for the operator to accept, since orchestration.permissions.accept_reviews is off (publish off too, so no release evaluation)
+- Items: S-0125
+- Seconds: 12
+- Cost: 0.3191 USD, estimated
+
+### 2026-12-17T20:51:05Z
+
+- Summary: I did not accept S-0125. It is ready for you to accept, but `orchestration.permissions.accept_reviews` is off in `system-flow.yaml`, so acceptance is yours.
+- Items: none
+- Seconds: 27
+- Cost: 0.1498 USD, estimated
 
 ## Refusals
 

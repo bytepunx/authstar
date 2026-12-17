@@ -3,15 +3,18 @@ id: S-0131
 type: story
 nature: feature
 title: authstar-client gains a per-tenant key source and an actix-web feature, and publishes to crates.io
-status: ready
+status: in-progress
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T05:59:08Z
-updated: 2026-12-17T20:44:20Z
+updated: 2026-12-17T20:44:24Z
 transitions:
   - to: ready
     at: 2026-12-16T08:15:02Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-17T20:44:24Z
+    by: agent-S-0131
 tags: [clients, rust]
 topics: [jwt, documentation, release]
 touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/verify.rs, clients/rust/src/tenant.rs, clients/rust/tests/per_tenant.rs, clients/rust/src/actix.rs, clients/rust/tests/actix_layer.rs, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-rust.yml", ".github/workflows/ci.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md]
@@ -21,9 +24,26 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 875
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-17
+      work: 16
+  subagents:
+    - type: fork
+      runs: 2
+      calls: 38
+      cost: 2.8433
+      last: 2026-12-17T20:52:46Z
+  models:
+    - model: claude-opus-5-5
+      input: 118
+      output: 650
+      cache_read: 8534116
+      cache_write: 279192
+      cost: 3.576
   strategic:
     - kind: orchestrator
       seconds: 19

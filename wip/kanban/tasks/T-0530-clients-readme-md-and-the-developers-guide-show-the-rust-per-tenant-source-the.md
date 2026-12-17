@@ -3,12 +3,18 @@ id: T-0530
 type: task
 nature: feature
 title: clients/README.md and the developers guide show the Rust per-tenant source, the actix setup, and a crates.io dependency
-status: backlog
+status: in-progress
 parent: S-0131
 owner: bytepunx
 created: 2026-12-16T05:59:36Z
-updated: 2026-12-16T05:59:36Z
-transitions: []
+updated: 2026-12-17T20:59:08Z
+transitions:
+  - to: ready
+    at: 2026-12-17T20:59:07Z
+    by: agent-S-0131
+  - to: in-progress
+    at: 2026-12-17T20:59:08Z
+    by: agent-S-0131
 stream: S-0131
 tags: [clients, rust, documentation]
 touches: [clients/README.md, docs/developers/index.md, design/tech/tech-stack.md]
