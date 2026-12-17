@@ -3,14 +3,23 @@ id: S-0112
 type: story
 nature: improvement
 title: With two kluster agent namespaces held by other stories, a story cannot deploy before review
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-09T01:07:18Z
-updated: 2026-12-17T03:26:57Z
+updated: 2026-12-17T04:55:18Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:21Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-17T04:51:34Z
+    by: agent-S-0112
+blocked:
+  - from: 2026-12-17T04:54:21Z
+    until: 2026-12-17T04:54:53Z
+    reason: awaiting the operator on TH-0218
+  - from: 2026-12-17T04:55:18Z
+    reason: awaiting the operator on TH-0270
 tags: []
 topics: [kluster, workflow]
 touches: [design/issues/I-0049-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md, design/issues/summary.md]
@@ -20,9 +29,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 189
+  priced_by: harness
+  turns:
+    - day: 2026-12-17
+      ceremony: 2
+      work: 23
+  models:
+    - model: claude-opus-5-5
+      input: 62
+      output: 15315
+      cache_read: 3428873
+      cache_write: 162593
+      cost: 2.2931
   strategic:
     - kind: planner
       seconds: 30
@@ -35,15 +55,15 @@ usage:
           cache_write: 45733
           cost: 0.9909
     - kind: orchestrator
-      seconds: 9
+      seconds: 43
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 7
-          output: 46
-          cache_read: 247828
-          cache_write: 39858
-          cost: 0.3088
+          input: 17
+          output: 142
+          cache_read: 491843
+          cache_write: 89572
+          cost: 0.6242
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 19m
@@ -104,3 +124,22 @@ Figures:
 
 - **Forecast.** 20m, up from flai's 5m. flai sizes the story at 2 criteria and 0 touches. The agent still runs the confirmation commands, closes the issue with a commit, and waits for the close-out. Delivery moves 15m later to match.
 - **Cost of delay.** 47.50 USD a week, as `flai cod` works out from the 19m input at 150 USD an hour. Kept as computed. The fix is installed, but no send-back has yet run under it on this host to show the loss has stopped.
+
+### Evidence (T-0468, 2026-12-17)
+
+The host carries the fix:
+
+| Check | Found |
+|-------|-------|
+| `flai version` | 1.127.1, commit 411d78eae, built 2026-12-17T04:23:03Z |
+| Contains S-0896 | `git merge-base --is-ancestor 48c288375 411d78eae` in system-flow succeeds |
+| Reproducing test | `TestStoriesSentBackFromReviewDoNotCountAgainstTheLimit`, `flai/internal/serve/kluster_requests_test.go` |
+| `--json --with-limit` | answers `live`, `holding`, `kept`, `limit`, `refusals`; `kept` is `[]` today |
+
+One refusal came after the fix. The host ran flai 1.122.7 then, per S-0117's Notes:
+
+| When | Refused | Holders | Why they counted |
+|------|---------|---------|------------------|
+| 2026-12-16T03:26:00Z | S-0102 | S-0105, S-0117 | S-0105 was pulled within the limit. S-0117 was sent back at 03:06:04Z, tore its namespace down at 03:23:38Z, and asked for a fresh deploy at 03:24:50Z. |
+
+S-0102 had been sent back at 03:20:09Z too, so three stories were in progress against a limit of 2. Both sent-back stories gave up their review namespaces on purpose. A redeploy in place is a namespace's second golden-path run, and I-0092 fails it (S-0117's and S-0102's narratives, D-0048). ADR-0349 §1 counts a namespace made again after a send-back. So the refusal is ADR-0349 working as designed. While I-0092 stands, though, the exemption never applies to a story sent back for a failed check, and I-0049's symptom still occurs. I-0049 is bumped with this instance (63b71efe). Whether to close it is asked on the story's thread.

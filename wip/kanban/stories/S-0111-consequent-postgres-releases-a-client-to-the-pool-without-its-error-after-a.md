@@ -6,7 +6,7 @@ title: consequent-postgres releases a client to the pool without its error after
 status: in-progress
 owner: bytepunx
 created: 2026-12-08T06:18:18Z
-updated: 2026-12-16T08:47:41Z
+updated: 2026-12-17T08:17:54Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:21Z
@@ -19,6 +19,7 @@ blocked:
     until: 2026-12-16T08:47:22Z
     reason: awaiting the operator on TH-0202
   - from: 2026-12-16T08:47:41Z
+    until: 2026-12-17T08:17:54Z
     reason: awaiting the operator on TH-0268
 tags: [keep, tower, herald]
 topics: [keep, tower, herald, postgres, node, dependencies]
@@ -30,19 +31,22 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 170
-  priced_by: harness
+  seconds: 245
+  estimated: true
+  priced_by: estimate
   turns:
     - day: 2026-12-16
       test_runs: 3
       work: 20
+    - day: 2026-12-17
+      work: 7
   models:
     - model: claude-opus-5-5
-      input: 54
-      output: 12589
-      cache_read: 2917068
-      cache_write: 139344
-      cost: 1.9502
+      input: 70
+      output: 12734
+      cache_read: 3929099
+      cache_write: 317273
+      cost: 2.7064
   strategic:
     - kind: planner
       seconds: 14

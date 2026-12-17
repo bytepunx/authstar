@@ -2,7 +2,7 @@
 id: D-0057
 title: With the kluster host action on, a story is accepted only once its namespace was deployed and its checks passed at its branch head, even when it changes no service code
 kind: decision
-sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059, S-0061, S-0086, S-0087, S-0097, TH-0184, S-0093, TH-0185, S-0096, TH-0194, S-0116, TH-0231, TH-0233, S-0103, S-0127, TH-0265]
+sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059, S-0061, S-0086, S-0087, S-0097, TH-0184, S-0093, TH-0185, S-0096, TH-0194, S-0116, TH-0231, TH-0233, S-0103, S-0127, TH-0265, S-0130]
 topics: [kluster, workflow, review, all]
 paths: [system-flow.yaml, integration/scripts/scenario-golden-path.sh]
 date: 2026-11-15
@@ -52,4 +52,6 @@ S-0103 (accepted 2026-12-16) did the same, citing this entry and S-0087's preced
 
 S-0127 (accepted 2026-12-16) did the same. Its narrative's Decisions: "No kluster deploy: the story changes client libraries, a script, docs, and CI, none of which the namespace runs, and no criterion depends on it." flai serve's review checks ran against `s-0127` all the same. They failed on I-0092 (D-0159) and sent the story back on TH-0265. A fresh deploy's checks then passed at `5f3f5d77`.
 
-Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions), S-0061, S-0086 (`wip/archive/agents/S-0086.md` § Decisions), S-0087 (`wip/archive/agents/S-0087.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), TH-0184, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), TH-0185, S-0096 (`wip/archive/agents/S-0096.md` § Decisions), TH-0194, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), TH-0231, TH-0233, S-0103 (`wip/archive/agents/S-0103.md` § Decisions), S-0127 (`wip/archive/agents/S-0127.md` § Decisions), TH-0265.
+S-0130 (accepted 2026-12-17) did the same. Its narrative's Decisions: "Did not deploy kluster namespace s-0130: the story changes only npm client libraries, which no deployed service uses, so a deploy and its golden-path checks verify none of its criteria. The close-out's kluster step passed without it." flai serve deployed `s-0130` in review at `b8c620c` and its checks passed at 2026-12-16T09:32Z, before the operator accepted it.
+
+Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions), S-0061, S-0086 (`wip/archive/agents/S-0086.md` § Decisions), S-0087 (`wip/archive/agents/S-0087.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), TH-0184, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), TH-0185, S-0096 (`wip/archive/agents/S-0096.md` § Decisions), TH-0194, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), TH-0231, TH-0233, S-0103 (`wip/archive/agents/S-0103.md` § Decisions), S-0127 (`wip/archive/agents/S-0127.md` § Decisions), TH-0265, S-0130 (`wip/archive/agents/S-0130.md` § Decisions).

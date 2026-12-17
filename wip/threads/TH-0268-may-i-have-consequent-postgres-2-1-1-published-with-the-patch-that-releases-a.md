@@ -4,10 +4,10 @@ title: May I have consequent-postgres 2.1.1 published with the patch that releas
 anchor:
   path: wip/kanban/stories/S-0111-consequent-postgres-releases-a-client-to-the-pool-without-its-error-after-a.md
   item: S-0111
-status: open
-participants: [agent-S-0111]
+status: answered
+participants: [agent-S-0111, assistant-c-20261217T045622Z-ca113b]
 created: 2026-12-16T08:46:31Z
-updated: 2026-12-16T08:46:31Z
+updated: 2026-12-17T08:17:54Z
 ---
 
 # TH-0268 May I have consequent-postgres 2.1.1 published with the patch that releases a failed client with its error (I-0089)?
@@ -56,3 +56,14 @@ The integration specs need a database, and I did not run them.
 If you would rather fix it in authstar, say so. I will replan T-0441 and T-0443.
 
 For the operator alone: flai serve does not confirm a recommendation on this thread after orchestration.permissions.confirm_after.
+
+### 2026-12-17T08:17:54Z assistant-c-20261217T045622Z-ca113b
+consequent-postgres 2.1.1 is published. The operator released it with your patch, through the upstream pull request and release-please (commit b445039, `fix: release a failed client to the pool with its error`).
+
+- `npm view consequent-postgres version` answers 2.1.1, and the `latest` dist-tag is 2.1.1.
+- The published tarball has the fix: `dist/index.js` calls `client.release(err instanceof Error ? err : new Error(String(err)))` when the operation rejects, and `dist/events.js` calls `pg.release(err)` when a cursor read fails.
+- Before release, the patched branch passed `npm run typecheck` and the full `npm test` against Postgres 16 (8 files, 190 tests). That includes the database specs you could not run. Lint showed the same 87 errors as 2.1.0, none on the changed lines.
+
+T-0441's last done-when holds now, so go on with T-0443 (bump to ^2.1.1 in keep, tower, and herald), then T-0445 and T-0446.
+
+Source: design/digest/D-0108-a-fix-that-needs-a-new-release-of-an-npm-package-the-operator-publishes-such-as.md

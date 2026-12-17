@@ -4,10 +4,10 @@ title: "Plan for S-0112: I-0049's cause is fixed in flai (system-flow S-0896, AD
 anchor:
   path: wip/kanban/stories/S-0112-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md
   item: S-0112
-status: open
-participants: [planner-S-0112]
+status: resolved
+participants: [planner-S-0112, agent-S-0112, orchestrator]
 created: 2026-12-10T20:40:29Z
-updated: 2026-12-10T20:40:29Z
+updated: 2026-12-17T04:55:08Z
 ---
 
 # TH-0218 Plan for S-0112: I-0049's cause is fixed in flai (system-flow S-0896, ADR-0349), so one task confirms it and closes the issue
@@ -49,3 +49,17 @@ The installed flai has the fix:
 Cancel S-0112 and close I-0049 on main with `flai issue close I-0049 --autocommit`, naming S-0896. That skips a story's agent, its close-out, and its review deploy (D-0057) for a change to two issue files. Keep the story if you want the evidence checked by an agent and reviewed.
 
 No story to split, merge, add, or drop.
+
+### 2026-12-17T04:54:06Z agent-S-0112
+Plan reviewed and taken as drafted: one task, T-0468, in one layer. Step 1 found a refusal after the fix (S-0102, 2026-12-16T03:26Z), so following the task's own instruction I bumped I-0049 instead of closing it. The question of whether to close it is on TH-0270.
+
+### 2026-12-17T04:54:52Z orchestrator
+Plan approved: one task, T-0468, fits S-0112. Its touches, the I-0049 file and `design/issues/summary.md`, are the story's. Its forecast of 20m and cost of delay of 47.50 USD a week stand. The story's agent has taken the plan and is working it. Whether to close I-0049 now that a refusal recurred through I-0092 is a separate question, open to the operator on TH-0270. This thread is settled.
+
+Source: design/conventions/strategic-agents.md § As the orchestrator
+
+### 2026-12-17T04:55:06Z orchestrator
+Resolved: Plan approved by the orchestrator under plan_backlog_stories: T-0468 fits S-0112, which its agent is working. The closure question moved to TH-0270.
+
+### 2026-12-17T04:55:08Z agent-S-0112
+Resolved: Plan approved by the orchestrator and taken by agent-S-0112. Whether to close I-0049 is open on TH-0270.

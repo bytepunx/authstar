@@ -2,14 +2,14 @@
 id: D-0139
 title: system-flow.yaml's tests tiers and kluster.components are written with flai manifest set, by the story's agent, not by a task sub-agent or by hand
 kind: decision
-sources: [S-0072, S-0071, S-0108]
+sources: [S-0072, S-0071, S-0108, S-0130]
 topics: [kluster, workflow, all]
 paths: [system-flow.yaml]
 date: 2026-12-05
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0088, S-0092, S-0093, S-0096, S-0117, T-0394, T-0400, T-0412, TH-0164]
+cited: [S-0088, S-0092, S-0093, S-0096, S-0117, S-0130, T-0394, T-0400, T-0412, TH-0164]
 ---
 
 # D-0139 system-flow.yaml's tests tiers and kluster.components are written with flai manifest set, by the story's agent, not by a task sub-agent or by hand
@@ -22,4 +22,6 @@ No key covers one tier's paths alone: `tests` is a list, and `flai manifest set 
 
 Keep the change with the story's agent, in the story's worktree, so that task sub-agents running in parallel do not write the manifest at once. Run `flai check --strict` after it. A component added there reaches a story's own deploy only once it is on main (D-0130).
 
-Source: S-0072 (`wip/archive/agents/S-0072.md` § Decisions); S-0071 (D-0137); S-0108 (`wip/archive/agents/S-0108.md` § Decisions).
+The same holds for `system-flow.yaml`'s sub-projects, written with `flai subproject` rather than `flai manifest set`. S-0130's narrative records under Decisions: "system-flow.yaml's sub-projects for the four packages are written by me, the story's agent, with flai subproject, not by T-0525's sub-agent (D-0139: the manifest is flai's and the story agent's to write)."
+
+Source: S-0072 (`wip/archive/agents/S-0072.md` § Decisions); S-0071 (D-0137); S-0108 (`wip/archive/agents/S-0108.md` § Decisions); S-0130 (`wip/archive/agents/S-0130.md` § Decisions).

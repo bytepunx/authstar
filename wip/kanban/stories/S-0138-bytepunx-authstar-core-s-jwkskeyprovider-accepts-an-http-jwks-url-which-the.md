@@ -3,11 +3,14 @@ id: S-0138
 type: story
 nature: remediation
 title: "@bytepunx/authstar-core's jwksKeyProvider accepts an http:// JWKS URL, which the client contract's HTTPS-only rule forbids"
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-16T08:40:59Z
-updated: 2026-12-17T03:26:57Z
-transitions: []
+updated: 2026-12-17T03:30:47Z
+transitions:
+  - to: ready
+    at: 2026-12-17T03:30:47Z
+    by: orchestrator
 tags: [clients, typescript]
 topics: [jwt, security, release]
 touches: [clients/typescript/core/src/key-providers.ts, clients/typescript/core/src/key-providers.test.ts, clients/README.md, design/issues/I-0110-bytepunx-authstar-core-s-jwkskeyprovider-accepts-an-http-jwks-url-which-the.md, design/issues/summary.md]
@@ -32,15 +35,15 @@ usage:
           cache_write: 124837
           cost: 2.299
     - kind: orchestrator
-      seconds: 129
+      seconds: 154
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 42
-          output: 306
-          cache_read: 1539759
-          cache_write: 151616
-          cost: 1.8149
+          input: 52
+          output: 370
+          cache_read: 1828075
+          cache_write: 173484
+          cost: 2.1479
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m

@@ -3,16 +3,37 @@ id: T-0443
 type: task
 nature: remediation
 title: "Bump consequent-postgres to ^2.1.1 in keep, tower, and herald"
-status: backlog
+status: done
 parent: S-0111
 owner: bytepunx
 created: 2026-12-09T00:17:10Z
-updated: 2026-12-09T00:17:10Z
-transitions: []
+updated: 2026-12-17T08:19:15Z
+transitions:
+  - to: ready
+    at: 2026-12-17T08:18:19Z
+    by: agent-S-0111
+  - to: in-progress
+    at: 2026-12-17T08:18:19Z
+    by: agent-S-0111
+  - to: done
+    at: 2026-12-17T08:19:15Z
+    by: agent-S-0111
 stream: S-0111
 tags: [keep, tower, herald]
 touches: [keep/package.json, keep/package-lock.json, tower/package.json, tower/package-lock.json, herald/package.json, herald/package-lock.json]
 after: [T-0441]
+usage:
+  source: log
+  seconds: 56
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 6
+      output: 30
+      cache_read: 525237
+      cache_write: 5007
+      cost: 0.337
 ---
 # T-0443 Bump consequent-postgres to ^2.1.1 in keep, tower, and herald
 

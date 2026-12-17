@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 419.8795
-accrued_seconds: 26170
-tasks_completed: 1328
-last_run: 2026-12-16T09:30:19Z
+accrued_cost: 424.3219
+accrued_seconds: 26566
+tasks_completed: 1346
+last_run: 2026-12-17T05:10:25Z
 ---
 
 # Orchestrator activity
@@ -9307,6 +9307,132 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 17
 - Cost: 0.1479 USD, estimated
+
+### 2026-12-17T03:27:51Z
+
+- Summary: Release-due after S-0130's acceptance: did not evaluate or publish, because orchestration.permissions.publish is off in system-flow.yaml. Primed figures under judgement: 2 accepted, unreleased stories (S-0127, S-0130), worth 96.61 USD/week, not met. Releasing is left to the operator.
+- Items: S-0130, S-0127
+- Seconds: 18
+- Cost: 0.2533 USD, estimated
+
+### 2026-12-17T03:28:13Z
+
+- Summary: I didn't publish a release: the `publish` permission is off in `system-flow.yaml`.
+- Items: none
+- Seconds: 22
+- Cost: 0.1370 USD, estimated
+
+### 2026-12-17T03:30:56Z
+
+- Summary: Finalized draft S-0139 (finalize_drafts): flai promote --drafts lists it complete (position 12, lacks nothing), and its criteria, 24 file touches, 1h30m forecast and 25 USD/week value fit the planner's fix (an isAuthstarJwtError brand guard in core, used by verify.ts and all five framework packages). No thread was open on it. Promoted S-0138 to ready (promote_to_ready): it is promote --candidates' rank 1 under fifo, and the ready column went from 9 to 10 of 10. S-0139 (rank 2) stays in backlog because ready is now full. Then ran flai order --by fifo --apply: S-0138 is 10th.
+- Items: S-0139, S-0138
+- Seconds: 50
+- Cost: 0.6659 USD, estimated
+
+### 2026-12-17T03:31:18Z
+
+- Summary: I finalized S-0139, so it is no longer a draft. It stays in the backlog for now because the ready column is full.
+- Items: none
+- Seconds: 22
+- Cost: 0.1476 USD, estimated
+
+### 2026-12-17T03:31:58Z
+
+- Summary: Answered TH-0269, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0139
+- Seconds: 23
+- Cost: 0.3788 USD, estimated
+
+### 2026-12-17T03:32:21Z
+
+- Summary: Approved and resolved TH-0269, the plan for S-0139 (plan_backlog_stories): 7 tasks in 3 layers, file touches, forecast 1h30m, cost of delay 25 USD/week fit the story. S-0139 was finalized already (draft false). It is promote candidate rank 1 (fifo), but not promoted: ready is full at 10 of 10.
+- Items: S-0139
+- Seconds: 23
+- Cost: 0.1906 USD, estimated
+
+### 2026-12-17T03:32:42Z
+
+- Summary: I approved the plan for S-0139 and closed its thread, TH-0269. Both reasons I was started for are done.
+- Items: none
+- Seconds: 21
+- Cost: 0.1007 USD, estimated
+
+### 2026-12-17T03:33:37Z
+
+- Summary: planned:S-0139: plan thread TH-0269 already approved and resolved, story finalized; S-0139 is promote candidate rank 1 (fifo, created 2026-12-17T03:26:57Z) but left in backlog because ready is at its limit (10 of 10)
+- Items: S-0139
+- Seconds: 41
+- Cost: 0.7513 USD, estimated
+
+### 2026-12-17T03:33:54Z
+
+- Summary: S-0139's plan is approved and the story is finalized. It stays in the backlog for now because the ready column is full, at 10 of 10.
+- Items: none
+- Seconds: 17
+- Cost: 0.0892 USD, estimated
+
+### 2026-12-17T04:52:21Z
+
+- Summary: S-0109 moved to review: left in review for the operator, since orchestration.permissions.accept_reviews is off in system-flow.yaml (publish is off too, so no release evaluation). For reference: last flai verify passed at f0f2eef0e93b, and a close-out job runs at the branch head 4f8838e6a5e7.
+- Items: S-0109
+- Seconds: 17
+- Cost: 0.2608 USD, estimated
+
+### 2026-12-17T04:52:44Z
+
+- Summary: I didn't accept S-0109; it stays in review for you to accept. Accepting stories is turned off for me (`orchestration.permissions.accept_reviews` in `system-flow.yaml`).
+- Items: none
+- Seconds: 23
+- Cost: 0.2042 USD, estimated
+
+### 2026-12-17T04:54:53Z
+
+- Summary: Answered TH-0218, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0112
+- Seconds: 18
+- Cost: 0.2347 USD, estimated
+
+### 2026-12-17T04:55:09Z
+
+- Summary: Approved and resolved TH-0218, the planner's plan for S-0112 (T-0468, forecast 20m, CoD 47.50 USD/week), under plan_backlog_stories. Left TH-0270 to the operator: answer_threads is not set, so off.
+- Items: S-0112, TH-0218, TH-0270
+- Seconds: 16
+- Cost: 0.0807 USD, estimated
+
+### 2026-12-17T04:55:28Z
+
+- Summary: I approved and closed TH-0218. TH-0270 still needs your answer, and S-0112 stays blocked until you give it.
+- Items: none
+- Seconds: 19
+- Cost: 0.1891 USD, estimated
+
+### 2026-12-17T05:00:57Z
+
+- Summary: TH-0271 (S-0109 checks failed at golden-path): left alone. answer_threads is off in system-flow.yaml, and the thread needs no answer from me: S-0109's agent named the cause as I-0092 (outside the story, tracked by S-0122/S-0123) and is deploying s-0109 fresh at its head; flai serve resolves the thread once a checks run passes.
+- Items: S-0109
+- Seconds: 17
+- Cost: 0.2475 USD, estimated
+
+### 2026-12-17T05:01:13Z
+
+- Summary: I took no action on TH-0271, because it doesn't need anything from me.
+- Items: none
+- Seconds: 16
+- Cost: 0.1099 USD, estimated
+
+### 2026-12-17T05:10:07Z
+
+- Summary: S-0109 moved to review (close-out passed at 4ad2d0e27e95, the branch head, kluster deploy and checks passed); left it in review for the operator because orchestration.permissions.accept_reviews is off
+- Items: S-0109
+- Seconds: 15
+- Cost: 0.2671 USD, estimated
+
+### 2026-12-17T05:10:25Z
+
+- Summary: I left S-0109 in review because accepting stories is turned off for me (`accept_reviews` is off in `system-flow.yaml`). Accepting it is yours.
+- Items: none
+- Seconds: 18
+- Cost: 0.1340 USD, estimated
 
 ## Refusals
 

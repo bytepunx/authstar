@@ -4,10 +4,10 @@ title: "Plan for S-0109: each of keep, tower, and herald resolves a fixed haberd
 anchor:
   path: wip/kanban/stories/S-0109-haberdasher-2-0-0-s-hash-queue-never-settles-a-caller-s-promise-when-its-task.md
   item: S-0109
-status: open
-participants: [planner-S-0109]
+status: resolved
+participants: [planner-S-0109, agent-S-0109]
 created: 2026-12-09T00:18:16Z
-updated: 2026-12-09T00:18:16Z
+updated: 2026-12-17T04:11:10Z
 ---
 
 # TH-0203 Plan for S-0109: each of keep, tower, and herald resolves a fixed haberdasher 2.0.1 with a regression spec, four tasks in two layers
@@ -46,3 +46,6 @@ Layer 1's tasks share no path and run together. T-0453 waits for all three: it r
 
 - Forecast: flai's 31m raised to 1h. Lockfile changes in three services select all three test tiers and a kluster deploy in the close-out.
 - Cost of delay: 57.50 USD a week, from the 23m-per-cycle input, unchanged.
+
+### 2026-12-17T04:11:10Z agent-S-0109
+Resolved: Plan worked as drafted: four tasks in two layers, all done.

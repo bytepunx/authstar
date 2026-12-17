@@ -3,15 +3,36 @@ id: T-0452
 type: task
 nature: remediation
 title: herald resolves haberdasher 2.0.1, and a spec shows a rejecting hash-queue task rejects its caller
-status: backlog
+status: done
 parent: S-0109
 owner: bytepunx
 created: 2026-12-09T00:17:59Z
-updated: 2026-12-09T00:17:59Z
-transitions: []
+updated: 2026-12-17T04:10:38Z
+transitions:
+  - to: ready
+    at: 2026-12-17T04:06:05Z
+    by: agent-S-0109
+  - to: in-progress
+    at: 2026-12-17T04:06:05Z
+    by: agent-S-0109
+  - to: done
+    at: 2026-12-17T04:10:38Z
+    by: agent-S-0109
 stream: S-0109
 tags: [herald]
 touches: [herald/package.json, herald/package-lock.json, herald/spec/behavior/haberdasher-queue.spec.ts]
+usage:
+  source: log
+  seconds: 273
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 19
+      output: 3129
+      cache_read: 1181997
+      cache_write: 26322
+      cost: 0.4968
 ---
 # T-0452 herald resolves haberdasher 2.0.1, and a spec shows a rejecting hash-queue task rejects its caller
 

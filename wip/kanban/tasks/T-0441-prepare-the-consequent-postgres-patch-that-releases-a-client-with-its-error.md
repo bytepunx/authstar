@@ -3,11 +3,11 @@ id: T-0441
 type: task
 nature: remediation
 title: Prepare the consequent-postgres patch that releases a client with its error after a failed query, and ask the operator to publish it
-status: in-progress
+status: done
 parent: S-0111
 owner: bytepunx
 created: 2026-12-09T00:17:05Z
-updated: 2026-12-16T08:46:54Z
+updated: 2026-12-17T08:18:08Z
 transitions:
   - to: ready
     at: 2026-12-16T08:44:58Z
@@ -15,21 +15,23 @@ transitions:
   - to: in-progress
     at: 2026-12-16T08:44:58Z
     by: agent-S-0111
+  - to: done
+    at: 2026-12-17T08:18:08Z
+    by: agent-S-0111
 stream: S-0111
 tags: [keep, tower, herald]
-touches: [bin/S-0111/consequent-postgres-release-error.patch]
 usage:
   source: log
-  seconds: 140
+  seconds: 148
   estimated: true
-  priced_by: harness
+  priced_by: estimate
   models:
     - model: claude-opus-5-5
-      input: 42
-      output: 9773
-      cache_read: 2264457
-      cache_write: 108170
-      cost: 1.5139
+      input: 46
+      output: 9856
+      cache_read: 2420798
+      cache_write: 266830
+      cost: 1.7141
 ---
 # T-0441 Prepare the consequent-postgres patch that releases a client with its error after a failed query, and ask the operator to publish it
 

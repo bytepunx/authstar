@@ -2,7 +2,7 @@
 id: D-0162
 title: "Acceptance sent back: bytepunx sent S-0093 back from review to in-progress by hand: teardown is completed"
 kind: answer
-sources: [TH-0185, S-0093, I-0086, S-0107]
+sources: [TH-0185, S-0093, I-0086, S-0107, TH-0249]
 topics: [testing, kluster, workflow, all]
 paths: [scripts/test-bounded.sh, scripts/test-bounded.test.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/issues/I-0058-flai-test-has-no-time-limit-so-a-harness-test-that-leaves-a-socket-open-holds.md, design/issues/summary.md, design/issues/I-0079-keep-crashes-on-an-unhandled-pg-error-event-and-its-first-request-after-a.md, design/issues/I-0084-after-their-signet-coordinated-restarts-in-a-fresh-namespace-portcullis-s-call.md, design/issues/I-0086-kluster-teardown-of-a-story-sent-back-from-review-answers-a-stale-checks-job.md]
 date: 2026-12-08
@@ -24,6 +24,6 @@ The operator answered at 2026-12-08T02:49:56Z:
 teardown is completed
 ```
 
-S-0093's agent then deployed fresh, its checks passed at 7ea38c4, and the operator accepted it. Teardown is an agent's command for its own story only (TH-0188), so the agent asks rather than tears down another story's namespace. I-0086's fix belongs in flai; S-0107 is its story here.
+S-0093's agent then deployed fresh, its checks passed at 7ea38c4, and the operator accepted it. Teardown is an agent's command for its own story only (TH-0188), so the agent asks rather than tears down another story's namespace. I-0086's fix belongs in flai: on 2026-12-16 it was closed as transferred to system-flow's I-0481, and S-0107 was cancelled (TH-0249, D-0107, D-0189). Until flai is fixed there, the operator still runs the teardown on the host.
 
 Source: TH-0185, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), I-0086, S-0107.

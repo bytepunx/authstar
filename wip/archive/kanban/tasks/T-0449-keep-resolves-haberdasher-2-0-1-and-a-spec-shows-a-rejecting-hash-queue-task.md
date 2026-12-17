@@ -3,15 +3,36 @@ id: T-0449
 type: task
 nature: remediation
 title: keep resolves haberdasher 2.0.1, and a spec shows a rejecting hash-queue task rejects its caller
-status: backlog
+status: done
 parent: S-0109
 owner: bytepunx
 created: 2026-12-09T00:17:48Z
-updated: 2026-12-09T00:17:48Z
-transitions: []
+updated: 2026-12-17T04:10:28Z
+transitions:
+  - to: ready
+    at: 2026-12-17T04:06:04Z
+    by: agent-S-0109
+  - to: in-progress
+    at: 2026-12-17T04:06:04Z
+    by: agent-S-0109
+  - to: done
+    at: 2026-12-17T04:10:28Z
+    by: agent-S-0109
 stream: S-0109
 tags: [keep]
 touches: [keep/package.json, keep/package-lock.json, keep/spec/behavior/haberdasher-queue.spec.ts, keep/src/lib/bounded-handle.ts]
+usage:
+  source: log
+  seconds: 264
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 39
+      output: 6511
+      cache_read: 2459330
+      cache_write: 54768
+      cost: 1.0337
 ---
 # T-0449 keep resolves haberdasher 2.0.1, and a spec shows a rejecting hash-queue task rejects its caller
 

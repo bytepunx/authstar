@@ -3,10 +3,10 @@ id: S-0109
 type: story
 nature: remediation
 title: haberdasher 2.0.0's hash queue never settles a caller's promise when its task rejects, so a failed consequent command hangs its caller with nothing logged
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-08T05:38:50Z
-updated: 2026-12-16T07:52:03Z
+updated: 2026-12-17T08:24:51Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:20Z
@@ -14,12 +14,25 @@ transitions:
   - to: in-progress
     at: 2026-12-16T07:50:46Z
     by: agent-S-0109
+  - to: review
+    at: 2026-12-17T04:51:28Z
+    by: agent-S-0109
+  - to: in-progress
+    at: 2026-12-17T04:57:37Z
+    by: flai
+  - to: review
+    at: 2026-12-17T05:09:17Z
+    by: agent-S-0109
+  - to: done
+    at: 2026-12-17T08:24:51Z
+    by: bytepunx
 blocked:
   - from: 2026-12-16T07:52:03Z
+    until: 2026-12-17T04:05:39Z
     reason: awaiting the operator on TH-0264
 tags: [keep, tower, herald]
 topics: [node, dependencies]
-touches: [keep/package.json, keep/package-lock.json, keep/spec/behavior/haberdasher-queue.spec.ts, keep/src/lib/bounded-handle.ts, tower/package.json, tower/package-lock.json, tower/spec/behavior/haberdasher-queue.spec.ts, herald/package.json, herald/package-lock.json, herald/spec/behavior/haberdasher-queue.spec.ts, design/tech/tech-stack.md, design/issues/I-0059-haberdasher-2-0-0-s-hash-queue-never-settles-a-caller-s-promise-when-its-task.md]
+touches: [keep/package.json, keep/package-lock.json, keep/spec/behavior/haberdasher-queue.spec.ts, keep/src/lib/bounded-handle.ts, tower/package.json, tower/package-lock.json, tower/spec/behavior/haberdasher-queue.spec.ts, herald/package.json, herald/package-lock.json, herald/spec/behavior/haberdasher-queue.spec.ts, design/tech/tech-stack.md, design/issues/I-0059-haberdasher-2-0-0-s-hash-queue-never-settles-a-caller-s-promise-when-its-task.md, design/issues/summary.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0104-the-move-to-review-rebases-a-story-s-branch-over-a-wip-only-main-commit-so-a.md, design/issues/I-0112-flai-check-finds-manifest-roles-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -27,18 +40,29 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 80
+  seconds: 3861
   priced_by: harness
+  empty_wakes: 1
   turns:
     - day: 2026-12-16
       work: 13
+    - day: 2026-12-17
+      ceremony: 2
+      empty_wakes: 1
+      work: 49
+  subagents:
+    - type: fork
+      runs: 3
+      calls: 35
+      cost: 1.824
+      last: 2026-12-17T04:06:29Z
   models:
     - model: claude-opus-5-5
-      input: 32
-      output: 5862
-      cache_read: 1076125
-      cache_write: 85272
-      cost: 1.0148
+      input: 236
+      output: 39388
+      cache_read: 14877640
+      cache_write: 331317
+      cost: 6.2532
   strategic:
     - kind: planner
       seconds: 14
@@ -51,15 +75,15 @@ usage:
           cache_write: 16358
           cost: 0.5399
     - kind: orchestrator
-      seconds: 42
+      seconds: 91
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 18
-          output: 121
-          cache_read: 597846
-          cache_write: 100655
-          cost: 0.7473
+          input: 42
+          output: 320
+          cache_read: 1136068
+          cache_write: 284853
+          cost: 1.5227
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 23m
@@ -85,8 +109,8 @@ finalized:
 This story remediates [I-0059](../../../design/issues/I-0059-haberdasher-2-0-0-s-hash-queue-never-settles-a-caller-s-promise-when-its-task.md), "haberdasher 2.0.0's hash queue never settles a caller's promise when its task rejects, so a failed consequent command hangs its caller with nothing logged". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0059 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0059 is closed with `flai issue close I-0059 --reason` saying what fixed it
+- [x] The cause I-0059 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0059 is closed with `flai issue close I-0059 --reason` saying what fixed it
 
 ## Tasks
 - T-0449 keep resolves haberdasher 2.0.1, and a spec shows a rejecting hash-queue task rejects its caller
@@ -119,3 +143,4 @@ Figures:
 
 - Forecast: `flai forecast` gave 31m (129 s per unit of size over 23 remediation stories, size 14). Raised to 1h, because lockfile changes in three services select each one's test tiers and the close-out's kluster deploy, which took 6–7 min a round for recent three-service stories, and a close-out may run twice. Delivery moved by the same 29m.
 - Cost of delay: `flai cod` gave 57.50 USD a week from the 23m per cycle input at 150 USD an hour. It stands: keep's webhook path already bounds each consequent call (`keep/src/lib/bounded-handle.ts`), so the hang costs a 500 and a Stripe redelivery there, but tower's and herald's commands have no bound.
+- 2026-12-17T04:57:37Z: moved to in-progress: flai serve's checks of S-0109 against its kluster namespace ended failed, at the check golden-path, at commit 4f8838e6a5e7

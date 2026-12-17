@@ -2,7 +2,7 @@
 id: D-0107
 title: "A defect in flai or signet is fixed in that project, not here: its issue here is closed as transferred, naming the other project's issue and draft story, and its remediation story here is cancelled"
 kind: decision
-sources: [I-0036, I-0044, I-0047, I-0045, I-0020, I-0022, I-0034, I-0037, I-0039, I-0074, I-0072, S-0035, S-0044, S-0045, S-0041, S-0047, S-0050, S-0051, S-0036, S-0040, S-0089, S-0079, TH-0150, TH-0168, TH-0173, S-0099]
+sources: [I-0036, I-0044, I-0047, I-0045, I-0020, I-0022, I-0034, I-0037, I-0039, I-0074, I-0072, S-0035, S-0044, S-0045, S-0041, S-0047, S-0050, S-0051, S-0036, S-0040, S-0089, S-0079, TH-0150, TH-0168, TH-0173, S-0099, I-0086, S-0107, TH-0249]
 topics: [workflow, issues, tooling, signet, kluster, all]
 paths: [design/issues]
 date: 2026-11-29
@@ -25,8 +25,11 @@ On 2026-11-29 the operator, alex, cancelled every remediation story in this proj
 | I-0039 | signet I-0018, S-0036 there | S-0040, cancelled |
 | I-0074 | system-flow I-0446, no story there | S-0089, accepted with a local warning |
 | I-0072 | system-flow I-0447, no story there | S-0079, accepted with a local early stop |
+| I-0086 | system-flow I-0481, no story there | S-0107, cancelled |
 
 So a story that finds a defect in flai or signet does not plan a fix of it in this repository. flai and signet are other repositories, and the fix is made there. A workaround inside authstar stays this project's own, as S-0038's 2s bound on the restart-lock release did for I-0039 (D-0062).
+
+On TH-0249 (2026-12-16) S-0107's agent found I-0086's fault still in the flai the host runs, 1.122.8, so its criterion 1 could not be met here. The operator, bytepunx, answered: "1 but then cancel this story while closing its issue" (D-0189). I-0086 was closed as transferred to system-flow's I-0481 (system-flow commit bb0d18b3e), carrying its instance, and S-0107 was cancelled.
 
 ## When the story here ships a mitigation, it is not cancelled
 

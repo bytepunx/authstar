@@ -3,12 +3,18 @@ id: T-0445
 type: task
 nature: remediation
 title: Reproduce I-0089 in keep's boot-warm-pg-loss spec with no wait between attempts, and drop its SELECT 1 workaround
-status: backlog
+status: in-progress
 parent: S-0111
 owner: bytepunx
 created: 2026-12-09T00:17:18Z
-updated: 2026-12-09T00:17:18Z
-transitions: []
+updated: 2026-12-17T08:21:41Z
+transitions:
+  - to: ready
+    at: 2026-12-17T08:21:41Z
+    by: agent-S-0111
+  - to: in-progress
+    at: 2026-12-17T08:21:41Z
+    by: agent-S-0111
 stream: S-0111
 tags: [keep]
 touches: [keep/spec/integration/boot-warm-pg-loss.integration.spec.ts, keep/TESTING.md]
