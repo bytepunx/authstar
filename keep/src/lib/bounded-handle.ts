@@ -2,10 +2,12 @@ import type { ConsequentApi } from './consequent-types.js'
 
 // I-0056: keep's first `checkout.session.completed` after a restart never
 // answered, and logged nothing, so portcullis gave up with a 502. The leading
-// hypothesis is I-0059: haberdasher's hash queue, which runs consequent's
-// commands, drops a task's rejection without settling its caller, so
-// `consequent.handle()` can stay pending for good. Each call on the webhook
-// path waits at most a bound, then rejects with `ConsequentCallTimeoutError`:
+// hypothesis was I-0059: haberdasher 2.0.0's hash queue, which runs
+// consequent's commands, dropped a task's rejection without settling its
+// caller, so `consequent.handle()` could stay pending for good. haberdasher
+// 2.0.1 fixes I-0059: a rejecting task now rejects its caller. The bound stays
+// as a defence against any other call that never settles. Each call on the
+// webhook path waits at most a bound, then rejects with `ConsequentCallTimeoutError`:
 // the webhook answers 500, fastify logs the error once, and Stripe
 // redelivers. The call itself is abandoned, not cancelled.
 
