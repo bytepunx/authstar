@@ -197,12 +197,18 @@ resolved.
   as a defence against any other call that never settles.
   **No separate ORM or query builder** — `consequent-postgres` owns all Postgres access for
   every event-sourced actor in this design; nothing here needs raw SQL.
-  tower asks for `consequent-postgres` `^2.1.0` and opens one `pg` pool, built by `createPgPool`
+  tower asks for `consequent-postgres` `^2.1.1` and opens one `pg` pool, built by `createPgPool`
   (`tower/src/lib/pg-pool.ts`). The contact store uses it, and `initialize({ pool })` hands it to
   consequent-postgres. The pool and each of its clients have an `'error'` listener that logs a
   dropped connection at `warn`. Before this, tower had no listener and exited on an unhandled
   `'error'` event when the shared Postgres dropped a connection (I-0046). 2.0.x built its own
   pool, which tower could not reach.
+  herald, keep, and tower all ask for 2.1.1. 2.1.0 put a client back in the pool with no error
+  after its query failed, so the pool could hand out a connection Postgres had already dropped
+  (I-0089). 2.1.1 releases that client with its error, from `onClient` and from a failed
+  event-stream read, and pg-pool destroys it. The case in
+  `keep/spec/integration/boot-warm-pg-loss.integration.spec.ts` that ends its own backend fails on
+  2.1.0 and passes on 2.1.1.
   The pool also sets `keepAlive`, a 2 s connect timeout, and a 4 s query timeout, both under
   portcullis's 15 s identity-resolution budget (`RESOLVE_TIMEOUT`,
   `portcullis/crates/authstar-middleware/src/identities.rs`), so a query on a dead connection
@@ -224,12 +230,12 @@ resolved.
   connection. A per-query timeout in consequent-postgres needs an upstream release. A
   server-side `statement_timeout` goes unanswered on a dead connection. A bound set on
   `Cursor.prototype` mutates the module for the whole process.
-  herald asks for `consequent-postgres` `^2.1.0` and `pg` too, and opens one pool built by its
+  herald asks for `consequent-postgres` `^2.1.1` and `pg` too, and opens one pool built by its
   own `createPgPool` (`herald/src/lib/pg-pool.ts`), a copy of tower's with the same listeners
   and bounds; `server.ts` and the retention purge hand it to consequent-postgres. Herald has no
   portcullis resolve path, so the bounds are kept equal to tower's: they fail a dead connection
   in seconds, well inside golden-path step 5's 120 s restart wait.
-  keep asks for `consequent-postgres` `^2.1.0` and `pg` too (I-0079), and opens one pool built by
+  keep asks for `consequent-postgres` `^2.1.1` and `pg` too (I-0079), and opens one pool built by
   its own `createPgPool` (`keep/src/lib/pg-pool.ts`), a copy of tower's with the same listeners
   and bounds; `server.ts` and the two one-shot jobs, `sync-pricing.ts` and
   `report-tenant-scope.ts`, hand it to consequent-postgres and end it once. Before its port opens,
