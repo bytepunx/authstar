@@ -6,7 +6,7 @@ title: "keep's boot-warm-pg-loss integration spec fails under host load: boot ta
 status: ready
 owner: bytepunx
 created: 2026-12-16T01:50:51Z
-updated: 2026-12-17T12:54:37Z
+updated: 2026-12-17T13:05:48Z
 transitions:
   - to: ready
     at: 2026-12-16T03:25:26Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-16T03:23:32Z
 forecast:
   duration: 40m
-  delivery: 2026-12-17T14:35:00Z
-  basis: "Its own forecast of 40m; 2nd in the pull order with an in-progress limit of 2, behind S-0112 and S-0121."
+  delivery: 2026-12-17T14:46:00Z
+  basis: "Its own forecast of 40m; 1st in the pull order with an in-progress limit of 2, behind S-0112."
   by: flai
-  at: 2026-12-17T12:54:37Z
+  at: 2026-12-17T13:05:48Z
 finalized:
   by: orchestrator
   at: 2026-12-16T03:24:49Z
