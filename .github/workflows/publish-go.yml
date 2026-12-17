@@ -1,0 +1,62 @@
+name: Publish the Go module github.com/bytepunx/authstar/clients/go
+
+# A Go module is published by its tag: the Go toolchain finds a module in the
+# repository's clients/go directory at the tag clients/go/vX.Y.Z, which
+# release-please makes (clients/release-please-config.json). No registry account
+# or secret is needed. This workflow tests the tagged module, then asks the Go
+# module proxy for it, so proxy.golang.org fetches and lists it at once instead of
+# on its first user's request, and pkg.go.dev picks it up from there.
+on:
+  push:
+    tags:
+      - "clients/go/v*"
+  # Lets a maintainer ask the proxy again for an existing tag without deleting and
+  # re-pushing the tag -- dispatch with --ref <tag>.
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Test and list on the Go module proxy
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clients/go
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: clients/go/go.mod
+          cache-dependency-path: clients/go/go.sum
+
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "::error::not formatted, run gofmt -w: $unformatted"
+            exit 1
+          fi
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go test
+        run: go test -race ./...
+
+      - name: Ask the Go module proxy for the tag
+        env:
+          TAG: ${{ github.ref_name }}
+        # The module version is the tag without its directory prefix:
+        # clients/go/v0.1.0 is version v0.1.0 of the module.
+        run: |
+          case "$TAG" in
+            clients/go/v*) ;;
+            *) echo "::error::$TAG is not a clients/go/vX.Y.Z tag"; exit 1 ;;
+          esac
+          version="${TAG#clients/go/}"
+          cd "$RUNNER_TEMP"
+          GOPROXY=https://proxy.golang.org go list -m "github.com/bytepunx/authstar/clients/go@${version}"

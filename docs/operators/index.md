@@ -144,6 +144,10 @@ crates.io offers a trusted publisher only on a crate that exists already, and th
    - Environment: none
 5. Delete the repository secret `CARGO_REGISTRY_TOKEN` and revoke the token on crates.io. Every later release publishes through the trusted publisher.
 
+## Publishing the Go module
+
+The Go module `github.com/bytepunx/authstar/clients/go` needs no registry account, no secret, and no setup. A Go module is published by its tag in this repository: release-please tags each release `clients/go/vX.Y.Z`, the form the Go toolchain needs for a module in the `clients/go` directory, and the first release is `clients/go/v0.1.0`. The tag starts `publish-go.yml`, which tests the module at the tag and asks the Go module proxy, `proxy.golang.org`, for that version, so the proxy lists it at once rather than on its first user's request; pkg.go.dev reads it from the proxy. A run that failed can be run again for its tag: `gh workflow run publish-go.yml --ref clients/go/v0.1.0`.
+
 ## The dashboard
 
 `flai dashboard` runs the system-flow dashboard for this project, and `flai serve` on the host connects it to the project. A release of flai with the published dashboard image runs as it is: flai checks that the image is on a signed digest list, and flai and the dashboard check each other's release stamp when they connect.

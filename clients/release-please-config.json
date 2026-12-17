@@ -29,6 +29,11 @@
     "rust": {
       "release-type": "rust",
       "component": "rust"
+    },
+    "go": {
+      "release-type": "go",
+      "component": "clients/go",
+      "tag-separator": "/"
     }
   }
 }
