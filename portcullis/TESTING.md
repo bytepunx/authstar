@@ -266,8 +266,9 @@ line reads `portcullis listening on`, which the golden path's `relisten_logged`
 | Line | Fields beyond namespace and service | Logged when |
 |------|-------------------------------------|-------------|
 | `signet bundle watch opening` | `attempt`, `reopen` | Before each open of `WatchServiceBundle`, the first (`attempt=1`) and every reopen |
-| `signet bundle watch opened` | `attempt`, `reopen` | When the open answers. signet sends a stream's headers only with its first message, so this can come only with the first change |
-| `signet bundle watch ignored event` | `event_type` | An event that is not `EVENT_TYPE_CHANGED` (1), which the watch skips |
+| `signet bundle watch opened` | `attempt`, `reopen` | When the open answers. signet sends a stream's headers only with its first message; a signet that sends `EVENT_TYPE_CURRENT` on open answers at once, an older one only with the first change |
+| `signet bundle watch ignored event` | `event_type`, and `revision` for `EVENT_TYPE_CURRENT` (2) | An event that is not a change, which the watch skips: an opening event at the revision last seen, or another type |
+| `signet bundle changed while the watch was closed` | `last_revision`, `revision` | An opening event whose revision differs from the last one seen, from the fetch or an earlier stream: a change made while no stream was open. It is a change, and `change noticed` follows |
 | `signet bundle change noticed` | | The first change |
 | `waiting for signet restart lock` | | The debounce ended |
 | `signet restart lock acquired` | | `acquire_lock` returned |
@@ -293,7 +294,44 @@ What each failure looks like in the log after a push:
 The golden path's `restart_lock_logged` and `relisten_logged` match `restart lock acquired`, which
 both the `client.rs` line and the `main.rs` line contain. Unit tests in `client.rs` pin the open and
 ignored-event lines: `a_reopened_stream_logs_its_open_with_the_namespace_and_service` and
-`an_ignored_event_logs_its_type`.
+`an_ignored_event_logs_its_type`; `a_change_made_while_the_watch_was_closed_logs_both_revisions`
+and `an_opening_event_that_is_not_a_change_logs_its_revision` pin the revision lines.
+`main.rs`'s `fetched bundle from signet` line carries the `revision` the watch starts from.
+
+### A change made while the watch was closed was never acted on (S-0118)
+
+BroadKeep pushed a `portcullis.yaml` into a portcullis that had run for 74 minutes, and portcullis
+answered the new host's unknown-host 404 until its deployment was restarted (S-0118). The golden
+path's step 6c, the same push into a portcullis a few minutes old, passed before any fix: the push
+alone does not trigger the fault.
+
+The cause S-0118 found is in portcullis's own watch composition (D-0156), which signet's fix for
+the same gap never reached:
+
+- signet's server ends every workload connection at the client SVID's expiry (signet ADR-0004,
+  server v0.12.1 and later), so portcullis's watch stream ends and is reopened about once an SVID
+  lifetime, an hour by SPIRE's default. Until it reopens, after a backoff of 1 s doubling to 30 s,
+  no stream is open.
+- `WatchServiceBundle` sends only changes made while a stream is open. A change made while none
+  was, or between portcullis's fetch and its watch's first open, was never reported (signet
+  I-0048, I-0052), so portcullis served its old config until its next restart.
+- signet fixed this for its own clients in S-0074 (signet ADR-0006, ADR-0011): each stream opens
+  with `EVENT_TYPE_CURRENT` and the bundle's revision, `GetServiceBundle` returns the revision too,
+  and a client acts when a reopened stream's revision differs from the last one it saw. Portcullis
+  composes its watch itself and skipped that event as "not a change".
+
+The fix: portcullis takes the revision from its fetch (signet-client 0.7.6, which carries it) and
+starts its watch from it (`SignetSource::wait_for_restart_from`). The watch keeps the last
+non-empty revision across reopens, and an opening event at another revision is a change. An empty
+revision on either side, from a signet that predates it, is not. signet-client 0.7.6 also ends a
+workload connection one second before either end's certificate expires (signet ADR-0009).
+
+Evidence, in `client.rs`'s unit tests, each of which failed before the fix:
+`a_change_made_while_the_watch_was_reconnecting_is_a_change`,
+`a_change_between_the_fetch_and_the_first_open_is_a_change`,
+`a_change_is_a_change_and_its_revision_is_the_last_seen`, and
+`a_change_made_while_the_watch_was_closed_logs_both_revisions`.
+`an_opening_event_at_the_same_or_an_unknown_revision_is_not_a_change` pins what is not a change.
 
 ## Real signet integration
 

@@ -98,9 +98,13 @@ async fn main() {
 
     tracing::info!(
         config_version = fetched.config_version,
+        revision = fetched.revision.as_str(),
         tenants = fetched.config.tenants.len(),
         "fetched bundle from signet"
     );
+    // The watch starts from the revision fetched, so a change made before it first opens is
+    // acted on too (signet I-0052). Taken here: `build_state` consumes the config below.
+    let fetched_revision = fetched.revision.clone();
 
     let validation_errors = validate_bundle(&fetched.config);
     if !validation_errors.is_empty() {
@@ -259,7 +263,12 @@ async fn main() {
         server_cancel.cancelled().await;
     });
 
-    let restart_wait = source.wait_for_restart(RESTART_LOCK_TTL, RESTART_DEBOUNCE, cancel.clone());
+    let restart_wait = source.wait_for_restart_from(
+        fetched_revision,
+        RESTART_LOCK_TTL,
+        RESTART_DEBOUNCE,
+        cancel.clone(),
+    );
 
     let mut exit_code = 0;
     tokio::select! {
