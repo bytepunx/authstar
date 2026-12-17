@@ -3,10 +3,10 @@ id: S-0107
 type: story
 nature: remediation
 title: kluster_teardown of a story sent back from review answers a stale checks job and never runs, so its agent cannot get a fresh namespace
-status: in-progress
+status: cancelled
 owner: bytepunx
 created: 2026-12-08T05:30:04Z
-updated: 2026-12-16T03:44:28Z
+updated: 2026-12-16T08:44:23Z
 transitions:
   - to: ready
     at: 2026-12-16T02:39:07Z
@@ -14,12 +14,15 @@ transitions:
   - to: in-progress
     at: 2026-12-16T03:41:24Z
     by: agent-S-0107
+  - to: cancelled
+    at: 2026-12-16T08:44:23Z
+    by: agent-S-0107
 blocked:
   - from: 2026-12-16T03:44:28Z
+    until: 2026-12-16T08:43:14Z
     reason: awaiting the operator on TH-0249
 tags: [integration]
 topics: [kluster, workflow]
-touches: [design/issues/I-0086-kluster-teardown-of-a-story-sent-back-from-review-answers-a-stale-checks-job.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -27,18 +30,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 185
+  seconds: 255
   priced_by: harness
   turns:
     - day: 2026-12-16
-      work: 27
+      ceremony: 2
+      work: 37
   models:
     - model: claude-opus-5-5
-      input: 60
-      output: 14471
-      cache_read: 3466931
-      cache_write: 155563
-      cost: 2.2276
+      input: 88
+      output: 19466
+      cache_read: 5824376
+      cache_write: 348184
+      cost: 4.34
   strategic:
     - kind: planner
       seconds: 319
@@ -154,3 +158,4 @@ Whether it can still occur at `e45220b10`: yes. Three places in `flai/internal/s
 system-flow has no issue for this: its `design/issues` holds none on a teardown answered with another kind's job.
 
 Fix to propose upstream: answer a teardown with a job of the story only when that job is a teardown or runs; let a teardown take the place of the story's waiting checks or deploy job that no agent asked for. Also drop a look's checks job for a story whose deploy with a checks tail runs, and drop a story's look jobs when it leaves the state that queued them.
+- 2026-12-16T08:44:23Z: moved to cancelled: Operator on TH-0249: the fault is flai's, recorded in system-flow as I-0481; I-0086 closed on main naming it; S-0107 cancelled while closing its issue.

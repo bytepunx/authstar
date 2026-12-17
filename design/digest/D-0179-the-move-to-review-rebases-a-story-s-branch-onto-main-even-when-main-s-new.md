@@ -2,14 +2,14 @@
 id: D-0179
 title: "The move to review rebases a story's branch onto main even when main's new commit changes only wip/, so a namespace checked at the old head is redeployed in place and fails on I-0092: sync before a fresh deploy, and move to review only while the branch holds main"
 kind: cause
-sources: [I-0104, S-0116, TH-0233, TH-0231, S-0123, S-0100, S-0117, TH-0243, S-0102, TH-0246, S-0105, TH-0253]
+sources: [I-0104, S-0116, TH-0233, TH-0231, S-0123, S-0100, S-0117, TH-0243, S-0102, TH-0246, S-0105, TH-0253, S-0127]
 topics: [kluster, workflow, review, integration, testing, all]
 paths: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib-admin-grants.sh, design/issues/I-0104-the-move-to-review-rebases-a-story-s-branch-over-a-wip-only-main-commit-so-a.md]
 date: 2026-12-16
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0123, TH-0244]
+cited: [S-0123, S-0127, TH-0244]
 ---
 
 # D-0179 The move to review rebases a story's branch onto main even when main's new commit changes only wip/, so a namespace checked at the old head is redeployed in place and fails on I-0092: sync before a fresh deploy, and move to review only while the branch holds main
@@ -34,4 +34,6 @@ The workaround does not cover main moving while the story is already in review. 
 
 S-0105 met it on TH-0253 on 2026-12-16. `s-0105` had passed the golden path 35/0 on a fresh deploy at `c9751b7`. The move to review rebased the branch over a wip-only main commit to `5b46023`, the review redeployed in place, and the second run failed on I-0092. Its agent on TH-0253: "S-0105's code is unchanged between the two heads." It bumped I-0104 and I-0092 before tearing `s-0105` down and deploying fresh, "so no commit follows the passing checks"; those checks passed at `35d05e7`.
 
-Source: I-0104, TH-0233, TH-0231, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0123, S-0100 (`wip/archive/agents/S-0100.md` § Decisions), S-0102 (`wip/archive/agents/S-0102.md` § Decisions), TH-0246, TH-0243, S-0117 (`wip/archive/agents/S-0117.md` § Decisions), S-0105 (`wip/archive/agents/S-0105.md` § Decisions), TH-0253.
+S-0127 kept the workaround through its move to review on 2026-12-16. Its fresh deploy's checks passed at `5f3f5d77` (TH-0265, D-0159). It then synced onto main, to `1eea18a5`, and tore `s-0127` down once more before moving to review. Its narrative's Decisions: "A redeploy in place would be the namespace's second golden-path run and would fail on I-0092 (D-0159, D-0179); from an empty namespace, the review's deploy is a first run." So when a sync moves the head after the checks pass, leave the namespace empty: review's deploy is then a first golden-path run.
+
+Source: I-0104, TH-0233, TH-0231, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0123, S-0100 (`wip/archive/agents/S-0100.md` § Decisions), S-0102 (`wip/archive/agents/S-0102.md` § Decisions), TH-0246, TH-0243, S-0117 (`wip/archive/agents/S-0117.md` § Decisions), S-0105 (`wip/archive/agents/S-0105.md` § Decisions), TH-0253, S-0127 (`wip/archive/agents/S-0127.md` § Decisions).

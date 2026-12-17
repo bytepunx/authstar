@@ -2,14 +2,14 @@
 id: D-0159
 title: "When a namespace's golden path fails billing, plan mapping, and analytics:read with 'admin grants: made 0 grant(s)' on a run after one that reached step 6b, the cause is I-0083, outside the story: tear the namespace down and deploy fresh, not rerun in place"
 kind: cause
-sources: [TH-0182, S-0092, TH-0184, S-0097, TH-0185, S-0093, S-0096, TH-0196, S-0094, I-0092, S-0116, TH-0231, TH-0233, S-0122, S-0100, TH-0207, TH-0234, TH-0243, S-0117, S-0102, TH-0246, S-0105, TH-0253]
+sources: [TH-0182, S-0092, TH-0184, S-0097, TH-0185, S-0093, S-0096, TH-0196, S-0094, I-0092, S-0116, TH-0231, TH-0233, S-0122, S-0100, TH-0207, TH-0234, TH-0243, S-0117, S-0102, TH-0246, S-0105, TH-0253, S-0127, TH-0265]
 topics: [kluster, integration, portcullis, tower, testing, all]
 paths: [integration/scripts/scenario-golden-path.sh, integration/scripts/lib-admin-grants.sh, design/issues/I-0092-after-the-golden-path-s-step-6b-rotates-acme-s-identity-hash-key-the-next-run-s.md]
 date: 2026-12-08
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0094, S-0096, S-0099, S-0100, S-0101, S-0105, T-0429, TH-0188, TH-0191, TH-0196, TH-0208, TH-0209, TH-0211, TH-0253]
+cited: [S-0094, S-0096, S-0099, S-0100, S-0101, S-0105, S-0127, T-0429, TH-0188, TH-0191, TH-0196, TH-0208, TH-0209, TH-0211, TH-0253, TH-0265]
 ---
 
 # D-0159 When a namespace's golden path fails billing, plan mapping, and analytics:read with 'admin grants: made 0 grant(s)' on a run after one that reached step 6b, the cause is I-0083, outside the story: tear the namespace down and deploy fresh, not rerun in place
@@ -44,4 +44,6 @@ S-0102 met it on TH-0246, on `s-0102`'s second run. Its first, at `b5fb712`, pas
 
 S-0105 met it on `s-0105`, through a redeploy in place after a rebase (D-0179, TH-0253). Its narrative's Decisions add what makes a redeploy in place a golden-path run: "the bb918b3 redeploy in place was the namespace's second golden-path run, since a deploy job runs the checks itself, so it failed on I-0092 outside S-0105." flai serve's notice on TH-0253 says the same: a deploy asked with `kluster_deploy` "runs the checks once the deploy passes while the checks host action is on." So, with that host action on, never redeploy in place a namespace that has run the golden path; tear it down first. S-0093 above saw no checks start after its deploys; ask for them with `kluster_checks` when none do. S-0105's agent too "bumped I-0092 before tearing down and deploying fresh, so no commit follows the passing checks."
 
-Source: TH-0182, S-0092, TH-0184, S-0097 (`wip/archive/agents/S-0097.md` § Decisions), I-0083 (on story/S-0092, filed again as I-0092), TH-0185, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0096 (`wip/archive/agents/S-0096.md` § Decisions), TH-0196, S-0094 (`wip/archive/agents/S-0094.md` § Decisions), TH-0231, TH-0233, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0122, S-0100 (`wip/archive/agents/S-0100.md` § Decisions), TH-0207, TH-0234, TH-0243, S-0117 (`wip/archive/agents/S-0117.md` § Decisions), TH-0246, S-0102 (`wip/archive/agents/S-0102.md` § Decisions), S-0105 (`wip/archive/agents/S-0105.md` § Decisions), TH-0253.
+S-0127 met it on TH-0265, on `s-0127`'s review checks at `918c7baa`: "admin grants: made 0 grant(s)", then web's billing settings 403, the plan 401, and chronicle's auth-funnel 403 for a missing `analytics:read`. S-0127 changed only client libraries, `scripts/run-in-image.sh`, docs, and CI, none of which the namespace runs. Its agent cited this entry on TH-0265: "I bumped I-0092 on the branch at 5f3f5d77, before the deploy, so the head stays put once the checks pass. Then I asked for a teardown of s-0127 and will deploy it fresh at that head." The fresh deploy's checks passed at `5f3f5d77`.
+
+Source: TH-0182, S-0092, TH-0184, S-0097 (`wip/archive/agents/S-0097.md` § Decisions), I-0083 (on story/S-0092, filed again as I-0092), TH-0185, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0096 (`wip/archive/agents/S-0096.md` § Decisions), TH-0196, S-0094 (`wip/archive/agents/S-0094.md` § Decisions), TH-0231, TH-0233, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), S-0122, S-0100 (`wip/archive/agents/S-0100.md` § Decisions), TH-0207, TH-0234, TH-0243, S-0117 (`wip/archive/agents/S-0117.md` § Decisions), TH-0246, S-0102 (`wip/archive/agents/S-0102.md` § Decisions), S-0105 (`wip/archive/agents/S-0105.md` § Decisions), TH-0253, S-0127 (`wip/archive/agents/S-0127.md` § Decisions), TH-0265.

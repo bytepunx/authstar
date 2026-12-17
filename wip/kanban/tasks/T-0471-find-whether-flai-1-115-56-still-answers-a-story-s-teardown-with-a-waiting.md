@@ -27,11 +27,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 39
-      output: 9301
-      cache_read: 2228347
-      cache_write: 99987
-      cost: 1.4317
+      input: 33
+      output: 7343
+      cache_read: 2197002
+      cache_write: 131338
+      cost: 1.6371
 ---
 # T-0471 Find whether flai 1.115.56 still answers a story's teardown with a waiting checks job that never runs
 

@@ -3,16 +3,37 @@ id: T-0525
 type: task
 nature: feature
 title: The four new npm packages are release-please components and sub-projects with Trusted Publishing workflows, and the operator's npm step is documented
-status: backlog
+status: done
 parent: S-0130
 owner: bytepunx
 created: 2026-12-16T05:58:48Z
-updated: 2026-12-16T05:58:48Z
-transitions: []
+updated: 2026-12-16T09:26:45Z
+transitions:
+  - to: ready
+    at: 2026-12-16T09:24:26Z
+    by: agent-S-0130
+  - to: in-progress
+    at: 2026-12-16T09:24:26Z
+    by: agent-S-0130
+  - to: done
+    at: 2026-12-16T09:26:45Z
+    by: agent-S-0130
 stream: S-0130
 tags: [clients, typescript, release, ci]
 touches: [clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-express.yml", ".github/workflows/publish-hono.yml", ".github/workflows/publish-koa.yml", ".github/workflows/publish-nestjs.yml", docs/operators/index.md, system-flow.yaml]
 after: [T-0524]
+usage:
+  source: log
+  seconds: 139
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 22
+      output: 7417
+      cache_read: 1633037
+      cache_write: 26559
+      cost: 0.6558
 ---
 # T-0525 The four new npm packages are release-please components and sub-projects with Trusted Publishing workflows, and the operator's npm step is documented
 

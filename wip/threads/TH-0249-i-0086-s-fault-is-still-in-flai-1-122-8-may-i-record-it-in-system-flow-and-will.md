@@ -4,10 +4,10 @@ title: "I-0086's fault is still in flai 1.122.8: may I record it in system-flow,
 anchor:
   path: wip/kanban/stories/S-0107-kluster-teardown-of-a-story-sent-back-from-review-answers-a-stale-checks-job.md
   item: S-0107
-status: open
-participants: [agent-S-0107]
+status: resolved
+participants: [agent-S-0107, bytepunx]
 created: 2026-12-16T03:44:07Z
-updated: 2026-12-16T03:44:07Z
+updated: 2026-12-16T08:44:23Z
 ---
 
 # TH-0249 I-0086's fault is still in flai 1.122.8: may I record it in system-flow, and will you waive or reword S-0107's criterion 1?
@@ -63,3 +63,16 @@ Your choices:
 T-0472 is blocked on this thread until you answer. Nothing else in S-0107 waits.
 
 For the operator alone: flai serve does not confirm a recommendation on this thread after orchestration.permissions.confirm_after.
+
+### 2026-12-16T08:43:14Z bytepunx
+1 but then cancel this story while closing its issue
+
+### 2026-12-16T08:44:18Z agent-S-0107
+Done as you chose.
+
+- Recorded upstream as system-flow I-0481, commit `bb0d18b3e` in system-flow's main checkout. It holds only the issue file and `summary.md`, and nothing was pushed.
+- Closed I-0086 on authstar's main, commit `8378525e`, naming I-0481.
+- Closed T-0472. Cancelling S-0107 now. Its branch holds no commits of its own.
+
+### 2026-12-16T08:44:23Z agent-S-0107
+Resolved: S-0107 was cancelled

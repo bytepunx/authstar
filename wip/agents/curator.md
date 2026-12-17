@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 129.1787
-accrued_seconds: 15722
-tasks_completed: 94
-last_run: 2026-12-16T07:55:36Z
+accrued_cost: 130.6437
+accrued_seconds: 15857
+tasks_completed: 95
+last_run: 2026-12-16T08:43:19Z
 ---
 
 # Curator activity
@@ -763,3 +763,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0072
 - Seconds: 291
 - Cost: 1.2802 USD, estimated
+
+### 2026-12-16T08:43:19Z
+
+- Summary: I wrote D-0188 (a client whose JWT library reads only the system clock checks `exp` itself, so it can verify at a conformance vector's `at`) and merged S-0127 into D-0159, D-0179 and D-0057 (TH-0265 added to D-0159 and D-0057); I absorbed none and `flai digest compact` compacted none.
+- Trigger: accepted S-0127
+- Items: D-0057, D-0159, D-0179, D-0188, D-0189
+- Seconds: 135
+- Cost: 1.4650 USD, estimated

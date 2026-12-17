@@ -3,38 +3,64 @@ id: S-0130
 type: story
 nature: feature
 title: Express, Hono, Koa, and NestJS packages verify the internal JWT as the Fastify plugin does, and publish to npm
-status: ready
+status: done
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T05:58:12Z
-updated: 2026-12-16T08:40:59Z
+updated: 2026-12-17T03:26:56Z
 transitions:
   - to: ready
     at: 2026-12-16T08:14:54Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-16T09:09:05Z
+    by: agent-S-0130
+  - to: review
+    at: 2026-12-16T09:29:13Z
+    by: agent-S-0130
+  - to: done
+    at: 2026-12-17T03:26:56Z
+    by: bytepunx
 tags: [clients, typescript]
 topics: [jwt, documentation, release]
-touches: [clients/typescript/express, clients/typescript/hono, clients/typescript/koa, clients/typescript/nestjs, clients/typescript/express/package.json, clients/typescript/express/tsconfig.json, clients/typescript/express/tsconfig.test.json, clients/typescript/express/tsup.config.ts, clients/typescript/express/src/index.ts, clients/typescript/express/src/middleware.ts, clients/typescript/express/src/middleware.test.ts, clients/typescript/hono/package.json, clients/typescript/hono/tsconfig.json, clients/typescript/hono/tsconfig.test.json, clients/typescript/hono/tsup.config.ts, clients/typescript/hono/src/index.ts, clients/typescript/hono/src/middleware.ts, clients/typescript/hono/src/middleware.test.ts, clients/typescript/koa/package.json, clients/typescript/koa/tsconfig.json, clients/typescript/koa/tsconfig.test.json, clients/typescript/koa/tsup.config.ts, clients/typescript/koa/src/index.ts, clients/typescript/koa/src/middleware.ts, clients/typescript/koa/src/middleware.test.ts, clients/typescript/nestjs/package.json, clients/typescript/nestjs/tsconfig.json, clients/typescript/nestjs/tsconfig.test.json, clients/typescript/nestjs/tsup.config.ts, clients/typescript/nestjs/src/index.ts, clients/typescript/nestjs/src/guard.ts, clients/typescript/nestjs/src/decorators.ts, clients/typescript/nestjs/src/guard.test.ts, clients/typescript/package.json, clients/typescript/package-lock.json, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-express.yml", ".github/workflows/publish-hono.yml", ".github/workflows/publish-koa.yml", ".github/workflows/publish-nestjs.yml", docs/operators/index.md, system-flow.yaml, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
+touches: [clients/typescript/express, clients/typescript/hono, clients/typescript/koa, clients/typescript/nestjs, clients/typescript/express/package.json, clients/typescript/express/tsconfig.json, clients/typescript/express/tsconfig.test.json, clients/typescript/express/tsup.config.ts, clients/typescript/express/src/index.ts, clients/typescript/express/src/middleware.ts, clients/typescript/express/src/middleware.test.ts, clients/typescript/hono/package.json, clients/typescript/hono/tsconfig.json, clients/typescript/hono/tsconfig.test.json, clients/typescript/hono/tsup.config.ts, clients/typescript/hono/src/index.ts, clients/typescript/hono/src/middleware.ts, clients/typescript/hono/src/middleware.test.ts, clients/typescript/koa/package.json, clients/typescript/koa/tsconfig.json, clients/typescript/koa/tsconfig.test.json, clients/typescript/koa/tsup.config.ts, clients/typescript/koa/src/index.ts, clients/typescript/koa/src/middleware.ts, clients/typescript/koa/src/middleware.test.ts, clients/typescript/nestjs/package.json, clients/typescript/nestjs/tsconfig.json, clients/typescript/nestjs/tsconfig.test.json, clients/typescript/nestjs/tsup.config.ts, clients/typescript/nestjs/src/index.ts, clients/typescript/nestjs/src/guard.ts, clients/typescript/nestjs/src/decorators.ts, clients/typescript/nestjs/src/guard.test.ts, clients/typescript/package.json, clients/typescript/package-lock.json, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-express.yml", ".github/workflows/publish-hono.yml", ".github/workflows/publish-koa.yml", ".github/workflows/publish-nestjs.yml", docs/operators/index.md, system-flow.yaml, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, design/issues/I-0111-a-typescript-framework-package-answers-401-malformed-not-503-when-a-custom-key.md, design/issues/summary.md, design/issues/I-0102-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1220
+  priced_by: harness
+  turns:
+    - day: 2026-12-16
+      ceremony: 4
+      work: 45
+  subagents:
+    - type: fork
+      runs: 6
+      calls: 73
+      cost: 5.2031
+      last: 2026-12-16T09:24:57Z
+  models:
+    - model: claude-opus-5-5
+      input: 284
+      output: 96373
+      cache_read: 21217659
+      cache_write: 345074
+      cost: 8.5209
   strategic:
     - kind: orchestrator
-      seconds: 19
+      seconds: 33
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 6
-          output: 44
-          cache_read: 308147
-          cache_write: 18331
-          cost: 0.3504
+          input: 14
+          output: 125
+          cache_read: 489688
+          cache_write: 77888
+          cost: 0.6089
 cost_of_delay:
   value: 51.79
   by: planner-E-0008
@@ -59,13 +85,13 @@ Each new package follows `clients/README.md` § "Core, and how framework package
 
 ## Acceptance criteria
 
-- [ ] `@bytepunx/authstar-express` gives Express 4 and 5 a middleware that takes the `Authorization: Bearer` token, verifies it, puts the claims on the request, and answers 401 with `WWW-Authenticate: Bearer` or 503 as the Fastify plugin does; a degraded token reaches the handler
-- [ ] `@bytepunx/authstar-hono` gives Hono a middleware that sets the claims in the context and answers as above, tested on Node
-- [ ] `@bytepunx/authstar-koa` gives Koa a middleware that sets the claims on `ctx.state` and answers as above
-- [ ] `@bytepunx/authstar-nestjs` gives NestJS a guard and a parameter decorator for the claims, on Nest's Express and Fastify platforms, and answers as above
-- [ ] Each package bundles core's compiled output as the Fastify package does, and its tests cover a valid, a degraded, an expired, a wrong-tenant, and a missing token, and a WebSocket upgrade request
-- [ ] Each package is a release-please component with a publish workflow that uses npm Trusted Publishing as `publish-fastify.yml` does, and a sub-project in `system-flow.yaml`. Registering each package's trusted publisher on npmjs.com is listed in `docs/operators/index.md` as the operator's step (D-0006)
-- [ ] `clients/README.md` and `docs/developers/index.md` show each framework's setup, and `design/tech/tech-stack.md` records each dependency added
+- [x] `@bytepunx/authstar-express` gives Express 4 and 5 a middleware that takes the `Authorization: Bearer` token, verifies it, puts the claims on the request, and answers 401 with `WWW-Authenticate: Bearer` or 503 as the Fastify plugin does; a degraded token reaches the handler
+- [x] `@bytepunx/authstar-hono` gives Hono a middleware that sets the claims in the context and answers as above, tested on Node
+- [x] `@bytepunx/authstar-koa` gives Koa a middleware that sets the claims on `ctx.state` and answers as above
+- [x] `@bytepunx/authstar-nestjs` gives NestJS a guard and a parameter decorator for the claims, on Nest's Express and Fastify platforms, and answers as above
+- [x] Each package bundles core's compiled output as the Fastify package does, and its tests cover a valid, a degraded, an expired, a wrong-tenant, and a missing token, and a WebSocket upgrade request
+- [x] Each package is a release-please component with a publish workflow that uses npm Trusted Publishing as `publish-fastify.yml` does, and a sub-project in `system-flow.yaml`. Registering each package's trusted publisher on npmjs.com is listed in `docs/operators/index.md` as the operator's step (D-0006)
+- [x] `clients/README.md` and `docs/developers/index.md` show each framework's setup, and `design/tech/tech-stack.md` records each dependency added
 
 ## Tasks
 - T-0521 @bytepunx/authstar-express verifies the Bearer token in an Express 4 and 5 middleware and puts the claims on the request

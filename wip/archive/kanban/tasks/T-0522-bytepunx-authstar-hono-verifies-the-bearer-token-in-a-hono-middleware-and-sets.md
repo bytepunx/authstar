@@ -3,16 +3,37 @@ id: T-0522
 type: task
 nature: feature
 title: "@bytepunx/authstar-hono verifies the Bearer token in a Hono middleware and sets the claims in the context"
-status: backlog
+status: done
 parent: S-0130
 owner: bytepunx
 created: 2026-12-16T05:58:27Z
-updated: 2026-12-16T05:58:27Z
-transitions: []
+updated: 2026-12-16T09:16:15Z
+transitions:
+  - to: ready
+    at: 2026-12-16T09:13:40Z
+    by: agent-S-0130
+  - to: in-progress
+    at: 2026-12-16T09:13:40Z
+    by: agent-S-0130
+  - to: done
+    at: 2026-12-16T09:16:15Z
+    by: agent-S-0130
 stream: S-0130
 tags: [clients, typescript, hono]
 touches: [clients/typescript/hono/package.json, clients/typescript/hono/tsconfig.json, clients/typescript/hono/tsconfig.test.json, clients/typescript/hono/tsup.config.ts, clients/typescript/hono/src/index.ts, clients/typescript/hono/src/middleware.ts, clients/typescript/hono/src/middleware.test.ts, clients/typescript/package.json, clients/typescript/package-lock.json]
 after: [T-0521]
+usage:
+  source: log
+  seconds: 155
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 25
+      output: 8631
+      cache_read: 1900136
+      cache_write: 30903
+      cost: 0.7631
 ---
 # T-0522 @bytepunx/authstar-hono verifies the Bearer token in a Hono middleware and sets the claims in the context
 

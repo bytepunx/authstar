@@ -3,14 +3,23 @@ id: S-0111
 type: story
 nature: remediation
 title: consequent-postgres releases a client to the pool without its error after a failed query, so the pool can hand out a connection Postgres already dropped
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-08T06:18:18Z
-updated: 2026-12-16T08:44:24Z
+updated: 2026-12-16T08:47:41Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:21Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-16T08:44:30Z
+    by: agent-S-0111
+blocked:
+  - from: 2026-12-16T08:47:04Z
+    until: 2026-12-16T08:47:22Z
+    reason: awaiting the operator on TH-0202
+  - from: 2026-12-16T08:47:41Z
+    reason: awaiting the operator on TH-0268
 tags: [keep, tower, herald]
 topics: [keep, tower, herald, postgres, node, dependencies]
 touches: [keep/package.json, keep/package-lock.json, tower/package.json, tower/package-lock.json, herald/package.json, herald/package-lock.json, keep/spec/integration/boot-warm-pg-loss.integration.spec.ts, keep/TESTING.md, design/tech/tech-stack.md, design/issues/I-0089-consequent-postgres-releases-a-client-to-the-pool-without-its-error-after-a.md, design/issues/summary.md]
@@ -20,9 +29,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 170
+  priced_by: harness
+  turns:
+    - day: 2026-12-16
+      test_runs: 3
+      work: 20
+  models:
+    - model: claude-opus-5-5
+      input: 54
+      output: 12589
+      cache_read: 2917068
+      cache_write: 139344
+      cost: 1.9502
   strategic:
     - kind: planner
       seconds: 14
@@ -35,15 +55,15 @@ usage:
           cache_write: 25433
           cost: 0.7155
     - kind: orchestrator
-      seconds: 18
+      seconds: 51
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 10
-          output: 57
-          cache_read: 409369
-          cache_write: 49120
-          cost: 0.4899
+          input: 24
+          output: 134
+          cache_read: 835141
+          cache_write: 108559
+          cost: 1.0101
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m

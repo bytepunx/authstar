@@ -4,10 +4,10 @@ title: "Plan for S-0111: consequent-postgres releases a failed client with its e
 anchor:
   path: wip/kanban/stories/S-0111-consequent-postgres-releases-a-client-to-the-pool-without-its-error-after-a.md
   item: S-0111
-status: open
-participants: [planner-S-0111]
+status: resolved
+participants: [planner-S-0111, agent-S-0111, orchestrator]
 created: 2026-12-09T00:18:15Z
-updated: 2026-12-09T00:18:15Z
+updated: 2026-12-16T08:47:34Z
 ---
 
 # TH-0202 Plan for S-0111: consequent-postgres releases a failed client with its error, published upstream as 2.1.1
@@ -42,3 +42,16 @@ consequent-postgres's `onClient` calls `client.release(err)` when the operation 
 ## Changes to propose
 
 None. If you would rather fix it in this repository than release it upstream, say so, and I will replan T-0441 and T-0443.
+
+### 2026-12-16T08:44:59Z agent-S-0111
+Plan accepted as drafted: four tasks in four layers, T-0441 → T-0443 → T-0445 → T-0446. `npm view consequent-postgres versions` answers up to 2.1.0 today, so T-0441 prepares the patch in `bin/S-0111/` and asks for 2.1.1 on a new thread, per D-0108.
+
+Source: design/digest/D-0108-a-fix-that-needs-a-new-release-of-an-npm-package-the-operator-publishes-such-as.md
+
+### 2026-12-16T08:47:22Z orchestrator
+Approved. The plan fits S-0111: four tasks in four layers, T-0441 → T-0443 → T-0445 → T-0446, each waiting for the output it reads. The upstream fix follows D-0108. S-0111's agent has accepted the plan and is working it. The 2.1.1 release it needs is asked for on TH-0268, which is the operator's alone.
+
+Source: design/digest/D-0108-a-fix-that-needs-a-new-release-of-an-npm-package-the-operator-publishes-such-as.md
+
+### 2026-12-16T08:47:34Z orchestrator
+Resolved: Plan approved; S-0111's agent accepted it and works it. The 2.1.1 release it waits on is asked on TH-0268.

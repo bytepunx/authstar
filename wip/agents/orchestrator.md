@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 416.1949
-accrued_seconds: 25868
-tasks_completed: 1314
-last_run: 2026-12-16T08:22:45Z
+accrued_cost: 419.8795
+accrued_seconds: 26170
+tasks_completed: 1328
+last_run: 2026-12-16T09:30:19Z
 ---
 
 # Orchestrator activity
@@ -9209,6 +9209,104 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 21
 - Cost: 0.1393 USD, estimated
+
+### 2026-12-16T08:41:50Z
+
+- Summary: Release-due on S-0127 acceptance: took no action, because orchestration.permissions.publish is off in system-flow.yaml; the pack's evaluation (policy judgement, 1 pending story, 44.82 USD/week, met false) is left for the operator to publish.
+- Items: S-0127
+- Seconds: 14
+- Cost: 0.2353 USD, estimated
+
+### 2026-12-16T08:42:08Z
+
+- Summary: I didn't publish a release for S-0127, because publishing is turned off for me. `orchestration.permissions.publish` isn't set in `system-flow.yaml`, so I didn't evaluate or publish.
+- Items: none
+- Seconds: 18
+- Cost: 0.0942 USD, estimated
+
+### 2026-12-16T08:44:42Z
+
+- Summary: Left draft S-0138 unfinalized and opened TH-0267: flai promote --drafts lists it complete (forecast 35m, value 12.5 USD/week), but its remedy, a breaking @bytepunx/authstar-core 3.0.0 with no opt-in, waits on the planner's question to the operator; recommended the strict refusal per clients/conformance/README.md.
+- Items: S-0138
+- Seconds: 50
+- Cost: 0.7340 USD, estimated
+
+### 2026-12-16T08:44:58Z
+
+- Summary: I didn't finalize S-0138. It's still a draft, waiting on one decision from you.
+- Items: none
+- Seconds: 16
+- Cost: 0.1585 USD, estimated
+
+### 2026-12-16T08:45:30Z
+
+- Summary: Answered TH-0266, citing clients/conformance/README.md § The JWKS key source
+- Items: S-0138
+- Seconds: 28
+- Cost: 0.4746 USD, estimated
+
+### 2026-12-16T08:46:04Z
+
+- Summary: Approved planner-S-0138's plan on TH-0266 and resolved it (plan_backlog_stories): T-0580/T-0581 in two layers, 5 file touches, forecast 35m, value 12.50/wk; the strict https:// refusal and core 3.0.0 rest on clients/conformance/README.md § The JWKS key source. No cost of delay input set: the planner recommended no penalty figure.
+- Items: S-0138
+- Seconds: 34
+- Cost: 0.4016 USD, estimated
+
+### 2026-12-16T08:46:14Z
+
+- Summary: Left S-0138 a draft (finalize_drafts): flai promote --drafts lists it complete (position 12, fifo) and its criteria, touches, forecast, and value are consistent, but my open TH-0267 put the breaking core 3.0.0 choice to the operator; it gates finalization until they answer there. TH-0249 needed nothing: resolved, S-0107 cancelled by its agent as the operator chose (D-0189).
+- Items: S-0138, S-0107
+- Seconds: 10
+- Cost: 0.0000 USD
+
+### 2026-12-16T08:46:36Z
+
+- Summary: I approved the S-0138 plan on TH-0266 and closed that thread. I left S-0138 a draft on purpose, so it can't start until you answer TH-0267.
+- Items: none
+- Seconds: 22
+- Cost: 0.2428 USD, estimated
+
+### 2026-12-16T08:47:22Z
+
+- Summary: Answered TH-0202, citing design/digest/D-0108-a-fix-that-needs-a-new-release-of-an-npm-package-the-operator-publishes-such-as.md
+- Items: S-0111
+- Seconds: 33
+- Cost: 0.5202 USD, estimated
+
+### 2026-12-16T08:47:39Z
+
+- Summary: Finalized draft S-0138: flai promote --drafts lists it complete (position 12, lacks nothing); criteria, 5 file touches, forecast 35m and value 12.50 USD/week are consistent with the plan approved on TH-0266. Re-resolved TH-0266 after the planner's closing note. Not promoted: S-0138 is promote --candidates' only candidate (rank 1, fifo) but ready is full, 10 of 10.
+- Items: S-0138
+- Seconds: 17
+- Cost: 0.2047 USD, estimated
+
+### 2026-12-16T08:47:49Z
+
+- Summary: Approved and resolved S-0111's planner thread TH-0202 (plan_backlog_stories): four tasks in four layers fit the story, the upstream fix follows D-0108, and S-0111's agent already accepted the plan. Left TH-0268 (consequent-postgres 2.1.1 npm publish) to the operator: it is operator_only and answer_threads is off.
+- Items: S-0111
+- Seconds: 10
+- Cost: 0.0000 USD
+
+### 2026-12-16T08:48:08Z
+
+- Summary: I've handled all five reasons. S-0111 is now blocked until you answer TH-0268.
+- Items: none
+- Seconds: 19
+- Cost: 0.2123 USD, estimated
+
+### 2026-12-16T09:30:02Z
+
+- Summary: S-0130 moved to review: left for the operator to accept, since accept_reviews is off in orchestration.permissions. Its last flai verify passed at 98be3f48a699; a close-out job runs at the branch head b8c620c0ff1c.
+- Items: S-0130
+- Seconds: 14
+- Cost: 0.2585 USD, estimated
+
+### 2026-12-16T09:30:19Z
+
+- Summary: S-0130 is in review, waiting for you to accept it. I didn't accept it because `accept_reviews` is off in `orchestration.permissions` in `system-flow.yaml`.
+- Items: none
+- Seconds: 17
+- Cost: 0.1479 USD, estimated
 
 ## Refusals
 

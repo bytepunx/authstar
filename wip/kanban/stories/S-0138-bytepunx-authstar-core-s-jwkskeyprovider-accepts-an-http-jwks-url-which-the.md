@@ -6,7 +6,7 @@ title: "@bytepunx/authstar-core's jwksKeyProvider accepts an http:// JWKS URL, w
 status: backlog
 owner: bytepunx
 created: 2026-12-16T08:40:59Z
-updated: 2026-12-16T08:44:24Z
+updated: 2026-12-16T08:47:16Z
 transitions: []
 tags: [clients, typescript]
 topics: [jwt, security, release]
@@ -16,7 +16,31 @@ agent:
   model: claude-opus-5-5
   config:
     effort: high
-draft: true
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 285
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 76
+          output: 24534
+          cache_read: 4046582
+          cache_write: 124837
+          cost: 2.299
+    - kind: orchestrator
+      seconds: 129
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 42
+          output: 306
+          cache_read: 1539759
+          cache_write: 151616
+          cost: 1.8149
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -31,6 +55,9 @@ forecast:
   basis: "Its own forecast of 35m; 24th in the pull order with an in-progress limit of 2, behind S-0109, S-0111, S-0112, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0130, S-0131, S-0132, S-0110, S-0114, S-0120, S-0123, S-0126, S-0128, S-0129, S-0133, S-0134, S-0135, S-0136 and S-0137."
   by: flai
   at: 2026-12-16T08:44:24Z
+finalized:
+  by: orchestrator
+  at: 2026-12-16T08:47:16Z
 ---
 # S-0138 @bytepunx/authstar-core's jwksKeyProvider accepts an http:// JWKS URL, which the client contract's HTTPS-only rule forbids
 
@@ -52,7 +79,7 @@ Cost of delay inputs set by flai from I-0110. time_lost_per_cycle 5m: 5m per occ
 
 ### Planning
 
-Proposed remedy, from I-0110's one instance: `jwksKeyProvider` in `clients/typescript/core/src/key-providers.ts` refuses a URL that is not `https://` when the provider is made. It throws `AuthstarJwtError` with reason `key-resolution-failed` before any fetch, as the Rust crate's `JwksKeys::new` does (`clients/rust/src/jwks.rs`) and as the contract in `clients/conformance/README.md` § The JWKS key source says. There is no escape hatch: the contract names none, and a test can use `staticKeyProvider`. This is a breaking change, so the commit is marked breaking for the `core` component and release-please cuts `@bytepunx/authstar-core` 3.0.0. The plan's thread asks the operator to confirm this choice over an opt-in option in a 2.x release.
+Remedy, from I-0110's one instance: `jwksKeyProvider` in `clients/typescript/core/src/key-providers.ts` refuses a URL that is not `https://` when the provider is made. It throws `AuthstarJwtError` with reason `key-resolution-failed` before any fetch, as the Rust crate's `JwksKeys::new` does (`clients/rust/src/jwks.rs`) and as the contract in `clients/conformance/README.md` § The JWKS key source says. There is no escape hatch: the contract names none, and a test can use `staticKeyProvider`. This is a breaking change, so the commit is marked breaking for the `core` component and release-please cuts `@bytepunx/authstar-core` 3.0.0. The orchestrator approved this over an opt-in option in a 2.x release on TH-0266, citing the contract.
 
 Touches, and where each came from (`flai touches suggest` listed nothing, since the story declared no touches):
 
@@ -69,9 +96,9 @@ Left out on purpose:
 - `clients/typescript/fastify/package.json`: its dependency stays `^2.0.0`. Raising it to `^3.0.0` before core 3.0.0 is published would break the npm workspace link, so fastify follows once core 3.0.0 is on npm.
 - `web/`: it takes core 2.0.0 from npm and is not affected until it upgrades. Its e2e fixture's `http://` `INTERNAL_JWT_JWKS_URL` (`web/playwright.config.ts`) will need changing then.
 
-No folder touches, and no `after`: the story reads nothing that another open story writes.
+No folder touches, and no `after`: the story reads nothing that another open story writes. S-0130 also touches `clients/README.md`, in other sections; a trial merge judges that overlap.
 
 Figures:
 
-- Forecast 35m: flai forecast gave 23m from size 7 (2 criteria, 5 touches). I added 12m for the close-out and the kluster checks, which took 5 to 7 minutes each on S-0127. Delivery moves by the same 12m from flai's 2026-12-17T00:53:00Z.
+- Forecast 35m: flai forecast gave 23m from size 7 (2 criteria, 5 touches). I added 12m for the close-out and the kluster checks, which took 5 to 7 minutes each on S-0127. flai sets the delivery from the 35m and the pull order.
 - Cost of delay 12.50 USD a week, as flai cod works it out from the one input, 5m lost per 168h cycle. I did not adjust it. The input counts only the time lost. It does not price the exposure: a JWKS fetched over `http://` lets anyone on the path swap in their own keys and forge tokens. The operator may add `penalty_per_week` for that.
