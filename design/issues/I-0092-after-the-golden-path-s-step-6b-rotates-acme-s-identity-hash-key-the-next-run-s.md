@@ -2,12 +2,12 @@
 id: I-0092
 title: After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
 class: defect
-status: open
+status: closed
 count: 11
 cost: 22m
 first_reported: 2026-12-08T23:37:38Z
 last_reported: 2026-12-17T10:35:23Z
-updated: 2026-12-17T10:35:23Z
+updated: 2026-12-17T11:20:15Z
 ---
 
 # I-0092 After the golden path's step 6b rotates acme's identity-hash key, the next run's login makes a second admin account with no grants, so a namespace's second golden-path run fails billing and analytics
@@ -63,3 +63,4 @@ S-0122's T-0503 confirmed the cause from the code. Step 6b is not it; an in-plac
 ## Remediation
 
 Story S-0122 remediates this issue, created from it at 2026-12-16T00:03:26Z.
+Closed 2026-12-17T11:20:15Z: Fixed by S-0122. The cause was the kluster deploy, not step 6b. Every deploy's chart hook pushed a fixed placeholder as portcullis/tenant-acme-identity-hash-key-1. That overwrote the random key tower's provisioning had pushed on the first golden-path run, which the admin's identity was hashed with. So after an in-place redeploy, the next login matched no account and made a new one. T-0504 (e4dd1ff2) moves the key from SECRET_ENTRIES to PROVISIONED_SECRET_ENTRIES in integration/scripts/lib-secrets.sh: the push no longer writes it, and the teardown still deletes it. scripts/harness-config.test.mjs fails if the push writes an identity-hash key. T-0505 (94db07b5) makes login_account_id in integration/scripts/lib-admin-grants.sh fail by name if a login's email has more than one account. Live proof at 94db07b5 in s-0122: a fresh deploy's golden path passed 35/0 with step 6b (checks log S-0122-20261217T105701Z). An in-place redeploy at the same head then passed 34/0 (S-0122-20261217T111727Z). The second login reached the same account, 00001MzPIJ2KC4vu47ousi, and chronicle counted logins=2 signups=1.
