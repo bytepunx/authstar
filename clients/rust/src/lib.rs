@@ -17,8 +17,12 @@
 //! (ADR-0091), one cached [`JwksKeys`] per tenant.
 //!
 //! With the `axum` feature, the `axum` module verifies the `Authorization: Bearer` token on
-//! every request in a tower layer and hands its claims to an axum handler.
+//! every request in a tower layer and hands its claims to an axum handler. With the `actix`
+//! feature, the `actix` module does the same in an actix-web 4 middleware, for one tenant or
+//! for the token's own.
 
+#[cfg(feature = "actix")]
+pub mod actix;
 #[cfg(feature = "axum")]
 pub mod axum;
 mod claims;

@@ -11,6 +11,7 @@ publish = false
 [workspace]
 
 [dependencies]
+actix-web = { version = "4", default-features = false, optional = true }
 axum = { version = "0.8", default-features = false, optional = true }
 base64 = "0.22"
 http = { version = "1", optional = true }
@@ -22,6 +23,8 @@ tokio = { version = "1", default-features = false, features = ["sync"], optional
 tower = { version = "0.5", default-features = false, optional = true }
 
 [dev-dependencies]
+# actix-web's test macros, for tests/actix_layer.rs and the actix module's doc example.
+actix-web = { version = "4", default-features = false, features = ["macros"] }
 # portcullis's own signing code, so tests/portcullis_tokens.rs verifies the tokens it mints and
 # the two cannot drift unnoticed. Path only, no version: cargo drops it when it packages the crate.
 authstar-middleware = { path = "../../portcullis/crates/authstar-middleware" }
@@ -44,3 +47,6 @@ jwks = ["dep:reqwest", "dep:tokio"]
 # authstar_client::axum: a tower layer that verifies the Bearer token on every request, and an
 # axum extractor that hands its claims to a handler. Off by default.
 axum = ["dep:axum", "dep:http", "dep:tower"]
+# authstar_client::actix: an actix-web 4 middleware that verifies the Bearer token on every
+# request, and an extractor that hands its claims to a handler. Off by default.
+actix = ["dep:actix-web"]
