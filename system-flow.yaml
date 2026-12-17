@@ -205,3 +205,4 @@ roles:
   assistant:
     permissions:
       use_kluster: true
+      manage_deployments: true
