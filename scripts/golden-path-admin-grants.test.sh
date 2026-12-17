@@ -13,6 +13,11 @@
 #   d. a pending invite, this login's own redemption failing (I-0054):
 #      nothing is posted;
 #   e. a grant tower answers 400: the helper fails, naming the status.
+# Then it runs login_account_id in two more:
+#   f. tower names two accounts for the login's email, as after a login that
+#      was not reconciled to the existing account (I-0092): it fails, naming
+#      both ids, rather than picking one;
+#   g. tower names one: it prints that account's id.
 # GOLDEN_PATH_ADMIN_GRANTS_LIB sources another copy of the helper, such as one
 # that grants nothing, to show the test fails without the fix. Needs only bash
 # and python3.
@@ -131,6 +136,45 @@ run_case 400
 [[ "$(cat "$scratch/rc")" != 0 ]] || fail "e: ensure_admin_grants exited 0 though tower answered a grant 400"
 grep -q "400" "$scratch/stderr" || fail "e: the failure does not name tower's status 400: $(cat "$scratch/stderr")"
 [[ "$(posted)" == 1 ]] || fail "e: $(posted) grants were posted after tower refused the first, want 1"
+
+# run_lookup ACCOUNTS_JSON runs login_account_id admin@example.com against a
+# fake tower that answers GET /accounts?email= with ACCOUNTS_JSON. It writes
+# the id it prints to $scratch/stdout, its stderr to $scratch/stderr, and its
+# exit status to $scratch/rc.
+run_lookup() {
+  : >"$scratch/stdout"
+  : >"$scratch/stderr"
+  local rc=0
+  (
+    # shellcheck source=integration/scripts/lib-admin-grants.sh
+    source "$lib"
+    log() { echo "$*" >&2; }
+    tower_operator() {
+      case "$1 $2" in
+        "GET /accounts?email=admin%40example.com") printf '%s\n200\n' "$ACCOUNTS" ;;
+        *) printf '{"error":"not found"}\n404\n' ;;
+      esac
+    }
+    ACCOUNTS="$1"
+    login_account_id admin@example.com
+  ) >"$scratch/stdout" 2>"$scratch/stderr" || rc=$?
+  echo "$rc" >"$scratch/rc"
+}
+
+# f. I-0092: the login made a second account for the email. The old one holds
+# the grants and comes first, so picking accounts[0] granted nothing and the
+# run failed later on 403s that did not name the cause.
+run_lookup '[{"accountId":"acct-old","tenant":"acme","status":"active"},{"accountId":"acct-new","tenant":"acme","status":"active"}]'
+[[ "$(cat "$scratch/rc")" != 0 ]] || fail "f: login_account_id exited 0 though tower named two accounts, printing $(cat "$scratch/stdout")"
+for id in acct-old acct-new; do
+  grep -q "$id" "$scratch/stderr" || fail "f: the failure does not name account ${id}: $(cat "$scratch/stderr")"
+done
+grep -q "I-0092" "$scratch/stderr" || fail "f: the failure does not name I-0092: $(cat "$scratch/stderr")"
+
+# g. One account: its id is printed.
+run_lookup '[{"accountId":"acct-1","tenant":"acme","status":"active"}]'
+[[ "$(cat "$scratch/rc")" == 0 ]] || fail "g: login_account_id exited $(cat "$scratch/rc") on one account: $(cat "$scratch/stderr")"
+[[ "$(cat "$scratch/stdout")" == acct-1 ]] || fail "g: login_account_id printed '$(cat "$scratch/stdout")', want acct-1"
 
 if [[ "$failures" -gt 0 ]]; then
   echo "golden-path-admin-grants.test.sh: ${failures} failure(s)" >&2

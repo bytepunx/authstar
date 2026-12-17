@@ -23,9 +23,12 @@
 
 # login_account_id EMAIL prints the id of the tenant's account whose contact
 # is EMAIL, read with GET /accounts?email=, which tower answers to an operator
-# caller. It returns 1, saying why on stderr, when tower refuses or names none.
+# caller. It returns 1, saying why on stderr, when tower refuses or names none,
+# and when it names more than one: the login then made a new account instead of
+# being reconciled to the existing one (I-0092), and granting either would hide
+# that behind 403s later in the run.
 login_account_id() {
-  local email="$1" response status body account_id
+  local email="$1" response status body account_ids count
   local query
   query="$(EMAIL="$email" python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["EMAIL"], safe=""))')" || return 1
   response="$(tower_operator GET "/accounts?email=${query}")" || {
@@ -38,18 +41,25 @@ login_account_id() {
     echo "GET /accounts?email= answered HTTP ${status}: ${body}" >&2
     return 1
   fi
-  account_id="$(printf '%s' "$body" | python3 -c '
+  # One account id per line, in tower's order; nothing when the body is not a
+  # list of accounts.
+  account_ids="$(printf '%s' "$body" | python3 -c '
 import json, sys
 try:
-    accounts = json.load(sys.stdin)
-    print(accounts[0]["accountId"] if accounts else "")
+    for account in json.load(sys.stdin):
+        print(account["accountId"])
 except Exception:
-    print("")')"
-  if [[ -z "$account_id" ]]; then
+    pass')"
+  if [[ -z "$account_ids" ]]; then
     echo "tower names no account for the login's email: ${body}" >&2
     return 1
   fi
-  printf '%s\n' "$account_id"
+  count="$(printf '%s\n' "$account_ids" | wc -l | tr -d ' ')"
+  if [[ "$count" != 1 ]]; then
+    echo "tower names ${count} accounts for the login's email, $(printf '%s\n' "$account_ids" | paste -sd ' ' -): the login was not reconciled to the existing account and made another (I-0092)" >&2
+    return 1
+  fi
+  printf '%s\n' "$account_ids"
 }
 
 # ensure_admin_grants INVITE_TOKEN ACCOUNT_ID grants ACCOUNT_ID each
