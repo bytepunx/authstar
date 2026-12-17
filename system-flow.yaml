@@ -207,3 +207,4 @@ roles:
       use_kluster: true
       manage_deployments: true
       run_scripts: true
+      run_commands: true
