@@ -3,11 +3,11 @@ id: I-0049
 title: With two kluster agent namespaces held by other stories, a story cannot deploy before review
 class: efficiency
 status: open
-count: 3
+count: 4
 cost: 10m
 first_reported: 2026-11-28T00:37:45Z
-last_reported: 2026-12-09T01:07:12Z
-updated: 2026-12-09T01:07:18Z
+last_reported: 2026-12-17T04:53:32Z
+updated: 2026-12-17T04:53:32Z
 ---
 
 # I-0049 With two kluster agent namespaces held by other stories, a story cannot deploy before review
@@ -28,6 +28,10 @@ S-0058's kluster_deploy was refused twice (22:52Z, 22:54Z): S-0060 and S-0061 he
 ### 2026-12-09T01:07:12Z
 Story: S-0106.
 S-0106's kluster_deploy at 2026-12-09T01:04Z was refused: S-0099 and S-0100 held the two agent namespaces. T-0457's golden-path run, which was to verify the login and herald fixes live and show T-0454's diagnostics, was left to the review's deploy and checks.
+
+### 2026-12-17T04:53:32Z
+Story: S-0112.
+Found by S-0112 in `flai kluster deployments --json --with-limit`, on a flai that carries system-flow S-0896 (ADR-0349). S-0102's deploy request at 2026-12-16T03:26:00Z was refused: S-0105 (pulled within the limit) and S-0117 held both agent namespaces. S-0117 and S-0102 had each been sent back from review for a failed golden-path check (03:06:04Z and 03:20:09Z), which put three stories in progress against a limit of 2. Neither kept its review namespace. Each agent tore it down (S-0117 at 03:23:38Z, S-0102 at 03:24:41Z) because a redeploy in place is a namespace's second golden-path run, which I-0092 fails. A fresh deploy counts under ADR-0349, so S-0117's counted and S-0102's was refused. S-0102's fix was left to the review's deploy. ADR-0349's exemption holds only for a namespace kept from review. While I-0092 stands, a story sent back for a failed check gives that namespace up.
 
 ## Remediation
 
