@@ -6,7 +6,7 @@ title: A TypeScript framework package answers 401 malformed, not 503, when a cus
 status: backlog
 owner: bytepunx
 created: 2026-12-17T03:26:57Z
-updated: 2026-12-17T03:31:08Z
+updated: 2026-12-17T08:24:51Z
 transitions: []
 tags: [clients, typescript]
 topics: [jwt, release, typescript]
@@ -57,10 +57,10 @@ cost_of_delay:
   at: 2026-12-17T03:30:07Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-18T00:47:00Z
-  basis: "flai forecast's 59m (135 s per unit over 30 large remediation stories, size 26) raised to 1h30m because six npm packages each build and test on their own and nestjs rebuilds its dist for every test run; delivery is flai's 2026-12-18T00:16Z, 23rd in the pull order, moved 31m later by the same difference."
-  by: planner-S-0139
-  at: 2026-12-17T03:30:07Z
+  delivery: 2026-12-18T09:46:00Z
+  basis: "Its own forecast of 1h30m; 22nd in the pull order with an in-progress limit of 2, behind S-0111, S-0112, S-0118, S-0119, S-0121, S-0122, S-0124, S-0125, S-0131, S-0132, S-0138, S-0110, S-0114, S-0120, S-0123, S-0126, S-0128, S-0129, S-0133, S-0134, S-0135, S-0136 and S-0137."
+  by: flai
+  at: 2026-12-17T08:24:51Z
 finalized:
   by: orchestrator
   at: 2026-12-17T03:30:37Z
