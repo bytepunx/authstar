@@ -201,3 +201,7 @@ orchestration:
     plan_backlog_stories: true
     promote_to_ready: true
     set_cost_of_delay: true
+roles:
+  assistant:
+    permissions:
+      use_kluster: true
