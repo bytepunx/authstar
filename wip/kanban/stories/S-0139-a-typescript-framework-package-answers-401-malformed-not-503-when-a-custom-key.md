@@ -6,7 +6,7 @@ title: A TypeScript framework package answers 401 malformed, not 503, when a cus
 status: ready
 owner: bytepunx
 created: 2026-12-17T03:26:57Z
-updated: 2026-12-17T21:02:11Z
+updated: 2026-12-18T00:27:59Z
 transitions:
   - to: ready
     at: 2026-12-17T09:12:59Z
@@ -60,10 +60,10 @@ cost_of_delay:
   at: 2026-12-17T03:30:07Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-18T09:48:00Z
-  basis: "Its own forecast of 1h30m; 3rd in the pull order with an in-progress limit of 2, behind S-0112, S-0131, S-0132 and S-0138."
+  delivery: 2026-12-18T11:41:00Z
+  basis: "Its own forecast of 1h30m; 2nd in the pull order with an in-progress limit of 2, behind S-0138."
   by: flai
-  at: 2026-12-17T21:02:11Z
+  at: 2026-12-18T00:27:59Z
 finalized:
   by: orchestrator
   at: 2026-12-17T03:30:37Z
