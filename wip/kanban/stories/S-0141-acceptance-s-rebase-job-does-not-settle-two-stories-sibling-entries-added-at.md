@@ -6,7 +6,7 @@ title: Acceptance's rebase job does not settle two stories' sibling entries adde
 status: ready
 owner: bytepunx
 created: 2026-12-18T17:23:28Z
-updated: 2026-12-18T18:31:12Z
+updated: 2026-12-18T19:36:41Z
 transitions:
   - to: ready
     at: 2026-12-18T17:30:58Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-18T17:28:35Z
 forecast:
   duration: 1h
-  delivery: 2026-12-19T06:26:00Z
+  delivery: 2026-12-19T07:32:00Z
   basis: "Its own forecast of 1h; 2nd in the pull order with an in-progress limit of 2, behind S-0140."
   by: flai
-  at: 2026-12-18T18:31:12Z
+  at: 2026-12-18T19:36:41Z
 finalized:
   by: orchestrator
   at: 2026-12-18T17:30:26Z

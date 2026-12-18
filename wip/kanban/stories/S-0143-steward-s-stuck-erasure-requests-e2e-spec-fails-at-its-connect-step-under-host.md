@@ -6,7 +6,7 @@ title: steward's stuck-erasure-requests e2e spec fails at its connect step under
 status: ready
 owner: bytepunx
 created: 2026-12-18T17:23:30Z
-updated: 2026-12-18T18:31:12Z
+updated: 2026-12-18T19:36:41Z
 transitions:
   - to: ready
     at: 2026-12-18T17:37:32Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-18T17:35:36Z
 forecast:
   duration: 45m
-  delivery: 2026-12-19T00:38:00Z
+  delivery: 2026-12-19T02:12:00Z
   basis: "Its own forecast of 45m; 4th in the pull order with an in-progress limit of 2, behind S-0140, S-0141 and S-0142."
   by: flai
-  at: 2026-12-18T18:31:12Z
+  at: 2026-12-18T19:36:41Z
 finalized:
   by: orchestrator
   at: 2026-12-18T17:36:58Z

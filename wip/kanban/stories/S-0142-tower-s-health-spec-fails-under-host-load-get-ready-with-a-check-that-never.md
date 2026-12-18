@@ -6,7 +6,7 @@ title: "tower's health spec fails under host load: GET /_ready with a check that
 status: ready
 owner: bytepunx
 created: 2026-12-18T17:23:29Z
-updated: 2026-12-18T18:31:12Z
+updated: 2026-12-18T19:36:41Z
 transitions:
   - to: ready
     at: 2026-12-18T17:32:25Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-18T17:31:18Z
 forecast:
   duration: 20m
-  delivery: 2026-12-18T20:39:00Z
+  delivery: 2026-12-18T21:44:00Z
   basis: "Its own forecast of 20m; 3rd in the pull order with an in-progress limit of 2, behind S-0140 and S-0141."
   by: flai
-  at: 2026-12-18T18:31:12Z
+  at: 2026-12-18T19:36:41Z
 finalized:
   by: orchestrator
   at: 2026-12-18T17:32:19Z

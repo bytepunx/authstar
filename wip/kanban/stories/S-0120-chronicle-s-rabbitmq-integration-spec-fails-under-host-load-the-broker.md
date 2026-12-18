@@ -6,7 +6,7 @@ title: "chronicle's RabbitMQ integration spec fails under host load: the broker 
 status: backlog
 owner: bytepunx
 created: 2026-12-15T23:58:25Z
-updated: 2026-12-18T18:31:12Z
+updated: 2026-12-18T19:36:41Z
 transitions: []
 tags: [chronicle, tests]
 topics: [testing, integration, chronicle]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-16T02:51:02Z
 forecast:
   duration: 20m
-  delivery: 2026-12-18T21:44:00Z
+  delivery: 2026-12-18T22:49:00Z
   basis: "Its own forecast of 20m; 7th in the pull order with an in-progress limit of 2, behind S-0140, S-0141, S-0142, S-0143, S-0110 and S-0114."
   by: flai
-  at: 2026-12-18T18:31:12Z
+  at: 2026-12-18T19:36:41Z
 ---
 # S-0120 chronicle's RabbitMQ integration spec fails under host load: the broker container logs no "Server startup complete" within testcontainers' 30 s wait
 
