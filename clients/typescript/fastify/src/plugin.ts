@@ -3,7 +3,8 @@ import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify'
 import {
   verifyInternalJwt,
   extractBearerToken,
-  AuthstarJwtError,
+  isAuthstarJwtError,
+  type AuthstarJwtErrorReason,
   type InternalClaims,
   type JWTVerifyGetKey,
 } from '@bytepunx/authstar-core'
@@ -52,13 +53,13 @@ export interface AuthstarFastifyOptions {
   expectedTenantForRequest?: (request: FastifyRequest) => string | undefined | Promise<string | undefined>
 }
 
-function statusForReason(reason: AuthstarJwtError['reason']): number {
+function statusForReason(reason: AuthstarJwtErrorReason): number {
   return reason === 'key-resolution-failed' ? 503 : 401
 }
 
 // A 401 names the scheme it wants, as RFC 6750 asks and clients/conformance/README.md's
 // middleware answers say; a 503 (keys unreadable) is not a challenge.
-async function refuse(reply: FastifyReply, reason: AuthstarJwtError['reason']): Promise<void> {
+async function refuse(reply: FastifyReply, reason: AuthstarJwtErrorReason): Promise<void> {
   const status = statusForReason(reason)
   if (status === 401) reply.header('www-authenticate', 'Bearer')
   await reply.code(status).send({ error: 'unauthorized', reason })
@@ -75,7 +76,7 @@ const authstarFastifyPlugin: FastifyPluginAsync<AuthstarFastifyOptions> = async 
       token = extractBearerToken(request.headers.authorization)
     } catch (err) {
       if (!required) return
-      await refuse(reply, err instanceof AuthstarJwtError ? err.reason : 'malformed')
+      await refuse(reply, isAuthstarJwtError(err) ? err.reason : 'malformed')
       return
     }
 
@@ -88,7 +89,7 @@ const authstarFastifyPlugin: FastifyPluginAsync<AuthstarFastifyOptions> = async 
       })
     } catch (err) {
       if (!required) return
-      await refuse(reply, err instanceof AuthstarJwtError ? err.reason : 'malformed')
+      await refuse(reply, isAuthstarJwtError(err) ? err.reason : 'malformed')
     }
   })
 }

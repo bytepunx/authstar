@@ -5,6 +5,16 @@ import { SignJWT, exportJWK, generateKeyPair, calculateJwkThumbprint, type JWK }
 import { AuthstarJwtError, staticKeyProvider } from '@bytepunx/authstar-core'
 import authstarFastifyPlugin from './plugin.js'
 
+// Core 2.1.0's AuthstarJwtError, as a consumer imports it from the published core beside
+// this package: another class than the copy this package uses, and with no brand (I-0111).
+class PublishedAuthstarJwtError extends Error {
+  readonly reason = 'key-resolution-failed'
+  constructor(message: string) {
+    super(message)
+    this.name = 'AuthstarJwtError'
+  }
+}
+
 async function generateTestKey() {
   const { publicKey, privateKey } = await generateKeyPair('ES256', { extractable: true })
   const publicJwk = await exportJWK(publicKey)
@@ -127,6 +137,23 @@ test('answers 503 without a Bearer challenge when the keys cannot be read', asyn
   await app.register(authstarFastifyPlugin, {
     getKeyForRequest: () => async () => {
       throw new AuthstarJwtError('key-resolution-failed', 'JWKS unreachable')
+    },
+  })
+  app.get('/', async (request) => ({ authstar: request.authstar }))
+
+  const { kid, privateKey } = await generateTestKey()
+  const token = await signInternalToken(privateKey, kid)
+  const res = await app.inject({ method: 'GET', url: '/', headers: { authorization: `Bearer ${token}` } })
+  assert.equal(res.statusCode, 503)
+  assert.equal(res.headers['www-authenticate'], undefined)
+  assert.equal(JSON.parse(res.body).reason, 'key-resolution-failed')
+})
+
+test('answers 503 when the key provider throws an AuthstarJwtError from another copy of core', async () => {
+  const app = Fastify()
+  await app.register(authstarFastifyPlugin, {
+    getKeyForRequest: () => async () => {
+      throw new PublishedAuthstarJwtError('JWKS unreachable')
     },
   })
   app.get('/', async (request) => ({ authstar: request.authstar }))
