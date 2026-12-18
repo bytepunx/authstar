@@ -16,16 +16,26 @@ export function staticKeyProvider(jwks: JSONWebKeySet): JWTVerifyGetKey {
 
 /**
  * Verifies by fetching (and caching, with jose's own built-in kid-miss-triggers-refetch
- * behavior) a JWKS document over HTTP -- the recommended key-resolution path against a
+ * behavior) a JWKS document over HTTPS -- the recommended key-resolution path against a
  * real portcullis, which serves `GET /.well-known/jwks.json` per tenant (ADR 0086/0087).
- * `options` is passed straight through to jose's `createRemoteJWKSet` (cache TTL,
- * cooldown between fetches, request timeout, etc.).
+ * A URL that is not `https://` is refused with `key-resolution-failed` when the provider is
+ * made, as the client contract's JWKS key source requires: keys fetched over plain HTTP could
+ * be swapped by anyone on the path. Use `staticKeyProvider` for tests. `options` is passed
+ * straight through to jose's `createRemoteJWKSet` (cache TTL, cooldown between fetches,
+ * request timeout, etc.).
  */
 export function jwksKeyProvider(
   url: string | URL,
   options?: Parameters<typeof createRemoteJWKSet>[1],
 ): JWTVerifyGetKey {
-  return createRemoteJWKSet(url instanceof URL ? url : new URL(url), options)
+  const parsed = url instanceof URL ? url : new URL(url)
+  if (parsed.protocol !== 'https:') {
+    throw new AuthstarJwtError(
+      'key-resolution-failed',
+      `the JWKS URL ${parsed.href} is not https://; give the tenant's https:// JWKS URL`,
+    )
+  }
+  return createRemoteJWKSet(parsed, options)
 }
 
 // Enforced here because this value is read from the token's *unverified* header (ADR 0089)

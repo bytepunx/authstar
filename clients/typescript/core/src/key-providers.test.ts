@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict'
 import { test, mock } from 'node:test'
 import { SignJWT, exportJWK, generateKeyPair, calculateJwkThumbprint, type JWK } from 'jose'
-import { perTenantJwksKeyProvider } from './key-providers.js'
+import { jwksKeyProvider, perTenantJwksKeyProvider } from './key-providers.js'
 import { verifyInternalJwt } from './verify.js'
 import { AuthstarJwtError } from './errors.js'
 
@@ -25,6 +25,31 @@ async function signInternalToken(tenant: string | undefined, kid: string, privat
     .setExpirationTime(now + 60)
     .sign(privateKey)
 }
+
+test('jwksKeyProvider refuses a JWKS URL that is not https:// when it is made, before any fetch', () => {
+  const fetchMock = mock.fn(async () => {
+    throw new Error('fetch should never be called for a refused JWKS URL')
+  })
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = fetchMock as unknown as typeof fetch
+  try {
+    for (const url of ['http://acme.example/.well-known/jwks.json', new URL('http://acme.example/.well-known/jwks.json')]) {
+      assert.throws(
+        () => jwksKeyProvider(url),
+        (err: unknown) =>
+          err instanceof AuthstarJwtError && err.reason === 'key-resolution-failed' && err.message.includes('https://'),
+      )
+    }
+    assert.equal(fetchMock.mock.callCount(), 0)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+test('jwksKeyProvider makes a provider for an https:// JWKS URL', () => {
+  const getKey = jwksKeyProvider('https://acme.example/.well-known/jwks.json')
+  assert.equal(typeof getKey, 'function')
+})
 
 test("perTenantJwksKeyProvider resolves the tenant's domain, fetches its JWKS URL, and verifies against it", async () => {
   const { publicKey, privateKey } = await generateKeyPair('ES256', { extractable: true })

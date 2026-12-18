@@ -408,8 +408,10 @@ instance from `getKeyForRequest` instead: it picks the tenant from the token's o
 
 ### HTTPS
 
-`jwksKeyProvider` still accepts an `http://` URL, which the contract's "HTTPS only" rule
-forbids; refusing it would break a caller that uses one.
+`jwksKeyProvider` refuses a URL that is not `https://` when it is made, throwing
+`AuthstarJwtError` with reason `key-resolution-failed`, as the contract's "HTTPS only" rule
+asks. It has no option to allow `http://`; a test passes its keys to `staticKeyProvider`
+instead. This is new in `@bytepunx/authstar-core` 3.0.0.
 
 ## Go
 
