@@ -6,7 +6,7 @@ title: "flai check finds `manifest.roles` outside the story at close-out"
 status: ready
 owner: bytepunx
 created: 2026-12-17T08:24:51Z
-updated: 2026-12-18T17:30:56Z
+updated: 2026-12-18T18:31:12Z
 transitions:
   - to: ready
     at: 2026-12-18T17:30:56Z
@@ -55,10 +55,10 @@ cost_of_delay:
   at: 2026-12-17T08:27:54Z
 forecast:
   duration: 10m
-  delivery: 2026-12-19T05:01:00Z
-  basis: "Its own forecast of 10m; 14th in the pull order with an in-progress limit of 2, behind S-0139, S-0137, S-0110, S-0114, S-0120, S-0123, S-0126, S-0128, S-0129, S-0133, S-0134, S-0135 and S-0136."
+  delivery: 2026-12-18T20:31:00Z
+  basis: "Its own forecast of 10m; 1st in the pull order with an in-progress limit of 2, with nothing ahead of it."
   by: flai
-  at: 2026-12-18T17:23:28Z
+  at: 2026-12-18T18:31:12Z
 finalized:
   by: orchestrator
   at: 2026-12-17T08:29:03Z

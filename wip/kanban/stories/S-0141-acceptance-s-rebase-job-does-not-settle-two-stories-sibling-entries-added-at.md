@@ -6,7 +6,7 @@ title: Acceptance's rebase job does not settle two stories' sibling entries adde
 status: ready
 owner: bytepunx
 created: 2026-12-18T17:23:28Z
-updated: 2026-12-18T17:30:58Z
+updated: 2026-12-18T18:31:12Z
 transitions:
   - to: ready
     at: 2026-12-18T17:30:58Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-18T17:28:35Z
 forecast:
   duration: 1h
-  delivery: 2026-12-19T09:50:00Z
-  basis: "flai forecast gave 31m (116 s per unit of size over 18 done large improvement stories, size 16); raised to 1h for two merge drivers with edge cases, a rebase test in a temporary repository, and a close-out that runs every unit tier because scripts/test.sh changes; delivery is flai's play-out plus the 29m."
-  by: planner-S-0141
-  at: 2026-12-18T17:28:35Z
+  delivery: 2026-12-19T06:26:00Z
+  basis: "Its own forecast of 1h; 2nd in the pull order with an in-progress limit of 2, behind S-0140."
+  by: flai
+  at: 2026-12-18T18:31:12Z
 finalized:
   by: orchestrator
   at: 2026-12-18T17:30:26Z
