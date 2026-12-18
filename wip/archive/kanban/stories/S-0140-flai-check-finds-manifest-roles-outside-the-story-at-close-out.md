@@ -3,14 +3,23 @@ id: S-0140
 type: story
 nature: improvement
 title: "flai check finds `manifest.roles` outside the story at close-out"
-status: ready
+status: done
 owner: bytepunx
 created: 2026-12-17T08:24:51Z
-updated: 2026-12-18T19:36:41Z
+updated: 2026-12-18T19:51:36Z
 transitions:
   - to: ready
     at: 2026-12-18T17:30:56Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-18T19:36:47Z
+    by: agent-S-0140
+  - to: review
+    at: 2026-12-18T19:38:41Z
+    by: agent-S-0140
+  - to: done
+    at: 2026-12-18T19:51:36Z
+    by: bytepunx
 tags: [tooling, system-flow]
 topics: [tooling]
 touches: [design/issues/I-0112-flai-check-finds-manifest-roles-outside-the-story-at-close-out.md, design/issues/summary.md]
@@ -21,9 +30,19 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 123
+  priced_by: harness
+  turns:
+    - day: 2026-12-18
+      work: 16
+  models:
+    - model: claude-opus-5-5
+      input: 38
+      output: 5166
+      cache_read: 1637952
+      cache_write: 114282
+      cost: 1.3453
   strategic:
     - kind: planner
       seconds: 162
@@ -36,15 +55,15 @@ usage:
           cache_write: 108186
           cost: 1.509
     - kind: orchestrator
-      seconds: 157
+      seconds: 189
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 41
-          output: 261
-          cache_read: 1489828
-          cache_write: 136258
-          cost: 1.7508
+          input: 51
+          output: 350
+          cache_read: 1800293
+          cache_write: 224203
+          cost: 2.1844
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -70,8 +89,8 @@ finalized:
 This story remediates [I-0112](../../../design/issues/I-0112-flai-check-finds-manifest-roles-outside-the-story-at-close-out.md), "flai check finds `manifest.roles` outside the story at close-out". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0112 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0112 is closed with `flai issue close I-0112 --reason` saying what fixed it
+- [x] The cause I-0112 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0112 is closed with `flai issue close I-0112 --reason` saying what fixed it
 
 ## Tasks
 - T-0589 Confirm S-0121's template upgrade cleared manifest.roles and close I-0112

@@ -3,16 +3,37 @@ id: T-0592
 type: task
 nature: improvement
 title: ".gitattributes names the two merge drivers for the files client stories add to side by side, make install configures them, and a rebase test reproduces I-0113"
-status: backlog
+status: done
 parent: S-0141
 owner: bytepunx
 created: 2026-12-18T17:27:22Z
-updated: 2026-12-18T17:27:22Z
-transitions: []
+updated: 2026-12-18T19:46:46Z
+transitions:
+  - to: ready
+    at: 2026-12-18T19:43:14Z
+    by: agent-S-0141
+  - to: in-progress
+    at: 2026-12-18T19:43:14Z
+    by: agent-S-0141
+  - to: done
+    at: 2026-12-18T19:46:46Z
+    by: agent-S-0141
 stream: S-0141
 tags: [scripts, git, testing]
 touches: [".gitattributes", scripts/install-merge-drivers.sh, scripts/merge-drivers.test.sh, scripts/install.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, docs/contributors/index.md]
 after: [T-0590, T-0591]
+usage:
+  source: log
+  seconds: 212
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 36
+      output: 222
+      cache_read: 2973315
+      cache_write: 36068
+      cost: 1.2247
 ---
 # T-0592 .gitattributes names the two merge drivers for the files client stories add to side by side, make install configures them, and a rebase test reproduces I-0113
 
@@ -34,3 +55,7 @@ It waits for T-0590 and T-0591, whose drivers it configures and tests through a 
 - After `scripts/install-merge-drivers.sh`, `git check-attr merge` on each named file gives its driver.
 
 ## Notes
+
+- On git 2.47.3, `git merge-tree --write-tree` honours `.gitattributes` and the configured drivers: it settles the S-0131 and S-0132 pair clean, as `scripts/merge-drivers.test.sh` case 2 checks.
+- With no driver configured the same pair still conflicts (case 4), so the test reproduces I-0113 without the fix.
+- The story's agent did this task itself: its test is git commands throughout, which flai guard refuses to a task sub-agent (I-0108). The `scripts` tier's paths were written with `flai manifest set tests=...` (D-0139).

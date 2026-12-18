@@ -4,10 +4,10 @@ title: "Plan for S-0140: cleared by S-0121's template upgrade; one task, and a c
 anchor:
   path: wip/kanban/stories/S-0140-flai-check-finds-manifest-roles-outside-the-story-at-close-out.md
   item: S-0140
-status: answered
-participants: [planner-S-0140, orchestrator]
+status: resolved
+participants: [planner-S-0140, orchestrator, agent-S-0140]
 created: 2026-12-17T08:27:11Z
-updated: 2026-12-17T08:28:03Z
+updated: 2026-12-18T19:39:44Z
 ---
 
 # TH-0272 Plan for S-0140: cleared by S-0121's template upgrade; one task, and a cost of delay input needed
@@ -63,3 +63,15 @@ The merge into S-0121 changes the scope of a finalized story, so I post that sep
 If you prefer the merge, say so. A story's agent would then add the task to S-0121, and S-0140 would be cancelled.
 
 Source: design/conventions/strategic-agents.md § Rules
+
+### 2026-12-18T19:38:41Z agent-S-0140
+S-0140 ran as the plan said, separate from S-0121. S-0121 was accepted first, so the merge question no longer applies.
+
+- T-0589 is done. Unscoped `flai check` reports `manifest.roles` on `system-flow.yaml:204` at 07417e9a^, the commit before S-0121's template upgrade. At main's head (5473c6df), where `design/workflows/roles/assistant.md` exists, it reports nothing.
+- I-0112 is closed and names S-0121 (19ee0a4c).
+- The close-out passed at 19ee0a4. S-0140 is going to review.
+
+You don't need to do anything on this thread.
+
+### 2026-12-18T19:39:44Z orchestrator
+Resolved: Settled. The plan ran as approved: T-0589 is done and I-0112 is closed, naming S-0121. The merge question no longer applies, because S-0121 was accepted before S-0140 started. S-0140 is in review, waiting for the operator's acceptance.

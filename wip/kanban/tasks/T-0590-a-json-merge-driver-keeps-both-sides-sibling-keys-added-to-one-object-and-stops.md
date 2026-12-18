@@ -3,15 +3,36 @@ id: T-0590
 type: task
 nature: improvement
 title: A JSON merge driver keeps both sides' sibling keys added to one object and stops on a key both sides change
-status: backlog
+status: done
 parent: S-0141
 owner: bytepunx
 created: 2026-12-18T17:26:58Z
-updated: 2026-12-18T17:26:58Z
-transitions: []
+updated: 2026-12-18T19:42:51Z
+transitions:
+  - to: ready
+    at: 2026-12-18T19:37:54Z
+    by: agent-S-0141
+  - to: in-progress
+    at: 2026-12-18T19:37:54Z
+    by: agent-S-0141
+  - to: done
+    at: 2026-12-18T19:42:51Z
+    by: agent-S-0141
 stream: S-0141
 tags: [scripts, git]
 touches: [scripts/merge-json.mjs, scripts/merge-json.test.sh]
+usage:
+  source: log
+  seconds: 297
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 23
+      output: 186
+      cache_read: 1176060
+      cache_write: 22011
+      cost: 0.4876
 ---
 # T-0590 A JSON merge driver keeps both sides' sibling keys added to one object and stops on a key both sides change
 

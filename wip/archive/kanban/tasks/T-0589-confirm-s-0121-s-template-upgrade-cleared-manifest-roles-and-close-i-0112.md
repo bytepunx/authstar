@@ -3,19 +3,36 @@ id: T-0589
 type: task
 nature: improvement
 title: Confirm S-0121's template upgrade cleared manifest.roles and close I-0112
-status: backlog
+status: done
 parent: S-0140
 owner: bytepunx
 created: 2026-12-17T08:26:42Z
-updated: 2026-12-17T08:26:42Z
-transitions: []
+updated: 2026-12-18T19:37:40Z
+transitions:
+  - to: ready
+    at: 2026-12-18T19:37:32Z
+    by: agent-S-0140
+  - to: in-progress
+    at: 2026-12-18T19:37:32Z
+    by: agent-S-0140
+  - to: done
+    at: 2026-12-18T19:37:40Z
+    by: agent-S-0140
 stream: S-0140
 tags: [tooling, system-flow]
 touches: [design/issues/I-0112-flai-check-finds-manifest-roles-outside-the-story-at-close-out.md, design/issues/summary.md]
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 8
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 3
+      output: 341
+      cache_read: 108222
+      cache_write: 7551
+      cost: 0.0889
   strategic:
     - kind: orchestrator
       seconds: 15

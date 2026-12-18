@@ -3,26 +3,47 @@ id: S-0141
 type: story
 nature: improvement
 title: Acceptance's rebase job does not settle two stories' sibling entries added at the end of a JSON object or a markdown section, so a story is sent back for an additive conflict
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-18T17:23:28Z
-updated: 2026-12-18T19:36:41Z
+updated: 2026-12-18T19:43:08Z
 transitions:
   - to: ready
     at: 2026-12-18T17:30:58Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-18T19:36:47Z
+    by: agent-S-0141
 tags: [scripts, git]
 topics: [git, workflow, testing]
-touches: [".gitattributes", scripts/merge-json.mjs, scripts/merge-json.test.sh, scripts/merge-sibling-additions.sh, scripts/merge-sibling-additions.test.sh, scripts/install-merge-drivers.sh, scripts/merge-drivers.test.sh, scripts/install.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, docs/contributors/index.md, design/issues/I-0113-acceptance-s-rebase-job-does-not-settle-two-stories-sibling-entries-added-at.md, design/issues/summary.md]
+touches: [".gitattributes", scripts/merge-json.mjs, scripts/merge-json.test.sh, scripts/merge-sibling-additions.sh, scripts/merge-sibling-additions.test.sh, scripts/install-merge-drivers.sh, scripts/merge-drivers.test.sh, scripts/install.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, docs/contributors/index.md, design/issues/I-0113-acceptance-s-rebase-job-does-not-settle-two-stories-sibling-entries-added-at.md, design/issues/summary.md, design/issues/I-0108-flai-guard-refuses-a-task-sub-agent-s-sh-run-of-a-script-under-its-own-task.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 646
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-18
+      hand_edits: 2
+      work: 41
+  subagents:
+    - type: fork
+      runs: 2
+      calls: 24
+      cost: 1.3699
+      last: 2026-12-18T19:38:18Z
+  models:
+    - model: claude-opus-5-5
+      input: 148
+      output: 1000
+      cache_read: 9428677
+      cache_write: 229944
+      cost: 3.9307
   strategic:
     - kind: planner
       seconds: 300

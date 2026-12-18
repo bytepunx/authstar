@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 448.8904
-accrued_seconds: 28656
-tasks_completed: 1440
-last_run: 2026-12-18T18:38:26Z
+accrued_cost: 449.8463
+accrued_seconds: 28764
+tasks_completed: 1444
+last_run: 2026-12-18T19:40:18Z
 ---
 
 # Orchestrator activity
@@ -10091,6 +10091,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 27
 - Cost: 0.3951 USD, estimated
+
+### 2026-12-18T19:37:34Z
+
+- Summary: release-due after S-0139's acceptance: no evaluation or publish, because orchestration.permissions.publish is off in system-flow.yaml; the 13 accepted unreleased stories (judgement policy, 583.75 USD/week as prime reported) stay the operator's to release
+- Items: S-0139
+- Seconds: 16
+- Cost: 0.2020 USD, estimated
+
+### 2026-12-18T19:38:05Z
+
+- Summary: I did not release anything for S-0139: the `publish` permission is off in `system-flow.yaml`, so releasing is yours.
+- Items: none
+- Seconds: 31
+- Cost: 0.1305 USD, estimated
+
+### 2026-12-18T19:39:49Z
+
+- Summary: Resolved TH-0272, S-0140's planner thread (plan_backlog_stories). The plan ran as approved, I-0112 is closed, and the merge question is moot since S-0121 was accepted first. That clears S-0140's thread_open hold. S-0140 is in review with its close-out passed at 19ee0a4, the branch head. accept_reviews is off, so I took no acceptance step and left it for the operator.
+- Items: S-0140
+- Seconds: 32
+- Cost: 0.4336 USD, estimated
+
+### 2026-12-18T19:40:18Z
+
+- Summary: I resolved thread TH-0272. S-0140 is in review and needs your acceptance, because `accept_reviews` is off for me.
+- Items: none
+- Seconds: 29
+- Cost: 0.1898 USD, estimated
 
 ## Refusals
 

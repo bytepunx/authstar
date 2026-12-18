@@ -3,16 +3,37 @@ id: T-0593
 type: task
 nature: improvement
 title: I-0113 is closed, naming the merge drivers that settle two stories' sibling additions
-status: backlog
+status: done
 parent: S-0141
 owner: bytepunx
 created: 2026-12-18T17:27:30Z
-updated: 2026-12-18T17:27:30Z
-transitions: []
+updated: 2026-12-18T19:47:32Z
+transitions:
+  - to: ready
+    at: 2026-12-18T19:47:23Z
+    by: agent-S-0141
+  - to: in-progress
+    at: 2026-12-18T19:47:23Z
+    by: agent-S-0141
+  - to: done
+    at: 2026-12-18T19:47:32Z
+    by: agent-S-0141
 stream: S-0141
 tags: [git]
 touches: [design/issues/I-0113-acceptance-s-rebase-job-does-not-settle-two-stories-sibling-entries-added-at.md, design/issues/summary.md]
 after: [T-0592]
+usage:
+  source: log
+  seconds: 9
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 2
+      output: 25
+      cache_read: 192307
+      cache_write: 610
+      cost: 0.0785
 ---
 # T-0593 I-0113 is closed, naming the merge drivers that settle two stories' sibling additions
 

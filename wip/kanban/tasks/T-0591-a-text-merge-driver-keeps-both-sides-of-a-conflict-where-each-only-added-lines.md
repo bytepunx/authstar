@@ -3,15 +3,36 @@ id: T-0591
 type: task
 nature: improvement
 title: A text merge driver keeps both sides of a conflict where each only added lines at one place, and stops on any other
-status: backlog
+status: done
 parent: S-0141
 owner: bytepunx
 created: 2026-12-18T17:27:07Z
-updated: 2026-12-18T17:27:07Z
-transitions: []
+updated: 2026-12-18T19:42:57Z
+transitions:
+  - to: ready
+    at: 2026-12-18T19:37:54Z
+    by: agent-S-0141
+  - to: in-progress
+    at: 2026-12-18T19:37:54Z
+    by: agent-S-0141
+  - to: done
+    at: 2026-12-18T19:42:57Z
+    by: agent-S-0141
 stream: S-0141
 tags: [scripts, git]
 touches: [scripts/merge-sibling-additions.sh, scripts/merge-sibling-additions.test.sh]
+usage:
+  source: log
+  seconds: 303
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 45
+      output: 220
+      cache_read: 2783033
+      cache_write: 44813
+      cost: 1.1508
 ---
 # T-0591 A text merge driver keeps both sides of a conflict where each only added lines at one place, and stops on any other
 
