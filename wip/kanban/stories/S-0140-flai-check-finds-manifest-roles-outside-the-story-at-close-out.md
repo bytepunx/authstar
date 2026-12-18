@@ -3,11 +3,14 @@ id: S-0140
 type: story
 nature: improvement
 title: "flai check finds `manifest.roles` outside the story at close-out"
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-17T08:24:51Z
-updated: 2026-12-18T17:23:28Z
-transitions: []
+updated: 2026-12-18T17:30:56Z
+transitions:
+  - to: ready
+    at: 2026-12-18T17:30:56Z
+    by: orchestrator
 tags: [tooling, system-flow]
 topics: [tooling]
 touches: [design/issues/I-0112-flai-check-finds-manifest-roles-outside-the-story-at-close-out.md, design/issues/summary.md]
@@ -33,15 +36,15 @@ usage:
           cache_write: 108186
           cost: 1.509
     - kind: orchestrator
-      seconds: 140
+      seconds: 157
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 36
-          output: 221
-          cache_read: 1233886
-          cache_write: 134330
-          cost: 1.4704
+          input: 41
+          output: 261
+          cache_read: 1489828
+          cache_write: 136258
+          cost: 1.7508
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m

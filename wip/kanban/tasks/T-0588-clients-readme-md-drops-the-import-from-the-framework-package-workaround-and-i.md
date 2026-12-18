@@ -3,16 +3,37 @@ id: T-0588
 type: task
 nature: remediation
 title: clients/README.md drops the import-from-the-framework-package workaround, and I-0111 is closed naming the brand check
-status: backlog
+status: done
 parent: S-0139
 owner: bytepunx
 created: 2026-12-17T03:31:08Z
-updated: 2026-12-17T03:31:08Z
-transitions: []
+updated: 2026-12-18T17:29:34Z
+transitions:
+  - to: ready
+    at: 2026-12-18T17:24:28Z
+    by: agent-S-0139
+  - to: in-progress
+    at: 2026-12-18T17:28:59Z
+    by: agent-S-0139
+  - to: done
+    at: 2026-12-18T17:29:34Z
+    by: agent-S-0139
 stream: S-0139
 tags: [clients, typescript, docs]
 touches: [clients/README.md, docs/developers/index.md, design/issues/I-0111-a-typescript-framework-package-answers-401-malformed-not-503-when-a-custom-key.md, design/issues/summary.md]
 after: [T-0582, T-0583, T-0584, T-0585, T-0586, T-0587]
+usage:
+  source: log
+  seconds: 35
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 16
+      output: 3932
+      cache_read: 1209048
+      cache_write: 29968
+      cost: 0.5603
 ---
 # T-0588 clients/README.md drops the import-from-the-framework-package workaround, and I-0111 is closed naming the brand check
 

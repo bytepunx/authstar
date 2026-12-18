@@ -3,16 +3,37 @@ id: T-0576
 type: task
 nature: feature
 title: The Elixir library is a release-please component that a workflow publishes with its docs to Hex on its tag
-status: backlog
+status: done
 parent: S-0137
 owner: bytepunx
 created: 2026-12-16T06:07:09Z
-updated: 2026-12-16T06:07:09Z
-transitions: []
+updated: 2026-12-18T17:59:05Z
+transitions:
+  - to: ready
+    at: 2026-12-18T17:55:30Z
+    by: agent-S-0137
+  - to: in-progress
+    at: 2026-12-18T17:55:30Z
+    by: agent-S-0137
+  - to: done
+    at: 2026-12-18T17:59:05Z
+    by: agent-S-0137
 stream: S-0137
 tags: [clients, elixir, release, ci]
-touches: [clients/elixir/mix.exs, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-elixir.yml", docs/operators/index.md]
+touches: [clients/elixir/mix.exs, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-elixir.yml", docs/operators/index.md, clients/elixir/README.md, clients/elixir/mix.lock]
 after: [T-0575]
+usage:
+  source: log
+  seconds: 215
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 41
+      output: 15917
+      cache_read: 3558347
+      cache_write: 48185
+      cost: 1.3367
 ---
 # T-0576 The Elixir library is a release-please component that a workflow publishes with its docs to Hex on its tag
 

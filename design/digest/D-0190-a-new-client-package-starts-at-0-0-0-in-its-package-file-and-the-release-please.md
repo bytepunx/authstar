@@ -2,8 +2,8 @@
 id: D-0190
 title: A new client package starts at 0.0.0 in its package file and the release-please manifest, so its first feat release is 0.1.0
 kind: decision
-sources: [S-0130, S-0131, T-0529]
-topics: [release, clients, typescript, rust]
+sources: [S-0130, S-0131, T-0529, S-0132, T-0537]
+topics: [release, clients, typescript, rust, go]
 paths: [clients/.release-please-manifest.json, clients/release-please-config.json, clients/rust/Cargo.toml, clients/rust/Cargo.lock]
 date: 2026-12-17
 status: active
@@ -20,4 +20,6 @@ S-0130 added four npm packages, `@bytepunx/authstar-express`, `-hono`, `-koa`, a
 
 S-0131 (accepted 2026-12-18) did the same for the Rust crate `authstar-client` when it made it a release-please component, though the crate already existed and its task said otherwise. Its narrative's Decisions, for T-0529: "the crate starts at 0.0.0 in Cargo.toml, Cargo.lock, and the release-please manifest, so its first feat release is 0.1.0, tagged rust-v0.1.0 (D-0190). This overrides the task's 'at the crate's current version', which would have made the first release 0.2.0." So the rule holds for an existing package released for the first time too: its version file, its lock, and the manifest all start at 0.0.0.
 
-Source: S-0130 (`wip/archive/agents/S-0130.md` § Decisions); S-0131 (`wip/archive/agents/S-0131.md` § Decisions), T-0529.
+S-0132 (accepted 2026-12-18) did the same for the Go module under `clients/go`. Its narrative's Decisions, for T-0537: "the manifest starts the go package at 0.0.0, as D-0190 says for a new client package, so the first release is clients/go/v0.1.0. The task's text said 0.1.0, which would have made the first release 0.2.0. The tag form comes from release-please's tag-name.ts: component clients/go, separator /." A Go module has no version in a package file, so the release-please manifest alone carries the 0.0.0, and its tag takes the `clients/go/vX.Y.Z` form the Go toolchain needs (`design/tech/tech-stack.md` § authstar Go client module).
+
+Source: S-0130 (`wip/archive/agents/S-0130.md` § Decisions); S-0131 (`wip/archive/agents/S-0131.md` § Decisions), T-0529; S-0132 (`wip/archive/agents/S-0132.md` § Decisions), T-0537.

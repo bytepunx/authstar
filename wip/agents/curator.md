@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 147.0572
-accrued_seconds: 17954
-tasks_completed: 106
-last_run: 2026-12-18T00:59:29Z
+accrued_cost: 149.2993
+accrued_seconds: 18500
+tasks_completed: 107
+last_run: 2026-12-18T17:32:42Z
 ---
 
 # Curator activity
@@ -859,3 +859,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0057, D-0186, D-0190, D-0194, D-0195, D-0196
 - Seconds: 293
 - Cost: 1.6230 USD, estimated
+
+### 2026-12-18T17:32:42Z
+
+- Summary: S-0132 added three facts to existing digest entries and none needed a new entry. I absorbed one entry and compaction compacted one. Wrote: none. Merged: D-0190, D-0139, D-0057. Absorbed: D-0087. Compacted: D-0056.
+- Trigger: accepted S-0132
+- Items: D-0056, D-0057, D-0087, D-0139, D-0190
+- Seconds: 546
+- Cost: 2.2421 USD, estimated

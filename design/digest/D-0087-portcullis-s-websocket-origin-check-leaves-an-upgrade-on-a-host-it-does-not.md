@@ -6,8 +6,8 @@ sources: [S-0056, T-0238]
 topics: [portcullis, rust, websocket, security]
 paths: [portcullis/crates/authstar-middleware/src/cors.rs, portcullis/crates/authstar-middleware/src/gate.rs, design/stories/proxy/011a-websocket-upgrade-and-passthrough.md]
 date: 2026-11-28
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "docs/developers/index.md#what-portcullis-refuses-before-your-upstream"
 asked_again: []
 cited: []
 ---

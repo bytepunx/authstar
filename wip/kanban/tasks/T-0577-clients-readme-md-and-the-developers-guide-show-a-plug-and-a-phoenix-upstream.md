@@ -3,16 +3,37 @@ id: T-0577
 type: task
 nature: feature
 title: clients/README.md and the developers guide show a Plug and a Phoenix upstream verifying the token, and tech-stack.md records the library's dependencies
-status: backlog
+status: done
 parent: S-0137
 owner: bytepunx
 created: 2026-12-16T06:07:13Z
-updated: 2026-12-16T06:07:13Z
-transitions: []
+updated: 2026-12-18T17:59:10Z
+transitions:
+  - to: ready
+    at: 2026-12-18T17:55:30Z
+    by: agent-S-0137
+  - to: in-progress
+    at: 2026-12-18T17:55:30Z
+    by: agent-S-0137
+  - to: done
+    at: 2026-12-18T17:59:10Z
+    by: agent-S-0137
 stream: S-0137
 tags: [clients, elixir, documentation]
 touches: [clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
 after: [T-0575]
+usage:
+  source: log
+  seconds: 220
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 35
+      output: 13461
+      cache_read: 3009398
+      cache_write: 40751
+      cost: 1.1305
 ---
 # T-0577 clients/README.md and the developers guide show a Plug and a Phoenix upstream verifying the token, and tech-stack.md records the library's dependencies
 

@@ -3,16 +3,37 @@ id: T-0583
 type: task
 nature: remediation
 title: The Fastify plugin maps a key provider's AuthstarJwtError from another copy of core to 503 key-resolution-failed
-status: backlog
+status: done
 parent: S-0139
 owner: bytepunx
 created: 2026-12-17T03:30:37Z
-updated: 2026-12-17T03:30:37Z
-transitions: []
+updated: 2026-12-18T17:28:44Z
+transitions:
+  - to: ready
+    at: 2026-12-18T17:24:26Z
+    by: agent-S-0139
+  - to: in-progress
+    at: 2026-12-18T17:28:36Z
+    by: agent-S-0139
+  - to: done
+    at: 2026-12-18T17:28:44Z
+    by: agent-S-0139
 stream: S-0139
 tags: [clients, typescript]
 touches: [clients/typescript/fastify/src/plugin.ts, clients/typescript/fastify/src/plugin.test.ts, clients/typescript/fastify/src/index.ts]
 after: [T-0582]
+usage:
+  source: log
+  seconds: 8
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 0
+      output: 104
+      cache_read: 32040
+      cache_write: 794
+      cost: 0.0148
 ---
 # T-0583 The Fastify plugin maps a key provider's AuthstarJwtError from another copy of core to 503 key-resolution-failed
 

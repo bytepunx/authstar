@@ -3,16 +3,37 @@ id: T-0574
 type: task
 nature: feature
 title: AuthstarClient.Plug verifies the Bearer token and assigns the claims on the conn
-status: backlog
+status: done
 parent: S-0137
 owner: bytepunx
 created: 2026-12-16T06:06:56Z
-updated: 2026-12-16T06:06:56Z
-transitions: []
+updated: 2026-12-18T17:46:24Z
+transitions:
+  - to: ready
+    at: 2026-12-18T17:43:12Z
+    by: agent-S-0137
+  - to: in-progress
+    at: 2026-12-18T17:43:12Z
+    by: agent-S-0137
+  - to: done
+    at: 2026-12-18T17:46:24Z
+    by: agent-S-0137
 stream: S-0137
 tags: [clients, elixir, plug]
-touches: [clients/elixir/lib/authstar_client/plug.ex, clients/elixir/test/authstar_client/plug_test.exs, clients/elixir/mix.exs, clients/elixir/mix.lock]
+touches: [clients/elixir/lib/authstar_client/plug.ex, clients/elixir/test/authstar_client/plug_test.exs, clients/elixir/mix.exs, clients/elixir/mix.lock, clients/elixir/test/support/tokens.ex]
 after: [T-0572]
+usage:
+  source: log
+  seconds: 192
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 32
+      output: 12251
+      cache_read: 2738780
+      cache_write: 37087
+      cost: 1.0288
 ---
 # T-0574 AuthstarClient.Plug verifies the Bearer token and assigns the claims on the conn
 

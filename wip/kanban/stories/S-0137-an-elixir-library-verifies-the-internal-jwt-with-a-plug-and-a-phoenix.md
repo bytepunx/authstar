@@ -3,18 +3,24 @@ id: S-0137
 type: story
 nature: feature
 title: An Elixir library verifies the internal JWT, with a Plug and a Phoenix integration, and publishes to Hex
-status: ready
+status: review
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:06:25Z
-updated: 2026-12-18T17:23:28Z
+updated: 2026-12-18T18:29:51Z
 transitions:
   - to: ready
     at: 2026-12-17T11:17:04Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-18T17:23:45Z
+    by: agent-S-0137
+  - to: review
+    at: 2026-12-18T18:29:51Z
+    by: agent-S-0137
 tags: [clients, elixir]
 topics: [jwt, documentation, release, elixir]
-touches: [clients/elixir, clients/elixir/mix.exs, clients/elixir/mix.lock, clients/elixir/.formatter.exs, clients/elixir/lib/authstar_client.ex, clients/elixir/lib/authstar_client/claims.ex, clients/elixir/lib/authstar_client/error.ex, clients/elixir/lib/authstar_client/verifier.ex, clients/elixir/lib/authstar_client/static_keys.ex, clients/elixir/lib/authstar_client/jwks_keys.ex, clients/elixir/lib/authstar_client/per_tenant_keys.ex, clients/elixir/lib/authstar_client/plug.ex, clients/elixir/lib/authstar_client/phoenix.ex, clients/elixir/test/test_helper.exs, clients/elixir/test/authstar_client/verifier_test.exs, clients/elixir/test/authstar_client/conformance_test.exs, clients/elixir/test/authstar_client/jwks_keys_test.exs, clients/elixir/test/authstar_client/per_tenant_keys_test.exs, clients/elixir/test/authstar_client/plug_test.exs, clients/elixir/test/authstar_client/phoenix_test.exs, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-elixir.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
+touches: [clients/elixir, clients/elixir/mix.exs, clients/elixir/mix.lock, clients/elixir/.formatter.exs, clients/elixir/lib/authstar_client.ex, clients/elixir/lib/authstar_client/claims.ex, clients/elixir/lib/authstar_client/error.ex, clients/elixir/lib/authstar_client/verifier.ex, clients/elixir/lib/authstar_client/static_keys.ex, clients/elixir/lib/authstar_client/jwks_keys.ex, clients/elixir/lib/authstar_client/per_tenant_keys.ex, clients/elixir/lib/authstar_client/plug.ex, clients/elixir/lib/authstar_client/phoenix.ex, clients/elixir/test/test_helper.exs, clients/elixir/test/authstar_client/verifier_test.exs, clients/elixir/test/authstar_client/conformance_test.exs, clients/elixir/test/authstar_client/jwks_keys_test.exs, clients/elixir/test/authstar_client/per_tenant_keys_test.exs, clients/elixir/test/authstar_client/plug_test.exs, clients/elixir/test/authstar_client/phoenix_test.exs, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-elixir.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, design/issues/I-0116-portcullis-s-authstar-config-test-a-change-made-while-the-watch-was-closed-logs.md, design/issues/summary.md]
 after: [S-0127]
 agent:
   harness: claude-code
@@ -22,20 +28,49 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 3986
+  priced_by: harness
+  turns:
+    - day: 2026-12-18
+      ceremony: 1
+      hand_edits: 1
+      work: 59
+  subagents:
+    - type: fork
+      runs: 7
+      calls: 123
+      cost: 9.2401
+      last: 2026-12-18T17:55:56Z
+    - type: verifier
+      runs: 1
+      calls: 8
+      cost: 0.3099
+      last: 2026-12-18T18:12:25Z
+  models:
+    - model: claude-opus-5-5
+      input: 418
+      output: 161548
+      cache_read: 36115376
+      cache_write: 489053
+      cost: 13.5669
+    - model: claude-sonnet-5-5
+      input: 20
+      output: 7587
+      cache_read: 389766
+      cache_write: 78000
+      cost: 0.3099
   strategic:
     - kind: orchestrator
-      seconds: 19
+      seconds: 33
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 6
-          output: 36
-          cache_read: 257432
-          cache_write: 31627
-          cost: 0.3101
+          input: 14
+          output: 111
+          cache_read: 427859
+          cache_write: 108137
+          cost: 0.5784
 cost_of_delay:
   value: 59.76
   by: planner-E-0008
@@ -60,12 +95,12 @@ It keeps the contract in `clients/conformance/README.md` and passes every vector
 
 ## Acceptance criteria
 
-- [ ] The library verifies an internal JWT as the contract says, returns a typed struct with `enrichment_status` as an atom, `roles` and `permissions` apart, and an `email/1` helper, returns `{:error, %AuthstarClient.Error{}}` carrying the contract's reason code, and passes every vector in `clients/conformance` at the vector's time
-- [ ] It offers the contract's three key sources, a fixed JWKS URL, the per-tenant source with a resolver the caller gives, and static keys; the fetching sources run under the application's supervision tree and serve concurrent callers from a shared cache
-- [ ] `AuthstarClient.Plug` assigns the claims on the conn and answers as the contract says; the Phoenix integration gives a router pipeline helper, role and permission plugs, and a socket `connect` helper that verifies the token of a Channels or LiveView socket where Phoenix exposes it; each is tested for a valid, a degraded, an expired, a wrong-tenant, and a missing token, and a WebSocket upgrade request
-- [ ] `clients/elixir` is a sub-project in `system-flow.yaml` with a test tier that runs `mix test`, `mix format --check-formatted`, and `mix credo` or the compiler's warnings as errors, through `scripts/run-in-image.sh` in a pinned Elixir image, and CI runs them on the declared minimum Elixir and OTP and the latest
-- [ ] It is a release-please component with a publish workflow that publishes the package and its docs to Hex on its tag; the Hex account and the API key secret are listed in `docs/operators/index.md` as the operator's steps
-- [ ] `clients/README.md` and `docs/developers/index.md` show a Plug and a Phoenix upstream verifying the token, `design/tech/tech-stack.md` records each dependency, and `design/system/overview.md`'s `clients` row names Elixir
+- [x] The library verifies an internal JWT as the contract says, returns a typed struct with `enrichment_status` as an atom, `roles` and `permissions` apart, and an `email/1` helper, returns `{:error, %AuthstarClient.Error{}}` carrying the contract's reason code, and passes every vector in `clients/conformance` at the vector's time
+- [x] It offers the contract's three key sources, a fixed JWKS URL, the per-tenant source with a resolver the caller gives, and static keys; the fetching sources run under the application's supervision tree and serve concurrent callers from a shared cache
+- [x] `AuthstarClient.Plug` assigns the claims on the conn and answers as the contract says; the Phoenix integration gives a router pipeline helper, role and permission plugs, and a socket `connect` helper that verifies the token of a Channels or LiveView socket where Phoenix exposes it; each is tested for a valid, a degraded, an expired, a wrong-tenant, and a missing token, and a WebSocket upgrade request
+- [x] `clients/elixir` is a sub-project in `system-flow.yaml` with a test tier that runs `mix test`, `mix format --check-formatted`, and `mix credo` or the compiler's warnings as errors, through `scripts/run-in-image.sh` in a pinned Elixir image, and CI runs them on the declared minimum Elixir and OTP and the latest
+- [x] It is a release-please component with a publish workflow that publishes the package and its docs to Hex on its tag; the Hex account and the API key secret are listed in `docs/operators/index.md` as the operator's steps
+- [x] `clients/README.md` and `docs/developers/index.md` show a Plug and a Phoenix upstream verifying the token, `design/tech/tech-stack.md` records each dependency, and `design/system/overview.md`'s `clients` row names Elixir
 
 ## Tasks
 - T-0571 AuthstarClient verifies an internal JWT against static keys, returns a typed struct, and passes every conformance vector

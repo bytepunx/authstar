@@ -3,15 +3,36 @@ id: T-0582
 type: task
 nature: remediation
 title: Core recognises an AuthstarJwtError from any copy of core by a brand or its name and reason, and verify passes a getKey error from another copy through
-status: backlog
+status: done
 parent: S-0139
 owner: bytepunx
 created: 2026-12-17T03:30:28Z
-updated: 2026-12-17T03:30:28Z
-transitions: []
+updated: 2026-12-18T17:26:20Z
+transitions:
+  - to: ready
+    at: 2026-12-18T17:24:25Z
+    by: agent-S-0139
+  - to: in-progress
+    at: 2026-12-18T17:24:29Z
+    by: agent-S-0139
+  - to: done
+    at: 2026-12-18T17:26:20Z
+    by: agent-S-0139
 stream: S-0139
 tags: [clients, typescript]
 touches: [clients/typescript/core/src/errors.ts, clients/typescript/core/src/errors.test.ts, clients/typescript/core/src/index.ts, clients/typescript/core/src/verify.ts, clients/typescript/core/src/verify.test.ts]
+usage:
+  source: log
+  seconds: 111
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 9
+      output: 2131
+      cache_read: 655259
+      cache_write: 16241
+      cost: 0.3036
 ---
 # T-0582 Core recognises an AuthstarJwtError from any copy of core by a brand or its name and reason, and verify passes a getKey error from another copy through
 

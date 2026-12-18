@@ -3,15 +3,36 @@ id: T-0571
 type: task
 nature: feature
 title: AuthstarClient verifies an internal JWT against static keys, returns a typed struct, and passes every conformance vector
-status: backlog
+status: done
 parent: S-0137
 owner: bytepunx
 created: 2026-12-16T06:06:34Z
-updated: 2026-12-16T06:06:34Z
-transitions: []
+updated: 2026-12-18T17:33:54Z
+transitions:
+  - to: ready
+    at: 2026-12-18T17:28:04Z
+    by: agent-S-0137
+  - to: in-progress
+    at: 2026-12-18T17:28:04Z
+    by: agent-S-0137
+  - to: done
+    at: 2026-12-18T17:33:54Z
+    by: agent-S-0137
 stream: S-0137
 tags: [clients, elixir]
-touches: [clients/elixir/mix.exs, clients/elixir/mix.lock, clients/elixir/.formatter.exs, clients/elixir/lib/authstar_client.ex, clients/elixir/lib/authstar_client/claims.ex, clients/elixir/lib/authstar_client/error.ex, clients/elixir/lib/authstar_client/verifier.ex, clients/elixir/lib/authstar_client/static_keys.ex, clients/elixir/test/test_helper.exs, clients/elixir/test/authstar_client/verifier_test.exs, clients/elixir/test/authstar_client/conformance_test.exs]
+touches: [clients/elixir/mix.exs, clients/elixir/mix.lock, clients/elixir/.formatter.exs, clients/elixir/lib/authstar_client.ex, clients/elixir/lib/authstar_client/claims.ex, clients/elixir/lib/authstar_client/error.ex, clients/elixir/lib/authstar_client/verifier.ex, clients/elixir/lib/authstar_client/static_keys.ex, clients/elixir/test/test_helper.exs, clients/elixir/test/authstar_client/verifier_test.exs, clients/elixir/test/authstar_client/conformance_test.exs, clients/elixir/.gitignore, clients/elixir/lib/authstar_client/key_source.ex, scripts/README.md]
+usage:
+  source: log
+  seconds: 350
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 39
+      output: 14987
+      cache_read: 3350565
+      cache_write: 45371
+      cost: 1.2587
 ---
 # T-0571 AuthstarClient verifies an internal JWT against static keys, returns a typed struct, and passes every conformance vector
 

@@ -3,16 +3,37 @@ id: T-0572
 type: task
 nature: feature
 title: AuthstarClient's supervised key sources fetch a JWKS over HTTPS with cache, refetch, and cooldown, and resolve each tenant's JWKS
-status: backlog
+status: done
 parent: S-0137
 owner: bytepunx
 created: 2026-12-16T06:06:43Z
-updated: 2026-12-16T06:06:43Z
-transitions: []
+updated: 2026-12-18T18:16:34Z
+transitions:
+  - to: ready
+    at: 2026-12-18T17:35:23Z
+    by: agent-S-0137
+  - to: in-progress
+    at: 2026-12-18T17:35:23Z
+    by: agent-S-0137
+  - to: done
+    at: 2026-12-18T17:43:06Z
+    by: agent-S-0137
 stream: S-0137
 tags: [clients, elixir]
-touches: [clients/elixir/lib/authstar_client/jwks_keys.ex, clients/elixir/lib/authstar_client/per_tenant_keys.ex, clients/elixir/test/authstar_client/jwks_keys_test.exs, clients/elixir/test/authstar_client/per_tenant_keys_test.exs, clients/elixir/mix.exs, clients/elixir/mix.lock]
+touches: [clients/elixir/lib/authstar_client/jwks_keys.ex, clients/elixir/lib/authstar_client/per_tenant_keys.ex, clients/elixir/test/authstar_client/jwks_keys_test.exs, clients/elixir/test/authstar_client/per_tenant_keys_test.exs, clients/elixir/mix.exs, clients/elixir/mix.lock, clients/elixir/lib/authstar_client/jwks_cache.ex, clients/elixir/lib/authstar_client/jwks_fetcher.ex, clients/elixir/test/support/fake_fetcher.ex, clients/elixir/test/support/https_server.ex, ".github/workflows/publish-elixir.yml"]
 after: [T-0571]
+usage:
+  source: log
+  seconds: 463
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 52
+      output: 20111
+      cache_read: 4495899
+      cache_write: 60881
+      cost: 1.6889
 ---
 # T-0572 AuthstarClient's supervised key sources fetch a JWKS over HTTPS with cache, refetch, and cooldown, and resolve each tenant's JWKS
 

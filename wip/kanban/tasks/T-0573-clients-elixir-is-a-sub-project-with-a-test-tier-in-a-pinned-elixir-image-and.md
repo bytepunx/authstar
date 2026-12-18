@@ -3,16 +3,36 @@ id: T-0573
 type: task
 nature: feature
 title: clients/elixir is a sub-project with a test tier in a pinned Elixir image, and CI runs it on its minimum and the latest Elixir and OTP
-status: backlog
+status: done
 parent: S-0137
 owner: bytepunx
 created: 2026-12-16T06:06:47Z
-updated: 2026-12-16T06:06:47Z
-transitions: []
+updated: 2026-12-18T17:34:01Z
+transitions:
+  - to: ready
+    at: 2026-12-18T17:28:04Z
+    by: agent-S-0137
+  - to: in-progress
+    at: 2026-12-18T17:28:04Z
+    by: agent-S-0137
+  - to: done
+    at: 2026-12-18T17:34:01Z
+    by: agent-S-0137
 stream: S-0137
 tags: [clients, elixir, ci, testing]
 touches: [system-flow.yaml, scripts/test.sh, ".github/workflows/ci.yml", docs/contributors/index.md]
-after: [T-0571]
+usage:
+  source: log
+  seconds: 357
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 38
+      output: 14709
+      cache_read: 3288306
+      cache_write: 44528
+      cost: 1.2353
 ---
 # T-0573 clients/elixir is a sub-project with a test tier in a pinned Elixir image, and CI runs it on its minimum and the latest Elixir and OTP
 

@@ -2,7 +2,7 @@
 id: D-0139
 title: system-flow.yaml's tests tiers and kluster.components are written with flai manifest set, by the story's agent, not by a task sub-agent or by hand
 kind: decision
-sources: [S-0072, S-0071, S-0108, S-0130]
+sources: [S-0072, S-0071, S-0108, S-0130, S-0132, T-0533]
 topics: [kluster, workflow, all]
 paths: [system-flow.yaml]
 date: 2026-12-05
@@ -24,4 +24,6 @@ Keep the change with the story's agent, in the story's worktree, so that task su
 
 The same holds for `system-flow.yaml`'s sub-projects, written with `flai subproject` rather than `flai manifest set`. S-0130's narrative records under Decisions: "system-flow.yaml's sub-projects for the four packages are written by me, the story's agent, with flai subproject, not by T-0525's sub-agent (D-0139: the manifest is flai's and the story agent's to write)."
 
-Source: S-0072 (`wip/archive/agents/S-0072.md` § Decisions); S-0071 (D-0137); S-0108 (`wip/archive/agents/S-0108.md` § Decisions); S-0130 (`wip/archive/agents/S-0130.md` § Decisions).
+flai guard holds the rule for sub-projects: it refuses `flai subproject add` to a task sub-agent. S-0132's narrative records under Decisions: "T-0533: flai guard refused flai subproject add to the sub-agent, so I ran it: the sub-project is authstar-go (clients/go, kind go), beside authstar-client." So a story that adds a sub-project runs `flai subproject add` as the story's agent from the start, rather than giving it to a task's sub-agent.
+
+Source: S-0072 (`wip/archive/agents/S-0072.md` § Decisions); S-0071 (D-0137); S-0108 (`wip/archive/agents/S-0108.md` § Decisions); S-0130 (`wip/archive/agents/S-0130.md` § Decisions); S-0132 (`wip/archive/agents/S-0132.md` § Decisions), T-0533.

@@ -3,14 +3,20 @@ id: S-0139
 type: story
 nature: remediation
 title: A TypeScript framework package answers 401 malformed, not 503, when a custom key provider throws the published core's AuthstarJwtError, because each package bundles its own copy of core
-status: ready
+status: review
 owner: bytepunx
 created: 2026-12-17T03:26:57Z
-updated: 2026-12-18T17:23:28Z
+updated: 2026-12-18T17:31:04Z
 transitions:
   - to: ready
     at: 2026-12-17T09:12:59Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-18T17:23:35Z
+    by: agent-S-0139
+  - to: review
+    at: 2026-12-18T17:31:04Z
+    by: agent-S-0139
 tags: [clients, typescript]
 topics: [jwt, release, typescript]
 touches: [clients/typescript/core/src/errors.ts, clients/typescript/core/src/errors.test.ts, clients/typescript/core/src/index.ts, clients/typescript/core/src/verify.ts, clients/typescript/core/src/verify.test.ts, clients/typescript/fastify/src/plugin.ts, clients/typescript/fastify/src/plugin.test.ts, clients/typescript/fastify/src/index.ts, clients/typescript/express/src/middleware.ts, clients/typescript/express/src/middleware.test.ts, clients/typescript/express/src/index.ts, clients/typescript/hono/src/middleware.ts, clients/typescript/hono/src/middleware.test.ts, clients/typescript/hono/src/index.ts, clients/typescript/koa/src/middleware.ts, clients/typescript/koa/src/middleware.test.ts, clients/typescript/koa/src/index.ts, clients/typescript/nestjs/src/guard.ts, clients/typescript/nestjs/src/guard.test.ts, clients/typescript/nestjs/src/index.ts, clients/README.md, docs/developers/index.md, design/issues/I-0111-a-typescript-framework-package-answers-401-malformed-not-503-when-a-custom-key.md, design/issues/summary.md]
@@ -20,9 +26,19 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 460
+  priced_by: harness
+  turns:
+    - day: 2026-12-18
+      work: 47
+  models:
+    - model: claude-opus-5-5
+      input: 98
+      output: 23701
+      cache_read: 7287991
+      cache_write: 180642
+      cost: 3.3771
   strategic:
     - kind: planner
       seconds: 241
@@ -75,8 +91,8 @@ finalized:
 This story remediates [I-0111](../../../design/issues/I-0111-a-typescript-framework-package-answers-401-malformed-not-503-when-a-custom-key.md), "A TypeScript framework package answers 401 malformed, not 503, when a custom key provider throws the published core's AuthstarJwtError, because each package bundles its own copy of core". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0111 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0111 is closed with `flai issue close I-0111 --reason` saying what fixed it
+- [x] The cause I-0111 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0111 is closed with `flai issue close I-0111 --reason` saying what fixed it
 
 ## Tasks
 - T-0582 Core recognises an AuthstarJwtError from any copy of core by a brand or its name and reason, and verify passes a getKey error from another copy through
