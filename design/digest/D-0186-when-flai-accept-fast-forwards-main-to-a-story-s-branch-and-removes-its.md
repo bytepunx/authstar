@@ -2,7 +2,7 @@
 id: D-0186
 title: "When flai accept fast-forwards main to a story's branch and removes its worktree but stops before its accept commit, the rebase job's sync runs in the leftover folder against main and sends the story back: remove the folder, then flai stream open and flai stream sync (I-0109)"
 kind: cause
-sources: [I-0109, S-0108, TH-0252, S-0131, TH-0274]
+sources: [I-0109, S-0108, TH-0252, S-0131, TH-0274, S-0141, TH-0280, TH-0281]
 topics: [workflow, review, kluster, all]
 paths: []
 date: 2026-12-16
@@ -22,4 +22,10 @@ S-0131 met it again on 2026-12-18, this time as a kluster deploy failure. Its ac
 
 So when a send-back says the worktree has uncommitted changes, or a deploy says the worktree is not a git repository, check whether the story's worktree is still a git worktree before changing the branch. Moving the dead folder aside, rather than deleting it, keeps it for inspection. S-0129 remediates I-0109.
 
-Source: I-0109 (`design/issues/I-0109-flai-accept-fast-forwarded-main-to-a-story-s-branch-and-removed-its-worktree.md`); TH-0252; S-0108 (`wip/archive/agents/S-0108.md` § Decisions); TH-0274; S-0131 (`wip/archive/agents/S-0131.md` § Decisions).
+S-0141 met it twice on 2026-12-18, and flai serve's log gave the cause. Each acceptance fast-forwarded main to `story/S-0141`, then stopped at `git worktree remove .flai-cache/worktrees/S-0141` with "Directory not empty" (serve.log, accept.run). Each time the folder left behind held only `.flai-cache/component-props` (steward and web) and `component-props-kept`, which flai wrote into the worktree. Each time the rebase job's sync ran in that folder against main and sent the story back, on TH-0280 and TH-0281.
+
+Its agent settled TH-0280 as S-0131's did: "moved the leftover folder to .flai-cache/worktrees-broken/, ran git worktree prune, flai stream open S-0141, and flai stream sync S-0141. Bumped I-0109. Left the main checkout's uncommitted wip alone, since it is not S-0141's." For TH-0281 it added a mitigation: "no npm install in the reopened worktree. Its close-out selects only the markdown tier, since the branch differs from main by one issue file." The operator accepted S-0141 at 21:14Z.
+
+So after reopening a worktree whose code is already on main, install nothing in it unless its close-out's tiers need it, and record the instance on I-0109.
+
+Source: I-0109 (`design/issues/I-0109-flai-accept-fast-forwarded-main-to-a-story-s-branch-and-removed-its-worktree.md`); TH-0252; S-0108 (`wip/archive/agents/S-0108.md` § Decisions); TH-0274; S-0131 (`wip/archive/agents/S-0131.md` § Decisions); TH-0280; TH-0281; S-0141 (`wip/archive/agents/S-0141.md` § Decisions).

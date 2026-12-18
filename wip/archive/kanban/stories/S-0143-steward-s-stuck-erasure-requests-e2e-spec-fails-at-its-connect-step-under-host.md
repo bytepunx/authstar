@@ -3,10 +3,10 @@ id: S-0143
 type: story
 nature: remediation
 title: steward's stuck-erasure-requests e2e spec fails at its connect step under host load, in a close-out of a story that does not change steward
-status: review
+status: done
 owner: bytepunx
 created: 2026-12-18T17:23:30Z
-updated: 2026-12-18T21:03:07Z
+updated: 2026-12-18T21:21:52Z
 transitions:
   - to: ready
     at: 2026-12-18T17:37:32Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-18T21:03:07Z
     by: agent-S-0143
+  - to: done
+    at: 2026-12-18T21:21:52Z
+    by: bytepunx
 tags: [steward, testing]
 topics: [testing, steward, sveltekit]
 touches: [steward/tests/e2e/connect.ts, steward/playwright.config.ts, steward/tests/e2e/stuck-erasure-requests.spec.ts, steward/tests/e2e/tenant-activity.spec.ts, steward/tests/e2e/tenant-stuck-erasures.spec.ts, steward/tests/e2e/operator-console.spec.ts, steward/tests/e2e/error-page.spec.ts, steward/tests/e2e/connect-under-load.spec.ts, steward/TESTING.md, design/issues/I-0115-steward-s-stuck-erasure-requests-e2e-spec-fails-at-its-connect-step-under-host.md, design/issues/summary.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md]
@@ -59,15 +62,15 @@ usage:
           cache_write: 128296
           cost: 1.4742
     - kind: orchestrator
-      seconds: 122
+      seconds: 146
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 47
-          output: 429
-          cache_read: 1837507
-          cache_write: 258799
-          cost: 2.2775
+          input: 57
+          output: 485
+          cache_read: 2213099
+          cache_write: 342565
+          cost: 2.7787
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m

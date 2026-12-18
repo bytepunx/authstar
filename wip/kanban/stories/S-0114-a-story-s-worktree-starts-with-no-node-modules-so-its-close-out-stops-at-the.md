@@ -3,14 +3,17 @@ id: S-0114
 type: story
 nature: improvement
 title: A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-09T19:27:57Z
-updated: 2026-12-18T21:14:27Z
+updated: 2026-12-18T21:14:34Z
 transitions:
   - to: ready
     at: 2026-12-18T21:05:20Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-18T21:14:34Z
+    by: agent-S-0114
 tags: []
 topics: [testing, tooling]
 touches: [scripts/lib-projects.sh, scripts/install.sh, scripts/test.sh, scripts/integration.sh, scripts/ensure-node-modules.test.sh, system-flow.yaml, scripts/README.md, docs/contributors/index.md, design/tech/npm.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md]
@@ -20,9 +23,21 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 194
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-18
+      ceremony: 1
+      work: 23
+  models:
+    - model: claude-opus-5-5
+      input: 50
+      output: 369
+      cache_read: 2857364
+      cache_write: 138253
+      cost: 1.2197
   strategic:
     - kind: planner
       seconds: 12

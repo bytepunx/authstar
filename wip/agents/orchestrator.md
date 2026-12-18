@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 456.2797
-accrued_seconds: 29273
-tasks_completed: 1465
-last_run: 2026-12-18T21:08:14Z
+accrued_cost: 457.0524
+accrued_seconds: 29324
+tasks_completed: 1467
+last_run: 2026-12-18T21:17:07Z
 ---
 
 # Orchestrator activity
@@ -10266,6 +10266,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 19
 - Cost: 0.1076 USD, estimated
+
+### 2026-12-18T21:16:40Z
+
+- Summary: review:S-0143: close-out passed at b936a214 (the head of story/S-0143), both criteria ticked; left in review for the operator because orchestration.permissions.accept_reviews is off in system-flow.yaml. No verify, accept, or thread made.
+- Items: S-0143
+- Seconds: 24
+- Cost: 0.5012 USD, estimated
+
+### 2026-12-18T21:17:07Z
+
+- Summary: S-0143 is still in review and needs your acceptance. I can't accept it because `orchestration.permissions.accept_reviews` is off in `system-flow.yaml`.
+- Items: none
+- Seconds: 27
+- Cost: 0.2715 USD, estimated
 
 ## Refusals
 

@@ -3,16 +3,37 @@ id: T-0466
 type: task
 nature: improvement
 title: test.sh and integration.sh install a project with no node_modules instead of exiting 2
-status: backlog
+status: done
 parent: S-0114
 owner: bytepunx
 created: 2026-12-10T20:40:10Z
-updated: 2026-12-10T20:40:10Z
-transitions: []
+updated: 2026-12-18T21:16:07Z
+transitions:
+  - to: ready
+    at: 2026-12-18T21:15:56Z
+    by: agent-S-0114
+  - to: in-progress
+    at: 2026-12-18T21:15:56Z
+    by: agent-S-0114
+  - to: done
+    at: 2026-12-18T21:16:07Z
+    by: agent-S-0114
 stream: S-0114
 tags: [scripts, testing]
 touches: [scripts/test.sh, scripts/integration.sh]
 after: [T-0465]
+usage:
+  source: log
+  seconds: 11
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 4
+      output: 63
+      cache_read: 274340
+      cache_write: 1611
+      cost: 0.1124
 ---
 # T-0466 test.sh and integration.sh install a project with no node_modules instead of exiting 2
 

@@ -3,16 +3,37 @@ id: T-0469
 type: task
 nature: improvement
 title: The contributors guide, scripts README, and npm tech note say a test tier installs a project's dependencies itself
-status: backlog
+status: done
 parent: S-0114
 owner: bytepunx
 created: 2026-12-10T20:40:23Z
-updated: 2026-12-10T20:40:23Z
-transitions: []
+updated: 2026-12-18T21:17:49Z
+transitions:
+  - to: ready
+    at: 2026-12-18T21:16:14Z
+    by: agent-S-0114
+  - to: in-progress
+    at: 2026-12-18T21:16:14Z
+    by: agent-S-0114
+  - to: done
+    at: 2026-12-18T21:17:49Z
+    by: agent-S-0114
 stream: S-0114
 tags: [docs, scripts]
 touches: [scripts/README.md, docs/contributors/index.md, design/tech/npm.md]
 after: [T-0466]
+usage:
+  source: log
+  seconds: 90
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 9
+      output: 83
+      cache_read: 659017
+      cache_write: 6820
+      cost: 0.2711
 ---
 # T-0469 The contributors guide, scripts README, and npm tech note say a test tier installs a project's dependencies itself
 

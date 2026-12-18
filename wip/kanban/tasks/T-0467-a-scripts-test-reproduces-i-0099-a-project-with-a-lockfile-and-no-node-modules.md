@@ -3,16 +3,37 @@ id: T-0467
 type: task
 nature: improvement
 title: "A scripts test reproduces I-0099: a project with a lockfile and no node_modules is installed once, and again only when its lockfile changes"
-status: backlog
+status: done
 parent: S-0114
 owner: bytepunx
 created: 2026-12-10T20:40:17Z
-updated: 2026-12-10T20:40:17Z
-transitions: []
+updated: 2026-12-18T21:17:45Z
+transitions:
+  - to: ready
+    at: 2026-12-18T21:16:13Z
+    by: agent-S-0114
+  - to: in-progress
+    at: 2026-12-18T21:16:13Z
+    by: agent-S-0114
+  - to: done
+    at: 2026-12-18T21:17:45Z
+    by: agent-S-0114
 stream: S-0114
 tags: [scripts, testing]
 touches: [scripts/ensure-node-modules.test.sh, scripts/test.sh, system-flow.yaml]
 after: [T-0466]
+usage:
+  source: log
+  seconds: 91
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 9
+      output: 83
+      cache_read: 659017
+      cache_write: 6820
+      cost: 0.2711
 ---
 # T-0467 A scripts test reproduces I-0099: a project with a lockfile and no node_modules is installed once, and again only when its lockfile changes
 

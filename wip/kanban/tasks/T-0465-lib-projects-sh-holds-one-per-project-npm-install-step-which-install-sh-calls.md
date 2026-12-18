@@ -3,15 +3,36 @@ id: T-0465
 type: task
 nature: improvement
 title: lib-projects.sh holds one per-project npm install step, which install.sh calls and which installs again when the lockfile changed
-status: backlog
+status: done
 parent: S-0114
 owner: bytepunx
 created: 2026-12-10T20:40:05Z
-updated: 2026-12-10T20:40:05Z
-transitions: []
+updated: 2026-12-18T21:15:49Z
+transitions:
+  - to: ready
+    at: 2026-12-18T21:15:28Z
+    by: agent-S-0114
+  - to: in-progress
+    at: 2026-12-18T21:15:28Z
+    by: agent-S-0114
+  - to: done
+    at: 2026-12-18T21:15:49Z
+    by: agent-S-0114
 stream: S-0114
 tags: [scripts, testing]
 touches: [scripts/lib-projects.sh, scripts/install.sh]
+usage:
+  source: log
+  seconds: 21
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 4
+      output: 24
+      cache_read: 261285
+      cache_write: 5045
+      cost: 0.1084
 ---
 # T-0465 lib-projects.sh holds one per-project npm install step, which install.sh calls and which installs again when the lockfile changed
 
