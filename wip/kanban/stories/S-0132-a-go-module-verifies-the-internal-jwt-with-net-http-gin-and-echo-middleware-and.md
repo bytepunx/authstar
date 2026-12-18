@@ -3,11 +3,11 @@ id: S-0132
 type: story
 nature: feature
 title: A Go module verifies the internal JWT, with net/http, Gin, and Echo middleware, and is released as a Go module tag
-status: review
+status: in-progress
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T05:59:53Z
-updated: 2026-12-17T21:30:01Z
+updated: 2026-12-18T00:28:28Z
 transitions:
   - to: ready
     at: 2026-12-16T08:15:05Z
@@ -18,6 +18,9 @@ transitions:
   - to: review
     at: 2026-12-17T21:30:01Z
     by: agent-S-0132
+  - to: in-progress
+    at: 2026-12-18T00:28:28Z
+    by: flai
 tags: [clients, go]
 topics: [jwt, documentation, release, go]
 touches: [clients/go, clients/go/go.mod, clients/go/go.sum, clients/go/doc.go, clients/go/claims.go, clients/go/errors.go, clients/go/verify.go, clients/go/keys.go, clients/go/verify_test.go, clients/go/conformance_test.go, clients/go/jwks.go, clients/go/tenant.go, clients/go/jwks_test.go, clients/go/tenant_test.go, clients/go/authstarhttp/middleware.go, clients/go/authstarhttp/middleware_test.go, clients/go/authstargin/middleware.go, clients/go/authstargin/middleware_test.go, clients/go/authstarecho/middleware.go, clients/go/authstarecho/middleware_test.go, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-go.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, clients/go/example_test.go, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md]
@@ -136,3 +139,4 @@ Figures:
 
 - Forecast: `flai forecast` gave 1h13m, the median 114 s per unit of size over 12 done large feature stories, times size 38. Raised to 1h45m. Those stories worked in toolchains the repository already held; this one starts a language from nothing, its tier runs in Docker with cold image pulls and module downloads, and S-0054, the nearest precedent, was itself raised for a cold build. The delivery is flai's play-out with the 32 minutes added.
 - Cost of delay: 52.29 USD a week, `flai cod`'s share of E-0008's 500 USD a week penalty by this story's forecast. Kept, for the reason S-0127 gives.
+- 2026-12-18T00:28:28Z: moved to in-progress: rebase and resolve job S-0132-20261218T002828Z: the rebase of story/S-0132 onto main stopped on conflicts in clients/.release-please-manifest.json, clients/release-please-config.json, docs/operators/index.md, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0132
