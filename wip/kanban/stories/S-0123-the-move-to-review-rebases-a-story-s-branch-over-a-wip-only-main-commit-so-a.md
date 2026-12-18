@@ -6,7 +6,7 @@ title: The move to review rebases a story's branch over a wip-only main commit, 
 status: backlog
 owner: bytepunx
 created: 2026-12-16T00:37:30Z
-updated: 2026-12-18T19:51:37Z
+updated: 2026-12-18T20:46:08Z
 transitions: []
 tags: [kluster, workflow, upstream]
 topics: [kluster, review, workflow]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-16T03:06:50Z
 forecast:
   duration: 1h
-  delivery: 2026-12-19T07:05:00Z
-  basis: "Its own forecast of 1h; 6th in the pull order with an in-progress limit of 2, behind S-0137, S-0141, S-0142, S-0143, S-0110, S-0114 and S-0120."
+  delivery: 2026-12-19T07:30:00Z
+  basis: "Its own forecast of 1h; 5th in the pull order with an in-progress limit of 2, behind S-0137, S-0143, S-0110, S-0114 and S-0120."
   by: flai
-  at: 2026-12-18T19:51:37Z
+  at: 2026-12-18T20:46:08Z
 ---
 # S-0123 The move to review rebases a story's branch over a wip-only main commit, so a namespace the agent deployed and checked at the old head is redeployed in place and its second golden-path run fails on I-0092
 
