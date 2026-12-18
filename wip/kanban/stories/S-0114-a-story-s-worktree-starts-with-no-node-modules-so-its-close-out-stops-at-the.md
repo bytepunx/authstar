@@ -6,7 +6,7 @@ title: A story's worktree starts with no node_modules, so its close-out stops at
 status: ready
 owner: bytepunx
 created: 2026-12-09T19:27:57Z
-updated: 2026-12-18T21:05:20Z
+updated: 2026-12-18T21:14:27Z
 transitions:
   - to: ready
     at: 2026-12-18T21:05:20Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-10T20:39:57Z
 forecast:
   duration: 50m
-  delivery: 2026-12-19T06:48:00Z
-  basis: "Its own forecast of 50m; 3rd in the pull order with an in-progress limit of 2, behind S-0137, S-0143 and S-0110."
+  delivery: 2026-12-19T05:25:00Z
+  basis: "Its own forecast of 50m; 1st in the pull order with an in-progress limit of 2, behind S-0137."
   by: flai
-  at: 2026-12-18T20:46:08Z
+  at: 2026-12-18T21:14:27Z
 finalized:
   by: orchestrator
   at: 2026-12-18T21:04:32Z
