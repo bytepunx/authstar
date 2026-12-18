@@ -1,6 +1,6 @@
 ---
 title: Application developers guide
-updated: 2026-12-17
+updated: 2026-12-18
 status: draft
 ---
 
@@ -22,7 +22,7 @@ A Node upstream verifies the internal JWT with the package for its framework. Ea
 | Koa 2 or 3 | `npm install @bytepunx/authstar-koa` | `app.use(authstarKoa(options))` |
 | NestJS 11 or 12 | `npm install @bytepunx/authstar-nestjs` | import `AuthstarModule.forRoot(options)`, then `@UseGuards(AuthstarGuard)` |
 
-Each package bundles the verification code it needs, so you install no other authstar package. Import the key providers, such as `jwksKeyProvider`, from the same package. The options, the claims each framework hands your handler, and an example for each are in [`clients/README.md` § Framework packages](../../clients/README.md#framework-packages).
+Each package bundles the verification code it needs, so you install no other authstar package. Import the key providers, such as `jwksKeyProvider`, from the same package; a key provider that throws `@bytepunx/authstar-core`'s `AuthstarJwtError` is recognised too. The options, the claims each framework hands your handler, and an example for each are in [`clients/README.md` § Framework packages](../../clients/README.md#framework-packages).
 
 The Express, Hono, Koa, and NestJS packages reach npm with their first release from this repository; until then they are not installable.
 

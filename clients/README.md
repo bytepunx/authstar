@@ -294,7 +294,7 @@ Each takes the same options: `getKeyForRequest(request)`, which returns the key 
 `expectedTenantForRequest(request)`, the tenant the request must carry; `required`, true by
 default, which when false lets a request without a valid token through with no claims set;
 and `clockToleranceSeconds`, 5 by default. Each re-exports core's key providers,
-`AuthstarJwtError`, and its types.
+`AuthstarJwtError`, `isAuthstarJwtError`, and its types.
 
 | Package | Framework | Claims |
 |---------|-----------|--------|
@@ -307,11 +307,13 @@ and `clockToleranceSeconds`, 5 by default. Each re-exports core's key providers,
 The Express, Hono, and Koa packages are tested on both majors. The NestJS package is tested
 on Nest 12; its built package was checked once by hand on Nest 11.
 
-Import the key providers and `AuthstarJwtError` from the framework package, not from
-`@bytepunx/authstar-core`. Each framework package bundles its own copy of core, so the
-published core's classes are other classes. A custom key provider that throws the published
-core's `AuthstarJwtError('key-resolution-failed')` is not recognised: the request is answered
-401 `malformed`, not 503.
+Import the key providers and `AuthstarJwtError` from the framework package or from
+`@bytepunx/authstar-core`: either works. Each framework package bundles its own copy of
+core, so the published core's `AuthstarJwtError` is another class. Core recognises an
+`AuthstarJwtError` from any copy with `isAuthstarJwtError`, by a brand every copy sets or,
+for core 2.1.0 and earlier, by its name and a known `reason`, and `instanceof
+AuthstarJwtError` asks the same. So a custom key provider that throws
+`AuthstarJwtError('key-resolution-failed')` from either package is answered 503.
 
 Fastify:
 
