@@ -3,10 +3,10 @@ id: S-0141
 type: story
 nature: improvement
 title: Acceptance's rebase job does not settle two stories' sibling entries added at the end of a JSON object or a markdown section, so a story is sent back for an additive conflict
-status: review
+status: in-progress
 owner: bytepunx
 created: 2026-12-18T17:23:28Z
-updated: 2026-12-18T20:33:36Z
+updated: 2026-12-18T21:00:02Z
 transitions:
   - to: ready
     at: 2026-12-18T17:30:58Z
@@ -23,6 +23,9 @@ transitions:
   - to: review
     at: 2026-12-18T20:33:36Z
     by: agent-S-0141
+  - to: in-progress
+    at: 2026-12-18T21:00:02Z
+    by: flai
 tags: [scripts, git]
 topics: [git, workflow, testing]
 touches: [".gitattributes", scripts/merge-json.mjs, scripts/merge-json.test.sh, scripts/merge-sibling-additions.sh, scripts/merge-sibling-additions.test.sh, scripts/install-merge-drivers.sh, scripts/merge-drivers.test.sh, scripts/install.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, docs/contributors/index.md, design/issues/I-0113-acceptance-s-rebase-job-does-not-settle-two-stories-sibling-entries-added-at.md, design/issues/summary.md, design/issues/I-0108-flai-guard-refuses-a-task-sub-agent-s-sh-run-of-a-script-under-its-own-task.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/I-0109-flai-accept-fast-forwarded-main-to-a-story-s-branch-and-removed-its-worktree.md]
@@ -65,15 +68,15 @@ usage:
           cache_write: 140495
           cost: 2.2119
     - kind: orchestrator
-      seconds: 155
+      seconds: 181
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 47
-          output: 490
-          cache_read: 1507013
-          cache_write: 293259
-          cost: 1.9593
+          input: 59
+          output: 573
+          cache_read: 1939214
+          cache_write: 381088
+          cost: 2.527
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -147,3 +150,4 @@ Figures:
 - Forecast: `flai forecast` gave 31m, 116 s per unit of size over 18 done large improvement stories, times size 16. Raised to 1h. The text driver has to parse diff3 hunks and keep the markdown lint clean. The JSON driver has to keep key order and the files' format. The rebase test builds a temporary repository. Changing `scripts/test.sh` makes the close-out run every unit tier. The delivery is flai's play-out with the 29 minutes added.
 - Cost of delay: 37.50 USD a week, from `flai cod` on flai's input of 15m lost per 168h cycle at 150 USD an hour. Kept. It counts one occurrence, so it understates the five client stories still to come. Raising it is the operator's call on the inputs.
 - 2026-12-18T20:29:28Z: moved to in-progress: rebase and resolve job S-0141-20261218T202928Z: flai stream sync S-0141 could not rebase story/S-0141 onto main, and its close-out did not run; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0141.log; its agent syncs it, closes out again, and moves it to review
+- 2026-12-18T21:00:02Z: moved to in-progress: rebase and resolve job S-0141-20261218T210002Z: flai stream sync S-0141 could not rebase story/S-0141 onto main, and its close-out did not run; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0141.log; its agent syncs it, closes out again, and moves it to review
