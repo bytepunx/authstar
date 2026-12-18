@@ -2,7 +2,7 @@
 id: I-0099
 title: A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
 class: efficiency
-status: open
+status: closed
 count: 13
 cost: 7m
 first_reported: 2026-12-09T16:16:52Z
@@ -72,3 +72,4 @@ S-0135's close-out stopped at the hook tier with "chart/hook has no node_modules
 ## Remediation
 
 Story S-0114 remediates this issue, created from it at 2026-12-09T19:27:57Z.
+Closed 2026-12-18T21:28:20Z: S-0114: the npm test tiers install what they need. scripts/lib-projects.sh's install_project (npm ci, check-install-scripts.sh, Playwright's chromium where needed, and a record of the lockfile's cksum) is the one step make install and the tiers share. scripts/test.sh and scripts/integration.sh call ensure_node_modules, which installs a project with no node_modules, or one whose package-lock.json changed since its recorded install, where they exited 2 with "run make install". scripts/ensure-node-modules.test.sh reproduces the stop: it fails against main's scripts and passes with the fix. In S-0114's own fresh worktree, flai test's integration tiers installed node_modules themselves.
