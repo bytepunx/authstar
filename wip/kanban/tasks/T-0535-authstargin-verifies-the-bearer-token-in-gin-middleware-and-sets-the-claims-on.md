@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 20
-      output: 8019
-      cache_read: 1524099
-      cache_write: 27118
-      cost: 0.6452
+      input: 17
+      output: 5494
+      cache_read: 1482171
+      cache_write: 28040
+      cost: 0.6078
 ---
 # T-0535 authstargin verifies the Bearer token in Gin middleware and sets the claims on the Gin context
 

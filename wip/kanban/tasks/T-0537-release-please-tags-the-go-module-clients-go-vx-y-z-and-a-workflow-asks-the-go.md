@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 37
-      output: 14420
-      cache_read: 2740577
-      cache_write: 48762
-      cost: 1.1603
+      input: 31
+      output: 9879
+      cache_read: 2665184
+      cache_write: 50421
+      cost: 1.0929
 ---
 # T-0537 release-please tags the Go module clients/go/vX.Y.Z and a workflow asks the Go module proxy for each new tag
 

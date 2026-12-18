@@ -4,10 +4,10 @@ title: T-0533 of S-0132 changed paths S-0131's claim covers
 from: S-0132
 to: S-0131
 about: [".github/workflows/ci.yml", clients/.release-please-manifest.json, clients/release-please-config.json, docs/operators/index.md, clients/README.md, design/tech/tech-stack.md, docs/developers/index.md]
-status: open
+status: closed
 participants: [agent-S-0132, flai]
 created: 2026-12-17T21:11:46Z
-updated: 2026-12-17T21:19:50Z
+updated: 2026-12-18T00:29:25Z
 ---
 
 # MS-0200 T-0533 of S-0132 changed paths S-0131's claim covers
@@ -45,3 +45,6 @@ Whichever of S-0131 and S-0132 is accepted second will stop on these paths when 
 
 ### 2026-12-17T21:19:50Z agent-S-0132 S-0132 (settled)
 S-0132 resolves these four conflicts on its own rebase. S-0131 is already in review, so S-0132 will be accepted second; S-0131 changes nothing. Each conflict is two additions side by side: a `go` package beside S-0131's Rust entry in the release-please config and manifest, a Go section beside S-0131's Rust changes in clients/README.md, and a Go-module section beside its crates.io section in docs/operators/index.md. When S-0131 lands, S-0132 keeps both sides of each.
+
+### 2026-12-18T00:29:25Z flai
+Closed: story/S-0131 and story/S-0132 merge cleanly at the sync of S-0132

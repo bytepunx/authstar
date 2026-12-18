@@ -3,15 +3,36 @@ id: T-0580
 type: task
 nature: remediation
 title: "jwksKeyProvider refuses a JWKS URL that is not https:// when it is made, with a test, and clients/README.md says so"
-status: backlog
+status: done
 parent: S-0138
 owner: bytepunx
 created: 2026-12-16T08:44:08Z
-updated: 2026-12-16T08:44:08Z
-transitions: []
+updated: 2026-12-18T00:32:22Z
+transitions:
+  - to: ready
+    at: 2026-12-18T00:29:11Z
+    by: agent-S-0138
+  - to: in-progress
+    at: 2026-12-18T00:29:11Z
+    by: agent-S-0138
+  - to: done
+    at: 2026-12-18T00:32:22Z
+    by: agent-S-0138
 stream: S-0138
 tags: [clients, typescript]
 touches: [clients/typescript/core/src/key-providers.ts, clients/typescript/core/src/key-providers.test.ts, clients/README.md]
+usage:
+  source: log
+  seconds: 191
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 20
+      output: 3005
+      cache_read: 1310436
+      cache_write: 30605
+      cost: 0.5671
 ---
 # T-0580 jwksKeyProvider refuses a JWKS URL that is not https:// when it is made, with a test, and clients/README.md says so
 

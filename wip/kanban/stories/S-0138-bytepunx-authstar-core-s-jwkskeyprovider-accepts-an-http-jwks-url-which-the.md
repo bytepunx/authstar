@@ -3,14 +3,20 @@ id: S-0138
 type: story
 nature: remediation
 title: "@bytepunx/authstar-core's jwksKeyProvider accepts an http:// JWKS URL, which the client contract's HTTPS-only rule forbids"
-status: ready
+status: review
 owner: bytepunx
 created: 2026-12-16T08:40:59Z
-updated: 2026-12-18T00:27:59Z
+updated: 2026-12-18T00:53:45Z
 transitions:
   - to: ready
     at: 2026-12-17T03:30:47Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-18T00:28:25Z
+    by: agent-S-0138
+  - to: review
+    at: 2026-12-18T00:53:45Z
+    by: agent-S-0138
 tags: [clients, typescript]
 topics: [jwt, security, release]
 touches: [clients/typescript/core/src/key-providers.ts, clients/typescript/core/src/key-providers.test.ts, clients/README.md, design/issues/I-0110-bytepunx-authstar-core-s-jwkskeyprovider-accepts-an-http-jwks-url-which-the.md, design/issues/summary.md]
@@ -20,9 +26,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1538
+  priced_by: harness
+  turns:
+    - day: 2026-12-18
+      ceremony: 2
+      work: 46
+  models:
+    - model: claude-opus-5-5
+      input: 104
+      output: 15561
+      cache_read: 6786961
+      cache_write: 158507
+      cost: 2.9371
   strategic:
     - kind: planner
       seconds: 285
@@ -69,8 +86,8 @@ finalized:
 This story remediates [I-0110](../../../design/issues/I-0110-bytepunx-authstar-core-s-jwkskeyprovider-accepts-an-http-jwks-url-which-the.md), "@bytepunx/authstar-core's jwksKeyProvider accepts an http:// JWKS URL, which the client contract's HTTPS-only rule forbids". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0110 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0110 is closed with `flai issue close I-0110 --reason` saying what fixed it
+- [x] The cause I-0110 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0110 is closed with `flai issue close I-0110 --reason` saying what fixed it
 
 ## Tasks
 - T-0580 jwksKeyProvider refuses a JWKS URL that is not https:// when it is made, with a test, and clients/README.md says so

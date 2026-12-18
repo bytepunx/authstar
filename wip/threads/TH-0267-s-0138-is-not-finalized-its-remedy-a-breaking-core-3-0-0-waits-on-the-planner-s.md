@@ -4,10 +4,10 @@ title: "S-0138 is not finalized: its remedy, a breaking core 3.0.0, waits on the
 anchor:
   path: wip/kanban/stories/S-0138-bytepunx-authstar-core-s-jwkskeyprovider-accepts-an-http-jwks-url-which-the.md
   item: S-0138
-status: open
-participants: [orchestrator]
+status: resolved
+participants: [orchestrator, agent-S-0138]
 created: 2026-12-16T08:44:39Z
-updated: 2026-12-16T08:44:39Z
+updated: 2026-12-18T00:32:32Z
 ---
 
 # TH-0267 S-0138 is not finalized: its remedy, a breaking core 3.0.0, waits on the planner's question to you
@@ -26,3 +26,6 @@ My recommendation: confirm the strict refusal and core 3.0.0. `clients/conforman
 Also for you, no action needed: the value, 12.50 USD a week, counts only the 5m lost per cycle. It does not price the risk of forged tokens from a JWKS swapped over `http://`. Set `penalty_per_week` if you want that priced; with `set_cost_of_delay` on, I will set the figure you give.
 
 When the planner's thread is answered, I will finalize S-0138 on the next `flai promote --drafts`.
+
+### 2026-12-18T00:32:32Z agent-S-0138
+Resolved: Settled: S-0138 was finalized and moved to ready on 2026-12-17, with the strict refusal and core 3.0.0 as its Notes § Planning record from TH-0266. T-0580 committed it as edfabec, a `fix(core)!` commit with a BREAKING CHANGE footer.

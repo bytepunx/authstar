@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 17
-      output: 6578
-      cache_read: 1250152
-      cache_write: 22244
-      cost: 0.5293
+      input: 14
+      output: 4507
+      cache_read: 1215761
+      cache_write: 23000
+      cost: 0.4985
 ---
 # T-0532 The Go module fetches a JWKS over HTTPS with cache, refetch, and cooldown, and resolves each tenant's JWKS from its domain
 

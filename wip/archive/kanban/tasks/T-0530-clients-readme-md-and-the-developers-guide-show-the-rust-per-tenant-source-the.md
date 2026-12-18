@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 36
-      output: 14703
-      cache_read: 2872266
-      cache_write: 60344
-      cost: 1.2715
+      input: 31
+      output: 10267
+      cache_read: 2819892
+      cache_write: 63254
+      cost: 1.2255
 ---
 # T-0530 clients/README.md and the developers guide show the Rust per-tenant source, the actix setup, and a crates.io dependency
 

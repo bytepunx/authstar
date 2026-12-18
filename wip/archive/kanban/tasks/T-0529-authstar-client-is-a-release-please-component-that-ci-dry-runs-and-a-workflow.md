@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 38
-      output: 15520
-      cache_read: 3032018
-      cache_write: 63700
-      cost: 1.3422
+      input: 33
+      output: 10838
+      cache_read: 2976730
+      cache_write: 66772
+      cost: 1.2936
 ---
 # T-0529 authstar-client is a release-please component that CI dry-runs and a workflow publishes to crates.io on its tag
 

@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 30
-      output: 11900
-      cache_read: 2261711
-      cache_write: 40242
-      cost: 0.9575
+      input: 26
+      output: 8153
+      cache_read: 2199492
+      cache_write: 41611
+      cost: 0.9019
 ---
 # T-0533 clients/go is a sub-project with a test tier in a pinned Go image, and CI builds it on its minimum and the latest Go
 

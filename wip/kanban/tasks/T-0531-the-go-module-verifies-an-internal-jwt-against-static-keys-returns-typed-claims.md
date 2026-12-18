@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 23
-      output: 8860
-      cache_read: 1683942
-      cache_write: 29962
-      cost: 0.7129
+      input: 19
+      output: 6070
+      cache_read: 1637617
+      cache_write: 30981
+      cost: 0.6715
 ---
 # T-0531 The Go module verifies an internal JWT against static keys, returns typed claims, and passes every conformance vector
 

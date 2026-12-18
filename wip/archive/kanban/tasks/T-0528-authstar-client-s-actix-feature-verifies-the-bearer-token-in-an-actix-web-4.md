@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 40
-      output: 16438
-      cache_read: 3211329
-      cache_write: 67467
-      cost: 1.4215
+      input: 35
+      output: 11479
+      cache_read: 3152772
+      cache_write: 70721
+      cost: 1.3701
 ---
 # T-0528 authstar-client's actix feature verifies the Bearer token in an actix-web 4 middleware and hands the claims to an extractor
 

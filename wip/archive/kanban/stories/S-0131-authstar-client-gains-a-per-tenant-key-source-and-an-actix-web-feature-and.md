@@ -3,11 +3,11 @@ id: S-0131
 type: story
 nature: feature
 title: authstar-client gains a per-tenant key source and an actix-web feature, and publishes to crates.io
-status: review
+status: done
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T05:59:08Z
-updated: 2026-12-17T21:04:21Z
+updated: 2026-12-18T00:54:29Z
 transitions:
   - to: ready
     at: 2026-12-16T08:15:02Z
@@ -18,9 +18,18 @@ transitions:
   - to: review
     at: 2026-12-17T21:04:21Z
     by: agent-S-0131
+  - to: in-progress
+    at: 2026-12-18T00:28:18Z
+    by: flai
+  - to: review
+    at: 2026-12-18T00:53:22Z
+    by: agent-S-0131
+  - to: done
+    at: 2026-12-18T00:54:29Z
+    by: bytepunx
 tags: [clients, rust]
 topics: [jwt, documentation, release]
-touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/verify.rs, clients/rust/src/tenant.rs, clients/rust/tests/per_tenant.rs, clients/rust/src/actix.rs, clients/rust/tests/actix_layer.rs, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-rust.yml", ".github/workflows/ci.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, clients/rust/README.md]
+touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/verify.rs, clients/rust/src/tenant.rs, clients/rust/tests/per_tenant.rs, clients/rust/src/actix.rs, clients/rust/tests/actix_layer.rs, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-rust.yml", ".github/workflows/ci.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, clients/rust/README.md, design/issues/I-0109-flai-accept-fast-forwarded-main-to-a-story-s-branch-and-removed-its-worktree.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -28,36 +37,39 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1208
+  seconds: 2712
   priced_by: harness
   turns:
     - day: 2026-12-17
       ceremony: 2
       work: 35
+    - day: 2026-12-18
+      ceremony: 1
+      work: 39
   subagents:
     - type: fork
       runs: 4
       calls: 58
-      cost: 4.9103
+      cost: 4.7327
       last: 2026-12-17T20:59:35Z
   models:
     - model: claude-opus-5-5
-      input: 220
-      output: 89832
-      cache_read: 17549221
-      cache_write: 368695
-      cost: 7.7684
+      input: 304
+      output: 100268
+      cache_read: 27538493
+      cache_write: 617724
+      cost: 11.9676
   strategic:
     - kind: orchestrator
-      seconds: 36
+      seconds: 58
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 15
-          output: 111
-          cache_read: 593427
-          cache_write: 81673
-          cost: 0.7274
+          input: 23
+          output: 175
+          cache_read: 763097
+          cache_write: 159164
+          cost: 0.9951
 cost_of_delay:
   value: 37.35
   by: planner-E-0008
@@ -126,3 +138,4 @@ Figures:
 
 - Forecast: `flai forecast` gave 41m, the median 114 s per unit of size over 12 done large feature stories, times size 21. Raised to 1h15m. actix-web brings a large dependency tree into a crate held to Rust 1.78, where the lock already needs the fallback resolver (I-0063), so MSRV friction is likely; and the per-tenant tests need a local HTTPS server with a test certificate. The delivery is flai's play-out with the 34 minutes added.
 - Cost of delay: 37.35 USD a week, `flai cod`'s share of E-0008's 500 USD a week penalty by this story's forecast. Kept, for the reason S-0127 gives.
+- 2026-12-18T00:28:18Z: moved to in-progress: flai serve's kluster deploy of S-0131 failed before its first step, at commit 97f5bba49009

@@ -2,14 +2,14 @@
 id: D-0055
 title: "When a rebase merges two stories' bumps of one issue, set its count to the instances the file holds; flai stream sync then flags the replaced count line, which acceptance keeps with --keep-removal (I-0037)"
 kind: cause
-sources: [S-0023, I-0037, I-0010, S-0028, S-0008, S-0030, S-0046, S-0036, S-0093]
+sources: [S-0023, I-0037, I-0010, S-0028, S-0008, S-0030, S-0046, S-0036, S-0093, S-0112]
 topics: [workflow, tooling, all]
 paths: [design/issues, system-flow.yaml]
 date: 2026-11-15
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0028, S-0037, S-0046, S-0064, S-0065, S-0088, S-0093, S-0108]
+cited: [S-0028, S-0037, S-0046, S-0064, S-0065, S-0088, S-0093, S-0108, S-0112]
 ---
 
 # D-0055 When a rebase merges two stories' bumps of one issue, set its count to the instances the file holds; flai stream sync then flags the replaced count line, which acceptance keeps with --keep-removal (I-0037)
@@ -33,4 +33,6 @@ S-0046 (accepted 2026-11-28) met it once more, merging its one test path with S-
 
 S-0093 (accepted 2026-12-08) met it on the same line at its rebase after S-0088's acceptance, and could not use `flai manifest set` there (D-0139). Its narrative's Decisions: "resolved system-flow.yaml's `scripts` tier paths line by hand as the union of main's (aggregate-manifest test paths) and S-0093's (test-bounded paths), and scripts/test.sh by keeping both added test lines. flai manifest set could not run mid-rebase, so acceptance may need --keep-removal system-flow.yaml". So in the middle of a rebase the union line is written by hand, as an exception to D-0139.
 
-Source: S-0023, I-0037 (its closing reason), I-0010, S-0028, S-0008 (`wip/archive/agents/S-0008.md` § Decisions), S-0030 (`wip/archive/agents/S-0030.md` § Decisions), S-0046 (`wip/archive/agents/S-0046.md` § Decisions), S-0036, S-0093 (`wip/archive/agents/S-0093.md` § Decisions).
+S-0112 (accepted 2026-12-18) met it at its sync after TH-0273. Its narrative's Decisions: "The rebase kept main's count on I-0102 beside S-0112's added instance, so the count was set to its 19 instances (D-0055)."
+
+Source: S-0023, I-0037 (its closing reason), I-0010, S-0028, S-0008 (`wip/archive/agents/S-0008.md` § Decisions), S-0030 (`wip/archive/agents/S-0030.md` § Decisions), S-0046 (`wip/archive/agents/S-0046.md` § Decisions), S-0036, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0112 (`wip/archive/agents/S-0112.md` § Decisions).

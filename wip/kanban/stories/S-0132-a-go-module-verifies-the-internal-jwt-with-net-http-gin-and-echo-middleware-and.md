@@ -3,11 +3,11 @@ id: S-0132
 type: story
 nature: feature
 title: A Go module verifies the internal JWT, with net/http, Gin, and Echo middleware, and is released as a Go module tag
-status: in-progress
+status: review
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T05:59:53Z
-updated: 2026-12-18T00:28:28Z
+updated: 2026-12-18T00:53:00Z
 transitions:
   - to: ready
     at: 2026-12-16T08:15:05Z
@@ -21,9 +21,12 @@ transitions:
   - to: in-progress
     at: 2026-12-18T00:28:28Z
     by: flai
+  - to: review
+    at: 2026-12-18T00:53:00Z
+    by: agent-S-0132
 tags: [clients, go]
 topics: [jwt, documentation, release, go]
-touches: [clients/go, clients/go/go.mod, clients/go/go.sum, clients/go/doc.go, clients/go/claims.go, clients/go/errors.go, clients/go/verify.go, clients/go/keys.go, clients/go/verify_test.go, clients/go/conformance_test.go, clients/go/jwks.go, clients/go/tenant.go, clients/go/jwks_test.go, clients/go/tenant_test.go, clients/go/authstarhttp/middleware.go, clients/go/authstarhttp/middleware_test.go, clients/go/authstargin/middleware.go, clients/go/authstargin/middleware_test.go, clients/go/authstarecho/middleware.go, clients/go/authstarecho/middleware_test.go, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-go.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, clients/go/example_test.go, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md]
+touches: [clients/go, clients/go/go.mod, clients/go/go.sum, clients/go/doc.go, clients/go/claims.go, clients/go/errors.go, clients/go/verify.go, clients/go/keys.go, clients/go/verify_test.go, clients/go/conformance_test.go, clients/go/jwks.go, clients/go/tenant.go, clients/go/jwks_test.go, clients/go/tenant_test.go, clients/go/authstarhttp/middleware.go, clients/go/authstarhttp/middleware_test.go, clients/go/authstargin/middleware.go, clients/go/authstargin/middleware_test.go, clients/go/authstarecho/middleware.go, clients/go/authstarecho/middleware_test.go, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-go.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, clients/go/example_test.go, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md, design/issues/I-0113-acceptance-s-rebase-job-does-not-settle-two-stories-sibling-entries-added-at.md, design/issues/I-0114-tower-s-health-spec-fails-under-host-load-get-ready-with-a-check-that-never.md, design/issues/I-0115-steward-s-stuck-erasure-requests-e2e-spec-fails-at-its-connect-step-under-host.md]
 after: [S-0127]
 agent:
   harness: claude-code
@@ -32,25 +35,28 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1550
+  seconds: 3023
   priced_by: harness
   turns:
     - day: 2026-12-17
       ceremony: 2
       work: 47
+    - day: 2026-12-18
+      ceremony: 3
+      work: 45
   subagents:
     - type: fork
       runs: 8
       calls: 64
-      cost: 5.11
+      cost: 4.8132
       last: 2026-12-17T21:17:28Z
   models:
     - model: claude-opus-5-5
-      input: 278
-      output: 109282
-      cache_read: 20769889
-      cache_write: 369554
-      cost: 8.7932
+      input: 380
+      output: 120669
+      cache_read: 32553084
+      cache_write: 615852
+      cost: 13.3483
   strategic:
     - kind: orchestrator
       seconds: 24

@@ -9,7 +9,7 @@ date: 2026-12-17
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0131]
+cited: [S-0131, S-0132]
 ---
 
 # D-0190 A new client package starts at 0.0.0 in its package file and the release-please manifest, so its first feat release is 0.1.0

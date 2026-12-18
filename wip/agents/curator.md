@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 144.1458
-accrued_seconds: 17563
-tasks_completed: 104
-last_run: 2026-12-17T21:04:05Z
+accrued_cost: 145.4342
+accrued_seconds: 17661
+tasks_completed: 105
+last_run: 2026-12-18T00:29:43Z
 ---
 
 # Curator activity
@@ -843,3 +843,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0044, D-0057, D-0149, D-0190
 - Seconds: 108
 - Cost: 1.2804 USD, estimated
+
+### 2026-12-18T00:29:43Z
+
+- Summary: Wrote none; merged S-0112 into D-0179 (its in-place redeploy passed once I-0092 was fixed) and D-0055 (its issue count reset after a rebase); absorbed none; `flai digest compact` compacted D-0061. The four harvested S-0112 candidates were already in D-0193.
+- Trigger: accepted S-0112
+- Items: D-0055, D-0061, D-0179, D-0190
+- Seconds: 98
+- Cost: 1.2884 USD, estimated

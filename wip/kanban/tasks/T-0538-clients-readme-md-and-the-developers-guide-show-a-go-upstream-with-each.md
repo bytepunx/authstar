@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 37
-      output: 14659
-      cache_read: 2786077
-      cache_write: 49572
-      cost: 1.1795
+      input: 32
+      output: 10043
+      cache_read: 2709433
+      cache_write: 51258
+      cost: 1.111
 ---
 # T-0538 clients/README.md and the developers guide show a Go upstream with each middleware, and tech-stack.md records the module's dependencies
 

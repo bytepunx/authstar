@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 12
-      output: 4635
-      cache_read: 880987
-      cache_write: 15675
-      cost: 0.373
+      input: 10
+      output: 3176
+      cache_read: 856751
+      cache_write: 16208
+      cost: 0.3513
 ---
 # T-0534 authstarhttp verifies the Bearer token in net/http middleware and puts the claims on the request's context
 

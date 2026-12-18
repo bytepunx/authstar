@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 21
-      output: 8379
-      cache_read: 1592441
-      cache_write: 28334
-      cost: 0.6742
+      input: 18
+      output: 5741
+      cache_read: 1548633
+      cache_write: 29298
+      cost: 0.635
 ---
 # T-0536 authstarecho verifies the Bearer token in Echo middleware and sets the claims on the Echo context
 

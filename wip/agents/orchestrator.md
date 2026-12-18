@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 435.5370
-accrued_seconds: 27605
-tasks_completed: 1395
-last_run: 2026-12-17T21:31:07Z
+accrued_cost: 436.0847
+accrued_seconds: 27660
+tasks_completed: 1397
+last_run: 2026-12-18T00:31:27Z
 ---
 
 # Orchestrator activity
@@ -9776,6 +9776,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 19
 - Cost: 0.2379 USD, estimated
+
+### 2026-12-18T00:30:54Z
+
+- Summary: TH-0274 (S-0131 kluster deploy failure): left alone. answer_threads is not set in orchestration.permissions, so it is off. The last entry, from agent-S-0131, puts the cause at I-0109 (S-0129), says the worktree is repaired, and says a redeploy is running; flai serve resolves the thread once a deploy passes. No other permission applies to this reason.
+- Items: S-0131
+- Seconds: 22
+- Cost: 0.2677 USD, estimated
+
+### 2026-12-18T00:31:27Z
+
+- Summary: I took no action on TH-0274. Replying to threads is outside my permissions.
+- Items: none
+- Seconds: 33
+- Cost: 0.2800 USD, estimated
 
 ## Refusals
 
