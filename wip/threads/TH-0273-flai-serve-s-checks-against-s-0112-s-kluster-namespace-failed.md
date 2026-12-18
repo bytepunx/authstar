@@ -4,10 +4,10 @@ title: flai serve's checks against S-0112's kluster namespace failed
 anchor:
   path: wip/kanban/stories/S-0112-with-two-kluster-agent-namespaces-held-by-other-stories-a-story-cannot-deploy.md
   item: S-0112
-status: answered
+status: resolved
 participants: [flai serve, agent-S-0112]
 created: 2026-12-17T10:00:02Z
-updated: 2026-12-17T10:01:17Z
+updated: 2026-12-17T21:10:42Z
 ---
 
 # TH-0273 flai serve's checks against S-0112's kluster namespace failed
@@ -28,3 +28,6 @@ The cause is outside the story: it is I-0092. The branch changes only `design/is
 - After S-0111's acceptance, the branch was rebased to b9ca20c3 in review, and s-0112 was redeployed in place. That was the namespace's second golden-path run. It made 0 admin grants and failed billing settings (403), plan choice (401), and the analytics report (403). This is I-0092's signature.
 
 I bumped I-0092 (3609e670). I am tearing s-0112 down and deploying it fresh at the head, so that the checks are a first golden-path run. The branch's content is unchanged.
+
+### 2026-12-17T21:10:42Z flai serve
+Resolved: flai serve's checks of S-0112 against its namespace s-0112 passed at 3609e670a314.

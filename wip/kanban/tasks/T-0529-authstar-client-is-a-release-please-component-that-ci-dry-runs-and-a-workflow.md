@@ -3,11 +3,11 @@ id: T-0529
 type: task
 nature: feature
 title: authstar-client is a release-please component that CI dry-runs and a workflow publishes to crates.io on its tag
-status: in-progress
+status: done
 parent: S-0131
 owner: bytepunx
 created: 2026-12-16T05:59:30Z
-updated: 2026-12-17T20:59:07Z
+updated: 2026-12-17T21:02:54Z
 transitions:
   - to: ready
     at: 2026-12-17T20:59:07Z
@@ -15,10 +15,25 @@ transitions:
   - to: in-progress
     at: 2026-12-17T20:59:07Z
     by: agent-S-0131
+  - to: done
+    at: 2026-12-17T21:02:54Z
+    by: agent-S-0131
 stream: S-0131
 tags: [clients, rust, release, ci]
-touches: [clients/rust/Cargo.toml, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-rust.yml", ".github/workflows/ci.yml", docs/operators/index.md]
+touches: [clients/rust/Cargo.toml, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-rust.yml", ".github/workflows/ci.yml", docs/operators/index.md, clients/rust/README.md, clients/rust/Cargo.lock]
 after: [T-0528]
+usage:
+  source: log
+  seconds: 227
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 38
+      output: 15520
+      cache_read: 3032018
+      cache_write: 63700
+      cost: 1.3422
 ---
 # T-0529 authstar-client is a release-please component that CI dry-runs and a workflow publishes to crates.io on its tag
 

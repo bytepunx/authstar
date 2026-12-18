@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 433.4943
-accrued_seconds: 27460
-tasks_completed: 1387
-last_run: 2026-12-17T20:51:05Z
+accrued_cost: 435.5370
+accrued_seconds: 27605
+tasks_completed: 1395
+last_run: 2026-12-17T21:31:07Z
 ---
 
 # Orchestrator activity
@@ -9720,6 +9720,62 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 27
 - Cost: 0.1498 USD, estimated
+
+### 2026-12-17T21:03:04Z
+
+- Summary: release-due after S-0125 acceptance: no publish, since orchestration.permissions.publish is off in system-flow.yaml; left the 9 unreleased stories (judgement policy, 456.61 USD/week per the pack's evaluation) to the operator.
+- Items: S-0125
+- Seconds: 18
+- Cost: 0.2760 USD, estimated
+
+### 2026-12-17T21:03:32Z
+
+- Summary: I didn't publish anything for the release reason after S-0125. Publishing is off: `system-flow.yaml` doesn't set `orchestration.permissions.publish`, so I neither evaluated nor published.
+- Items: none
+- Seconds: 28
+- Cost: 0.1687 USD, estimated
+
+### 2026-12-17T21:05:13Z
+
+- Summary: S-0131 moved to review; its last close-out passed at the branch head dd96f269f915, but orchestration.permissions.accept_reviews is off in system-flow.yaml, so it is left in review for the operator to accept. Nothing else done.
+- Items: S-0131
+- Seconds: 17
+- Cost: 0.3770 USD, estimated
+
+### 2026-12-17T21:05:37Z
+
+- Summary: S-0131 is still in review for you to accept. My permissions don't let me accept it: `accept_reviews` is not set under `orchestration.permissions` in `system-flow.yaml`.
+- Items: none
+- Seconds: 24
+- Cost: 0.2185 USD, estimated
+
+### 2026-12-17T21:22:10Z
+
+- Summary: S-0112 moved to review (close-out passed at branch head 676786c3); accept_reviews is off in system-flow.yaml, so left it in review for the operator to accept; no action taken.
+- Items: S-0112
+- Seconds: 11
+- Cost: 0.2846 USD, estimated
+
+### 2026-12-17T21:22:25Z
+
+- Summary: I didn't accept S-0112, and it is still in review waiting for you. `accept_reviews` is off in `system-flow.yaml`, so accepting is yours to do.
+- Items: none
+- Seconds: 15
+- Cost: 0.1630 USD, estimated
+
+### 2026-12-17T21:30:48Z
+
+- Summary: S-0132 in review (close-out passed at fdfa6978fbd3, per flai serve's verified event): no action, as orchestration.permissions has no accept_reviews, so its acceptance is the operator's; answer_threads and publish are off too, so threads and release are left alone.
+- Items: S-0132
+- Seconds: 13
+- Cost: 0.3170 USD, estimated
+
+### 2026-12-17T21:31:07Z
+
+- Summary: I didn't accept S-0132. Acceptance isn't one of my permissions, so it's yours to accept.
+- Items: none
+- Seconds: 19
+- Cost: 0.2379 USD, estimated
 
 ## Refusals
 

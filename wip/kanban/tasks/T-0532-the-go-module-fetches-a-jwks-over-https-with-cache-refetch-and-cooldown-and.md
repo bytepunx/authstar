@@ -3,16 +3,37 @@ id: T-0532
 type: task
 nature: feature
 title: The Go module fetches a JWKS over HTTPS with cache, refetch, and cooldown, and resolves each tenant's JWKS from its domain
-status: backlog
+status: done
 parent: S-0132
 owner: bytepunx
 created: 2026-12-16T06:00:09Z
-updated: 2026-12-16T06:00:09Z
-transitions: []
+updated: 2026-12-17T21:11:40Z
+transitions:
+  - to: ready
+    at: 2026-12-17T21:08:49Z
+    by: agent-S-0132
+  - to: in-progress
+    at: 2026-12-17T21:08:49Z
+    by: agent-S-0132
+  - to: done
+    at: 2026-12-17T21:11:40Z
+    by: agent-S-0132
 stream: S-0132
 tags: [clients, go]
-touches: [clients/go/jwks.go, clients/go/tenant.go, clients/go/jwks_test.go, clients/go/tenant_test.go, clients/go/go.mod, clients/go/go.sum]
+touches: [clients/go/jwks.go, clients/go/tenant.go, clients/go/jwks_test.go, clients/go/tenant_test.go, clients/go/go.mod]
 after: [T-0531]
+usage:
+  source: log
+  seconds: 171
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 17
+      output: 6578
+      cache_read: 1250152
+      cache_write: 22244
+      cost: 0.5293
 ---
 # T-0532 The Go module fetches a JWKS over HTTPS with cache, refetch, and cooldown, and resolves each tenant's JWKS from its domain
 

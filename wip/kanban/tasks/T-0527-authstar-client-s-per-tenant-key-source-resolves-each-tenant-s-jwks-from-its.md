@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 452
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 58
-      output: 318
-      cache_read: 4672822
-      cache_write: 99638
-      cost: 1.9364
+      input: 61
+      output: 25056
+      cache_read: 4894817
+      cache_write: 102836
+      cost: 2.1668
 ---
 # T-0527 authstar-client's per-tenant key source resolves each tenant's JWKS from its domain, and a shared service verifies without one expected tenant
 

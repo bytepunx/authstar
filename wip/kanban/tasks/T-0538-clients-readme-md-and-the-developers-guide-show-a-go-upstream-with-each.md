@@ -3,16 +3,37 @@ id: T-0538
 type: task
 nature: feature
 title: clients/README.md and the developers guide show a Go upstream with each middleware, and tech-stack.md records the module's dependencies
-status: backlog
+status: done
 parent: S-0132
 owner: bytepunx
 created: 2026-12-16T06:00:38Z
-updated: 2026-12-16T06:00:38Z
-transitions: []
+updated: 2026-12-17T21:19:43Z
+transitions:
+  - to: ready
+    at: 2026-12-17T21:17:02Z
+    by: agent-S-0132
+  - to: in-progress
+    at: 2026-12-17T21:17:02Z
+    by: agent-S-0132
+  - to: done
+    at: 2026-12-17T21:19:43Z
+    by: agent-S-0132
 stream: S-0132
 tags: [clients, go, documentation]
-touches: [clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
+touches: [clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, clients/go/example_test.go]
 after: [T-0536]
+usage:
+  source: log
+  seconds: 161
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 37
+      output: 14659
+      cache_read: 2786077
+      cache_write: 49572
+      cost: 1.1795
 ---
 # T-0538 clients/README.md and the developers guide show a Go upstream with each middleware, and tech-stack.md records the module's dependencies
 

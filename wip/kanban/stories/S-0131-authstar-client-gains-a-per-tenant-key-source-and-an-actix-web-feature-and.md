@@ -3,11 +3,11 @@ id: S-0131
 type: story
 nature: feature
 title: authstar-client gains a per-tenant key source and an actix-web feature, and publishes to crates.io
-status: in-progress
+status: review
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T05:59:08Z
-updated: 2026-12-17T20:44:24Z
+updated: 2026-12-17T21:04:21Z
 transitions:
   - to: ready
     at: 2026-12-16T08:15:02Z
@@ -15,9 +15,12 @@ transitions:
   - to: in-progress
     at: 2026-12-17T20:44:24Z
     by: agent-S-0131
+  - to: review
+    at: 2026-12-17T21:04:21Z
+    by: agent-S-0131
 tags: [clients, rust]
 topics: [jwt, documentation, release]
-touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/verify.rs, clients/rust/src/tenant.rs, clients/rust/tests/per_tenant.rs, clients/rust/src/actix.rs, clients/rust/tests/actix_layer.rs, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-rust.yml", ".github/workflows/ci.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md]
+touches: [clients/rust/Cargo.toml, clients/rust/Cargo.lock, clients/rust/src/lib.rs, clients/rust/src/verify.rs, clients/rust/src/tenant.rs, clients/rust/tests/per_tenant.rs, clients/rust/src/actix.rs, clients/rust/tests/actix_layer.rs, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-rust.yml", ".github/workflows/ci.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, clients/rust/README.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -25,36 +28,36 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 875
-  estimated: true
-  priced_by: estimate
+  seconds: 1208
+  priced_by: harness
   turns:
     - day: 2026-12-17
-      work: 16
+      ceremony: 2
+      work: 35
   subagents:
     - type: fork
-      runs: 2
-      calls: 38
-      cost: 2.8433
-      last: 2026-12-17T20:52:46Z
+      runs: 4
+      calls: 58
+      cost: 4.9103
+      last: 2026-12-17T20:59:35Z
   models:
     - model: claude-opus-5-5
-      input: 118
-      output: 650
-      cache_read: 8534116
-      cache_write: 279192
-      cost: 3.576
+      input: 220
+      output: 89832
+      cache_read: 17549221
+      cache_write: 368695
+      cost: 7.7684
   strategic:
     - kind: orchestrator
-      seconds: 19
+      seconds: 36
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 5
-          output: 44
-          cache_read: 308147
-          cache_write: 18331
-          cost: 0.3504
+          input: 15
+          output: 111
+          cache_read: 593427
+          cache_write: 81673
+          cost: 0.7274
 cost_of_delay:
   value: 37.35
   by: planner-E-0008
@@ -77,11 +80,11 @@ A Rust service verifies the internal JWT with `authstar-client` whatever its sha
 
 ## Acceptance criteria
 
-- [ ] A per-tenant key source reads the token's `tenant` header, resolves the tenant's domain through a resolver the caller gives, and fetches `https://authstar.<domain>/.well-known/jwks.json` with the JWKS source's cache, refetch, and cooldown, holding one source per tenant; it refuses a tenant value that is not a slug before it builds a URL, as the TypeScript provider does; and a service using it can verify without naming one expected tenant
-- [ ] An `actix` feature, off by default, gives actix-web 4 a middleware and an extractor for the claims that answer as the `axum` layer does: 401 with `WWW-Authenticate: Bearer` for a missing or refused token, 503 when the keys cannot be read, a degraded token reaching the handler, and a WebSocket upgrade verified as any request
-- [ ] Tests cover the per-tenant source against a local HTTPS server, and the actix middleware for a valid, a degraded, an expired, a wrong-tenant, and a missing token, and an upgrade request
-- [ ] The crate is publishable: `cargo publish --dry-run` passes in CI, it is a release-please component, and a publish workflow publishes it to crates.io on its tag. The crates.io setup the workflow needs is listed in `docs/operators/index.md` as the operator's step
-- [ ] `clients/README.md` and `docs/developers/index.md` show the per-tenant source, the actix setup, and a crates.io dependency in place of git or path, and `design/tech/tech-stack.md` records each dependency added
+- [x] A per-tenant key source reads the token's `tenant` header, resolves the tenant's domain through a resolver the caller gives, and fetches `https://authstar.<domain>/.well-known/jwks.json` with the JWKS source's cache, refetch, and cooldown, holding one source per tenant; it refuses a tenant value that is not a slug before it builds a URL, as the TypeScript provider does; and a service using it can verify without naming one expected tenant
+- [x] An `actix` feature, off by default, gives actix-web 4 a middleware and an extractor for the claims that answer as the `axum` layer does: 401 with `WWW-Authenticate: Bearer` for a missing or refused token, 503 when the keys cannot be read, a degraded token reaching the handler, and a WebSocket upgrade verified as any request
+- [x] Tests cover the per-tenant source against a local HTTPS server, and the actix middleware for a valid, a degraded, an expired, a wrong-tenant, and a missing token, and an upgrade request
+- [x] The crate is publishable: `cargo publish --dry-run` passes in CI, it is a release-please component, and a publish workflow publishes it to crates.io on its tag. The crates.io setup the workflow needs is listed in `docs/operators/index.md` as the operator's step
+- [x] `clients/README.md` and `docs/developers/index.md` show the per-tenant source, the actix setup, and a crates.io dependency in place of git or path, and `design/tech/tech-stack.md` records each dependency added
 
 ## Tasks
 - T-0527 authstar-client's per-tenant key source resolves each tenant's JWKS from its domain, and a shared service verifies without one expected tenant

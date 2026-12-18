@@ -3,10 +3,10 @@ id: S-0112
 type: story
 nature: improvement
 title: With two kluster agent namespaces held by other stories, a story cannot deploy before review
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-09T01:07:18Z
-updated: 2026-12-17T20:30:46Z
+updated: 2026-12-18T00:27:59Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:21Z
@@ -20,6 +20,12 @@ transitions:
   - to: in-progress
     at: 2026-12-17T10:00:02Z
     by: flai
+  - to: review
+    at: 2026-12-17T21:21:26Z
+    by: agent-S-0112
+  - to: done
+    at: 2026-12-18T00:27:59Z
+    by: bytepunx
 blocked:
   - from: 2026-12-17T04:54:21Z
     until: 2026-12-17T04:54:53Z
@@ -40,19 +46,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 415
+  seconds: 1064
   priced_by: harness
   turns:
     - day: 2026-12-17
-      ceremony: 4
-      work: 48
+      ceremony: 6
+      work: 70
   models:
     - model: claude-opus-5-5
-      input: 122
-      output: 28357
-      cache_read: 9258007
-      cache_write: 384239
-      cost: 5.4931
+      input: 172
+      output: 33608
+      cache_read: 15294067
+      cache_write: 628499
+      cost: 8.7597
   strategic:
     - kind: planner
       seconds: 30
@@ -65,15 +71,15 @@ usage:
           cache_write: 45733
           cost: 0.9909
     - kind: orchestrator
-      seconds: 74
+      seconds: 85
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 29
-          output: 226
-          cache_read: 796855
-          cache_write: 166223
-          cost: 1.0345
+          input: 37
+          output: 307
+          cache_read: 994057
+          cache_write: 232072
+          cost: 1.3191
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 19m

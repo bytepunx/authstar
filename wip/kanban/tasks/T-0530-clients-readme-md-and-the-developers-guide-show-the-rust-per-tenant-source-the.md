@@ -3,11 +3,11 @@ id: T-0530
 type: task
 nature: feature
 title: clients/README.md and the developers guide show the Rust per-tenant source, the actix setup, and a crates.io dependency
-status: in-progress
+status: done
 parent: S-0131
 owner: bytepunx
 created: 2026-12-16T05:59:36Z
-updated: 2026-12-17T20:59:08Z
+updated: 2026-12-17T21:03:09Z
 transitions:
   - to: ready
     at: 2026-12-17T20:59:07Z
@@ -15,10 +15,25 @@ transitions:
   - to: in-progress
     at: 2026-12-17T20:59:08Z
     by: agent-S-0131
+  - to: done
+    at: 2026-12-17T21:03:09Z
+    by: agent-S-0131
 stream: S-0131
 tags: [clients, rust, documentation]
 touches: [clients/README.md, docs/developers/index.md, design/tech/tech-stack.md]
 after: [T-0528]
+usage:
+  source: log
+  seconds: 241
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 36
+      output: 14703
+      cache_read: 2872266
+      cache_write: 60344
+      cost: 1.2715
 ---
 # T-0530 clients/README.md and the developers guide show the Rust per-tenant source, the actix setup, and a crates.io dependency
 

@@ -3,15 +3,36 @@ id: T-0531
 type: task
 nature: feature
 title: The Go module verifies an internal JWT against static keys, returns typed claims, and passes every conformance vector
-status: backlog
+status: done
 parent: S-0132
 owner: bytepunx
 created: 2026-12-16T06:00:01Z
-updated: 2026-12-16T06:00:01Z
-transitions: []
+updated: 2026-12-17T21:08:44Z
+transitions:
+  - to: ready
+    at: 2026-12-17T21:05:48Z
+    by: agent-S-0132
+  - to: in-progress
+    at: 2026-12-17T21:05:48Z
+    by: agent-S-0132
+  - to: done
+    at: 2026-12-17T21:08:44Z
+    by: agent-S-0132
 stream: S-0132
 tags: [clients, go]
-touches: [clients/go/go.mod, clients/go/go.sum, clients/go/doc.go, clients/go/claims.go, clients/go/errors.go, clients/go/verify.go, clients/go/keys.go, clients/go/verify_test.go, clients/go/conformance_test.go]
+touches: [clients/go/go.mod, clients/go/doc.go, clients/go/claims.go, clients/go/errors.go, clients/go/verify.go, clients/go/keys.go, clients/go/verify_test.go, clients/go/conformance_test.go]
+usage:
+  source: log
+  seconds: 176
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 23
+      output: 8860
+      cache_read: 1683942
+      cache_write: 29962
+      cost: 0.7129
 ---
 # T-0531 The Go module verifies an internal JWT against static keys, returns typed claims, and passes every conformance vector
 

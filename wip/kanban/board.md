@@ -1,13 +1,12 @@
 ---
 title: Board
-updated: 2026-12-17
+updated: 2026-12-18
 status: active
 wip_limits:
   ready: 10
   in-progress: 2
   review: 2
 order:
-  - S-0132
   - S-0138
   - S-0139
   - S-0137

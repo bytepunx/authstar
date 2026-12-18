@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 34
-      output: 7930
-      cache_read: 2589076
-      cache_write: 107456
-      cost: 1.5362
+      input: 29
+      output: 5692
+      cache_read: 2590099
+      cache_write: 106438
+      cost: 1.4835
 ---
 # T-0468 Confirm the installed flai counts no namespace kept from review, and close I-0049 on system-flow S-0896's fix
 

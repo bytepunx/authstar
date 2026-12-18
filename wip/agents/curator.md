@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 142.8654
-accrued_seconds: 17455
-tasks_completed: 103
-last_run: 2026-12-17T20:45:32Z
+accrued_cost: 144.1458
+accrued_seconds: 17563
+tasks_completed: 104
+last_run: 2026-12-17T21:04:05Z
 ---
 
 # Curator activity
@@ -835,3 +835,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0181
 - Seconds: 66
 - Cost: 0.8200 USD, estimated
+
+### 2026-12-17T21:04:05Z
+
+- Summary: S-0125 was the only new source since 2026-12-17T20:45:32Z, and I merged it into three existing entries. I wrote no new entries, absorbed none, and `flai digest compact` compacted none.
+- Trigger: accepted S-0125
+- Items: D-0044, D-0057, D-0149, D-0190
+- Seconds: 108
+- Cost: 1.2804 USD, estimated

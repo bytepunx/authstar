@@ -3,16 +3,37 @@ id: T-0534
 type: task
 nature: feature
 title: authstarhttp verifies the Bearer token in net/http middleware and puts the claims on the request's context
-status: backlog
+status: done
 parent: S-0132
 owner: bytepunx
 created: 2026-12-16T06:00:20Z
-updated: 2026-12-16T06:00:20Z
-transitions: []
+updated: 2026-12-17T21:11:43Z
+transitions:
+  - to: ready
+    at: 2026-12-17T21:08:49Z
+    by: agent-S-0132
+  - to: in-progress
+    at: 2026-12-17T21:08:49Z
+    by: agent-S-0132
+  - to: done
+    at: 2026-12-17T21:11:43Z
+    by: agent-S-0132
 stream: S-0132
 tags: [clients, go]
 touches: [clients/go/authstarhttp/middleware.go, clients/go/authstarhttp/middleware_test.go]
 after: [T-0531]
+usage:
+  source: log
+  seconds: 174
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 12
+      output: 4635
+      cache_read: 880987
+      cache_write: 15675
+      cost: 0.373
 ---
 # T-0534 authstarhttp verifies the Bearer token in net/http middleware and puts the claims on the request's context
 

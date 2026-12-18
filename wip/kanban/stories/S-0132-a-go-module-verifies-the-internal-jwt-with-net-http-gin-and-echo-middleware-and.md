@@ -3,18 +3,24 @@ id: S-0132
 type: story
 nature: feature
 title: A Go module verifies the internal JWT, with net/http, Gin, and Echo middleware, and is released as a Go module tag
-status: ready
+status: review
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T05:59:53Z
-updated: 2026-12-17T21:02:11Z
+updated: 2026-12-17T21:30:01Z
 transitions:
   - to: ready
     at: 2026-12-16T08:15:05Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-17T21:04:26Z
+    by: agent-S-0132
+  - to: review
+    at: 2026-12-17T21:30:01Z
+    by: agent-S-0132
 tags: [clients, go]
 topics: [jwt, documentation, release, go]
-touches: [clients/go, clients/go/go.mod, clients/go/go.sum, clients/go/doc.go, clients/go/claims.go, clients/go/errors.go, clients/go/verify.go, clients/go/keys.go, clients/go/verify_test.go, clients/go/conformance_test.go, clients/go/jwks.go, clients/go/tenant.go, clients/go/jwks_test.go, clients/go/tenant_test.go, clients/go/authstarhttp/middleware.go, clients/go/authstarhttp/middleware_test.go, clients/go/authstargin/middleware.go, clients/go/authstargin/middleware_test.go, clients/go/authstarecho/middleware.go, clients/go/authstarecho/middleware_test.go, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-go.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
+touches: [clients/go, clients/go/go.mod, clients/go/go.sum, clients/go/doc.go, clients/go/claims.go, clients/go/errors.go, clients/go/verify.go, clients/go/keys.go, clients/go/verify_test.go, clients/go/conformance_test.go, clients/go/jwks.go, clients/go/tenant.go, clients/go/jwks_test.go, clients/go/tenant_test.go, clients/go/authstarhttp/middleware.go, clients/go/authstarhttp/middleware_test.go, clients/go/authstargin/middleware.go, clients/go/authstargin/middleware_test.go, clients/go/authstarecho/middleware.go, clients/go/authstarecho/middleware_test.go, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-go.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, clients/go/example_test.go, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md]
 after: [S-0127]
 agent:
   harness: claude-code
@@ -22,20 +28,37 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1550
+  priced_by: harness
+  turns:
+    - day: 2026-12-17
+      ceremony: 2
+      work: 47
+  subagents:
+    - type: fork
+      runs: 8
+      calls: 64
+      cost: 5.11
+      last: 2026-12-17T21:17:28Z
+  models:
+    - model: claude-opus-5-5
+      input: 278
+      output: 109282
+      cache_read: 20769889
+      cache_write: 369554
+      cost: 8.7932
   strategic:
     - kind: orchestrator
-      seconds: 11
+      seconds: 24
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 3
-          output: 32
-          cache_read: 157068
-          cache_write: 16241
-          cost: 0.1861
+          input: 11
+          output: 101
+          cache_read: 359318
+          cache_write: 106853
+          cost: 0.5031
 cost_of_delay:
   value: 52.29
   by: planner-E-0008
@@ -60,12 +83,12 @@ It keeps the contract in `clients/conformance/README.md` and passes every vector
 
 ## Acceptance criteria
 
-- [ ] The module verifies an internal JWT as the contract says, returns typed claims with `enrichmentStatus` as a value, `roles` and `permissions` apart, and an `Email()` helper, refuses with the contract's reason codes, and passes every vector in `clients/conformance` at the vector's time
-- [ ] It offers the contract's three key sources: a fixed JWKS URL, the per-tenant source with a resolver the caller gives, and static keys
-- [ ] `authstarhttp` gives net/http a middleware that puts the claims on the request's context, `authstargin` gives Gin one, and `authstarecho` gives Echo one; each answers as the contract says, and each is tested for a valid, a degraded, an expired, a wrong-tenant, and a missing token, and a WebSocket upgrade request
-- [ ] `clients/go` is a sub-project in `system-flow.yaml` with a test tier that runs `go test` and `go vet` through `scripts/run-in-image.sh` in a pinned Go image, and CI builds it on the module's declared minimum Go version and the latest
-- [ ] Releases are tags `clients/go/vX.Y.Z` that release-please makes, as the Go toolchain needs for a module in a subdirectory, and a workflow asks the Go module proxy for each new tag so it is listed at once; no registry account is needed, which `docs/operators/index.md` says
-- [ ] `clients/README.md` and `docs/developers/index.md` show a Go upstream verifying the token with each middleware, `design/tech/tech-stack.md` records each dependency, and `design/system/overview.md`'s `clients` row names Go
+- [x] The module verifies an internal JWT as the contract says, returns typed claims with `enrichmentStatus` as a value, `roles` and `permissions` apart, and an `Email()` helper, refuses with the contract's reason codes, and passes every vector in `clients/conformance` at the vector's time
+- [x] It offers the contract's three key sources: a fixed JWKS URL, the per-tenant source with a resolver the caller gives, and static keys
+- [x] `authstarhttp` gives net/http a middleware that puts the claims on the request's context, `authstargin` gives Gin one, and `authstarecho` gives Echo one; each answers as the contract says, and each is tested for a valid, a degraded, an expired, a wrong-tenant, and a missing token, and a WebSocket upgrade request
+- [x] `clients/go` is a sub-project in `system-flow.yaml` with a test tier that runs `go test` and `go vet` through `scripts/run-in-image.sh` in a pinned Go image, and CI builds it on the module's declared minimum Go version and the latest
+- [x] Releases are tags `clients/go/vX.Y.Z` that release-please makes, as the Go toolchain needs for a module in a subdirectory, and a workflow asks the Go module proxy for each new tag so it is listed at once; no registry account is needed, which `docs/operators/index.md` says
+- [x] `clients/README.md` and `docs/developers/index.md` show a Go upstream verifying the token with each middleware, `design/tech/tech-stack.md` records each dependency, and `design/system/overview.md`'s `clients` row names Go
 
 ## Tasks
 - T-0531 The Go module verifies an internal JWT against static keys, returns typed claims, and passes every conformance vector

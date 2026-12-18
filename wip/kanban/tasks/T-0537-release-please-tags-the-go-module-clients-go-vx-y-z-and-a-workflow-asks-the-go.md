@@ -3,16 +3,37 @@ id: T-0537
 type: task
 nature: feature
 title: release-please tags the Go module clients/go/vX.Y.Z and a workflow asks the Go module proxy for each new tag
-status: backlog
+status: done
 parent: S-0132
 owner: bytepunx
 created: 2026-12-16T06:00:34Z
-updated: 2026-12-16T06:00:34Z
-transitions: []
+updated: 2026-12-17T21:19:42Z
+transitions:
+  - to: ready
+    at: 2026-12-17T21:17:02Z
+    by: agent-S-0132
+  - to: in-progress
+    at: 2026-12-17T21:17:02Z
+    by: agent-S-0132
+  - to: done
+    at: 2026-12-17T21:19:42Z
+    by: agent-S-0132
 stream: S-0132
 tags: [clients, go, release, ci]
 touches: [clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-go.yml", docs/operators/index.md]
 after: [T-0536]
+usage:
+  source: log
+  seconds: 160
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 37
+      output: 14420
+      cache_read: 2740577
+      cache_write: 48762
+      cost: 1.1603
 ---
 # T-0537 release-please tags the Go module clients/go/vX.Y.Z and a workflow asks the Go module proxy for each new tag
 
