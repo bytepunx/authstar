@@ -6,7 +6,7 @@ title: "chronicle's RabbitMQ integration spec fails under host load: the broker 
 status: ready
 owner: bytepunx
 created: 2026-12-15T23:58:25Z
-updated: 2026-12-18T21:14:27Z
+updated: 2026-12-18T21:21:53Z
 transitions:
   - to: ready
     at: 2026-12-18T21:05:23Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-16T02:51:02Z
 forecast:
   duration: 20m
-  delivery: 2026-12-18T22:13:00Z
-  basis: "Its own forecast of 20m; 2nd in the pull order with an in-progress limit of 2, behind S-0137 and S-0114."
+  delivery: 2026-12-18T22:21:00Z
+  basis: "Its own forecast of 20m; 1st in the pull order with an in-progress limit of 2, behind S-0114 and S-0137."
   by: flai
-  at: 2026-12-18T21:14:27Z
+  at: 2026-12-18T21:21:53Z
 finalized:
   by: orchestrator
   at: 2026-12-18T21:04:33Z
