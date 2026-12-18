@@ -3,11 +3,11 @@ id: I-0108
 title: flai guard refuses a task sub-agent's sh run of a script under its own task that holds git commands, even read-only ones, so the sub-agent cannot run its own test
 class: efficiency
 status: open
-count: 2
+count: 3
 cost: 4m
 first_reported: 2026-12-16T05:25:45Z
-last_reported: 2026-12-16T06:15:10Z
-updated: 2026-12-16T06:15:10Z
+last_reported: 2026-12-18T19:43:08Z
+updated: 2026-12-18T19:43:08Z
 ---
 
 # I-0108 flai guard refuses a task sub-agent's sh run of a script under its own task that holds git commands, even read-only ones, so the sub-agent cannot run its own test
@@ -24,6 +24,10 @@ S-0108's T-0447 sub-agent wrote scripts/check-accepted-landed.sh and its test, t
 ### 2026-12-16T06:15:10Z
 Story: S-0115.
 S-0115's T-0491 sub-agent was refused a read-only `git show main:scripts/kluster-deploy.sh`, which git.md prescribes for showing a new test fails without the change. It copied main's files from the main checkout instead, so the proof held, at a few minutes' cost.
+
+### 2026-12-18T19:43:08Z
+Story: S-0141.
+T-0591's sub-agent could not run sh -n, a scratch git merge-file, or its own test, scripts/merge-sibling-additions.test.sh, because the driver calls git merge-file; T-0590's fork was refused a git merge-file check too. The story's agent ran both tests.
 
 ## Remediation
 
