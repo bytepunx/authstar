@@ -5,6 +5,7 @@ export {
   perTenantJwksKeyProvider,
   type PerTenantJwksKeyProviderOptions,
   AuthstarJwtError,
+  isAuthstarJwtError,
   type AuthstarJwtErrorReason,
   type InternalClaims,
   type EnrichmentStatus,

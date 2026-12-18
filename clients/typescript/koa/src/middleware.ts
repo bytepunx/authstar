@@ -2,7 +2,7 @@ import type { Context, Middleware, ParameterizedContext } from 'koa'
 import {
   verifyInternalJwt,
   extractBearerToken,
-  AuthstarJwtError,
+  isAuthstarJwtError,
   type AuthstarJwtErrorReason,
   type InternalClaims,
   type JWTVerifyGetKey,
@@ -44,7 +44,7 @@ export interface AuthstarKoaOptions {
 }
 
 function reasonOf(err: unknown): AuthstarJwtErrorReason {
-  return err instanceof AuthstarJwtError ? err.reason : 'malformed'
+  return isAuthstarJwtError(err) ? err.reason : 'malformed'
 }
 
 // A 401 names the scheme it wants, as RFC 6750 asks and clients/conformance/README.md's
