@@ -89,6 +89,7 @@ typescript/
   nestjs/    @bytepunx/authstar-nestjs  -- NestJS 11 and 12 guard and claims decorator, bundles core's source in
 rust/        authstar-client            -- one crate: verification, JWKS fetch, per-tenant keys, axum and actix as features
 go/          github.com/bytepunx/authstar/clients/go -- one module: verification, key sources, net/http, Gin, and Echo subpackages
+elixir/      authstar_client            -- one Hex package: verification, supervised key sources, Plug and Phoenix as optional dependencies
 conformance/ the contract and the vectors every client passes
 ```
 
@@ -115,6 +116,9 @@ ecosystem-appropriate, not identical across languages:
 - **Rust**: one crate, `authstar-client`, with each framework integration a cargo feature
   rather than a crate of its own. It publishes to crates.io, so an upstream depends on it
   by version. See [Rust](#rust).
+- **Elixir**: one Hex package, `authstar_client`, with Plug and Phoenix as optional
+  dependencies: each integration module is compiled only when the application depends on
+  its framework, so a non-web consumer pulls in neither. See [Elixir](#elixir).
 - **Python / C#** (when added): PyPI/NuGet publishing constraints make true local-only
   linking impractical for a *published* artifact — the idiomatic equivalent there is one
   published package per language with framework integrations as optional extras, rather
@@ -519,6 +523,175 @@ The Gin and Echo middleware also put the claims on the request's context, so
 vector in [`conformance/`](conformance/). Run the tests with `scripts/test.sh clients/go`,
 which runs gofmt, `go vet`, and `go test -race` in a pinned Go image, so it needs Docker
 and no Go on the host.
+
+## Elixir
+
+The Hex package `authstar_client`, at [`elixir/`](elixir/), verifies the internal JWT in an
+Elixir upstream. It needs Elixir 1.15 or later on OTP 25 or later. Its core, `AuthstarClient`,
+uses OTP's `:crypto` and `:public_key` for ES256 and `jason` for JSON. `AuthstarClient.Plug`
+and `AuthstarClient.Phoenix` are compiled only when the application depends on `plug` or
+`phoenix`. How an upstream adds it is in the
+[application developers guide](../docs/developers/index.md#elixir-upstreams):
+
+```elixir
+def deps do
+  [{:authstar_client, "~> 0.1"}]
+end
+```
+
+It treats the token as the contract says:
+
+- ES256 only, the key chosen by `kid`, `exp` enforced with 5 seconds of leeway, and the
+  protected header's `tenant` checked against the tenant the upstream serves (ADR 0089).
+  A refusal is `{:error, %AuthstarClient.Error{}}`, whose `reason` is the contract's reason
+  code as an atom, such as `:signature_invalid`. `AuthstarClient.Error.code/1` gives the
+  contract's spelling, `"signature-invalid"`, and `AuthstarClient.Error.http_status/1` the
+  status, 401, or 503 for `:key_resolution_failed`.
+- `%AuthstarClient.Claims{}` is a typed struct with every claim above, `tenant` included.
+  `enrichment_status` is `:ok` or `:degraded`: a degraded token verifies and returns its
+  claims for the caller to handle. `roles` and `permissions` are separate fields.
+  `AuthstarClient.Claims.email/1` returns `sub`.
+
+Key sources, each implementing `AuthstarClient.KeySource`:
+
+- **`AuthstarClient.JwksKeys`**: one fixed JWKS URL,
+  `https://<tenant-host>/.well-known/jwks.json`, for an upstream reached at a tenant's
+  host. It refuses a URL that is not `https://` when it starts, caches the keys for up to
+  10 minutes, and fetches once more on a `kid` it lacks, so a key rotation needs no restart;
+  a 30-second cooldown stops forged `kid`s from fetching on every request. A failed fetch is
+  `:key_resolution_failed`, never `:unknown_kid`.
+- **`AuthstarClient.PerTenantKeys`**: for a service that serves every tenant at its own
+  address, such as tower, keep, or herald. It checks the header's `tenant` as one DNS label,
+  asks the caller's `:resolver` for the tenant's domain once, and fetches
+  `https://authstar.<domain>/.well-known/jwks.json` with a cache per tenant under the same
+  rules. Give the plug `any_tenant: true` with it: each token is then checked against its
+  own tenant's keys, and `claims.tenant` names the tenant.
+- **`AuthstarClient.StaticKeys`**: keys the caller supplies, from a JWKS document with
+  `from_jwks/1`, for tests, or to pin keys.
+
+The two fetching sources are processes the application puts under its own supervision
+tree. Every caller reads one shared ETS cache without waiting on the process; only a miss
+reaches it, and concurrent misses share one fetch. They fetch with OTP's `:httpc`, verifying
+the peer against the system's CA certificates.
+
+`AuthstarClient.verify_internal_jwt(token, keys, tenant, opts)` verifies a token directly;
+`at:` verifies it at a given time, as the conformance vectors need.
+
+**Plug**: `AuthstarClient.Plug` reads the `Authorization: Bearer` token and answers as the
+Go middleware does: 401, with `WWW-Authenticate: Bearer`, when the token is missing or does
+not verify, with `error="invalid_token"` on a refused token; 503 when the key source cannot
+be read. The body is JSON naming the reason code, never more. It verifies a WebSocket
+upgrade request as any other. A degraded token passes on, with its claims assigned to
+`conn.assigns.authstar_claims` (`:assign` names another):
+
+```elixir
+# application.ex
+children = [
+  {AuthstarClient.JwksKeys,
+   name: MyApp.AuthstarKeys, url: "https://acme.example.com/.well-known/jwks.json"},
+  {Bandit, plug: MyApp.Router, port: 8080}
+]
+
+# router.ex
+defmodule MyApp.Router do
+  use Plug.Router
+
+  plug AuthstarClient.Plug,
+    keys: AuthstarClient.JwksKeys.source(MyApp.AuthstarKeys),
+    tenant: "acme"
+
+  plug :match
+  plug :dispatch
+
+  get "/me" do
+    claims = conn.assigns.authstar_claims
+
+    email = AuthstarClient.Claims.email(claims)
+
+    if AuthstarClient.Claims.degraded?(claims) do
+      send_resp(conn, 200, "#{email}: roles unavailable")
+    else
+      send_resp(conn, 200, "#{email} holds #{Enum.join(claims.roles, ", ")}")
+    end
+  end
+end
+```
+
+`keys:` also takes `{module, function, args}`, called on each request, for a source read
+from runtime configuration.
+
+**Phoenix**: `AuthstarClient.Phoenix` reads the plug's options from the endpoint's config
+under `:authstar`, and gives the router `authenticate/2`, which answers as the plug does, and
+`require_role/2` and `require_permission/2`. Those two answer 403 when the claims lack the
+role or permission, so a degraded token, whose lists are empty, is refused by them, and 401
+when `authenticate/2` did not run before them:
+
+```elixir
+# config/config.exs
+config :my_app, MyAppWeb.Endpoint,
+  authstar: [keys: %AuthstarClient.JwksKeys{name: MyApp.AuthstarKeys}, tenant: "acme"]
+
+# router.ex
+import AuthstarClient.Phoenix
+
+pipeline :authstar do
+  plug :authenticate
+end
+
+pipeline :admin do
+  plug :require_role, "admin"
+end
+
+scope "/admin", MyAppWeb do
+  pipe_through [:authstar, :admin]
+  get "/", AdminController, :index
+end
+```
+
+A Channels or LiveView socket needs one more step. Phoenix gives a socket's `connect/3` no
+`authorization` header, only `x-*`, `sec-websocket-*`, `user-agent`, and trace context
+ones, and it dispatches a socket before any plug the endpoint declares. So
+`AuthstarClient.Phoenix.SocketAuth` runs from the endpoint's own `call/2`, before the
+dispatch: it verifies the upgrade request of the socket paths it names, refuses it as the
+plug does, and hands the token on as the socket's `:auth_token` connect info.
+`verify_socket/3` verifies it again in `connect/3` and assigns the claims on the socket:
+
+```elixir
+# endpoint.ex
+socket "/socket", MyAppWeb.UserSocket, auth_token: true, websocket: true, longpoll: false
+
+def call(conn, opts) do
+  conn
+  |> AuthstarClient.Phoenix.SocketAuth.call(
+    AuthstarClient.Phoenix.SocketAuth.init(paths: ["/socket"])
+  )
+  |> case do
+    %Plug.Conn{halted: true} = conn -> conn
+    conn -> super(conn, opts)
+  end
+end
+
+# user_socket.ex
+def connect(_params, socket, connect_info) do
+  AuthstarClient.Phoenix.verify_socket(socket, connect_info)
+end
+```
+
+A LiveView socket is covered the same way, with `verify_connect_info/2` in `mount/3` once
+connected; its first render over HTTP goes through the router's `authenticate/2`. What is
+not covered:
+
+- a socket without `SocketAuth` in front of it: its `connect/3` sees no token portcullis
+  sent
+- a change in Phoenix's internals: `SocketAuth` hands the token on through
+  `conn.private[:phoenix_transport_auth_token]`, the key Phoenix reads `:auth_token` from,
+  which is not public API (checked against Phoenix 1.8)
+
+The module docs of `AuthstarClient.Phoenix` give the details.
+`elixir/test/authstar_client/conformance_test.exs` passes every vector in [`conformance/`](conformance/). Run the tests with
+`scripts/test.sh clients/elixir`, which runs `mix format --check-formatted`,
+`mix compile --warnings-as-errors`, and `mix test` in a pinned Elixir image, so it needs
+Docker and no Elixir on the host.
 
 ## Adding a language
 

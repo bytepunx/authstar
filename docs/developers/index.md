@@ -71,6 +71,41 @@ Each framework has its own package, which verifies the `Authorization: Bearer` t
 
 Your module downloads Gin or Echo only when it imports their package. The key sources, the claims each package hands your handler, and an example for each are in [`clients/README.md` § Go](../../clients/README.md#go). A release is a tag `clients/go/vX.Y.Z`; `@latest` takes the newest.
 
+## Elixir upstreams
+
+An Elixir upstream verifies the internal JWT with the Hex package `authstar_client`, at [`clients/elixir/`](../../clients/elixir/). It needs Elixir 1.15 or later on OTP 25 or later:
+
+```elixir
+def deps do
+  [{:authstar_client, "~> 0.1"}]
+end
+```
+
+Put a key source under your application's supervision tree: `AuthstarClient.JwksKeys` for an upstream reached at one tenant's host, or `AuthstarClient.PerTenantKeys` for a service shared by every tenant, which resolves each tenant's domain through a function you give.
+
+```elixir
+children = [
+  {AuthstarClient.JwksKeys,
+   name: MyApp.AuthstarKeys, url: "https://acme.example.com/.well-known/jwks.json"}
+]
+```
+
+Then wire the integration for your framework. Each verifies the `Authorization: Bearer` token on every request, a WebSocket handshake included, and lets a degraded token reach your code with its claims in `conn.assigns.authstar_claims`.
+
+| Framework | Wire it |
+|-----------|---------|
+| Plug | `plug AuthstarClient.Plug, keys: AuthstarClient.JwksKeys.source(MyApp.AuthstarKeys), tenant: "acme"` |
+| Phoenix router | put the plug's options in the endpoint's config under `:authstar`, then `import AuthstarClient.Phoenix` and `plug :authenticate` in a pipeline; `plug :require_role, "admin"` and `plug :require_permission, "billing:manage"` answer 403 without them |
+| Phoenix Channels and LiveView sockets | run `AuthstarClient.Phoenix.SocketAuth` from the endpoint's `call/2`, give the `socket` `auth_token: true`, and call `AuthstarClient.Phoenix.verify_socket/3` in `connect/3` |
+
+Phoenix gives a socket's `connect/3` no `authorization` header, so a socket without `SocketAuth` in front of it sees no token from portcullis. `SocketAuth` relies on a key internal to Phoenix to hand the token on, checked against Phoenix 1.8. The key sources, the claims, and an example for each are in [`clients/README.md` § Elixir](../../clients/README.md#elixir).
+
+The package reaches Hex with its first release from this repository; until then it is not installable from Hex. Depend on it by git, pinned to a commit, meanwhile:
+
+```elixir
+{:authstar_client, git: "https://github.com/bytepunx/authstar", sparse: "clients/elixir", ref: "<commit>"}
+```
+
 ## WebSockets
 
 Portcullis passes WebSocket connections through ([Story 011a](../../design/stories/proxy/011a-websocket-upgrade-and-passthrough.md)). It checks the handshake once, like any other request, and then copies bytes between the client and your upstream. It never reads a WebSocket frame.

@@ -1,6 +1,6 @@
 ---
 title: Tech Stack Reference
-updated: 2026-12-17
+updated: 2026-12-18
 status: active
 topics: [all]
 ---
@@ -183,6 +183,47 @@ subpackages. Versions are those `clients/go/go.mod` requires.
 - **Release**: no registry. A release is a git tag `clients/go/vX.Y.Z`, the form the Go
   toolchain needs for a module in that subdirectory, and the Go module proxy lists it once
   asked for it.
+
+## authstar Elixir client library
+
+`clients/elixir` (S-0137): the Hex package `authstar_client`, modules under
+`AuthstarClient`, that an Elixir upstream verifies the internal JWT with. One package; the
+Plug and Phoenix integrations are compiled only when the application depends on `plug` or
+`phoenix`. Versions are those `clients/elixir/mix.exs` requires and `mix.lock` pins.
+
+- **Elixir floor**: `elixir: "~> 1.15"` on OTP 25, which Phoenix 1.8 needs too. The test
+  tier runs in `elixir:1.15.8-otp-25-alpine`, so it proves the floor; CI's `elixir-client`
+  job runs `elixir:1.15.8-otp-25` and the latest, `elixir:1.20.5-otp-29`.
+- **JWT**: OTP's own `:crypto` and `:public_key`, for ES256 signatures, the JWKS points, and
+  the P-256 curve check. The contract allows one algorithm and forbids choosing it from the
+  token, and each of its reason codes maps onto one check the library makes itself.
+  Alternative considered: `jose`, rejected because its algorithm negotiation is what the
+  contract would have to switch off, and it adds a dependency for one algorithm.
+- **JSON**: `jason` `~> 1.4`, locked at 1.4.5, the library's one runtime dependency.
+  Elixir 1.15 has no JSON module. Alternative considered: Elixir 1.18's own `JSON`, rejected
+  because it would raise the floor to 1.18.
+- **JWKS fetches**: OTP's `:httpc` and `:ssl`, with `verify: :verify_peer`, the system's CA
+  certificates from `:public_key.cacerts_get/0` (OTP 25 or later), a host-name check, a
+  10-second timeout, no redirects, and a 1 MiB body limit. The fetcher is an
+  `AuthstarClient.JwksFetcher` behaviour, so tests need no network. Alternatives considered:
+  `req` and `finch`, rejected because one GET of a small document every few minutes needs no
+  connection pool and they would add a dependency to every consumer.
+- **Plug** (`AuthstarClient.Plug`): `plug` `~> 1.14`, optional, locked at 1.20.6, with its
+  dependencies `mime` 2.0.7, `plug_crypto` 2.2.1, and `telemetry` 1.4.3.
+- **Phoenix** (`AuthstarClient.Phoenix`): `phoenix` `~> 1.7`, optional, locked at 1.8.19,
+  with its dependencies `phoenix_pubsub` 2.4.1, `phoenix_template` 1.1.0, `websock` 0.5.4,
+  and `websock_adapter` 0.7.2. `AuthstarClient.Phoenix.SocketAuth` hands the token to a
+  socket through `conn.private[:phoenix_transport_auth_token]`, a key internal to Phoenix,
+  since Phoenix gives `connect/3` no `authorization` header. The socket tests run a real
+  upgrade through a test endpoint, so a Phoenix upgrade that moves the key fails them.
+- **Docs**: `ex_doc` `~> 0.40`, dev only, locked at 0.40.5, builds the docs the publish
+  workflow sends to HexDocs. No consumer downloads it.
+- **Lint**: no `credo`. The tier runs `mix format --check-formatted` and
+  `mix compile --warnings-as-errors`, which the story allows, and keeps the dev dependencies
+  to `ex_doc`.
+- **Release**: Hex, published by `.github/workflows/publish-elixir.yml` on the library's
+  release tag with an API key the operator makes, since Hex has no trusted publishing
+  (`docs/operators/index.md`).
 
 ## authstar TypeScript clients (npm workspace)
 
