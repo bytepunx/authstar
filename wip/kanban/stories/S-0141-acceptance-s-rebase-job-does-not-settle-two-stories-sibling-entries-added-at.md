@@ -6,7 +6,7 @@ title: Acceptance's rebase job does not settle two stories' sibling entries adde
 status: in-progress
 owner: bytepunx
 created: 2026-12-18T17:23:28Z
-updated: 2026-12-18T19:43:08Z
+updated: 2026-12-18T20:29:28Z
 transitions:
   - to: ready
     at: 2026-12-18T17:30:58Z
@@ -14,9 +14,15 @@ transitions:
   - to: in-progress
     at: 2026-12-18T19:36:47Z
     by: agent-S-0141
+  - to: review
+    at: 2026-12-18T20:19:54Z
+    by: agent-S-0141
+  - to: in-progress
+    at: 2026-12-18T20:29:28Z
+    by: flai
 tags: [scripts, git]
 topics: [git, workflow, testing]
-touches: [".gitattributes", scripts/merge-json.mjs, scripts/merge-json.test.sh, scripts/merge-sibling-additions.sh, scripts/merge-sibling-additions.test.sh, scripts/install-merge-drivers.sh, scripts/merge-drivers.test.sh, scripts/install.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, docs/contributors/index.md, design/issues/I-0113-acceptance-s-rebase-job-does-not-settle-two-stories-sibling-entries-added-at.md, design/issues/summary.md, design/issues/I-0108-flai-guard-refuses-a-task-sub-agent-s-sh-run-of-a-script-under-its-own-task.md]
+touches: [".gitattributes", scripts/merge-json.mjs, scripts/merge-json.test.sh, scripts/merge-sibling-additions.sh, scripts/merge-sibling-additions.test.sh, scripts/install-merge-drivers.sh, scripts/merge-drivers.test.sh, scripts/install.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, docs/contributors/index.md, design/issues/I-0113-acceptance-s-rebase-job-does-not-settle-two-stories-sibling-entries-added-at.md, design/issues/summary.md, design/issues/I-0108-flai-guard-refuses-a-task-sub-agent-s-sh-run-of-a-script-under-its-own-task.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -24,26 +30,26 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 646
-  estimated: true
-  priced_by: estimate
+  seconds: 2598
+  priced_by: harness
   turns:
     - day: 2026-12-18
+      ceremony: 1
       hand_edits: 2
-      work: 41
+      work: 58
   subagents:
     - type: fork
       runs: 2
       calls: 24
-      cost: 1.3699
+      cost: 1.4494
       last: 2026-12-18T19:38:18Z
   models:
     - model: claude-opus-5-5
-      input: 148
-      output: 1000
-      cache_read: 9428677
-      cache_write: 229944
-      cost: 3.9307
+      input: 190
+      output: 65237
+      cache_read: 13529558
+      cache_write: 242637
+      cost: 5.8015
   strategic:
     - kind: planner
       seconds: 300
@@ -56,15 +62,15 @@ usage:
           cache_write: 140495
           cost: 2.2119
     - kind: orchestrator
-      seconds: 117
+      seconds: 139
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 29
-          output: 318
-          cache_read: 1003615
-          cache_write: 133135
-          cost: 1.2365
+          input: 39
+          output: 410
+          cache_read: 1304571
+          cache_write: 204910
+          cost: 1.6424
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -90,8 +96,8 @@ finalized:
 This story remediates [I-0113](../../../design/issues/I-0113-acceptance-s-rebase-job-does-not-settle-two-stories-sibling-entries-added-at.md), "Acceptance's rebase job does not settle two stories' sibling entries added at the end of a JSON object or a markdown section, so a story is sent back for an additive conflict". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0113 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0113 is closed with `flai issue close I-0113 --reason` saying what fixed it
+- [x] The cause I-0113 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0113 is closed with `flai issue close I-0113 --reason` saying what fixed it
 
 ## Tasks
 - T-0590 A JSON merge driver keeps both sides' sibling keys added to one object and stops on a key both sides change
@@ -137,3 +143,4 @@ Figures:
 
 - Forecast: `flai forecast` gave 31m, 116 s per unit of size over 18 done large improvement stories, times size 16. Raised to 1h. The text driver has to parse diff3 hunks and keep the markdown lint clean. The JSON driver has to keep key order and the files' format. The rebase test builds a temporary repository. Changing `scripts/test.sh` makes the close-out run every unit tier. The delivery is flai's play-out with the 29 minutes added.
 - Cost of delay: 37.50 USD a week, from `flai cod` on flai's input of 15m lost per 168h cycle at 150 USD an hour. Kept. It counts one occurrence, so it understates the five client stories still to come. Raising it is the operator's call on the inputs.
+- 2026-12-18T20:29:28Z: moved to in-progress: rebase and resolve job S-0141-20261218T202928Z: flai stream sync S-0141 could not rebase story/S-0141 onto main, and its close-out did not run; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0141.log; its agent syncs it, closes out again, and moves it to review
