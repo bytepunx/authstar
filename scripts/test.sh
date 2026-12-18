@@ -79,6 +79,8 @@ for p in "$@"; do
     sh scripts/merge-sibling-additions.test.sh
     echo "test.sh: scripts/merge-drivers.test.sh" >&2
     sh scripts/merge-drivers.test.sh
+    echo "test.sh: scripts/ensure-node-modules.test.sh" >&2
+    sh scripts/ensure-node-modules.test.sh
   elif [ "$p" = harness ]; then
     echo "test.sh: scripts/harness-config.test.mjs" >&2
     sh scripts/test-bounded.sh "${HARNESS_CONFIG_TEST_LIMIT:-60}" node --test scripts/harness-config.test.mjs
