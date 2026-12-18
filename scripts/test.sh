@@ -1,6 +1,8 @@
 #!/usr/bin/env sh
 # Behavior tests: fast, no external dependencies. Run on every iteration (`make test`).
-# Each npm project's own `npm test` is its behavior and e2e tiers; portcullis and clients/rust
+# Each npm project's own `npm test` is its behavior and e2e tiers, run after
+# lib-projects.sh's ensure_node_modules installs the project when it has no node_modules
+# or its lockfile changed since its install (I-0099); portcullis and clients/rust
 # run cargo test and clippy; clients/go runs gofmt, go vet, and go test -race in a pinned
 # Go image, clients/elixir runs mix format, compile, and test in a pinned Elixir image, and
 # clients/python runs pytest, mypy --strict, and ruff in a pinned uv and Python image,
@@ -165,7 +167,7 @@ for p in "$@"; do
       dotnet format --verify-no-changes --no-restore
       dotnet test --no-restore'
   else
-    [ -d "$p/node_modules" ] || { echo "test.sh: $p has no node_modules; run make install" >&2; exit 2; }
+    ensure_node_modules "$p"
     run_in "$p" npm test
   fi
 done

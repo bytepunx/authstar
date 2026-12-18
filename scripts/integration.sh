@@ -1,6 +1,8 @@
 #!/usr/bin/env sh
 # Integration tests: one service against real adapters. Run after behavior tests pass (`make integration`).
 # These use testcontainers (Postgres, RabbitMQ, ClickHouse) and need a running Docker daemon.
+# A project with no node_modules, or whose lockfile changed since its install, is installed
+# first by lib-projects.sh's ensure_node_modules (I-0099).
 # Usage: scripts/integration.sh [project...]
 #   With no argument, every project in INTEGRATION_PROJECTS (scripts/lib-projects.sh), as
 #   `make integration` runs it. With arguments, only those, as the manifest's
@@ -22,6 +24,6 @@ done
 
 docker info >/dev/null 2>&1 || { echo "integration.sh: Docker is not running; the integration tier needs it" >&2; exit 2; }
 for p in "$@"; do
-  [ -d "$p/node_modules" ] || { echo "integration.sh: $p has no node_modules; run make install" >&2; exit 2; }
+  ensure_node_modules "$p"
   run_in "$p" npm run test:integration
 done
