@@ -9,6 +9,16 @@ import { SignJWT, exportJWK, generateKeyPair, calculateJwkThumbprint, type JWK }
 import { AuthstarJwtError, staticKeyProvider } from '@bytepunx/authstar-core'
 import { authstarHono, getAuthstarClaims, type AuthstarEnv, type AuthstarHonoOptions } from './middleware.js'
 
+// Core 2.1.0's AuthstarJwtError, as a consumer imports it from the published core beside
+// this package: another class than the copy this package uses, and with no brand (I-0111).
+class PublishedAuthstarJwtError extends Error {
+  readonly reason = 'key-resolution-failed'
+  constructor(message: string) {
+    super(message)
+    this.name = 'AuthstarJwtError'
+  }
+}
+
 // Hono 4 is installed beside Hono 5 under the alias `hono4`. Its API is the one these tests
 // use in both majors, so it is typed as Hono 5's.
 const Hono4 = (await import('hono4')).Hono as unknown as typeof Hono5
@@ -216,6 +226,21 @@ for (const [name, create] of majors) {
         makeApp(create, {
           getKeyForRequest: () => async () => {
             throw new AuthstarJwtError('key-resolution-failed', 'JWKS unreachable')
+          },
+        }),
+      )
+      const res = await get(port, await signInternalToken(privateKey, kid))
+      assert.equal(res.status, 503)
+      assert.equal(res.challenge, null)
+      assert.equal(res.body.reason, 'key-resolution-failed')
+    })
+
+    test('answers 503 when the key provider throws an AuthstarJwtError from another copy of core', async () => {
+      const { kid, privateKey } = await generateTestKey()
+      const port = await listen(
+        makeApp(create, {
+          getKeyForRequest: () => async () => {
+            throw new PublishedAuthstarJwtError('JWKS unreachable')
           },
         }),
       )
