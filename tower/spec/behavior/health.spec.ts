@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { FastifyInstance } from 'fastify'
 import buildApp from '../../src/lib/build-app.js'
 import buildInMemoryConsequent from '../lib/in-memory-consequent.js'
@@ -14,18 +14,46 @@ import {
 
 // Behavior tier for tower's health routes (telemetry.md, I-0051): `/_health`
 // says the process serves HTTP; `/_ready` answers 503 naming each dependency
-// check that failed or did not answer within its bound.
+// check that failed or did not answer within its bound. The bound is judged
+// on a fake clock (I-0114), so host load cannot move it.
 
 const BOUND_MS = 50
+// Longer than the 1000 ms of slack the old wall-clock assertion allowed past
+// BOUND_MS, so a check that holds the event loop this long stands in for the
+// host load I-0114 saw.
+const LOAD_MS = BOUND_MS + 1050
 
 const passes: DependencyCheck = async () => {}
 const rejects: DependencyCheck = async () => { throw new Error('connection refused') }
 const neverSettles: DependencyCheck = () => new Promise(() => {})
 
+// Holds the event loop for LOAD_MS of real time, then passes.
+// performance.now() is never faked, so the busy-wait is real on either clock.
+const holdsTheHost: DependencyCheck = async () => {
+  const until = performance.now() + LOAD_MS
+  while (performance.now() < until) { /* busy: the host is loaded */ }
+}
+
+// A check that never settles and says when it was called. runBounded starts
+// a check's timer before it calls the check, so once `entered` resolves the
+// bound's timer is scheduled and the clock can be advanced against it.
+function neverSettlesOnceEntered(): { check: DependencyCheck, entered: Promise<void> } {
+  let enter: () => void = () => {}
+  const entered = new Promise<void>((resolve) => { enter = resolve })
+  return { check: () => { enter(); return new Promise(() => {}) }, entered }
+}
+
+// I-0114: under host load the never-settling case measured 1453 ms of real
+// time against a 1050 ms upper bound. These cases judge the bound on a fake
+// clock, so only the time the test advances counts, never the host's.
+// performance.now() is left real, so a busy-wait can stand in for that load.
+const useFakeClock = () => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+
 describe('tower health routes', () => {
   let app: FastifyInstance | undefined
 
   afterEach(async () => {
+    vi.useRealTimers()
     await app?.close()
     app = undefined
   })
@@ -77,8 +105,40 @@ describe('tower health routes', () => {
     expect(response.json()).toEqual({ status: 'unavailable', failed: ['contacts'] })
   })
 
-  it('GET /_ready answers 503 within its bound naming a check that never settles', async () => {
-    const server = await appWith({ consequent: neverSettles, contacts: passes })
+  // Starts GET /_ready on the fake clock and checks it answers at BOUND_MS
+  // exactly: not settled a millisecond before, 503 naming `consequent` at it.
+  async function expectReadyFailsAtBound(sibling: DependencyCheck): Promise<void> {
+    const { check, entered } = neverSettlesOnceEntered()
+    const server = await appWith({ consequent: check, contacts: sibling })
+    await server.ready()
+    useFakeClock()
+
+    let settled = false
+    const pending = server.inject({ method: 'GET', url: '/_ready' }).then((response) => {
+      settled = true
+      return response
+    })
+    await entered
+
+    await vi.advanceTimersByTimeAsync(BOUND_MS - 1)
+    expect(settled).toBe(false)
+
+    await vi.advanceTimersByTimeAsync(1)
+    const response = await pending
+    expect(response.statusCode).toBe(503)
+    expect(response.json()).toEqual({ status: 'unavailable', failed: ['consequent'] })
+  }
+
+  it('GET /_ready answers 503 at its bound naming a check that never settles', async () => {
+    await expectReadyFailsAtBound(passes)
+  })
+
+  it('GET /_ready answers 503 at its bound on the fake clock while a sibling check holds the host past it in real time', async () => {
+    await expectReadyFailsAtBound(holdsTheHost)
+  })
+
+  it('a sibling check holding the host takes GET /_ready past the old 1050 ms upper bound on the real clock, as I-0114 saw', async () => {
+    const server = await appWith({ consequent: neverSettles, contacts: holdsTheHost })
 
     const started = Date.now()
     const response = await server.inject({ method: 'GET', url: '/_ready' })
@@ -86,8 +146,7 @@ describe('tower health routes', () => {
 
     expect(response.statusCode).toBe(503)
     expect(response.json()).toEqual({ status: 'unavailable', failed: ['consequent'] })
-    expect(elapsed).toBeGreaterThanOrEqual(BOUND_MS - 5)
-    expect(elapsed).toBeLessThan(BOUND_MS + 1000)
+    expect(elapsed).toBeGreaterThanOrEqual(BOUND_MS + 1000)
   })
 })
 
