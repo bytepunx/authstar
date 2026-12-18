@@ -6,5 +6,6 @@
   "typescript/koa": "0.0.0",
   "typescript/nestjs": "0.0.0",
   "rust": "0.0.0",
-  "go": "0.0.0"
+  "go": "0.0.0",
+  "elixir": "0.0.0"
 }

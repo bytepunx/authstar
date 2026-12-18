@@ -148,6 +148,20 @@ crates.io offers a trusted publisher only on a crate that exists already, and th
 
 The Go module `github.com/bytepunx/authstar/clients/go` needs no registry account, no secret, and no setup. A Go module is published by its tag in this repository: release-please tags each release `clients/go/vX.Y.Z`, the form the Go toolchain needs for a module in the `clients/go` directory, and the first release is `clients/go/v0.1.0`. The tag starts `publish-go.yml`, which tests the module at the tag and asks the Go module proxy, `proxy.golang.org`, for that version, so the proxy lists it at once rather than on its first user's request; pkg.go.dev reads it from the proxy. A run that failed can be run again for its tag: `gh workflow run publish-go.yml --ref clients/go/v0.1.0`.
 
+## Publishing the Elixir library to Hex
+
+The Elixir library, `authstar_client` in `clients/elixir`, is published to Hex by `publish-elixir.yml`, started by its release tag `elixir-v*`, which release-please makes for its `elixir` component. The workflow checks that the tag matches `mix.exs`'s version, tests the library, then runs `mix hex.publish --yes`, which publishes the package and its docs to HexDocs. Hex has no trusted publishing, so it authenticates with the repository secret `HEX_API_KEY`. The name `authstar_client` was free on Hex on 2026-12-18.
+
+The operator's steps, once:
+
+1. Check that the name is still free: `https://hex.pm/api/packages/authstar_client` answers 404 while it is.
+2. Sign in to hex.pm with the account that is to own the package, or make one with `mix hex.user register`. The first publisher becomes the owner; add other owners afterwards with `mix hex.owner add authstar_client <email>`. To have an organization own it instead, transfer it after the first publish with `mix hex.owner transfer`.
+3. Under Dashboard, Keys, make a key with the `api:write` permission, named for this repository.
+4. Store it as the repository secret `HEX_API_KEY`: `gh secret set HEX_API_KEY --repo bytepunx/authstar`.
+5. The first `elixir-v*` tag publishes the first version. A run that failed for want of the secret can be run again for its tag: `gh workflow run publish-elixir.yml --ref elixir-v0.1.0`.
+
+The key stays in the secret for every later release. Revoke it on hex.pm and set a new one to rotate it.
+
 ## The dashboard
 
 `flai dashboard` runs the system-flow dashboard for this project, and `flai serve` on the host connects it to the project. A release of flai with the published dashboard image runs as it is: flai checks that the image is on a signed digest list, and flai and the dashboard check each other's release stamp when they connect.

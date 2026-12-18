@@ -34,6 +34,10 @@
       "release-type": "go",
       "component": "clients/go",
       "tag-separator": "/"
+    },
+    "elixir": {
+      "release-type": "elixir",
+      "component": "elixir"
     }
   }
 }

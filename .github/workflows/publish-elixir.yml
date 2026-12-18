@@ -1,0 +1,67 @@
+name: Publish authstar_client to Hex
+
+# Hex has no trusted publishing, so the workflow authenticates with an API key the
+# operator makes on hex.pm and stores as the repository secret HEX_API_KEY
+# (docs/operators/index.md). The tag elixir-vX.Y.Z is release-please's for the elixir
+# component (clients/release-please-config.json), which also sets mix.exs's @version.
+on:
+  push:
+    tags:
+      - "elixir-v*"
+  # Lets a maintainer re-run a publish for an existing tag (e.g. after setting the
+  # secret) without deleting and re-pushing the tag -- dispatch with --ref <tag>.
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Test and publish to Hex with its docs
+    runs-on: ubuntu-latest
+    # The library's floor, Elixir 1.15 on OTP 25, as scripts/test.sh's tier pins it: the
+    # published package is the one the floor builds. CI's elixir-client job runs the latest.
+    container: elixir:1.15.8-otp-25
+    defaults:
+      run:
+        working-directory: clients/elixir
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: The tag matches mix.exs's version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          case "$TAG" in
+            elixir-v*) ;;
+            *) echo "::error::$TAG is not an elixir-vX.Y.Z tag"; exit 1 ;;
+          esac
+          version="$(sed -n 's/^  @version "\(.*\)"$/\1/p' mix.exs)"
+          if [ "elixir-v$version" != "$TAG" ]; then
+            echo "::error::mix.exs's @version is $version, the tag is $TAG"
+            exit 1
+          fi
+
+      - run: mix local.hex --force && mix local.rebar --force
+
+      - name: Test
+        env:
+          MIX_ENV: test
+        run: |
+          mix deps.get
+          mix format --check-formatted
+          mix compile --warnings-as-errors
+          mix test
+
+      # Only this step holds the key: the test step, which builds and runs third-party
+      # code, never sees it. hex.publish builds the docs with ex_doc and publishes both.
+      - name: Publish the package and its docs
+        env:
+          HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
+        run: |
+          if [ -z "$HEX_API_KEY" ]; then
+            echo "::error::the repository secret HEX_API_KEY is not set: see docs/operators/index.md"
+            exit 1
+          fi
+          mix deps.get
+          mix hex.publish --yes
