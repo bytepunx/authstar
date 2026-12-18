@@ -11,7 +11,7 @@ import {
 import {
   verifyInternalJwt,
   extractBearerToken,
-  AuthstarJwtError,
+  isAuthstarJwtError,
   type AuthstarJwtErrorReason,
   type InternalClaims,
   type JWTVerifyGetKey,
@@ -66,7 +66,7 @@ interface HeaderSettable {
 }
 
 function reasonOf(err: unknown): AuthstarJwtErrorReason {
-  return err instanceof AuthstarJwtError ? err.reason : 'malformed'
+  return isAuthstarJwtError(err) ? err.reason : 'malformed'
 }
 
 function authorizationOf(request: AuthstarRequest): string | undefined {

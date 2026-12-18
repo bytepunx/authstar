@@ -8,7 +8,7 @@ import { APP_GUARD, NestFactory } from '@nestjs/core'
 import { ExpressAdapter } from '@nestjs/platform-express'
 import { FastifyAdapter } from '@nestjs/platform-fastify'
 import { SignJWT, exportJWK, generateKeyPair, calculateJwkThumbprint, type JWK } from 'jose'
-import type { InternalClaims } from '@bytepunx/authstar-core'
+import { AuthstarJwtError as PublishedAuthstarJwtError, type InternalClaims } from '@bytepunx/authstar-core'
 import * as source from './index.js'
 
 type Build = typeof source
@@ -27,8 +27,9 @@ const platforms: [string, () => ExpressAdapter | FastifyAdapter][] = [
   ['Fastify platform', () => new FastifyAdapter()],
 ]
 
-// Each build's key provider and error class are its own: dist bundles a copy of core, so a
-// consumer takes them from the package, as these tests do.
+// Each build's key provider and error class are its own: dist bundles a copy of core. A
+// consumer may take them from the package or from @bytepunx/authstar-core, whose
+// AuthstarJwtError the guard recognises from either build (I-0111).
 async function generateTestKey(build: Build) {
   const { publicKey, privateKey } = await generateKeyPair('ES256', { extractable: true })
   const publicJwk = await exportJWK(publicKey)
@@ -250,6 +251,19 @@ for (const [buildName, build] of builds) {
         const port = await listen(build, adapter, {
           getKeyForRequest: () => async () => {
             throw new build.AuthstarJwtError('key-resolution-failed', 'JWKS unreachable')
+          },
+        })
+        const res = await get(port, await signInternalToken(privateKey, kid))
+        assert.equal(res.status, 503)
+        assert.equal(res.challenge, null)
+        assert.deepEqual(res.body, { error: 'unauthorized', reason: 'key-resolution-failed' })
+      })
+
+      test('answers 503 when the key provider throws the published core AuthstarJwtError', async () => {
+        const { kid, privateKey } = await generateTestKey(build)
+        const port = await listen(build, adapter, {
+          getKeyForRequest: () => async () => {
+            throw new PublishedAuthstarJwtError('key-resolution-failed', 'JWKS unreachable')
           },
         })
         const res = await get(port, await signInternalToken(privateKey, kid))
