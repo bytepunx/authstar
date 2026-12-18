@@ -3,15 +3,36 @@ id: T-0596
 type: task
 nature: remediation
 title: A shared steward e2e connect helper waits for the client-rendered Connect form, inside a test timeout sized for host load
-status: backlog
+status: done
 parent: S-0143
 owner: bytepunx
 created: 2026-12-18T17:34:28Z
-updated: 2026-12-18T17:34:28Z
-transitions: []
+updated: 2026-12-18T20:50:50Z
+transitions:
+  - to: ready
+    at: 2026-12-18T20:49:02Z
+    by: agent-S-0143
+  - to: in-progress
+    at: 2026-12-18T20:49:02Z
+    by: agent-S-0143
+  - to: done
+    at: 2026-12-18T20:50:50Z
+    by: agent-S-0143
 stream: S-0143
 tags: [steward, testing]
 touches: [steward/tests/e2e/connect.ts, steward/playwright.config.ts]
+usage:
+  source: log
+  seconds: 108
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 14
+      output: 3288
+      cache_read: 843156
+      cache_write: 18071
+      cost: 0.3676
 ---
 # T-0596 A shared steward e2e connect helper waits for the client-rendered Connect form, inside a test timeout sized for host load
 

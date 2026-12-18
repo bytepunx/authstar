@@ -3,16 +3,37 @@ id: T-0598
 type: task
 nature: remediation
 title: A steward e2e spec reproduces I-0115 by delaying steward's client bundle, and connects through the delay
-status: backlog
+status: done
 parent: S-0143
 owner: bytepunx
 created: 2026-12-18T17:34:41Z
-updated: 2026-12-18T17:34:48Z
-transitions: []
+updated: 2026-12-18T20:57:18Z
+transitions:
+  - to: ready
+    at: 2026-12-18T20:52:53Z
+    by: agent-S-0143
+  - to: in-progress
+    at: 2026-12-18T20:52:53Z
+    by: agent-S-0143
+  - to: done
+    at: 2026-12-18T20:57:18Z
+    by: agent-S-0143
 stream: S-0143
 tags: [steward, testing]
 touches: [steward/tests/e2e/connect-under-load.spec.ts]
 after: [T-0596]
+usage:
+  source: log
+  seconds: 265
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 41
+      output: 9887
+      cache_read: 2535062
+      cache_write: 54332
+      cost: 1.1053
 ---
 # T-0598 A steward e2e spec reproduces I-0115 by delaying steward's client bundle, and connects through the delay
 
@@ -33,3 +54,9 @@ This task waits for T-0596, whose helper it uses. It runs alongside T-0597: the 
 - Its Notes record that it fails with the render wait removed from `openConnect`, so it does catch the race.
 
 ## Notes
+
+- The second Done when does not hold as written. With both render waits removed from `openConnect`, the spec still passed (3.8 s and 10.1 s): Playwright's `fill` already waits for its field until the test's own timeout runs out.
+- So the fix for I-0115 is the test budget in `steward/playwright.config.ts` (90 s) being larger than the render wait. The render wait in `connect.ts` bounds the wait and names the render in the failure.
+- The spec's second test asserts `test.info().timeout > CONNECT_RENDER_TIMEOUT`. Run with the old default budget, `npx playwright test tests/e2e/connect-under-load.spec.ts --timeout 30000`, it fails: `Expected: > 30000, Received: 30000`. That is the check that catches the fix being reverted.
+- The first test reproduces the cause: a `fill` straight after `goto`, under the 3 s bundle delay, times out at 500 ms.
+- `flai test` on the spec passed twice (steward tier, 54.7 s and 48.2 s).

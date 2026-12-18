@@ -3,16 +3,37 @@ id: T-0599
 type: task
 nature: remediation
 title: steward/TESTING.md names the connect helper and the load budget, the tier passes repeated under simulated load, and I-0115 is closed
-status: backlog
+status: done
 parent: S-0143
 owner: bytepunx
 created: 2026-12-18T17:34:54Z
-updated: 2026-12-18T17:34:54Z
-transitions: []
+updated: 2026-12-18T21:01:47Z
+transitions:
+  - to: ready
+    at: 2026-12-18T20:57:34Z
+    by: agent-S-0143
+  - to: in-progress
+    at: 2026-12-18T20:57:34Z
+    by: agent-S-0143
+  - to: done
+    at: 2026-12-18T21:01:47Z
+    by: agent-S-0143
 stream: S-0143
 tags: [steward, testing]
 touches: [steward/TESTING.md, design/issues/I-0115-steward-s-stuck-erasure-requests-e2e-spec-fails-at-its-connect-step-under-host.md, design/issues/summary.md]
 after: [T-0597, T-0598]
+usage:
+  source: log
+  seconds: 253
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 33
+      output: 7847
+      cache_read: 2011895
+      cache_write: 43119
+      cost: 0.8772
 ---
 # T-0599 steward/TESTING.md names the connect helper and the load budget, the tier passes repeated under simulated load, and I-0115 is closed
 

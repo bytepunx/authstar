@@ -4,10 +4,10 @@ title: "Acceptance sent back: story/S-0141 could not be rebased onto main by reb
 anchor:
   path: wip/kanban/stories/S-0141-acceptance-s-rebase-job-does-not-settle-two-stories-sibling-entries-added-at.md
   item: S-0141
-status: open
-participants: [flai]
+status: resolved
+participants: [flai, flai serve]
 created: 2026-12-18T21:00:02Z
-updated: 2026-12-18T21:00:02Z
+updated: 2026-12-18T21:01:57Z
 ---
 
 # TH-0281 Acceptance sent back: story/S-0141 could not be rebased onto main by rebase and resolve
@@ -22,3 +22,6 @@ flai serve's rebase and resolve job S-0141-20261218T210002Z, which bytepunx aske
 Its whole output is in `/home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0141.log`.
 
 flai moved S-0141 back to in-progress. This thread is for S-0141's agent, which fixes it; the operator does not. In its worktree, run `flai stream sync S-0141`, fix what stopped it, close out again, with the MCP tool `verify` or `flai verify S-0141 --job`, and move S-0141 to review again. flai serve resolves this thread once S-0141 is back in review.
+
+### 2026-12-18T21:01:57Z flai serve
+Resolved: S-0141 is back in review since 2026-12-18T21:01:46Z, after the send back; its next acceptance takes it up again

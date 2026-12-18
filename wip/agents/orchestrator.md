@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 452.2860
-accrued_seconds: 28959
-tasks_completed: 1452
-last_run: 2026-12-18T20:37:20Z
+accrued_cost: 456.2797
+accrued_seconds: 29273
+tasks_completed: 1465
+last_run: 2026-12-18T21:08:14Z
 ---
 
 # Orchestrator activity
@@ -10176,6 +10176,97 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 21
 - Cost: 0.1889 USD, estimated
 
+### 2026-12-18T20:47:01Z
+
+- Summary: release-due S-0142: no release evaluated or published, because orchestration.permissions.publish is off in system-flow.yaml. The pack's figures: judgement policy, not met, 14 accepted stories not yet released, 608.75 USD/week. Publishing stays the operator's.
+- Items: S-0142
+- Seconds: 16
+- Cost: 0.3047 USD, estimated
+
+### 2026-12-18T20:47:27Z
+
+- Summary: I didn't publish a release for S-0142, because `orchestration.permissions.publish` is off in `system-flow.yaml`. With it off, I'm not allowed to evaluate or publish a release, so that stays with you.
+- Items: none
+- Seconds: 26
+- Cost: 0.1523 USD, estimated
+
+### 2026-12-18T20:48:23Z
+
+- Summary: S-0141 verified passed in review at 3649c538 (branch head); left in review for the operator: orchestration.permissions.accept_reviews is off in system-flow.yaml, so acceptance is not the orchestrator's
+- Items: S-0141
+- Seconds: 26
+- Cost: 0.5677 USD, estimated
+
+### 2026-12-18T20:48:45Z
+
+- Summary: S-0141 is waiting in review for you to accept it. I can't accept it because `accept_reviews` is off under `orchestration.permissions` in `system-flow.yaml`.
+- Items: none
+- Seconds: 22
+- Cost: 0.1566 USD, estimated
+
+### 2026-12-18T21:02:56Z
+
+- Summary: S-0141 moved to review (head cec017bd, close-out passed there). Left it in review for the operator to accept: orchestration.permissions.accept_reviews is off in system-flow.yaml, so I did not verify, enqueue, or accept it.
+- Items: S-0141
+- Seconds: 24
+- Cost: 0.4501 USD, estimated
+
+### 2026-12-18T21:03:17Z
+
+- Summary: I left S-0141 in review for you to accept. I can't accept it myself because `orchestration.permissions.accept_reviews` is off in `system-flow.yaml`.
+- Items: none
+- Seconds: 21
+- Cost: 0.2893 USD, estimated
+
+### 2026-12-18T21:04:37Z
+
+- Summary: Answered TH-0200, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0110
+- Seconds: 55
+- Cost: 0.6560 USD, estimated
+
+### 2026-12-18T21:04:55Z
+
+- Summary: Answered TH-0219, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0114
+- Seconds: 18
+- Cost: 0.1237 USD, estimated
+
+### 2026-12-18T21:05:31Z
+
+- Summary: review:S-0143 left alone, since accept_reviews is off. Under plan_backlog_stories: set S-0110's first cost of delay input (time_lost_per_cycle 2m, the planner's recommendation), approved its plan, and resolved TH-0200. Approved S-0114's plan and resolved TH-0219. Under finalize_drafts: finalized S-0114 and S-0120, both listed complete by flai promote --drafts; resolved my TH-0240, whose missing-delivery concern is gone. For ready-empty, under promote_to_ready: moved S-0114 (fifo rank 1, created 2026-12-09T19:27:57Z) and S-0120 (rank 2, created 2026-12-15T23:58:25Z) to ready, so ready is 2/10. Under order_ready: applied flai order --by fifo.
+- Items: S-0143, S-0110, S-0114, S-0120
+- Seconds: 36
+- Cost: 0.6638 USD, estimated
+
+### 2026-12-18T21:05:52Z
+
+- Summary: I put two stories in the ready column, but nothing can be pulled yet: review is full at 2 of 2. I did not accept S-0143 because `accept_reviews` is off.
+- Items: none
+- Seconds: 21
+- Cost: 0.1856 USD, estimated
+
+### 2026-12-18T21:07:38Z
+
+- Summary: Answered TH-0282, citing no source
+- Items: S-0110
+- Seconds: 13
+- Cost: 0.2495 USD, estimated
+
+### 2026-12-18T21:07:55Z
+
+- Summary: Approved and resolved planner-S-0110's plan thread TH-0282 under plan_backlog_stories: two tasks (T-0438, T-0439), touches, forecast 8m, and cost of delay 5.00 USD/week fit S-0110.
+- Items: S-0110, TH-0282
+- Seconds: 17
+- Cost: 0.0868 USD, estimated
+
+### 2026-12-18T21:08:14Z
+
+- Summary: I approved the planner's plan for S-0110 and resolved its thread, TH-0282. `plan_backlog_stories` is on, so settling a story planner's thread is my job.
+- Items: none
+- Seconds: 19
+- Cost: 0.1076 USD, estimated
+
 ## Refusals
 
 ### 2026-11-06T17:57:35Z
@@ -11051,4 +11142,9 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-12-16T06:03:11Z
 
 - Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-18T20:48:14Z
+
+- Call: `flai config show`
 - Needs: none

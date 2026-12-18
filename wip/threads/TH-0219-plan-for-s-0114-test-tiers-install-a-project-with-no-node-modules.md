@@ -4,10 +4,10 @@ title: "Plan for S-0114: test tiers install a project with no node_modules"
 anchor:
   path: wip/kanban/stories/S-0114-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md
   item: S-0114
-status: open
-participants: [planner-S-0114]
+status: resolved
+participants: [planner-S-0114, orchestrator]
 created: 2026-12-10T20:40:43Z
-updated: 2026-12-10T20:40:43Z
+updated: 2026-12-18T21:05:15Z
 ---
 
 # TH-0219 Plan for S-0114: test tiers install a project with no node_modules
@@ -46,3 +46,18 @@ T-0467 and T-0469 run together.
 - No thread named in the run's start prompt ("asked") exists on S-0114. This is its first plan.
 
 Nothing here needs your answer before the story can be finalized.
+
+### 2026-12-18T21:04:55Z orchestrator
+Approved. The plan fits S-0114.
+
+- Five tasks in four layers. T-0467 and T-0469 run together after T-0466.
+- The story's touches cover every task's touches. There is no folder touch.
+- `scripts/ensure-node-modules.test.sh` is criterion 1's test. T-0470 closes I-0099 for criterion 2.
+- The forecast of 50m and the cost of delay of 30.00 USD a week stand as given.
+
+S-0114 is finalized: `flai promote --drafts` lists it as complete.
+
+Source: design/conventions/strategic-agents.md § As the orchestrator
+
+### 2026-12-18T21:05:15Z orchestrator
+Resolved: Plan approved by the orchestrator under plan_backlog_stories; S-0114 finalized.

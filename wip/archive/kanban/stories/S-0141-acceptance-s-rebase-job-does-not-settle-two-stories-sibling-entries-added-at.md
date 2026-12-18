@@ -3,10 +3,10 @@ id: S-0141
 type: story
 nature: improvement
 title: Acceptance's rebase job does not settle two stories' sibling entries added at the end of a JSON object or a markdown section, so a story is sent back for an additive conflict
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-18T17:23:28Z
-updated: 2026-12-18T21:00:02Z
+updated: 2026-12-18T21:14:27Z
 transitions:
   - to: ready
     at: 2026-12-18T17:30:58Z
@@ -26,6 +26,12 @@ transitions:
   - to: in-progress
     at: 2026-12-18T21:00:02Z
     by: flai
+  - to: review
+    at: 2026-12-18T21:01:46Z
+    by: agent-S-0141
+  - to: done
+    at: 2026-12-18T21:14:27Z
+    by: bytepunx
 tags: [scripts, git]
 topics: [git, workflow, testing]
 touches: [".gitattributes", scripts/merge-json.mjs, scripts/merge-json.test.sh, scripts/merge-sibling-additions.sh, scripts/merge-sibling-additions.test.sh, scripts/install-merge-drivers.sh, scripts/merge-drivers.test.sh, scripts/install.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, docs/contributors/index.md, design/issues/I-0113-acceptance-s-rebase-job-does-not-settle-two-stories-sibling-entries-added-at.md, design/issues/summary.md, design/issues/I-0108-flai-guard-refuses-a-task-sub-agent-s-sh-run-of-a-script-under-its-own-task.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/I-0109-flai-accept-fast-forwarded-main-to-a-story-s-branch-and-removed-its-worktree.md]
@@ -36,26 +42,26 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 2852
+  seconds: 2954
   priced_by: harness
   turns:
     - day: 2026-12-18
-      ceremony: 2
+      ceremony: 3
       hand_edits: 2
-      work: 73
+      work: 87
   subagents:
     - type: fork
       runs: 2
       calls: 24
-      cost: 1.3284
+      cost: 1.2642
       last: 2026-12-18T19:38:18Z
   models:
     - model: claude-opus-5-5
-      input: 226
-      output: 69995
-      cache_read: 17194894
-      cache_write: 260244
-      cost: 6.7707
+      input: 258
+      output: 75971
+      cache_read: 21051187
+      cache_write: 290414
+      cost: 7.903
   strategic:
     - kind: planner
       seconds: 300
@@ -68,15 +74,15 @@ usage:
           cache_write: 140495
           cost: 2.2119
     - kind: orchestrator
-      seconds: 181
+      seconds: 205
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 59
-          output: 573
-          cache_read: 1939214
-          cache_write: 381088
-          cost: 2.527
+          input: 69
+          output: 645
+          cache_read: 2272869
+          cache_write: 459572
+          cost: 2.9771
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m

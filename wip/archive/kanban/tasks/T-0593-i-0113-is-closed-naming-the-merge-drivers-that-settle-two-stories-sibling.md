@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 3
-      output: 787
-      cache_read: 193348
-      cache_write: 2926
-      cost: 0.0761
+      input: 2
+      output: 696
+      cache_read: 192992
+      cache_write: 2662
+      cost: 0.0725
 ---
 # T-0593 I-0113 is closed, naming the merge drivers that settle two stories' sibling additions
 

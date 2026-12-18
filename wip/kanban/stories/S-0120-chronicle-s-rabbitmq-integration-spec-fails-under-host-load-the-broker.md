@@ -3,11 +3,14 @@ id: S-0120
 type: story
 nature: remediation
 title: "chronicle's RabbitMQ integration spec fails under host load: the broker container logs no \"Server startup complete\" within testcontainers' 30 s wait"
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-15T23:58:25Z
-updated: 2026-12-18T20:46:08Z
-transitions: []
+updated: 2026-12-18T21:05:23Z
+transitions:
+  - to: ready
+    at: 2026-12-18T21:05:23Z
+    by: orchestrator
 tags: [chronicle, tests]
 topics: [testing, integration, chronicle]
 touches: [chronicle/spec/lib/rabbitmq-broker.ts, design/issues/I-0098-chronicle-s-rabbitmq-integration-spec-fails-under-host-load-the-broker.md, design/issues/summary.md]
@@ -32,16 +35,15 @@ usage:
           cache_write: 86573
           cost: 1.1385
     - kind: orchestrator
-      seconds: 105
+      seconds: 114
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 19
-          output: 205
-          cache_read: 735913
-          cache_write: 75219
-          cost: 0.8699
-draft: true
+          input: 21
+          output: 239
+          cache_read: 885407
+          cache_write: 77656
+          cost: 1.0359
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -56,6 +58,9 @@ forecast:
   basis: "Its own forecast of 20m; 4th in the pull order with an in-progress limit of 2, behind S-0137, S-0143, S-0110 and S-0114."
   by: flai
   at: 2026-12-18T20:46:08Z
+finalized:
+  by: orchestrator
+  at: 2026-12-18T21:04:33Z
 ---
 # S-0120 chronicle's RabbitMQ integration spec fails under host load: the broker container logs no "Server startup complete" within testcontainers' 30 s wait
 
