@@ -2,12 +2,12 @@
 id: I-0115
 title: steward's stuck-erasure-requests e2e spec fails at its connect step under host load, in a close-out of a story that does not change steward
 class: defect
-status: open
+status: closed
 count: 1
 cost: 10m
 first_reported: 2026-12-18T00:41:06Z
 last_reported: 2026-12-18T00:41:06Z
-updated: 2026-12-18T17:23:30Z
+updated: 2026-12-18T21:01:39Z
 ---
 
 # I-0115 steward's stuck-erasure-requests e2e spec fails at its connect step under host load, in a close-out of a story that does not change steward
@@ -24,3 +24,4 @@ S-0132's close-out (job S-0132-20261218T003505Z, commit 1a85a17) failed the stew
 ## Remediation
 
 Story S-0143 remediates this issue, created from it at 2026-12-18T17:23:30Z.
+Closed 2026-12-18T21:01:39Z: S-0143: steward/playwright.config.ts sets a 90 s test timeout and a 15 s expect timeout. The test budget now holds the 30 s wait for the client-rendered Connect form, which every e2e spec opens through steward/tests/e2e/connect.ts (openConnect, connect). Under the old 30 s default, a late render ran the test out inside its first fill. steward/tests/e2e/connect-under-load.spec.ts reproduces the late render by delaying the client bundle, and fails under the old budget.
