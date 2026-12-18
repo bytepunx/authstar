@@ -27,7 +27,8 @@ defmodule AuthstarClient.MixProject do
 
   defp deps do
     [
-      {:jason, "~> 1.4"}
+      {:jason, "~> 1.4"},
+      {:plug, "~> 1.14", optional: true}
     ]
   end
 end
