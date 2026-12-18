@@ -10,6 +10,7 @@ defmodule AuthstarClient.MixProject do
       version: @version,
       elixir: "~> 1.15",
       start_permanent: Mix.env() == :prod,
+      elixirc_paths: elixirc_paths(Mix.env()),
       deps: deps(),
       description:
         "Verifies authstar's internal JWT, the token portcullis forwards to an upstream.",
@@ -18,8 +19,11 @@ defmodule AuthstarClient.MixProject do
   end
 
   def application do
-    [extra_applications: [:logger, :crypto, :public_key]]
+    [extra_applications: [:logger, :crypto, :public_key, :inets, :ssl]]
   end
+
+  defp elixirc_paths(:test), do: ["lib", "test/support"]
+  defp elixirc_paths(_), do: ["lib"]
 
   defp deps do
     [
