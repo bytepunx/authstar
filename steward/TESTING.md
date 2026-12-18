@@ -67,8 +67,26 @@ error and loading states with `page.route`:
   view: the header link, the threshold input (default 72), the grouping by outstanding service,
   and the refusal of a threshold that is not a positive whole number.
 
+`tests/e2e/connect-under-load.spec.ts` is I-0115's reproduction, described below.
+
 The behavior tier covers the two proxies that feed these screens, in
 `tests/behavior/activity.spec.ts` and `tests/behavior/stuck-erasure-requests.spec.ts`.
+
+#### Connecting, and the timeouts for a loaded host (I-0115)
+
+- Steward renders on the client only (`ssr = false`). The Connect form appears only once the
+  client bundle has loaded and run, after the `load` event that `page.goto` returns on.
+- Every spec opens and connects through `tests/e2e/connect.ts`: `openConnect(page)` and
+  `connect(page, { token, actor })`. They wait for the rendered form with their own 30 s timeout
+  (`CONNECT_RENDER_TIMEOUT`), and a failure names the render it waited for.
+- `playwright.config.ts` sets a 90 s test timeout and a 15 s expect timeout, so the test's
+  budget holds the render wait on a loaded host. `retries` stays 0, so a flake still shows.
+- The budget is what fixed I-0115, not the helper's wait. Playwright's `fill` already waits for
+  its field until the test times out. Under the old 30 s default, a late render ran the test out.
+- `tests/e2e/connect-under-load.spec.ts` holds every request for the client bundle
+  (`/_app/immutable/**`) for 3 s. One test shows that a `fill` straight after `goto` finds no
+  field. The other connects through the delay and asserts that the test budget exceeds the
+  render wait, so it fails under the old 30 s default.
 
 ### `tests/integration/*.integration.spec.ts` — the "what's steward's own real dependency" judgment call
 
@@ -191,7 +209,7 @@ behavior tier can test "auth gating" meaningfully: it's enforced once, centrally
 ```bash
 npm run test:behavior      # 24 tests, ~0.2s, no build needed
 npm run test:integration   # 9 tests, builds first, real child-process HTTP round trips
-npm run test:e2e           # 10 tests, builds first, real Chromium via Playwright
+npm run test:e2e           # 35 tests, builds first, real Chromium via Playwright
 npm test                   # all three, in that order
 ```
 
