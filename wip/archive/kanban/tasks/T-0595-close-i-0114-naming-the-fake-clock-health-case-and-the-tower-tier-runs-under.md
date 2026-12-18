@@ -3,16 +3,37 @@ id: T-0595
 type: task
 nature: remediation
 title: Close I-0114 naming the fake-clock health case and the tower-tier runs under load that confirm it
-status: backlog
+status: done
 parent: S-0142
 owner: bytepunx
 created: 2026-12-18T17:30:59Z
-updated: 2026-12-18T17:30:59Z
-transitions: []
+updated: 2026-12-18T20:27:46Z
+transitions:
+  - to: ready
+    at: 2026-12-18T20:27:36Z
+    by: agent-S-0142
+  - to: in-progress
+    at: 2026-12-18T20:27:36Z
+    by: agent-S-0142
+  - to: done
+    at: 2026-12-18T20:27:46Z
+    by: agent-S-0142
 stream: S-0142
 tags: [tower, issues]
 touches: [design/issues/I-0114-tower-s-health-spec-fails-under-host-load-get-ready-with-a-check-that-never.md, design/issues/summary.md]
 after: [T-0594]
+usage:
+  source: log
+  seconds: 10
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 5
+      output: 910
+      cache_read: 258622
+      cache_write: 7909
+      cost: 0.1305
 ---
 # T-0595 Close I-0114 naming the fake-clock health case and the tower-tier runs under load that confirm it
 

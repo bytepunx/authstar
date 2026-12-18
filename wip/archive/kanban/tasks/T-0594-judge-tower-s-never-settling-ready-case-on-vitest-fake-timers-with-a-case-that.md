@@ -3,15 +3,36 @@ id: T-0594
 type: task
 nature: remediation
 title: Judge tower's never-settling /_ready case on vitest fake timers, with a case that reproduces I-0114's host load
-status: backlog
+status: done
 parent: S-0142
 owner: bytepunx
 created: 2026-12-18T17:30:53Z
-updated: 2026-12-18T17:30:53Z
-transitions: []
+updated: 2026-12-18T20:26:56Z
+transitions:
+  - to: ready
+    at: 2026-12-18T20:20:44Z
+    by: agent-S-0142
+  - to: in-progress
+    at: 2026-12-18T20:20:44Z
+    by: agent-S-0142
+  - to: done
+    at: 2026-12-18T20:26:56Z
+    by: agent-S-0142
 stream: S-0142
 tags: [tower, tests]
 touches: [tower/spec/behavior/health.spec.ts]
+usage:
+  source: log
+  seconds: 372
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 41
+      output: 7801
+      cache_read: 2216460
+      cache_write: 67783
+      cost: 1.1182
 ---
 # T-0594 Judge tower's never-settling /_ready case on vitest fake timers, with a case that reproduces I-0114's host load
 

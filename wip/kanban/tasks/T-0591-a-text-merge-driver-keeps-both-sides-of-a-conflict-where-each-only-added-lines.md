@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 303
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 45
-      output: 220
-      cache_read: 2783033
-      cache_write: 44813
-      cost: 1.1508
+      input: 37
+      output: 11537
+      cache_read: 2834173
+      cache_write: 42895
+      cost: 1.116
 ---
 # T-0591 A text merge driver keeps both sides of a conflict where each only added lines at one place, and stops on any other
 

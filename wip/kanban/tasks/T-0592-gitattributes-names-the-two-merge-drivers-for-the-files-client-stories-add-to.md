@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 212
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 36
-      output: 222
-      cache_read: 2973315
-      cache_write: 36068
-      cost: 1.2247
+      input: 40
+      output: 12278
+      cache_read: 3016107
+      cache_write: 45649
+      cost: 1.1876
 ---
 # T-0592 .gitattributes names the two merge drivers for the files client stories add to side by side, make install configures them, and a rebase test reproduces I-0113
 

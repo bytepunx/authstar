@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 297
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 23
-      output: 186
-      cache_read: 1176060
-      cache_write: 22011
-      cost: 0.4876
+      input: 16
+      output: 4888
+      cache_read: 1200754
+      cache_write: 18173
+      cost: 0.4728
 ---
 # T-0590 A JSON merge driver keeps both sides' sibling keys added to one object and stops on a key both sides change
 

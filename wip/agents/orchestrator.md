@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 449.8463
-accrued_seconds: 28764
-tasks_completed: 1444
-last_run: 2026-12-18T19:40:18Z
+accrued_cost: 452.2860
+accrued_seconds: 28959
+tasks_completed: 1452
+last_run: 2026-12-18T20:37:20Z
 ---
 
 # Orchestrator activity
@@ -10119,6 +10119,62 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 29
 - Cost: 0.1898 USD, estimated
+
+### 2026-12-18T20:20:53Z
+
+- Summary: S-0141 in review: left for the operator to accept, since orchestration.permissions.accept_reviews is off in system-flow.yaml. Its last close-out passed at aa1211c71f9b, the head of story/S-0141, with both criteria ticked.
+- Items: S-0141
+- Seconds: 22
+- Cost: 0.4059 USD, estimated
+
+### 2026-12-18T20:21:27Z
+
+- Summary: S-0141 is waiting in review for you to accept it. I didn't accept it because `orchestration.permissions.accept_reviews` is off in `system-flow.yaml`, so accepting is yours.
+- Items: none
+- Seconds: 34
+- Cost: 0.2516 USD, estimated
+
+### 2026-12-18T20:29:44Z
+
+- Summary: S-0142 in review, close-out passed at its branch head ebc62d8e55ab: left in review for the operator, because orchestration.permissions has no accept_reviews (off), so the orchestrator neither verifies nor accepts it
+- Items: S-0142
+- Seconds: 20
+- Cost: 0.3747 USD, estimated
+
+### 2026-12-18T20:30:23Z
+
+- Summary: S-0142 is still in review. Its close-out passed at the head of its branch, ebc62d8e55ab, but I can't verify or accept it myself. `orchestration.permissions` in `system-flow.yaml` doesn't include `accept_reviews`, so that permission is off. Accepting it is up to you.
+- Items: none
+- Seconds: 39
+- Cost: 0.3036 USD, estimated
+
+### 2026-12-18T20:34:28Z
+
+- Summary: S-0141 in review: its close-out passed at the branch head 06a282fc630f, but accept_reviews is off in system-flow.yaml, so I did not accept or enqueue it; it is left in review for the operator.
+- Items: S-0141
+- Seconds: 16
+- Cost: 0.3169 USD, estimated
+
+### 2026-12-18T20:34:47Z
+
+- Summary: I did not accept S-0141. It is waiting in review for you, because `accept_reviews` is off in `system-flow.yaml`.
+- Items: none
+- Seconds: 19
+- Cost: 0.2300 USD, estimated
+
+### 2026-12-18T20:36:59Z
+
+- Summary: S-0142's close-out passed at the head of its branch, 21c338c4. I did not accept it because orchestration.permissions.accept_reviews is off in system-flow.yaml. S-0142 stays in review for the operator to accept. The ready column did not change, so nothing needed ordering.
+- Items: S-0142
+- Seconds: 24
+- Cost: 0.3681 USD, estimated
+
+### 2026-12-18T20:37:20Z
+
+- Summary: I didn't accept S-0142. Its close-out passed at the head of its branch, but `orchestration.permissions.accept_reviews` is off in `system-flow.yaml`, so accepting it is your call.
+- Items: none
+- Seconds: 21
+- Cost: 0.1889 USD, estimated
 
 ## Refusals
 

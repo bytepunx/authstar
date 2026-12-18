@@ -3,14 +3,23 @@ id: S-0142
 type: story
 nature: remediation
 title: "tower's health spec fails under host load: GET /_ready with a check that never settles answers past its 1050 ms upper bound"
-status: ready
+status: done
 owner: bytepunx
 created: 2026-12-18T17:23:29Z
-updated: 2026-12-18T19:51:37Z
+updated: 2026-12-18T20:46:08Z
 transitions:
   - to: ready
     at: 2026-12-18T17:32:25Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-18T20:20:02Z
+    by: agent-S-0142
+  - to: review
+    at: 2026-12-18T20:28:47Z
+    by: agent-S-0142
+  - to: done
+    at: 2026-12-18T20:46:08Z
+    by: bytepunx
 tags: [tower, tests]
 topics: [testing, tower]
 touches: [tower/spec/behavior/health.spec.ts, design/issues/I-0114-tower-s-health-spec-fails-under-host-load-get-ready-with-a-check-that-never.md, design/issues/summary.md]
@@ -20,9 +29,26 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 536
+  priced_by: harness
+  turns:
+    - day: 2026-12-18
+      ceremony: 1
+      work: 21
+  subagents:
+    - type: fork
+      runs: 1
+      calls: 14
+      cost: 0.9327
+      last: 2026-12-18T20:20:58Z
+  models:
+    - model: claude-opus-5-5
+      input: 82
+      output: 15461
+      cache_read: 4393046
+      cache_write: 134346
+      cost: 2.2164
   strategic:
     - kind: planner
       seconds: 147
@@ -35,15 +61,15 @@ usage:
           cache_write: 93774
           cost: 1.3356
     - kind: orchestrator
-      seconds: 85
+      seconds: 129
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 34
-          output: 289
-          cache_read: 1517998
-          cache_write: 186632
-          cost: 1.8516
+          input: 52
+          output: 421
+          cache_read: 2036674
+          cache_write: 349449
+          cost: 2.5944
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -69,8 +95,8 @@ finalized:
 This story remediates [I-0114](../../../design/issues/I-0114-tower-s-health-spec-fails-under-host-load-get-ready-with-a-check-that-never.md), "tower's health spec fails under host load: GET /_ready with a check that never settles answers past its 1050 ms upper bound". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0114 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0114 is closed with `flai issue close I-0114 --reason` saying what fixed it
+- [x] The cause I-0114 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0114 is closed with `flai issue close I-0114 --reason` saying what fixed it
 
 ## Tasks
 - T-0594 Judge tower's never-settling /_ready case on vitest fake timers, with a case that reproduces I-0114's host load
