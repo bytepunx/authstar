@@ -1,0 +1,8 @@
+# Build output, fetched dependencies, and generated docs.
+/_build/
+/deps/
+/doc/
+/cover/
+erl_crash.dump
+*.ez
+authstar_client-*.tar
