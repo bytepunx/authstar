@@ -3,11 +3,11 @@ id: I-0099
 title: A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
 class: efficiency
 status: open
-count: 7
+count: 8
 cost: 7m
 first_reported: 2026-12-09T16:16:52Z
-last_reported: 2026-12-17T21:22:21Z
-updated: 2026-12-17T21:22:21Z
+last_reported: 2026-12-18T20:07:36Z
+updated: 2026-12-18T20:07:36Z
 ---
 
 # I-0099 A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
@@ -44,6 +44,10 @@ S-0125's first flai test on keep/spec/behavior/slow-request-log.spec.ts failed a
 ### 2026-12-17T21:22:21Z
 Story: S-0132.
 S-0132 changed scripts/test.sh, so the close-out selected every tier and stopped at the hook tier: chart/hook has no node_modules in the fresh worktree. make install fixed it, and also bumped signet-client in clients/rust/Cargo.lock, which was restored by hand.
+
+### 2026-12-18T20:07:36Z
+Story: S-0141.
+S-0141's first close-out, at 068fcf6, stopped at the hook tier: chart/hook has no node_modules. make install now also sets the merge drivers in the shared git config, so the story's agent ran the npm ci and Playwright steps of scripts/install.sh by hand instead, leaving that setting to the operator.
 
 ## Remediation
 
