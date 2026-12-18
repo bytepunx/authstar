@@ -13,6 +13,7 @@ jobs:
       services: ${{ steps.filter.outputs.changes }}
       rust_client: ${{ steps.clients.outputs.rust }}
       go_client: ${{ steps.clients.outputs.go }}
+      elixir_client: ${{ steps.clients.outputs.elixir }}
     steps:
       - uses: actions/checkout@v5
       - id: filter
@@ -29,7 +30,8 @@ jobs:
             web: [web/**]
       # Kept out of `filter`, whose list of changes is publish's matrix of images.
       # The crate's drift tests verify tokens minted by portcullis's signing code, and its
-      # conformance test reads clients/conformance's vectors, as the Go module's does.
+      # conformance test reads clients/conformance's vectors, as the Go module's and the
+      # Elixir library's do.
       - id: clients
         uses: dorny/paths-filter@v3
         with:
@@ -41,6 +43,9 @@ jobs:
               - portcullis/crates/authstar-middleware/src/keys.rs
             go:
               - clients/go/**
+              - clients/conformance/**
+            elixir:
+              - clients/elixir/**
               - clients/conformance/**
 
   node:
@@ -146,6 +151,32 @@ jobs:
       - run: test -z "$(gofmt -l .)" || { gofmt -l . >&2; exit 1; }
       - run: go vet ./...
       - run: go test -race ./...
+
+  elixir-client:
+    # The Elixir library authstar_client: format check, compile with warnings as errors,
+    # and tests, as scripts/test.sh runs them, in the official Elixir image on the
+    # library's declared minimum Elixir and OTP (mix.exs, 1.15 on OTP 25) and on the
+    # latest. The Debian images, not Alpine, since actions run on glibc.
+    needs: changes
+    if: needs.changes.outputs.elixir_client == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['elixir:1.15.8-otp-25', 'elixir:1.20.5-otp-29']
+    container: ${{ matrix.image }}
+    env:
+      MIX_ENV: test
+    defaults:
+      run:
+        working-directory: clients/elixir
+    steps:
+      - uses: actions/checkout@v5
+      - run: mix local.hex --force --if-missing && mix local.rebar --force --if-missing
+      - run: mix deps.get
+      - run: mix format --check-formatted
+      - run: mix compile --warnings-as-errors
+      - run: mix test
 
   publish:
     # Builds and pushes an image for each service whose directory changed on main.

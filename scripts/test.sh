@@ -2,13 +2,15 @@
 # Behavior tests: fast, no external dependencies. Run on every iteration (`make test`).
 # Each npm project's own `npm test` is its behavior and e2e tiers; portcullis and clients/rust
 # run cargo test and clippy; clients/go runs gofmt, go vet, and go test -race in a pinned
-# Go image through scripts/run-in-image.sh, so it needs Docker and no Go on the host;
+# Go image, and clients/elixir runs mix format, compile, and test in a pinned Elixir image,
+# both through scripts/run-in-image.sh, so they need Docker and no Go or Elixir on the host;
 # `scripts` runs the shell scripts' own tests, which need no node_modules and no Docker.
 # `harness` runs the integration harness's own tests, which need neither either.
 # Usage: scripts/test.sh [project...]
 #   With no argument, every project, `scripts` first. With arguments, only those: each
 #   a path in NODE_PROJECTS (scripts/lib-projects.sh), `portcullis`, `clients/rust`,
-#   `clients/go`, or `scripts`, as the manifest's per-project test tiers call it.
+#   `clients/go`, `clients/elixir`, or `scripts`, as the manifest's per-project test tiers
+#   call it.
 #   `harness` is a known name too, and runs first. Each of its tests runs under
 #   scripts/test-bounded.sh, so one that never ends fails named instead of holding the
 #   caller (I-0058). Limits in seconds: HARNESS_CONFIG_TEST_LIMIT (default 60),
@@ -22,7 +24,7 @@ sh scripts/check-type-tiers.sh
 sh scripts/check-integration-tiers.sh
 sh scripts/check-accepted-landed.sh
 
-known="scripts $NODE_PROJECTS portcullis clients/rust clients/go"
+known="scripts $NODE_PROJECTS portcullis clients/rust clients/go clients/elixir"
 known="harness $known"
 # The project list is space-separated paths with no spaces or globs, so splitting it is intended.
 # shellcheck disable=SC2086
@@ -106,6 +108,22 @@ for p in "$@"; do
       if [ -n "$unformatted" ]; then echo "gofmt: not formatted, run gofmt -w:" >&2; echo "$unformatted" >&2; exit 1; fi
       go vet ./...
       go test -race ./...'
+  elif [ "$p" = clients/elixir ]; then
+    # The image is the library's minimum Elixir and OTP (mix.exs's elixir requirement), so
+    # the tier proves the floor; CI's elixir-client job adds the latest. MIX_HOME and
+    # HEX_HOME go to the cache volume, so hex, rebar, and the package cache last between
+    # runs; deps and _build stay in clients/elixir, which git ignores. MIX_ENV=test for every
+    # step, so the dependencies compile once.
+    echo "==> clients/elixir: mix format, compile --warnings-as-errors, test (elixir:1.15.8-otp-25-alpine)"
+    sh scripts/run-in-image.sh -e MIX_HOME=/cache/mix -e HEX_HOME=/cache/hex -e MIX_ENV=test \
+      elixir:1.15.8-otp-25-alpine clients/elixir sh -c '
+      set -e
+      mix local.hex --force --if-missing
+      mix local.rebar --force --if-missing
+      mix deps.get
+      mix format --check-formatted
+      mix compile --warnings-as-errors
+      mix test'
   else
     [ -d "$p/node_modules" ] || { echo "test.sh: $p has no node_modules; run make install" >&2; exit 2; }
     run_in "$p" npm test
