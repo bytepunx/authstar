@@ -1,18 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
+import { connect } from './connect'
 
 // Story 004's Activity section on the tenant operator context, against the
 // fake tower (tests/helpers/fake-backend-server.ts): `acme` has two seeded
 // entries, one with a self-reported `actingAs` label and one without;
 // `globex` has none.
 
-const VALID_TOKEN = 'e2e-operator-token'
-
 async function connectAndOpenTenant(page: Page, slug: string) {
-  await page.goto('/connect')
-  await page.getByLabel('Operator bearer token').fill(VALID_TOKEN)
-  await page.getByLabel('Acting as').fill('playwright-test')
-  await page.getByRole('button', { name: 'Connect' }).click()
-  await expect(page).toHaveURL(/\/tenants$/)
+  await connect(page)
   await page.getByRole('link', { name: slug, exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/tenants/${slug}$`))
 }

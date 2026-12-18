@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { connect } from './connect'
 
 // Story 004's top-level Stuck Erasures view, against the fake tower
 // (tests/helpers/fake-backend-server.ts), whose seeds are aged so that:
@@ -6,14 +7,8 @@ import { expect, test, type Page } from '@playwright/test'
 // stuck; at 24 hours globex's contact-globex-1 (30h, keep) is too; and
 // under 2 hours acme's contact-acme-2 (2h, herald and keep) joins them.
 
-const VALID_TOKEN = 'e2e-operator-token'
-
 async function connectAndOpenStuck(page: Page) {
-  await page.goto('/connect')
-  await page.getByLabel('Operator bearer token').fill(VALID_TOKEN)
-  await page.getByLabel('Acting as').fill('playwright-test')
-  await page.getByRole('button', { name: 'Connect' }).click()
-  await expect(page).toHaveURL(/\/tenants$/)
+  await connect(page)
   await page.getByRole('navigation').getByRole('link', { name: 'Stuck erasures' }).click()
   await expect(page).toHaveURL(/\/erasure-requests\/stuck$/)
 }

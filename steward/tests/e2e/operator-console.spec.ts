@@ -1,12 +1,11 @@
 import { expect, test } from '@playwright/test'
+import { VALID_TOKEN, connect, openConnect } from './connect'
 
 // Full-flow e2e (Playwright, real browser, real steward server, backend
 // faked by a real HTTP process -- see playwright.config.ts's `webServer`
 // array and tests/e2e/run-fake-backend.ts). Mirrors the coherent slice this
 // pilot went deep on: connect -> search/reactivate -> create -> tenant
 // context (Admin Access) -> rotate keys.
-
-const VALID_TOKEN = 'e2e-operator-token'
 
 test.describe('Connect (Story 001)', () => {
   test('lands on Connect when nothing is connected yet', async ({ page }) => {
@@ -16,7 +15,7 @@ test.describe('Connect (Story 001)', () => {
   })
 
   test('rejects an invalid token with a distinct message', async ({ page }) => {
-    await page.goto('/connect')
+    await openConnect(page)
     await page.getByLabel('Operator bearer token').fill('not-a-real-token')
     await page.getByLabel('Acting as').fill('playwright-test')
     await page.getByRole('button', { name: 'Connect' }).click()
@@ -24,16 +23,12 @@ test.describe('Connect (Story 001)', () => {
   })
 
   test('connects with a valid token and required acting-as label, then lands on Tenant Search', async ({ page }) => {
-    await page.goto('/connect')
-    await page.getByLabel('Operator bearer token').fill(VALID_TOKEN)
-    await page.getByLabel('Acting as').fill('playwright-test')
-    await page.getByRole('button', { name: 'Connect' }).click()
-    await expect(page).toHaveURL(/\/tenants$/)
+    await connect(page)
     await expect(page.getByText('acting as: playwright-test')).toBeVisible()
   })
 
   test('the "acting as" field is required -- submit stays disabled without it', async ({ page }) => {
-    await page.goto('/connect')
+    await openConnect(page)
     await page.getByLabel('Operator bearer token').fill(VALID_TOKEN)
     await expect(page.getByRole('button', { name: 'Connect' })).toBeDisabled()
   })
@@ -41,11 +36,7 @@ test.describe('Connect (Story 001)', () => {
 
 test.describe('Tenant Search and Creation (Story 002)', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/connect')
-    await page.getByLabel('Operator bearer token').fill(VALID_TOKEN)
-    await page.getByLabel('Acting as').fill('playwright-test')
-    await page.getByRole('button', { name: 'Connect' }).click()
-    await expect(page).toHaveURL(/\/tenants$/)
+    await connect(page)
   })
 
   test('searches for a tenant by slug', async ({ page }) => {
@@ -110,10 +101,7 @@ test.describe('Tenant Search and Creation (Story 002)', () => {
 
 test.describe('Tenant Operator Context (Story 003 Admin Access, Story 005 Rotate Keys)', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/connect')
-    await page.getByLabel('Operator bearer token').fill(VALID_TOKEN)
-    await page.getByLabel('Acting as').fill('playwright-test')
-    await page.getByRole('button', { name: 'Connect' }).click()
+    await connect(page)
     await page.getByRole('link', { name: 'acme' }).click()
     await expect(page).toHaveURL(/\/tenants\/acme$/)
   })

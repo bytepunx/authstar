@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { connect } from './connect'
 
 // Story 004's Stuck Erasures section on the tenant operator context, against
 // the fake tower (tests/helpers/fake-backend-server.ts). At the section's
@@ -6,14 +7,8 @@ import { expect, test, type Page } from '@playwright/test'
 // hours old, herald outstanding); its 2-hour-old contact-acme-2 is not
 // stuck yet. `globex`'s only request is 30 hours old, so it has none.
 
-const VALID_TOKEN = 'e2e-operator-token'
-
 async function connectAndOpenTenant(page: Page, slug: string) {
-  await page.goto('/connect')
-  await page.getByLabel('Operator bearer token').fill(VALID_TOKEN)
-  await page.getByLabel('Acting as').fill('playwright-test')
-  await page.getByRole('button', { name: 'Connect' }).click()
-  await expect(page).toHaveURL(/\/tenants$/)
+  await connect(page)
   await page.getByRole('link', { name: slug, exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/tenants/${slug}$`))
 }
