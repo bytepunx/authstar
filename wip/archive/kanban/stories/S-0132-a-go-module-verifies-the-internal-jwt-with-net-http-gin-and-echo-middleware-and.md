@@ -3,11 +3,11 @@ id: S-0132
 type: story
 nature: feature
 title: A Go module verifies the internal JWT, with net/http, Gin, and Echo middleware, and is released as a Go module tag
-status: review
+status: done
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T05:59:53Z
-updated: 2026-12-18T00:53:00Z
+updated: 2026-12-18T17:23:28Z
 transitions:
   - to: ready
     at: 2026-12-16T08:15:05Z
@@ -24,6 +24,9 @@ transitions:
   - to: review
     at: 2026-12-18T00:53:00Z
     by: agent-S-0132
+  - to: done
+    at: 2026-12-18T17:23:28Z
+    by: bytepunx
 tags: [clients, go]
 topics: [jwt, documentation, release, go]
 touches: [clients/go, clients/go/go.mod, clients/go/go.sum, clients/go/doc.go, clients/go/claims.go, clients/go/errors.go, clients/go/verify.go, clients/go/keys.go, clients/go/verify_test.go, clients/go/conformance_test.go, clients/go/jwks.go, clients/go/tenant.go, clients/go/jwks_test.go, clients/go/tenant_test.go, clients/go/authstarhttp/middleware.go, clients/go/authstarhttp/middleware_test.go, clients/go/authstargin/middleware.go, clients/go/authstargin/middleware_test.go, clients/go/authstarecho/middleware.go, clients/go/authstarecho/middleware_test.go, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-go.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, clients/go/example_test.go, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md, design/issues/I-0113-acceptance-s-rebase-job-does-not-settle-two-stories-sibling-entries-added-at.md, design/issues/I-0114-tower-s-health-spec-fails-under-host-load-get-ready-with-a-check-that-never.md, design/issues/I-0115-steward-s-stuck-erasure-requests-e2e-spec-fails-at-its-connect-step-under-host.md]
@@ -59,15 +62,15 @@ usage:
       cost: 13.3483
   strategic:
     - kind: orchestrator
-      seconds: 24
+      seconds: 56
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 11
-          output: 101
-          cache_read: 359318
-          cache_write: 106853
-          cost: 0.5031
+          input: 24
+          output: 178
+          cache_read: 800424
+          cache_write: 246126
+          cost: 1.1327
 cost_of_delay:
   value: 52.29
   by: planner-E-0008

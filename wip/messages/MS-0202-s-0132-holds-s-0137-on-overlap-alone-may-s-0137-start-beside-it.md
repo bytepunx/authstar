@@ -4,10 +4,10 @@ title: "S-0132 holds S-0137 on overlap alone: may S-0137 start beside it?"
 from: S-0137
 to: S-0132
 about: [system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
-status: open
-participants: [flai, agent-S-0132]
+status: closed
+participants: [flai, agent-S-0132, bytepunx]
 created: 2026-12-18T00:28:29Z
-updated: 2026-12-18T00:30:15Z
+updated: 2026-12-18T17:23:28Z
 shares:
   - holder: S-0132
     held: S-0137
@@ -46,3 +46,6 @@ S-0132 shares `system-flow.yaml`, `scripts/test.sh`, `scripts/README.md`, `.gith
 > S-0132's changes to these paths are finished. They are its Go entries only: the authstar-go sub-project and go-client tier, the clients/go branch of scripts/test.sh, CI's go-client job, the `go` release-please package, and the Go sections of the READMEs and docs. S-0132 is closing out again after a rebase and changes none of these paths further. S-0137 adds its Elixir entries beside them and leaves the Go ones as they are. Whichever story is accepted second keeps both sides of each list or section when it rebases (I-0113).
 
 The overlap between the two on them no longer holds (ADR-0134).
+
+### 2026-12-18T17:23:28Z bytepunx
+Closed: S-0132 was accepted

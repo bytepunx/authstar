@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 145.4342
-accrued_seconds: 17661
-tasks_completed: 105
-last_run: 2026-12-18T00:29:43Z
+accrued_cost: 147.0572
+accrued_seconds: 17954
+tasks_completed: 106
+last_run: 2026-12-18T00:59:29Z
 ---
 
 # Curator activity
@@ -851,3 +851,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0055, D-0061, D-0179, D-0190
 - Seconds: 98
 - Cost: 1.2884 USD, estimated
+
+### 2026-12-18T00:59:29Z
+
+- Summary: I wrote D-0194, D-0195 and D-0196, merged S-0131 into D-0057, D-0186 and D-0190, absorbed none, and `flai digest compact` compacted none; S-0131's layer plan and actix-router pin (already in `design/tech/tech-stack.md`) were left out.
+- Trigger: accepted S-0131
+- Items: D-0057, D-0186, D-0190, D-0194, D-0195, D-0196
+- Seconds: 293
+- Cost: 1.6230 USD, estimated

@@ -2,7 +2,7 @@
 id: D-0057
 title: With the kluster host action on, a story is accepted only once its namespace was deployed and its checks passed at its branch head, even when it changes no service code
 kind: decision
-sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059, S-0061, S-0086, S-0087, S-0097, TH-0184, S-0093, TH-0185, S-0096, TH-0194, S-0116, TH-0231, TH-0233, S-0103, S-0127, TH-0265, S-0130, S-0121, S-0125]
+sources: [S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059, S-0061, S-0086, S-0087, S-0097, TH-0184, S-0093, TH-0185, S-0096, TH-0194, S-0116, TH-0231, TH-0233, S-0103, S-0127, TH-0265, S-0130, S-0121, S-0125, S-0131, TH-0274]
 topics: [kluster, workflow, review, all]
 paths: [system-flow.yaml, integration/scripts/scenario-golden-path.sh]
 date: 2026-11-15
@@ -58,4 +58,6 @@ S-0121 (accepted 2026-12-17) did the same. Its narrative's Decisions: "Did not d
 
 S-0125 (accepted 2026-12-17) did the same. Its narrative's Decisions: "No kluster deploy: the change is a behaviour-tier spec only, and nothing in the namespace exercises it; the move to review only warns on an undeployed namespace." flai serve deployed `s-0125` in review at `1b4ac4c`, and the deploy and its checks passed at 2026-12-17T20:55Z, before the operator accepted it at 21:02Z.
 
-Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions), S-0061, S-0086 (`wip/archive/agents/S-0086.md` § Decisions), S-0087 (`wip/archive/agents/S-0087.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), TH-0184, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), TH-0185, S-0096 (`wip/archive/agents/S-0096.md` § Decisions), TH-0194, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), TH-0231, TH-0233, S-0103 (`wip/archive/agents/S-0103.md` § Decisions), S-0127 (`wip/archive/agents/S-0127.md` § Decisions), TH-0265, S-0130 (`wip/archive/agents/S-0130.md` § Decisions), S-0121 (`wip/archive/agents/S-0121.md` § Decisions), S-0125 (`wip/archive/agents/S-0125.md` § Decisions).
+S-0131 (accepted 2026-12-18) did the same. Its narrative's Decisions: "The kluster namespace is not deployed: the crate is a library no service of the chart runs, and its criteria are proven by its own tests and the dry run." flai serve's review deploy passed at an earlier head, then failed at 97f5bba4 on I-0109 (TH-0274, D-0186). Once its agent had reopened the worktree, a deploy at the new head, `b8ace87`, passed at 2026-12-18T00:41Z, before the operator accepted it at 00:54Z.
+
+Source: S-0024, TH-0074, TH-0063, S-0022, TH-0064, S-0059 (`wip/archive/agents/S-0059.md` § Decisions), S-0061, S-0086 (`wip/archive/agents/S-0086.md` § Decisions), S-0087 (`wip/archive/agents/S-0087.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), TH-0184, S-0093 (`wip/archive/agents/S-0093.md` § Decisions), TH-0185, S-0096 (`wip/archive/agents/S-0096.md` § Decisions), TH-0194, S-0116 (`wip/archive/agents/S-0116.md` § Decisions), TH-0231, TH-0233, S-0103 (`wip/archive/agents/S-0103.md` § Decisions), S-0127 (`wip/archive/agents/S-0127.md` § Decisions), TH-0265, S-0130 (`wip/archive/agents/S-0130.md` § Decisions), S-0121 (`wip/archive/agents/S-0121.md` § Decisions), S-0125 (`wip/archive/agents/S-0125.md` § Decisions), S-0131 (`wip/archive/agents/S-0131.md` § Decisions).

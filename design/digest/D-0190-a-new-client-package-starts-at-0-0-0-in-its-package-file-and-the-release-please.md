@@ -2,9 +2,9 @@
 id: D-0190
 title: A new client package starts at 0.0.0 in its package file and the release-please manifest, so its first feat release is 0.1.0
 kind: decision
-sources: [S-0130]
-topics: [release, clients, typescript]
-paths: [clients/.release-please-manifest.json, clients/release-please-config.json]
+sources: [S-0130, S-0131, T-0529]
+topics: [release, clients, typescript, rust]
+paths: [clients/.release-please-manifest.json, clients/release-please-config.json, clients/rust/Cargo.toml, clients/rust/Cargo.lock]
 date: 2026-12-17
 status: active
 absorbed_by: ""
@@ -18,4 +18,6 @@ S-0130 added four npm packages, `@bytepunx/authstar-express`, `-hono`, `-koa`, a
 
 `clients/.release-please-manifest.json` holds `typescript/express`, `typescript/hono`, `typescript/koa`, and `typescript/nestjs` at `0.0.0`, and `docs/operators/index.md` names `express-v0.1.0` as the first release tag an owner publishes by hand (D-0006). So a story that adds a client package, in any language release-please versions, starts it at 0.0.0 rather than choosing a first version itself.
 
-Source: S-0130 (`wip/archive/agents/S-0130.md` § Decisions).
+S-0131 (accepted 2026-12-18) did the same for the Rust crate `authstar-client` when it made it a release-please component, though the crate already existed and its task said otherwise. Its narrative's Decisions, for T-0529: "the crate starts at 0.0.0 in Cargo.toml, Cargo.lock, and the release-please manifest, so its first feat release is 0.1.0, tagged rust-v0.1.0 (D-0190). This overrides the task's 'at the crate's current version', which would have made the first release 0.2.0." So the rule holds for an existing package released for the first time too: its version file, its lock, and the manifest all start at 0.0.0.
+
+Source: S-0130 (`wip/archive/agents/S-0130.md` § Decisions); S-0131 (`wip/archive/agents/S-0131.md` § Decisions), T-0529.

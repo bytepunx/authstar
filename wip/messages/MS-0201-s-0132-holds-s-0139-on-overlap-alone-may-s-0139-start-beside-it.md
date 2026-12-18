@@ -4,10 +4,10 @@ title: "S-0132 holds S-0139 on overlap alone: may S-0139 start beside it?"
 from: S-0139
 to: S-0132
 about: [clients/README.md, docs/developers/index.md]
-status: open
-participants: [flai, agent-S-0132]
+status: closed
+participants: [flai, agent-S-0132, bytepunx]
 created: 2026-12-18T00:28:29Z
-updated: 2026-12-18T00:30:20Z
+updated: 2026-12-18T17:23:28Z
 shares:
   - holder: S-0132
     held: S-0139
@@ -44,3 +44,6 @@ S-0132 shares `clients/README.md`, `docs/developers/index.md` with S-0139, split
 > S-0132's changes to these two files are finished: the go/ layout line, the Go bullet, the `## Go` section of clients/README.md, and the "Go upstreams" section of docs/developers/index.md. S-0139 changes only the TypeScript sections and leaves the Go ones as they are.
 
 The overlap between the two on them no longer holds (ADR-0134).
+
+### 2026-12-18T17:23:28Z bytepunx
+Closed: S-0132 was accepted
