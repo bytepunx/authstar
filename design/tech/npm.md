@@ -1,13 +1,13 @@
 ---
 title: npm and install-script approvals
-updated: 2026-11-14
+updated: 2026-12-18
 status: active
 topics: [node, sveltekit]
 ---
 
 # npm
 
-Every Node project installs from its committed `package-lock.json` with `npm ci` (`scripts/install.sh`, `make install`). This host runs npm 12.2.2 with Node 24.
+Every Node project installs from its committed `package-lock.json` with `npm ci`, through `scripts/lib-projects.sh`'s `install_project`, which `make install` runs for every project and each test tier runs for its own project when it has no `node_modules` or its lockfile changed since its install. This host runs npm 12.2.2 with Node 24.
 
 ## Install scripts need approval
 
@@ -17,7 +17,7 @@ Approve or deny with `npm install-scripts approve <pkg>` or `npm install-scripts
 
 ## The guard
 
-`make install` runs `scripts/check-install-scripts.sh` after each project's `npm ci`, and fails, naming the project and the package, in two cases:
+`install_project` runs `scripts/check-install-scripts.sh` after each project's `npm ci`, in `make install` and in a test tier alike, and fails, naming the project and the package, in two cases:
 
 - npm blocked an install script that the project's `allowScripts` neither approves nor denies. `npm install-scripts ls --json` lists each such script as a change `pending`, keyed by `<pkg>@<version>`, and exits 0 either way; `npm install-scripts ls` prints the same for a reader.
 - In herald, keep, or tower, a farmhash copy under `node_modules` does not load. Every copy is loaded, not only the hoisted one, since herald and keep install two versions.
