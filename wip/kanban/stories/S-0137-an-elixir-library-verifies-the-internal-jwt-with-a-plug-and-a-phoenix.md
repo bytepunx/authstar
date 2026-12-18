@@ -3,11 +3,11 @@ id: S-0137
 type: story
 nature: feature
 title: An Elixir library verifies the internal JWT, with a Plug and a Phoenix integration, and publishes to Hex
-status: review
+status: in-progress
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:06:25Z
-updated: 2026-12-18T18:29:51Z
+updated: 2026-12-18T19:42:12Z
 transitions:
   - to: ready
     at: 2026-12-17T11:17:04Z
@@ -18,6 +18,9 @@ transitions:
   - to: review
     at: 2026-12-18T18:29:51Z
     by: agent-S-0137
+  - to: in-progress
+    at: 2026-12-18T19:42:12Z
+    by: flai
 tags: [clients, elixir]
 topics: [jwt, documentation, release, elixir]
 touches: [clients/elixir, clients/elixir/mix.exs, clients/elixir/mix.lock, clients/elixir/.formatter.exs, clients/elixir/lib/authstar_client.ex, clients/elixir/lib/authstar_client/claims.ex, clients/elixir/lib/authstar_client/error.ex, clients/elixir/lib/authstar_client/verifier.ex, clients/elixir/lib/authstar_client/static_keys.ex, clients/elixir/lib/authstar_client/jwks_keys.ex, clients/elixir/lib/authstar_client/per_tenant_keys.ex, clients/elixir/lib/authstar_client/plug.ex, clients/elixir/lib/authstar_client/phoenix.ex, clients/elixir/test/test_helper.exs, clients/elixir/test/authstar_client/verifier_test.exs, clients/elixir/test/authstar_client/conformance_test.exs, clients/elixir/test/authstar_client/jwks_keys_test.exs, clients/elixir/test/authstar_client/per_tenant_keys_test.exs, clients/elixir/test/authstar_client/plug_test.exs, clients/elixir/test/authstar_client/phoenix_test.exs, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-elixir.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, design/issues/I-0116-portcullis-s-authstar-config-test-a-change-made-while-the-watch-was-closed-logs.md, design/issues/summary.md]
@@ -146,3 +149,4 @@ Figures:
 
 - Forecast: `flai forecast` gave 1h13m, the median 114 s per unit of size over 12 done large feature stories, times size 38. Raised to 2h. It starts a language new to the repository, run in Docker; its key sources need a supervised, concurrent cache; and whether a Phoenix socket can read the `authorization` header is not known until T-0575 looks. The delivery is flai's play-out with the 47 minutes added.
 - Cost of delay: 59.76 USD a week, `flai cod`'s share of E-0008's 500 USD a week penalty by this story's forecast. Kept, for the reason S-0127 gives.
+- 2026-12-18T19:42:12Z: moved to in-progress: rebase and resolve job S-0137-20261218T193649Z: story/S-0137's close-out after its clean rebase onto main stopped at portcullis with 1 finding; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0137.log; its agent fixes it, closes out again, and moves it to review
