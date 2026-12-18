@@ -3,10 +3,10 @@ id: S-0139
 type: story
 nature: remediation
 title: A TypeScript framework package answers 401 malformed, not 503, when a custom key provider throws the published core's AuthstarJwtError, because each package bundles its own copy of core
-status: review
+status: done
 owner: bytepunx
 created: 2026-12-17T03:26:57Z
-updated: 2026-12-18T17:31:04Z
+updated: 2026-12-18T19:36:41Z
 transitions:
   - to: ready
     at: 2026-12-17T09:12:59Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-18T17:31:04Z
     by: agent-S-0139
+  - to: done
+    at: 2026-12-18T19:36:41Z
+    by: bytepunx
 tags: [clients, typescript]
 topics: [jwt, release, typescript]
 touches: [clients/typescript/core/src/errors.ts, clients/typescript/core/src/errors.test.ts, clients/typescript/core/src/index.ts, clients/typescript/core/src/verify.ts, clients/typescript/core/src/verify.test.ts, clients/typescript/fastify/src/plugin.ts, clients/typescript/fastify/src/plugin.test.ts, clients/typescript/fastify/src/index.ts, clients/typescript/express/src/middleware.ts, clients/typescript/express/src/middleware.test.ts, clients/typescript/express/src/index.ts, clients/typescript/hono/src/middleware.ts, clients/typescript/hono/src/middleware.test.ts, clients/typescript/hono/src/index.ts, clients/typescript/koa/src/middleware.ts, clients/typescript/koa/src/middleware.test.ts, clients/typescript/koa/src/index.ts, clients/typescript/nestjs/src/guard.ts, clients/typescript/nestjs/src/guard.test.ts, clients/typescript/nestjs/src/index.ts, clients/README.md, docs/developers/index.md, design/issues/I-0111-a-typescript-framework-package-answers-401-malformed-not-503-when-a-custom-key.md, design/issues/summary.md]
@@ -57,15 +60,15 @@ usage:
           cache_write: 101344
           cost: 1.5065
     - kind: orchestrator
-      seconds: 126
+      seconds: 143
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 48
-          output: 321
-          cache_read: 1560400
-          cache_write: 185784
-          cost: 1.8736
+          input: 56
+          output: 380
+          cache_read: 1758463
+          cache_write: 254263
+          cost: 2.1632
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m

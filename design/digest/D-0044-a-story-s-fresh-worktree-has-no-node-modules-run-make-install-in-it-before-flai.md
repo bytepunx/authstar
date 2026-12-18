@@ -2,9 +2,9 @@
 id: D-0044
 title: "A story's fresh worktree has no node_modules: run make install in it before flai test, whose tier stops on a project with none"
 kind: decision
-sources: [S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064, S-0091, S-0097, S-0093, S-0102, S-0114, I-0099, S-0125]
+sources: [S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064, S-0091, S-0097, S-0093, S-0102, S-0114, I-0099, S-0125, S-0138]
 topics: [testing, node, workflow, all]
-paths: [scripts/install.sh, scripts/test.sh, scripts/lib-projects.sh, Makefile]
+paths: [scripts/install.sh, scripts/test.sh, scripts/lib-projects.sh, Makefile, clients/typescript/package.json]
 date: 2026-11-14
 status: active
 absorbed_by: ""
@@ -36,4 +36,6 @@ S-0102 (accepted 2026-12-16) ran two tasks as parallel sub-agents. Each installe
 
 S-0125 (accepted 2026-12-17) changed one keep spec and installed keep alone, while S-0114 was still in ready: "Ran npm ci in keep in the worktree to get past the missing node_modules (I-0099, bumped)." I-0099 is the issue S-0114 remediates; until it lands, record an instance on I-0099 when a worktree's missing `node_modules` costs a run.
 
-Source: S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064 (`wip/archive/agents/S-0064.md` § Decisions), S-0091 (`wip/archive/agents/S-0091.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0102 (`wip/archive/agents/S-0102.md` § Decisions), S-0114, I-0099, S-0125 (`wip/archive/agents/S-0125.md` § Decisions).
+S-0138 (accepted 2026-12-18) changed `clients/typescript/core` and installed that workspace alone: "Installed clients/typescript's node_modules in the worktree with npm ci (I-0090 / S-0114 friction: a fresh worktree has none)."
+
+Source: S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064 (`wip/archive/agents/S-0064.md` § Decisions), S-0091 (`wip/archive/agents/S-0091.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0102 (`wip/archive/agents/S-0102.md` § Decisions), S-0114, I-0099, S-0125 (`wip/archive/agents/S-0125.md` § Decisions), S-0138 (`wip/archive/agents/S-0138.md` § Decisions).

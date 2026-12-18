@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 446.7774
-accrued_seconds: 28477
-tasks_completed: 1432
-last_run: 2026-12-18T17:38:57Z
+accrued_cost: 448.8904
+accrued_seconds: 28656
+tasks_completed: 1440
+last_run: 2026-12-18T18:38:26Z
 ---
 
 # Orchestrator activity
@@ -10035,6 +10035,62 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 18
 - Cost: 0.1597 USD, estimated
+
+### 2026-12-18T18:30:49Z
+
+- Summary: S-0137 in review: last close-out passed at the branch head 3387e6e9ea7b; left in review for the operator because orchestration.permissions.accept_reviews is off (and publish is off)
+- Items: S-0137
+- Seconds: 19
+- Cost: 0.2826 USD, estimated
+
+### 2026-12-18T18:31:20Z
+
+- Summary: I didn't accept S-0137. `orchestration.permissions.accept_reviews` is off, so it stays in review for you to accept.
+- Items: none
+- Seconds: 31
+- Cost: 0.1456 USD, estimated
+
+### 2026-12-18T18:32:07Z
+
+- Summary: release-due on S-0138's acceptance: no evaluation and no publish, because orchestration.permissions.publish is off in system-flow.yaml; 12 accepted stories stay unreleased for the operator (policy judgement, 558.75 USD/week per the pack's release figures)
+- Items: S-0138
+- Seconds: 17
+- Cost: 0.2016 USD, estimated
+
+### 2026-12-18T18:32:34Z
+
+- Summary: I published nothing and evaluated no release for S-0138's acceptance. `orchestration.permissions` in `system-flow.yaml` doesn't include `publish`, so that permission is off and the release isn't mine to make.
+- Items: none
+- Seconds: 27
+- Cost: 0.2995 USD, estimated
+
+### 2026-12-18T18:33:20Z
+
+- Summary: review:S-0139: close-out passed at the branch head c359577c; left S-0139 in review for the operator because orchestration.permissions.accept_reviews is off in system-flow.yaml. Nothing accepted, enqueued, or published (publish is off too).
+- Items: S-0139
+- Seconds: 17
+- Cost: 0.2896 USD, estimated
+
+### 2026-12-18T18:33:43Z
+
+- Summary: I left S-0139 in review without accepting it. Accepting stories is off for me: `orchestration.permissions` in `system-flow.yaml` doesn't include `accept_reviews`.
+- Items: none
+- Seconds: 23
+- Cost: 0.1713 USD, estimated
+
+### 2026-12-18T18:37:59Z
+
+- Summary: S-0137's close-out passed at its branch head 30982c07beb5. I did not accept it, because orchestration.permissions has no accept_reviews. It stays in review for the operator to accept. No thread opened, since nothing blocks it.
+- Items: S-0137
+- Seconds: 18
+- Cost: 0.3277 USD, estimated
+
+### 2026-12-18T18:38:26Z
+
+- Summary: S-0137 passed its close-out, but I didn't accept it: `system-flow.yaml` doesn't turn on `orchestration.permissions.accept_reviews`. It stays in review for you to accept.
+- Items: none
+- Seconds: 27
+- Cost: 0.3951 USD, estimated
 
 ## Refusals
 
