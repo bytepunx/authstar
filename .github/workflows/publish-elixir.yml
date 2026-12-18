@@ -53,8 +53,9 @@ jobs:
           mix compile --warnings-as-errors
           mix test
 
-      # Only this step holds the key: the test step, which builds and runs third-party
-      # code, never sees it. hex.publish builds the docs with ex_doc and publishes both.
+      # Only this step holds the key, so the tests never see it. This step still fetches and
+      # compiles the locked dependencies, ex_doc's among them, with the key in its
+      # environment. hex.publish builds the docs with ex_doc and publishes both.
       - name: Publish the package and its docs
         env:
           HEX_API_KEY: ${{ secrets.HEX_API_KEY }}

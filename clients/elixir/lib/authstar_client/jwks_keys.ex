@@ -20,6 +20,12 @@ defmodule AuthstarClient.JwksKeys do
   within 30 seconds; and a failed fetch, or a document that does not parse, is
   `:key_resolution_failed`. Concurrent callers that miss the cache share one fetch.
 
+  The cooldown applies only to an unknown `kid`, as the contract says. An empty or expired
+  cache is fetched for on every miss, so while the JWKS host is down each request after the
+  last failed fetch starts another, which can take up to the fetcher's timeouts (10 seconds
+  to connect and 10 more to answer, for the default) before it answers
+  `:key_resolution_failed`.
+
   Options:
 
     * `:name` - the atom the source is registered under, required.

@@ -11,6 +11,11 @@ defmodule AuthstarClient.PerTenantKeys do
   `AuthstarClient.JwksKeys` keeps. A tenant the resolver does not know is
   `:key_resolution_failed`.
 
+  The resolver must refuse every tenant the service does not serve. Each tenant it answers
+  gets a cache row and its own fetches, kept for the life of the source, so a resolver that
+  answers any label, such as one built on a wildcard domain, lets forged headers add a row
+  and an outbound fetch per label.
+
       children = [
         {AuthstarClient.PerTenantKeys,
          name: MyApp.TenantKeys, resolver: &MyApp.Tenants.domain/1}
