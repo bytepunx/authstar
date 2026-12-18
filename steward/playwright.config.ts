@@ -45,6 +45,16 @@ const TOWER_URL = `http://127.0.0.1:${TOWER_PORT}`
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
+  // Sized for a loaded host (I-0115). Steward renders on the client only,
+  // so each test first waits for the Connect form to render, up to
+  // tests/e2e/connect.ts's CONNECT_RENDER_TIMEOUT (30 s). The default 30 s
+  // test budget left no room for the test's own steps after that wait, and
+  // one close-out failed there. 90 s holds the render wait and the steps;
+  // 15 s per expect lets a slow client render settle without hiding a
+  // genuine miss for long. retries stays 0: a retry would hide the next
+  // flake instead of showing it.
+  timeout: 90_000,
+  expect: { timeout: 15_000 },
   retries: 0,
   reporter: [['list']],
   use: {
