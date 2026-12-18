@@ -213,6 +213,31 @@ test('verifyInternalJwt rejects a token whose header is missing the tenant hint'
   )
 })
 
+test('verifyInternalJwt passes through a getKey AuthstarJwtError from another copy of core (I-0111)', async () => {
+  // Core 2.1.0's class, as a framework package's user imports it from the published core:
+  // another class than this copy's, and with no brand.
+  class PublishedAuthstarJwtError extends Error {
+    readonly reason = 'key-resolution-failed'
+    constructor(message: string) {
+      super(message)
+      this.name = 'AuthstarJwtError'
+    }
+  }
+  const thrown = new PublishedAuthstarJwtError('JWKS unreachable')
+  const { kid, privateKey } = await generateTestKey()
+  const now = Math.floor(Date.now() / 1000)
+  const token = await new SignJWT({ sub: 'a@b.com', idp: 'dex', identityHash: 'x', enrichmentStatus: 'ok', roles: [], permissions: [] })
+    .setProtectedHeader({ alg: 'ES256', kid, tenant: 'acme' })
+    .setIssuedAt(now)
+    .setExpirationTime(now + 60)
+    .sign(privateKey)
+
+  await assert.rejects(
+    () => verifyInternalJwt(token, () => { throw thrown }),
+    (err: unknown) => err === thrown && err instanceof AuthstarJwtError && err.reason === 'key-resolution-failed',
+  )
+})
+
 test('extractBearerToken parses a well-formed header', () => {
   assert.equal(extractBearerToken('Bearer abc.def.ghi'), 'abc.def.ghi')
   assert.equal(extractBearerToken('bearer abc.def.ghi'), 'abc.def.ghi')

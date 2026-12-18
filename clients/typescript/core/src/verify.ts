@@ -1,6 +1,6 @@
 import { jwtVerify, decodeProtectedHeader, errors as joseErrors, type JWTVerifyGetKey } from 'jose'
 import type { EnrichmentStatus, InternalClaims, SessionClaims } from './types.js'
-import { AuthstarJwtError } from './errors.js'
+import { AuthstarJwtError, isAuthstarJwtError } from './errors.js'
 
 // jose's own error `.code` is more stable across versions than `instanceof` against a
 // specific exported class -- this is the same reasoning signet-clients' own TypeScript
@@ -9,8 +9,9 @@ import { AuthstarJwtError } from './errors.js'
 function mapJoseError(err: unknown): AuthstarJwtError {
   // A getKey callback (e.g. perTenantJwksKeyProvider) can throw its own AuthstarJwtError
   // before jose ever gets involved -- pass it through as-is rather than falling into the
-  // generic 'malformed' branch below and losing the real reason.
-  if (err instanceof AuthstarJwtError) {
+  // generic 'malformed' branch below and losing the real reason. It may come from another
+  // copy of core, such as the published package beside a framework package's bundled one.
+  if (isAuthstarJwtError(err)) {
     return err
   }
   if (err instanceof joseErrors.JWTExpired) {

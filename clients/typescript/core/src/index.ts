@@ -1,5 +1,5 @@
 export type { SessionClaims, InternalClaims, EnrichmentStatus } from './types.js'
-export { AuthstarJwtError, type AuthstarJwtErrorReason } from './errors.js'
+export { AuthstarJwtError, isAuthstarJwtError, type AuthstarJwtErrorReason } from './errors.js'
 export {
   staticKeyProvider,
   jwksKeyProvider,
