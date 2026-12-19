@@ -2,7 +2,7 @@
 id: D-0031
 title: "A story's agent runs flai test once per layer, not in each parallel task sub-agent: the one tier runs every suite for about 8 minutes and steward's e2e binds fixed ports"
 kind: decision
-sources: [S-0011, I-0010, S-0020, S-0019, S-0015, S-0018, S-0022, S-0007, S-0054, S-0096]
+sources: [S-0011, I-0010, S-0020, S-0019, S-0015, S-0018, S-0022, S-0007, S-0054, S-0096, S-0143]
 topics: [testing, tooling, delegation, steward, node, rust, web]
 paths: [scripts/test.sh, steward/tests/e2e, steward/playwright.config.ts, system-flow.yaml, design/issues/I-0010-the-test-tier-runs-every-project-s-suite-whatever-the-paths-and-steward-s-e2e.md]
 date: 2026-11-09
@@ -30,4 +30,6 @@ S-0054 ran it for a third reason: the crate's test tier did not exist yet. `clie
 
 S-0096 (accepted 2026-12-08) ran it for S-0022's reason: its layer-2 guard, `scripts/check-type-tiers.sh`, would fail every tier until layer 1 gave web and steward their `pretest` (D-0166). Its narrative's Decisions: "Layer 1's sub-agents check their work with their own project's tools (svelte-check, shellcheck, sh), not flai test, and I run flai test once the layer is back (D-0031): they run side by side, and the guard is not wired until layer 2."
 
-Source: S-0011, I-0010, S-0020, S-0019, S-0015, S-0018, S-0022, S-0007, S-0054, S-0096 (`wip/archive/agents/S-0096.md` § Decisions).
+S-0143 (accepted 2026-12-18) kept the rule for a reason of its own, with I-0010 long closed: two layer-2 tasks with no path in common both ran the steward tier. Its narrative's Decisions: "Ran layer 2's tasks one after another rather than side by side: both run the steward tier, which builds into one build/ folder in the shared worktree (D-0031)." So two tasks that run one project's tier in one worktree do not run side by side, even when their paths do not overlap, since the tier's build output is shared.
+
+Source: S-0011, I-0010, S-0020, S-0019, S-0015, S-0018, S-0022, S-0007, S-0054, S-0096 (`wip/archive/agents/S-0096.md` § Decisions), S-0143 (`wip/archive/agents/S-0143.md` § Decisions).

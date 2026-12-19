@@ -3,10 +3,10 @@ id: S-0114
 type: story
 nature: improvement
 title: A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
-status: in-progress
+status: review
 owner: bytepunx
 created: 2026-12-09T19:27:57Z
-updated: 2026-12-18T21:14:34Z
+updated: 2026-12-18T21:41:55Z
 transitions:
   - to: ready
     at: 2026-12-18T21:05:20Z
@@ -14,9 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-12-18T21:14:34Z
     by: agent-S-0114
+  - to: review
+    at: 2026-12-18T21:41:55Z
+    by: agent-S-0114
 tags: []
 topics: [testing, tooling]
-touches: [scripts/lib-projects.sh, scripts/install.sh, scripts/test.sh, scripts/integration.sh, scripts/ensure-node-modules.test.sh, system-flow.yaml, scripts/README.md, docs/contributors/index.md, design/tech/npm.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md]
+touches: [scripts/lib-projects.sh, scripts/install.sh, scripts/test.sh, scripts/integration.sh, scripts/ensure-node-modules.test.sh, system-flow.yaml, scripts/README.md, docs/contributors/index.md, design/tech/npm.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md, design/issues/I-0117-lookout-s-rabbitmq-integration-spec-fails-in-its-setup-under-host-load-then.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -24,20 +27,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 194
-  estimated: true
-  priced_by: estimate
+  seconds: 1653
+  priced_by: harness
   turns:
     - day: 2026-12-18
-      ceremony: 1
-      work: 23
+      ceremony: 2
+      work: 42
   models:
     - model: claude-opus-5-5
-      input: 50
-      output: 369
-      cache_read: 2857364
-      cache_write: 138253
-      cost: 1.2197
+      input: 94
+      output: 22933
+      cache_read: 6363242
+      cache_write: 162183
+      cost: 3.0291
   strategic:
     - kind: planner
       seconds: 12
@@ -50,15 +52,15 @@ usage:
           cache_write: 10222
           cost: 0.2311
     - kind: orchestrator
-      seconds: 50
+      seconds: 69
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 21
-          output: 179
-          cache_read: 802712
-          cache_write: 102817
-          cost: 0.9769
+          input: 29
+          output: 244
+          cache_read: 1006903
+          cache_write: 190777
+          cost: 1.2958
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 12m
@@ -84,8 +86,8 @@ finalized:
 This story remediates [I-0099](../../../design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md), "A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0099 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0099 is closed with `flai issue close I-0099 --reason` saying what fixed it
+- [x] The cause I-0099 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0099 is closed with `flai issue close I-0099 --reason` saying what fixed it
 
 ## Tasks
 - T-0465 lib-projects.sh holds one per-project npm install step, which install.sh calls and which installs again when the lockfile changed

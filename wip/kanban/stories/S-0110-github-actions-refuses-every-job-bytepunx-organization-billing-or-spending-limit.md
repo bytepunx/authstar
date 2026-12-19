@@ -3,11 +3,14 @@ id: S-0110
 type: story
 nature: remediation
 title: "GitHub Actions refuses every job: bytepunx organization billing or spending limit"
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-08T05:38:50Z
-updated: 2026-12-18T21:21:53Z
-transitions: []
+updated: 2026-12-18T21:52:15Z
+transitions:
+  - to: ready
+    at: 2026-12-18T21:52:15Z
+    by: orchestrator
 tags: []
 topics: [ci]
 touches: [design/issues/I-0003-github-actions-refuses-every-job-bytepunx-organization-billing-or-spending-limit.md, design/issues/summary.md, wip/agents/S-0110.md]
@@ -32,15 +35,15 @@ usage:
           cache_write: 80856
           cost: 1.0179
     - kind: orchestrator
-      seconds: 105
+      seconds: 125
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 33
-          output: 251
-          cache_read: 1175835
-          cache_write: 167576
-          cost: 1.4603
+          input: 42
+          output: 352
+          cache_read: 1579169
+          cache_write: 212271
+          cost: 1.9497
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2m

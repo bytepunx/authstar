@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 11
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 4
-      output: 63
-      cache_read: 274340
-      cache_write: 1611
-      cost: 0.1124
+      output: 970
+      cache_read: 269093
+      cache_write: 6858
+      cost: 0.1281
 ---
 # T-0466 test.sh and integration.sh install a project with no node_modules instead of exiting 2
 

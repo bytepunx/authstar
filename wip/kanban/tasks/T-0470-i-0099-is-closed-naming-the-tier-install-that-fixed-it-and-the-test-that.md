@@ -3,16 +3,37 @@ id: T-0470
 type: task
 nature: improvement
 title: I-0099 is closed, naming the tier install that fixed it and the test that reproduces it
-status: backlog
+status: done
 parent: S-0114
 owner: bytepunx
 created: 2026-12-10T20:40:29Z
-updated: 2026-12-10T20:40:29Z
-transitions: []
+updated: 2026-12-18T21:28:25Z
+transitions:
+  - to: ready
+    at: 2026-12-18T21:28:14Z
+    by: agent-S-0114
+  - to: in-progress
+    at: 2026-12-18T21:28:15Z
+    by: agent-S-0114
+  - to: done
+    at: 2026-12-18T21:28:25Z
+    by: agent-S-0114
 stream: S-0114
 tags: [issues]
 touches: [design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md]
 after: [T-0467, T-0469]
+usage:
+  source: log
+  seconds: 10
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 5
+      output: 1188
+      cache_read: 329561
+      cache_write: 8400
+      cost: 0.1569
 ---
 # T-0470 I-0099 is closed, naming the tier install that fixed it and the test that reproduces it
 

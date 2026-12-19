@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 457.0524
-accrued_seconds: 29324
-tasks_completed: 1467
-last_run: 2026-12-18T21:17:07Z
+accrued_cost: 459.4167
+accrued_seconds: 29481
+tasks_completed: 1473
+last_run: 2026-12-18T21:52:48Z
 ---
 
 # Orchestrator activity
@@ -10280,6 +10280,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 27
 - Cost: 0.2715 USD, estimated
+
+### 2026-12-18T21:22:42Z
+
+- Summary: release-due after S-0143's acceptance: did not evaluate or publish, because orchestration.permissions.publish is off in system-flow.yaml. Pending per the pack: 15 accepted stories not yet released, worth 633.75 USD/week, policy judgement. Releasing stays the operator's.
+- Items: S-0143
+- Seconds: 14
+- Cost: 0.2343 USD, estimated
+
+### 2026-12-18T21:23:11Z
+
+- Summary: I didn't publish a release after S-0143 was accepted. Publishing permission (`orchestration.permissions.publish`) is off in `system-flow.yaml`, so I didn't evaluate or publish anything.
+- Items: none
+- Seconds: 29
+- Cost: 0.2631 USD, estimated
+
+### 2026-12-18T21:42:50Z
+
+- Summary: S-0114 in review: close-out passed at the branch head e6896165861a, but accept_reviews is off in orchestration.permissions, so it was not verified further or accepted; it is left in review for the operator to accept.
+- Items: S-0114
+- Seconds: 19
+- Cost: 0.3189 USD, estimated
+
+### 2026-12-18T21:43:20Z
+
+- Summary: I did not accept S-0114: it is waiting in review for you to accept it. `accept_reviews` is not turned on in `orchestration.permissions` in `system-flow.yaml`, so accepting it isn't mine to do.
+- Items: none
+- Seconds: 30
+- Cost: 0.3663 USD, estimated
+
+### 2026-12-18T21:52:23Z
+
+- Summary: review:S-0120: close-out passed at 9fb8b307 (head of story/S-0120), both criteria ticked; left in review for the operator because accept_reviews is off. ready-empty: under promote_to_ready moved S-0110 to ready (fifo rank 1 of 1 candidate, created 2026-12-08T05:38:50Z); under order_ready applied flai order --by fifo. The other 8 backlog stories are drafts. Nothing can be pulled until review (2/2: S-0114, S-0120) has room.
+- Items: S-0120, S-0110
+- Seconds: 40
+- Cost: 0.9788 USD, estimated
+
+### 2026-12-18T21:52:48Z
+
+- Summary: S-0120 is still in review and needs you to accept it. I moved S-0110 to ready, but no agent can pull it until a review slot opens.
+- Items: none
+- Seconds: 25
+- Cost: 0.2029 USD, estimated
 
 ## Refusals
 

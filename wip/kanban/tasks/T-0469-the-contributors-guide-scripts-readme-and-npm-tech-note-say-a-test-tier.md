@@ -24,16 +24,16 @@ touches: [scripts/README.md, docs/contributors/index.md, design/tech/npm.md]
 after: [T-0466]
 usage:
   source: log
-  seconds: 90
+  seconds: 95
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 9
-      output: 83
-      cache_read: 659017
-      cache_write: 6820
-      cost: 0.2711
+      input: 10
+      output: 2340
+      cache_read: 649283
+      cache_write: 16549
+      cost: 0.3091
 ---
 # T-0469 The contributors guide, scripts README, and npm tech note say a test tier installs a project's dependencies itself
 

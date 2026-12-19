@@ -3,19 +3,35 @@ id: T-0499
 type: task
 nature: remediation
 title: Confirm under host load that chronicle's RabbitMQ integration spec starts the broker within S-0100's 90 s timeout
-status: backlog
+status: done
 parent: S-0120
 owner: bytepunx
 created: 2026-12-16T02:51:15Z
-updated: 2026-12-16T02:51:15Z
-transitions: []
+updated: 2026-12-18T21:50:09Z
+transitions:
+  - to: ready
+    at: 2026-12-18T21:42:28Z
+    by: agent-S-0120
+  - to: in-progress
+    at: 2026-12-18T21:42:28Z
+    by: agent-S-0120
+  - to: done
+    at: 2026-12-18T21:50:09Z
+    by: agent-S-0120
 stream: S-0120
 tags: [chronicle, tests]
-touches: [chronicle/spec/lib/rabbitmq-broker.ts]
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 461
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 47
+      output: 6996
+      cache_read: 2463081
+      cache_write: 71723
+      cost: 1.2065
   strategic:
     - kind: orchestrator
       seconds: 15

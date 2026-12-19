@@ -3,26 +3,43 @@ id: S-0120
 type: story
 nature: remediation
 title: "chronicle's RabbitMQ integration spec fails under host load: the broker container logs no \"Server startup complete\" within testcontainers' 30 s wait"
-status: ready
+status: review
 owner: bytepunx
 created: 2026-12-15T23:58:25Z
-updated: 2026-12-18T21:21:53Z
+updated: 2026-12-18T21:51:06Z
 transitions:
   - to: ready
     at: 2026-12-18T21:05:23Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-18T21:42:02Z
+    by: agent-S-0120
+  - to: review
+    at: 2026-12-18T21:51:06Z
+    by: agent-S-0120
 tags: [chronicle, tests]
 topics: [testing, integration, chronicle]
-touches: [chronicle/spec/lib/rabbitmq-broker.ts, design/issues/I-0098-chronicle-s-rabbitmq-integration-spec-fails-under-host-load-the-broker.md, design/issues/summary.md]
+touches: [design/issues/I-0098-chronicle-s-rabbitmq-integration-spec-fails-under-host-load-the-broker.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 555
+  priced_by: harness
+  turns:
+    - day: 2026-12-18
+      ceremony: 1
+      work: 35
+  models:
+    - model: claude-opus-5-5
+      input: 80
+      output: 11917
+      cache_read: 4195483
+      cache_write: 122170
+      cost: 2.0551
   strategic:
     - kind: planner
       seconds: 120
@@ -35,15 +52,15 @@ usage:
           cache_write: 86573
           cost: 1.1385
     - kind: orchestrator
-      seconds: 114
+      seconds: 134
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 21
-          output: 239
-          cache_read: 885407
-          cache_write: 77656
-          cost: 1.0359
+          input: 30
+          output: 341
+          cache_read: 1288742
+          cache_write: 122352
+          cost: 1.5253
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -69,8 +86,8 @@ finalized:
 This story remediates [I-0098](../../../design/issues/I-0098-chronicle-s-rabbitmq-integration-spec-fails-under-host-load-the-broker.md), "chronicle's RabbitMQ integration spec fails under host load: the broker container logs no "Server startup complete" within testcontainers' 30 s wait". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0098 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0098 is closed with `flai issue close I-0098 --reason` saying what fixed it
+- [x] The cause I-0098 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0098 is closed with `flai issue close I-0098 --reason` saying what fixed it
 
 ## Tasks
 - T-0499 Confirm under host load that chronicle's RabbitMQ integration spec starts the broker within S-0100's 90 s timeout

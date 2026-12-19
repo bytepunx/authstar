@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 21
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 4
-      output: 24
-      cache_read: 261285
-      cache_write: 5045
-      cost: 0.1084
+      output: 936
+      cache_read: 259711
+      cache_write: 6619
+      cost: 0.1236
 ---
 # T-0465 lib-projects.sh holds one per-project npm install step, which install.sh calls and which installs again when the lockfile changed
 
