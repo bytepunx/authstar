@@ -6,9 +6,9 @@ owner: "bytepunx"
 repo: "https://github.com/bytepunx/authstar"
 template:
   repo: "https://github.com/bytepunx/system-flow-template"
-  ref: "v1.1.86"
-  version: "1.1.86"
-  applied: 2026-12-17T12:55:31Z
+  ref: "v1.1.90"
+  version: "1.1.90"
+  applied: 2026-12-21T10:26:03Z
 layout:
   design: design
   docs: docs
