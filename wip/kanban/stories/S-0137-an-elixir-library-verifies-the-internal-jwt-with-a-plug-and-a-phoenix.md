@@ -7,7 +7,7 @@ status: in-progress
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:06:25Z
-updated: 2026-12-18T19:42:12Z
+updated: 2026-12-19T19:13:57Z
 transitions:
   - to: ready
     at: 2026-12-17T11:17:04Z
@@ -21,9 +21,18 @@ transitions:
   - to: in-progress
     at: 2026-12-18T19:42:12Z
     by: flai
+  - to: review
+    at: 2026-12-19T19:12:17Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-12-19T19:12:21Z
+    by: flai
+blocked:
+  - from: 2026-12-19T19:13:57Z
+    reason: awaiting the operator on TH-0287
 tags: [clients, elixir]
 topics: [jwt, documentation, release, elixir]
-touches: [clients/elixir, clients/elixir/mix.exs, clients/elixir/mix.lock, clients/elixir/.formatter.exs, clients/elixir/lib/authstar_client.ex, clients/elixir/lib/authstar_client/claims.ex, clients/elixir/lib/authstar_client/error.ex, clients/elixir/lib/authstar_client/verifier.ex, clients/elixir/lib/authstar_client/static_keys.ex, clients/elixir/lib/authstar_client/jwks_keys.ex, clients/elixir/lib/authstar_client/per_tenant_keys.ex, clients/elixir/lib/authstar_client/plug.ex, clients/elixir/lib/authstar_client/phoenix.ex, clients/elixir/test/test_helper.exs, clients/elixir/test/authstar_client/verifier_test.exs, clients/elixir/test/authstar_client/conformance_test.exs, clients/elixir/test/authstar_client/jwks_keys_test.exs, clients/elixir/test/authstar_client/per_tenant_keys_test.exs, clients/elixir/test/authstar_client/plug_test.exs, clients/elixir/test/authstar_client/phoenix_test.exs, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-elixir.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, design/issues/I-0116-portcullis-s-authstar-config-test-a-change-made-while-the-watch-was-closed-logs.md, design/issues/summary.md]
+touches: [clients/elixir, clients/elixir/mix.exs, clients/elixir/mix.lock, clients/elixir/.formatter.exs, clients/elixir/lib/authstar_client.ex, clients/elixir/lib/authstar_client/claims.ex, clients/elixir/lib/authstar_client/error.ex, clients/elixir/lib/authstar_client/verifier.ex, clients/elixir/lib/authstar_client/static_keys.ex, clients/elixir/lib/authstar_client/jwks_keys.ex, clients/elixir/lib/authstar_client/per_tenant_keys.ex, clients/elixir/lib/authstar_client/plug.ex, clients/elixir/lib/authstar_client/phoenix.ex, clients/elixir/test/test_helper.exs, clients/elixir/test/authstar_client/verifier_test.exs, clients/elixir/test/authstar_client/conformance_test.exs, clients/elixir/test/authstar_client/jwks_keys_test.exs, clients/elixir/test/authstar_client/per_tenant_keys_test.exs, clients/elixir/test/authstar_client/plug_test.exs, clients/elixir/test/authstar_client/phoenix_test.exs, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-elixir.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, design/issues/I-0116-portcullis-s-authstar-config-test-a-change-made-while-the-watch-was-closed-logs.md, design/issues/summary.md, design/issues/I-0123-a-template-upgrade-checked-out-in-the-main-checkout-becomes-the-base-flai.md]
 after: [S-0127]
 agent:
   harness: claude-code
@@ -32,18 +41,21 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 3986
+  seconds: 4073
   priced_by: harness
   turns:
     - day: 2026-12-18
       ceremony: 1
       hand_edits: 1
       work: 59
+    - day: 2026-12-19
+      ceremony: 1
+      work: 11
   subagents:
     - type: fork
       runs: 7
       calls: 123
-      cost: 9.2401
+      cost: 10.2145
       last: 2026-12-18T17:55:56Z
     - type: verifier
       runs: 1
@@ -52,11 +64,11 @@ usage:
       last: 2026-12-18T18:12:25Z
   models:
     - model: claude-opus-5-5
-      input: 418
-      output: 161548
-      cache_read: 36115376
-      cache_write: 489053
-      cost: 13.5669
+      input: 444
+      output: 167248
+      cache_read: 39169837
+      cache_write: 754373
+      cost: 16.4144
     - model: claude-sonnet-5-5
       input: 20
       output: 7587
@@ -65,15 +77,15 @@ usage:
       cost: 0.3099
   strategic:
     - kind: orchestrator
-      seconds: 70
+      seconds: 97
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 30
-          output: 251
-          cache_read: 838511
-          cache_write: 259131
-          cost: 1.1887
+          input: 46
+          output: 379
+          cache_read: 1233024
+          cache_write: 436449
+          cost: 1.814
 cost_of_delay:
   value: 59.76
   by: planner-E-0008
@@ -150,3 +162,4 @@ Figures:
 - Forecast: `flai forecast` gave 1h13m, the median 114 s per unit of size over 12 done large feature stories, times size 38. Raised to 2h. It starts a language new to the repository, run in Docker; its key sources need a supervised, concurrent cache; and whether a Phoenix socket can read the `authorization` header is not known until T-0575 looks. The delivery is flai's play-out with the 47 minutes added.
 - Cost of delay: 59.76 USD a week, `flai cod`'s share of E-0008's 500 USD a week penalty by this story's forecast. Kept, for the reason S-0127 gives.
 - 2026-12-18T19:42:12Z: moved to in-progress: rebase and resolve job S-0137-20261218T193649Z: story/S-0137's close-out after its clean rebase onto main stopped at portcullis with 1 finding; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0137.log; its agent fixes it, closes out again, and moves it to review
+- 2026-12-19T19:12:21Z: moved to in-progress: state job S-0137-20261219T191220Z on entering review: the rebase stopped on conflicts in scripts/README.md: the rebase of story/S-0137 onto template-upgrade stopped on conflicts in scripts/README.md, which flai aborted, so the branch is as it was; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0137.state.log

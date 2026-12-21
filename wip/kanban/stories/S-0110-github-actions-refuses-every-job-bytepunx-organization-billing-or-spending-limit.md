@@ -3,26 +3,45 @@ id: S-0110
 type: story
 nature: remediation
 title: "GitHub Actions refuses every job: bytepunx organization billing or spending limit"
-status: ready
+status: in-progress
 owner: bytepunx
 created: 2026-12-08T05:38:50Z
-updated: 2026-12-18T21:52:15Z
+updated: 2026-12-19T07:35:09Z
 transitions:
   - to: ready
     at: 2026-12-18T21:52:15Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-19T07:29:54Z
+    by: agent-S-0110
+blocked:
+  - from: 2026-12-19T07:35:09Z
+    reason: awaiting the operator on TH-0285
 tags: []
 topics: [ci]
-touches: [design/issues/I-0003-github-actions-refuses-every-job-bytepunx-organization-billing-or-spending-limit.md, design/issues/summary.md, wip/agents/S-0110.md]
+touches: [design/issues/I-0003-github-actions-refuses-every-job-bytepunx-organization-billing-or-spending-limit.md, design/issues/summary.md, wip/agents/S-0110.md, design/issues/I-0122-the-replace-all-template-upgrade-on-template-upgrade-replaces-scripts-lint-md.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 318
+  priced_by: harness
+  turns:
+    - day: 2026-12-19
+      ceremony: 1
+      test_runs: 2
+      hand_edits: 1
+      work: 25
+  models:
+    - model: claude-opus-5-5
+      input: 62
+      output: 12773
+      cache_read: 3354161
+      cache_write: 142170
+      cost: 2.0639
   strategic:
     - kind: planner
       seconds: 99
@@ -35,15 +54,15 @@ usage:
           cache_write: 80856
           cost: 1.0179
     - kind: orchestrator
-      seconds: 125
+      seconds: 137
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 42
-          output: 352
-          cache_read: 1579169
-          cache_write: 212271
-          cost: 1.9497
+          input: 48
+          output: 408
+          cache_read: 1701167
+          cache_write: 260785
+          cost: 2.136
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2m
@@ -69,8 +88,8 @@ finalized:
 This story remediates [I-0003](../../../design/issues/I-0003-github-actions-refuses-every-job-bytepunx-organization-billing-or-spending-limit.md), "GitHub Actions refuses every job: bytepunx organization billing or spending limit". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0003 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0003 is closed with `flai issue close I-0003 --reason` saying what fixed it
+- [x] The cause I-0003 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0003 is closed with `flai issue close I-0003 --reason` saying what fixed it
 
 ## Tasks
 - T-0438 Confirm GitHub Actions starts jobs on bytepunx/authstar and record the evidence

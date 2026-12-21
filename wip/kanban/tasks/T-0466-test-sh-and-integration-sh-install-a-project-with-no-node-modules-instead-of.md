@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 4
-      output: 970
-      cache_read: 269093
-      cache_write: 6858
-      cost: 0.1281
+      output: 903
+      cache_read: 264846
+      cache_write: 11106
+      cost: 0.1599
 ---
 # T-0466 test.sh and integration.sh install a project with no node_modules instead of exiting 2
 

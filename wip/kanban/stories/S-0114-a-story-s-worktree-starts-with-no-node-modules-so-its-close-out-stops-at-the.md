@@ -3,10 +3,10 @@ id: S-0114
 type: story
 nature: improvement
 title: A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
-status: review
+status: in-progress
 owner: bytepunx
 created: 2026-12-09T19:27:57Z
-updated: 2026-12-18T21:41:55Z
+updated: 2026-12-19T07:31:15Z
 transitions:
   - to: ready
     at: 2026-12-18T21:05:20Z
@@ -17,9 +17,15 @@ transitions:
   - to: review
     at: 2026-12-18T21:41:55Z
     by: agent-S-0114
+  - to: in-progress
+    at: 2026-12-19T07:29:53Z
+    by: flai
+blocked:
+  - from: 2026-12-19T07:31:15Z
+    reason: awaiting the operator on TH-0284
 tags: []
 topics: [testing, tooling]
-touches: [scripts/lib-projects.sh, scripts/install.sh, scripts/test.sh, scripts/integration.sh, scripts/ensure-node-modules.test.sh, system-flow.yaml, scripts/README.md, docs/contributors/index.md, design/tech/npm.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md, design/issues/I-0117-lookout-s-rabbitmq-integration-spec-fails-in-its-setup-under-host-load-then.md]
+touches: [scripts/lib-projects.sh, scripts/install.sh, scripts/test.sh, scripts/integration.sh, scripts/ensure-node-modules.test.sh, system-flow.yaml, scripts/README.md, docs/contributors/index.md, design/tech/npm.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md, design/issues/I-0117-lookout-s-rabbitmq-integration-spec-fails-in-its-setup-under-host-load-then.md, design/issues/I-0119-a-replace-all-template-upgrade-checked-out-in-the-main-checkout-as-template.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -27,19 +33,22 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1653
+  seconds: 1726
   priced_by: harness
   turns:
     - day: 2026-12-18
       ceremony: 2
       work: 42
+    - day: 2026-12-19
+      ceremony: 1
+      work: 9
   models:
     - model: claude-opus-5-5
-      input: 94
-      output: 22933
-      cache_read: 6363242
-      cache_write: 162183
-      cost: 3.0291
+      input: 118
+      output: 28274
+      cache_read: 8294977
+      cache_write: 347829
+      cost: 5.0076
   strategic:
     - kind: planner
       seconds: 12
@@ -52,15 +61,15 @@ usage:
           cache_write: 10222
           cost: 0.2311
     - kind: orchestrator
-      seconds: 69
+      seconds: 86
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 29
-          output: 244
-          cache_read: 1006903
-          cache_write: 190777
-          cost: 1.2958
+          input: 37
+          output: 308
+          cache_read: 1159503
+          cache_write: 283079
+          cost: 1.5632
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 12m
@@ -123,3 +132,4 @@ Figures:
 
 - Cost of delay 30.00 USD a week, as `flai cod` worked it out from flai's input of 12m lost per 168h cycle at 150 USD an hour. It stands. D-0044 counts eleven stories that met the stop since 2026-11-14, about three a week, but only three of them (S-0030, S-0093, S-0113) lost a close-out to it, about 12m each; the rest ran one `npm ci` by hand, a minute or two. That is about 15m a week, close to the input.
 - Forecast 50m, delivery 2026-12-11T02:42:00Z. `flai forecast` gave 25m (115 s per size unit over 15 done improvement stories, size 13). Doubled because changing `scripts/test.sh` and `scripts/lib-projects.sh` selects every test tier: the close-out installs all nine npm projects and runs every suite, both cargo crates, and the five testcontainers integration tiers. S-0027, which changed `scripts/test.sh` too, took 38m of agent work. Delivery is flai's 02:17Z moved by the 25m added.
+- 2026-12-19T07:29:53Z: moved to in-progress: rebase and resolve job S-0114-20261219T072952Z: the rebase of story/S-0114 onto template-upgrade stopped on conflicts in scripts/integration.sh, scripts/test.sh, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0114

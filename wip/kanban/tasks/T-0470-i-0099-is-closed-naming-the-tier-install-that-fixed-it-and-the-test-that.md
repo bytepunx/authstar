@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 5
-      output: 1188
-      cache_read: 329561
-      cache_write: 8400
-      cost: 0.1569
+      output: 1106
+      cache_read: 324360
+      cache_write: 13601
+      cost: 0.1958
 ---
 # T-0470 I-0099 is closed, naming the tier install that fixed it and the test that reproduces it
 

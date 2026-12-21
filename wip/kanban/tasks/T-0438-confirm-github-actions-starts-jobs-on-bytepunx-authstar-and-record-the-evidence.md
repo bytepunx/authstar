@@ -3,15 +3,36 @@ id: T-0438
 type: task
 nature: remediation
 title: Confirm GitHub Actions starts jobs on bytepunx/authstar and record the evidence
-status: backlog
+status: done
 parent: S-0110
 owner: bytepunx
 created: 2026-12-09T00:16:50Z
-updated: 2026-12-09T00:16:50Z
-transitions: []
+updated: 2026-12-19T07:32:56Z
+transitions:
+  - to: ready
+    at: 2026-12-19T07:30:19Z
+    by: agent-S-0110
+  - to: in-progress
+    at: 2026-12-19T07:30:19Z
+    by: agent-S-0110
+  - to: done
+    at: 2026-12-19T07:32:56Z
+    by: agent-S-0110
 stream: S-0110
 tags: [ci]
 touches: [wip/agents/S-0110.md]
+usage:
+  source: log
+  seconds: 157
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 10
+      output: 2078
+      cache_read: 545620
+      cache_write: 23127
+      cost: 0.3357
 ---
 # T-0438 Confirm GitHub Actions starts jobs on bytepunx/authstar and record the evidence
 

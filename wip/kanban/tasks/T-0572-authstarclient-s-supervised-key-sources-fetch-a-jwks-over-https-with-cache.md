@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 52
-      output: 20111
-      cache_read: 4495899
-      cache_write: 60881
-      cost: 1.6889
+      input: 51
+      output: 19023
+      cache_read: 4455246
+      cache_write: 85804
+      cost: 1.867
 ---
 # T-0572 AuthstarClient's supervised key sources fetch a JWKS over HTTPS with cache, refetch, and cooldown, and resolve each tenant's JWKS
 

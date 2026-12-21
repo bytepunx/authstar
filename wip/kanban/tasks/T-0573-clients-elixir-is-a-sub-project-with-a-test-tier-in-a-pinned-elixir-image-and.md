@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 38
-      output: 14709
-      cache_read: 3288306
-      cache_write: 44528
-      cost: 1.2353
+      input: 37
+      output: 13914
+      cache_read: 3258572
+      cache_write: 62757
+      cost: 1.3655
 ---
 # T-0573 clients/elixir is a sub-project with a test tier in a pinned Elixir image, and CI runs it on its minimum and the latest Elixir and OTP
 

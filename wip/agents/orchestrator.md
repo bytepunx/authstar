@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 459.4167
-accrued_seconds: 29481
-tasks_completed: 1473
-last_run: 2026-12-18T21:52:48Z
+accrued_cost: 461.6170
+accrued_seconds: 29668
+tasks_completed: 1481
+last_run: 2026-12-19T19:14:49Z
 ---
 
 # Orchestrator activity
@@ -10322,6 +10322,62 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 25
 - Cost: 0.2029 USD, estimated
+
+### 2026-12-19T07:31:52Z
+
+- Summary: TH-0284 (S-0114, rebase onto template-upgrade): left for the operator. answer_threads is not set in orchestration.permissions (off), and the opener marked the thread for the operator alone: only the operator picks the main checkout's branch and how the template upgrade runs.
+- Items: S-0114
+- Seconds: 17
+- Cost: 0.2674 USD, estimated
+
+### 2026-12-19T07:32:26Z
+
+- Summary: TH-0284 still needs your answer. I didn't reply, because `answer_threads` isn't set under `orchestration.permissions` in `system-flow.yaml`, which leaves it off. S-0114's agent also marked the thread for you alone.
+- Items: none
+- Seconds: 34
+- Cost: 0.3619 USD, estimated
+
+### 2026-12-19T07:35:30Z
+
+- Summary: Left TH-0285 (S-0110's markdown-tier close-out stop on the template-upgrade base) for the operator: answer_threads is not set in orchestration.permissions, so it is off; the thread is also marked for the operator alone (main checkout's branch and template upgrade), same root as TH-0284.
+- Items: S-0110
+- Seconds: 12
+- Cost: 0.1863 USD, estimated
+
+### 2026-12-19T07:35:50Z
+
+- Summary: I didn't act on TH-0285. It stays open and needs your answer.
+- Items: none
+- Seconds: 20
+- Cost: 0.2256 USD, estimated
+
+### 2026-12-19T19:13:05Z
+
+- Summary: review:S-0137: nothing to accept. The operator moved S-0137 to review at 19:12:17Z, and 4 s later flai's review-state job sent it back to in-progress: its rebase onto template-upgrade stopped on conflicts in scripts/README.md (TH-0286, for the story's agent, which flai serve has restarted). Left it alone, opened no thread, and moved nothing. Its last verify (60c7da33) also failed at portcullis.
+- Items: S-0137
+- Seconds: 13
+- Cost: 0.3183 USD, estimated
+
+### 2026-12-19T19:14:01Z
+
+- Summary: I accepted nothing on S-0137 because it is no longer in review.
+- Items: none
+- Seconds: 56
+- Cost: 0.2764 USD, estimated
+
+### 2026-12-19T19:14:28Z
+
+- Summary: TH-0287 (S-0137 cannot rebase onto template-upgrade): left to the operator. answer_threads is off in system-flow.yaml, and the thread is the operator's alone (main checkout's branch, template upgrade); same root as TH-0284 and TH-0285. No action taken.
+- Items: S-0137
+- Seconds: 14
+- Cost: 0.3070 USD, estimated
+
+### 2026-12-19T19:14:49Z
+
+- Summary: I left TH-0287 for you and took no action on it. `answer_threads` isn't set in `system-flow.yaml`, so it's off, and the thread asks for your decision.
+- Items: none
+- Seconds: 21
+- Cost: 0.2574 USD, estimated
 
 ## Refusals
 

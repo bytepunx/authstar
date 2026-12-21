@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 41
-      output: 15917
-      cache_read: 3558347
-      cache_write: 48185
-      cost: 1.3367
+      input: 40
+      output: 15056
+      cache_read: 3526171
+      cache_write: 67911
+      cost: 1.4777
 ---
 # T-0576 The Elixir library is a release-please component that a workflow publishes with its docs to Hex on its tag
 

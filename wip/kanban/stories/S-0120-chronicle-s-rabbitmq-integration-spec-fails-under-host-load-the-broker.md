@@ -3,10 +3,10 @@ id: S-0120
 type: story
 nature: remediation
 title: "chronicle's RabbitMQ integration spec fails under host load: the broker container logs no \"Server startup complete\" within testcontainers' 30 s wait"
-status: review
+status: in-progress
 owner: bytepunx
 created: 2026-12-15T23:58:25Z
-updated: 2026-12-18T21:51:06Z
+updated: 2026-12-19T07:30:10Z
 transitions:
   - to: ready
     at: 2026-12-18T21:05:23Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-18T21:51:06Z
     by: agent-S-0120
+  - to: in-progress
+    at: 2026-12-19T07:30:10Z
+    by: flai
 tags: [chronicle, tests]
 topics: [testing, integration, chronicle]
 touches: [design/issues/I-0098-chronicle-s-rabbitmq-integration-spec-fails-under-host-load-the-broker.md, design/issues/summary.md]
@@ -123,3 +126,4 @@ Figures:
 - Forecast 20m, raised from flai's 5m (140 s per size unit × size 2). The work is at least five runs of the chronicle integration tier, two of them under load. Each run starts a broker that takes 17–32 s (S-0087's measurements, S-0100's notes). Then come the close-out and the issue close. S-0104, the same confirm-and-close shape, was forecast 20m.
 - Cost of delay value 25.00 USD a week, as `flai cod` answers: 10m lost per 168h cycle at 150 USD an hour. It stands: until I-0098 is closed, a story whose chronicle tier fails this way records an instance and reruns.
 - No `after`: S-0100, whose fix this story checks, is done and on main.
+- 2026-12-19T07:30:10Z: moved to in-progress: rebase and resolve job S-0120-20261219T072952Z: story/S-0120's close-out after its clean rebase onto template-upgrade stopped at markdown with 1 finding; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0120.log; its agent fixes it, closes out again, and moves it to review
