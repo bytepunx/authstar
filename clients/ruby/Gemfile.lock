@@ -28,6 +28,7 @@ GEM
     prism (2.3.0-x86_64-linux-gnu)
     prism (2.3.0-x86_64-linux-musl)
     racc (1.8.1)
+    rack (3.2.9)
     rainbow (3.1.1)
     rake (13.4.2)
     regexp_parser (2.13.4)
@@ -66,6 +67,7 @@ PLATFORMS
 DEPENDENCIES
   authstar-client!
   minitest (~> 6.1)
+  rack (~> 3.2)
   rake (~> 13.4)
   rubocop (~> 1.93.0)
 
