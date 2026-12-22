@@ -1,0 +1,34 @@
+AllCops:
+  TargetRubyVersion: 3.3
+  NewCops: enable
+  SuggestExtensions: false
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/StringLiteralsInInterpolation:
+  EnforcedStyle: double_quotes
+
+Layout/LineLength:
+  Max: 120
+
+# Tests are one method per case.
+Metrics/ClassLength:
+  Exclude: ["test/**/*"]
+
+# A JWT parser checks each claim in turn; the defaults would split each check into its own method.
+Metrics/MethodLength:
+  Max: 25
+  Exclude: ["test/**/*"]
+Metrics/AbcSize:
+  Max: 35
+  Exclude: ["test/**/*"]
+Metrics/ModuleLength:
+  Max: 200
+Metrics/CyclomaticComplexity:
+  Max: 12
+Metrics/PerceivedComplexity:
+  Max: 12
+# Claims takes each of the contract's claims by keyword, as Data's own initializer does.
+Metrics/ParameterLists:
+  CountKeywordArgs: false

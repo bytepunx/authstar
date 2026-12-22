@@ -1,0 +1,12 @@
+# frozen_string_literal: true
+
+source "https://rubygems.org"
+
+gemspec
+
+# Tests and lint only: the gem itself needs Ruby's standard library alone.
+group :development do
+  gem "minitest", "~> 6.1"
+  gem "rake", "~> 13.4"
+  gem "rubocop", "~> 1.93.0"
+end
