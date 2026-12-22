@@ -3,7 +3,8 @@
 # Each npm project's own `npm test` is its behavior and e2e tiers, run after
 # lib-projects.sh's ensure_node_modules installs the project when it has no node_modules
 # or its lockfile changed since its install (I-0099); portcullis and clients/rust
-# run cargo test and clippy; clients/go runs gofmt, go vet, and go test -race in a pinned
+# run cargo test and clippy, and clients/rust cargo fmt --check first, as CI's rust-client
+# job does; clients/go runs gofmt, go vet, and go test -race in a pinned
 # Go image, clients/elixir runs mix format, compile, and test in a pinned Elixir image, and
 # clients/python runs pytest, mypy --strict, and ruff in a pinned uv and Python image,
 # clients/java runs mvn verify in a pinned Maven image, and clients/dotnet runs dotnet format
@@ -100,7 +101,9 @@ for p in "$@"; do
     # simple_asn1 at 0.6.3, which declares no rust-version but needs a time that wants
     # Rust 1.88. Cargo older than 1.84 ignores it. It is set where cargo runs, not in a
     # .cargo folder, which an agent cannot edit (I-0063). install.sh and CI's rust-client
-    # job set it too.
+    # job set it too. The format check comes first, as the cheapest gate: CI's rust-client
+    # job runs it, and without it here an unformatted crate passed the tier and failed CI.
+    run_in clients/rust cargo fmt --check
     run_in clients/rust env CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo test --all-features
     run_in clients/rust env CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo clippy --all-targets --all-features -- -D warnings
   elif [ "$p" = clients/go ]; then
