@@ -7,7 +7,7 @@ status: ready
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:03:56Z
-updated: 2026-12-22T08:50:46Z
+updated: 2026-12-22T08:52:06Z
 transitions:
   - to: ready
     at: 2026-12-22T08:48:36Z
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-22T08:50:46Z
 forecast:
   duration: 1h50m
-  delivery: 2026-12-22T17:04:00Z
-  basis: "flai forecast's 1h24m raised by 26m: the Elixir sibling S-0137, also Docker-only, took 1h25m of agent time; .NET adds a second package and two target frameworks."
-  by: planner-S-0135
-  at: 2026-12-22T08:50:46Z
+  delivery: 2026-12-22T18:55:00Z
+  basis: "Its own forecast of 1h50m; 5th in the pull order with an in-progress limit of 2, behind S-0133, S-0110, S-0114, S-0134 and S-0136."
+  by: flai
+  at: 2026-12-22T08:52:06Z
 finalized:
   by: bytepunx
   at: 2026-12-22T08:47:25Z
