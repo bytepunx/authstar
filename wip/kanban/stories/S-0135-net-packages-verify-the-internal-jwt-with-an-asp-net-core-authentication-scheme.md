@@ -7,7 +7,7 @@ status: backlog
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:03:56Z
-updated: 2026-12-22T08:29:04Z
+updated: 2026-12-22T08:47:25Z
 transitions: []
 tags: [clients, dotnet]
 topics: [jwt, documentation, release, dotnet]
@@ -33,7 +33,6 @@ usage:
           cache_read: 257433
           cache_write: 31628
           cost: 0.3101
-draft: true
 cost_of_delay:
   value: 67.23
   by: planner-E-0008
@@ -44,6 +43,9 @@ forecast:
   basis: "Its own forecast of 2h15m; 9th in the pull order with an in-progress limit of 2, behind S-0137, S-0110, S-0114, S-0123, S-0126, S-0128, S-0129, S-0133 and S-0134."
   by: flai
   at: 2026-12-22T08:29:04Z
+finalized:
+  by: bytepunx
+  at: 2026-12-22T08:47:25Z
 ---
 # S-0135 .NET packages verify the internal JWT, with an ASP.NET Core authentication scheme and authorization policies, and publish to NuGet
 
