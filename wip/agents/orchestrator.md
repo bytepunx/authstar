@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 472.3223
-accrued_seconds: 30501
-tasks_completed: 1519
-last_run: 2026-12-22T10:48:35Z
+accrued_cost: 473.0512
+accrued_seconds: 30540
+tasks_completed: 1521
+last_run: 2026-12-22T11:28:02Z
 ---
 
 # Orchestrator activity
@@ -10644,6 +10644,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 20
 - Cost: 0.3788 USD, estimated
+
+### 2026-12-22T11:27:41Z
+
+- Summary: S-0136 in review (close-out passed at head 20e68b11): no action taken. orchestration.permissions.accept_reviews is off, so verifying, approving, and accepting it stay with the operator (approve with flai queue add for the validate lane). TH-0294, flai's send-back thread, is still open on it; flai serve resolves it once S-0136 is back in validate.
+- Items: S-0136
+- Seconds: 18
+- Cost: 0.3298 USD, estimated
+
+### 2026-12-22T11:28:02Z
+
+- Summary: I left S-0136 in review and did nothing to it: `accept_reviews` is off in `system-flow.yaml`, so accepting it is your call.
+- Items: none
+- Seconds: 21
+- Cost: 0.3991 USD, estimated
 
 ## Refusals
 

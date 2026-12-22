@@ -35,11 +35,11 @@ usage:
       cache_write: 3226
       cost: 0.0008
     - model: claude-opus-5-5
-      input: 31
-      output: 12196
-      cache_read: 3453560
-      cache_write: 43075
-      cost: 1.2245
+      input: 29
+      output: 10743
+      cache_read: 3432653
+      cache_write: 38426
+      cost: 1.1634
 ---
 # T-0569 The authstar-client gem is a release-please component that a workflow publishes to RubyGems through Trusted Publishing on its tag
 

@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 49
-      output: 19064
-      cache_read: 5398679
-      cache_write: 67336
-      cost: 1.9142
+      input: 46
+      output: 16794
+      cache_read: 5365997
+      cache_write: 60068
+      cost: 1.8186
 ---
 # T-0566 clients/ruby is a sub-project with a test tier in a pinned Ruby image, and CI runs it on its minimum and the latest Ruby
 

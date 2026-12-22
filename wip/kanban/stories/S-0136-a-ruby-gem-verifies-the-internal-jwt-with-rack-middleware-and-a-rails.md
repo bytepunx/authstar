@@ -3,11 +3,11 @@ id: S-0136
 type: story
 nature: feature
 title: A Ruby gem verifies the internal JWT, with Rack middleware and a Rails integration, and publishes to RubyGems
-status: review
+status: in-progress
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:05:09Z
-updated: 2026-12-22T10:47:20Z
+updated: 2026-12-22T11:33:51Z
 transitions:
   - to: ready
     at: 2026-12-22T08:48:33Z
@@ -18,6 +18,18 @@ transitions:
   - to: review
     at: 2026-12-22T10:47:20Z
     by: agent-S-0136
+  - to: validate
+    at: 2026-12-22T11:16:16Z
+    by: flai
+  - to: in-progress
+    at: 2026-12-22T11:16:26Z
+    by: flai
+  - to: review
+    at: 2026-12-22T11:26:47Z
+    by: agent-S-0136
+  - to: in-progress
+    at: 2026-12-22T11:33:51Z
+    by: bytepunx
 tags: [clients, ruby]
 topics: [jwt, documentation, release, ruby]
 touches: [clients/ruby, clients/ruby/authstar-client.gemspec, clients/ruby/Gemfile, clients/ruby/Gemfile.lock, clients/ruby/Rakefile, clients/ruby/lib/authstar/client.rb, clients/ruby/lib/authstar/client/version.rb, clients/ruby/lib/authstar/client/claims.rb, clients/ruby/lib/authstar/client/errors.rb, clients/ruby/lib/authstar/client/verifier.rb, clients/ruby/lib/authstar/client/static_keys.rb, clients/ruby/lib/authstar/client/jwks_keys.rb, clients/ruby/lib/authstar/client/per_tenant_keys.rb, clients/ruby/lib/authstar/client/rack.rb, clients/ruby/lib/authstar/client/rails.rb, clients/ruby/test/test_helper.rb, clients/ruby/test/verifier_test.rb, clients/ruby/test/conformance_test.rb, clients/ruby/test/jwks_keys_test.rb, clients/ruby/test/per_tenant_keys_test.rb, clients/ruby/test/rack_test.rb, clients/ruby/test/rails_test.rb, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-ruby.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, design/issues/I-0126-two-steps-of-the-ruby-gem-s-release-path-could-not-be-checked-whether-release.md, design/issues/summary.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md]
@@ -29,17 +41,17 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 2799
+  seconds: 3420
   priced_by: harness
   turns:
     - day: 2026-12-22
-      ceremony: 4
-      work: 63
+      ceremony: 5
+      work: 85
   subagents:
     - type: fork
       runs: 7
       calls: 98
-      cost: 8.4731
+      cost: 8.05
       last: 2026-12-22T10:27:55Z
     - type: verifier
       runs: 1
@@ -59,11 +71,11 @@ usage:
       cache_write: 6451
       cost: 0.0015
     - model: claude-opus-5-5
-      input: 364
-      output: 141820
-      cache_read: 40160843
-      cache_write: 500913
-      cost: 14.24
+      input: 412
+      output: 150411
+      cache_read: 48059100
+      cache_write: 537980
+      cost: 16.2882
     - model: claude-sonnet-5-5
       input: 14
       output: 4334
@@ -72,15 +84,15 @@ usage:
       cost: 0.2002
   strategic:
     - kind: orchestrator
-      seconds: 66
+      seconds: 84
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 24
-          output: 205
-          cache_read: 783770
-          cache_write: 208277
-          cost: 1.0819
+          input: 32
+          output: 265
+          cache_read: 989559
+          cache_write: 302444
+          cost: 1.4117
 cost_of_delay:
   value: 52.29
   by: planner-E-0008
@@ -155,3 +167,6 @@ Figures:
 
 - Forecast: `flai forecast` gave 1h17m, the median 114 s per unit of size over 12 done large feature stories, times size 40. Raised to 1h45m. Ruby exists only in Docker here, and the Rails integration needs a minimal Rails application in the tests. The delivery is flai's play-out with the 28 minutes added.
 - Cost of delay: 52.29 USD a week, `flai cod`'s share of E-0008's 500 USD a week penalty by this story's forecast. Kept, for the reason S-0127 gives.
+- 2026-12-22T11:16:16Z: moved to validate: approved by bytepunx at 2026-12-22T11:10:50Z; flai serve pulled it into the validating lane validate, first in approval order among the eligible, the lane then holding 1 of its limit of 1 (ADR-0394)
+- 2026-12-22T11:16:26Z: moved to in-progress: state job S-0136-20261222T111626Z on entering validate: the rebase stopped on conflicts in .github/workflows/ci.yml, docs/contributors/index.md, scripts/README.md and 2 more: the rebase of story/S-0136 onto main stopped on conflicts in .github/workflows/ci.yml, docs/contributors/index.md, scripts/README.md, scripts/test.sh, system-flow.yaml, which flai aborted, so the branch is as it was; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0136.state.log
+- 2026-12-22T11:33:51Z: moved to in-progress: Failed rebase

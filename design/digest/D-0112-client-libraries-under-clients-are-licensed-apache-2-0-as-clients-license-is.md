@@ -9,7 +9,7 @@ date: 2026-12-02
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0136]
 ---
 
 # D-0112 Client libraries under clients/ are licensed Apache-2.0, as clients/LICENSE is, not UNLICENSED as portcullis and the services are

@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 45
-      output: 17432
-      cache_read: 4936357
-      cache_write: 61570
-      cost: 1.7503
+      input: 42
+      output: 15356
+      cache_read: 4906474
+      cache_write: 54924
+      cost: 1.6629
 ---
 # T-0568 The gem's Rails integration configures the Rack middleware from Rails config and gives controllers the claims and role and permission filters
 

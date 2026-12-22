@@ -6,7 +6,7 @@ title: Full suite of authstar clients
 status: in-progress
 owner: bytepunx
 created: 2026-12-16T05:51:58Z
-updated: 2026-12-16T06:52:24Z
+updated: 2026-12-22T11:16:26Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:22Z
@@ -14,11 +14,23 @@ transitions:
   - to: in-progress
     at: 2026-12-16T06:52:24Z
     by: agent-S-0127
+  - to: review
+    at: 2026-12-22T11:16:16Z
+    by: flai
+  - to: validate
+    at: 2026-12-22T11:16:16Z
+    by: flai
+  - to: review
+    at: 2026-12-22T11:16:26Z
+    by: flai
+  - to: in-progress
+    at: 2026-12-22T11:16:26Z
+    by: flai
 tags: []
 touches: [clients]
 usage:
   source: sum
-  seconds: 27910
+  seconds: 28531
   priced_by: harness
   turns:
     - day: 2026-12-16
@@ -35,13 +47,13 @@ usage:
       ceremony: 1
       work: 11
     - day: 2026-12-22
-      ceremony: 21
-      work: 385
+      ceremony: 22
+      work: 407
   subagents:
     - type: fork
       runs: 57
       calls: 752
-      cost: 62.1934
+      cost: 61.7703
       last: 2026-12-22T10:27:55Z
     - type: verifier
       runs: 3
@@ -61,11 +73,11 @@ usage:
       cache_write: 6451
       cost: 0.0015
     - model: claude-opus-5-5
-      input: 3430
-      output: 1256712
-      cache_read: 345421346
-      cache_write: 5226202
-      cost: 130.591
+      input: 3478
+      output: 1265303
+      cache_read: 353319603
+      cache_write: 5263269
+      cost: 132.6392
     - model: claude-sonnet-5-5
       input: 54
       output: 19636
@@ -84,15 +96,15 @@ usage:
           cache_write: 374131
           cost: 7.7436
     - kind: orchestrator
-      seconds: 625
+      seconds: 643
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 264
-          output: 2009
-          cache_read: 8337891
-          cache_write: 2113217
-          cost: 11.331
+          input: 272
+          output: 2069
+          cache_read: 8543680
+          cache_write: 2207384
+          cost: 11.6608
 cost_of_delay:
   inputs:
     penalty_per_week: 500
@@ -130,3 +142,7 @@ For each, attempt to create a client that will plug in to middleware that is mos
 ## Notes
 - 2026-12-16T06:12:22Z: moved to ready: follows S-0127, which moved to ready
 - 2026-12-16T06:52:24Z: moved to in-progress: follows S-0127, which moved to in-progress
+- 2026-12-22T11:16:16Z: moved to review: follows S-0136, which moved to validate
+- 2026-12-22T11:16:16Z: moved to validate: follows S-0136, which moved to validate
+- 2026-12-22T11:16:26Z: moved to review: follows S-0136, which moved to in-progress
+- 2026-12-22T11:16:26Z: moved to in-progress: follows S-0136, which moved to in-progress

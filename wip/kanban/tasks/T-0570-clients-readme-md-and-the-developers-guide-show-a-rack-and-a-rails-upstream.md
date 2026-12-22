@@ -35,11 +35,11 @@ usage:
       cache_write: 3226
       cost: 0.0008
     - model: claude-opus-5-5
-      input: 48
-      output: 18840
-      cache_read: 5335029
-      cache_write: 66542
-      cost: 1.8917
+      input: 45
+      output: 16596
+      cache_read: 5302733
+      cache_write: 59360
+      cost: 1.7972
 ---
 # T-0570 clients/README.md and the developers guide show a Rack and a Rails upstream verifying the token, and tech-stack.md records the gem's dependencies
 
