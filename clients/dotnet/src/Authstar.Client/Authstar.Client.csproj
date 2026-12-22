@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>Authstar.Client</PackageId>
+    <RootNamespace>Authstar.Client</RootNamespace>
+    <Description>Verifies the internal JWT authstar's portcullis forwards to its upstreams: ES256, the key chosen by kid, exp enforced, and the token's tenant checked.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Authstar.Client.Tests" />
+  </ItemGroup>
+
+</Project>

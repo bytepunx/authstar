@@ -1,0 +1,27 @@
+<Project>
+  <!-- Settings every project of the solution shares. -->
+  <PropertyGroup>
+    <!-- The .NET versions Microsoft supports. Set only when empty, so CI's dotnet-client
+         job can build one framework per leg from the environment. -->
+    <TargetFrameworks Condition="'$(TargetFrameworks)' == ''">net10.0;net11.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <!-- One version for every package: the core and its integrations release together. -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Authors>bytepunx</Authors>
+    <Company>bytepunx</Company>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/bytepunx/authstar/tree/main/clients/dotnet</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/bytepunx/authstar</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>authstar;jwt;es256;jwks;authentication</PackageTags>
+  </PropertyGroup>
+</Project>

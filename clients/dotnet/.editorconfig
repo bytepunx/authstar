@@ -1,0 +1,8 @@
+# C# in this solution keeps the .NET convention of four-space indents, over the repository's
+# two; dotnet format --verify-no-changes in the dotnet-client tier enforces it.
+[*.{cs,csproj,props,targets}]
+indent_size = 4
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_sort_system_directives_first = true
