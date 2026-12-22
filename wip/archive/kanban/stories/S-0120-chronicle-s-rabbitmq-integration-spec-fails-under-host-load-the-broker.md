@@ -3,10 +3,10 @@ id: S-0120
 type: story
 nature: remediation
 title: "chronicle's RabbitMQ integration spec fails under host load: the broker container logs no \"Server startup complete\" within testcontainers' 30 s wait"
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-15T23:58:25Z
-updated: 2026-12-19T07:30:10Z
+updated: 2026-12-22T08:29:04Z
 transitions:
   - to: ready
     at: 2026-12-18T21:05:23Z
@@ -20,6 +20,15 @@ transitions:
   - to: in-progress
     at: 2026-12-19T07:30:10Z
     by: flai
+  - to: review
+    at: 2026-12-22T08:17:01Z
+    by: bytepunx
+  - to: validate
+    at: 2026-12-22T08:22:21Z
+    by: flai
+  - to: done
+    at: 2026-12-22T08:29:04Z
+    by: bytepunx
 tags: [chronicle, tests]
 topics: [testing, integration, chronicle]
 touches: [design/issues/I-0098-chronicle-s-rabbitmq-integration-spec-fails-under-host-load-the-broker.md, design/issues/summary.md]
@@ -55,15 +64,15 @@ usage:
           cache_write: 86573
           cost: 1.1385
     - kind: orchestrator
-      seconds: 134
+      seconds: 180
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 30
-          output: 341
-          cache_read: 1288742
-          cache_write: 122352
-          cost: 1.5253
+          input: 50
+          output: 469
+          cache_read: 1883308
+          cache_write: 272632
+          cost: 2.3409
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -127,3 +136,4 @@ Figures:
 - Cost of delay value 25.00 USD a week, as `flai cod` answers: 10m lost per 168h cycle at 150 USD an hour. It stands: until I-0098 is closed, a story whose chronicle tier fails this way records an instance and reruns.
 - No `after`: S-0100, whose fix this story checks, is done and on main.
 - 2026-12-19T07:30:10Z: moved to in-progress: rebase and resolve job S-0120-20261219T072952Z: story/S-0120's close-out after its clean rebase onto template-upgrade stopped at markdown with 1 finding; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0120.log; its agent fixes it, closes out again, and moves it to review
+- 2026-12-22T08:22:21Z: moved to validate: approved by bytepunx at 2026-12-22T08:22:14Z; flai serve pulled it into the validating lane validate, first in approval order among the eligible, the lane then holding 1 of its limit of 1 (ADR-0394)

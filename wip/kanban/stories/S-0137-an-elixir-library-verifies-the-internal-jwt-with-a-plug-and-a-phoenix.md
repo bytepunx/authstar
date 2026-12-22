@@ -3,11 +3,11 @@ id: S-0137
 type: story
 nature: feature
 title: An Elixir library verifies the internal JWT, with a Plug and a Phoenix integration, and publishes to Hex
-status: ready
+status: in-progress
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:06:25Z
-updated: 2026-12-22T08:16:36Z
+updated: 2026-12-22T08:23:24Z
 transitions:
   - to: ready
     at: 2026-12-17T11:17:04Z
@@ -29,6 +29,9 @@ transitions:
     by: flai
   - to: ready
     at: 2026-12-22T07:04:10Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-12-22T08:23:24Z
     by: bytepunx
 blocked:
   - from: 2026-12-19T19:13:57Z

@@ -4,10 +4,10 @@ title: "S-0137 cannot rebase onto template-upgrade: its replace-all commit reset
 anchor:
   path: wip/kanban/stories/S-0137-an-elixir-library-verifies-the-internal-jwt-with-a-plug-and-a-phoenix.md
   item: S-0137
-status: open
-participants: [agent-S-0137]
+status: answered
+participants: [agent-S-0137, bytepunx]
 created: 2026-12-19T19:13:35Z
-updated: 2026-12-19T19:13:35Z
+updated: 2026-12-22T08:23:12Z
 ---
 
 # TH-0287 S-0137 cannot rebase onto template-upgrade: its replace-all commit resets 20 project files to the template's stubs, scripts/test.sh among them
@@ -40,3 +40,6 @@ For the operator alone: the main checkout's branch and the template upgrade are 
 Source: design/digest/D-0012-system-flow-template-upgrades-run-with-keep-all-which-never-overwrites-the.md
 
 For the operator alone: flai serve does not confirm a recommendation on this thread after orchestration.permissions.confirm_after.
+
+### 2026-12-22T08:23:12Z bytepunx
+template upgrade complete, attempt to resolve issues with rebase and resolution of conflicts

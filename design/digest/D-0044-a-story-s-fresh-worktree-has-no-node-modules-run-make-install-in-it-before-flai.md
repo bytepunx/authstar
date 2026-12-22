@@ -2,7 +2,7 @@
 id: D-0044
 title: "A story's fresh worktree has no node_modules: run make install in it before flai test, whose tier stops on a project with none"
 kind: decision
-sources: [S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064, S-0091, S-0097, S-0093, S-0102, S-0114, I-0099, S-0125, S-0138, S-0141, S-0143]
+sources: [S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064, S-0091, S-0097, S-0093, S-0102, S-0114, I-0099, S-0125, S-0138, S-0141, S-0143, S-0144]
 topics: [testing, node, workflow, all]
 paths: [scripts/install.sh, scripts/test.sh, scripts/lib-projects.sh, Makefile, clients/typescript/package.json]
 date: 2026-11-14
@@ -42,4 +42,6 @@ S-0141 (accepted 2026-12-18) changed `scripts/test.sh`, so its close-out selecte
 
 S-0143 (accepted 2026-12-18) changed steward's e2e specs and installed before its first test run, as this entry says, while S-0114 was in progress on I-0099: "Installed the worktree's dependencies with scripts/install.sh before any test run (I-0099)." D-0200 says which of scripts/install.sh's steps a story's agent runs.
 
-Source: S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064 (`wip/archive/agents/S-0064.md` § Decisions), S-0091 (`wip/archive/agents/S-0091.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0102 (`wip/archive/agents/S-0102.md` § Decisions), S-0114, I-0099, S-0125 (`wip/archive/agents/S-0125.md` § Decisions), S-0138 (`wip/archive/agents/S-0138.md` § Decisions), S-0141 (`wip/archive/agents/S-0141.md` § Decisions), S-0143 (`wip/archive/agents/S-0143.md` § Decisions).
+S-0144 (accepted 2026-12-22) ran `flai test --suite integration --all` for a criterion, which runs the five Node integration tiers, and its first run "stopped at chronicle for want of node_modules (I-0099, bumped)"; it passed after `npm ci` in the five projects. A suite run across projects needs each of them installed, as a change to `scripts/test.sh` does.
+
+Source: S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064 (`wip/archive/agents/S-0064.md` § Decisions), S-0091 (`wip/archive/agents/S-0091.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0102 (`wip/archive/agents/S-0102.md` § Decisions), S-0114, I-0099, S-0125 (`wip/archive/agents/S-0125.md` § Decisions), S-0138 (`wip/archive/agents/S-0138.md` § Decisions), S-0141 (`wip/archive/agents/S-0141.md` § Decisions), S-0143 (`wip/archive/agents/S-0143.md` § Decisions); S-0144 (`wip/archive/agents/S-0144.md` § Decisions).

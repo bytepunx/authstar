@@ -2,14 +2,14 @@
 id: D-0139
 title: system-flow.yaml's tests tiers and kluster.components are written with flai manifest set, by the story's agent, not by a task sub-agent or by hand
 kind: decision
-sources: [S-0072, S-0071, S-0108, S-0130, S-0132, T-0533, S-0141]
+sources: [S-0072, S-0071, S-0108, S-0130, S-0132, T-0533, S-0141, S-0144]
 topics: [kluster, workflow, all]
 paths: [system-flow.yaml]
 date: 2026-12-05
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0088, S-0092, S-0093, S-0096, S-0117, S-0130, S-0141, T-0394, T-0400, T-0412, T-0592, TH-0164]
+cited: [S-0088, S-0092, S-0093, S-0096, S-0117, S-0130, S-0141, S-0144, T-0394, T-0400, T-0412, T-0592, TH-0164]
 ---
 
 # D-0139 system-flow.yaml's tests tiers and kluster.components are written with flai manifest set, by the story's agent, not by a task sub-agent or by hand
@@ -28,4 +28,6 @@ flai guard holds the rule for sub-projects: it refuses `flai subproject add` to 
 
 S-0141 (accepted 2026-12-18) did the same for the scripts tier: "system-flow.yaml's scripts tier paths are written by me, the story's agent, with flai manifest set tests=..., not by T-0592's sub-agent (D-0139)."
 
-Source: S-0072 (`wip/archive/agents/S-0072.md` § Decisions); S-0071 (D-0137); S-0108 (`wip/archive/agents/S-0108.md` § Decisions); S-0130 (`wip/archive/agents/S-0130.md` § Decisions); S-0132 (`wip/archive/agents/S-0132.md` § Decisions), T-0533; S-0141 (`wip/archive/agents/S-0141.md` § Decisions).
+S-0144 (accepted 2026-12-22) gave five integration tiers `suite: integration` in `system-flow.yaml`, and its agent worked that task itself rather than hand it to a sub-agent: "Both tasks are worked by me, the story's agent, not a task sub-agent: system-flow.yaml's tests are written with flai manifest set by the story's agent (D-0139)."
+
+Source: S-0072 (`wip/archive/agents/S-0072.md` § Decisions); S-0071 (D-0137); S-0108 (`wip/archive/agents/S-0108.md` § Decisions); S-0130 (`wip/archive/agents/S-0130.md` § Decisions); S-0132 (`wip/archive/agents/S-0132.md` § Decisions), T-0533; S-0141 (`wip/archive/agents/S-0141.md` § Decisions); S-0144 (`wip/archive/agents/S-0144.md` § Decisions).

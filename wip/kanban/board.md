@@ -6,10 +6,10 @@ wip_limits:
   ready: 10
   in-progress: 2
   review: 2
+  validate: 1
 order:
   - S-0110
   - S-0114
-  - S-0137
 ---
 
 # Board

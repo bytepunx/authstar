@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 464.4746
-accrued_seconds: 29926
-tasks_completed: 1492
-last_run: 2026-12-22T07:56:29Z
+accrued_cost: 465.8240
+accrued_seconds: 30024
+tasks_completed: 1496
+last_run: 2026-12-22T08:19:41Z
 ---
 
 # Orchestrator activity
@@ -10455,6 +10455,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 34
 - Cost: 0.3600 USD, estimated
+
+### 2026-12-22T08:17:58Z
+
+- Summary: S-0120 moved to review by bytepunx at fd828fdd: left in review, no action. orchestration.permissions has no accept_reviews, so verifying, resolving, approving into the validate lane (queue_add), and accepting are the operator's. Noted for the operator: its last flai verify (143103f) stopped at sync, the branch being 11 commits behind main, and it changes design/issues/I-0118, outside its touches.
+- Items: S-0120
+- Seconds: 22
+- Cost: 0.3839 USD, estimated
+
+### 2026-12-22T08:18:22Z
+
+- Summary: I left S-0120 in review without verifying, approving or accepting it, because accepting reviews isn't among my permissions. `orchestration.permissions` in `system-flow.yaml` doesn't turn on `accept_reviews`. Verifying, resolving and accepting the story all need it. So does approving it into the validate lane with `queue_add`.
+- Items: none
+- Seconds: 24
+- Cost: 0.2302 USD, estimated
+
+### 2026-12-22T08:19:13Z
+
+- Summary: review:S-0120: did not verify, enqueue, or accept it. orchestration.permissions.accept_reviews is not set in system-flow.yaml, so it is off. Its last verify passed at fd828fd, the head of story/S-0120. The story waits in review for the operator.
+- Items: S-0120
+- Seconds: 24
+- Cost: 0.4317 USD, estimated
+
+### 2026-12-22T08:19:41Z
+
+- Summary: S-0120 stays in review. I did not verify, queue, or accept it because `accept_reviews` is not turned on. The start prompt said the merge queue runs for this project, but `orchestration.permissions` in `system-flow.yaml` has no `accept_reviews` entry, so it is off. Accepting the story is yours.
+- Items: none
+- Seconds: 28
+- Cost: 0.3036 USD, estimated
 
 ## Refusals
 
