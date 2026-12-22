@@ -3,11 +3,14 @@ id: S-0128
 type: story
 nature: improvement
 title: flai guard refuses a task sub-agent's sh run of a script under its own task that holds git commands, even read-only ones, so the sub-agent cannot run its own test
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-16T05:57:47Z
-updated: 2026-12-22T12:07:17Z
-transitions: []
+updated: 2026-12-22T12:47:25Z
+transitions:
+  - to: ready
+    at: 2026-12-22T12:47:25Z
+    by: orchestrator
 tags: [workflow, upstream, scripts, testing]
 topics: [workflow, delegation]
 touches: [scripts/test.sh, scripts/lib-projects.sh, scripts/script-tests.test.sh, system-flow.yaml, scripts/README.md, design/conventions/delegation.md, design/issues/I-0108-flai-guard-refuses-a-task-sub-agent-s-sh-run-of-a-script-under-its-own-task.md, design/issues/summary.md]
@@ -32,15 +35,15 @@ usage:
           cache_write: 243079
           cost: 6.557
     - kind: orchestrator
-      seconds: 129
+      seconds: 138
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 48
-          output: 321
-          cache_read: 1533526
-          cache_write: 301491
-          cost: 1.9706
+          input: 52
+          output: 350
+          cache_read: 1676174
+          cache_write: 316709
+          cost: 2.1445
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m

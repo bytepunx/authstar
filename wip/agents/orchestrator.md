@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 473.0512
-accrued_seconds: 30540
-tasks_completed: 1521
-last_run: 2026-12-22T11:28:02Z
+accrued_cost: 476.9840
+accrued_seconds: 30813
+tasks_completed: 1534
+last_run: 2026-12-22T12:50:20Z
 ---
 
 # Orchestrator activity
@@ -10658,6 +10658,97 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 21
 - Cost: 0.3991 USD, estimated
+
+### 2026-12-22T12:11:51Z
+
+- Summary: review:S-0136: took no action. accept_reviews is off in orchestration.permissions, so the orchestrator neither verifies, enqueues, nor accepts it. Status: the last verify passed at 2047c547, but story/S-0136's head is now 20e68b11 (verify_stale), and TH-0294 (the send-back thread flai opened) is still open. Both are for the operator and flai serve.
+- Items: S-0136
+- Seconds: 20
+- Cost: 0.3141 USD, estimated
+
+### 2026-12-22T12:12:13Z
+
+- Summary: I didn't verify, queue, or accept S-0136, because accept_reviews is off in `orchestration.permissions` in `system-flow.yaml`.
+- Items: none
+- Seconds: 22
+- Cost: 0.3281 USD, estimated
+
+### 2026-12-22T12:15:12Z
+
+- Summary: Answered TH-0295, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0145
+- Seconds: 18
+- Cost: 0.3399 USD, estimated
+
+### 2026-12-22T12:15:33Z
+
+- Summary: Approved and resolved TH-0295, planner-S-0145's plan (T-0602, T-0603), under plan_backlog_stories: the tasks meet S-0145's two criteria, touches match, forecast 45m fits; no cost of delay set since S-0145 is in progress.
+- Items: S-0145, T-0602, T-0603, TH-0295
+- Seconds: 21
+- Cost: 0.1094 USD, estimated
+
+### 2026-12-22T12:15:57Z
+
+- Summary: I approved the planner's plan for S-0145 and resolved its thread, TH-0295. That was both reasons this run was started for, so I'm ending.
+- Items: none
+- Seconds: 24
+- Cost: 0.3298 USD, estimated
+
+### 2026-12-22T12:41:34Z
+
+- Summary: S-0114 moved to review; its close-out passed at the branch head 5a5353ab. I took no action: accept_reviews is off in orchestration.permissions, so verifying, enqueueing, and accepting it are the operator's.
+- Items: S-0114
+- Seconds: 16
+- Cost: 0.3196 USD, estimated
+
+### 2026-12-22T12:41:51Z
+
+- Summary: I left S-0114 in review and took no action on it. Accepting a story needs `accept_reviews`, and that permission is not on in `system-flow.yaml`.
+- Items: none
+- Seconds: 17
+- Cost: 0.2066 USD, estimated
+
+### 2026-12-22T12:47:34Z
+
+- Summary: ready-empty: promoted S-0123, S-0126, S-0128, S-0129 to ready (promote_candidates fifo ranks 1-4; the operator finalized them 2026-12-22T12:07Z), then applied flai order --by fifo: S-0110, S-0123, S-0126, S-0128, S-0129. review:S-0145 left in review untouched: accept_reviews is off in system-flow.yaml (close-out passed at head 88646d14).
+- Items: S-0123, S-0126, S-0128, S-0129, S-0145
+- Seconds: 45
+- Cost: 0.8693 USD, estimated
+
+### 2026-12-22T12:47:54Z
+
+- Summary: I promoted four stories to ready, and agents have already started two of them. S-0145 is still in review because I'm not allowed to accept it.
+- Items: none
+- Seconds: 20
+- Cost: 0.1836 USD, estimated
+
+### 2026-12-22T12:49:20Z
+
+- Summary: TH-0296 (S-0126, opened by agent-S-0126, marked for the operator alone) left to the operator: orchestration.permissions has no answer_threads, so it is off, and the thread is not a planner's. No reply, no recommendation, nothing moved. Same question is pending on TH-0250 (my recommendation, unconfirmed); D-0189 is the precedent the operator can apply.
+- Items: S-0126
+- Seconds: 15
+- Cost: 0.2574 USD, estimated
+
+### 2026-12-22T12:49:41Z
+
+- Summary: TH-0296 needs your answer. I didn't reply to it, because `answer_threads` isn't set under `orchestration.permissions` in `system-flow.yaml`, so it is off. The thread also isn't a planner's, so it stays with you.
+- Items: none
+- Seconds: 21
+- Cost: 0.2210 USD, estimated
+
+### 2026-12-22T12:50:00Z
+
+- Summary: TH-0297 (agent-S-0123 asks to transfer I-0104 to system-flow per TH-0244) left to the operator: answer_threads is not set in orchestration.permissions (off), and the thread is a story agent's, not a planner's, so plan_backlog_stories does not cover it. TH-0244's recommendation still awaits the operator's confirmation.
+- Items: S-0123
+- Seconds: 14
+- Cost: 0.2534 USD, estimated
+
+### 2026-12-22T12:50:20Z
+
+- Summary: TH-0297 needs your answer, and I did not reply to it. `answer_threads` isn't set under `orchestration.permissions` in `system-flow.yaml`, which means it is off. The thread was opened by S-0123's agent, not by a planner, so `plan_backlog_stories` doesn't apply either.
+- Items: none
+- Seconds: 20
+- Cost: 0.2006 USD, estimated
 
 ## Refusals
 

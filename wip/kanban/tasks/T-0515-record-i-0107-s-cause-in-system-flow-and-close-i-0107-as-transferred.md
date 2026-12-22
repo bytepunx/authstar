@@ -3,12 +3,15 @@ id: T-0515
 type: task
 nature: remediation
 title: Record I-0107's cause in system-flow and close I-0107 as transferred
-status: backlog
+status: ready
 parent: S-0126
 owner: bytepunx
 created: 2026-12-16T05:03:52Z
-updated: 2026-12-16T05:03:52Z
-transitions: []
+updated: 2026-12-22T12:48:33Z
+transitions:
+  - to: ready
+    at: 2026-12-22T12:48:33Z
+    by: agent-S-0126
 stream: S-0126
 tags: [workflow, upstream, markdown]
 touches: [design/issues/I-0107-flai-s-send-back-from-review-appends-its-transition-line-straight-after-a-table.md, design/issues/summary.md]

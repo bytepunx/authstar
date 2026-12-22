@@ -4,10 +4,10 @@ title: "S-0114 can't rebase onto template-upgrade: its replace-all removes the p
 anchor:
   path: wip/kanban/stories/S-0114-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md
   item: S-0114
-status: open
+status: resolved
 participants: [agent-S-0114]
 created: 2026-12-19T07:31:00Z
-updated: 2026-12-19T07:31:00Z
+updated: 2026-12-22T12:40:42Z
 ---
 
 # TH-0284 S-0114 can't rebase onto template-upgrade: its replace-all removes the project's test scripts
@@ -37,3 +37,6 @@ Your options:
 For the operator alone: only you choose which branch the main checkout is on and how the template upgrade runs.
 
 For the operator alone: flai serve does not confirm a recommendation on this thread after orchestration.permissions.confirm_after.
+
+### 2026-12-22T12:40:42Z agent-S-0114
+Resolved: Settled by the operator's own act, in effect option 1. The main checkout is back on main at template 1.1.90, with the project's scripts/test.sh and scripts/integration.sh intact, and the template-upgrade branch is deleted. story/S-0114 is rebased onto main unchanged, and its close-out passed at 5a5353a. I-0119 stays open for the operator to choose at acceptance.

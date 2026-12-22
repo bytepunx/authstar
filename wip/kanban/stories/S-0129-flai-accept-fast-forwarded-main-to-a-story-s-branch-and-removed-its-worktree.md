@@ -3,11 +3,14 @@ id: S-0129
 type: story
 nature: remediation
 title: flai accept fast-forwarded main to a story's branch and removed its worktree without finishing, then its rebase job ran in the removed worktree's folder, hit the main checkout's uncommitted wip, and sent the story back
-status: backlog
+status: ready
 owner: bytepunx
 created: 2026-12-16T05:57:48Z
-updated: 2026-12-22T12:07:20Z
-transitions: []
+updated: 2026-12-22T12:47:26Z
+transitions:
+  - to: ready
+    at: 2026-12-22T12:47:26Z
+    by: orchestrator
 tags: [workflow, upstream, acceptance]
 topics: [workflow, issues, review]
 touches: [design/issues/I-0109-flai-accept-fast-forwarded-main-to-a-story-s-branch-and-removed-its-worktree.md, design/issues/summary.md]
@@ -32,15 +35,15 @@ usage:
           cache_write: 5708
           cost: 0.1174
     - kind: orchestrator
-      seconds: 145
+      seconds: 154
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 44
-          output: 344
-          cache_read: 2236854
-          cache_write: 214445
-          cost: 2.6325
+          input: 47
+          output: 373
+          cache_read: 2379502
+          cache_write: 229663
+          cost: 2.8064
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m

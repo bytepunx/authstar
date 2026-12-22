@@ -3,11 +3,20 @@ id: S-0123
 type: story
 nature: improvement
 title: The move to review rebases a story's branch over a wip-only main commit, so a namespace the agent deployed and checked at the old head is redeployed in place and its second golden-path run fails on I-0092
-status: backlog
+status: in-progress
 owner: bytepunx
 created: 2026-12-16T00:37:30Z
-updated: 2026-12-22T12:07:11Z
-transitions: []
+updated: 2026-12-22T12:49:28Z
+transitions:
+  - to: ready
+    at: 2026-12-22T12:47:24Z
+    by: orchestrator
+  - to: in-progress
+    at: 2026-12-22T12:47:31Z
+    by: agent-S-0123
+blocked:
+  - from: 2026-12-22T12:49:28Z
+    reason: awaiting the operator on TH-0297
 tags: [kluster, workflow, upstream]
 topics: [kluster, review, workflow]
 touches: [design/issues/I-0104-the-move-to-review-rebases-a-story-s-branch-over-a-wip-only-main-commit-so-a.md, design/issues/summary.md]
@@ -17,9 +26,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 118
+  priced_by: harness
+  turns:
+    - day: 2026-12-22
+      ceremony: 1
+      work: 16
+  models:
+    - model: claude-opus-5-5
+      input: 40
+      output: 8970
+      cache_read: 1868564
+      cache_write: 126622
+      cost: 1.5662
   strategic:
     - kind: planner
       seconds: 918
@@ -32,15 +52,15 @@ usage:
           cache_write: 76943
           cost: 2.9641
     - kind: orchestrator
-      seconds: 128
+      seconds: 151
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 40
-          output: 292
-          cache_read: 1434598
-          cache_write: 228442
-          cost: 1.7795
+          input: 52
+          output: 382
+          cache_read: 1757977
+          cache_write: 293068
+          cost: 2.2068
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m

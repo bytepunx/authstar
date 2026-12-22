@@ -3,11 +3,11 @@ id: S-0136
 type: story
 nature: feature
 title: A Ruby gem verifies the internal JWT, with Rack middleware and a Rails integration, and publishes to RubyGems
-status: in-progress
+status: review
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:05:09Z
-updated: 2026-12-22T11:33:51Z
+updated: 2026-12-22T12:10:55Z
 transitions:
   - to: ready
     at: 2026-12-22T08:48:33Z
@@ -29,6 +29,9 @@ transitions:
     by: agent-S-0136
   - to: in-progress
     at: 2026-12-22T11:33:51Z
+    by: bytepunx
+  - to: review
+    at: 2026-12-22T12:10:55Z
     by: bytepunx
 tags: [clients, ruby]
 topics: [jwt, documentation, release, ruby]
@@ -84,15 +87,15 @@ usage:
       cost: 0.2002
   strategic:
     - kind: orchestrator
-      seconds: 84
+      seconds: 104
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 32
-          output: 265
-          cache_read: 989559
-          cache_write: 302444
-          cost: 1.4117
+          input: 40
+          output: 324
+          cache_read: 1195257
+          cache_write: 382219
+          cost: 1.7258
 cost_of_delay:
   value: 52.29
   by: planner-E-0008

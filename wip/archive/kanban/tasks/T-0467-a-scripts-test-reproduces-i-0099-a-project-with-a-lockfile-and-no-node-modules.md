@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 9
-      output: 2178
-      cache_read: 639036
-      cache_write: 26796
-      cost: 0.3858
+      input: 8
+      output: 1473
+      cache_read: 643799
+      cache_write: 22035
+      cost: 0.3345
 ---
 # T-0467 A scripts test reproduces I-0099: a project with a lockfile and no node_modules is installed once, and again only when its lockfile changes
 

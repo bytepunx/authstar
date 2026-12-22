@@ -5,11 +5,12 @@ status: active
 wip_limits:
   ready: 10
   in-progress: 2
-  review: 2
+  review: 5
   validate: 1
 order:
   - S-0110
-  - S-0114
+  - S-0128
+  - S-0129
 ---
 
 # Board

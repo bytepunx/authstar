@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 9
-      output: 2178
-      cache_read: 639036
-      cache_write: 26796
-      cost: 0.3858
+      input: 8
+      output: 1473
+      cache_read: 643799
+      cache_write: 22035
+      cost: 0.3345
 ---
 # T-0469 The contributors guide, scripts README, and npm tech note say a test tier installs a project's dependencies itself
 

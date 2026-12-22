@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 5
-      output: 1106
-      cache_read: 324360
-      cache_write: 13601
-      cost: 0.1958
+      input: 4
+      output: 748
+      cache_read: 326778
+      cache_write: 11184
+      cost: 0.1698
 ---
 # T-0470 I-0099 is closed, naming the tier install that fixed it and the test that reproduces it
 

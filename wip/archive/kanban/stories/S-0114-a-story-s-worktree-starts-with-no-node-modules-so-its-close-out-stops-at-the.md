@@ -3,10 +3,10 @@ id: S-0114
 type: story
 nature: improvement
 title: A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
-status: ready
+status: done
 owner: bytepunx
 created: 2026-12-09T19:27:57Z
-updated: 2026-12-22T11:16:10Z
+updated: 2026-12-22T12:57:31Z
 transitions:
   - to: ready
     at: 2026-12-18T21:05:20Z
@@ -23,13 +23,25 @@ transitions:
   - to: ready
     at: 2026-12-22T03:22:44Z
     by: assistant-c-20261222T032132Z-b68155
+  - to: in-progress
+    at: 2026-12-22T12:19:44Z
+    by: agent-S-0114
+  - to: review
+    at: 2026-12-22T12:40:43Z
+    by: agent-S-0114
+  - to: validate
+    at: 2026-12-22T12:52:43Z
+    by: flai
+  - to: done
+    at: 2026-12-22T12:57:31Z
+    by: bytepunx
 blocked:
   - from: 2026-12-19T07:31:15Z
     until: 2026-12-22T03:22:44Z
     reason: awaiting the operator on TH-0284
 tags: []
 topics: [testing, tooling]
-touches: [scripts/lib-projects.sh, scripts/install.sh, scripts/test.sh, scripts/integration.sh, scripts/ensure-node-modules.test.sh, system-flow.yaml, scripts/README.md, docs/contributors/index.md, design/tech/npm.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md, design/issues/I-0117-lookout-s-rabbitmq-integration-spec-fails-in-its-setup-under-host-load-then.md, design/issues/I-0119-a-replace-all-template-upgrade-checked-out-in-the-main-checkout-as-template.md]
+touches: [scripts/lib-projects.sh, scripts/install.sh, scripts/test.sh, scripts/integration.sh, scripts/ensure-node-modules.test.sh, system-flow.yaml, scripts/README.md, docs/contributors/index.md, design/tech/npm.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/summary.md, design/issues/I-0117-lookout-s-rabbitmq-integration-spec-fails-in-its-setup-under-host-load-then.md, design/issues/I-0119-a-replace-all-template-upgrade-checked-out-in-the-main-checkout-as-template.md, design/issues/I-0116-portcullis-s-authstar-config-test-a-change-made-while-the-watch-was-closed-logs.md]
 agent:
   harness: claude-code
   model: claude-opus-5-5
@@ -37,7 +49,7 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1726
+  seconds: 3013
   priced_by: harness
   turns:
     - day: 2026-12-18
@@ -46,13 +58,15 @@ usage:
     - day: 2026-12-19
       ceremony: 1
       work: 9
+    - day: 2026-12-22
+      work: 37
   models:
     - model: claude-opus-5-5
-      input: 118
-      output: 28274
-      cache_read: 8294977
-      cache_write: 347829
-      cost: 5.0076
+      input: 198
+      output: 38807
+      cache_read: 16956913
+      cache_write: 580371
+      cost: 8.8113
   strategic:
     - kind: planner
       seconds: 12
@@ -65,15 +79,15 @@ usage:
           cache_write: 10222
           cost: 0.2311
     - kind: orchestrator
-      seconds: 106
+      seconds: 122
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 42
-          output: 357
-          cache_read: 1391877
-          cache_write: 305732
-          cost: 1.8427
+          input: 50
+          output: 421
+          cache_read: 1600671
+          cache_write: 387326
+          cost: 2.1623
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 12m
@@ -138,3 +152,4 @@ Figures:
 - Forecast 50m, delivery 2026-12-11T02:42:00Z. `flai forecast` gave 25m (115 s per size unit over 15 done improvement stories, size 13). Doubled because changing `scripts/test.sh` and `scripts/lib-projects.sh` selects every test tier: the close-out installs all nine npm projects and runs every suite, both cargo crates, and the five testcontainers integration tiers. S-0027, which changed `scripts/test.sh` too, took 38m of agent work. Delivery is flai's 02:17Z moved by the 25m added.
 - 2026-12-19T07:29:53Z: moved to in-progress: rebase and resolve job S-0114-20261219T072952Z: the rebase of story/S-0114 onto template-upgrade stopped on conflicts in scripts/integration.sh, scripts/test.sh, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0114
 - 2026-12-22T03:22:44Z: moved to ready: Parked to bring in-progress within its limit of 2 and end its overlap with S-0137 so the template upgrade's strict check passes; resumes once S-0137 leaves in-progress.
+- 2026-12-22T12:52:43Z: moved to validate: approved by bytepunx at 2026-12-22T12:52:35Z; flai serve pulled it into the validating lane validate, first in approval order among the eligible, the lane then holding 1 of its limit of 1 (ADR-0394)

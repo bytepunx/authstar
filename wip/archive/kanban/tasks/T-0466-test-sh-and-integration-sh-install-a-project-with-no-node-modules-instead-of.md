@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 4
-      output: 903
-      cache_read: 264846
-      cache_write: 11106
-      cost: 0.1599
+      input: 3
+      output: 611
+      cache_read: 266820
+      cache_write: 9132
+      cost: 0.1386
 ---
 # T-0466 test.sh and integration.sh install a project with no node_modules instead of exiting 2
 

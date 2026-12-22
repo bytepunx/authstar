@@ -3,11 +3,20 @@ id: S-0126
 type: story
 nature: remediation
 title: flai's send-back from review appends its transition line straight after a table in the story's Notes, so the markdown tier fails MD058 on main
-status: backlog
+status: in-progress
 owner: bytepunx
 created: 2026-12-16T05:01:02Z
-updated: 2026-12-22T12:07:14Z
-transitions: []
+updated: 2026-12-22T12:48:49Z
+transitions:
+  - to: ready
+    at: 2026-12-22T12:47:25Z
+    by: orchestrator
+  - to: in-progress
+    at: 2026-12-22T12:47:31Z
+    by: agent-S-0126
+blocked:
+  - from: 2026-12-22T12:48:49Z
+    reason: awaiting the operator on TH-0296
 tags: [workflow, upstream, markdown]
 topics: [review, workflow]
 touches: [design/issues/I-0107-flai-s-send-back-from-review-appends-its-transition-line-straight-after-a-table.md, design/issues/summary.md]
@@ -17,9 +26,19 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 81
+  priced_by: harness
+  turns:
+    - day: 2026-12-22
+      work: 13
+  models:
+    - model: claude-opus-5-5
+      input: 32
+      output: 5842
+      cache_read: 1262085
+      cache_write: 110593
+      cost: 1.2541
   strategic:
     - kind: planner
       seconds: 2153
@@ -32,15 +51,15 @@ usage:
           cache_write: 119198
           cost: 3.0431
     - kind: orchestrator
-      seconds: 72
+      seconds: 96
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 20
-          output: 210
-          cache_read: 604594
-          cache_write: 134394
-          cost: 0.7919
+          input: 32
+          output: 303
+          cache_read: 927909
+          cache_write: 202751
+          cost: 1.2232
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m

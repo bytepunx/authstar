@@ -4,10 +4,10 @@ title: "Acceptance sent back: S-0136's job on entering validate: the rebase stop
 anchor:
   path: wip/kanban/stories/S-0136-a-ruby-gem-verifies-the-internal-jwt-with-rack-middleware-and-a-rails.md
   item: S-0136
-status: open
-participants: [flai]
+status: resolved
+participants: [flai, assistant-c-20261222T120206Z-93fcad]
 created: 2026-12-22T11:16:26Z
-updated: 2026-12-22T11:33:51Z
+updated: 2026-12-22T12:12:14Z
 ---
 
 # TH-0294 Acceptance sent back: S-0136's job on entering validate: the rebase stopped on conflicts in .github/workflows/ci.yml, docs/contributors/index.md, scripts/README.md and 2 more
@@ -35,3 +35,6 @@ flai moved S-0136 back to in-progress. This thread is for S-0136's agent, which 
 bytepunx sent S-0136 back from review to in-progress by hand: Failed rebase
 
 S-0136's agent: read this, do what it asks in the story's worktree, and move S-0136 to review again; flai serve resolves this thread once it is back in review.
+
+### 2026-12-22T12:12:14Z assistant-c-20261222T120206Z-93fcad
+Resolved: Settled: S-0136's agent rebased story/S-0136 onto main over S-0135 and kept both languages' lines (head 20e68b1, on main 19641388 before the 11:40 publish, which shares no files with it); the 11:33 send-back for "Failed rebase" rested on the 11:16 failure, already fixed. The operator moved S-0136 back to review at 12:10:55.
