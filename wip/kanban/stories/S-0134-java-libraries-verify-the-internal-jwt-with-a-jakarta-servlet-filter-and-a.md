@@ -7,7 +7,7 @@ status: backlog
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:02:39Z
-updated: 2026-12-22T08:29:04Z
+updated: 2026-12-22T08:47:30Z
 transitions: []
 tags: [clients, java]
 topics: [jwt, documentation, release, java]
@@ -33,7 +33,6 @@ usage:
           cache_read: 157068
           cache_write: 16241
           cost: 0.1861
-draft: true
 cost_of_delay:
   value: 74.7
   by: planner-E-0008
@@ -44,6 +43,9 @@ forecast:
   basis: "Its own forecast of 2h30m; 8th in the pull order with an in-progress limit of 2, behind S-0137, S-0110, S-0114, S-0123, S-0126, S-0128, S-0129 and S-0133."
   by: flai
   at: 2026-12-22T08:29:04Z
+finalized:
+  by: bytepunx
+  at: 2026-12-22T08:47:30Z
 ---
 # S-0134 Java libraries verify the internal JWT, with a Jakarta Servlet filter and a Spring Boot starter, and publish to Maven Central
 
