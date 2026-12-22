@@ -135,6 +135,33 @@ The package reaches PyPI with its first release from this repository; until then
 pip install "authstar-client[fastapi] @ git+https://github.com/bytepunx/authstar@<commit>#subdirectory=clients/python"
 ```
 
+## Java upstreams
+
+A Java upstream verifies the internal JWT with the Maven artifacts under group `io.github.bytepunx`, built at [`clients/java/`](../../clients/java/). They need Java 17 or later, and are released together at one version. Depend on the one for your stack:
+
+| Stack | Artifact | Wire it |
+|-------|----------|---------|
+| Spring Boot 4 with Spring Security | `authstar-client-spring-boot-starter` | set `authstar.tenant` and `authstar.jwks-url` in `application.properties`; the starter configures the filter chain |
+| Any Jakarta Servlet 6 container: Tomcat 10.1 or later, Jetty 12, Undertow, Jakarta EE 10, Spring MVC without Spring Security | `authstar-client-servlet` | `servletContext.addFilter("authstar", new AuthstarFilter(verifier))` from a `ServletContextListener` |
+| Anything else | `authstar-client` | `verifier.verify(token)` |
+
+```xml
+<dependency>
+  <groupId>io.github.bytepunx</groupId>
+  <artifactId>authstar-client-spring-boot-starter</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+```properties
+authstar.tenant=acme
+authstar.jwks-url=https://acme.example.com/.well-known/jwks.json
+```
+
+A service shared by every tenant gives a `PerTenantJwksKeySource.DomainResolver` bean instead of `authstar.jwks-url`, which resolves each tenant's domain. Each integration verifies the `Authorization: Bearer` token on every request, a WebSocket handshake included, and lets a degraded token reach your code with its claims. Under the starter, a controller reads them with `@AuthenticationPrincipal InternalClaims claims`; roles are authorities `ROLE_<role>` and permissions `PERMISSION_<permission>`, and a degraded token has neither. Under the servlet filter, `AuthstarFilter.claims(request)` reads them. The key sources, the claims, every property, and an example for each are in [`clients/README.md` § Java](../../clients/README.md#java).
+
+The artifacts reach Maven Central with their first release from this repository; until then they are not installable from it. Build them into your local repository meanwhile, with `mvn install` in `clients/java/` at a pinned commit.
+
 ## WebSockets
 
 Portcullis passes WebSocket connections through ([Story 011a](../../design/stories/proxy/011a-websocket-upgrade-and-passthrough.md)). It checks the handshake once, like any other request, and then copies bytes between the client and your upstream. It never reads a WebSocket frame.

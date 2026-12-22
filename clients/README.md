@@ -91,6 +91,7 @@ rust/        authstar-client            -- one crate: verification, JWKS fetch, 
 go/          github.com/bytepunx/authstar/clients/go -- one module: verification, key sources, net/http, Gin, and Echo subpackages
 elixir/      authstar_client            -- one Hex package: verification, supervised key sources, Plug and Phoenix as optional dependencies
 python/      authstar-client            -- one PyPI package: verification, key sources, Starlette and FastAPI, Django, and Flask as extras
+java/        io.github.bytepunx:authstar-client -- one Maven build: the core, a Jakarta Servlet filter, and a Spring Boot starter, released together
 conformance/ the contract and the vectors every client passes
 ```
 
@@ -123,6 +124,10 @@ ecosystem-appropriate, not identical across languages:
 - **Python**: one PyPI package, `authstar-client`, imported as `authstar_client`, with each
   framework integration an optional extra and a module of its own, so a non-web consumer
   installs no framework. See [Python](#python).
+- **Java**: one Maven build at `java/` of three artifacts, `authstar-client`,
+  `authstar-client-servlet`, and `authstar-client-spring-boot-starter`, under one parent POM
+  and one version. Each framework artifact depends on the core at the build's own version, so
+  a framework artifact always matches its core. See [Java](#java).
 - **C#** (when added): NuGet publishing constraints make true local-only
   linking impractical for a *published* artifact — the idiomatic equivalent there is one
   published package per language with framework integrations as optional extras, rather
@@ -919,6 +924,180 @@ tier fails when one drifts. `python/tests/test_conformance.py` passes every vect
 [`conformance/`](conformance/), from synchronous and asynchronous code. Run the tests with
 `scripts/test.sh clients/python`, which runs pytest, `mypy --strict`, and ruff in a pinned uv
 and Python image, so it needs Docker and no Python on the host.
+
+## Java
+
+The Maven build at [`java/`](java/) verifies the internal JWT in a Java upstream. It needs
+Java 17 or later. It is three artifacts under group `io.github.bytepunx`, released together at
+one version:
+
+- **`authstar-client`**, the core, package `io.github.bytepunx.authstar.client`: the verifier,
+  the claims, and the key sources, with Nimbus JOSE + JWT for the ES256 check and its JSON and
+  no framework.
+- **`authstar-client-servlet`**, package `...client.servlet`: a Jakarta Servlet 6 filter, for
+  Tomcat 10.1 and later, Jetty 12, Undertow, Jakarta EE 10, and Spring MVC.
+- **`authstar-client-spring-boot-starter`**, package `...client.spring`: Spring Boot 4
+  auto-configuration of a Spring Security filter chain.
+
+How an upstream adds it is in the
+[application developers guide](../docs/developers/index.md#java-upstreams):
+
+```xml
+<dependency>
+  <groupId>io.github.bytepunx</groupId>
+  <artifactId>authstar-client-spring-boot-starter</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+It treats the token as the contract says:
+
+- ES256 only, the key chosen by `kid`, `exp` enforced with 5 seconds of leeway, and the
+  protected header's `tenant` checked against the tenant the upstream serves (ADR 0089).
+  `InternalJwtVerifier.verify(token)` refuses with the checked `AuthstarJwtException`, whose
+  `reason()` is an `ErrorReason`: `reason().code()` is the contract's spelling, such as
+  `"signature-invalid"`, and `httpStatus()` is 401, or 503 for `KEY_RESOLUTION_FAILED`.
+- `InternalClaims` is immutable, with every claim above, `tenant()` included.
+  `enrichmentStatus()` is the enum `EnrichmentStatus.OK` or `DEGRADED`: a degraded token
+  verifies and returns its claims for the caller to handle, and `isDegraded()` says so.
+  `roles()` and `permissions()` are separate unmodifiable lists. `email()` returns `sub`.
+  Optional claims, such as `accountId()`, are `Optional`s.
+
+A verifier is built once and serves every request:
+
+```java
+InternalJwtVerifier verifier =
+    InternalJwtVerifier.builder(keys)
+        .expectedTenant("acme") // or .anyTenant(), with the per-tenant source
+        .build();
+```
+
+`.clock(Clock)` verifies at another time, as the conformance vectors need.
+
+Key sources, each implementing `KeySource` and safe to share between threads:
+
+- **`JwksKeySource`**: one fixed JWKS URL,
+  `https://<tenant-host>/.well-known/jwks.json`, for an upstream reached at a tenant's
+  host: `JwksKeySource.of(url)`. It refuses a URL that is not `https://` when it is made,
+  caches the keys for up to 10 minutes, and fetches once more on a `kid` it lacks, so a key
+  rotation needs no restart; a 30-second cooldown stops forged `kid`s from fetching on every
+  request. One fetch runs at a time. A failed fetch is `KEY_RESOLUTION_FAILED`, never
+  `UNKNOWN_KID`. It fetches with the JDK's `HttpClient`, verifying the peer against the JDK's
+  trusted certificates, with a 10-second timeout (`builder(url).timeout(...)`).
+- **`PerTenantJwksKeySource`**: for a service that serves every tenant at its own address,
+  such as tower, keep, or herald. It checks the header's `tenant` as one DNS label, asks the
+  caller's `DomainResolver` for the tenant's domain once, and fetches
+  `https://authstar.<domain>/.well-known/jwks.json` with a cache per tenant under the same
+  rules. Build the verifier with `.anyTenant()` with it: each token is then checked against
+  its own tenant's keys, and `claims.tenant()` names the tenant. The resolver answers null for
+  a tenant the service does not serve, and must, since each tenant it answers keeps a source.
+- **`StaticKeySource`**: keys the caller supplies, from a JWKS document with
+  `StaticKeySource.fromJwks(json)`, for tests, or to pin keys.
+
+**Servlet filter**: `AuthstarFilter` reads the `Authorization: Bearer` token and answers as
+the Go middleware does: 401, with `WWW-Authenticate: Bearer`, when the token is missing or
+does not verify, with `error="invalid_token"` on a refused token; 503 when the key source
+cannot be read. The body is JSON naming the reason code, never more. It verifies a WebSocket
+upgrade request as any other. A degraded token passes on, with its claims set as the request
+attribute `AuthstarFilter.CLAIMS_ATTRIBUTE`, which `AuthstarFilter.claims(request)` reads. The
+filter takes the verifier in its constructor, so it is registered in code, not with
+`@WebFilter`:
+
+```java
+@WebListener
+public class AuthstarSetup implements ServletContextListener {
+  @Override
+  public void contextInitialized(ServletContextEvent event) {
+    InternalJwtVerifier verifier =
+        InternalJwtVerifier.builder(
+                JwksKeySource.of("https://acme.example.com/.well-known/jwks.json"))
+            .expectedTenant("acme")
+            .build();
+    event.getServletContext()
+        .addFilter("authstar", new AuthstarFilter(verifier))
+        .addMappingForUrlPatterns(null, false, "/*");
+  }
+}
+
+@WebServlet("/me")
+public class MeServlet extends HttpServlet {
+  @Override
+  protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+    InternalClaims claims = AuthstarFilter.claims(req).orElseThrow();
+    if (claims.isDegraded()) {
+      resp.getWriter().print(claims.email() + ": roles unavailable");
+    } else {
+      resp.getWriter().print(claims.email() + " holds " + String.join(", ", claims.roles()));
+    }
+  }
+}
+```
+
+**Spring Boot starter**: on the classpath of a servlet web application with Spring Security,
+it configures from `authstar.*` properties a stateless `SecurityFilterChain` in which every
+request must be authenticated. Its `AuthstarAuthenticationFilter` puts an
+`AuthstarAuthenticationToken` in the security context, whose principal is the
+`InternalClaims` and whose authorities are each role as `ROLE_<role>` and each permission as
+`PERMISSION_<permission>`, so the two stay apart. A request with no token is answered 401 with
+`WWW-Authenticate: Bearer`, a refused token and an unreadable key source as the servlet filter
+answers them, and a WebSocket upgrade request is verified as any other. A degraded token is
+authenticated with no authorities, so a route that needs a role or a permission refuses it
+with 403:
+
+```properties
+authstar.tenant=acme
+authstar.jwks-url=https://acme.example.com/.well-known/jwks.json
+```
+
+```java
+@RestController
+class MeController {
+  @GetMapping("/me")
+  String me(@AuthenticationPrincipal InternalClaims claims) {
+    return claims.isDegraded() ? claims.email() + ": roles unavailable" : claims.email();
+  }
+
+  @GetMapping("/billing")
+  @PreAuthorize("hasAuthority('PERMISSION_billing:manage')")
+  String billing() {
+    return "ok";
+  }
+}
+```
+
+`@PreAuthorize` needs `@EnableMethodSecurity`; `hasRole('editor')` checks a role.
+
+| Property | Default | Meaning |
+|----------|---------|---------|
+| `authstar.tenant` | none | The tenant tokens must be for |
+| `authstar.any-tenant` | `false` | Accept a token of any tenant whose keys verify it |
+| `authstar.jwks-url` | none | The fixed JWKS URL, for `JwksKeySource` |
+| `authstar.jwks` | none | A JWKS document, for `StaticKeySource` |
+| `authstar.jwks-timeout` | `10s` | The timeout of one JWKS fetch |
+| `authstar.role-prefix` | `ROLE_` | The prefix of each role's authority |
+| `authstar.permission-prefix` | `PERMISSION_` | The prefix of each permission's authority |
+
+The keys come from exactly one of `authstar.jwks-url`, `authstar.jwks`, and a
+`PerTenantJwksKeySource.DomainResolver` bean, which selects the per-tenant source and accepts
+any tenant unless `authstar.tenant` is set. The application fails to start, naming what to
+set, when none of them or more than one is given, or when, without the per-tenant source,
+neither or both of `authstar.tenant` and `authstar.any-tenant` are set. Each bean backs off for the application's own: a `KeySource` or an
+`InternalJwtVerifier` replaces the starter's, and a `SecurityFilterChain` of its own replaces
+the starter's chain, to which it adds the filter itself:
+
+```java
+http.addFilterBefore(
+    new AuthstarAuthenticationFilter(verifier, "ROLE_", "PERMISSION_"),
+    AnonymousAuthenticationFilter.class);
+```
+
+The starter also registers an `AuthenticationManager` that refuses everything, so Spring
+Boot makes no in-memory user and logs no generated password; it backs off for the
+application's own manager, provider, or `UserDetailsService`.
+
+`java/core/src/test/java/io/github/bytepunx/authstar/client/ConformanceTest.java` passes every
+vector in [`conformance/`](conformance/). Run the tests with `scripts/test.sh clients/java`,
+which runs `mvn verify` in a pinned Maven image, so it needs Docker and no JDK on the host.
 
 ## Adding a language
 

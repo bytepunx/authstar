@@ -274,6 +274,62 @@ those `clients/python/uv.lock` pins.
 - **Release**: PyPI, published by `.github/workflows/publish-python.yml` on the package's
   release tag through PyPI Trusted Publishing, with no token (`docs/operators/index.md`).
 
+## authstar Java client libraries
+
+`clients/java` (S-0134): one Maven build of three artifacts under group
+`io.github.bytepunx`, that a Java upstream verifies the internal JWT with:
+`authstar-client`, the core; `authstar-client-servlet`, a Jakarta Servlet filter; and
+`authstar-client-spring-boot-starter`, Spring Boot auto-configuration. One parent POM,
+`authstar-client-parent`, gives them one version and pins every dependency and plugin
+version as a property, so a framework artifact always depends on the core of its own
+release. Versions are those `clients/java/pom.xml` and each module's `pom.xml` name.
+
+- **Java floor**: `maven.compiler.release` 17, the oldest LTS that Spring Boot 4 supports.
+  The test tier runs `mvn verify` in `maven:3.9.16-eclipse-temurin-17`, so it proves the
+  floor; CI's `java-client` job runs `maven:3.9.16-eclipse-temurin-17` and the latest LTS,
+  `maven:3.9.16-eclipse-temurin-25`. The compiler runs with `-Xlint:all,-processing -Werror`.
+- **JWT** (core): `com.nimbusds:nimbus-jose-jwt` 10.11.1, the core's one runtime dependency,
+  with no transitive ones (its JSON parser is shaded). The core uses it for three things:
+  parsing a JWKS's EC keys, parsing the token's JSON, and the ES256 check through
+  `ECDSAVerifier`, which refuses the malformed ECDSA signatures (CVE-2022-21449) some JDKs
+  accepted. The contract's checks are the core's own, in the contract's order, so each
+  refusal carries the contract's reason; Nimbus's own JWT processor is not used, since its
+  errors do not map one to one onto the reason codes. Alternatives considered: `jose4j` and
+  `com.auth0:java-jwt`, rejected because Nimbus is the most used maintained JOSE library on
+  the JVM and is the one Spring Security itself builds on; the JDK's `Signature` alone,
+  rejected because a JWKS's points and the JWS signature format would be hand-written.
+- **JWKS fetches** (core): the JDK's `java.net.http.HttpClient`, with the JDK's trusted
+  certificates, a 10-second timeout, and a 1 MiB body limit; no added dependency.
+- **Servlet** (`authstar-client-servlet`): `jakarta.servlet:jakarta.servlet-api` 6.0.0,
+  `provided`, the Jakarta EE 10 API that Tomcat 10.1, Jetty 12 (ee10), Undertow, and
+  Spring Boot 3 and 4 implement. Its tests drive the filter with hand-written proxies of
+  `HttpServletRequest` and `HttpServletResponse`: the filter reads headers and writes a
+  status, headers, and a body, which they cover with no embedded container. Alternative
+  considered: an embedded Jetty or Tomcat, rejected as a large test dependency for that
+  surface.
+- **Spring Boot starter** (`authstar-client-spring-boot-starter`): Spring Boot 4.2.1, the
+  latest on 2026-12-22, imported as `spring-boot-dependencies` in the starter's own
+  `dependencyManagement` only, so the core and the servlet module are untouched by it.
+  It depends on `spring-boot-autoconfigure` and `spring-boot-starter-security` 4.2.1,
+  which bring Spring Security 7.2.1 and Spring Framework 7.1.1, and compiles against
+  `jakarta.servlet-api` 6.1.0, `provided`, Spring Boot 4's servlet baseline. Its tests use
+  `spring-boot-starter-test` 4.2.1 and `spring-webmvc` 7.1.1, test scope, with
+  `WebApplicationContextRunner` and MockMvc through Spring Boot's real security
+  auto-configuration rather than `@SpringBootTest`. Alternative considered: a Spring Boot 3
+  starter, rejected because Spring Boot 3's open-source support ended in 2026 and new
+  applications start on 4.
+- **Tests**: JUnit Jupiter from `org.junit:junit-bom` 6.1.3, test scope, in every module.
+- **Build plugins**: `maven-clean-plugin` 3.5.0, `maven-resources-plugin` 3.5.0,
+  `maven-compiler-plugin` 3.16.0, `maven-surefire-plugin` 3.7.0, `maven-jar-plugin` 3.5.1,
+  `maven-install-plugin` 3.2.0, `maven-deploy-plugin` 3.2.0, and `maven-site-plugin` 3.22.0,
+  pinned in the parent's `pluginManagement` so a Maven upgrade changes no build.
+- **Release**: Maven Central, through the Central Portal. The parent's `release` profile
+  attaches sources and javadoc (`maven-source-plugin`, `maven-javadoc-plugin`), signs every
+  artifact (`maven-gpg-plugin`), and uploads with Sonatype's
+  `central-publishing-maven-plugin`; their versions are pinned in that profile in
+  `clients/java/pom.xml`. `.github/workflows/publish-java.yml` runs it on the build's release
+  tag with the operator's signing key and portal token (`docs/operators/index.md`).
+
 ## authstar TypeScript clients (npm workspace)
 
 `clients/typescript`: one npm workspace, `core` beside one package per framework. Each
