@@ -135,10 +135,10 @@ ecosystem-appropriate, not identical across languages:
   integration, which depends on the core at that same version. NuGet has no optional
   extras, and one package referencing ASP.NET Core would force its shared framework on
   every non-web consumer, so the integration is a package of its own. See [.NET](#net).
-
 - **Ruby**: one gem, `authstar-client`, required as `authstar/client`. Its Rack middleware
   needs no gem of its own, and its Rails integration loads only when Rails is loaded, so a
   non-web consumer pulls in neither. See [Ruby](#ruby).
+
 ## Rust
 
 `authstar-client`, at [`rust/`](rust/), verifies the internal JWT in a Rust upstream. It
