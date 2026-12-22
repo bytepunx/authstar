@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.github.bytepunx</groupId>
+    <artifactId>authstar-client-parent</artifactId>
+    <version>0.0.0</version>
+  </parent>
+
+  <artifactId>authstar-client-spring-boot-starter</artifactId>
+  <packaging>jar</packaging>
+
+  <name>authstar client Spring Boot starter</name>
+  <description>Configures from properties a Spring Security filter that verifies portcullis's internal JWT and puts an authentication holding its claims in the security context.</description>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- Imported here alone, so only the starter takes Spring Boot's versions. The parent's
+           own entries, such as nimbus-jose-jwt and junit, still win over it. -->
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>${spring-boot.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.github.bytepunx</groupId>
+      <artifactId>authstar-client</artifactId>
+    </dependency>
+    <!-- For its Bearer parsing and the contract's answers, shared with the servlet filter. -->
+    <dependency>
+      <groupId>io.github.bytepunx</groupId>
+      <artifactId>authstar-client-servlet</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-autoconfigure</artifactId>
+    </dependency>
+    <!-- Spring Security and Spring Boot's security auto-configuration, which the starter
+         orders itself before. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <!-- The container provides the Servlet API; Spring Boot 4 runs on 6.1. -->
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <version>${jakarta-servlet-api-spring-boot.version}</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-webmvc</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>
