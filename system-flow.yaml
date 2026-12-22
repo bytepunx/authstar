@@ -175,22 +175,27 @@ tests:
     command: [scripts/integration.sh, chronicle]
     paths: ["chronicle/src/**", "chronicle/spec/integration/**", "chronicle/spec/lib/**", chronicle/package.json, chronicle/package-lock.json, chronicle/vitest.config.ts, chronicle/tsconfig.json, scripts/integration.sh, scripts/lib-projects.sh]
     format: plain
+    suite: integration
   - name: herald-integration
     command: [scripts/integration.sh, herald]
     paths: ["herald/src/**", "herald/spec/integration/**", "herald/spec/lib/**", herald/package.json, herald/package-lock.json, herald/vitest.config.ts, herald/tsconfig.json, scripts/integration.sh, scripts/lib-projects.sh]
     format: plain
+    suite: integration
   - name: keep-integration
     command: [scripts/integration.sh, keep]
     paths: ["keep/src/**", "keep/spec/integration/**", "keep/spec/lib/**", keep/package.json, keep/package-lock.json, keep/vitest.config.ts, keep/tsconfig.json, scripts/integration.sh, scripts/lib-projects.sh]
     format: plain
+    suite: integration
   - name: lookout-integration
     command: [scripts/integration.sh, lookout]
     paths: ["lookout/src/**", "lookout/spec/integration/**", "lookout/spec/lib/**", lookout/package.json, lookout/package-lock.json, lookout/vitest.config.ts, lookout/tsconfig.json, scripts/integration.sh, scripts/lib-projects.sh]
     format: plain
+    suite: integration
   - name: tower-integration
     command: [scripts/integration.sh, tower]
     paths: ["tower/src/**", "tower/spec/integration/**", "tower/spec/lib/**", tower/package.json, tower/package-lock.json, tower/vitest.config.ts, tower/tsconfig.json, scripts/integration.sh, scripts/lib-projects.sh]
     format: plain
+    suite: integration
 claims:
   shared:
     - design/issues
