@@ -3,11 +3,11 @@ id: I-0099
 title: A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
 class: efficiency
 status: closed
-count: 13
+count: 14
 cost: 7m
 first_reported: 2026-12-09T16:16:52Z
-last_reported: 2026-12-22T10:16:17Z
-updated: 2026-12-22T10:16:17Z
+last_reported: 2026-12-22T12:16:55Z
+updated: 2026-12-22T12:16:55Z
 ---
 
 # I-0099 A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
@@ -68,6 +68,10 @@ S-0134's close-out stopped at the hook tier ("chart/hook has no node_modules; ru
 ### 2026-12-22T10:16:17Z
 Story: S-0135.
 S-0135's close-out stopped at the hook tier with "chart/hook has no node_modules; run make install": the story changes scripts/test.sh (its dotnet-client branch), which selects every tier, npm ones included, in a worktree that never ran make install.
+
+### 2026-12-22T12:16:55Z
+Story: S-0145.
+S-0145 changed scripts/test.sh, which selects every tier. flai test stopped at the hook tier: "chart/hook has no node_modules; run make install". make install was run in the worktree before the tiers could run.
 
 ## Remediation
 
