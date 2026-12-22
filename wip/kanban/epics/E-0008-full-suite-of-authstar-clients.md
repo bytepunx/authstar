@@ -18,9 +18,8 @@ tags: []
 touches: [clients]
 usage:
   source: sum
-  seconds: 24391
-  estimated: true
-  priced_by: estimate
+  seconds: 27910
+  priced_by: harness
   turns:
     - day: 2026-12-16
       ceremony: 8
@@ -36,32 +35,43 @@ usage:
       ceremony: 1
       work: 11
     - day: 2026-12-22
-      ceremony: 15
-      work: 288
+      ceremony: 21
+      work: 385
   subagents:
     - type: fork
-      runs: 51
-      calls: 680
-      cost: 57.0956
-      last: 2026-12-22T10:09:02Z
+      runs: 57
+      calls: 752
+      cost: 62.1934
+      last: 2026-12-22T10:27:55Z
     - type: verifier
-      runs: 2
-      calls: 17
-      cost: 0.6297
-      last: 2026-12-22T09:34:54Z
+      runs: 3
+      calls: 23
+      cost: 0.8299
+      last: 2026-12-22T10:46:27Z
+    - type: web-fetch
+      runs: 1
+      calls: 1
+      cost: 0.0015
+      last: 2026-12-22T10:31:44Z
   models:
+    - model: claude-haiku-5-5
+      input: 4
+      output: 1356
+      cache_read: 4251
+      cache_write: 6451
+      cost: 0.0015
     - model: claude-opus-5-5
-      input: 3038
-      output: 954651
-      cache_read: 293408140
-      cache_write: 4866476
-      cost: 115.0073
+      input: 3430
+      output: 1256712
+      cache_read: 345421346
+      cache_write: 5226202
+      cost: 130.591
     - model: claude-sonnet-5-5
-      input: 40
-      output: 15302
-      cache_read: 878384
-      cache_write: 155489
-      cost: 0.6297
+      input: 54
+      output: 19636
+      cache_read: 1083099
+      cache_write: 210036
+      cost: 0.8299
   strategic:
     - kind: planner
       seconds: 587
@@ -74,15 +84,15 @@ usage:
           cache_write: 374131
           cost: 7.7436
     - kind: orchestrator
-      seconds: 590
+      seconds: 625
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 248
-          output: 1886
-          cache_read: 7924229
-          cache_write: 1945281
-          cost: 10.692
+          input: 264
+          output: 2009
+          cache_read: 8337891
+          cache_write: 2113217
+          cost: 11.331
 cost_of_delay:
   inputs:
     penalty_per_week: 500

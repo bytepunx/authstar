@@ -23,16 +23,16 @@ tags: [clients, ruby]
 touches: [clients/ruby/authstar-client.gemspec, clients/ruby/Gemfile, clients/ruby/Gemfile.lock, clients/ruby/Rakefile, clients/ruby/lib/authstar/client.rb, clients/ruby/lib/authstar/client/version.rb, clients/ruby/lib/authstar/client/claims.rb, clients/ruby/lib/authstar/client/errors.rb, clients/ruby/lib/authstar/client/verifier.rb, clients/ruby/lib/authstar/client/static_keys.rb, clients/ruby/test/test_helper.rb, clients/ruby/test/verifier_test.rb, clients/ruby/test/conformance_test.rb, clients/ruby/.gitignore, clients/ruby/.rubocop.yml, clients/ruby/README.md]
 usage:
   source: log
-  seconds: 709
+  seconds: 710
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 62
-      output: 291
-      cache_read: 6036523
-      cache_write: 62568
-      cost: 2.4964
+      input: 57
+      output: 22232
+      cache_read: 6295602
+      cache_write: 78523
+      cost: 2.2323
 ---
 # T-0564 The authstar-client gem verifies an internal JWT against static keys, returns frozen claims, and passes every conformance vector
 

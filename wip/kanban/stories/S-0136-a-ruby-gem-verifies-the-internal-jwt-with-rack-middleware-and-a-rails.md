@@ -3,11 +3,11 @@ id: S-0136
 type: story
 nature: feature
 title: A Ruby gem verifies the internal JWT, with Rack middleware and a Rails integration, and publishes to RubyGems
-status: in-progress
+status: review
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:05:09Z
-updated: 2026-12-22T10:00:56Z
+updated: 2026-12-22T10:47:20Z
 transitions:
   - to: ready
     at: 2026-12-22T08:48:33Z
@@ -15,9 +15,12 @@ transitions:
   - to: in-progress
     at: 2026-12-22T10:00:56Z
     by: agent-S-0136
+  - to: review
+    at: 2026-12-22T10:47:20Z
+    by: agent-S-0136
 tags: [clients, ruby]
 topics: [jwt, documentation, release, ruby]
-touches: [clients/ruby, clients/ruby/authstar-client.gemspec, clients/ruby/Gemfile, clients/ruby/Gemfile.lock, clients/ruby/Rakefile, clients/ruby/lib/authstar/client.rb, clients/ruby/lib/authstar/client/version.rb, clients/ruby/lib/authstar/client/claims.rb, clients/ruby/lib/authstar/client/errors.rb, clients/ruby/lib/authstar/client/verifier.rb, clients/ruby/lib/authstar/client/static_keys.rb, clients/ruby/lib/authstar/client/jwks_keys.rb, clients/ruby/lib/authstar/client/per_tenant_keys.rb, clients/ruby/lib/authstar/client/rack.rb, clients/ruby/lib/authstar/client/rails.rb, clients/ruby/test/test_helper.rb, clients/ruby/test/verifier_test.rb, clients/ruby/test/conformance_test.rb, clients/ruby/test/jwks_keys_test.rb, clients/ruby/test/per_tenant_keys_test.rb, clients/ruby/test/rack_test.rb, clients/ruby/test/rails_test.rb, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-ruby.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
+touches: [clients/ruby, clients/ruby/authstar-client.gemspec, clients/ruby/Gemfile, clients/ruby/Gemfile.lock, clients/ruby/Rakefile, clients/ruby/lib/authstar/client.rb, clients/ruby/lib/authstar/client/version.rb, clients/ruby/lib/authstar/client/claims.rb, clients/ruby/lib/authstar/client/errors.rb, clients/ruby/lib/authstar/client/verifier.rb, clients/ruby/lib/authstar/client/static_keys.rb, clients/ruby/lib/authstar/client/jwks_keys.rb, clients/ruby/lib/authstar/client/per_tenant_keys.rb, clients/ruby/lib/authstar/client/rack.rb, clients/ruby/lib/authstar/client/rails.rb, clients/ruby/test/test_helper.rb, clients/ruby/test/verifier_test.rb, clients/ruby/test/conformance_test.rb, clients/ruby/test/jwks_keys_test.rb, clients/ruby/test/per_tenant_keys_test.rb, clients/ruby/test/rack_test.rb, clients/ruby/test/rails_test.rb, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-ruby.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, design/issues/I-0126-two-steps-of-the-ruby-gem-s-release-path-could-not-be-checked-whether-release.md, design/issues/summary.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md]
 after: [S-0127]
 agent:
   harness: claude-code
@@ -26,36 +29,58 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 788
-  estimated: true
-  priced_by: estimate
+  seconds: 2799
+  priced_by: harness
   turns:
     - day: 2026-12-22
-      work: 17
+      ceremony: 4
+      work: 63
   subagents:
     - type: fork
+      runs: 7
+      calls: 98
+      cost: 8.4731
+      last: 2026-12-22T10:27:55Z
+    - type: verifier
       runs: 1
-      calls: 26
-      cost: 2.2014
-      last: 2026-12-22T10:02:39Z
+      calls: 6
+      cost: 0.2002
+      last: 2026-12-22T10:46:27Z
+    - type: web-fetch
+      runs: 1
+      calls: 1
+      cost: 0.0015
+      last: 2026-12-22T10:31:44Z
   models:
+    - model: claude-haiku-5-5
+      input: 4
+      output: 1356
+      cache_read: 4251
+      cache_write: 6451
+      cost: 0.0015
     - model: claude-opus-5-5
-      input: 92
-      output: 418
-      cache_read: 7416190
-      cache_write: 221248
-      cost: 3.1261
+      input: 364
+      output: 141820
+      cache_read: 40160843
+      cache_write: 500913
+      cost: 14.24
+    - model: claude-sonnet-5-5
+      input: 14
+      output: 4334
+      cache_read: 204715
+      cache_write: 54547
+      cost: 0.2002
   strategic:
     - kind: orchestrator
-      seconds: 47
+      seconds: 66
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 16
-          output: 141
-          cache_read: 577768
-          cache_write: 117788
-          cost: 0.7561
+          input: 24
+          output: 205
+          cache_read: 783770
+          cache_write: 208277
+          cost: 1.0819
 cost_of_delay:
   value: 52.29
   by: planner-E-0008
@@ -80,12 +105,12 @@ It keeps the contract in `clients/conformance/README.md` and passes every vector
 
 ## Acceptance criteria
 
-- [ ] The gem verifies an internal JWT as the contract says, returns frozen claims with `enrichment_status` as a value, `roles` and `permissions` apart, and an `email` helper, raises an error carrying the contract's reason code, and passes every vector in `clients/conformance` at the vector's time
-- [ ] It offers the contract's three key sources, a fixed JWKS URL, the per-tenant source with a resolver the caller gives, and static keys, each thread-safe for threaded servers such as Puma
-- [ ] Its Rack middleware puts the claims in the Rack env and answers as the contract says; its Rails integration configures that middleware from Rails configuration and gives controllers the claims and `require_authstar_role` and `require_authstar_permission` filters; each is tested for a valid, a degraded, an expired, a wrong-tenant, and a missing token, and a WebSocket upgrade request
-- [ ] `clients/ruby` is a sub-project in `system-flow.yaml` with a test tier that runs its tests and lint through `scripts/run-in-image.sh` in a pinned Ruby image, and CI runs them on the gem's declared minimum Ruby and the latest
-- [ ] It is a release-please component with a publish workflow that publishes to RubyGems through Trusted Publishing on its tag; registering the trusted publisher on RubyGems.org is listed in `docs/operators/index.md` as the operator's step
-- [ ] `clients/README.md` and `docs/developers/index.md` show a Rack and a Rails upstream verifying the token, `design/tech/tech-stack.md` records each dependency, and `design/system/overview.md`'s `clients` row names Ruby
+- [x] The gem verifies an internal JWT as the contract says, returns frozen claims with `enrichment_status` as a value, `roles` and `permissions` apart, and an `email` helper, raises an error carrying the contract's reason code, and passes every vector in `clients/conformance` at the vector's time
+- [x] It offers the contract's three key sources, a fixed JWKS URL, the per-tenant source with a resolver the caller gives, and static keys, each thread-safe for threaded servers such as Puma
+- [x] Its Rack middleware puts the claims in the Rack env and answers as the contract says; its Rails integration configures that middleware from Rails configuration and gives controllers the claims and `require_authstar_role` and `require_authstar_permission` filters; each is tested for a valid, a degraded, an expired, a wrong-tenant, and a missing token, and a WebSocket upgrade request
+- [x] `clients/ruby` is a sub-project in `system-flow.yaml` with a test tier that runs its tests and lint through `scripts/run-in-image.sh` in a pinned Ruby image, and CI runs them on the gem's declared minimum Ruby and the latest
+- [x] It is a release-please component with a publish workflow that publishes to RubyGems through Trusted Publishing on its tag; registering the trusted publisher on RubyGems.org is listed in `docs/operators/index.md` as the operator's step
+- [x] `clients/README.md` and `docs/developers/index.md` show a Rack and a Rails upstream verifying the token, `design/tech/tech-stack.md` records each dependency, and `design/system/overview.md`'s `clients` row names Ruby
 
 ## Tasks
 - T-0564 The authstar-client gem verifies an internal JWT against static keys, returns frozen claims, and passes every conformance vector

@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 55
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 10
-      output: 74
-      cache_read: 793496
-      cache_write: 7725
-      cost: 0.328
+      input: 7
+      output: 2701
+      cache_read: 820315
+      cache_write: 9372
+      cost: 0.2822
 ---
 # T-0559 clients/dotnet is a sub-project with a test tier in a pinned .NET SDK image, and CI builds it on each target framework
 

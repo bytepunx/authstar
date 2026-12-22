@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 470.9902
-accrued_seconds: 30421
-tasks_completed: 1515
-last_run: 2026-12-22T10:02:46Z
+accrued_cost: 472.3223
+accrued_seconds: 30501
+tasks_completed: 1519
+last_run: 2026-12-22T10:48:35Z
 ---
 
 # Orchestrator activity
@@ -10616,6 +10616,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 19
 - Cost: 0.3800 USD, estimated
+
+### 2026-12-22T10:37:30Z
+
+- Summary: S-0135 moved to review: left it there for the operator, since orchestration.permissions.accept_reviews is off in system-flow.yaml. Its last flai verify passed at the branch head f28b8a530a7e, and the board lists it as eligible for the validating lane. Nothing else to do for this reason.
+- Items: S-0135
+- Seconds: 16
+- Cost: 0.3132 USD, estimated
+
+### 2026-12-22T10:37:55Z
+
+- Summary: I left S-0135 in review for you to accept. I didn't accept or approve it myself because `accept_reviews` is off under `orchestration.permissions` in `system-flow.yaml`.
+- Items: none
+- Seconds: 25
+- Cost: 0.3143 USD, estimated
+
+### 2026-12-22T10:48:15Z
+
+- Summary: S-0136 moved to review; left it in review untouched because orchestration.permissions.accept_reviews is off in system-flow.yaml. Its last close-out passed at the branch head 247363c7 (job S-0136-20261222T103544Z), so it is ready for the operator to approve with flai queue add, which sends it to the validate lane.
+- Items: S-0136
+- Seconds: 19
+- Cost: 0.3258 USD, estimated
+
+### 2026-12-22T10:48:35Z
+
+- Summary: S-0136 is in review, and I neither accepted nor enqueued it: `accept_reviews` is off in `system-flow.yaml`, so that step is yours.
+- Items: none
+- Seconds: 20
+- Cost: 0.3788 USD, estimated
 
 ## Refusals
 

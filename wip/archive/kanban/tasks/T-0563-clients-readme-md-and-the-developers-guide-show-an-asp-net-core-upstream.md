@@ -24,16 +24,16 @@ touches: [clients/README.md, docs/developers/index.md, design/tech/tech-stack.md
 after: [T-0561]
 usage:
   source: log
-  seconds: 208
+  seconds: 214
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 31
-      output: 215
-      cache_read: 4233283
-      cache_write: 38306
-      cost: 1.7484
+      input: 36
+      output: 14401
+      cache_read: 4373361
+      cache_write: 49963
+      cost: 1.5047
 ---
 # T-0563 clients/README.md and the developers guide show an ASP.NET Core upstream verifying the token, and tech-stack.md records the packages' dependencies
 

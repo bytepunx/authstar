@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 147
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 16
-      output: 104
-      cache_read: 1898081
-      cache_write: 20191
-      cost: 0.7852
+      output: 6467
+      cache_read: 1963978
+      cache_write: 22437
+      cost: 0.6757
 ---
 # T-0561 Authstar.Client.AspNetCore's authorization helpers require an authstar role or permission on an endpoint or policy
 

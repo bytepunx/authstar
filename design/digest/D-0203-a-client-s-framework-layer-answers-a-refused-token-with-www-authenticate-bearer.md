@@ -9,7 +9,7 @@ date: 2026-12-22
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0135]
 ---
 
 # D-0203 A client's framework layer answers a refused token with WWW-Authenticate: Bearer error="invalid_token", as the Go middleware and the Elixir Plug do

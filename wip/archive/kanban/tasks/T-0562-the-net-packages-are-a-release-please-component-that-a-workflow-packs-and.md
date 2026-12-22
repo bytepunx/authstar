@@ -24,16 +24,16 @@ touches: [clients/dotnet/Directory.Build.props, clients/release-please-config.js
 after: [T-0561]
 usage:
   source: log
-  seconds: 208
+  seconds: 209
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 25
-      output: 142
-      cache_read: 3303088
-      cache_write: 30288
-      cost: 1.3644
+      input: 28
+      output: 11238
+      cache_read: 3412795
+      cache_write: 38989
+      cost: 1.1742
 ---
 # T-0562 The .NET packages are a release-please component that a workflow packs and pushes to NuGet on its tag
 

@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 644
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 72
-      output: 386
-      cache_read: 7552580
-      cache_write: 100145
-      cost: 3.1323
+      input: 64
+      output: 25800
+      cache_read: 7835074
+      cache_write: 89511
+      cost: 2.6957
 ---
 # T-0557 Authstar.Client verifies an internal JWT against static keys, returns typed claims, and passes every conformance vector
 

@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 211
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 26
-      output: 146
-      cache_read: 3004955
-      cache_write: 35227
-      cost: 1.2444
+      input: 25
+      output: 10250
+      cache_read: 3112621
+      cache_write: 35560
+      cost: 1.0709
 ---
 # T-0558 Authstar.Client fetches a JWKS over HTTPS with cache, refetch, and cooldown, and resolves each tenant's JWKS from its domain
 

@@ -3,16 +3,37 @@ id: T-0568
 type: task
 nature: feature
 title: The gem's Rails integration configures the Rack middleware from Rails config and gives controllers the claims and role and permission filters
-status: backlog
+status: done
 parent: S-0136
 owner: bytepunx
 created: 2026-12-16T06:05:46Z
-updated: 2026-12-22T10:14:09Z
-transitions: []
+updated: 2026-12-22T10:27:02Z
+transitions:
+  - to: ready
+    at: 2026-12-22T10:20:49Z
+    by: agent-S-0136
+  - to: in-progress
+    at: 2026-12-22T10:20:52Z
+    by: agent-S-0136
+  - to: done
+    at: 2026-12-22T10:27:02Z
+    by: agent-S-0136
 stream: S-0136
 tags: [clients, ruby, rails]
 touches: [clients/ruby/lib/authstar/client/rails.rb, clients/ruby/lib/authstar/client.rb, clients/ruby/test/rails_test.rb, clients/ruby/authstar-client.gemspec, clients/ruby/Gemfile, clients/ruby/Gemfile.lock]
 after: [T-0565, T-0567]
+usage:
+  source: log
+  seconds: 370
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 45
+      output: 17432
+      cache_read: 4936357
+      cache_write: 61570
+      cost: 1.7503
 ---
 # T-0568 The gem's Rails integration configures the Rack middleware from Rails config and gives controllers the claims and role and permission filters
 

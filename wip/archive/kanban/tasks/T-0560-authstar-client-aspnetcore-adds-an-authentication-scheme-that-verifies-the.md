@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 331
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 34
-      output: 185
-      cache_read: 4374739
-      cache_write: 49528
-      cost: 1.8109
+      input: 37
+      output: 14916
+      cache_read: 4529680
+      cache_write: 51749
+      cost: 1.5584
 ---
 # T-0560 Authstar.Client.AspNetCore adds an authentication scheme that verifies the Bearer token and builds a ClaimsPrincipal from the claims
 

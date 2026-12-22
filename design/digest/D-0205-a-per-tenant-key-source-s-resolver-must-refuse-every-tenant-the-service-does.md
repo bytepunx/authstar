@@ -9,7 +9,7 @@ date: 2026-12-22
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0135]
 ---
 
 # D-0205 A per-tenant key source's resolver must refuse every tenant the service does not serve: each tenant it answers gets a cache row and its own fetches for the source's life
