@@ -6,7 +6,7 @@ title: flai guard refuses a task sub-agent's sh run of a script under its own ta
 status: ready
 owner: bytepunx
 created: 2026-12-16T05:57:47Z
-updated: 2026-12-22T12:47:25Z
+updated: 2026-12-22T12:57:32Z
 transitions:
   - to: ready
     at: 2026-12-22T12:47:25Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-16T06:00:49Z
 forecast:
   duration: 50m
-  delivery: 2026-12-23T05:13:00Z
-  basis: "Its own forecast of 50m; 5th in the pull order with an in-progress limit of 2, behind S-0110, S-0114, S-0123 and S-0126."
+  delivery: 2026-12-23T06:04:00Z
+  basis: "Its own forecast of 50m; 2nd in the pull order with an in-progress limit of 2, behind S-0123, S-0126 and S-0110."
   by: flai
-  at: 2026-12-22T11:16:10Z
+  at: 2026-12-22T12:57:32Z
 finalized:
   by: bytepunx
   at: 2026-12-22T12:07:17Z
