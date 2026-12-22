@@ -9,7 +9,7 @@ date: 2026-12-18
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0134]
 ---
 
 # D-0198 Story tasks that each change a different clients/typescript package still do not run as parallel sub-agents in one worktree: the one typescript tier builds core's dist and tests every workspace, so their runs race; the story's agent works small ones itself

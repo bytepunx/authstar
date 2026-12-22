@@ -7,11 +7,11 @@ status: backlog
 parent: S-0136
 owner: bytepunx
 created: 2026-12-16T06:05:46Z
-updated: 2026-12-16T06:05:46Z
+updated: 2026-12-22T10:14:09Z
 transitions: []
 stream: S-0136
 tags: [clients, ruby, rails]
-touches: [clients/ruby/lib/authstar/client/rails.rb, clients/ruby/test/rails_test.rb, clients/ruby/authstar-client.gemspec, clients/ruby/Gemfile.lock]
+touches: [clients/ruby/lib/authstar/client/rails.rb, clients/ruby/lib/authstar/client.rb, clients/ruby/test/rails_test.rb, clients/ruby/authstar-client.gemspec, clients/ruby/Gemfile, clients/ruby/Gemfile.lock]
 after: [T-0565, T-0567]
 ---
 # T-0568 The gem's Rails integration configures the Rack middleware from Rails config and gives controllers the claims and role and permission filters

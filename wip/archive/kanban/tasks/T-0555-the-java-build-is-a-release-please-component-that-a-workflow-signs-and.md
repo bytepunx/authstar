@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 52
-      output: 26359
-      cache_read: 5407837
-      cache_write: 77659
-      cost: 2.121
+      input: 49
+      output: 22462
+      cache_read: 5370910
+      cache_write: 68272
+      cost: 1.9824
 ---
 # T-0555 The Java build is a release-please component that a workflow signs and publishes to Maven Central on its tag
 

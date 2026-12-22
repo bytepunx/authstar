@@ -3,16 +3,37 @@ id: T-0560
 type: task
 nature: feature
 title: Authstar.Client.AspNetCore adds an authentication scheme that verifies the Bearer token and builds a ClaimsPrincipal from the claims
-status: backlog
+status: done
 parent: S-0135
 owner: bytepunx
 created: 2026-12-16T06:04:27Z
-updated: 2026-12-16T06:04:27Z
-transitions: []
+updated: 2026-12-22T10:05:10Z
+transitions:
+  - to: ready
+    at: 2026-12-22T09:59:39Z
+    by: agent-S-0135
+  - to: in-progress
+    at: 2026-12-22T09:59:39Z
+    by: agent-S-0135
+  - to: done
+    at: 2026-12-22T10:05:10Z
+    by: agent-S-0135
 stream: S-0135
 tags: [clients, dotnet, aspnetcore]
-touches: [clients/dotnet/Authstar.Client.sln, clients/dotnet/src/Authstar.Client.AspNetCore/Authstar.Client.AspNetCore.csproj, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthenticationHandler.cs, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthenticationOptions.cs, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthenticationExtensions.cs, clients/dotnet/tests/Authstar.Client.AspNetCore.Tests/Authstar.Client.AspNetCore.Tests.csproj, clients/dotnet/tests/Authstar.Client.AspNetCore.Tests/AuthenticationHandlerTests.cs]
+touches: [clients/dotnet/Authstar.Client.sln, clients/dotnet/src/Authstar.Client.AspNetCore/Authstar.Client.AspNetCore.csproj, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthenticationHandler.cs, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthenticationOptions.cs, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthenticationExtensions.cs, clients/dotnet/tests/Authstar.Client.AspNetCore.Tests/Authstar.Client.AspNetCore.Tests.csproj, clients/dotnet/tests/Authstar.Client.AspNetCore.Tests/AuthenticationHandlerTests.cs, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarClaimTypes.cs]
 after: [T-0558]
+usage:
+  source: log
+  seconds: 331
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 34
+      output: 185
+      cache_read: 4374739
+      cache_write: 49528
+      cost: 1.8109
 ---
 # T-0560 Authstar.Client.AspNetCore adds an authentication scheme that verifies the Bearer token and builds a ClaimsPrincipal from the claims
 

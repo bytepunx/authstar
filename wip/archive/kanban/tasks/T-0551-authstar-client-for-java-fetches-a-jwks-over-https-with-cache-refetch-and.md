@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 30
-      output: 15040
-      cache_read: 3085672
-      cache_write: 44312
-      cost: 1.2102
+      input: 28
+      output: 12817
+      cache_read: 3064602
+      cache_write: 38955
+      cost: 1.1311
 ---
 # T-0551 authstar-client for Java fetches a JWKS over HTTPS with cache, refetch, and cooldown, and resolves each tenant's JWKS from its domain
 

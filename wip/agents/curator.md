@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 160.8917
-accrued_seconds: 19992
-tasks_completed: 117
-last_run: 2026-12-22T08:55:12Z
+accrued_cost: 162.1195
+accrued_seconds: 20096
+tasks_completed: 118
+last_run: 2026-12-22T09:52:50Z
 ---
 
 # Curator activity
@@ -946,3 +946,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0202, D-0203, D-0204, D-0205, D-0206
 - Seconds: 25
 - Cost: 0.0935 USD, estimated
+
+### 2026-12-22T09:52:50Z
+
+- Summary: Took in S-0133 (11 candidates). Wrote D-0207. Merged S-0133/T-0548 into D-0190 and D-0112. Absorbed none. `flai digest compact` compacted none (it updated the citers of 1 entry).
+- Trigger: accepted S-0133
+- Items: D-0112, D-0190, D-0198, D-0207
+- Seconds: 104
+- Cost: 1.2278 USD, estimated

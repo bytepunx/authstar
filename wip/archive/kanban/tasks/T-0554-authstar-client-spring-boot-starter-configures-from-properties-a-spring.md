@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 56
-      output: 28333
-      cache_read: 5812861
-      cache_write: 83476
-      cost: 2.2798
+      input: 52
+      output: 24145
+      cache_read: 5773169
+      cache_write: 73385
+      cost: 2.1309
 ---
 # T-0554 authstar-client-spring-boot-starter configures from properties a Spring Security filter that puts the claims in the security context
 

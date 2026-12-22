@@ -3,11 +3,11 @@ id: T-0557
 type: task
 nature: feature
 title: Authstar.Client verifies an internal JWT against static keys, returns typed claims, and passes every conformance vector
-status: in-progress
+status: done
 parent: S-0135
 owner: bytepunx
 created: 2026-12-16T06:04:06Z
-updated: 2026-12-22T09:43:53Z
+updated: 2026-12-22T09:54:37Z
 transitions:
   - to: ready
     at: 2026-12-22T09:43:53Z
@@ -15,10 +15,25 @@ transitions:
   - to: in-progress
     at: 2026-12-22T09:43:53Z
     by: agent-S-0135
+  - to: done
+    at: 2026-12-22T09:54:37Z
+    by: agent-S-0135
 stream: S-0135
 tags: [clients, dotnet]
 touches: [clients/dotnet/Authstar.Client.sln, clients/dotnet/Directory.Build.props, clients/dotnet/.gitignore, clients/dotnet/src/Authstar.Client/Authstar.Client.csproj, clients/dotnet/src/Authstar.Client/InternalClaims.cs, clients/dotnet/src/Authstar.Client/ErrorReason.cs, clients/dotnet/src/Authstar.Client/AuthstarJwtException.cs, clients/dotnet/src/Authstar.Client/InternalJwtVerifier.cs, clients/dotnet/src/Authstar.Client/IKeySource.cs, clients/dotnet/src/Authstar.Client/StaticKeySource.cs, clients/dotnet/tests/Authstar.Client.Tests/Authstar.Client.Tests.csproj, clients/dotnet/tests/Authstar.Client.Tests/InternalJwtVerifierTests.cs, clients/dotnet/tests/Authstar.Client.Tests/ConformanceTests.cs]
 after: [T-0559]
+usage:
+  source: log
+  seconds: 644
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 72
+      output: 386
+      cache_read: 7552580
+      cache_write: 100145
+      cost: 3.1323
 ---
 # T-0557 Authstar.Client verifies an internal JWT against static keys, returns typed claims, and passes every conformance vector
 

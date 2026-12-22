@@ -3,15 +3,36 @@ id: T-0564
 type: task
 nature: feature
 title: The authstar-client gem verifies an internal JWT against static keys, returns frozen claims, and passes every conformance vector
-status: backlog
+status: done
 parent: S-0136
 owner: bytepunx
 created: 2026-12-16T06:05:18Z
-updated: 2026-12-16T06:05:18Z
-transitions: []
+updated: 2026-12-22T10:14:01Z
+transitions:
+  - to: ready
+    at: 2026-12-22T10:02:08Z
+    by: agent-S-0136
+  - to: in-progress
+    at: 2026-12-22T10:02:11Z
+    by: agent-S-0136
+  - to: done
+    at: 2026-12-22T10:14:01Z
+    by: agent-S-0136
 stream: S-0136
 tags: [clients, ruby]
-touches: [clients/ruby/authstar-client.gemspec, clients/ruby/Gemfile, clients/ruby/Gemfile.lock, clients/ruby/Rakefile, clients/ruby/lib/authstar/client.rb, clients/ruby/lib/authstar/client/version.rb, clients/ruby/lib/authstar/client/claims.rb, clients/ruby/lib/authstar/client/errors.rb, clients/ruby/lib/authstar/client/verifier.rb, clients/ruby/lib/authstar/client/static_keys.rb, clients/ruby/test/test_helper.rb, clients/ruby/test/verifier_test.rb, clients/ruby/test/conformance_test.rb]
+touches: [clients/ruby/authstar-client.gemspec, clients/ruby/Gemfile, clients/ruby/Gemfile.lock, clients/ruby/Rakefile, clients/ruby/lib/authstar/client.rb, clients/ruby/lib/authstar/client/version.rb, clients/ruby/lib/authstar/client/claims.rb, clients/ruby/lib/authstar/client/errors.rb, clients/ruby/lib/authstar/client/verifier.rb, clients/ruby/lib/authstar/client/static_keys.rb, clients/ruby/test/test_helper.rb, clients/ruby/test/verifier_test.rb, clients/ruby/test/conformance_test.rb, clients/ruby/.gitignore, clients/ruby/.rubocop.yml, clients/ruby/README.md]
+usage:
+  source: log
+  seconds: 709
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 62
+      output: 291
+      cache_read: 6036523
+      cache_write: 62568
+      cost: 2.4964
 ---
 # T-0564 The authstar-client gem verifies an internal JWT against static keys, returns frozen claims, and passes every conformance vector
 

@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 36
-      output: 18368
-      cache_read: 3768357
-      cache_write: 54116
-      cost: 1.478
+      input: 34
+      output: 15653
+      cache_read: 3742625
+      cache_write: 47574
+      cost: 1.3814
 ---
 # T-0550 authstar-client for Java verifies an internal JWT against static keys, returns typed claims, and passes every conformance vector
 

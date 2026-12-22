@@ -3,16 +3,37 @@ id: T-0561
 type: task
 nature: feature
 title: Authstar.Client.AspNetCore's authorization helpers require an authstar role or permission on an endpoint or policy
-status: backlog
+status: done
 parent: S-0135
 owner: bytepunx
 created: 2026-12-16T06:04:38Z
-updated: 2026-12-16T06:04:38Z
-transitions: []
+updated: 2026-12-22T10:07:46Z
+transitions:
+  - to: ready
+    at: 2026-12-22T10:05:18Z
+    by: agent-S-0135
+  - to: in-progress
+    at: 2026-12-22T10:05:19Z
+    by: agent-S-0135
+  - to: done
+    at: 2026-12-22T10:07:46Z
+    by: agent-S-0135
 stream: S-0135
 tags: [clients, dotnet, aspnetcore]
 touches: [clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthorizationExtensions.cs, clients/dotnet/tests/Authstar.Client.AspNetCore.Tests/AuthorizationTests.cs]
 after: [T-0560]
+usage:
+  source: log
+  seconds: 147
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 16
+      output: 104
+      cache_read: 1898081
+      cache_write: 20191
+      cost: 0.7852
 ---
 # T-0561 Authstar.Client.AspNetCore's authorization helpers require an authstar role or permission on an endpoint or policy
 

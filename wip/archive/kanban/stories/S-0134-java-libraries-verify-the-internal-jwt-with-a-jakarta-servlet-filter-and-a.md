@@ -3,11 +3,11 @@ id: S-0134
 type: story
 nature: feature
 title: Java libraries verify the internal JWT, with a Jakarta Servlet filter and a Spring Boot starter, and publish to Maven Central
-status: review
+status: done
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:02:39Z
-updated: 2026-12-22T09:39:56Z
+updated: 2026-12-22T10:17:34Z
 transitions:
   - to: ready
     at: 2026-12-22T08:48:30Z
@@ -18,9 +18,24 @@ transitions:
   - to: review
     at: 2026-12-22T09:39:56Z
     by: agent-S-0134
+  - to: validate
+    at: 2026-12-22T09:51:00Z
+    by: flai
+  - to: in-progress
+    at: 2026-12-22T09:51:11Z
+    by: flai
+  - to: review
+    at: 2026-12-22T10:00:48Z
+    by: agent-S-0134
+  - to: validate
+    at: 2026-12-22T10:11:32Z
+    by: flai
+  - to: done
+    at: 2026-12-22T10:17:34Z
+    by: bytepunx
 tags: [clients, java]
 topics: [jwt, documentation, release, java]
-touches: [clients/java, clients/java/pom.xml, clients/java/core/pom.xml, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/InternalClaims.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/ErrorReason.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/AuthstarJwtException.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/InternalJwtVerifier.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/KeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/StaticKeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/JwksKeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/PerTenantJwksKeySource.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/InternalJwtVerifierTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/ConformanceTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/JwksKeySourceTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/PerTenantJwksKeySourceTest.java, clients/java/servlet/pom.xml, clients/java/servlet/src/main/java/io/github/bytepunx/authstar/client/servlet/AuthstarFilter.java, clients/java/servlet/src/test/java/io/github/bytepunx/authstar/client/servlet/AuthstarFilterTest.java, clients/java/spring-boot-starter/pom.xml, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarAutoConfiguration.java, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarProperties.java, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarAuthenticationToken.java, clients/java/spring-boot-starter/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports, clients/java/spring-boot-starter/src/test/java/io/github/bytepunx/authstar/client/spring/AuthstarAutoConfigurationTest.java, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-java.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, design/issues/I-0124-the-markdown-tier-lints-git-ignored-build-output-so-a-local-javadoc-build-under.md, design/issues/summary.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md]
+touches: [clients/java, clients/java/pom.xml, clients/java/core/pom.xml, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/InternalClaims.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/ErrorReason.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/AuthstarJwtException.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/InternalJwtVerifier.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/KeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/StaticKeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/JwksKeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/PerTenantJwksKeySource.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/InternalJwtVerifierTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/ConformanceTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/JwksKeySourceTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/PerTenantJwksKeySourceTest.java, clients/java/servlet/pom.xml, clients/java/servlet/src/main/java/io/github/bytepunx/authstar/client/servlet/AuthstarFilter.java, clients/java/servlet/src/test/java/io/github/bytepunx/authstar/client/servlet/AuthstarFilterTest.java, clients/java/spring-boot-starter/pom.xml, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarAutoConfiguration.java, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarProperties.java, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarAuthenticationToken.java, clients/java/spring-boot-starter/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports, clients/java/spring-boot-starter/src/test/java/io/github/bytepunx/authstar/client/spring/AuthstarAutoConfigurationTest.java, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-java.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, design/issues/I-0124-the-markdown-tier-lints-git-ignored-build-output-so-a-local-javadoc-build-under.md, design/issues/summary.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/I-0125-client-stories-that-each-add-a-language-to-ci-yml-scripts-test-sh-system-flow.md]
 after: [S-0127]
 agent:
   harness: claude-code
@@ -29,36 +44,36 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 2876
+  seconds: 3455
   priced_by: harness
   turns:
     - day: 2026-12-22
-      ceremony: 2
-      work: 67
+      ceremony: 4
+      work: 91
   subagents:
     - type: fork
       runs: 6
       calls: 87
-      cost: 8.4987
+      cost: 7.9434
       last: 2026-12-22T09:19:43Z
   models:
     - model: claude-opus-5-5
-      input: 346
-      output: 174330
-      cache_read: 35765798
-      cache_write: 513616
-      cost: 14.0276
+      input: 402
+      output: 185719
+      cache_read: 44406694
+      cache_write: 564470
+      cost: 16.3906
   strategic:
     - kind: orchestrator
-      seconds: 31
+      seconds: 47
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 11
-          output: 91
-          cache_read: 363532
-          cache_write: 92770
-          cost: 0.4963
+          input: 19
+          output: 151
+          cache_read: 584178
+          cache_write: 157756
+          cost: 0.8099
 cost_of_delay:
   value: 74.7
   by: planner-E-0008
@@ -133,3 +148,6 @@ Figures:
 
 - Forecast: `flai forecast` gave 1h21m, the median 114 s per unit of size over 12 done large feature stories, times size 42. Raised to 2h30m, the most of the language stories: the JDK and Maven exist only in Docker here, so every build pulls an image and resolves Maven's dependency tree cold; Spring Security's filter chain and auto-configuration take care to test; and Maven Central's release profile (sources, javadoc, signing) is the heaviest publishing setup of the six. The delivery is flai's play-out with the 69 minutes added.
 - Cost of delay: 74.70 USD a week, `flai cod`'s share of E-0008's 500 USD a week penalty by this story's forecast. Kept, for the reason S-0127 gives.
+- 2026-12-22T09:51:00Z: moved to validate: approved by bytepunx at 2026-12-22T09:45:24Z; flai serve pulled it into the validating lane validate, first in approval order among the eligible, the lane then holding 1 of its limit of 1 (ADR-0394)
+- 2026-12-22T09:51:11Z: moved to in-progress: state job S-0134-20261222T095110Z on entering validate: the rebase stopped on conflicts in .github/workflows/ci.yml, docs/contributors/index.md, scripts/README.md and 2 more: the rebase of story/S-0134 onto main stopped on conflicts in .github/workflows/ci.yml, docs/contributors/index.md, scripts/README.md, scripts/test.sh, system-flow.yaml, which flai aborted, so the branch is as it was; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0134.state.log
+- 2026-12-22T10:11:32Z: moved to validate: approved by bytepunx at 2026-12-22T10:11:31Z; flai serve pulled it into the validating lane validate, first in approval order among the eligible, the lane then holding 1 of its limit of 1 (ADR-0394)

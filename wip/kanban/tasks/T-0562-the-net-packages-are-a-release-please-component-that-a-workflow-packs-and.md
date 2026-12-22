@@ -3,16 +3,37 @@ id: T-0562
 type: task
 nature: feature
 title: The .NET packages are a release-please component that a workflow packs and pushes to NuGet on its tag
-status: backlog
+status: done
 parent: S-0135
 owner: bytepunx
 created: 2026-12-16T06:04:43Z
-updated: 2026-12-16T06:04:43Z
-transitions: []
+updated: 2026-12-22T10:11:44Z
+transitions:
+  - to: ready
+    at: 2026-12-22T10:08:15Z
+    by: agent-S-0135
+  - to: in-progress
+    at: 2026-12-22T10:08:15Z
+    by: agent-S-0135
+  - to: done
+    at: 2026-12-22T10:11:44Z
+    by: agent-S-0135
 stream: S-0135
 tags: [clients, dotnet, release, ci]
-touches: [clients/dotnet/Directory.Build.props, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-dotnet.yml", docs/operators/index.md]
+touches: [clients/dotnet/Directory.Build.props, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-dotnet.yml", docs/operators/index.md, clients/dotnet/README.md, clients/dotnet/src/Authstar.Client.AspNetCore/Authstar.Client.AspNetCore.csproj, clients/dotnet/src/Authstar.Client/Authstar.Client.csproj]
 after: [T-0561]
+usage:
+  source: log
+  seconds: 208
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 25
+      output: 142
+      cache_read: 3303088
+      cache_write: 30288
+      cost: 1.3644
 ---
 # T-0562 The .NET packages are a release-please component that a workflow packs and pushes to NuGet on its tag
 

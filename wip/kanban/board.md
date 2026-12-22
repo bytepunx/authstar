@@ -10,7 +10,6 @@ wip_limits:
 order:
   - S-0110
   - S-0114
-  - S-0136
 ---
 
 # Board

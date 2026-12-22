@@ -3,15 +3,21 @@ id: T-0566
 type: task
 nature: feature
 title: clients/ruby is a sub-project with a test tier in a pinned Ruby image, and CI runs it on its minimum and the latest Ruby
-status: backlog
+status: in-progress
 parent: S-0136
 owner: bytepunx
 created: 2026-12-16T06:05:35Z
-updated: 2026-12-16T06:05:35Z
-transitions: []
+updated: 2026-12-22T10:14:17Z
+transitions:
+  - to: ready
+    at: 2026-12-22T10:14:17Z
+    by: agent-S-0136
+  - to: in-progress
+    at: 2026-12-22T10:14:17Z
+    by: agent-S-0136
 stream: S-0136
 tags: [clients, ruby, ci, testing]
-touches: [system-flow.yaml, scripts/test.sh, ".github/workflows/ci.yml", docs/contributors/index.md]
+touches: [system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md]
 after: [T-0564]
 ---
 # T-0566 clients/ruby is a sub-project with a test tier in a pinned Ruby image, and CI runs it on its minimum and the latest Ruby

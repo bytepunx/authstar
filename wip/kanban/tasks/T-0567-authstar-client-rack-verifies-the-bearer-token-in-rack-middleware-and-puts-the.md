@@ -3,15 +3,21 @@ id: T-0567
 type: task
 nature: feature
 title: "Authstar::Client::Rack verifies the Bearer token in Rack middleware and puts the claims in the Rack env"
-status: backlog
+status: in-progress
 parent: S-0136
 owner: bytepunx
 created: 2026-12-16T06:05:39Z
-updated: 2026-12-16T06:05:39Z
-transitions: []
+updated: 2026-12-22T10:14:17Z
+transitions:
+  - to: ready
+    at: 2026-12-22T10:14:17Z
+    by: agent-S-0136
+  - to: in-progress
+    at: 2026-12-22T10:14:17Z
+    by: agent-S-0136
 stream: S-0136
 tags: [clients, ruby, rack]
-touches: [clients/ruby/lib/authstar/client/rack.rb, clients/ruby/test/rack_test.rb, clients/ruby/authstar-client.gemspec, clients/ruby/Gemfile.lock]
+touches: [clients/ruby/lib/authstar/client/rack.rb, clients/ruby/test/rack_test.rb, clients/ruby/authstar-client.gemspec, clients/ruby/Gemfile, clients/ruby/Gemfile.lock]
 after: [T-0564]
 ---
 # T-0567 Authstar::Client::Rack verifies the Bearer token in Rack middleware and puts the claims in the Rack env

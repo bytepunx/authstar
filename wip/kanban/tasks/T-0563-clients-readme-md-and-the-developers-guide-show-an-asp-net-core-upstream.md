@@ -3,16 +3,37 @@ id: T-0563
 type: task
 nature: feature
 title: clients/README.md and the developers guide show an ASP.NET Core upstream verifying the token, and tech-stack.md records the packages' dependencies
-status: backlog
+status: done
 parent: S-0135
 owner: bytepunx
 created: 2026-12-16T06:04:47Z
-updated: 2026-12-16T06:04:47Z
-transitions: []
+updated: 2026-12-22T10:11:49Z
+transitions:
+  - to: ready
+    at: 2026-12-22T10:08:15Z
+    by: agent-S-0135
+  - to: in-progress
+    at: 2026-12-22T10:08:15Z
+    by: agent-S-0135
+  - to: done
+    at: 2026-12-22T10:11:49Z
+    by: agent-S-0135
 stream: S-0135
 tags: [clients, dotnet, documentation]
 touches: [clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
 after: [T-0561]
+usage:
+  source: log
+  seconds: 208
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 31
+      output: 215
+      cache_read: 4233283
+      cache_write: 38306
+      cost: 1.7484
 ---
 # T-0563 clients/README.md and the developers guide show an ASP.NET Core upstream verifying the token, and tech-stack.md records the packages' dependencies
 

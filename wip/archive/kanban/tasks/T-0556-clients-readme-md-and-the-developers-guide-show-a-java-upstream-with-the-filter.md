@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 53
-      output: 26742
-      cache_read: 5486364
-      cache_write: 78787
-      cost: 2.1518
+      input: 49
+      output: 22789
+      cache_read: 5448900
+      cache_write: 69263
+      cost: 2.0112
 ---
 # T-0556 clients/README.md and the developers guide show a Java upstream with the filter and the starter, and tech-stack.md records the build's dependencies
 

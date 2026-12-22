@@ -3,16 +3,37 @@ id: T-0558
 type: task
 nature: feature
 title: Authstar.Client fetches a JWKS over HTTPS with cache, refetch, and cooldown, and resolves each tenant's JWKS from its domain
-status: backlog
+status: done
 parent: S-0135
 owner: bytepunx
 created: 2026-12-16T06:04:13Z
-updated: 2026-12-16T06:04:13Z
-transitions: []
+updated: 2026-12-22T09:59:13Z
+transitions:
+  - to: ready
+    at: 2026-12-22T09:55:42Z
+    by: agent-S-0135
+  - to: in-progress
+    at: 2026-12-22T09:55:42Z
+    by: agent-S-0135
+  - to: done
+    at: 2026-12-22T09:59:13Z
+    by: agent-S-0135
 stream: S-0135
 tags: [clients, dotnet]
 touches: [clients/dotnet/src/Authstar.Client/JwksKeySource.cs, clients/dotnet/src/Authstar.Client/PerTenantJwksKeySource.cs, clients/dotnet/tests/Authstar.Client.Tests/JwksKeySourceTests.cs, clients/dotnet/tests/Authstar.Client.Tests/PerTenantJwksKeySourceTests.cs]
 after: [T-0557]
+usage:
+  source: log
+  seconds: 211
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 26
+      output: 146
+      cache_read: 3004955
+      cache_write: 35227
+      cost: 1.2444
 ---
 # T-0558 Authstar.Client fetches a JWKS over HTTPS with cache, refetch, and cooldown, and resolves each tenant's JWKS from its domain
 

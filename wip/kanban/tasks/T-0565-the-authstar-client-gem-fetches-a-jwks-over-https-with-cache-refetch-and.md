@@ -3,12 +3,18 @@ id: T-0565
 type: task
 nature: feature
 title: The authstar-client gem fetches a JWKS over HTTPS with cache, refetch, and cooldown, and resolves each tenant's JWKS from its domain
-status: backlog
+status: in-progress
 parent: S-0136
 owner: bytepunx
 created: 2026-12-16T06:05:22Z
-updated: 2026-12-16T06:05:30Z
-transitions: []
+updated: 2026-12-22T10:14:17Z
+transitions:
+  - to: ready
+    at: 2026-12-22T10:14:17Z
+    by: agent-S-0136
+  - to: in-progress
+    at: 2026-12-22T10:14:17Z
+    by: agent-S-0136
 stream: S-0136
 tags: [clients, ruby]
 touches: [clients/ruby/lib/authstar/client/jwks_keys.rb, clients/ruby/lib/authstar/client/per_tenant_keys.rb, clients/ruby/test/jwks_keys_test.rb, clients/ruby/test/per_tenant_keys_test.rb]

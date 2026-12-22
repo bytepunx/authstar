@@ -3,15 +3,18 @@ id: S-0136
 type: story
 nature: feature
 title: A Ruby gem verifies the internal JWT, with Rack middleware and a Rails integration, and publishes to RubyGems
-status: ready
+status: in-progress
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:05:09Z
-updated: 2026-12-22T09:50:59Z
+updated: 2026-12-22T10:00:56Z
 transitions:
   - to: ready
     at: 2026-12-22T08:48:33Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-22T10:00:56Z
+    by: agent-S-0136
 tags: [clients, ruby]
 topics: [jwt, documentation, release, ruby]
 touches: [clients/ruby, clients/ruby/authstar-client.gemspec, clients/ruby/Gemfile, clients/ruby/Gemfile.lock, clients/ruby/Rakefile, clients/ruby/lib/authstar/client.rb, clients/ruby/lib/authstar/client/version.rb, clients/ruby/lib/authstar/client/claims.rb, clients/ruby/lib/authstar/client/errors.rb, clients/ruby/lib/authstar/client/verifier.rb, clients/ruby/lib/authstar/client/static_keys.rb, clients/ruby/lib/authstar/client/jwks_keys.rb, clients/ruby/lib/authstar/client/per_tenant_keys.rb, clients/ruby/lib/authstar/client/rack.rb, clients/ruby/lib/authstar/client/rails.rb, clients/ruby/test/test_helper.rb, clients/ruby/test/verifier_test.rb, clients/ruby/test/conformance_test.rb, clients/ruby/test/jwks_keys_test.rb, clients/ruby/test/per_tenant_keys_test.rb, clients/ruby/test/rack_test.rb, clients/ruby/test/rails_test.rb, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-ruby.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
@@ -22,20 +25,37 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 788
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-22
+      work: 17
+  subagents:
+    - type: fork
+      runs: 1
+      calls: 26
+      cost: 2.2014
+      last: 2026-12-22T10:02:39Z
+  models:
+    - model: claude-opus-5-5
+      input: 92
+      output: 418
+      cache_read: 7416190
+      cache_write: 221248
+      cost: 3.1261
   strategic:
     - kind: orchestrator
-      seconds: 33
+      seconds: 47
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 10
-          output: 83
-          cache_read: 454572
-          cache_write: 53402
-          cost: 0.5501
+          input: 16
+          output: 141
+          cache_read: 577768
+          cache_write: 117788
+          cost: 0.7561
 cost_of_delay:
   value: 52.29
   by: planner-E-0008

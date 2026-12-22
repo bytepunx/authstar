@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 31
-      output: 15852
-      cache_read: 3252137
-      cache_write: 46702
-      cost: 1.2755
+      input: 29
+      output: 13508
+      cache_read: 3229929
+      cache_write: 41057
+      cost: 1.1922
 ---
 # T-0552 clients/java is a sub-project with a test tier in a pinned Maven image, and CI builds it on its minimum Java and the latest LTS
 

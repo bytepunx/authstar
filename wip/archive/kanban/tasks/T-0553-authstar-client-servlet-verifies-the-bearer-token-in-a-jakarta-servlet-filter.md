@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 26
-      output: 13202
-      cache_read: 2708609
-      cache_write: 38897
-      cost: 1.0623
+      input: 24
+      output: 11251
+      cache_read: 2690113
+      cache_write: 34195
+      cost: 0.9929
 ---
 # T-0553 authstar-client-servlet verifies the Bearer token in a Jakarta Servlet filter and sets the claims as a request attribute
 
