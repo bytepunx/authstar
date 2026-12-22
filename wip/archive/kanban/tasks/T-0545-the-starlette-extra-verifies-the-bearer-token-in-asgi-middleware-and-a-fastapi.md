@@ -3,16 +3,37 @@ id: T-0545
 type: task
 nature: feature
 title: The starlette extra verifies the Bearer token in ASGI middleware and a FastAPI dependency
-status: backlog
+status: done
 parent: S-0133
 owner: bytepunx
 created: 2026-12-16T06:01:28Z
-updated: 2026-12-16T06:01:48Z
-transitions: []
+updated: 2026-12-22T09:07:57Z
+transitions:
+  - to: ready
+    at: 2026-12-22T09:04:14Z
+    by: agent-S-0133
+  - to: in-progress
+    at: 2026-12-22T09:04:14Z
+    by: agent-S-0133
+  - to: done
+    at: 2026-12-22T09:07:57Z
+    by: agent-S-0133
 stream: S-0133
 tags: [clients, python, fastapi]
-touches: [clients/python/src/authstar_client/starlette.py, clients/python/tests/test_starlette.py, clients/python/pyproject.toml]
+touches: [clients/python/src/authstar_client/starlette.py, clients/python/tests/test_starlette.py, clients/python/pyproject.toml, clients/python/uv.lock]
 after: [T-0542]
+usage:
+  source: log
+  seconds: 223
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 40
+      output: 14911
+      cache_read: 4866619
+      cache_write: 48707
+      cost: 1.6034
 ---
 # T-0545 The starlette extra verifies the Bearer token in ASGI middleware and a FastAPI dependency
 

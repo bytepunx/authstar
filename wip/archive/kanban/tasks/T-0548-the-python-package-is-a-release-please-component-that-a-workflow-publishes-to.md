@@ -3,16 +3,37 @@ id: T-0548
 type: task
 nature: feature
 title: The Python package is a release-please component that a workflow publishes to PyPI through Trusted Publishing on its tag
-status: backlog
+status: done
 parent: S-0133
 owner: bytepunx
 created: 2026-12-16T06:02:05Z
-updated: 2026-12-16T06:02:05Z
-transitions: []
+updated: 2026-12-22T09:19:45Z
+transitions:
+  - to: ready
+    at: 2026-12-22T09:14:37Z
+    by: agent-S-0133
+  - to: in-progress
+    at: 2026-12-22T09:14:37Z
+    by: agent-S-0133
+  - to: done
+    at: 2026-12-22T09:19:45Z
+    by: agent-S-0133
 stream: S-0133
 tags: [clients, python, release, ci]
-touches: [clients/python/pyproject.toml, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-python.yml", docs/operators/index.md]
+touches: [clients/python/pyproject.toml, clients/python/uv.lock, clients/python/README.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-python.yml", docs/operators/index.md]
 after: [T-0547]
+usage:
+  source: log
+  seconds: 308
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 38
+      output: 14143
+      cache_read: 4615751
+      cache_write: 46196
+      cost: 1.5207
 ---
 # T-0548 The Python package is a release-please component that a workflow publishes to PyPI through Trusted Publishing on its tag
 

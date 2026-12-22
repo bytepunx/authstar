@@ -3,11 +3,11 @@ id: T-0543
 type: task
 nature: feature
 title: clients/python is a sub-project with a test tier in a pinned Python image, and CI runs it on its minimum and the latest Python
-status: in-progress
+status: done
 parent: S-0133
 owner: bytepunx
 created: 2026-12-16T06:01:17Z
-updated: 2026-12-22T08:51:40Z
+updated: 2026-12-22T08:56:44Z
 transitions:
   - to: ready
     at: 2026-12-22T08:51:39Z
@@ -15,9 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-12-22T08:51:40Z
     by: agent-S-0133
+  - to: done
+    at: 2026-12-22T08:56:44Z
+    by: agent-S-0133
 stream: S-0133
 tags: [clients, python, ci, testing]
-touches: [system-flow.yaml, scripts/test.sh, ".github/workflows/ci.yml", docs/contributors/index.md]
+touches: [system-flow.yaml, scripts/test.sh, ".github/workflows/ci.yml", docs/contributors/index.md, scripts/README.md]
+usage:
+  source: log
+  seconds: 304
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 18
+      output: 6800
+      cache_read: 2219214
+      cache_write: 22211
+      cost: 0.7312
 ---
 # T-0543 clients/python is a sub-project with a test tier in a pinned Python image, and CI runs it on its minimum and the latest Python
 

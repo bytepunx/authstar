@@ -3,15 +3,18 @@ id: S-0135
 type: story
 nature: feature
 title: ".NET packages verify the internal JWT, with an ASP.NET Core authentication scheme and authorization policies, and publish to NuGet"
-status: ready
+status: in-progress
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:03:56Z
-updated: 2026-12-22T08:52:41Z
+updated: 2026-12-22T09:40:03Z
 transitions:
   - to: ready
     at: 2026-12-22T08:48:36Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-22T09:40:03Z
+    by: agent-S-0135
 tags: [clients, dotnet]
 topics: [jwt, documentation, release, dotnet]
 touches: [clients/dotnet, clients/dotnet/Authstar.Client.sln, clients/dotnet/Directory.Build.props, clients/dotnet/.gitignore, clients/dotnet/src/Authstar.Client/Authstar.Client.csproj, clients/dotnet/src/Authstar.Client/InternalClaims.cs, clients/dotnet/src/Authstar.Client/ErrorReason.cs, clients/dotnet/src/Authstar.Client/AuthstarJwtException.cs, clients/dotnet/src/Authstar.Client/InternalJwtVerifier.cs, clients/dotnet/src/Authstar.Client/IKeySource.cs, clients/dotnet/src/Authstar.Client/StaticKeySource.cs, clients/dotnet/src/Authstar.Client/JwksKeySource.cs, clients/dotnet/src/Authstar.Client/PerTenantJwksKeySource.cs, clients/dotnet/tests/Authstar.Client.Tests/Authstar.Client.Tests.csproj, clients/dotnet/tests/Authstar.Client.Tests/InternalJwtVerifierTests.cs, clients/dotnet/tests/Authstar.Client.Tests/ConformanceTests.cs, clients/dotnet/tests/Authstar.Client.Tests/JwksKeySourceTests.cs, clients/dotnet/tests/Authstar.Client.Tests/PerTenantJwksKeySourceTests.cs, clients/dotnet/src/Authstar.Client.AspNetCore/Authstar.Client.AspNetCore.csproj, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthenticationHandler.cs, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthenticationOptions.cs, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthenticationExtensions.cs, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthorizationExtensions.cs, clients/dotnet/tests/Authstar.Client.AspNetCore.Tests/Authstar.Client.AspNetCore.Tests.csproj, clients/dotnet/tests/Authstar.Client.AspNetCore.Tests/AuthenticationHandlerTests.cs, clients/dotnet/tests/Authstar.Client.AspNetCore.Tests/AuthorizationTests.cs, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-dotnet.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
@@ -22,9 +25,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 195
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-22
+      work: 21
+  models:
+    - model: claude-opus-5-5
+      input: 46
+      output: 271
+      cache_read: 2486806
+      cache_write: 148393
+      cost: 1.0788
   strategic:
     - kind: planner
       seconds: 215
@@ -37,15 +51,15 @@ usage:
           cache_write: 130344
           cost: 1.8814
     - kind: orchestrator
-      seconds: 44
+      seconds: 74
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 16
-          output: 101
-          cache_read: 561800
-          cache_write: 105221
-          cost: 0.7243
+          input: 30
+          output: 210
+          cache_read: 1114963
+          cache_write: 203209
+          cost: 1.4384
 cost_of_delay:
   value: 90.91
   by: planner-S-0135

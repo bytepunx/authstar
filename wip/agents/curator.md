@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 158.8973
-accrued_seconds: 19812
-tasks_completed: 115
-last_run: 2026-12-22T08:31:19Z
+accrued_cost: 160.8917
+accrued_seconds: 19992
+tasks_completed: 117
+last_run: 2026-12-22T08:55:12Z
 ---
 
 # Curator activity
@@ -931,3 +931,18 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0152, D-0202
 - Seconds: 129
 - Cost: 1.2613 USD, estimated
+
+### 2026-12-22T08:54:47Z
+
+- Summary: Wrote D-0203 (refused token gets WWW-Authenticate Bearer error="invalid_token", as Go and Elixir do), D-0204 (JWKS cooldown only on an unknown kid; outage cost documented), D-0205 (per-tenant resolver must refuse tenants the service does not serve), D-0206 (close-out rerun with fresh true instead of a new commit), all from S-0137; merged S-0137 into D-0202; absorbed none; compact compacted none. S-0137's Elixir floor, Hex name, Phoenix socket auth and dependency choices left out: design/tech/tech-stack.md states them.
+- Items: S-0137
+- Seconds: 155
+- Cost: 1.9009 USD, estimated
+
+### 2026-12-22T08:55:12Z
+
+- Summary: Wrote D-0203 (a client answers a refused token with `WWW-Authenticate: Bearer error="invalid_token"`), D-0204 (the JWKS cooldown applies only to an unknown kid, and the client documents the outage cost), D-0205 (the per-tenant resolver must refuse tenants the service doesn't serve) and D-0206 (rerun a stopped close-out with `fresh` true instead of adding a commit), all from S-0137. Merged S-0137 into D-0202, absorbed none, and `flai digest compact` compacted none.
+- Trigger: accepted S-0137
+- Items: D-0202, D-0203, D-0204, D-0205, D-0206
+- Seconds: 25
+- Cost: 0.0935 USD, estimated

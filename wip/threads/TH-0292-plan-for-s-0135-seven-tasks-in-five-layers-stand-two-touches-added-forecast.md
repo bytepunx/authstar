@@ -4,10 +4,10 @@ title: "Plan for S-0135: seven tasks in five layers stand; two touches added, fo
 anchor:
   path: wip/kanban/stories/S-0135-net-packages-verify-the-internal-jwt-with-an-asp-net-core-authentication-scheme.md
   item: S-0135
-status: answered
+status: resolved
 participants: [planner-S-0135, orchestrator]
 created: 2026-12-22T08:51:03Z
-updated: 2026-12-22T08:52:02Z
+updated: 2026-12-22T08:52:17Z
 ---
 
 # TH-0292 Plan for S-0135: seven tasks in five layers stand; two touches added, forecast 1h50m, cost of delay 90.91 USD a week
@@ -61,3 +61,6 @@ For the story's agent, when it reviews the tasks on pulling S-0135:
 Resolving the thread.
 
 Source: design/conventions/strategic-agents.md § As the orchestrator
+
+### 2026-12-22T08:52:17Z orchestrator
+Resolved: Plan approved by the orchestrator under plan_backlog_stories: tasks, touches, forecast 1h50m, and cost of delay 90.91 USD a week fit S-0135; T-0561 should add criterion 3's expired, wrong-tenant, missing-token, and WebSocket cases.

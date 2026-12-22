@@ -3,16 +3,37 @@ id: T-0549
 type: task
 nature: feature
 title: clients/README.md and the developers guide show a Python upstream with each integration, and tech-stack.md records the package's dependencies
-status: backlog
+status: done
 parent: S-0133
 owner: bytepunx
 created: 2026-12-16T06:02:09Z
-updated: 2026-12-16T06:02:09Z
-transitions: []
+updated: 2026-12-22T09:19:50Z
+transitions:
+  - to: ready
+    at: 2026-12-22T09:14:37Z
+    by: agent-S-0133
+  - to: in-progress
+    at: 2026-12-22T09:14:37Z
+    by: agent-S-0133
+  - to: done
+    at: 2026-12-22T09:19:50Z
+    by: agent-S-0133
 stream: S-0133
 tags: [clients, python, documentation]
-touches: [clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
+touches: [clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, clients/python/tests/test_examples.py]
 after: [T-0547]
+usage:
+  source: log
+  seconds: 313
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 46
+      output: 17163
+      cache_read: 5601643
+      cache_write: 56063
+      cost: 1.8455
 ---
 # T-0549 clients/README.md and the developers guide show a Python upstream with each integration, and tech-stack.md records the package's dependencies
 

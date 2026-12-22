@@ -3,18 +3,24 @@ id: S-0134
 type: story
 nature: feature
 title: Java libraries verify the internal JWT, with a Jakarta Servlet filter and a Spring Boot starter, and publish to Maven Central
-status: ready
+status: review
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:02:39Z
-updated: 2026-12-22T08:52:06Z
+updated: 2026-12-22T09:39:56Z
 transitions:
   - to: ready
     at: 2026-12-22T08:48:30Z
     by: bytepunx
+  - to: in-progress
+    at: 2026-12-22T08:52:13Z
+    by: agent-S-0134
+  - to: review
+    at: 2026-12-22T09:39:56Z
+    by: agent-S-0134
 tags: [clients, java]
 topics: [jwt, documentation, release, java]
-touches: [clients/java, clients/java/pom.xml, clients/java/core/pom.xml, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/InternalClaims.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/ErrorReason.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/AuthstarJwtException.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/InternalJwtVerifier.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/KeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/StaticKeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/JwksKeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/PerTenantJwksKeySource.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/InternalJwtVerifierTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/ConformanceTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/JwksKeySourceTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/PerTenantJwksKeySourceTest.java, clients/java/servlet/pom.xml, clients/java/servlet/src/main/java/io/github/bytepunx/authstar/client/servlet/AuthstarFilter.java, clients/java/servlet/src/test/java/io/github/bytepunx/authstar/client/servlet/AuthstarFilterTest.java, clients/java/spring-boot-starter/pom.xml, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarAutoConfiguration.java, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarProperties.java, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarAuthenticationToken.java, clients/java/spring-boot-starter/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports, clients/java/spring-boot-starter/src/test/java/io/github/bytepunx/authstar/client/spring/AuthstarAutoConfigurationTest.java, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-java.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
+touches: [clients/java, clients/java/pom.xml, clients/java/core/pom.xml, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/InternalClaims.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/ErrorReason.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/AuthstarJwtException.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/InternalJwtVerifier.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/KeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/StaticKeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/JwksKeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/PerTenantJwksKeySource.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/InternalJwtVerifierTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/ConformanceTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/JwksKeySourceTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/PerTenantJwksKeySourceTest.java, clients/java/servlet/pom.xml, clients/java/servlet/src/main/java/io/github/bytepunx/authstar/client/servlet/AuthstarFilter.java, clients/java/servlet/src/test/java/io/github/bytepunx/authstar/client/servlet/AuthstarFilterTest.java, clients/java/spring-boot-starter/pom.xml, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarAutoConfiguration.java, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarProperties.java, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarAuthenticationToken.java, clients/java/spring-boot-starter/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports, clients/java/spring-boot-starter/src/test/java/io/github/bytepunx/authstar/client/spring/AuthstarAutoConfigurationTest.java, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-java.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, design/issues/I-0124-the-markdown-tier-lints-git-ignored-build-output-so-a-local-javadoc-build-under.md, design/issues/summary.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md]
 after: [S-0127]
 agent:
   harness: claude-code
@@ -22,20 +28,37 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 2876
+  priced_by: harness
+  turns:
+    - day: 2026-12-22
+      ceremony: 2
+      work: 67
+  subagents:
+    - type: fork
+      runs: 6
+      calls: 87
+      cost: 8.4987
+      last: 2026-12-22T09:19:43Z
+  models:
+    - model: claude-opus-5-5
+      input: 346
+      output: 174330
+      cache_read: 35765798
+      cache_write: 513616
+      cost: 14.0276
   strategic:
     - kind: orchestrator
-      seconds: 11
+      seconds: 31
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 3
-          output: 32
-          cache_read: 157068
-          cache_write: 16241
-          cost: 0.1861
+          input: 11
+          output: 91
+          cache_read: 363532
+          cache_write: 92770
+          cost: 0.4963
 cost_of_delay:
   value: 74.7
   by: planner-E-0008
@@ -60,12 +83,12 @@ It keeps the contract in `clients/conformance/README.md` and passes every vector
 
 ## Acceptance criteria
 
-- [ ] `authstar-client` verifies an internal JWT as the contract says, returns typed, immutable claims with `enrichmentStatus` as a value, `roles` and `permissions` apart, and an `email()` helper, refuses with an exception carrying the contract's reason code, and passes every vector in `clients/conformance` at the vector's time
-- [ ] It offers the contract's three key sources, a fixed JWKS URL, the per-tenant source with a resolver the caller gives, and static keys, each thread-safe
-- [ ] `authstar-client-servlet` gives a Jakarta Servlet filter that sets the claims as a request attribute and answers as the contract says; `authstar-client-spring-boot-starter` configures from properties a Spring Security filter that puts an authentication holding the claims in the security context, with `roles` and `permissions` as authorities kept apart by prefix; each is tested for a valid, a degraded, an expired, a wrong-tenant, and a missing token, and a WebSocket upgrade request
-- [ ] `clients/java` is a sub-project in `system-flow.yaml` with a test tier that runs `mvn verify` through `scripts/run-in-image.sh` in a pinned Maven and JDK image, and CI builds it on the declared minimum Java and the latest LTS
-- [ ] It is a release-please component with a publish workflow that signs and publishes the three artifacts to Maven Central through the Central Portal on its tag; verifying the `io.github.bytepunx` namespace, the signing key, and the portal token are listed in `docs/operators/index.md` as the operator's steps
-- [ ] `clients/README.md` and `docs/developers/index.md` show a Java upstream verifying the token with the filter and the starter, `design/tech/tech-stack.md` records each dependency, and `design/system/overview.md`'s `clients` row names Java
+- [x] `authstar-client` verifies an internal JWT as the contract says, returns typed, immutable claims with `enrichmentStatus` as a value, `roles` and `permissions` apart, and an `email()` helper, refuses with an exception carrying the contract's reason code, and passes every vector in `clients/conformance` at the vector's time
+- [x] It offers the contract's three key sources, a fixed JWKS URL, the per-tenant source with a resolver the caller gives, and static keys, each thread-safe
+- [x] `authstar-client-servlet` gives a Jakarta Servlet filter that sets the claims as a request attribute and answers as the contract says; `authstar-client-spring-boot-starter` configures from properties a Spring Security filter that puts an authentication holding the claims in the security context, with `roles` and `permissions` as authorities kept apart by prefix; each is tested for a valid, a degraded, an expired, a wrong-tenant, and a missing token, and a WebSocket upgrade request
+- [x] `clients/java` is a sub-project in `system-flow.yaml` with a test tier that runs `mvn verify` through `scripts/run-in-image.sh` in a pinned Maven and JDK image, and CI builds it on the declared minimum Java and the latest LTS
+- [x] It is a release-please component with a publish workflow that signs and publishes the three artifacts to Maven Central through the Central Portal on its tag; verifying the `io.github.bytepunx` namespace, the signing key, and the portal token are listed in `docs/operators/index.md` as the operator's steps
+- [x] `clients/README.md` and `docs/developers/index.md` show a Java upstream verifying the token with the filter and the starter, `design/tech/tech-stack.md` records each dependency, and `design/system/overview.md`'s `clients` row names Java
 
 ## Tasks
 - T-0550 authstar-client for Java verifies an internal JWT against static keys, returns typed claims, and passes every conformance vector

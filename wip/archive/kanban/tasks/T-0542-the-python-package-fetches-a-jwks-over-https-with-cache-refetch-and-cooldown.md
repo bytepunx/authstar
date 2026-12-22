@@ -3,16 +3,37 @@ id: T-0542
 type: task
 nature: feature
 title: The Python package fetches a JWKS over HTTPS with cache, refetch, and cooldown, and resolves each tenant's JWKS, from sync and async code
-status: backlog
+status: done
 parent: S-0133
 owner: bytepunx
 created: 2026-12-16T06:01:13Z
-updated: 2026-12-16T06:01:13Z
-transitions: []
+updated: 2026-12-22T09:04:06Z
+transitions:
+  - to: ready
+    at: 2026-12-22T08:59:03Z
+    by: agent-S-0133
+  - to: in-progress
+    at: 2026-12-22T08:59:03Z
+    by: agent-S-0133
+  - to: done
+    at: 2026-12-22T09:04:06Z
+    by: agent-S-0133
 stream: S-0133
 tags: [clients, python]
-touches: [clients/python/src/authstar_client/jwks.py, clients/python/src/authstar_client/tenant.py, clients/python/tests/test_jwks.py, clients/python/tests/test_tenant.py, clients/python/pyproject.toml]
+touches: [clients/python/src/authstar_client/jwks.py, clients/python/src/authstar_client/tenant.py, clients/python/tests/test_jwks.py, clients/python/tests/test_tenant.py, clients/python/pyproject.toml, clients/python/src/authstar_client/__init__.py, clients/python/uv.lock]
 after: [T-0540]
+usage:
+  source: log
+  seconds: 303
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 38
+      output: 14124
+      cache_read: 4609798
+      cache_write: 46137
+      cost: 1.5188
 ---
 # T-0542 The Python package fetches a JWKS over HTTPS with cache, refetch, and cooldown, and resolves each tenant's JWKS, from sync and async code
 

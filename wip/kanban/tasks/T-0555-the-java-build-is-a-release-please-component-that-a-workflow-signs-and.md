@@ -3,16 +3,37 @@ id: T-0555
 type: task
 nature: feature
 title: The Java build is a release-please component that a workflow signs and publishes to Maven Central on its tag
-status: backlog
+status: done
 parent: S-0134
 owner: bytepunx
 created: 2026-12-16T06:03:22Z
-updated: 2026-12-16T06:03:22Z
-transitions: []
+updated: 2026-12-22T09:24:48Z
+transitions:
+  - to: ready
+    at: 2026-12-22T09:19:05Z
+    by: agent-S-0134
+  - to: in-progress
+    at: 2026-12-22T09:19:05Z
+    by: agent-S-0134
+  - to: done
+    at: 2026-12-22T09:24:48Z
+    by: agent-S-0134
 stream: S-0134
 tags: [clients, java, release, ci]
 touches: [clients/java/pom.xml, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-java.yml", docs/operators/index.md]
 after: [T-0554]
+usage:
+  source: log
+  seconds: 343
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 52
+      output: 26359
+      cache_read: 5407837
+      cache_write: 77659
+      cost: 2.121
 ---
 # T-0555 The Java build is a release-please component that a workflow signs and publishes to Maven Central on its tag
 

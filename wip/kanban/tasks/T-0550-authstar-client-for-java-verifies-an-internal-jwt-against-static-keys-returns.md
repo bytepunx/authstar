@@ -3,15 +3,36 @@ id: T-0550
 type: task
 nature: feature
 title: authstar-client for Java verifies an internal JWT against static keys, returns typed claims, and passes every conformance vector
-status: backlog
+status: done
 parent: S-0134
 owner: bytepunx
 created: 2026-12-16T06:02:49Z
-updated: 2026-12-16T06:02:49Z
-transitions: []
+updated: 2026-12-22T09:01:53Z
+transitions:
+  - to: ready
+    at: 2026-12-22T08:53:21Z
+    by: agent-S-0134
+  - to: in-progress
+    at: 2026-12-22T08:55:33Z
+    by: agent-S-0134
+  - to: done
+    at: 2026-12-22T09:01:53Z
+    by: agent-S-0134
 stream: S-0134
 tags: [clients, java]
-touches: [clients/java/pom.xml, clients/java/core/pom.xml, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/InternalClaims.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/ErrorReason.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/AuthstarJwtException.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/InternalJwtVerifier.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/KeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/StaticKeySource.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/InternalJwtVerifierTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/ConformanceTest.java]
+touches: [clients/java/pom.xml, clients/java/.gitignore, clients/java/core/pom.xml, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/package-info.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/InternalClaims.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/EnrichmentStatus.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/ErrorReason.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/AuthstarJwtException.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/InternalJwtVerifier.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/KeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/StaticKeySource.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/InternalJwtVerifierTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/ConformanceTest.java]
+usage:
+  source: log
+  seconds: 380
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 36
+      output: 18368
+      cache_read: 3768357
+      cache_write: 54116
+      cost: 1.478
 ---
 # T-0550 authstar-client for Java verifies an internal JWT against static keys, returns typed claims, and passes every conformance vector
 

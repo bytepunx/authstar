@@ -3,16 +3,36 @@ id: T-0552
 type: task
 nature: feature
 title: clients/java is a sub-project with a test tier in a pinned Maven image, and CI builds it on its minimum Java and the latest LTS
-status: backlog
+status: done
 parent: S-0134
 owner: bytepunx
 created: 2026-12-16T06:03:01Z
-updated: 2026-12-16T06:03:01Z
-transitions: []
+updated: 2026-12-22T09:02:03Z
+transitions:
+  - to: ready
+    at: 2026-12-22T08:53:22Z
+    by: agent-S-0134
+  - to: in-progress
+    at: 2026-12-22T08:53:22Z
+    by: agent-S-0134
+  - to: done
+    at: 2026-12-22T09:02:03Z
+    by: agent-S-0134
 stream: S-0134
 tags: [clients, java, ci, testing]
-touches: [system-flow.yaml, scripts/test.sh, ".github/workflows/ci.yml", docs/contributors/index.md]
-after: [T-0550]
+touches: [system-flow.yaml, scripts/test.sh, ".github/workflows/ci.yml", docs/contributors/index.md, scripts/README.md, clients/java/README.md]
+usage:
+  source: log
+  seconds: 521
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 31
+      output: 15852
+      cache_read: 3252137
+      cache_write: 46702
+      cost: 1.2755
 ---
 # T-0552 clients/java is a sub-project with a test tier in a pinned Maven image, and CI builds it on its minimum Java and the latest LTS
 

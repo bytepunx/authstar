@@ -3,16 +3,37 @@ id: T-0554
 type: task
 nature: feature
 title: authstar-client-spring-boot-starter configures from properties a Spring Security filter that puts the claims in the security context
-status: backlog
+status: done
 parent: S-0134
 owner: bytepunx
 created: 2026-12-16T06:03:14Z
-updated: 2026-12-16T06:03:14Z
-transitions: []
+updated: 2026-12-22T09:18:56Z
+transitions:
+  - to: ready
+    at: 2026-12-22T09:09:33Z
+    by: agent-S-0134
+  - to: in-progress
+    at: 2026-12-22T09:09:34Z
+    by: agent-S-0134
+  - to: done
+    at: 2026-12-22T09:18:56Z
+    by: agent-S-0134
 stream: S-0134
 tags: [clients, java, spring]
-touches: [clients/java/pom.xml, clients/java/spring-boot-starter/pom.xml, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarAutoConfiguration.java, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarProperties.java, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarAuthenticationToken.java, clients/java/spring-boot-starter/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports, clients/java/spring-boot-starter/src/test/java/io/github/bytepunx/authstar/client/spring/AuthstarAutoConfigurationTest.java]
+touches: [clients/java/pom.xml, clients/java/spring-boot-starter/pom.xml, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarAutoConfiguration.java, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarProperties.java, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarAuthenticationToken.java, clients/java/spring-boot-starter/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports, clients/java/spring-boot-starter/src/test/java/io/github/bytepunx/authstar/client/spring/AuthstarAutoConfigurationTest.java, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarAuthenticationFilter.java, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/package-info.java]
 after: [T-0551, T-0553]
+usage:
+  source: log
+  seconds: 562
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 56
+      output: 28333
+      cache_read: 5812861
+      cache_write: 83476
+      cost: 2.2798
 ---
 # T-0554 authstar-client-spring-boot-starter configures from properties a Spring Security filter that puts the claims in the security context
 

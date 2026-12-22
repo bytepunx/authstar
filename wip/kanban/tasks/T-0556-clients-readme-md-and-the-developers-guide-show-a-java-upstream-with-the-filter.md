@@ -3,16 +3,37 @@ id: T-0556
 type: task
 nature: feature
 title: clients/README.md and the developers guide show a Java upstream with the filter and the starter, and tech-stack.md records the build's dependencies
-status: backlog
+status: done
 parent: S-0134
 owner: bytepunx
 created: 2026-12-16T06:03:25Z
-updated: 2026-12-16T06:03:25Z
-transitions: []
+updated: 2026-12-22T09:24:53Z
+transitions:
+  - to: ready
+    at: 2026-12-22T09:19:05Z
+    by: agent-S-0134
+  - to: in-progress
+    at: 2026-12-22T09:19:05Z
+    by: agent-S-0134
+  - to: done
+    at: 2026-12-22T09:24:53Z
+    by: agent-S-0134
 stream: S-0134
 tags: [clients, java, documentation]
-touches: [clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
+touches: [clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, clients/java/README.md]
 after: [T-0554]
+usage:
+  source: log
+  seconds: 348
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 53
+      output: 26742
+      cache_read: 5486364
+      cache_write: 78787
+      cost: 2.1518
 ---
 # T-0556 clients/README.md and the developers guide show a Java upstream with the filter and the starter, and tech-stack.md records the build's dependencies
 

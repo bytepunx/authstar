@@ -1,0 +1,23 @@
+---
+id: D-0205
+title: "A per-tenant key source's resolver must refuse every tenant the service does not serve: each tenant it answers gets a cache row and its own fetches for the source's life"
+kind: decision
+sources: [S-0137]
+topics: [clients, jwt, elixir, authstar-elixir]
+paths: [clients/conformance/README.md, clients/elixir/lib/authstar_client/per_tenant_keys.ex, clients/README.md]
+date: 2026-12-22
+status: active
+absorbed_by: ""
+asked_again: []
+cited: []
+---
+
+# D-0205 A per-tenant key source's resolver must refuse every tenant the service does not serve: each tenant it answers gets a cache row and its own fetches for the source's life
+
+S-0137's review of the Elixir client's `AuthstarClient.PerTenantKeys` found that the source keeps a cache row and its own fetches for each tenant the caller's resolver answers. The agent documented this rather than bounding the cache. Its narrative's Decisions: "PerTenantKeys's resolver must refuse tenants the service does not serve (in its moduledoc)."
+
+The moduledoc says it: "The resolver must refuse every tenant the service does not serve. Each tenant it answers gets a cache row and its own fetches, kept for the life of the source, so a resolver that answers any label, such as one built on a wildcard domain, lets forged headers add a row and an outbound fetch per label."
+
+The contract, `clients/conformance/README.md` § The per-tenant key source, checks the header's `tenant` as one DNS label and makes an unknown tenant `key-resolution-failed`, but leaves the resolver to the caller. A later client's per-tenant source, such as the Python, Java, .NET, or Ruby one, puts the same obligation on its resolver in its docs.
+
+Source: S-0137 (`wip/archive/agents/S-0137.md` § Decisions).
