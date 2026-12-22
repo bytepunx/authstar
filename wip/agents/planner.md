@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 299.0132
-accrued_seconds: 181467
-tasks_completed: 118
-last_run: 2026-12-18T21:06:55Z
+accrued_cost: 301.8652
+accrued_seconds: 181759
+tasks_completed: 120
+last_run: 2026-12-22T03:34:12Z
 ---
 
 # Planner activity
@@ -953,3 +953,19 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0110
 - Seconds: 99
 - Cost: 1.0179 USD, estimated
+
+### 2026-12-22T03:32:30Z
+
+- Summary: Planned S-0144: created tasks T-0600 (layer 1, `system-flow.yaml` gets `suite: integration`) and T-0601 (layer 2, after T-0600, `design/workflows/board.md` gets the validate lane), revised none, and wrote a 45m forecast, a cost of delay of 37.50 USD a week, and the `### Planning` notes. Plan summary is on TH-0291; the operator answered TH-0290.
+- Trigger: backlog
+- Items: S-0144, T-0600, T-0601
+- Seconds: 203
+- Cost: 1.8811 USD, estimated
+
+### 2026-12-22T03:34:12Z
+
+- Summary: S-0144 still has its plan: the earlier run's two tasks stand, and the only change this run made was a new delivery date. I created no tasks and revisited T-0600 and T-0601, which still match the story's edited criteria and template 1.1.90's `design/workflows/board.md`. I moved the forecast's delivery to 2026-12-22T16:45:00Z because S-0144 is now ready and 3rd in the pull order, and noted it on TH-0291, where the orchestrator had already approved the plan.
+- Trigger: edited criteria by assistant-c-20261222T032132Z-b68155
+- Items: S-0144
+- Seconds: 89
+- Cost: 0.9709 USD, estimated
