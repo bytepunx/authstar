@@ -25,8 +25,7 @@ fn read_json(name: &str) -> Value {
     let path = conformance_dir().join(name);
     let bytes = std::fs::read(&path)
         .unwrap_or_else(|e| panic!("read {}: {e}; run from clients/rust", path.display()));
-    serde_json::from_slice(&bytes)
-        .unwrap_or_else(|e| panic!("{} is not JSON: {e}", path.display()))
+    serde_json::from_slice(&bytes).unwrap_or_else(|e| panic!("{} is not JSON: {e}", path.display()))
 }
 
 fn vectors() -> Vec<Value> {
@@ -48,7 +47,9 @@ fn field<'a>(vector: &'a Value, name: &str) -> &'a Value {
 async fn mismatch(vector: &Value, keys: &StaticKeys) -> Option<String> {
     let token = field(vector, "token").as_str().expect("token is a string");
     let at = field(vector, "at").as_u64().expect("at is integer seconds");
-    let tenant = field(vector, "tenant").as_str().expect("tenant is a string");
+    let tenant = field(vector, "tenant")
+        .as_str()
+        .expect("tenant is a string");
     let outcome =
         verify_internal_jwt_at(token, keys, tenant, UNIX_EPOCH + Duration::from_secs(at)).await;
     match (vector.get("claims"), vector.get("reason"), outcome) {

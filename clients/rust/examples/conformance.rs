@@ -18,8 +18,8 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use authstar_middleware::jwt::internal::{
-    allow_claims, api_key_claims, degraded_claims, sign_internal, BaselineIdentity,
-    InternalClaims, OrganizationMembership,
+    allow_claims, api_key_claims, degraded_claims, sign_internal, BaselineIdentity, InternalClaims,
+    OrganizationMembership,
 };
 use authstar_middleware::keys::EcKeyPair;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -382,13 +382,22 @@ fn existing_tokens(path: &Path) -> BTreeMap<String, String> {
     let Ok(bytes) = std::fs::read(path) else {
         return BTreeMap::new();
     };
-    let file: Value = serde_json::from_slice(&bytes)
-        .unwrap_or_else(|e| panic!("{} is not JSON: {e}; delete it and run again", path.display()));
+    let file: Value = serde_json::from_slice(&bytes).unwrap_or_else(|e| {
+        panic!(
+            "{} is not JSON: {e}; delete it and run again",
+            path.display()
+        )
+    });
     file["vectors"]
         .as_array()
         .into_iter()
         .flatten()
-        .filter_map(|v| Some((v["name"].as_str()?.to_string(), v["token"].as_str()?.to_string())))
+        .filter_map(|v| {
+            Some((
+                v["name"].as_str()?.to_string(),
+                v["token"].as_str()?.to_string(),
+            ))
+        })
         .collect()
 }
 
@@ -444,7 +453,10 @@ fn main() {
         (key(CURRENT_KEY), key(PREVIOUS_KEY), key(UNPUBLISHED_KEY));
     let jwks = pretty(&json!({ "keys": [current.to_jwk(), previous.to_jwk()] }));
     let keep = existing_tokens(&vectors_path);
-    let vectors = pretty(&vectors_json(vectors(&current, &previous, &unpublished), &keep));
+    let vectors = pretty(&vectors_json(
+        vectors(&current, &previous, &unpublished),
+        &keep,
+    ));
 
     if check {
         let mut stale = Vec::new();
@@ -467,5 +479,9 @@ fn main() {
     std::fs::create_dir_all(&dir).expect("create clients/conformance");
     std::fs::write(&jwks_path, jwks).expect("write jwks.json");
     std::fs::write(&vectors_path, vectors).expect("write vectors.json");
-    eprintln!("wrote {} and {}", jwks_path.display(), vectors_path.display());
+    eprintln!(
+        "wrote {} and {}",
+        jwks_path.display(),
+        vectors_path.display()
+    );
 }
