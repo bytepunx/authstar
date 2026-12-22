@@ -3,16 +3,17 @@
 # Each npm project's own `npm test` is its behavior and e2e tiers; portcullis and clients/rust
 # run cargo test and clippy; clients/go runs gofmt, go vet, and go test -race in a pinned
 # Go image, clients/elixir runs mix format, compile, and test in a pinned Elixir image, and
-# clients/python runs pytest, mypy --strict, and ruff in a pinned uv and Python image, and
-# clients/java runs mvn verify in a pinned Maven image, each through scripts/run-in-image.sh,
-# so they need Docker and no Go, Elixir, Python, or JDK on the host;
+# clients/python runs pytest, mypy --strict, and ruff in a pinned uv and Python image,
+# clients/java runs mvn verify in a pinned Maven image, and clients/dotnet runs dotnet format
+# and dotnet test in a pinned .NET SDK image, each through scripts/run-in-image.sh, so they
+# need Docker and no Go, Elixir, Python, JDK, or .NET on the host;
 # `scripts` runs the shell scripts' own tests, which need no node_modules and no Docker.
 # `harness` runs the integration harness's own tests, which need neither either.
 # Usage: scripts/test.sh [project...]
 #   With no argument, every project, `scripts` first. With arguments, only those: each
 #   a path in NODE_PROJECTS (scripts/lib-projects.sh), `portcullis`, `clients/rust`,
-#   `clients/go`, `clients/elixir`, `clients/python`, `clients/java`, or `scripts`, as the manifest's
-#   per-project test tiers call it.
+#   `clients/go`, `clients/elixir`, `clients/python`, `clients/java`, `clients/dotnet`, or
+#   `scripts`, as the manifest's per-project test tiers call it.
 #   `harness` is a known name too, and runs first. Each of its tests runs under
 #   scripts/test-bounded.sh, so one that never ends fails named instead of holding the
 #   caller (I-0058). Limits in seconds: HARNESS_CONFIG_TEST_LIMIT (default 60),
@@ -26,7 +27,7 @@ sh scripts/check-type-tiers.sh
 sh scripts/check-integration-tiers.sh
 sh scripts/check-accepted-landed.sh
 
-known="scripts $NODE_PROJECTS portcullis clients/rust clients/go clients/elixir clients/python clients/java"
+known="scripts $NODE_PROJECTS portcullis clients/rust clients/go clients/elixir clients/python clients/java clients/dotnet"
 known="harness $known"
 # The project list is space-separated paths with no spaces or globs, so splitting it is intended.
 # shellcheck disable=SC2086
@@ -150,6 +151,19 @@ for p in "$@"; do
     echo "==> clients/java: mvn verify (maven:3.9.16-eclipse-temurin-17)"
     sh scripts/run-in-image.sh maven:3.9.16-eclipse-temurin-17 clients/java \
       mvn --batch-mode --no-transfer-progress verify
+  elif [ "$p" = clients/dotnet ]; then
+    # The image is the newest .NET SDK, which builds every target framework in
+    # Directory.Build.props; the older frameworks' tests run on its runtime by rolling
+    # forward (DOTNET_ROLL_FORWARD=Major). CI's dotnet-client job adds each framework on
+    # its own SDK and runtime. HOME is the cache volume, so the NuGet package cache lasts
+    # between runs; bin and obj stay in clients/dotnet, which git ignores.
+    echo "==> clients/dotnet: dotnet format --verify-no-changes, dotnet test (mcr.microsoft.com/dotnet/sdk:11.0.101)"
+    sh scripts/run-in-image.sh -e DOTNET_CLI_TELEMETRY_OPTOUT=1 -e DOTNET_NOLOGO=1 \
+      -e DOTNET_ROLL_FORWARD=Major mcr.microsoft.com/dotnet/sdk:11.0.101 clients/dotnet sh -c '
+      set -e
+      dotnet restore
+      dotnet format --verify-no-changes --no-restore
+      dotnet test --no-restore'
   else
     [ -d "$p/node_modules" ] || { echo "test.sh: $p has no node_modules; run make install" >&2; exit 2; }
     run_in "$p" npm test

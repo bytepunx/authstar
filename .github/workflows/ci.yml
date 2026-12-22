@@ -16,6 +16,7 @@ jobs:
       elixir_client: ${{ steps.clients.outputs.elixir }}
       python_client: ${{ steps.clients.outputs.python }}
       java_client: ${{ steps.clients.outputs.java }}
+      dotnet_client: ${{ steps.clients.outputs.dotnet }}
     steps:
       - uses: actions/checkout@v5
       - id: filter
@@ -54,6 +55,9 @@ jobs:
               - clients/conformance/**
             java:
               - clients/java/**
+              - clients/conformance/**
+            dotnet:
+              - clients/dotnet/**
               - clients/conformance/**
 
   node:
@@ -233,6 +237,37 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: mvn --batch-mode --no-transfer-progress verify
+
+  dotnet-client:
+    # The .NET packages Authstar.Client and Authstar.Client.AspNetCore: format check and
+    # tests, as scripts/test.sh runs them, once per target framework in Directory.Build.props,
+    # each built and tested on its own SDK and runtime in the official .NET SDK image.
+    # MSBuild reads TargetFrameworks from the environment, and Directory.Build.props sets
+    # it only when it is empty, so each leg builds its one framework.
+    needs: changes
+    if: needs.changes.outputs.dotnet_client == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - framework: net10.0
+            image: mcr.microsoft.com/dotnet/sdk:10.0.405
+          - framework: net11.0
+            image: mcr.microsoft.com/dotnet/sdk:11.0.101
+    container: ${{ matrix.image }}
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      TargetFrameworks: ${{ matrix.framework }}
+    defaults:
+      run:
+        working-directory: clients/dotnet
+    steps:
+      - uses: actions/checkout@v5
+      - run: dotnet restore
+      - run: dotnet format --verify-no-changes --no-restore
+      - run: dotnet test --no-restore
 
   publish:
     # Builds and pushes an image for each service whose directory changed on main.

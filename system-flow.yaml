@@ -83,6 +83,9 @@ projects:
   - name: authstar-java
     path: clients/java
     kind: java
+  - name: authstar-dotnet
+    path: clients/dotnet
+    kind: dotnet
 dashboard:
   image: ghcr.io/bytepunx/flaiover
   tag: latest
@@ -191,6 +194,10 @@ tests:
   - name: java-client
     command: [scripts/test.sh, clients/java]
     paths: ["clients/java/**", "clients/conformance/**", scripts/test.sh, scripts/lib-projects.sh, scripts/run-in-image.sh]
+    format: plain
+  - name: dotnet-client
+    command: [scripts/test.sh, clients/dotnet]
+    paths: ["clients/dotnet/**", "clients/conformance/**", scripts/test.sh, scripts/lib-projects.sh, scripts/run-in-image.sh]
     format: plain
   - name: chronicle-integration
     command: [scripts/integration.sh, chronicle]
