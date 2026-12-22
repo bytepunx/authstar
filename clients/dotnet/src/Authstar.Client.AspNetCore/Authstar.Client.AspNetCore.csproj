@@ -20,4 +20,9 @@
     <ProjectReference Include="../Authstar.Client/Authstar.Client.csproj" />
   </ItemGroup>
 
+  <!-- The solution's README.md is the package's readme on NuGet (PackageReadmeFile). -->
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
 </Project>

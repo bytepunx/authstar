@@ -48,6 +48,16 @@
       "release-type": "maven",
       "component": "java",
       "skip-snapshot": true
+    },
+    "dotnet": {
+      "release-type": "simple",
+      "component": "dotnet",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "Directory.Build.props"
+        }
+      ]
     }
   }
 }

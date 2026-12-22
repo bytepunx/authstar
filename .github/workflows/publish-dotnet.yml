@@ -1,0 +1,100 @@
+name: Publish Authstar.Client and Authstar.Client.AspNetCore to NuGet
+
+# The tag dotnet-vX.Y.Z is release-please's for the dotnet component
+# (clients/release-please-config.json), which also sets Directory.Build.props's <Version>,
+# the one version both packages carry. The publish job authenticates with NuGet Trusted
+# Publishing: NuGet/login exchanges this job's GitHub OIDC token for a short-lived API key,
+# so the repository stores no NuGet key. nuget.org accepts it only under the trusted
+# publishing policy the operator adds for bytepunx/authstar and publish-dotnet.yml, in the
+# account named by the repository variable NUGET_USER (docs/operators/index.md).
+on:
+  push:
+    tags:
+      - "dotnet-v*"
+  # Lets a maintainer re-run a publish for an existing tag (e.g. after adding the policy)
+  # without deleting and re-pushing the tag -- dispatch with --ref <tag>.
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and pack both packages
+    runs-on: ubuntu-latest
+    # The newest SDK, which builds every target framework in Directory.Build.props, as
+    # scripts/test.sh's tier pins it; the older frameworks' tests run on its runtime by
+    # rolling forward. CI's dotnet-client job runs each framework on its own runtime.
+    container: mcr.microsoft.com/dotnet/sdk:11.0.101
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      DOTNET_ROLL_FORWARD: Major
+    defaults:
+      run:
+        working-directory: clients/dotnet
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: The tag matches Directory.Build.props's version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          case "$TAG" in
+            dotnet-v*) ;;
+            *) echo "::error::$TAG is not a dotnet-vX.Y.Z tag"; exit 1 ;;
+          esac
+          version="$(sed -n 's|^ *<Version>\(.*\)</Version>.*$|\1|p' Directory.Build.props)"
+          if [ "dotnet-v$version" != "$TAG" ]; then
+            echo "::error::Directory.Build.props's version is $version, the tag is $TAG"
+            exit 1
+          fi
+
+      - name: Test
+        run: |
+          dotnet restore
+          dotnet format --verify-no-changes --no-restore
+          dotnet test --no-restore
+
+      - name: Pack
+        run: dotnet pack -c Release -o "$GITHUB_WORKSPACE/out"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: nupkg
+          path: out/
+          if-no-files-found: error
+
+  publish:
+    name: Push to NuGet
+    needs: build
+    runs-on: ubuntu-latest
+    # The environment the operator may protect with required reviewers or a tag rule.
+    environment:
+      name: nuget
+      url: https://www.nuget.org/packages/Authstar.Client
+    # Only this job, which runs no project code, holds the OIDC token.
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: nupkg
+          path: out/
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.101'
+
+      - id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      # Pushing a .nupkg pushes the .snupkg beside it to the symbol server too.
+      - name: Push both packages
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          dotnet nuget push "out/*.nupkg" --source https://api.nuget.org/v3/index.json \
+            --api-key "$NUGET_API_KEY" --skip-duplicate

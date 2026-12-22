@@ -214,6 +214,26 @@ What Central publishes is permanent: a published version can never be removed or
 
 The secrets stay for every later release. To rotate the token, revoke it on the Central Portal and set the two token secrets again. To rotate the key, publish the new public key and set the two key secrets again; signatures already published stay valid.
 
+## Publishing the .NET packages to NuGet
+
+The .NET packages, `Authstar.Client` and `Authstar.Client.AspNetCore` in `clients/dotnet`, are published to NuGet by `publish-dotnet.yml`, started by their release tag `dotnet-v*`, which release-please makes for its `dotnet` component; the two always release together at the one version in `clients/dotnet/Directory.Build.props`. The workflow checks that the tag matches that version, tests both packages, packs them with their symbol packages, then pushes them from a job in the GitHub environment `nuget`. It authenticates with NuGet Trusted Publishing: `NuGet/login` exchanges the job's GitHub OIDC token for a short-lived API key, so the repository stores no NuGet key. Both IDs were free on NuGet on 2026-12-22.
+
+The operator's steps, once:
+
+1. Check that the IDs are still free: `https://api.nuget.org/v3-flatcontainer/authstar.client/index.json` and `https://api.nuget.org/v3-flatcontainer/authstar.client.aspnetcore/index.json` answer 404 while they are.
+2. Sign in to nuget.org with the account, or the organization, that is to own both packages. The account the trusted publishing policy belongs to owns what it pushes; add other owners afterwards under each package's Manage Owners.
+3. Optionally, reserve the ID prefix `Authstar.` for that account, so no one else can publish an ID starting with it: NuGet grants a prefix reservation on request, as its documentation on ID prefix reservation says.
+4. Under the account's Trusted Publishing, add a policy of type GitHub Actions with:
+   - Repository owner: `bytepunx`
+   - Repository: `authstar`
+   - Workflow file: `publish-dotnet.yml`
+   - Environment: `nuget`
+5. Store the nuget.org user name that owns the policy, not its email, as the repository variable `NUGET_USER`: `gh variable set NUGET_USER --repo bytepunx/authstar --body <user>`.
+6. In the repository's settings, under Environments, create the environment `nuget`: `gh api -X PUT repos/bytepunx/authstar/environments/nuget`. Add required reviewers or a tag rule there if publishes should wait for approval.
+7. The first `dotnet-v*` tag publishes the first version. A run that failed for want of the policy can be run again for its tag: `gh workflow run publish-dotnet.yml --ref dotnet-v0.1.0`.
+
+Where the account cannot use trusted publishing, make an API key on nuget.org scoped to Push for the two IDs, or the `Authstar.*` glob, store it as the repository secret `NUGET_API_KEY`, and replace the workflow's `NuGet/login` step with that secret.
+
 ## The dashboard
 
 `flai dashboard` runs the system-flow dashboard for this project, and `flai serve` on the host connects it to the project. A release of flai with the published dashboard image runs as it is: flai checks that the image is on a signed digest list, and flai and the dashboard check each other's release stamp when they connect.

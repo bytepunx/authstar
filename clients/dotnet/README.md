@@ -2,7 +2,7 @@
 
 Verifies the internal JWT that authstar's portcullis forwards to its upstreams: ES256, the
 key chosen by `kid`, `exp` enforced, and the token's tenant checked, as
-[`clients/conformance/README.md`](../conformance/README.md) says.
+[`clients/conformance/README.md`](https://github.com/bytepunx/authstar/blob/main/clients/conformance/README.md) says.
 
 One solution, two packages, released together at one version:
 
@@ -16,7 +16,8 @@ The core uses the base class library alone: `System.Security.Cryptography` for E
 package metadata every project shares are in `Directory.Build.props`.
 
 How an upstream uses it is in the
-[clients README](../README.md).
+[clients README](https://github.com/bytepunx/authstar/blob/main/clients/README.md#net).
+This README is also each package's readme on NuGet, so its links are absolute.
 
 ## Testing
 
