@@ -366,6 +366,42 @@ ASP.NET Core on a non-web consumer.
 - **Release**: NuGet, both packages packed and pushed by `.github/workflows/publish-dotnet.yml`
   on the release-please tag (`docs/operators/index.md`).
 
+## authstar Ruby client gem
+
+`clients/ruby` (S-0136): the gem `authstar-client`, required as `authstar/client`, that a Ruby
+upstream verifies the internal JWT with. One gem: the core, `Authstar::Client::Rack`, which
+serves any Rack application, and `Authstar::Client::Railtie`, which loads only when Rails is
+loaded. The floor is the one `clients/ruby/authstar-client.gemspec` declares; versions are those
+`clients/ruby/Gemfile.lock` pins.
+
+- **Ruby floor**: `required_ruby_version >= 3.3`, the oldest Ruby branch still maintained
+  upstream on 2026-12-22, since 3.2 reached its end of life in March 2026. The test tier runs
+  in `ruby:3.3.14`, so it proves the floor; CI's `ruby-client` job runs 3.3 and the latest,
+  4.0. The tier uses the full image, not `-slim`, because rubocop's dependencies build native
+  extensions.
+- **Runtime dependencies**: none. ES256 is the standard library's `openssl`: the JOSE
+  signature's raw `r || s` is read into DER for `OpenSSL::PKey::EC#verify`, and a JWKS entry's
+  key is built from its `x` and `y` through a SubjectPublicKeyInfo. JSON is `json`, the JWKS
+  fetch `net/http` with peer verification, and base64url `pack`/`unpack1`, so the gem needs
+  no `base64` gem on Ruby 3.4 and later. The token is parsed by the gem itself, so each
+  refusal carries the contract's reason code and verifies at a given time. Alternatives
+  considered: `jwt` (ruby-jwt), with its JWK support, rejected because its errors map onto the
+  reason codes no better than the gem's own checks and it would be the gem's one dependency
+  for one ECDSA call; `json-jwt`, rejected for the same reason and its heavier dependency tree.
+  `code-quality.md` prefers the standard library, as the Go and Elixir clients do.
+- **Rack**: the middleware reads the Rack env and returns the Rack triple, with lower-case
+  header names as Rack 3 requires, so it needs no `rack` gem at run time.
+- **Rails**: the Railtie and the controller concern use only `railties`, `actionpack`, and
+  `activesupport`, which a Rails application already has; the gem does not depend on them.
+- **Tests and lint** (the `Gemfile`'s development group, which no consumer installs):
+  `minitest` 6.1.0 and `rake` 13.4.2; `rubocop` 1.93.0, configured by `clients/ruby/.rubocop.yml`
+  for Ruby 3.3; `rack` 3.2.9 for `Rack::MockRequest` and `Rack::Lint`; and `actionpack` and
+  `railties` 8.1.4.1, with which the Rails tests boot a minimal Rails application. The lock is
+  written by Bundler 2.5.22 for every platform, and the tier and CI run with `BUNDLE_FROZEN`,
+  so a lock the `Gemfile` has outgrown fails the run.
+- **Release**: RubyGems, published by `.github/workflows/publish-ruby.yml` on the gem's release
+  tag through RubyGems Trusted Publishing, with no API key (`docs/operators/index.md`).
+
 ## authstar TypeScript clients (npm workspace)
 
 `clients/typescript`: one npm workspace, `core` beside one package per framework. Each

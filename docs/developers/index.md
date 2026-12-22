@@ -184,6 +184,65 @@ The scheme verifies the `Authorization: Bearer` token on every request it guards
 
 The packages reach NuGet with their first release from this repository; until then they are not installable from NuGet. Meanwhile, check the repository out pinned to a commit and reference `clients/dotnet/src/Authstar.Client.AspNetCore/Authstar.Client.AspNetCore.csproj` with a `ProjectReference`.
 
+## Ruby upstreams
+
+A Ruby upstream verifies the internal JWT with the gem `authstar-client`, required as `authstar/client`, at [`clients/ruby/`](../../clients/ruby/). It needs Ruby 3.3 or later and brings no other gem. Add it to your `Gemfile`:
+
+```ruby
+gem "authstar-client"
+```
+
+Make one key source and share it: `Authstar::Client::JwksKeys.new("https://<tenant-host>/.well-known/jwks.json")` for an upstream reached at one tenant's host, or `Authstar::Client::PerTenantKeys.new(resolver)` for a service shared by every tenant, with `Authstar::Client::ANY_TENANT` as the tenant, which resolves each tenant's domain through a callable you give.
+
+Each integration verifies the `Authorization: Bearer` token on every request, a WebSocket upgrade included, and answers 401 with `WWW-Authenticate: Bearer` when it is missing or refused, or 503 when the keys cannot be read. A degraded token reaches your code with its claims.
+
+| Framework | Wire it | Claims |
+|-----------|---------|--------|
+| Any Rack application: Sinatra, Hanami, Roda, a plain `config.ru` | `use Authstar::Client::Rack, keys: keys, tenant: "acme"` | `Authstar::Client::Rack.claims(env)`, or `env["authstar.claims"]` |
+| Rails | `config.authstar.jwks_url` and `config.authstar.tenant` in `config/application.rb` or an initializer; the Railtie adds the middleware | `authstar_claims` in a controller; `require_authstar_role` and `require_authstar_permission` refuse with 403 |
+
+A Rack application:
+
+```ruby
+# config.ru
+require "json"
+require "authstar/client"
+
+keys = Authstar::Client::JwksKeys.new("https://acme.example.com/.well-known/jwks.json")
+use Authstar::Client::Rack, keys: keys, tenant: "acme", exempt_paths: ["/_health"]
+
+run lambda { |env|
+  claims = Authstar::Client::Rack.claims(env)
+  body = claims.nil? ? { status: "ok" } : { email: claims.email, degraded: claims.degraded? }
+  [200, { "content-type" => "application/json" }, [JSON.generate(body)]]
+}
+```
+
+A Rails application:
+
+```ruby
+# config/initializers/authstar.rb
+Rails.application.config.authstar.jwks_url = "https://acme.example.com/.well-known/jwks.json"
+Rails.application.config.authstar.tenant = "acme"
+
+# app/controllers/admin_controller.rb
+class AdminController < ApplicationController
+  require_authstar_role "admin"
+
+  def show
+    render json: { email: authstar_claims.email }
+  end
+end
+```
+
+The key sources, the claims, every setting, and Action Cable are in [`clients/README.md` § Ruby](../../clients/README.md#ruby).
+
+The gem reaches RubyGems with its first release from this repository; until then it is not installable from RubyGems. Depend on it by git, pinned to a commit, meanwhile:
+
+```ruby
+gem "authstar-client", git: "https://github.com/bytepunx/authstar", glob: "clients/ruby/*.gemspec", ref: "<commit>"
+```
+
 ## WebSockets
 
 Portcullis passes WebSocket connections through ([Story 011a](../../design/stories/proxy/011a-websocket-upgrade-and-passthrough.md)). It checks the handshake once, like any other request, and then copies bytes between the client and your upstream. It never reads a WebSocket frame.

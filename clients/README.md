@@ -93,6 +93,7 @@ elixir/      authstar_client            -- one Hex package: verification, superv
 python/      authstar-client            -- one PyPI package: verification, key sources, Starlette and FastAPI, Django, and Flask as extras
 java/        io.github.bytepunx:authstar-client -- one Maven build: the core, a Jakarta Servlet filter, and a Spring Boot starter, released together
 dotnet/      Authstar.Client            -- two NuGet packages from one solution at one version: the core, and Authstar.Client.AspNetCore
+ruby/        authstar-client            -- one gem: verification, key sources, Rack middleware, and a Rails integration loaded only under Rails
 conformance/ the contract and the vectors every client passes
 ```
 
@@ -135,6 +136,9 @@ ecosystem-appropriate, not identical across languages:
   extras, and one package referencing ASP.NET Core would force its shared framework on
   every non-web consumer, so the integration is a package of its own. See [.NET](#net).
 
+- **Ruby**: one gem, `authstar-client`, required as `authstar/client`. Its Rack middleware
+  needs no gem of its own, and its Rails integration loads only when Rails is loaded, so a
+  non-web consumer pulls in neither. See [Ruby](#ruby).
 ## Rust
 
 `authstar-client`, at [`rust/`](rust/), verifies the internal JWT in a Rust upstream. It
@@ -1255,6 +1259,160 @@ builder.Services.AddAuthstarAuthentication(options =>
 wrong-tenant, and a missing token, and a WebSocket upgrade, on a test server. Run the tests
 with `scripts/test.sh clients/dotnet`, which runs `dotnet format --verify-no-changes` and
 `dotnet test` in a pinned .NET SDK image, so it needs Docker and no .NET on the host.
+
+## Ruby
+
+The gem `authstar-client`, required as `authstar/client`, at [`ruby/`](ruby/), verifies the
+internal JWT in a Ruby upstream. It needs Ruby 3.3 or later, and nothing but Ruby's standard
+library at run time: ES256 is OpenSSL's ECDSA, JSON is `json`, and the JWKS fetch is
+`net/http`. `Authstar::Client::Rack` serves any Rack application, Rails, Sinatra, Hanami, and
+Roda among them; `Authstar::Client::Railtie` loads only when Rails is loaded first, as
+`Bundler.require` does in a Rails application. How an upstream adds it is in the
+[application developers guide](../docs/developers/index.md#ruby-upstreams):
+
+```ruby
+# Gemfile
+gem "authstar-client"
+```
+
+It treats the token as the contract says:
+
+- ES256 only, the key chosen by `kid`, `exp` enforced with 5 seconds of leeway, and the
+  protected header's `tenant` checked against the tenant the upstream serves (ADR 0089).
+  A refusal raises `Authstar::Client::Error`, whose `reason` is the contract's reason code, a
+  string such as `"signature-invalid"`, named by the constants in `Authstar::Client::Reason`,
+  such as `Reason::SIGNATURE_INVALID`, and whose `http_status` is 401, or 503 for
+  `key-resolution-failed`.
+- `Authstar::Client::Claims` is a frozen `Data` with every claim above in snake case,
+  `tenant` included; its lists and `usage` are frozen too. `enrichment_status` is `:ok` or
+  `:degraded`, with `ok?` and `degraded?`: a degraded token verifies and returns its claims for
+  the caller to handle. `roles` and `permissions` are separate arrays. `email` returns `sub`.
+
+Key sources, each answering `key_for(kid:, tenant:)`, and each safe to share between threads,
+as under Puma:
+
+- **`JwksKeys.new(url)`**: one fixed JWKS URL, `https://<tenant-host>/.well-known/jwks.json`,
+  for an upstream reached at a tenant's host. It refuses a URL that is not `https://` with an
+  `ArgumentError` when it is made, caches the keys for up to 10 minutes, and fetches once more
+  on a `kid` it lacks, so a key rotation needs no restart; a 30-second cooldown stops forged
+  `kid`s from fetching on every request. A failed fetch is `key-resolution-failed`, never
+  `unknown-kid`. Threads that miss together share one fetch, and a cached key is answered while
+  a fetch runs. `cert_store:`, an `OpenSSL::X509::Store`, sets how it trusts the host, such as
+  a private CA; `timeout:` bounds the connect and the read, 5 seconds by default.
+- **`PerTenantKeys.new(resolver)`**: for a service that serves every tenant at its own
+  address, such as tower, keep, or herald. It checks the header's `tenant` as one DNS label,
+  asks `resolver`, a callable from tenant to domain, for the tenant's domain, and fetches
+  `https://authstar.<domain>/.well-known/jwks.json` through a `JwksKeys` of its own per tenant.
+  A tenant the resolver answers `nil` for, or raises on, is `key-resolution-failed`, and is
+  asked about again next time. The resolver must refuse every tenant the service does not
+  serve: each tenant it answers gets a cache row and its own fetches for the life of the
+  source. Verify with it and `Authstar::Client::ANY_TENANT` as the expected tenant: each token
+  is then checked against its own tenant's keys, and `claims.tenant` names the tenant.
+- **`StaticKeys.from_jwks(document)`**: keys the caller supplies, from a JWKS document as a
+  JSON string or a Hash, for tests, or to pin keys.
+
+`Authstar::Client.verify_internal_jwt(token, keys:, expected_tenant:)` verifies a token;
+`now:`, a `Time` or seconds since the epoch, verifies it at a given time, as the conformance
+vectors need:
+
+```ruby
+require "authstar/client"
+
+KEYS = Authstar::Client::JwksKeys.new("https://acme.example.com/.well-known/jwks.json")
+
+def claims_of(token)
+  Authstar::Client.verify_internal_jwt(token, keys: KEYS, expected_tenant: "acme")
+rescue Authstar::Client::Error => e
+  warn "refused: #{e.reason}, answer #{e.http_status}"
+  nil
+end
+
+# A service shared by every tenant: look each tenant's domain up, in tower for instance.
+DOMAINS = { "acme" => "acme.example.com" }.freeze
+TENANT_KEYS = Authstar::Client::PerTenantKeys.new(->(tenant) { DOMAINS[tenant] })
+
+def any_tenant_claims_of(token)
+  Authstar::Client.verify_internal_jwt(token, keys: TENANT_KEYS, expected_tenant: Authstar::Client::ANY_TENANT)
+end
+```
+
+**Rack**: `use Authstar::Client::Rack, keys:, tenant:` reads the `Authorization: Bearer` token
+and answers as the Go middleware does: 401, with `WWW-Authenticate: Bearer`, when the token is
+missing or does not verify, with `error="invalid_token"` on a refused token; 503 when the key
+source cannot be read. The body is JSON naming the reason code, never more. It verifies a
+WebSocket upgrade request as any other. A degraded token passes on, with its claims in the
+Rack env under `"authstar.claims"` (`env_key:` names another), read with
+`Authstar::Client::Rack.claims(env)`; a refused token's `Error` is in `env["authstar.error"]`,
+for an outer middleware to log. `tenant:` takes a String, `ANY_TENANT`, or a callable given
+the env; `exempt_paths:` lists paths passed on unverified, such as `/_health`:
+
+```ruby
+# config.ru
+require "json"
+require "authstar/client"
+
+keys = Authstar::Client::JwksKeys.new("https://acme.example.com/.well-known/jwks.json")
+use Authstar::Client::Rack, keys: keys, tenant: "acme", exempt_paths: ["/_health"]
+
+run lambda { |env|
+  claims = Authstar::Client::Rack.claims(env)
+  body =
+    if claims.nil? then { status: "ok" } # an exempt path: nothing verified
+    elsif claims.degraded? then { email: claims.email, roles: nil }
+    else { email: claims.email, roles: claims.roles }
+    end
+  [200, { "content-type" => "application/json" }, [JSON.generate(body)]]
+}
+```
+
+A Sinatra, Hanami, or Roda application takes the same `use` line.
+
+**Rails**: the Railtie reads `config.authstar`, from `config/application.rb` or an
+initializer, and puts `Authstar::Client::Rack` last in the application's middleware stack,
+right before the routes, so every route is verified. It takes `jwks_url`, or `keys`, a key
+source or a callable returning one, called once at boot; `tenant`; and `exempt_paths`,
+`env_key`, and `enabled` (true by default). The application does not boot while `enabled` is
+true and the keys or the tenant are not set, or both `keys` and `jwks_url` are; the error
+names the setting. Every controller, `ActionController::Base` and `ActionController::API`
+alike, gets `authstar_claims` and two filters, `require_authstar_role` and
+`require_authstar_permission`, which take `before_action`'s options, such as `only:`. They
+answer 403, with `{"error":"forbidden"}`, when the claims lack the role or permission, so a
+degraded token, whose lists are empty, is refused by them, and 401, as the middleware does,
+when the middleware verified nothing for the request, as on an exempt path:
+
+```ruby
+# config/application.rb, or config/initializers/authstar.rb
+config.authstar.jwks_url = "https://acme.example.com/.well-known/jwks.json"
+config.authstar.tenant = "acme"
+config.authstar.exempt_paths = ["/up"]
+# A service shared by every tenant instead:
+# config.authstar.keys = -> { Authstar::Client::PerTenantKeys.new(->(tenant) { lookup_domain(tenant) }) }
+# config.authstar.tenant = Authstar::Client::ANY_TENANT
+
+# app/controllers/me_controller.rb
+class MeController < ApplicationController
+  def show
+    claims = authstar_claims
+    render json: { email: claims.email, degraded: claims.degraded? }
+  end
+end
+
+# app/controllers/admin_controller.rb
+class AdminController < ApplicationController
+  require_authstar_role "admin"
+  require_authstar_permission "billing:manage", only: :update
+end
+```
+
+Action Cable is mounted through the routes, at `/cable` by default, so its upgrade request
+passes the middleware as any route does, and a connection's `connect` can read the claims
+from `request.env["authstar.claims"]`. The gem's tests do not cover Action Cable.
+
+`ruby/test/conformance_test.rb` passes every vector in [`conformance/`](conformance/); the
+Rack and Rails tests, `ruby/test/rack_test.rb` and `ruby/test/rails_test.rb`, drive a valid,
+a degraded, an expired, a wrong-tenant, and a missing token, and a WebSocket upgrade request,
+through each. Run the tests with `scripts/test.sh clients/ruby`, which runs minitest and
+rubocop in a pinned Ruby image, so it needs Docker and no Ruby on the host.
 
 ## Adding a language
 
