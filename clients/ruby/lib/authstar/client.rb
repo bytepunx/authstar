@@ -26,3 +26,6 @@ module Authstar
     end
   end
 end
+
+# The Rails integration loads only under Rails, which a Rails application loads before Bundler.require.
+require_relative "client/rails" if defined?(Rails::Railtie)

@@ -6,9 +6,12 @@ gemspec
 
 # Tests and lint only: the gem itself needs Ruby's standard library alone.
 group :development do
+  # The Rails integration's tests boot a minimal Rails application; the gem itself needs no Rails.
+  gem "actionpack", "~> 8.1.4"
   gem "minitest", "~> 6.1"
   # Rack::MockRequest and Rack::Lint for the middleware's tests; the middleware itself needs no rack.
   gem "rack", "~> 3.2"
+  gem "railties", "~> 8.1.4"
   gem "rake", "~> 13.4"
   gem "rubocop", "~> 1.93.0"
 end
