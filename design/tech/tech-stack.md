@@ -1,6 +1,6 @@
 ---
 title: Tech Stack Reference
-updated: 2026-12-18
+updated: 2026-12-22
 status: active
 topics: [all]
 ---
@@ -224,6 +224,55 @@ Plug and Phoenix integrations are compiled only when the application depends on 
 - **Release**: Hex, published by `.github/workflows/publish-elixir.yml` on the library's
   release tag with an API key the operator makes, since Hex has no trusted publishing
   (`docs/operators/index.md`).
+
+## authstar Python client package
+
+`clients/python` (S-0133): the PyPI package `authstar-client`, imported as `authstar_client`,
+that a Python upstream verifies the internal JWT with. One package; each framework
+integration is an optional extra and a module of its own, so importing `authstar_client`
+loads no framework. Floors are those `clients/python/pyproject.toml` declares; versions are
+those `clients/python/uv.lock` pins.
+
+- **Python floor**: `requires-python = ">=3.11"`, the oldest release the Python team still
+  supported on 2026-12-22, since 3.10 reached its end of life in October 2026. The test tier
+  runs in `ghcr.io/astral-sh/uv:0.14.0-python3.11-trixie-slim`, so it proves the floor; CI's
+  `python-client` job runs 3.11 and the latest, 3.15.
+- **Project tool**: uv 0.14.0, the tier image's and CI's, with a committed `uv.lock` that pins
+  every dependency for every Python from 3.11 up; `uv sync --locked` refuses a lock that
+  `pyproject.toml` has outgrown. The build backend is hatchling. Alternatives considered:
+  pip with a requirements file, rejected because it locks no extras or dependency groups
+  across Python versions, and Poetry, rejected because uv reads the standard
+  `[dependency-groups]` table and is faster in a cold container.
+- **JWT**: `pyjwt[crypto]` `>=2.10,<3`, locked at 2.15.1, over `cryptography`, locked at
+  51.0.1. The package uses only PyJWT's JWK point reader and its ES256 signature check in
+  JOSE's raw `r || s` form, and parses the token itself, so each refusal carries the
+  contract's reason code and verifies at a given time, which `jwt.decode` allows neither of.
+  Alternatives considered: `joserfc` and `authlib`, rejected because their errors map onto the
+  reason codes no better and PyJWT is the most used; `python-jose`, rejected as barely
+  maintained.
+- **JWKS fetches**: `httpx` `>=0.28,<1`, locked at 0.29.0, which gives a synchronous and an
+  asynchronous client with the same TLS options, so Django and Flask fetch on the first and
+  Starlette on the second without blocking its event loop. Alternative considered: `requests`
+  for the synchronous path and `aiohttp` for the asynchronous one, rejected as two clients
+  with two TLS configurations for one GET every few minutes.
+- **Starlette** (extra `starlette`, module `authstar_client.starlette`): `starlette>=0.40`,
+  locked at 1.11.2. The middleware is pure ASGI, not `BaseHTTPMiddleware`, so it covers
+  WebSocket upgrades and every Starlette-based framework.
+- **FastAPI** (extra `fastapi`, the same module): `fastapi>=0.115`, locked at 0.168.4, which
+  brings Starlette. The dependency `authstar_claims` imports nothing from FastAPI.
+- **Django** (extra `django`, module `authstar_client.django`): `django>=5.2`, the oldest
+  line Django still supports, locked at 5.2.20 for Python 3.11 and 6.1.4 for 3.12 and up, with
+  `asgiref` 3.14.0, whose `markcoroutinefunction` makes the middleware serve async views.
+- **Flask** (extra `flask`, module `authstar_client.flask`): `flask>=3.1`, locked at 3.1.3,
+  with `werkzeug` 3.1.9. Async views need Flask's own `async` extra, `asgiref`, which the
+  `flask` extra does not add.
+- **Tests and lint** (the `dev` dependency group, which no consumer installs): `pytest` 9.2.0
+  and `pytest-asyncio` 1.5.0; `mypy` 2.5.0 in strict mode, with `django-stubs` 6.1.3; `ruff`
+  0.17.8 for lint and format; and `httpx2` 2.18.1, which Starlette 1.11's test client uses in
+  place of httpx. The JWKS tests make a test CA and certificate with `cryptography` at test
+  time, so no key is committed.
+- **Release**: PyPI, published by `.github/workflows/publish-python.yml` on the package's
+  release tag through PyPI Trusted Publishing, with no token (`docs/operators/index.md`).
 
 ## authstar TypeScript clients (npm workspace)
 

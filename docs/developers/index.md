@@ -1,6 +1,6 @@
 ---
 title: Application developers guide
-updated: 2026-12-18
+updated: 2026-12-22
 status: draft
 ---
 
@@ -104,6 +104,35 @@ The package reaches Hex with its first release from this repository; until then 
 
 ```elixir
 {:authstar_client, git: "https://github.com/bytepunx/authstar", sparse: "clients/elixir", ref: "<commit>"}
+```
+
+## Python upstreams
+
+A Python upstream verifies the internal JWT with the PyPI package `authstar-client`, imported as `authstar_client`, at [`clients/python/`](../../clients/python/). It needs Python 3.11 or later. Install it with the extra for your framework:
+
+```sh
+pip install "authstar-client[fastapi]"     # FastAPI
+pip install "authstar-client[starlette]"   # Starlette, and any framework built on it
+pip install "authstar-client[django]"      # Django
+pip install "authstar-client[flask]"       # Flask; add flask[async] for async views
+```
+
+Make one key source and share it: `JwksKeys("https://<tenant-host>/.well-known/jwks.json")` for an upstream reached at one tenant's host, or `PerTenantJwksKeys(resolver)` for a service shared by every tenant, with `ANY_TENANT` as the tenant, which resolves each tenant's domain through a function you give.
+
+Then wire the integration for your framework. Each verifies the `Authorization: Bearer` token on every request, and answers 401 with `WWW-Authenticate: Bearer` when it is missing or refused, or 503 when the keys cannot be read. A degraded token reaches your code with its claims.
+
+| Framework | Wire it | Claims |
+|-----------|---------|--------|
+| FastAPI, Starlette | `app.add_middleware(AuthstarMiddleware, keys=keys, tenant="acme")` from `authstar_client.starlette`; it verifies WebSocket handshakes too | `request.state.authstar`, or `Depends(authstar_claims)` |
+| Django | `"authstar_client.django.AuthstarMiddleware"` in `MIDDLEWARE`, with `AUTHSTAR = {"KEYS": keys, "TENANT": "acme"}` in settings | `request.authstar`, or `authstar_claims(request)` |
+| Flask | `Authstar(keys=keys, tenant="acme").init_app(app)` from `authstar_client.flask`; with `protect_all=False`, decorate the views to protect with `@require_authstar` | `flask.g.authstar`, or `authstar_claims()` |
+
+Django and Flask serve no WebSocket of their own, so neither integration covers one. The key sources, the claims, and an example for each are in [`clients/README.md` § Python](../../clients/README.md#python).
+
+The package reaches PyPI with its first release from this repository; until then it is not installable from PyPI. Install it from git, pinned to a commit, meanwhile:
+
+```sh
+pip install "authstar-client[fastapi] @ git+https://github.com/bytepunx/authstar@<commit>#subdirectory=clients/python"
 ```
 
 ## WebSockets

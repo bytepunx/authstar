@@ -90,6 +90,7 @@ typescript/
 rust/        authstar-client            -- one crate: verification, JWKS fetch, per-tenant keys, axum and actix as features
 go/          github.com/bytepunx/authstar/clients/go -- one module: verification, key sources, net/http, Gin, and Echo subpackages
 elixir/      authstar_client            -- one Hex package: verification, supervised key sources, Plug and Phoenix as optional dependencies
+python/      authstar-client            -- one PyPI package: verification, key sources, Starlette and FastAPI, Django, and Flask as extras
 conformance/ the contract and the vectors every client passes
 ```
 
@@ -119,7 +120,10 @@ ecosystem-appropriate, not identical across languages:
 - **Elixir**: one Hex package, `authstar_client`, with Plug and Phoenix as optional
   dependencies: each integration module is compiled only when the application depends on
   its framework, so a non-web consumer pulls in neither. See [Elixir](#elixir).
-- **Python / C#** (when added): PyPI/NuGet publishing constraints make true local-only
+- **Python**: one PyPI package, `authstar-client`, imported as `authstar_client`, with each
+  framework integration an optional extra and a module of its own, so a non-web consumer
+  installs no framework. See [Python](#python).
+- **C#** (when added): NuGet publishing constraints make true local-only
   linking impractical for a *published* artifact — the idiomatic equivalent there is one
   published package per language with framework integrations as optional extras, rather
   than N separately-published framework packages.
@@ -693,6 +697,229 @@ The module docs of `AuthstarClient.Phoenix` give the details.
 `mix compile --warnings-as-errors`, and `mix test` in a pinned Elixir image, so it needs
 Docker and no Elixir on the host.
 
+## Python
+
+The PyPI package `authstar-client`, imported as `authstar_client`, at [`python/`](python/),
+verifies the internal JWT in a Python upstream. It needs Python 3.11 or later. Its core needs
+no web framework; each integration is an extra, so an upstream installs only the framework it
+runs. How an upstream adds it is in the
+[application developers guide](../docs/developers/index.md#python-upstreams):
+
+```sh
+pip install "authstar-client[fastapi]"   # or [starlette], [django], [flask]
+```
+
+It treats the token as the contract says:
+
+- ES256 only, the key chosen by `kid`, `exp` enforced with 5 seconds of leeway, and the
+  protected header's `tenant` checked against the tenant the upstream serves (ADR 0089).
+  A refusal raises `AuthstarJwtError`, whose `reason` is a `Reason`, a string enum spelt as
+  the contract spells it, such as `Reason.SIGNATURE_INVALID == "signature-invalid"`, and whose
+  `status` is the HTTP status it answers, 401, or 503 for `key-resolution-failed`.
+- `Claims` is a frozen dataclass with every claim above in snake case, `tenant` included, and
+  the package ships `py.typed`. `enrichment_status` is `EnrichmentStatus.OK` or
+  `EnrichmentStatus.DEGRADED`: a degraded token verifies and returns its claims for the
+  caller to handle. `roles` and `permissions` are separate tuples. `email` returns `sub`.
+
+Key sources, each a `KeySource` with a synchronous `get_key` and an asynchronous
+`get_key_async`, so Django and Flask verify on the first and Starlette on the second without
+blocking its event loop:
+
+- **`JwksKeys(url)`**: one fixed JWKS URL, `https://<tenant-host>/.well-known/jwks.json`, for
+  an upstream reached at a tenant's host. It refuses a URL that is not `https://` with a
+  `ValueError` when it is made, caches the keys for up to 10 minutes, and fetches once more on
+  a `kid` it lacks, so a key rotation needs no restart; a 30-second cooldown stops forged
+  `kid`s from fetching on every request. A failed fetch is `key-resolution-failed`, never
+  `unknown-kid`. It fetches with httpx; `ssl_context`, or the `client` and `async_client` it
+  is given, set how it trusts the host, such as a private CA.
+- **`PerTenantJwksKeys(resolver)`**: for a service that serves every tenant at its own
+  address, such as tower, keep, or herald. It checks the header's `tenant` as one DNS label,
+  asks `resolver` for the tenant's domain once, and fetches
+  `https://authstar.<domain>/.well-known/jwks.json` through a `JwksKeys` of its own per
+  tenant. A tenant the resolver answers `None` for is `key-resolution-failed`, and is asked
+  about again next time. `async_resolver` serves the asynchronous path; without it the
+  resolver runs in a worker thread there. Verify with it and `ANY_TENANT` as the expected
+  tenant: each token is then checked against its own tenant's keys, and `claims.tenant` names
+  the tenant.
+- **`StaticKeys.from_jwks(document)`**: keys the caller supplies, for tests, or to pin keys.
+
+`verify_internal_jwt(token, keys, expected_tenant)` verifies a token from synchronous code and
+`verify_internal_jwt_async` from asynchronous code; `now=` verifies at a given time, as the
+conformance vectors need:
+
+```python
+from authstar_client import ANY_TENANT, AuthstarJwtError, Claims, JwksKeys, PerTenantJwksKeys, verify_internal_jwt
+
+keys = JwksKeys("https://acme.example.com/.well-known/jwks.json")
+
+
+def claims_of(token: str) -> Claims | None:
+    try:
+        return verify_internal_jwt(token, keys, "acme")
+    except AuthstarJwtError as err:
+        print(f"refused: {err.reason}, answer {err.status}")
+        return None
+
+
+# A service shared by every tenant: look each tenant's domain up, in tower for instance.
+DOMAINS = {"acme": "acme.example.com"}
+tenant_keys = PerTenantJwksKeys(DOMAINS.get)
+
+
+def any_tenant_claims_of(token: str) -> Claims:
+    return verify_internal_jwt(token, tenant_keys, ANY_TENANT)
+```
+
+Each integration reads the `Authorization: Bearer` token and answers as
+[the middleware's answers](conformance/README.md#the-middlewares-answers) say: 401, with
+`WWW-Authenticate: Bearer` and the body `Unauthorized`, when the token is missing or refused;
+503, with the body `Service Unavailable` and no challenge, when the keys cannot be read. The
+body names no reason. A degraded token reaches the handler, which decides what it may do.
+Each takes the key source, the tenant (or `ANY_TENANT`), and paths to leave unverified, such
+as `/_health`.
+
+| Extra | Integration | Claims |
+|-------|-------------|--------|
+| `starlette`, `fastapi` | `authstar_client.starlette.AuthstarMiddleware`, pure ASGI, for Starlette, FastAPI, and every Starlette-based framework | `request.state.authstar`, `websocket.state.authstar`, or the FastAPI dependency `authstar_claims` |
+| `django` | `authstar_client.django.AuthstarMiddleware`, configured by the `AUTHSTAR` setting | `request.authstar`, or `authstar_client.django.authstar_claims(request)` |
+| `flask` | `authstar_client.flask.Authstar`, an extension with `init_app`, and the `require_authstar` decorator | `flask.g.authstar`, or `authstar_client.flask.authstar_claims()` |
+
+**FastAPI and Starlette**: the middleware verifies every HTTP request and WebSocket upgrade
+with the asynchronous key path. A refused upgrade is answered 401 or 503 before it is
+accepted where the server supports the WebSocket denial response, and otherwise closed with
+1008, or 1013 when the keys cannot be read. `authstar_claims` reads what the middleware
+verified and answers 401 on a route it did not cover:
+
+```python
+from fastapi import Depends, FastAPI
+
+from authstar_client import Claims, EnrichmentStatus, JwksKeys
+from authstar_client.starlette import AuthstarMiddleware, authstar_claims
+
+app = FastAPI()
+app.add_middleware(
+    AuthstarMiddleware,
+    keys=JwksKeys("https://acme.example.com/.well-known/jwks.json"),
+    tenant="acme",
+    exempt_paths=["/_health"],
+)
+
+
+@app.get("/me")
+def me(claims: Claims = Depends(authstar_claims)) -> dict[str, object]:
+    if claims.enrichment_status is EnrichmentStatus.DEGRADED:
+        return {"email": claims.email, "roles": None}
+    return {"email": claims.email, "roles": list(claims.roles)}
+
+
+@app.get("/_health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+```
+
+Starlette alone, with a WebSocket route:
+
+```python
+from starlette.applications import Starlette
+from starlette.middleware import Middleware
+from starlette.requests import Request
+from starlette.responses import PlainTextResponse
+from starlette.routing import Route, WebSocketRoute
+from starlette.websockets import WebSocket
+
+from authstar_client import JwksKeys
+from authstar_client.starlette import AuthstarMiddleware
+
+
+async def me(request: Request) -> PlainTextResponse:
+    return PlainTextResponse(request.state.authstar.email)
+
+
+async def feed(websocket: WebSocket) -> None:
+    await websocket.accept()
+    await websocket.send_text(f"hello {websocket.state.authstar.email}")
+    await websocket.close()
+
+
+keys = JwksKeys("https://acme.example.com/.well-known/jwks.json")
+app = Starlette(
+    routes=[Route("/me", me), WebSocketRoute("/feed", feed)],
+    middleware=[Middleware(AuthstarMiddleware, keys=keys, tenant="acme")],
+)
+```
+
+**Django**: the middleware reads `AUTHSTAR` once, when Django builds it, so the key source's
+cache lasts across requests; `KEYS` also takes a key source's dotted path. It verifies with
+the synchronous key path under WSGI and the asynchronous one under ASGI with async
+middleware, so it serves sync and async views alike. Django serves no WebSocket of its own,
+and Channels is not covered:
+
+```python
+# settings.py
+from authstar_client import JwksKeys
+
+MIDDLEWARE = [
+    # ... your other middleware
+    "authstar_client.django.AuthstarMiddleware",
+]
+AUTHSTAR = {
+    "KEYS": JwksKeys("https://acme.example.com/.well-known/jwks.json"),
+    "TENANT": "acme",
+    "EXEMPT_PATHS": ["/_health"],
+}
+
+# views.py
+from django.http import HttpRequest, JsonResponse
+
+from authstar_client.django import authstar_claims
+
+
+def me(request: HttpRequest) -> JsonResponse:
+    claims = authstar_claims(request)
+    return JsonResponse({"email": claims.email, "degraded": claims.degraded})
+```
+
+**Flask**: the extension verifies every request before its view with the synchronous key
+path. With `protect_all=False` it verifies only the views decorated with `require_authstar`.
+Async views run in a worker thread and need Flask's own `flask[async]`. Flask serves no
+WebSocket of its own:
+
+```python
+from flask import Flask
+
+from authstar_client import JwksKeys
+from authstar_client.flask import Authstar, authstar_claims, require_authstar
+
+authstar = Authstar(
+    keys=JwksKeys("https://acme.example.com/.well-known/jwks.json"),
+    tenant="acme",
+    protect_all=False,
+)
+
+
+def create_app() -> Flask:
+    app = Flask(__name__)
+    authstar.init_app(app)
+
+    @app.get("/me")
+    @require_authstar
+    def me() -> dict[str, object]:
+        claims = authstar_claims()
+        return {"email": claims.email, "roles": list(claims.roles)}
+
+    @app.get("/")
+    def index() -> str:
+        return "open to anyone portcullis lets through"
+
+    return app
+```
+
+`python/tests/test_examples.py` runs each example in this section against the package, so the
+tier fails when one drifts. `python/tests/test_conformance.py` passes every vector in
+[`conformance/`](conformance/), from synchronous and asynchronous code. Run the tests with
+`scripts/test.sh clients/python`, which runs pytest, `mypy --strict`, and ruff in a pinned uv
+and Python image, so it needs Docker and no Python on the host.
+
 ## Adding a language
 
 A new language's client is one story. It adds:
@@ -710,9 +937,9 @@ A new language's client is one story. It adds:
    image pinned by tag or digest (`latest` is refused):
 
    ```sh
-   elif [ "$p" = clients/python ]; then
-     sh scripts/run-in-image.sh python:3.13-slim clients/python \
-       sh -c 'pip install -e ".[test]" && pytest'
+   elif [ "$p" = clients/go ]; then
+     sh scripts/run-in-image.sh -e GOPATH=/cache/go golang:1.26.10 clients/go \
+       sh -c 'go vet ./... && go test -race ./...'
    ```
 
    The script mounts the repository at `/work`, runs the command in
