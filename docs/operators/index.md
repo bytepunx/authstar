@@ -1,12 +1,152 @@
 ---
 title: Operators guide
-updated: 2026-12-21
+updated: 2026-12-17
 status: draft
 ---
 
 # authstar for operators
 
+## Install
+
+[Install authstar beside signet](install.md) takes a new installation from an empty cluster to a user signing in through portcullis to a registered application: the prerequisites, signet's bootstrap for the project, the chart's install from its registry, and the first tenant. The chart's own reference is [`chart/README.md`](../../chart/README.md).
+
+## Configuration
+
+One page per service lists every setting it reads, where it comes from, and its default.
+
+- [Chronicle configuration](chronicle-configuration.md)
+- [Portcullis configuration](portcullis-configuration.md)
+
+### Settings by kind
+
+| Kind | Service | Settings | Details |
+|------|---------|----------|---------|
+| Argument | chronicle | none | |
+| Environment variable | chronicle | `SIGNET_ADDR`, `SIGNET_NAMESPACE`, `SIGNET_TRUST_DOMAIN`, `SIGNET_SERVICE`, `SIGNET_ADMIN_ADDR`, `SPIFFE_ENDPOINT_SOCKET`, `PORT`, `LOG_LEVEL`; with no `SIGNET_ADDR`, every `CHRONICLE_*` setting | [Process and bootstrap variables](chronicle-configuration.md#process-and-bootstrap-variables), [Settings](chronicle-configuration.md#settings) |
+| Stored configuration (signet) | chronicle | `clickhouseUrl`, `clickhouseUsername`, `clickhouseDatabase`, `towerBaseUrl`, `retentionMonths`, `maxDateRangeDays`, `queryTimeoutMs`, `rateLimitMax`, `rateLimitWindowMs` | [Settings](chronicle-configuration.md#settings) |
+| Stored secret (signet) | chronicle | `clickhousePassword`, `rabbitmqUrl` | [Settings](chronicle-configuration.md#settings) |
+| Stored configuration (signet) | portcullis | `webUpstream`, `towerUpstream`, `keepUpstream`, `lookoutUpstream` | [Upstreams](portcullis-configuration.md#upstreams) |
+| Stored configuration (signet), per application | portcullis | `websocket.idleTimeout` | [`websocket.idleTimeout`](portcullis-configuration.md#websocketidletimeout) |
+| Environment variable | web | `SIGNET_ADDR`, `SIGNET_NAMESPACE`, `SIGNET_TRUST_DOMAIN`, `SIGNET_SERVICE`; with no `SIGNET_ADDR`, `TOWER_BASE_URL`, `KEEP_BASE_URL`, `CHRONICLE_BASE_URL`, `INTERNAL_JWT_JWKS_URL` | [Web's backend URLs](#webs-backend-urls) |
+| Stored configuration (signet) | web | `towerBaseUrl`, `keepBaseUrl`, `chronicleBaseUrl`, `internalJwtJwksUrl` | [Web's backend URLs](#webs-backend-urls) |
+| Tenant setting (keep API) | keep | `paymentFailureAttempts` | [Keep's tenant billing settings](#keeps-tenant-billing-settings) |
+| Chart value (Helm) | all, and the chart's hook and Database Job | `global.*`, `hook.*`, `databases.*`, `imageTags`, and each service's `<service>.*`, its `secrets` included | [Install authstar beside signet](install.md), [`chart/README.md`](../../chart/README.md), [`chart/values.yaml`](../../chart/values.yaml) |
+| Kubernetes Secret, made by the operator | the chart's hook and Database Job, and image pulls | `signet-admin-token` (`hook.adminTokenSecretRef`), `authstar-database-admin` (`databases.adminSecretRef`), `dockerhub-credentials` (`imagePullSecretName`) | [Install authstar beside signet](install.md), [`chart/README.md`](../../chart/README.md) |
+
+### Web's backend URLs
+
+Web reads each URL from plain environment variables while `SIGNET_ADDR` is unset, and only from its signet bundle (`<SIGNET_NAMESPACE>/<SIGNET_SERVICE>`, service `web` by default) once it is set ([ADR 0102](../../design/adrs/0102-signet-precedence-and-fallback-scope.md)). With `SIGNET_ADDR` set, a bundle missing any of these keys stops web at startup, naming the key; web never falls back to the environment variable.
+
+| Bundle key | Environment variable | Default without signet | What web calls there |
+|------------|----------------------|------------------------|----------------------|
+| `towerBaseUrl` | `TOWER_BASE_URL` | `http://tower.internal:3000` | Tower's API |
+| `keepBaseUrl` | `KEEP_BASE_URL` | `http://keep.internal:3000` | Keep's billing API |
+| `chronicleBaseUrl` | `CHRONICLE_BASE_URL` | `http://chronicle.internal:3000` | Chronicle's reporting API, for the Overview's Active Users tile and the Analytics section, with the request's internal JWT |
+| `internalJwtJwksUrl` | `INTERNAL_JWT_JWKS_URL` | none: each tenant's own JWKS | One fixed JWKS for verifying the internal JWT |
+
+### Keep's tenant billing settings
+
+Each tenant sets these through keep's `stripe-config` API, beside its Stripe keys. Keep stores them in its own signet bundle, so they survive a restart.
+
+| Setting | Type | Default | Effect |
+|---------|------|---------|--------|
+| `paymentFailureAttempts` | integer, 1 or more | `3` | The failed attempts on one invoice at which keep removes the plan's roles ([ADR 0107](../../design/adrs/0107-keep-mirrors-stripe-s-subscription-status-and-degrades-plan-roles-after-a-grace.md)). Below it, Stripe keeps retrying and users keep their access. Keep removes the roles sooner when Stripe marks the subscription `unpaid` or `canceled`. It grants them again on a paid invoice once the subscription is `active` or `trialing`; a `canceled` subscription stays without them. |
+
+A caller with `billing:manage` sets it, alone or beside the two Stripe secrets:
+
+```http
+PATCH /tenants/{tenantSlug}/stripe-config
+Content-Type: application/json
+
+{"paymentFailureAttempts": 1}
+```
+
+`GET /tenants/{tenantSlug}/stripe-config` returns `configured` and the value in effect, `3` for a tenant that never set it, and 404 for a tenant that has set neither its Stripe keys nor the threshold. A value of `0` or a fraction is refused with 400.
+
+#### Setting the Stripe keys
+
+A `PATCH` that carries `secretKey` and `webhookSecret` checks the secret key with one cheap Stripe call before keep stores either. Keep answers one of three ways, and stores nothing unless the check passes:
+
+| Stripe's answer to the check | Keep answers | Body | Web's billing settings form shows |
+|------------------------------|--------------|------|-----------------------------------|
+| Accepted the key | 200 | `configured` and `paymentFailureAttempts` | the saved settings |
+| Refused the key: an authentication error, HTTP 401 | 400 | `{"error":"stripe secret key failed validation"}` | `keep rejected this key -- check it against the tenant's actual Stripe account and try again` |
+| No answer, or any other error: timeout, connection or TLS failure, rate limit, 5xx | 502 | `{"error":"could not reach stripe to check the secret key; nothing was stored, try again"}` | `keep could not reach Stripe to check this key -- nothing was saved, try again in a moment` |
+
+For a 400 or a 502, keep logs one warn line with the message `stripe secret key check did not pass`. Its fields say which it was and what Stripe said; the key is never logged:
+
+| Field | Value |
+|-------|-------|
+| `tenantSlug` | the tenant |
+| `outcome` | `rejected` for the 400, `failed` for the 502 |
+| `stripeErrorType` | the Stripe SDK's error class, such as `StripeAuthenticationError` or `StripeConnectionError` |
+| `stripeErrorCode` | Stripe's error `code`, when it gave one |
+| `stripeStatusCode` | Stripe's HTTP status, absent when Stripe never answered |
+
+A 502 means the key was not checked: retry it once Stripe is reachable from keep's pod. A 400 means Stripe refused the key: check it against the tenant's Stripe account.
+
+### Report records with the retired tenant scope
+
+Keep no longer accepts or publishes the `{tenant}` scope ([ADR 0109](../../design/adrs/0109-entitlement-scopes-are-accounts-and-organizations-the-tenant-scope-is-retired.md)). Records written before that keep it. To list them, run this in keep's image with its normal signet environment:
+
+```sh
+npm run report:tenant-scope
+```
+
+It prints one JSON line per customer, subscription, trial, dispute, or refund that still has `{tenant}` scope, and changes none of them. It finds tenants from keep's bundle. Name more tenant slugs after `--`, as in `npm run report:tenant-scope -- acme`.
+
 Start here.
+
+## Publishing the client packages to npm
+
+Each TypeScript client package under `clients/typescript` is published to npm by its own workflow, started by the release tag release-please makes for it. The workflow authenticates with npm Trusted Publishing: npm trusts the workflow's GitHub OIDC token, so the repository stores no npm token. npm accepts that token only from the repository and workflow file registered as the package's trusted publisher on npmjs.com. Registering it is the operator's step, once per package, by an owner of the `@bytepunx` scope ([D-0006](../../design/digest/D-0006-archiving-the-old-per-component-authstar-repositories-and-re-registering-npm.md)).
+
+| Package | Release tag | Workflow file | State on npm |
+|---------|-------------|---------------|--------------|
+| `@bytepunx/authstar-core` | `core-v*` | `publish-core.yml` | Published; its publisher names `bytepunx/authstar-clients` and must be registered again |
+| `@bytepunx/authstar-fastify` | `fastify-v*` | `publish-fastify.yml` | Published; its publisher names `bytepunx/authstar-clients` and must be registered again |
+| `@bytepunx/authstar-express` | `express-v*` | `publish-express.yml` | Not yet published |
+| `@bytepunx/authstar-hono` | `hono-v*` | `publish-hono.yml` | Not yet published |
+| `@bytepunx/authstar-koa` | `koa-v*` | `publish-koa.yml` | Not yet published |
+| `@bytepunx/authstar-nestjs` | `nestjs-v*` | `publish-nestjs.yml` | Not yet published |
+
+For each package, on npmjs.com, open the package's settings, add a trusted publisher of type GitHub Actions, and give it:
+
+- Organization or user: `bytepunx`
+- Repository: `authstar`
+- Workflow filename: the package's workflow file from the table, such as `publish-express.yml`
+- Environment: none
+
+npm offers the trusted-publisher setting only on a package that exists already. A package not yet published needs its first version published once by an owner from their own machine, with their own npm login:
+
+1. Check out the package's release tag, such as `express-v0.1.0`.
+2. In `clients/typescript`, run `npm ci`, then `npm run build -w core`.
+3. In the package's folder, run `npm run build`, `npm test`, and `npm publish --access public`.
+4. Register the trusted publisher as above.
+
+Every later release publishes from its workflow. A workflow run that failed for want of the publisher can be run again for its tag: dispatch the workflow with `--ref <tag>`, as `gh workflow run publish-express.yml --ref express-v0.1.0`.
+
+## Publishing the Rust client crate to crates.io
+
+The Rust client crate, `authstar-client` in `clients/rust`, is published to crates.io by `publish-rust.yml`, started by its release tag `rust-v*`, which release-please makes for its `rust` component. The workflow tests the crate, then runs `cargo publish`. It authenticates with crates.io Trusted Publishing, as the npm workflows do, unless the repository secret `CARGO_REGISTRY_TOKEN` is set, which it then publishes with.
+
+crates.io offers a trusted publisher only on a crate that exists already, and the crate has never been published. The operator's steps, once:
+
+1. Sign in to crates.io with the GitHub account that is to own the crate. Its first publisher becomes its owner; add other owners afterwards with `cargo owner --add`.
+2. Under Account Settings, API Tokens, make a token with the `publish-new` and `publish-update` scopes, limited to the crate `authstar-client`, with a short expiry.
+3. Publish the first version, either way:
+   - set the token as the repository secret `CARGO_REGISTRY_TOKEN` and let the workflow publish on the first `rust-v*` tag, or dispatch it for that tag with `gh workflow run publish-rust.yml --ref <tag>`
+   - or, from your own machine, check out the tag and run `cargo publish --locked` in `clients/rust` with the token in `CARGO_REGISTRY_TOKEN`
+4. On the crate's page on crates.io, under Settings, Trusted Publishing, add a GitHub publisher with:
+   - Repository owner: `bytepunx`
+   - Repository name: `authstar`
+   - Workflow filename: `publish-rust.yml`
+   - Environment: none
+5. Delete the repository secret `CARGO_REGISTRY_TOKEN` and revoke the token on crates.io. Every later release publishes through the trusted publisher.
+
+## Publishing the Go module
+
+The Go module `github.com/bytepunx/authstar/clients/go` needs no registry account, no secret, and no setup. A Go module is published by its tag in this repository: release-please tags each release `clients/go/vX.Y.Z`, the form the Go toolchain needs for a module in the `clients/go` directory, and the first release is `clients/go/v0.1.0`. The tag starts `publish-go.yml`, which tests the module at the tag and asks the Go module proxy, `proxy.golang.org`, for that version, so the proxy lists it at once rather than on its first user's request; pkg.go.dev reads it from the proxy. A run that failed can be run again for its tag: `gh workflow run publish-go.yml --ref clients/go/v0.1.0`.
 
 ## The dashboard
 
@@ -31,42 +171,3 @@ It is shown, never silent:
 - One `warn` per connection in flai serve's log, `connection allowed unsigned`.
 
 A release of flai with the published dashboard image needs no allowance and shows none of these.
-
-## The agent images
-
-An agent on the `container` harness runs in a Docker container from an agent image. A new project gets its images from flai and needs nothing of its own. An installed flai pulls the harness images, `flai-agent-bedrock` and `flai-agent-claude-code`, by the digests its release's signed lists name. When the pull fails, it builds them on this host from the Dockerfiles it carries.
-
-| Command | What it does |
-|---------|--------------|
-| `flai image status` | Says which images the project's agents need, and whether each is on this host and current |
-| `flai image ensure` | Makes each image that is missing or stale |
-| `flai image build` | Builds them all, current or not, without the pull |
-| `flai image build --layer` | Builds the project's layer alone |
-
-`flai serve` does this itself. Before a start that needs a missing or stale image, it runs an image job and holds the start until the job ends. An upgrade of flai makes the images stale, and the same job renews them. An image you name with `flai serve agent harness container --image <inner>=<image>` is never pulled, built, or judged.
-
-### The project's layer
-
-A project whose test tiers need tools the harness image lacks names a layer in `system-flow.yaml`. The template ships none.
-
-```yaml
-agent:
-  image:
-    layer: images/agent/Dockerfile
-    args:
-      GO_VERSION: "1.26.0"
-```
-
-- `layer` is a Dockerfile, from the repository root. flai builds it over the harness image, with `BASE` set to that image, and tags it `flai-agent-auth-<inner>:local`, `<inner>` being the inner harness, `claude-code` by default.
-- `args` are literal build arguments. Each overrides the default of the Dockerfile's `ARG` of that name. Never name `BASE`. Quote a value YAML would read as a number.
-
-flai labels the layer with what it was built from. A change to the Dockerfile, an argument, or the harness image makes it stale, and the image job builds it again. `flai check` warns `agent.image` on an argument no `ARG` of the Dockerfile declares.
-
-### Your own build command
-
-Two host settings change the image job for one project. They are yours, kept in the host's flai configuration, never in `system-flow.yaml`.
-
-- `flai serve agent image command --project <root> -- <program> [args...]` names a build command of your own. flai runs it in the main checkout, with no shell, in place of its own pull and build. `--clear` removes it.
-- `flai serve agent image auto off --project <root>` turns the image job off. A start that finds its image missing or stale then refuses, naming `flai image ensure`. `auto on` turns it back on.
-
-The command gets these variables: `FLAI_IMAGE_VERSION`, the flai version the images must hold; `FLAI_IMAGE_INNER`, the inner harness; `FLAI_IMAGE_BEDROCK`, `FLAI_IMAGE_HARNESS`, and `FLAI_IMAGE_LAYER`, the tags each image must have; `FLAI_IMAGE_RECIPE_BEDROCK`, `FLAI_IMAGE_RECIPE_HARNESS`, and `FLAI_IMAGE_RECIPE_LAYER`, the recipe label each must carry; and `FLAI_IMAGE_STALE`, the images to make, of `bedrock`, `harness`, and `layer`. After it, flai checks the images as `flai image status` does, and fails naming each one still missing or stale.

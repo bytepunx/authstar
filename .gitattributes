@@ -6,3 +6,15 @@
 pnpm-lock.yaml linguist-generated=true
 go.sum linguist-generated=true
 CHANGELOG.md merge=union
+# Two stories that each add a package, a section, a row, or a line at the same place settle
+# without a person (I-0113). scripts/install-merge-drivers.sh, run by make install, defines the
+# drivers; a clone without them merges these files as plain text.
+clients/release-please-config.json merge=authstar-json
+clients/.release-please-manifest.json merge=authstar-json
+docs/operators/index.md merge=authstar-sibling
+docs/developers/index.md merge=authstar-sibling
+docs/contributors/index.md merge=authstar-sibling
+clients/README.md merge=authstar-sibling
+design/tech/tech-stack.md merge=authstar-sibling
+design/system/overview.md merge=authstar-sibling
+scripts/README.md merge=authstar-sibling
