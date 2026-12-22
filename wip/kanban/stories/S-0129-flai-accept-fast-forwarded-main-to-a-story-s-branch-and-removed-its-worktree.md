@@ -6,7 +6,7 @@ title: flai accept fast-forwarded main to a story's branch and removed its workt
 status: backlog
 owner: bytepunx
 created: 2026-12-16T05:57:48Z
-updated: 2026-12-22T11:16:10Z
+updated: 2026-12-22T12:07:20Z
 transitions: []
 tags: [workflow, upstream, acceptance]
 topics: [workflow, issues, review]
@@ -41,7 +41,6 @@ usage:
           cache_read: 2236854
           cache_write: 214445
           cost: 2.6325
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -56,6 +55,9 @@ forecast:
   basis: "Its own forecast of 40m; 6th in the pull order with an in-progress limit of 2, behind S-0110, S-0114, S-0123, S-0126 and S-0128."
   by: flai
   at: 2026-12-22T11:16:10Z
+finalized:
+  by: bytepunx
+  at: 2026-12-22T12:07:20Z
 ---
 # S-0129 flai accept fast-forwarded main to a story's branch and removed its worktree without finishing, then its rebase job ran in the removed worktree's folder, hit the main checkout's uncommitted wip, and sent the story back
 
