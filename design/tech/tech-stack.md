@@ -330,6 +330,42 @@ release. Versions are those `clients/java/pom.xml` and each module's `pom.xml` n
   `clients/java/pom.xml`. `.github/workflows/publish-java.yml` runs it on the build's release
   tag with the operator's signing key and portal token (`docs/operators/index.md`).
 
+## authstar .NET client packages
+
+`clients/dotnet` (S-0135): the NuGet packages `Authstar.Client`, the core, and
+`Authstar.Client.AspNetCore`, the ASP.NET Core integration, that a .NET upstream verifies the
+internal JWT with. One solution, two packages released together at one version, set once in
+`clients/dotnet/Directory.Build.props`; the integration depends on the core at that version.
+NuGet has no optional extras, so the integration is a package of its own rather than forcing
+ASP.NET Core on a non-web consumer.
+
+- **Target frameworks**: `net10.0` and `net11.0`, the .NET versions Microsoft supported on
+  2026-12-22, since .NET 8 and .NET 9 reached their end of support in November 2026. The test
+  tier runs in `mcr.microsoft.com/dotnet/sdk:11.0.101`, which builds both frameworks and runs
+  the `net10.0` tests on its runtime by rolling forward (`DOTNET_ROLL_FORWARD=Major`). CI's
+  `dotnet-client` job builds and tests each framework on its own SDK and runtime,
+  `sdk:10.0.405` and `sdk:11.0.101`.
+- **JWT**: the base class library alone, `System.Security.Cryptography.ECDsa` on P-256 for
+  ES256 signatures in JOSE's raw `r || s` form and `System.Text.Json` for the token and the
+  JWKS. The contract allows one algorithm, and each of its reason codes maps onto one check
+  the package makes itself, so the core adds no dependency. Alternatives considered:
+  `Microsoft.IdentityModel.JsonWebTokens` and `jose-jwt`, rejected because their errors do not
+  map one to one onto the contract's reason codes and they add a dependency for one
+  algorithm.
+- **JWKS fetches**: `HttpClient`. Without a client of the caller's, one shared client on a
+  `SocketsHttpHandler` with a 10-second timeout and no redirects; a document over 1 MiB is
+  refused. A caller gives its own, such as one from `IHttpClientFactory`, to set TLS trust.
+- **ASP.NET Core** (`Authstar.Client.AspNetCore`): the `Microsoft.AspNetCore.App` shared
+  framework, through a `FrameworkReference`, so the package brings no NuGet dependency but
+  the core.
+- **Tests** (no consumer installs them): `xunit.v3` 4.0.4 on Microsoft.Testing.Platform, which
+  `clients/dotnet/global.json` turns on for `dotnet test`, since xunit.v3 4 no longer runs
+  under VSTest on SDK 10 and later; `Microsoft.AspNetCore.TestHost` 10.0.16 for `net10.0` and
+  11.0.1 for `net11.0`, for the scheme's tests on a test server. `dotnet format` checks the
+  style `clients/dotnet/.editorconfig` sets.
+- **Release**: NuGet, both packages packed and pushed by `.github/workflows/publish-dotnet.yml`
+  on the release-please tag (`docs/operators/index.md`).
+
 ## authstar TypeScript clients (npm workspace)
 
 `clients/typescript`: one npm workspace, `core` beside one package per framework. Each

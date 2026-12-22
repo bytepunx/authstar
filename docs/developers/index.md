@@ -162,6 +162,28 @@ A service shared by every tenant gives a `PerTenantJwksKeySource.DomainResolver`
 
 The artifacts reach Maven Central with their first release from this repository; until then they are not installable from it. Build them into your local repository meanwhile, with `mvn install` in `clients/java/` at a pinned commit.
 
+## .NET upstreams
+
+A .NET upstream verifies the internal JWT with the NuGet package `Authstar.Client.AspNetCore`, at [`clients/dotnet/`](../../clients/dotnet/), which brings the core, `Authstar.Client`, at the same version. Both target .NET 10 and .NET 11. A consumer that is not an ASP.NET Core application, such as a worker, adds `Authstar.Client` alone.
+
+```sh
+dotnet add package Authstar.Client.AspNetCore
+```
+
+Add the authentication scheme in one call, with the tenant's JWKS URL for an upstream reached at one tenant's host, or `ResolveTenantDomain`, a function that answers each tenant's domain, for a service shared by every tenant:
+
+```csharp
+builder.Services.AddAuthstarAuthentication(options =>
+{
+    options.JwksUrl = "https://acme.example.com/.well-known/jwks.json";
+    options.ExpectedTenant = "acme";
+});
+```
+
+The scheme verifies the `Authorization: Bearer` token on every request it guards, WebSocket upgrades included, so it covers MVC, minimal APIs, SignalR, and gRPC alike. It answers 401 with `WWW-Authenticate: Bearer` when the token is missing or refused, or 503 when the keys cannot be read. A degraded token authenticates with no roles or permissions and reaches your code. Require a role or a permission with `RequireAuthstarRole` and `RequireAuthstarPermission`, and read the typed claims with `HttpContext.GetAuthstarClaims()`. The key sources, the claim types, and a full example are in [`clients/README.md` § .NET](../../clients/README.md#net).
+
+The packages reach NuGet with their first release from this repository; until then they are not installable from NuGet. Meanwhile, check the repository out pinned to a commit and reference `clients/dotnet/src/Authstar.Client.AspNetCore/Authstar.Client.AspNetCore.csproj` with a `ProjectReference`.
+
 ## WebSockets
 
 Portcullis passes WebSocket connections through ([Story 011a](../../design/stories/proxy/011a-websocket-upgrade-and-passthrough.md)). It checks the handshake once, like any other request, and then copies bytes between the client and your upstream. It never reads a WebSocket frame.

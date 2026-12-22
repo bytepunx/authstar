@@ -92,6 +92,7 @@ go/          github.com/bytepunx/authstar/clients/go -- one module: verification
 elixir/      authstar_client            -- one Hex package: verification, supervised key sources, Plug and Phoenix as optional dependencies
 python/      authstar-client            -- one PyPI package: verification, key sources, Starlette and FastAPI, Django, and Flask as extras
 java/        io.github.bytepunx:authstar-client -- one Maven build: the core, a Jakarta Servlet filter, and a Spring Boot starter, released together
+dotnet/      Authstar.Client            -- two NuGet packages from one solution at one version: the core, and Authstar.Client.AspNetCore
 conformance/ the contract and the vectors every client passes
 ```
 
@@ -128,10 +129,11 @@ ecosystem-appropriate, not identical across languages:
   `authstar-client-servlet`, and `authstar-client-spring-boot-starter`, under one parent POM
   and one version. Each framework artifact depends on the core at the build's own version, so
   a framework artifact always matches its core. See [Java](#java).
-- **C#** (when added): NuGet publishing constraints make true local-only
-  linking impractical for a *published* artifact — the idiomatic equivalent there is one
-  published package per language with framework integrations as optional extras, rather
-  than N separately-published framework packages.
+- **.NET**: one solution, two NuGet packages released together at one version:
+  `Authstar.Client`, the core, and `Authstar.Client.AspNetCore`, the ASP.NET Core
+  integration, which depends on the core at that same version. NuGet has no optional
+  extras, and one package referencing ASP.NET Core would force its shared framework on
+  every non-web consumer, so the integration is a package of its own. See [.NET](#net).
 
 ## Rust
 
@@ -1098,6 +1100,161 @@ application's own manager, provider, or `UserDetailsService`.
 `java/core/src/test/java/io/github/bytepunx/authstar/client/ConformanceTest.java` passes every
 vector in [`conformance/`](conformance/). Run the tests with `scripts/test.sh clients/java`,
 which runs `mvn verify` in a pinned Maven image, so it needs Docker and no JDK on the host.
+
+## .NET
+
+Two NuGet packages, at [`dotnet/`](dotnet/), verify the internal JWT in a .NET upstream.
+They are built from one solution and released together at one version, so the integration
+always matches its core:
+
+- `Authstar.Client`: verification, the claims, and the key sources. It uses the base class
+  library alone, so it adds no dependency ([tech stack](../design/tech/tech-stack.md)).
+- `Authstar.Client.AspNetCore`: an authentication scheme and authorization policy helpers
+  for ASP.NET Core, which serves MVC, minimal APIs, SignalR, and gRPC alike.
+
+Both target .NET 10 and .NET 11. How an upstream adds them is in the
+[application developers guide](../docs/developers/index.md#net-upstreams):
+
+```sh
+dotnet add package Authstar.Client.AspNetCore   # or Authstar.Client, for the core alone
+```
+
+It treats the token as the contract says:
+
+- ES256 only, the key chosen by `kid`, `exp` enforced with 5 seconds of leeway, and the
+  protected header's `tenant` checked against the tenant the upstream serves (ADR 0089).
+  A refusal throws `AuthstarJwtException`, whose `Reason` is an `ErrorReason`, whose `Code`
+  is the contract's reason code, such as `signature-invalid`, and whose `HttpStatus` is the
+  status it answers, 401, or 503 for `key-resolution-failed`.
+- `InternalClaims` is an immutable record with every claim above, `Tenant` included.
+  `EnrichmentStatus` is `EnrichmentStatus.Ok` or `EnrichmentStatus.Degraded`, and
+  `IsDegraded` says which: a degraded token verifies and returns its claims for the caller
+  to handle. `Roles` and `Permissions` are separate read-only lists. `Email` returns `Sub`.
+
+Key sources, each an `IKeySource`, asynchronous and safe for concurrent use:
+
+- **`JwksKeySource(url)`**: one fixed JWKS URL, `https://<tenant-host>/.well-known/jwks.json`,
+  for an upstream reached at a tenant's host. It refuses a URL that is not `https://` with an
+  `ArgumentException` when it is made, caches the keys for up to 10 minutes, and fetches once
+  more on a `kid` it lacks, so a key rotation needs no restart; a 30-second cooldown stops
+  forged `kid`s from fetching on every request. A failed fetch is `key-resolution-failed`,
+  never `unknown-kid`. Without an `HttpClient` of the caller's it fetches with one shared
+  client, with a 10-second timeout and no redirects; give it one from `IHttpClientFactory`
+  to set how it trusts the host, such as a private CA.
+- **`PerTenantJwksKeySource(resolveDomain)`**: for a service that serves every tenant at its
+  own address, such as tower, keep, or herald. It checks the header's `tenant` as one DNS
+  label, asks `resolveDomain` for the tenant's domain once, and fetches
+  `https://authstar.<domain>/.well-known/jwks.json` through a `JwksKeySource` of its own per
+  tenant. A tenant the resolver answers `null` for is `key-resolution-failed`. The resolver
+  must refuse every tenant the service does not serve: each tenant it answers gets a cache
+  entry and its own fetches for the life of the source. Verify with it and `AnyTenant` set:
+  each token is then checked against its own tenant's keys, and `claims.Tenant` names the
+  tenant.
+- **`StaticKeySource.FromJwks(document)`**: keys the caller supplies, for tests, or to pin
+  keys.
+
+`InternalJwtVerifier` verifies a token directly; its options' `TimeProvider` verifies it at a
+given time, as the conformance vectors need. Make one and keep it, so its key cache outlives
+each request:
+
+```csharp
+var verifier = new InternalJwtVerifier(new InternalJwtVerifierOptions
+{
+    KeySource = new JwksKeySource("https://acme.example.com/.well-known/jwks.json"),
+    ExpectedTenant = "acme",
+});
+try
+{
+    InternalClaims claims = await verifier.VerifyAsync(token);
+}
+catch (AuthstarJwtException e)
+{
+    Console.WriteLine($"refused: {e.Code}, answer {e.HttpStatus}");
+}
+```
+
+**ASP.NET Core.** `AddAuthstarAuthentication` adds authentication with the authstar scheme
+as its default, in one call; `AddAuthstar` adds the scheme to an `AuthenticationBuilder`
+beside others. Its options take exactly one of:
+
+- `JwksUrl`, with `ExpectedTenant`, for an upstream reached at a tenant's host;
+- `ResolveTenantDomain`, the per-tenant mode, which accepts any tenant its resolver answers
+  unless `ExpectedTenant` pins one;
+- `KeySource`, any `IKeySource`, with `ExpectedTenant` or `AnyTenant`.
+
+The scheme reads the `Authorization: Bearer` token and answers as the contract says: 401,
+with `WWW-Authenticate: Bearer`, when the token is missing or does not verify, adding
+`error="invalid_token"` on a refused token; 503 when the key source cannot be read. It
+verifies a WebSocket upgrade request as any other, so SignalR and gRPC connections that carry
+portcullis's token are covered too. A degraded token authenticates, with no role or
+permission claims, and reaches the handler, which decides what it may do.
+
+The verified user is a `ClaimsPrincipal` whose name is the email. Roles and permissions are
+claims of two distinct types, `AuthstarClaimTypes.Role` (`authstar:role`) and
+`AuthstarClaimTypes.Permission` (`authstar:permission`), so a role never satisfies a
+permission check nor the reverse. The identity's role claim type is `authstar:role`, so
+`User.IsInRole` and `[Authorize(Roles = ...)]` read authstar roles and never permissions.
+`HttpContext.GetAuthstarClaims()` hands the handler the typed `InternalClaims`.
+
+`RequireAuthstarRole` and `RequireAuthstarPermission` require any one of the values they
+name, on an endpoint or on a policy; `AddAuthstarRolePolicy` and
+`AddAuthstarPermissionPolicy` name a policy for `[Authorize(Policy = ...)]`. A user without
+the role or permission, a degraded one included, is answered 403:
+
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddAuthstarAuthentication(options =>
+{
+    options.JwksUrl = "https://acme.example.com/.well-known/jwks.json";
+    options.ExpectedTenant = "acme";
+});
+builder.Services.AddAuthorizationBuilder()
+    .AddAuthstarPermissionPolicy("billing", "billing:manage");
+builder.Services.AddControllers();
+
+var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapGet("/me", (HttpContext context) =>
+{
+    var claims = context.GetAuthstarClaims()!;
+    return claims.IsDegraded
+        ? Results.Ok(new { claims.Email, roles = "unavailable" })
+        : Results.Ok(new { claims.Email, claims.Roles, claims.Permissions });
+}).RequireAuthorization();
+
+app.MapGet("/reports", () => "editors only").RequireAuthstarRole("editor");
+app.MapPost("/plans", () => Results.NoContent()).RequireAuthstarPermission("billing:manage");
+app.MapControllers();
+
+app.Run();
+
+[ApiController]
+[Route("billing")]
+[Authorize(Policy = "billing")]
+public sealed class BillingController : ControllerBase
+{
+    [HttpGet]
+    public string Get() => $"{User.Identity!.Name} may manage billing";
+}
+```
+
+A service shared by every tenant gives the resolver instead, here one that looks each
+tenant's domain up, in tower for instance:
+
+```csharp
+builder.Services.AddAuthstarAuthentication(options =>
+{
+    options.ResolveTenantDomain = (tenant, ct) => directory.DomainOfAsync(tenant, ct);
+});
+```
+
+`dotnet/tests/Authstar.Client.Tests/ConformanceTests.cs` passes every vector in
+[`conformance/`](conformance/). The scheme's tests cover a valid, a degraded, an expired, a
+wrong-tenant, and a missing token, and a WebSocket upgrade, on a test server. Run the tests
+with `scripts/test.sh clients/dotnet`, which runs `dotnet format --verify-no-changes` and
+`dotnet test` in a pinned .NET SDK image, so it needs Docker and no .NET on the host.
 
 ## Adding a language
 
