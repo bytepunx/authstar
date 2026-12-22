@@ -7,7 +7,7 @@ status: ready
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:03:56Z
-updated: 2026-12-22T08:52:06Z
+updated: 2026-12-22T08:52:41Z
 transitions:
   - to: ready
     at: 2026-12-22T08:48:36Z
@@ -37,25 +37,25 @@ usage:
           cache_write: 130344
           cost: 1.8814
     - kind: orchestrator
-      seconds: 20
+      seconds: 44
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 6
-          output: 36
-          cache_read: 257433
-          cache_write: 31628
-          cost: 0.3101
+          input: 16
+          output: 101
+          cache_read: 561800
+          cache_write: 105221
+          cost: 0.7243
 cost_of_delay:
   value: 90.91
   by: planner-S-0135
   at: 2026-12-22T08:50:46Z
 forecast:
   duration: 1h50m
-  delivery: 2026-12-22T18:55:00Z
-  basis: "Its own forecast of 1h50m; 5th in the pull order with an in-progress limit of 2, behind S-0133, S-0110, S-0114, S-0134 and S-0136."
+  delivery: 2026-12-22T17:57:00Z
+  basis: "Its own forecast of 1h50m; 3rd in the pull order with an in-progress limit of 2, behind S-0133, S-0134, S-0110 and S-0114."
   by: flai
-  at: 2026-12-22T08:52:06Z
+  at: 2026-12-22T08:52:41Z
 finalized:
   by: bytepunx
   at: 2026-12-22T08:47:25Z
