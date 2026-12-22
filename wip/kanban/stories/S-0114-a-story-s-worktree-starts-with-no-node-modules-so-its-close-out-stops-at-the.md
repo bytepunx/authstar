@@ -3,10 +3,10 @@ id: S-0114
 type: story
 nature: improvement
 title: A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
-status: in-progress
+status: ready
 owner: bytepunx
 created: 2026-12-09T19:27:57Z
-updated: 2026-12-19T07:31:15Z
+updated: 2026-12-22T03:22:44Z
 transitions:
   - to: ready
     at: 2026-12-18T21:05:20Z
@@ -20,8 +20,12 @@ transitions:
   - to: in-progress
     at: 2026-12-19T07:29:53Z
     by: flai
+  - to: ready
+    at: 2026-12-22T03:22:44Z
+    by: assistant-c-20261222T032132Z-b68155
 blocked:
   - from: 2026-12-19T07:31:15Z
+    until: 2026-12-22T03:22:44Z
     reason: awaiting the operator on TH-0284
 tags: []
 topics: [testing, tooling]
@@ -133,3 +137,4 @@ Figures:
 - Cost of delay 30.00 USD a week, as `flai cod` worked it out from flai's input of 12m lost per 168h cycle at 150 USD an hour. It stands. D-0044 counts eleven stories that met the stop since 2026-11-14, about three a week, but only three of them (S-0030, S-0093, S-0113) lost a close-out to it, about 12m each; the rest ran one `npm ci` by hand, a minute or two. That is about 15m a week, close to the input.
 - Forecast 50m, delivery 2026-12-11T02:42:00Z. `flai forecast` gave 25m (115 s per size unit over 15 done improvement stories, size 13). Doubled because changing `scripts/test.sh` and `scripts/lib-projects.sh` selects every test tier: the close-out installs all nine npm projects and runs every suite, both cargo crates, and the five testcontainers integration tiers. S-0027, which changed `scripts/test.sh` too, took 38m of agent work. Delivery is flai's 02:17Z moved by the 25m added.
 - 2026-12-19T07:29:53Z: moved to in-progress: rebase and resolve job S-0114-20261219T072952Z: the rebase of story/S-0114 onto template-upgrade stopped on conflicts in scripts/integration.sh, scripts/test.sh, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0114
+- 2026-12-22T03:22:44Z: moved to ready: Parked to bring in-progress within its limit of 2 and end its overlap with S-0137 so the template upgrade's strict check passes; resumes once S-0137 leaves in-progress.
