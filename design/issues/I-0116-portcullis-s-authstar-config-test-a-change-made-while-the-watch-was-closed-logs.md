@@ -3,11 +3,11 @@ id: I-0116
 title: portcullis's authstar-config test a_change_made_while_the_watch_was_closed_logs_both_revisions fails intermittently, stopping a close-out of a story that does not change portcullis
 class: defect
 status: open
-count: 2
+count: 3
 cost: 6m
 first_reported: 2026-12-18T18:22:08Z
-last_reported: 2026-12-22T08:28:56Z
-updated: 2026-12-22T08:28:56Z
+last_reported: 2026-12-22T12:25:49Z
+updated: 2026-12-22T12:25:49Z
 ---
 
 # I-0116 portcullis's authstar-config test a_change_made_while_the_watch_was_closed_logs_both_revisions fails intermittently, stopping a close-out of a story that does not change portcullis
@@ -24,5 +24,9 @@ S-0137's second close-out (job S-0137-20261218T181642Z, head 8a55afc) stopped at
 ### 2026-12-22T08:28:56Z
 Story: S-0137.
 S-0137's close-out job S-0137-20261222T082356Z, at head f60445f after a clean rebase onto main, stopped at the portcullis tier on the same test: client.rs:950, assertion failed with an empty capture ([]), left 0, right 1; 43 passed, 1 failed. S-0137 changes nothing under portcullis.
+
+### 2026-12-22T12:25:49Z
+Story: S-0114.
+S-0114's close-out job S-0114-20261222T122045Z, at 1afac73, stopped at the portcullis tier. client::tests::a_change_made_while_the_watch_was_closed_logs_both_revisions panicked at crates/authstar-config/src/client.rs:950 with "left: 0, right: 1": no log line was captured. 43 other tests passed. S-0114 changes no portcullis file; the tier ran only because S-0114 changes scripts/test.sh. Asked for the close-out again.
 
 ## Remediation
