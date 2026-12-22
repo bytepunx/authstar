@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 31
-      output: 11588
-      cache_read: 2714015
-      cache_write: 52269
-      cost: 1.1373
+      input: 29
+      output: 10261
+      cache_read: 2689747
+      cache_write: 60707
+      cost: 1.1821
 ---
 # T-0574 AuthstarClient.Plug verifies the Bearer token and assigns the claims on the conn
 

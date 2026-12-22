@@ -3,11 +3,11 @@ id: S-0137
 type: story
 nature: feature
 title: An Elixir library verifies the internal JWT, with a Plug and a Phoenix integration, and publishes to Hex
-status: in-progress
+status: done
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:06:25Z
-updated: 2026-12-22T08:23:24Z
+updated: 2026-12-22T08:52:05Z
 transitions:
   - to: ready
     at: 2026-12-17T11:17:04Z
@@ -33,6 +33,15 @@ transitions:
   - to: in-progress
     at: 2026-12-22T08:23:24Z
     by: bytepunx
+  - to: review
+    at: 2026-12-22T08:40:43Z
+    by: agent-S-0137
+  - to: validate
+    at: 2026-12-22T08:46:52Z
+    by: flai
+  - to: done
+    at: 2026-12-22T08:52:05Z
+    by: bytepunx
 blocked:
   - from: 2026-12-19T19:13:57Z
     until: 2026-12-22T07:04:11Z
@@ -48,7 +57,7 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 4073
+  seconds: 5109
   priced_by: harness
   turns:
     - day: 2026-12-18
@@ -58,11 +67,14 @@ usage:
     - day: 2026-12-19
       ceremony: 1
       work: 11
+    - day: 2026-12-22
+      ceremony: 1
+      work: 23
   subagents:
     - type: fork
       runs: 7
       calls: 123
-      cost: 10.2145
+      cost: 10.6165
       last: 2026-12-18T17:55:56Z
     - type: verifier
       runs: 1
@@ -71,11 +83,11 @@ usage:
       last: 2026-12-18T18:12:25Z
   models:
     - model: claude-opus-5-5
-      input: 444
-      output: 167248
-      cache_read: 39169837
-      cache_write: 754373
-      cost: 16.4144
+      input: 496
+      output: 175480
+      cache_read: 45998526
+      cache_write: 1038174
+      cost: 20.2154
     - model: claude-sonnet-5-5
       input: 20
       output: 7587
@@ -84,15 +96,15 @@ usage:
       cost: 0.3099
   strategic:
     - kind: orchestrator
-      seconds: 97
+      seconds: 113
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 46
-          output: 379
-          cache_read: 1233024
-          cache_write: 436449
-          cost: 1.814
+          input: 54
+          output: 424
+          cache_read: 1442478
+          cache_write: 514572
+          cost: 2.129
 cost_of_delay:
   value: 59.76
   by: planner-E-0008
@@ -170,3 +182,4 @@ Figures:
 - Cost of delay: 59.76 USD a week, `flai cod`'s share of E-0008's 500 USD a week penalty by this story's forecast. Kept, for the reason S-0127 gives.
 - 2026-12-18T19:42:12Z: moved to in-progress: rebase and resolve job S-0137-20261218T193649Z: story/S-0137's close-out after its clean rebase onto main stopped at portcullis with 1 finding; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0137.log; its agent fixes it, closes out again, and moves it to review
 - 2026-12-19T19:12:21Z: moved to in-progress: state job S-0137-20261219T191220Z on entering review: the rebase stopped on conflicts in scripts/README.md: the rebase of story/S-0137 onto template-upgrade stopped on conflicts in scripts/README.md, which flai aborted, so the branch is as it was; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0137.state.log
+- 2026-12-22T08:46:52Z: moved to validate: approved by bytepunx at 2026-12-22T08:46:50Z; flai serve pulled it into the validating lane validate, first in approval order among the eligible, the lane then holding 1 of its limit of 1 (ADR-0394)

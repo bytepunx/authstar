@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 38
-      output: 14177
-      cache_read: 3320268
-      cache_write: 63945
-      cost: 1.3914
+      input: 35
+      output: 12553
+      cache_read: 3290579
+      cache_write: 74267
+      cost: 1.4461
 ---
 # T-0571 AuthstarClient verifies an internal JWT against static keys, returns a typed struct, and passes every conformance vector
 

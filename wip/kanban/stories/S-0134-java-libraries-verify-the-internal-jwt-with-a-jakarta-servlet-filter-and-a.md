@@ -3,12 +3,15 @@ id: S-0134
 type: story
 nature: feature
 title: Java libraries verify the internal JWT, with a Jakarta Servlet filter and a Spring Boot starter, and publish to Maven Central
-status: backlog
+status: ready
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:02:39Z
-updated: 2026-12-22T08:47:30Z
-transitions: []
+updated: 2026-12-22T08:48:30Z
+transitions:
+  - to: ready
+    at: 2026-12-22T08:48:30Z
+    by: bytepunx
 tags: [clients, java]
 topics: [jwt, documentation, release, java]
 touches: [clients/java, clients/java/pom.xml, clients/java/core/pom.xml, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/InternalClaims.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/ErrorReason.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/AuthstarJwtException.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/InternalJwtVerifier.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/KeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/StaticKeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/JwksKeySource.java, clients/java/core/src/main/java/io/github/bytepunx/authstar/client/PerTenantJwksKeySource.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/InternalJwtVerifierTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/ConformanceTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/JwksKeySourceTest.java, clients/java/core/src/test/java/io/github/bytepunx/authstar/client/PerTenantJwksKeySourceTest.java, clients/java/servlet/pom.xml, clients/java/servlet/src/main/java/io/github/bytepunx/authstar/client/servlet/AuthstarFilter.java, clients/java/servlet/src/test/java/io/github/bytepunx/authstar/client/servlet/AuthstarFilterTest.java, clients/java/spring-boot-starter/pom.xml, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarAutoConfiguration.java, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarProperties.java, clients/java/spring-boot-starter/src/main/java/io/github/bytepunx/authstar/client/spring/AuthstarAuthenticationToken.java, clients/java/spring-boot-starter/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports, clients/java/spring-boot-starter/src/test/java/io/github/bytepunx/authstar/client/spring/AuthstarAutoConfigurationTest.java, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-java.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]

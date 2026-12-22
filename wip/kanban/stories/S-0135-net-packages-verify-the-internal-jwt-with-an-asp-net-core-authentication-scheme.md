@@ -3,15 +3,18 @@ id: S-0135
 type: story
 nature: feature
 title: ".NET packages verify the internal JWT, with an ASP.NET Core authentication scheme and authorization policies, and publish to NuGet"
-status: backlog
+status: ready
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:03:56Z
-updated: 2026-12-22T08:47:25Z
-transitions: []
+updated: 2026-12-22T08:50:46Z
+transitions:
+  - to: ready
+    at: 2026-12-22T08:48:36Z
+    by: bytepunx
 tags: [clients, dotnet]
 topics: [jwt, documentation, release, dotnet]
-touches: [clients/dotnet, clients/dotnet/Authstar.Client.sln, clients/dotnet/Directory.Build.props, clients/dotnet/src/Authstar.Client/Authstar.Client.csproj, clients/dotnet/src/Authstar.Client/InternalClaims.cs, clients/dotnet/src/Authstar.Client/ErrorReason.cs, clients/dotnet/src/Authstar.Client/AuthstarJwtException.cs, clients/dotnet/src/Authstar.Client/InternalJwtVerifier.cs, clients/dotnet/src/Authstar.Client/IKeySource.cs, clients/dotnet/src/Authstar.Client/StaticKeySource.cs, clients/dotnet/src/Authstar.Client/JwksKeySource.cs, clients/dotnet/src/Authstar.Client/PerTenantJwksKeySource.cs, clients/dotnet/tests/Authstar.Client.Tests/Authstar.Client.Tests.csproj, clients/dotnet/tests/Authstar.Client.Tests/InternalJwtVerifierTests.cs, clients/dotnet/tests/Authstar.Client.Tests/ConformanceTests.cs, clients/dotnet/tests/Authstar.Client.Tests/JwksKeySourceTests.cs, clients/dotnet/tests/Authstar.Client.Tests/PerTenantJwksKeySourceTests.cs, clients/dotnet/src/Authstar.Client.AspNetCore/Authstar.Client.AspNetCore.csproj, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthenticationHandler.cs, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthenticationOptions.cs, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthenticationExtensions.cs, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthorizationExtensions.cs, clients/dotnet/tests/Authstar.Client.AspNetCore.Tests/Authstar.Client.AspNetCore.Tests.csproj, clients/dotnet/tests/Authstar.Client.AspNetCore.Tests/AuthenticationHandlerTests.cs, clients/dotnet/tests/Authstar.Client.AspNetCore.Tests/AuthorizationTests.cs, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-dotnet.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
+touches: [clients/dotnet, clients/dotnet/Authstar.Client.sln, clients/dotnet/Directory.Build.props, clients/dotnet/.gitignore, clients/dotnet/src/Authstar.Client/Authstar.Client.csproj, clients/dotnet/src/Authstar.Client/InternalClaims.cs, clients/dotnet/src/Authstar.Client/ErrorReason.cs, clients/dotnet/src/Authstar.Client/AuthstarJwtException.cs, clients/dotnet/src/Authstar.Client/InternalJwtVerifier.cs, clients/dotnet/src/Authstar.Client/IKeySource.cs, clients/dotnet/src/Authstar.Client/StaticKeySource.cs, clients/dotnet/src/Authstar.Client/JwksKeySource.cs, clients/dotnet/src/Authstar.Client/PerTenantJwksKeySource.cs, clients/dotnet/tests/Authstar.Client.Tests/Authstar.Client.Tests.csproj, clients/dotnet/tests/Authstar.Client.Tests/InternalJwtVerifierTests.cs, clients/dotnet/tests/Authstar.Client.Tests/ConformanceTests.cs, clients/dotnet/tests/Authstar.Client.Tests/JwksKeySourceTests.cs, clients/dotnet/tests/Authstar.Client.Tests/PerTenantJwksKeySourceTests.cs, clients/dotnet/src/Authstar.Client.AspNetCore/Authstar.Client.AspNetCore.csproj, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthenticationHandler.cs, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthenticationOptions.cs, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthenticationExtensions.cs, clients/dotnet/src/Authstar.Client.AspNetCore/AuthstarAuthorizationExtensions.cs, clients/dotnet/tests/Authstar.Client.AspNetCore.Tests/Authstar.Client.AspNetCore.Tests.csproj, clients/dotnet/tests/Authstar.Client.AspNetCore.Tests/AuthenticationHandlerTests.cs, clients/dotnet/tests/Authstar.Client.AspNetCore.Tests/AuthorizationTests.cs, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-dotnet.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]
 after: [S-0127]
 agent:
   harness: claude-code
@@ -23,6 +26,16 @@ usage:
   seconds: 0
   models: []
   strategic:
+    - kind: planner
+      seconds: 215
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 46
+          output: 19860
+          cache_read: 2206346
+          cache_write: 130344
+          cost: 1.8814
     - kind: orchestrator
       seconds: 20
       estimated: true
@@ -34,15 +47,15 @@ usage:
           cache_write: 31628
           cost: 0.3101
 cost_of_delay:
-  value: 67.23
-  by: planner-E-0008
-  at: 2026-12-16T06:11:26Z
+  value: 90.91
+  by: planner-S-0135
+  at: 2026-12-22T08:50:46Z
 forecast:
-  duration: 2h15m
-  delivery: 2026-12-22T19:41:00Z
-  basis: "Its own forecast of 2h15m; 9th in the pull order with an in-progress limit of 2, behind S-0137, S-0110, S-0114, S-0123, S-0126, S-0128, S-0129, S-0133 and S-0134."
-  by: flai
-  at: 2026-12-22T08:29:04Z
+  duration: 1h50m
+  delivery: 2026-12-22T17:04:00Z
+  basis: "flai forecast's 1h24m raised by 26m: the Elixir sibling S-0137, also Docker-only, took 1h25m of agent time; .NET adds a second package and two target frameworks."
+  by: planner-S-0135
+  at: 2026-12-22T08:50:46Z
 finalized:
   by: bytepunx
   at: 2026-12-22T08:47:25Z
@@ -79,6 +92,8 @@ Drafted by the planner for E-0008. The package IDs are the planner's recommendat
 
 ### Planning
 
+Revisited by planner-S-0135 on 2026-12-22, after the operator finalized the story. The seven tasks E-0008's planner drafted stand. Two touches were added, and the forecast and cost of delay were redone.
+
 Tasks and layers:
 
 | Layer | Tasks | Why |
@@ -89,22 +104,23 @@ Tasks and layers:
 | 4 | T-0561 | Authorization helpers; after T-0560, whose claim types they read |
 | 5 | T-0562, T-0563 | Release and docs, once both packages are whole; no path in common |
 
-Touches, and where each came from (none was declared before this plan):
+Touches, and where each came from (none was declared before E-0008's plan):
 
 | Touch | Source |
 |-------|--------|
-| `clients/dotnet` (folder) | layout: a new directory. Kept as a folder touch because the agent may add files there, such as a `global.json`, a package icon, or fixtures, that no task can name yet; no other open story touches below it |
+| `clients/dotnet` (folder) | layout: a new directory. Kept as a folder touch because the agent may add files there, such as a `global.json`, a package icon, a `version.txt` for release-please, or fixtures, that no task can name yet; no other open story touches below it |
 | `clients/dotnet/*.sln`, `Directory.Build.props`, each project's `.csproj` and `.cs` files | design: `clients/README.md` § Core; criteria 1 to 3 |
-| `system-flow.yaml`, `scripts/test.sh`, `.github/workflows/ci.yml`, `docs/contributors/index.md` | layout: how S-0054 added the Rust crate's tier; criterion 4 |
-| `scripts/README.md` | co-change (20%): it describes what `scripts/test.sh` runs |
+| `clients/dotnet/.gitignore` | layout, added in this revisit to T-0557: `dotnet build` writes `bin/` and `obj/`, which `clients/.gitignore` does not leave out |
+| `system-flow.yaml`, `scripts/test.sh`, `.github/workflows/ci.yml`, `docs/contributors/index.md` | layout: how S-0132 added the Go tier and S-0137 the Elixir one; criterion 4 |
+| `scripts/README.md` | co-change: it describes what `scripts/test.sh` runs. The Elixir sibling S-0137 changed it with `scripts/test.sh`. Added in this revisit to T-0559, since no task carried it before |
 | `clients/release-please-config.json`, `clients/.release-please-manifest.json`, `.github/workflows/publish-dotnet.yml`, `docs/operators/index.md` | criterion 5 |
 | `clients/README.md`, `docs/developers/index.md`, `design/tech/tech-stack.md`, `design/system/overview.md` | criterion 6 |
 
-`flai touches suggest` also listed `integration/README.md`, `chart/README.md`, `portcullis/TESTING.md`, and the TypeScript packages' files. This story changes none of them.
+Outside its package folder, S-0137's branch, the nearest sibling, changed these same files and no others but its issues. `flai touches suggest` also listed `integration/README.md`, `chart/README.md`, `portcullis/TESTING.md`, `scripts/install.sh`, `Makefile`, and the TypeScript packages' files. This story changes none of them: the tier runs in Docker, so nothing is installed on the host.
 
-`after`: S-0127. This story reads S-0127's contract (`clients/conformance/README.md`), its vectors (`clients/conformance/vectors.json` and `jwks.json`), and `scripts/run-in-image.sh`, which its tier runs.
+`after`: S-0127, done. This story reads S-0127's contract (`clients/conformance/README.md`), its vectors (`clients/conformance/vectors.json` and `jwks.json`), and `scripts/run-in-image.sh`, which its tier runs. S-0133, S-0134, S-0136, and S-0137 change the same shared files, such as `scripts/test.sh` and `.github/workflows/ci.yml`. This story reads nothing they write, so none is in `after`, and a trial merge judges the overlap.
 
 Figures:
 
-- Forecast: `flai forecast` gave 1h23m, the median 114 s per unit of size over 12 done large feature stories, times size 43. Raised to 2h15m. The .NET SDK exists only in Docker here, every supported target framework builds and tests, and two packages ship from one solution. The delivery is flai's play-out with the 52 minutes added.
-- Cost of delay: 67.23 USD a week, `flai cod`'s share of E-0008's 500 USD a week penalty by this story's forecast. Kept, for the reason S-0127 gives.
+- Forecast: `flai forecast` gave 1h24m, the median 111 s per unit of size over 16 done large feature stories, times size 45. Raised to 1h50m, down from E-0008's 2h15m. The Elixir sibling S-0137, also Docker-only with a framework integration, took 1h25m of agent time, and the Go sibling S-0132 took 50m. .NET adds a second package, two target frameworks, and a NuGet restore in Docker, so it should take longer than S-0137. It should not take the 2h15m guessed before either sibling was done. The delivery is flai's play-out with the 26 minutes added.
+- Cost of delay: 90.91 USD a week, `flai cod`'s share of E-0008's 500 USD a week penalty by this story's 1h50m of the 10h05m forecast over the epic's five open stories without inputs. Kept as flai gives it: the story has no inputs of its own, and the epic's penalty is the operator's.

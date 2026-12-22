@@ -3,12 +3,18 @@ id: S-0133
 type: story
 nature: feature
 title: A Python package verifies the internal JWT, with Starlette and FastAPI, Django, and Flask integrations as extras, and publishes to PyPI
-status: backlog
+status: in-progress
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:00:59Z
-updated: 2026-12-22T08:47:19Z
-transitions: []
+updated: 2026-12-22T08:49:12Z
+transitions:
+  - to: ready
+    at: 2026-12-22T08:47:21Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-12-22T08:49:12Z
+    by: agent-S-0133
 tags: [clients, python]
 topics: [jwt, documentation, release, python]
 touches: [clients/python, clients/python/pyproject.toml, clients/python/src/authstar_client/__init__.py, clients/python/src/authstar_client/py.typed, clients/python/src/authstar_client/claims.py, clients/python/src/authstar_client/errors.py, clients/python/src/authstar_client/verify.py, clients/python/src/authstar_client/keys.py, clients/python/src/authstar_client/jwks.py, clients/python/src/authstar_client/tenant.py, clients/python/src/authstar_client/starlette.py, clients/python/src/authstar_client/django.py, clients/python/src/authstar_client/flask.py, clients/python/tests/test_verify.py, clients/python/tests/test_conformance.py, clients/python/tests/test_jwks.py, clients/python/tests/test_tenant.py, clients/python/tests/test_starlette.py, clients/python/tests/test_django.py, clients/python/tests/test_flask.py, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-python.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md]

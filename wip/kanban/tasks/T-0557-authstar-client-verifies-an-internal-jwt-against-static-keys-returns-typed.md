@@ -7,11 +7,11 @@ status: backlog
 parent: S-0135
 owner: bytepunx
 created: 2026-12-16T06:04:06Z
-updated: 2026-12-16T06:04:06Z
+updated: 2026-12-22T08:49:23Z
 transitions: []
 stream: S-0135
 tags: [clients, dotnet]
-touches: [clients/dotnet/Authstar.Client.sln, clients/dotnet/Directory.Build.props, clients/dotnet/src/Authstar.Client/Authstar.Client.csproj, clients/dotnet/src/Authstar.Client/InternalClaims.cs, clients/dotnet/src/Authstar.Client/ErrorReason.cs, clients/dotnet/src/Authstar.Client/AuthstarJwtException.cs, clients/dotnet/src/Authstar.Client/InternalJwtVerifier.cs, clients/dotnet/src/Authstar.Client/IKeySource.cs, clients/dotnet/src/Authstar.Client/StaticKeySource.cs, clients/dotnet/tests/Authstar.Client.Tests/Authstar.Client.Tests.csproj, clients/dotnet/tests/Authstar.Client.Tests/InternalJwtVerifierTests.cs, clients/dotnet/tests/Authstar.Client.Tests/ConformanceTests.cs]
+touches: [clients/dotnet/Authstar.Client.sln, clients/dotnet/Directory.Build.props, clients/dotnet/.gitignore, clients/dotnet/src/Authstar.Client/Authstar.Client.csproj, clients/dotnet/src/Authstar.Client/InternalClaims.cs, clients/dotnet/src/Authstar.Client/ErrorReason.cs, clients/dotnet/src/Authstar.Client/AuthstarJwtException.cs, clients/dotnet/src/Authstar.Client/InternalJwtVerifier.cs, clients/dotnet/src/Authstar.Client/IKeySource.cs, clients/dotnet/src/Authstar.Client/StaticKeySource.cs, clients/dotnet/tests/Authstar.Client.Tests/Authstar.Client.Tests.csproj, clients/dotnet/tests/Authstar.Client.Tests/InternalJwtVerifierTests.cs, clients/dotnet/tests/Authstar.Client.Tests/ConformanceTests.cs]
 ---
 # T-0557 Authstar.Client verifies an internal JWT against static keys, returns typed claims, and passes every conformance vector
 

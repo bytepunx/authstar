@@ -7,11 +7,11 @@ status: backlog
 parent: S-0135
 owner: bytepunx
 created: 2026-12-16T06:04:18Z
-updated: 2026-12-16T06:04:18Z
+updated: 2026-12-22T08:49:24Z
 transitions: []
 stream: S-0135
 tags: [clients, dotnet, ci, testing]
-touches: [system-flow.yaml, scripts/test.sh, ".github/workflows/ci.yml", docs/contributors/index.md]
+touches: [system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md]
 after: [T-0557]
 ---
 # T-0559 clients/dotnet is a sub-project with a test tier in a pinned .NET SDK image, and CI builds it on each target framework

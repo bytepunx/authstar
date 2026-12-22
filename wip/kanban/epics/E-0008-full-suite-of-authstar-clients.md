@@ -18,7 +18,7 @@ tags: []
 touches: [clients]
 usage:
   source: sum
-  seconds: 13898
+  seconds: 14934
   priced_by: harness
   turns:
     - day: 2026-12-16
@@ -34,11 +34,14 @@ usage:
     - day: 2026-12-19
       ceremony: 1
       work: 11
+    - day: 2026-12-22
+      ceremony: 1
+      work: 23
   subagents:
     - type: fork
       runs: 30
       calls: 391
-      cost: 29.7261
+      cost: 30.1281
       last: 2026-12-18T17:55:56Z
     - type: verifier
       runs: 1
@@ -47,11 +50,11 @@ usage:
       last: 2026-12-18T18:12:25Z
   models:
     - model: claude-opus-5-5
-      input: 1740
-      output: 582815
-      cache_read: 147356251
-      cache_write: 2739586
-      cost: 60.2962
+      input: 1792
+      output: 591047
+      cache_read: 154184940
+      cache_write: 3023387
+      cost: 64.0972
     - model: claude-sonnet-5-5
       input: 20
       output: 7587
@@ -60,25 +63,25 @@ usage:
       cost: 0.3099
   strategic:
     - kind: planner
-      seconds: 372
+      seconds: 587
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 165
-          output: 49963
-          cache_read: 12135926
-          cache_write: 243787
-          cost: 5.8622
+          input: 211
+          output: 69823
+          cache_read: 14342272
+          cache_write: 374131
+          cost: 7.7436
     - kind: orchestrator
-      seconds: 439
+      seconds: 455
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 182
-          output: 1365
-          cache_read: 5838435
-          cache_write: 1378024
-          cost: 7.7825
+          input: 190
+          output: 1410
+          cache_read: 6047889
+          cache_write: 1456147
+          cost: 8.0975
 cost_of_delay:
   inputs:
     penalty_per_week: 500

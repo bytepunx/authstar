@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 81
-      output: 30513
-      cache_read: 7146131
-      cache_write: 137628
-      cost: 2.9946
+      input: 76
+      output: 27018
+      cache_read: 7082232
+      cache_write: 159844
+      cost: 3.1125
 ---
 # T-0575 AuthstarClient.Phoenix gives router pipelines the plug, role and permission plugs, and a socket connect helper
 

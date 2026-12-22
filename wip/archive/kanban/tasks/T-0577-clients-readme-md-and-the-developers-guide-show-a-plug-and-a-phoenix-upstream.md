@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 34
-      output: 12733
-      cache_read: 2982186
-      cache_write: 57434
-      cost: 1.2497
+      input: 32
+      output: 11275
+      cache_read: 2955520
+      cache_write: 66705
+      cost: 1.2989
 ---
 # T-0577 clients/README.md and the developers guide show a Plug and a Phoenix upstream verifying the token, and tech-stack.md records the library's dependencies
 
