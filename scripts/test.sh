@@ -12,11 +12,14 @@
 # need Docker and no Go, Elixir, Python, JDK, or .NET on the host;
 # `scripts` runs the shell scripts' own tests, which need no node_modules and no Docker.
 # `harness` runs the integration harness's own tests, which need neither either.
+# clients/ruby runs bundle exec rake, its minitest tests and rubocop, in a pinned Ruby image
+# through scripts/run-in-image.sh, so it needs Docker and no Ruby on the host.
 # Usage: scripts/test.sh [project...]
 #   With no argument, every project, `scripts` first. With arguments, only those: each
 #   a path in NODE_PROJECTS (scripts/lib-projects.sh), `portcullis`, `clients/rust`,
 #   `clients/go`, `clients/elixir`, `clients/python`, `clients/java`, `clients/dotnet`, or
 #   `scripts`, as the manifest's per-project test tiers call it.
+#   `clients/ruby` is a known name too.
 #   `harness` is a known name too, and runs first. Each of its tests runs under
 #   scripts/test-bounded.sh, so one that never ends fails named instead of holding the
 #   caller (I-0058). Limits in seconds: HARNESS_CONFIG_TEST_LIMIT (default 60),
@@ -32,6 +35,7 @@ sh scripts/check-accepted-landed.sh
 
 known="scripts $NODE_PROJECTS portcullis clients/rust clients/go clients/elixir clients/python clients/java clients/dotnet"
 known="harness $known"
+known="$known clients/ruby"
 # The project list is space-separated paths with no spaces or globs, so splitting it is intended.
 # shellcheck disable=SC2086
 [ "$#" -gt 0 ] || set -- $known
@@ -171,6 +175,19 @@ for p in "$@"; do
       dotnet restore
       dotnet format --verify-no-changes --no-restore
       dotnet test --no-restore'
+  elif [ "$p" = clients/ruby ]; then
+    # The image is the gem's minimum Ruby (the gemspec's required_ruby_version, 3.3), so the
+    # tier proves the floor; CI's ruby-client job adds the latest, 4.0. It is the full image,
+    # not -slim: rubocop's dependencies build native extensions, which need a compiler.
+    # Gems install under GEM_HOME and BUNDLE_PATH in the image's /cache volume, so a second
+    # run downloads nothing. BUNDLE_FROZEN refuses a Gemfile.lock the Gemfile has outgrown
+    # rather than rewriting it.
+    echo "==> clients/ruby: bundle install, rake (minitest, rubocop) (ruby:3.3.14)"
+    sh scripts/run-in-image.sh -e GEM_HOME=/cache/gem -e BUNDLE_PATH=/cache/gem -e BUNDLE_FROZEN=true \
+      ruby:3.3.14 clients/ruby sh -c '
+      set -e
+      bundle install --quiet
+      bundle exec rake'
   else
     ensure_node_modules "$p"
     run_in "$p" npm test

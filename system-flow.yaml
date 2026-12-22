@@ -86,6 +86,9 @@ projects:
   - name: authstar-dotnet
     path: clients/dotnet
     kind: dotnet
+  - name: authstar-ruby
+    path: clients/ruby
+    kind: ruby
 dashboard:
   image: ghcr.io/bytepunx/flaiover
   tag: latest
@@ -198,6 +201,10 @@ tests:
   - name: dotnet-client
     command: [scripts/test.sh, clients/dotnet]
     paths: ["clients/dotnet/**", "clients/conformance/**", scripts/test.sh, scripts/lib-projects.sh, scripts/run-in-image.sh]
+    format: plain
+  - name: ruby-client
+    command: [scripts/test.sh, clients/ruby]
+    paths: ["clients/ruby/**", "clients/conformance/**", scripts/test.sh, scripts/lib-projects.sh, scripts/run-in-image.sh]
     format: plain
   - name: chronicle-integration
     command: [scripts/integration.sh, chronicle]

@@ -17,6 +17,7 @@ jobs:
       python_client: ${{ steps.clients.outputs.python }}
       java_client: ${{ steps.clients.outputs.java }}
       dotnet_client: ${{ steps.clients.outputs.dotnet }}
+      ruby_client: ${{ steps.clients.outputs.ruby }}
     steps:
       - uses: actions/checkout@v5
       - id: filter
@@ -58,6 +59,9 @@ jobs:
               - clients/conformance/**
             dotnet:
               - clients/dotnet/**
+              - clients/conformance/**
+            ruby:
+              - clients/ruby/**
               - clients/conformance/**
 
   node:
@@ -268,6 +272,32 @@ jobs:
       - run: dotnet restore
       - run: dotnet format --verify-no-changes --no-restore
       - run: dotnet test --no-restore
+
+  ruby-client:
+    # The Ruby gem authstar-client: minitest tests and rubocop, the default rake task, as
+    # scripts/test.sh runs it, on the gem's declared minimum Ruby (required_ruby_version,
+    # 3.3) and on the latest, 4.0. Gemfile.lock pins every dependency, and BUNDLE_FROZEN
+    # refuses a lock the Gemfile has outgrown.
+    needs: changes
+    if: needs.changes.outputs.ruby_client == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ['3.3', '4.0']
+    env:
+      BUNDLE_FROZEN: 'true'
+    defaults:
+      run:
+        working-directory: clients/ruby
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+          working-directory: clients/ruby
+      - run: bundle exec rake
 
   publish:
     # Builds and pushes an image for each service whose directory changed on main.
