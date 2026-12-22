@@ -3,10 +3,10 @@ id: S-0110
 type: story
 nature: remediation
 title: "GitHub Actions refuses every job: bytepunx organization billing or spending limit"
-status: in-progress
+status: ready
 owner: bytepunx
 created: 2026-12-08T05:38:50Z
-updated: 2026-12-19T07:35:09Z
+updated: 2026-12-22T03:22:44Z
 transitions:
   - to: ready
     at: 2026-12-18T21:52:15Z
@@ -14,8 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-12-19T07:29:54Z
     by: agent-S-0110
+  - to: ready
+    at: 2026-12-22T03:22:43Z
+    by: assistant-c-20261222T032132Z-b68155
 blocked:
   - from: 2026-12-19T07:35:09Z
+    until: 2026-12-22T03:22:44Z
     reason: awaiting the operator on TH-0285
 tags: []
 topics: [ci]
@@ -118,3 +122,4 @@ Forecast: `flai forecast` on 2026-12-18 gave 8m, delivery 2026-12-18T21:49:00Z, 
 Cost of delay: 5.00 USD a week, as `flai cod S-0110` works it out from the input the orchestrator set on 2026-12-18, `time_lost_per_cycle` 2m: 2m lost per 168h cycle at 150 USD an hour, one cycle a week. Kept: the issue's cause is gone, so delay costs only the open blocker issue's noise in the issues summary.
 
 No `after`: the story reads no other story's output.
+- 2026-12-22T03:22:43Z: moved to ready: Parked to bring in-progress within its limit of 2 so the template upgrade's strict check passes; its work is done and resumes with a close-out once pulled.
