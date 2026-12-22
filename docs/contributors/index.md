@@ -1,6 +1,6 @@
 ---
 title: Contributors guide
-updated: 2026-12-18
+updated: 2026-12-22
 status: active
 ---
 

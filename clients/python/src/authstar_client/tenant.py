@@ -39,6 +39,8 @@ class PerTenantJwksKeys:
     A header ``tenant`` that is not one DNS label is ``missing-claim``, before the resolver
     is asked. ``resolver`` is asked once per tenant for its domain; a tenant it answers None
     for, or raises on, is ``key-resolution-failed`` and is asked about again next time.
+    Only a tenant the resolver answers is kept, so answer None for a tenant the service does
+    not know: a resolver that answers every label lets forged headers grow the cache.
     Each tenant gets its own JwksKeys, cached as that source says, sharing ``client``,
     ``async_client``, ``ssl_context``, ``timeout``, and ``clock``.
 
