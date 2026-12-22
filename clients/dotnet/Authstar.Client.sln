@@ -11,6 +11,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Authstar.Client", "src\Auth
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Authstar.Client.Tests", "tests\Authstar.Client.Tests\Authstar.Client.Tests.csproj", "{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C62}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Authstar.Client.AspNetCore", "src\Authstar.Client.AspNetCore\Authstar.Client.AspNetCore.csproj", "{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C63}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Authstar.Client.AspNetCore.Tests", "tests\Authstar.Client.AspNetCore.Tests\Authstar.Client.AspNetCore.Tests.csproj", "{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C64}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -25,6 +29,14 @@ Global
 		{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C62}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C62}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C62}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C63}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C63}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C63}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C63}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C64}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C64}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C64}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C64}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -32,5 +44,7 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C61} = {8A0E2F1B-3C4D-4E5F-8A9B-0C1D2E3F4A51}
 		{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C62} = {8A0E2F1B-3C4D-4E5F-8A9B-0C1D2E3F4A52}
+		{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C63} = {8A0E2F1B-3C4D-4E5F-8A9B-0C1D2E3F4A51}
+		{6C1B5D2A-7E3F-4A8B-9C0D-1E2F3A4B5C64} = {8A0E2F1B-3C4D-4E5F-8A9B-0C1D2E3F4A52}
 	EndGlobalSection
 EndGlobal
