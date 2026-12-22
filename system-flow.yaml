@@ -77,6 +77,9 @@ projects:
   - name: authstar-elixir
     path: clients/elixir
     kind: elixir
+  - name: authstar-python
+    path: clients/python
+    kind: python
 dashboard:
   image: ghcr.io/bytepunx/flaiover
   tag: latest
@@ -177,6 +180,10 @@ tests:
   - name: elixir-client
     command: [scripts/test.sh, clients/elixir]
     paths: ["clients/elixir/**", "clients/conformance/**", scripts/test.sh, scripts/lib-projects.sh, scripts/run-in-image.sh]
+    format: plain
+  - name: python-client
+    command: [scripts/test.sh, clients/python]
+    paths: ["clients/python/**", "clients/conformance/**", scripts/test.sh, scripts/lib-projects.sh, scripts/run-in-image.sh]
     format: plain
   - name: chronicle-integration
     command: [scripts/integration.sh, chronicle]

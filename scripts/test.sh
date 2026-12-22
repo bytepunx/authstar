@@ -2,15 +2,16 @@
 # Behavior tests: fast, no external dependencies. Run on every iteration (`make test`).
 # Each npm project's own `npm test` is its behavior and e2e tiers; portcullis and clients/rust
 # run cargo test and clippy; clients/go runs gofmt, go vet, and go test -race in a pinned
-# Go image, and clients/elixir runs mix format, compile, and test in a pinned Elixir image,
-# both through scripts/run-in-image.sh, so they need Docker and no Go or Elixir on the host;
+# Go image, clients/elixir runs mix format, compile, and test in a pinned Elixir image, and
+# clients/python runs pytest, mypy --strict, and ruff in a pinned uv and Python image, each
+# through scripts/run-in-image.sh, so they need Docker and no Go, Elixir, or Python on the host;
 # `scripts` runs the shell scripts' own tests, which need no node_modules and no Docker.
 # `harness` runs the integration harness's own tests, which need neither either.
 # Usage: scripts/test.sh [project...]
 #   With no argument, every project, `scripts` first. With arguments, only those: each
 #   a path in NODE_PROJECTS (scripts/lib-projects.sh), `portcullis`, `clients/rust`,
-#   `clients/go`, `clients/elixir`, or `scripts`, as the manifest's per-project test tiers
-#   call it.
+#   `clients/go`, `clients/elixir`, `clients/python`, or `scripts`, as the manifest's
+#   per-project test tiers call it.
 #   `harness` is a known name too, and runs first. Each of its tests runs under
 #   scripts/test-bounded.sh, so one that never ends fails named instead of holding the
 #   caller (I-0058). Limits in seconds: HARNESS_CONFIG_TEST_LIMIT (default 60),
@@ -24,7 +25,7 @@ sh scripts/check-type-tiers.sh
 sh scripts/check-integration-tiers.sh
 sh scripts/check-accepted-landed.sh
 
-known="scripts $NODE_PROJECTS portcullis clients/rust clients/go clients/elixir"
+known="scripts $NODE_PROJECTS portcullis clients/rust clients/go clients/elixir clients/python"
 known="harness $known"
 # The project list is space-separated paths with no spaces or globs, so splitting it is intended.
 # shellcheck disable=SC2086
@@ -124,6 +125,22 @@ for p in "$@"; do
       mix format --check-formatted
       mix compile --warnings-as-errors
       mix test'
+  elif [ "$p" = clients/python ]; then
+    # The image is the package's minimum Python (pyproject.toml's requires-python, 3.11), so
+    # the tier proves the floor; CI's python-client job adds the latest, 3.15. uv.lock pins
+    # every dependency and --locked refuses a lock that pyproject.toml has outgrown. uv's
+    # cache lands under XDG_CACHE_HOME (/cache/.cache) in the image's volume, so a second run
+    # downloads nothing; the venv is clients/python/.venv, which git ignores. The image's own
+    # Python is used, never a downloaded one.
+    echo "==> clients/python: uv sync, pytest, mypy --strict, ruff (ghcr.io/astral-sh/uv:0.14.0-python3.11-trixie-slim)"
+    sh scripts/run-in-image.sh -e UV_PYTHON_DOWNLOADS=never -e UV_LINK_MODE=copy \
+      ghcr.io/astral-sh/uv:0.14.0-python3.11-trixie-slim clients/python sh -c '
+      set -e
+      uv sync --locked --all-extras
+      uv run pytest -q
+      uv run mypy --strict src tests
+      uv run ruff check .
+      uv run ruff format --check .'
   else
     [ -d "$p/node_modules" ] || { echo "test.sh: $p has no node_modules; run make install" >&2; exit 2; }
     run_in "$p" npm test

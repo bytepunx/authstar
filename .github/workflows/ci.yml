@@ -14,6 +14,7 @@ jobs:
       rust_client: ${{ steps.clients.outputs.rust }}
       go_client: ${{ steps.clients.outputs.go }}
       elixir_client: ${{ steps.clients.outputs.elixir }}
+      python_client: ${{ steps.clients.outputs.python }}
     steps:
       - uses: actions/checkout@v5
       - id: filter
@@ -31,7 +32,7 @@ jobs:
       # Kept out of `filter`, whose list of changes is publish's matrix of images.
       # The crate's drift tests verify tokens minted by portcullis's signing code, and its
       # conformance test reads clients/conformance's vectors, as the Go module's and the
-      # Elixir library's do.
+      # Elixir library's and the Python package's do.
       - id: clients
         uses: dorny/paths-filter@v3
         with:
@@ -46,6 +47,9 @@ jobs:
               - clients/conformance/**
             elixir:
               - clients/elixir/**
+              - clients/conformance/**
+            python:
+              - clients/python/**
               - clients/conformance/**
 
   node:
@@ -177,6 +181,34 @@ jobs:
       - run: mix format --check-formatted
       - run: mix compile --warnings-as-errors
       - run: mix test
+
+  python-client:
+    # The Python package authstar-client: tests, strict type check, lint, and format, as
+    # scripts/test.sh runs them, on the package's declared minimum Python (requires-python,
+    # 3.11) and on the latest, 3.15. uv.lock pins every dependency; uv is the tier's version.
+    needs: changes
+    if: needs.changes.outputs.python_client == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.15']
+    defaults:
+      run:
+        working-directory: clients/python
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: '0.14.0'
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+          cache-dependency-glob: clients/python/uv.lock
+      - run: uv sync --locked --all-extras --python ${{ matrix.python }}
+      - run: uv run pytest -q
+      - run: uv run mypy --strict src tests
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
 
   publish:
     # Builds and pushes an image for each service whose directory changed on main.
