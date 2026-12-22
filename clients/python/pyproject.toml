@@ -8,12 +8,21 @@ dependencies = [
     "httpx>=0.28,<1",
 ]
 
+[project.optional-dependencies]
+starlette = [
+    "starlette>=0.40",
+]
+fastapi = [
+    "fastapi>=0.115",
+]
+
 [dependency-groups]
 dev = [
     "pytest>=8.3",
     "pytest-asyncio>=1.0",
     "mypy>=1.15",
     "ruff>=0.11",
+    "httpx2>=2.18",
 ]
 
 [build-system]
