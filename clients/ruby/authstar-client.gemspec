@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
     leeway, the token's tenant checked) against a JWKS URL, each tenant's JWKS, or static keys,
     with Rack middleware and a Rails integration. Needs only Ruby's standard library at run time.
   DESC
-  spec.homepage = "https://github.com/bytepunx/authstar/tree/main/clients/ruby"
+  spec.homepage = "https://github.com/bytepunx/authstar"
   spec.license = "Apache-2.0"
   spec.required_ruby_version = ">= 3.3"
 
@@ -20,9 +20,10 @@ Gem::Specification.new do |spec|
     "homepage_uri" => spec.homepage,
     "source_code_uri" => "https://github.com/bytepunx/authstar/tree/main/clients/ruby",
     "documentation_uri" => "https://github.com/bytepunx/authstar/blob/main/clients/README.md#ruby",
+    "changelog_uri" => "https://github.com/bytepunx/authstar/blob/main/clients/ruby/CHANGELOG.md",
     "rubygems_mfa_required" => "true"
   }
 
-  spec.files = Dir["lib/**/*.rb", "README.md", "LICENSE"]
+  spec.files = Dir["lib/**/*.rb", "README.md", "LICENSE", "CHANGELOG.md"]
   spec.require_paths = ["lib"]
 end

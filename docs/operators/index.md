@@ -234,6 +234,25 @@ The operator's steps, once:
 
 Where the account cannot use trusted publishing, make an API key on nuget.org scoped to Push for the two IDs, or the `Authstar.*` glob, store it as the repository secret `NUGET_API_KEY`, and replace the workflow's `NuGet/login` step with that secret.
 
+## Publishing the Ruby gem to RubyGems
+
+The Ruby gem, `authstar-client` in `clients/ruby`, is published to RubyGems.org by `publish-ruby.yml`, started by its release tag `ruby-v*`, which release-please makes for its `ruby` component and which sets `VERSION` in `lib/authstar/client/version.rb`. The workflow checks that the tag matches that version, runs the gem's tests and rubocop on its minimum Ruby, 3.3, builds the gem, then pushes it from a job in the GitHub environment `rubygems`. It authenticates with RubyGems Trusted Publishing, so the repository stores no RubyGems API key. The gem is not yet published, and no story has checked that the name is free.
+
+RubyGems.org takes a pending trusted publisher for a gem that does not exist yet, so the first version publishes from the workflow too. The operator's steps, once:
+
+1. Check that the name is still free: `https://rubygems.org/api/v1/gems/authstar-client.json` answers 404 while it is.
+2. Sign in to rubygems.org with the account that is to own the gem, with multi-factor authentication on: the gemspec sets `rubygems_mfa_required`. The account that registers the pending publisher owns the gem once it is published; add other owners afterwards with `gem owner authstar-client --add <email>`.
+3. Under Settings, Trusted Publishers, add a pending trusted publisher of type GitHub Actions with:
+   - Gem name: `authstar-client`
+   - Repository owner: `bytepunx`
+   - Repository name: `authstar`
+   - Workflow filename: `publish-ruby.yml`
+   - Environment: `rubygems`
+4. In the repository's settings, under Environments, create the environment `rubygems`: `gh api -X PUT repos/bytepunx/authstar/environments/rubygems`. Add required reviewers or a tag rule there if publishes should wait for approval.
+5. The first `ruby-v*` tag publishes the first version. A run that failed for want of the publisher can be run again for its tag: `gh workflow run publish-ruby.yml --ref ruby-v0.1.0`.
+
+Once the gem exists, the pending publisher becomes its trusted publisher, and every later release publishes through it. What RubyGems.org publishes stays: a version can be yanked, but its number is never used again.
+
 ## The dashboard
 
 `flai dashboard` runs the system-flow dashboard for this project, and `flai serve` on the host connects it to the project. A release of flai with the published dashboard image runs as it is: flai checks that the image is on a signed digest list, and flai and the dashboard check each other's release stamp when they connect.

@@ -58,6 +58,12 @@
           "path": "Directory.Build.props"
         }
       ]
+    },
+    "ruby": {
+      "release-type": "ruby",
+      "component": "ruby",
+      "package-name": "authstar-client",
+      "version-file": "lib/authstar/client/version.rb"
     }
   }
 }
