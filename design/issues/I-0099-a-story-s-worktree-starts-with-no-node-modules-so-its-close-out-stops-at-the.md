@@ -3,11 +3,11 @@ id: I-0099
 title: A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
 class: efficiency
 status: open
-count: 10
+count: 11
 cost: 7m
 first_reported: 2026-12-09T16:16:52Z
-last_reported: 2026-12-22T07:06:24Z
-updated: 2026-12-22T07:06:24Z
+last_reported: 2026-12-22T09:23:52Z
+updated: 2026-12-22T09:23:52Z
 ---
 
 # I-0099 A story's worktree starts with no node_modules, so its close-out stops at the first npm tier until make install is run there
@@ -56,6 +56,10 @@ S-0143's worktree started with no node_modules; scripts/install.sh was run there
 ### 2026-12-22T07:06:24Z
 Story: S-0144.
 S-0144's `flai test --suite integration --all` stopped at its first tier, chronicle-integration: "integration.sh: chronicle has no node_modules; run make install". The validating lane this story adds runs the integration suite in a story's worktree, so until S-0114 lands, a lane run that selects an integration tier may fail the same way and send the story back.
+
+### 2026-12-22T09:23:52Z
+Story: S-0133.
+S-0133's close-out stopped at the hook tier, with "chart/hook has no node_modules; run make install", because the story changes scripts/test.sh, which selects every tier. Running make install in the worktree cleared it.
 
 ## Remediation
 
