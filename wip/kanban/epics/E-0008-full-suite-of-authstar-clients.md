@@ -6,7 +6,7 @@ title: Full suite of authstar clients
 status: in-progress
 owner: bytepunx
 created: 2026-12-16T05:51:58Z
-updated: 2026-12-22T11:16:26Z
+updated: 2026-12-22T12:10:42Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:22Z
@@ -138,6 +138,7 @@ For each, attempt to create a client that will plug in to middleware that is mos
 - S-0135 .NET packages verify the internal JWT, with an ASP.NET Core authentication scheme and authorization policies, and publish to NuGet
 - S-0136 A Ruby gem verifies the internal JWT, with Rack middleware and a Rails integration, and publishes to RubyGems
 - S-0137 An Elixir library verifies the internal JWT, with a Plug and a Phoenix integration, and publishes to Hex
+- S-0145 The rust client fails the CI build
 
 ## Notes
 - 2026-12-16T06:12:22Z: moved to ready: follows S-0127, which moved to ready
