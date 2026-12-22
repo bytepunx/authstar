@@ -32,6 +32,7 @@ One page per service lists every setting it reads, where it comes from, and its 
 | Tenant setting (keep API) | keep | `paymentFailureAttempts` | [Keep's tenant billing settings](#keeps-tenant-billing-settings) |
 | Chart value (Helm) | all, and the chart's hook and Database Job | `global.*`, `hook.*`, `databases.*`, `imageTags`, and each service's `<service>.*`, its `secrets` included | [Install authstar beside signet](install.md), [`chart/README.md`](../../chart/README.md), [`chart/values.yaml`](../../chart/values.yaml) |
 | Kubernetes Secret, made by the operator | the chart's hook and Database Job, and image pulls | `signet-admin-token` (`hook.adminTokenSecretRef`), `authstar-database-admin` (`databases.adminSecretRef`), `dockerhub-credentials` (`imagePullSecretName`) | [Install authstar beside signet](install.md), [`chart/README.md`](../../chart/README.md) |
+| Repository secret (GitHub Actions) | `publish-java.yml`, the Java client's publish | `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE` | [Publishing the Java libraries to Maven Central](#publishing-the-java-libraries-to-maven-central) |
 
 ### Web's backend URLs
 
@@ -180,6 +181,38 @@ PyPI takes a pending publisher for a project that does not exist yet, so the fir
 5. The first `python-v*` tag publishes the first version. A run that failed for want of the publisher can be run again for its tag: `gh workflow run publish-python.yml --ref python-v0.1.0`.
 
 Once the project exists, the pending publisher becomes its trusted publisher, and every later release publishes through it.
+
+## Publishing the Java libraries to Maven Central
+
+The Java libraries in `clients/java` are published to Maven Central by `publish-java.yml`, started by their release tag `java-v*`, which release-please makes for its `java` component and which sets the version in every `pom.xml`. One release publishes four artifacts at one version under the group `io.github.bytepunx`: `authstar-client`, `authstar-client-servlet`, `authstar-client-spring-boot-starter`, and their parent POM, `authstar-client-parent`, which each of the three names. The workflow checks that the tag matches the parent `pom.xml`'s version, runs `mvn verify`, then runs `mvn -Prelease deploy`: the `release` profile adds a sources and a javadoc jar to each artifact, signs every file with GPG, and uploads the bundle through the Central Portal, which publishes it once it validates. The step waits until Central has published it, so a release that does not reach Central fails the run.
+
+Maven Central has no trusted publishing. The workflow authenticates with a Central Portal user token and signs with a GPG key, held in four repository secrets:
+
+| Secret | Holds |
+|--------|-------|
+| `MAVEN_CENTRAL_USERNAME` | The user token's username |
+| `MAVEN_CENTRAL_PASSWORD` | The user token's password |
+| `MAVEN_GPG_PRIVATE_KEY` | The signing key's private key, ASCII-armored |
+| `MAVEN_GPG_PASSPHRASE` | The signing key's passphrase |
+
+What Central publishes is permanent: a published version can never be removed or replaced, and the coordinates stay the project's. The operator's steps, once:
+
+1. Make an account on the Central Portal, `https://central.sonatype.com`.
+2. Verify the namespace `io.github.bytepunx`. Under Namespaces, add it; the portal answers a verification key. Make a public repository named after that key under the GitHub organization `bytepunx`, then press Verify. Once the namespace shows verified, delete the repository.
+3. Make the signing key, with a passphrase: `gpg --full-generate-key`, choosing an RSA key of 4096 bits or an ed25519 key. Publish its public key to a keyserver Central reads, `gpg --keyserver keyserver.ubuntu.com --send-keys <key id>`, or upload it to `keys.openpgp.org` and confirm its address there.
+4. Under the account's settings on the Central Portal, generate a user token. It answers a username and a password, shown once.
+5. Store the four secrets, from the shell that holds the key:
+
+   ```sh
+   gh secret set MAVEN_CENTRAL_USERNAME --repo bytepunx/authstar
+   gh secret set MAVEN_CENTRAL_PASSWORD --repo bytepunx/authstar
+   gpg --armor --export-secret-keys <key id> | gh secret set MAVEN_GPG_PRIVATE_KEY --repo bytepunx/authstar
+   gh secret set MAVEN_GPG_PASSPHRASE --repo bytepunx/authstar
+   ```
+
+6. The first `java-v*` tag publishes the first version. A run that failed for want of a secret, or of the namespace, can be run again for its tag: `gh workflow run publish-java.yml --ref java-v0.1.0`. The deployment and its validation are listed under Deployments on the Central Portal.
+
+The secrets stay for every later release. To rotate the token, revoke it on the Central Portal and set the two token secrets again. To rotate the key, publish the new public key and set the two key secrets again; signatures already published stay valid.
 
 ## The dashboard
 

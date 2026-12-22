@@ -43,6 +43,11 @@
       "release-type": "python",
       "component": "python",
       "package-name": "authstar-client"
+    },
+    "java": {
+      "release-type": "maven",
+      "component": "java",
+      "skip-snapshot": true
     }
   }
 }
