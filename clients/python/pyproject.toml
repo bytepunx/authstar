@@ -1,8 +1,29 @@
 [project]
 name = "authstar-client"
-version = "0.1.0"
-description = "Verify authstar's internal JWT in a Python service behind portcullis"
+version = "0.0.0"
+description = "Verify the internal JWT authstar's portcullis forwards, with Starlette, FastAPI, Django, and Flask integrations"
+readme = "README.md"
+license = "Apache-2.0"
 requires-python = ">=3.11"
+keywords = ["authstar", "jwt", "es256", "jwks", "authentication", "fastapi", "starlette", "django", "flask"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Framework :: Django",
+    "Framework :: FastAPI",
+    "Framework :: Flask",
+    "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+    "Topic :: Security",
+    "Typing :: Typed",
+]
 dependencies = [
     "pyjwt[crypto]>=2.10,<3",
     "httpx>=0.28,<1",
@@ -36,8 +57,18 @@ dev = [
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
+[project.urls]
+Homepage = "https://github.com/bytepunx/authstar/tree/main/clients/python"
+Documentation = "https://github.com/bytepunx/authstar/blob/main/clients/README.md#python"
+Source = "https://github.com/bytepunx/authstar"
+Issues = "https://github.com/bytepunx/authstar/issues"
+Changelog = "https://github.com/bytepunx/authstar/blob/main/clients/python/CHANGELOG.md"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/authstar_client"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/pyproject.toml", "/README.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

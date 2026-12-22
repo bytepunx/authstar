@@ -1,0 +1,87 @@
+name: Publish authstar-client to PyPI
+
+# The tag python-vX.Y.Z is release-please's for the python component
+# (clients/release-please-config.json), which also sets pyproject.toml's version. The
+# publish job authenticates with PyPI Trusted Publishing: PyPI trusts this job's GitHub OIDC
+# token, so the repository stores no PyPI token. PyPI accepts it only from the publisher
+# registered for authstar-client (bytepunx/authstar, publish-python.yml, environment pypi).
+# PyPI takes a pending publisher before the project exists, so the first version publishes
+# from here too; registering it is the operator's step, in docs/operators/index.md.
+on:
+  push:
+    tags:
+      - "python-v*"
+  # Lets a maintainer re-run a publish for an existing tag (e.g. after registering the
+  # publisher) without deleting and re-pushing the tag -- dispatch with --ref <tag>.
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and build the sdist and wheel
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clients/python
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: The tag matches pyproject.toml's version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          case "$TAG" in
+            python-v*) ;;
+            *) echo "::error::$TAG is not a python-vX.Y.Z tag"; exit 1 ;;
+          esac
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml)"
+          if [ "python-v$version" != "$TAG" ]; then
+            echo "::error::pyproject.toml's version is $version, the tag is $TAG"
+            exit 1
+          fi
+
+      # The package's floor, Python 3.11, as scripts/test.sh's tier pins it, with the
+      # tier's uv. CI's python-client job runs the latest too.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: '0.14.0'
+          python-version: '3.11'
+
+      - name: Test
+        run: |
+          uv sync --locked --all-extras
+          uv run pytest -q
+          uv run mypy --strict src tests
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Build
+        run: uv build --out-dir dist
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: dist
+          path: clients/python/dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    # The environment the trusted publisher names; its protection rules, if the operator
+    # sets any, gate the publish.
+    environment:
+      name: pypi
+      url: https://pypi.org/project/authstar-client/
+    # Only this job, which runs no project code, holds the OIDC token.
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@release/v1

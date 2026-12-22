@@ -1,6 +1,6 @@
 ---
 title: Operators guide
-updated: 2026-12-17
+updated: 2026-12-22
 status: draft
 ---
 
@@ -161,6 +161,25 @@ The operator's steps, once:
 5. The first `elixir-v*` tag publishes the first version. A run that failed for want of the secret can be run again for its tag: `gh workflow run publish-elixir.yml --ref elixir-v0.1.0`.
 
 The key stays in the secret for every later release. Revoke it on hex.pm and set a new one to rotate it.
+
+## Publishing the Python package to PyPI
+
+The Python package, `authstar-client` in `clients/python`, is published to PyPI by `publish-python.yml`, started by its release tag `python-v*`, which release-please makes for its `python` component. The workflow checks that the tag matches `pyproject.toml`'s version, tests the package, builds its sdist and wheel, then publishes them from a job in the GitHub environment `pypi`. It authenticates with PyPI Trusted Publishing, so the repository stores no PyPI token. The package is not yet published; the name `authstar-client` was free on PyPI on 2026-12-22.
+
+PyPI takes a pending publisher for a project that does not exist yet, so the first version publishes from the workflow too. The operator's steps, once:
+
+1. Check that the name is still free: `https://pypi.org/pypi/authstar-client/json` answers 404 while it is.
+2. Sign in to pypi.org with the account that is to own the project. The account that registers the pending publisher owns the project once it is published; add other owners afterwards under the project's Collaborators.
+3. Under Your account, Publishing, add a pending publisher of type GitHub with:
+   - PyPI project name: `authstar-client`
+   - Owner: `bytepunx`
+   - Repository name: `authstar`
+   - Workflow name: `publish-python.yml`
+   - Environment name: `pypi`
+4. In the repository's settings, under Environments, create the environment `pypi`: `gh api -X PUT repos/bytepunx/authstar/environments/pypi`. Add required reviewers or a tag rule there if publishes should wait for approval.
+5. The first `python-v*` tag publishes the first version. A run that failed for want of the publisher can be run again for its tag: `gh workflow run publish-python.yml --ref python-v0.1.0`.
+
+Once the project exists, the pending publisher becomes its trusted publisher, and every later release publishes through it.
 
 ## The dashboard
 

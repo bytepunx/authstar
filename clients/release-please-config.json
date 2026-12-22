@@ -38,6 +38,11 @@
     "elixir": {
       "release-type": "elixir",
       "component": "elixir"
+    },
+    "python": {
+      "release-type": "python",
+      "component": "python",
+      "package-name": "authstar-client"
     }
   }
 }
