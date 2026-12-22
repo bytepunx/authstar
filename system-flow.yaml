@@ -80,6 +80,9 @@ projects:
   - name: authstar-python
     path: clients/python
     kind: python
+  - name: authstar-java
+    path: clients/java
+    kind: java
 dashboard:
   image: ghcr.io/bytepunx/flaiover
   tag: latest
@@ -184,6 +187,10 @@ tests:
   - name: python-client
     command: [scripts/test.sh, clients/python]
     paths: ["clients/python/**", "clients/conformance/**", scripts/test.sh, scripts/lib-projects.sh, scripts/run-in-image.sh]
+    format: plain
+  - name: java-client
+    command: [scripts/test.sh, clients/java]
+    paths: ["clients/java/**", "clients/conformance/**", scripts/test.sh, scripts/lib-projects.sh, scripts/run-in-image.sh]
     format: plain
   - name: chronicle-integration
     command: [scripts/integration.sh, chronicle]

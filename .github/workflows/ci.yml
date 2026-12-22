@@ -15,6 +15,7 @@ jobs:
       go_client: ${{ steps.clients.outputs.go }}
       elixir_client: ${{ steps.clients.outputs.elixir }}
       python_client: ${{ steps.clients.outputs.python }}
+      java_client: ${{ steps.clients.outputs.java }}
     steps:
       - uses: actions/checkout@v5
       - id: filter
@@ -50,6 +51,9 @@ jobs:
               - clients/conformance/**
             python:
               - clients/python/**
+              - clients/conformance/**
+            java:
+              - clients/java/**
               - clients/conformance/**
 
   node:
@@ -209,6 +213,26 @@ jobs:
       - run: uv run mypy --strict src tests
       - run: uv run ruff check .
       - run: uv run ruff format --check .
+
+  java-client:
+    # The Java build: authstar-client, authstar-client-servlet, and
+    # authstar-client-spring-boot-starter, as scripts/test.sh runs it, with mvn verify in
+    # the official Maven image on the build's declared minimum Java (the parent pom.xml's
+    # maven.compiler.release, 17) and on the latest LTS, 25.
+    needs: changes
+    if: needs.changes.outputs.java_client == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['maven:3.9.16-eclipse-temurin-17', 'maven:3.9.16-eclipse-temurin-25']
+    container: ${{ matrix.image }}
+    defaults:
+      run:
+        working-directory: clients/java
+    steps:
+      - uses: actions/checkout@v5
+      - run: mvn --batch-mode --no-transfer-progress verify
 
   publish:
     # Builds and pushes an image for each service whose directory changed on main.
