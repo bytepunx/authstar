@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.github.bytepunx</groupId>
+    <artifactId>authstar-client-parent</artifactId>
+    <version>0.0.0</version>
+  </parent>
+
+  <artifactId>authstar-client-servlet</artifactId>
+  <packaging>jar</packaging>
+
+  <name>authstar client for Jakarta Servlet</name>
+  <description>A Jakarta Servlet filter that verifies portcullis's internal JWT and sets its claims as a request attribute, for Tomcat, Jetty, Undertow, Jakarta EE, and Spring MVC.</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.github.bytepunx</groupId>
+      <artifactId>authstar-client</artifactId>
+    </dependency>
+    <!-- The container provides the Servlet API. -->
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>
