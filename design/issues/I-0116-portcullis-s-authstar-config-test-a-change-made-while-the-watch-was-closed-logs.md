@@ -3,8 +3,8 @@ id: I-0116
 title: portcullis's authstar-config test a_change_made_while_the_watch_was_closed_logs_both_revisions fails intermittently, stopping a close-out of a story that does not change portcullis
 class: defect
 status: open
-count: 3
-cost: 6m
+count: 4
+cost: 7m
 first_reported: 2026-12-18T18:22:08Z
 last_reported: 2026-12-22T12:25:49Z
 updated: 2026-12-22T12:25:49Z
@@ -24,6 +24,10 @@ S-0137's second close-out (job S-0137-20261218T181642Z, head 8a55afc) stopped at
 ### 2026-12-22T08:28:56Z
 Story: S-0137.
 S-0137's close-out job S-0137-20261222T082356Z, at head f60445f after a clean rebase onto main, stopped at the portcullis tier on the same test: client.rs:950, assertion failed with an empty capture ([]), left 0, right 1; 43 passed, 1 failed. S-0137 changes nothing under portcullis.
+
+### 2026-12-22T12:24:45Z
+Story: S-0145.
+S-0145's close-out (job S-0145-20261222T121832Z, at 2e1bcdd2) stopped at the portcullis tier on this test (client.rs:956, left 0, right 1), during a full run while other stories' tiers loaded the host. S-0145 changes nothing in portcullis. Run alone ten times, it passed every time. The close-out was asked for again.
 
 ### 2026-12-22T12:25:49Z
 Story: S-0114.
