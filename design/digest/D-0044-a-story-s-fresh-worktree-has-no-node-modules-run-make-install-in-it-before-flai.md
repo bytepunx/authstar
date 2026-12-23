@@ -4,10 +4,10 @@ title: "A story's fresh worktree has no node_modules: run make install in it bef
 kind: decision
 sources: [S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064, S-0091, S-0097, S-0093, S-0102, S-0114, I-0099, S-0125, S-0138, S-0141, S-0143, S-0144]
 topics: [testing, node, workflow, all]
-paths: [scripts/install.sh, scripts/test.sh, scripts/lib-projects.sh, Makefile, clients/typescript/package.json]
+paths: [scripts/install.sh, scripts/test.sh, scripts/lib-projects.sh, Makefile, clients/typescript/package.json, scripts/integration.sh, scripts/ensure-node-modules.test.sh, docs/contributors/index.md, design/tech/npm.md]
 date: 2026-11-14
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: design/tech/npm.md
 asked_again: []
 cited: [S-0027, S-0114, T-0465, T-0470, TH-0219]
 ---
@@ -44,4 +44,6 @@ S-0143 (accepted 2026-12-18) changed steward's e2e specs and installed before it
 
 S-0144 (accepted 2026-12-22) ran `flai test --suite integration --all` for a criterion, which runs the five Node integration tiers, and its first run "stopped at chronicle for want of node_modules (I-0099, bumped)"; it passed after `npm ci` in the five projects. A suite run across projects needs each of them installed, as a change to `scripts/test.sh` does.
 
-Source: S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064 (`wip/archive/agents/S-0064.md` § Decisions), S-0091 (`wip/archive/agents/S-0091.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0102 (`wip/archive/agents/S-0102.md` § Decisions), S-0114, I-0099, S-0125 (`wip/archive/agents/S-0125.md` § Decisions), S-0138 (`wip/archive/agents/S-0138.md` § Decisions), S-0141 (`wip/archive/agents/S-0141.md` § Decisions), S-0143 (`wip/archive/agents/S-0143.md` § Decisions); S-0144 (`wip/archive/agents/S-0144.md` § Decisions).
+Since S-0114 (accepted 2026-12-22) this step is no longer needed: a project's test tier installs its own `node_modules`. `scripts/test.sh` and `scripts/integration.sh` call `lib-projects.sh`'s `ensure_node_modules`, which runs `install_project` (the one step `make install` and the tiers share: `npm ci`, `check-install-scripts.sh`, and Playwright's chromium where needed) for a project with no `node_modules`, or one whose `package-lock.json` changed since its recorded install, as after a sync that brought a dependency bump. Before S-0114 the tiers exited 2 with "run make install" there. S-0114's narrative records the record's shape under Decisions: "The lockfile record is node_modules/.authstar-lockfile holding `cksum` of package-lock.json (POSIX, no extra tool); written only after npm ci and check-install-scripts.sh pass, so a failed install leaves no record. A node_modules with no record (CI's own npm ci, or an install made before this change) is trusted, as the planner proposed, so existing checkouts are not reinstalled." `scripts/ensure-node-modules.test.sh`, in the `scripts` tier, reproduces I-0099, which S-0114 closed. `docs/contributors/index.md` § Running the tests now states the behaviour: "`make install` beforehand is not needed."
+
+Source: S-0025, S-0017, I-0010, S-0018, S-0027, S-0030, S-0063, S-0060, S-0064 (`wip/archive/agents/S-0064.md` § Decisions), S-0091 (`wip/archive/agents/S-0091.md` § Decisions), S-0097 (`wip/archive/agents/S-0097.md` § Decisions), S-0093 (`wip/archive/agents/S-0093.md` § Decisions), S-0102 (`wip/archive/agents/S-0102.md` § Decisions), S-0114 (`wip/archive/agents/S-0114.md` § Decisions), I-0099, S-0125 (`wip/archive/agents/S-0125.md` § Decisions), S-0138 (`wip/archive/agents/S-0138.md` § Decisions), S-0141 (`wip/archive/agents/S-0141.md` § Decisions), S-0143 (`wip/archive/agents/S-0143.md` § Decisions); S-0144 (`wip/archive/agents/S-0144.md` § Decisions).

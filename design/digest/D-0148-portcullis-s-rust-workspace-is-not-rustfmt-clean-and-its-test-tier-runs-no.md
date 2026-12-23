@@ -9,7 +9,7 @@ date: 2026-12-07
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0145]
 ---
 
 # D-0148 Portcullis's Rust workspace is not rustfmt-clean and its test tier runs no rustfmt, so a story writes new Rust in the surrounding file's style and does not run cargo fmt over the workspace

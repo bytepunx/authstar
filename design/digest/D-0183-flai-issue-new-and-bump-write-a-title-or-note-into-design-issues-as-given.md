@@ -9,7 +9,7 @@ date: 2026-12-16
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0123]
 ---
 
 # D-0183 flai issue new and bump write a title or note into design/issues as given, unlinted, so a bare URL there fails the markdown tier of every story after it reaches main: write URLs in an issue's title and notes in backticks (I-0105)

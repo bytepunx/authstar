@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 2
-      output: 314
-      cache_read: 130082
-      cache_write: 2003
-      cost: 0.0483
+      output: 286
+      cache_read: 130295
+      cache_write: 1790
+      cost: 0.0461
   strategic:
     - kind: orchestrator
       seconds: 7

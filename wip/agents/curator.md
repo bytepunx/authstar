@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 165.2935
-accrued_seconds: 20667
-tasks_completed: 120
-last_run: 2026-12-22T11:19:49Z
+accrued_cost: 166.8340
+accrued_seconds: 20816
+tasks_completed: 121
+last_run: 2026-12-22T13:00:07Z
 ---
 
 # Curator activity
@@ -970,3 +970,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0112, D-0190, D-0203, D-0204, D-0205, D-0207, D-0208
 - Seconds: 212
 - Cost: 1.3298 USD, estimated
+
+### 2026-12-22T13:00:07Z
+
+- Summary: I took in S-0114's decisions and the thread TH-0284 by updating existing entries. I wrote no new entries, absorbed one, and compact compacted none.
+- Trigger: accepted S-0114
+- Items: D-0044, D-0107, D-0148, D-0159, D-0179, D-0183, D-0184, D-0189, D-0200, D-0202
+- Seconds: 149
+- Cost: 1.5405 USD, estimated

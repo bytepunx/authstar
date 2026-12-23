@@ -3,11 +3,11 @@ id: S-0136
 type: story
 nature: feature
 title: A Ruby gem verifies the internal JWT, with Rack middleware and a Rails integration, and publishes to RubyGems
-status: review
+status: in-progress
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:05:09Z
-updated: 2026-12-22T12:10:55Z
+updated: 2026-12-23T03:37:43Z
 transitions:
   - to: ready
     at: 2026-12-22T08:48:33Z
@@ -32,6 +32,9 @@ transitions:
     by: bytepunx
   - to: review
     at: 2026-12-22T12:10:55Z
+    by: bytepunx
+  - to: in-progress
+    at: 2026-12-23T03:37:43Z
     by: bytepunx
 tags: [clients, ruby]
 topics: [jwt, documentation, release, ruby]
@@ -173,3 +176,4 @@ Figures:
 - 2026-12-22T11:16:16Z: moved to validate: approved by bytepunx at 2026-12-22T11:10:50Z; flai serve pulled it into the validating lane validate, first in approval order among the eligible, the lane then holding 1 of its limit of 1 (ADR-0394)
 - 2026-12-22T11:16:26Z: moved to in-progress: state job S-0136-20261222T111626Z on entering validate: the rebase stopped on conflicts in .github/workflows/ci.yml, docs/contributors/index.md, scripts/README.md and 2 more: the rebase of story/S-0136 onto main stopped on conflicts in .github/workflows/ci.yml, docs/contributors/index.md, scripts/README.md, scripts/test.sh, system-flow.yaml, which flai aborted, so the branch is as it was; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0136.state.log
 - 2026-12-22T11:33:51Z: moved to in-progress: Failed rebase
+- 2026-12-23T03:37:43Z: moved to in-progress: failed rebase

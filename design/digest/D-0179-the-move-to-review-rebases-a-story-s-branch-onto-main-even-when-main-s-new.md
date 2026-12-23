@@ -9,7 +9,7 @@ date: 2026-12-16
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0123, S-0127, TH-0244]
+cited: [S-0123, S-0127, TH-0244, TH-0297]
 ---
 
 # D-0179 The move to review rebases a story's branch onto main even when main's new commit changes only wip/, so a namespace checked at the old head is redeployed in place and fails on I-0092: sync before a fresh deploy, and move to review only while the branch holds main

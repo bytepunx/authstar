@@ -9,7 +9,7 @@ date: 2026-12-16
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0126, TH-0296]
 ---
 
 # D-0189 I-0086's fault is still in flai 1.122.8: may I record it in system-flow, and will you waive or reword S-0107's criterion 1: 1 but then cancel this story while closing its issue

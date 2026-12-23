@@ -9,7 +9,7 @@ date: 2026-12-16
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [TH-0296]
 ---
 
 # D-0184 flai's send-back from review appends its transition line straight under a table that ends a story's Notes, so MD058 fails every story's markdown tier once it reaches main: add the blank line with flai edit <story> --body-stdin --autocommit (I-0107)

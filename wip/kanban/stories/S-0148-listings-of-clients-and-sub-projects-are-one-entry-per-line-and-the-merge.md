@@ -6,16 +6,39 @@ title: Listings of clients and sub-projects are one entry per line and the merge
 status: backlog
 owner: alex
 created: 2026-12-23T03:28:53Z
-updated: 2026-12-23T03:29:51Z
+updated: 2026-12-23T03:44:12Z
 transitions: []
-tags: []
+tags: [scripts, clients, git]
+topics: [documentation, git, testing]
+touches: [docs/contributors/index.md, scripts/README.md, design/system/overview.md, clients/README.md, ".gitattributes", scripts/install-merge-drivers.sh, scripts/merge-sibling-additions.sh, scripts/merge-sibling-additions.test.sh, scripts/merge-drivers.test.sh, system-flow.yaml]
 after: [S-0147]
 agent:
   harness: claude-code
   model: claude-opus-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 7
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 3
+          output: 24
+          cache_read: 100240
+          cache_write: 31874
+          cost: 0.1455
 draft: true
+forecast:
+  duration: 50m
+  delivery: 2026-12-23T23:43:00Z
+  basis: "flai forecast's 36m from size 14 (4 criteria, 10 touches) at 153 s a unit over 36 done remediation stories, raised to 50m: T-0611 must prove a line merge safe in system-flow.yaml, a file flai owns, with flai check --strict in a scratch repository, and T-0612's replay grows to five listings and the manifest."
+  by: planner-S-0148
+  at: 2026-12-23T03:43:52Z
 ---
 # S-0148 Listings of clients and sub-projects are one entry per line and the merge drivers settle two stories that each add one
 
@@ -32,7 +55,44 @@ The `authstar-sibling` driver keeps both sides' lines added at one place, but on
 - [ ] `scripts/README.md` says which files the drivers cover and how to keep a new listing mergeable.
 
 ## Tasks
+- T-0610 Each listing of clients or languages in the docs, scripts/README.md, clients/README.md, and the system overview is one entry per line
+- T-0611 system-flow.yaml merges two stories' added sub-projects and tiers through authstar-sibling, and flai check --strict passes on the result
+- T-0612 scripts/merge-drivers.test.sh replays two branches that each add a client to every listing and to system-flow.yaml, and they merge clean with every entry kept
+- T-0613 scripts/README.md says which files the merge drivers cover and how to keep a new listing mergeable
 
 ## Notes
 
 Found in the rebase analysis of 2026-12-22. Waits for S-0147 (after): S-0146 and S-0147 rewrite `docs/contributors/index.md` and `scripts/README.md`, whose listings this story then makes one entry per line.
+
+### Planning
+
+Drafted by planner-S-0148.
+
+`after`: S-0147 stays, as the operator declared it. This story reads S-0147's output: the CI paragraph of `docs/contributors/index.md` as S-0147's T-0609 rewrites it. Through S-0147 it also reads S-0146's output: the tier section of that guide and of `scripts/README.md`, and the shape of `system-flow.yaml`'s tiers, each naming its own `scripts/tiers/` script, which T-0612's replay copies. S-0146 needs no `after` of its own, since S-0147 already waits for it.
+
+Touches, and where each came from:
+
+- `docs/contributors/index.md`, `scripts/README.md`, `design/system/overview.md`, `clients/README.md`: from criterion 1 (T-0610). A search of main found client listings in one cell or sentence in the first three. `clients/README.md` lists one client per line already, but the criterion names it, so T-0610 checks it. `scripts/README.md` is also criterion 4's (T-0613).
+- `.gitattributes`: from criterion 2 and the layout. It gives `system-flow.yaml` the `authstar-sibling` driver (T-0611).
+- `scripts/merge-sibling-additions.sh`, `scripts/merge-sibling-additions.test.sh`, `scripts/install-merge-drivers.sh`: from criterion 2 and the layout. They are the driver, its test of a YAML case, and the comment that says what the driver is for (T-0611).
+- `scripts/merge-drivers.test.sh`: declared by criterion 3 (T-0612).
+- `system-flow.yaml`: from criterion 2. The story itself does not change it unless T-0611 adds a driver script. That script's paths then join the `scripts` tier with `flai manifest set` (D-0139).
+
+`flai touches suggest` from those paths left these out:
+
+- `scripts/test.sh` (23%): S-0146's, which makes each tier a script of its own.
+- `.github/workflows/ci.yml` (7%): S-0147's.
+- `integration/README.md` (13%): it names no client.
+- `design/tech/tech-stack.md` (10%), `docs/developers/index.md` (7%), and `docs/operators/index.md` (5%): each gives a client a section of its own, which `authstar-sibling` already settles. None names three clients on one line. T-0610 searches all of `docs/` again, and adds any file it changes to its touches.
+- `system-flow.lock.yaml` (4%): flai's. It records the template's files, not the sub-projects, so a client story does not change it.
+
+Assumptions:
+
+- A client story appends its sub-project at the end of `projects:` and its tier after the last client tier. `flai subproject add` and the E-0008 stories did so, which makes both whole-line additions at one place that `authstar-sibling` settles.
+- flai's rebase jobs and trial merges honour `.gitattributes` drivers, as `scripts/merge-drivers.test.sh` shows for `git merge-tree` today.
+- A line both stories change, such as the `scripts` tier's single `paths` line, still conflicts, and is out of scope. S-0128 and S-0146 reshape that tier.
+
+Figures:
+
+- Forecast: `flai forecast` gave 36m from size 14 (4 criteria, 10 touches). Raised to 50m: T-0611 must prove a line merge safe in a file flai owns, with `flai check --strict` in a scratch repository, and T-0612's replay grows to five listings and the manifest. Delivery is flai's 2026-12-23T23:29Z plus the 14m.
+- Cost of delay: the story has no inputs and no epic, so `flai cod` cannot work out a value. Asked on the plan's thread, recommending `time_lost_per_cycle` 20m.
