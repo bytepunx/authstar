@@ -6,7 +6,7 @@ title: Listings of clients and sub-projects are one entry per line and the merge
 status: backlog
 owner: alex
 created: 2026-12-23T03:28:53Z
-updated: 2026-12-23T03:28:53Z
+updated: 2026-12-23T03:29:51Z
 transitions: []
 tags: []
 after: [S-0147]
@@ -35,4 +35,4 @@ The `authstar-sibling` driver keeps both sides' lines added at one place, but on
 
 ## Notes
 
-Found in the rebase analysis of 2026-12-22. Waits for the CI split story, which changes `docs/contributors/index.md` and `scripts/README.md` too.
+Found in the rebase analysis of 2026-12-22. Waits for S-0147 (after): S-0146 and S-0147 rewrite `docs/contributors/index.md` and `scripts/README.md`, whose listings this story then makes one entry per line.
