@@ -6,7 +6,7 @@ title: Each project's test tier is a script of its own, so adding or changing on
 status: ready
 owner: alex
 created: 2026-12-23T03:28:36Z
-updated: 2026-12-23T03:44:32Z
+updated: 2026-12-23T04:05:51Z
 transitions:
   - to: ready
     at: 2026-12-23T03:35:58Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-23T03:35:24Z
 forecast:
   duration: 1h15m
-  delivery: 2026-12-23T13:54:00Z
-  basis: "Its own forecast of 1h15m; 4th in the pull order with an in-progress limit of 2, behind S-0123, S-0126, S-0136, S-0110, S-0128 and S-0129."
+  delivery: 2026-12-23T14:15:00Z
+  basis: "Its own forecast of 1h15m; 4th in the pull order with an in-progress limit of 2, behind S-0123, S-0126, S-0110, S-0128 and S-0129."
   by: flai
-  at: 2026-12-23T03:44:32Z
+  at: 2026-12-23T04:05:51Z
 finalized:
   by: orchestrator
   at: 2026-12-23T03:35:41Z

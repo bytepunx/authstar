@@ -6,7 +6,7 @@ title: Listings of clients and sub-projects are one entry per line and the merge
 status: backlog
 owner: alex
 created: 2026-12-23T03:28:53Z
-updated: 2026-12-23T03:47:40Z
+updated: 2026-12-23T04:05:51Z
 transitions: []
 tags: [scripts, clients, git]
 topics: [documentation, git, testing]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-23T03:45:50Z
 forecast:
   duration: 50m
-  delivery: 2026-12-24T01:14:00Z
-  basis: "Its own forecast of 50m; 6th in the pull order with an in-progress limit of 2, behind S-0123, S-0126, S-0136, S-0110, S-0128, S-0129, S-0146 and S-0147."
+  delivery: 2026-12-24T01:35:00Z
+  basis: "Its own forecast of 50m; 6th in the pull order with an in-progress limit of 2, behind S-0123, S-0126, S-0110, S-0128, S-0129, S-0146 and S-0147."
   by: flai
-  at: 2026-12-23T03:44:32Z
+  at: 2026-12-23T04:05:51Z
 finalized:
   by: orchestrator
   at: 2026-12-23T03:47:40Z

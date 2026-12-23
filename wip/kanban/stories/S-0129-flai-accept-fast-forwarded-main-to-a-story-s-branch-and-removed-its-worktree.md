@@ -6,7 +6,7 @@ title: flai accept fast-forwarded main to a story's branch and removed its workt
 status: ready
 owner: bytepunx
 created: 2026-12-16T05:57:48Z
-updated: 2026-12-23T03:44:32Z
+updated: 2026-12-23T04:05:51Z
 transitions:
   - to: ready
     at: 2026-12-22T12:47:26Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-16T06:08:48Z
 forecast:
   duration: 40m
-  delivery: 2026-12-23T07:56:00Z
-  basis: "Its own forecast of 40m; 3rd in the pull order with an in-progress limit of 2, behind S-0123, S-0126, S-0136, S-0110 and S-0128."
+  delivery: 2026-12-23T08:17:00Z
+  basis: "Its own forecast of 40m; 3rd in the pull order with an in-progress limit of 2, behind S-0123, S-0126, S-0110 and S-0128."
   by: flai
-  at: 2026-12-23T03:44:32Z
+  at: 2026-12-23T04:05:51Z
 finalized:
   by: bytepunx
   at: 2026-12-22T12:07:20Z
