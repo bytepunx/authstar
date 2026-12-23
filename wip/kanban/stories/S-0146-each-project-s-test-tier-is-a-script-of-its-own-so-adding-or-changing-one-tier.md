@@ -6,7 +6,7 @@ title: Each project's test tier is a script of its own, so adding or changing on
 status: backlog
 owner: alex
 created: 2026-12-23T03:28:36Z
-updated: 2026-12-23T03:28:36Z
+updated: 2026-12-23T03:29:51Z
 transitions: []
 tags: []
 agent:
@@ -39,4 +39,4 @@ Today `scripts/test.sh` is one hand-edited list. Every new project or tier edits
 
 Found in the rebase analysis of 2026-12-22. Also look at the checks `scripts/test.sh` runs before any tier (`check-e2e-tiers.sh` and the others) and the `scripts` tier's list of shell tests, which every story that adds a script test edits too: give them the same shape if it costs little.
 
-The CI split and the listings-and-merge-drivers stories change some of the same files, so they wait for this one (`after`) rather than running beside it.
+The CI split and the listings-and-merge-drivers stories change some of the same files, so S-0147 and S-0148 wait for this one (`after`) rather than running beside it.
