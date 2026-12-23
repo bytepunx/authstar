@@ -6,7 +6,7 @@ title: Listings of clients and sub-projects are one entry per line and the merge
 status: backlog
 owner: alex
 created: 2026-12-23T03:28:53Z
-updated: 2026-12-23T03:44:12Z
+updated: 2026-12-23T03:44:32Z
 transitions: []
 tags: [scripts, clients, git]
 topics: [documentation, git, testing]
@@ -35,10 +35,10 @@ usage:
 draft: true
 forecast:
   duration: 50m
-  delivery: 2026-12-23T23:43:00Z
-  basis: "flai forecast's 36m from size 14 (4 criteria, 10 touches) at 153 s a unit over 36 done remediation stories, raised to 50m: T-0611 must prove a line merge safe in system-flow.yaml, a file flai owns, with flai check --strict in a scratch repository, and T-0612's replay grows to five listings and the manifest."
-  by: planner-S-0148
-  at: 2026-12-23T03:43:52Z
+  delivery: 2026-12-24T01:14:00Z
+  basis: "Its own forecast of 50m; 6th in the pull order with an in-progress limit of 2, behind S-0123, S-0126, S-0136, S-0110, S-0128, S-0129, S-0146 and S-0147."
+  by: flai
+  at: 2026-12-23T03:44:32Z
 ---
 # S-0148 Listings of clients and sub-projects are one entry per line and the merge drivers settle two stories that each add one
 

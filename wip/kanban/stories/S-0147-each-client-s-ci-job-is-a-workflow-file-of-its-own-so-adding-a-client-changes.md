@@ -6,7 +6,7 @@ title: Each client's CI job is a workflow file of its own, so adding a client ch
 status: backlog
 owner: alex
 created: 2026-12-23T03:28:53Z
-updated: 2026-12-23T03:40:50Z
+updated: 2026-12-23T03:44:32Z
 transitions: []
 tags: [ci, clients]
 topics: [ci, documentation]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-23T03:39:56Z
 forecast:
   duration: 41m
-  delivery: 2026-12-23T18:54:00Z
-  basis: "flai forecast's 41m from size 16 (5 criteria, 11 touches) at 153 s a unit over 36 done remediation stories, kept: the jobs move verbatim and no test tier selects .github/workflows, so the time is the move, the docs, actionlint in a scratch install, and the close-out."
-  by: planner-S-0147
-  at: 2026-12-23T03:38:12Z
+  delivery: 2026-12-23T19:00:00Z
+  basis: "Its own forecast of 41m; 5th in the pull order with an in-progress limit of 2, behind S-0123, S-0126, S-0136, S-0110, S-0128, S-0129 and S-0146."
+  by: flai
+  at: 2026-12-23T03:44:32Z
 finalized:
   by: orchestrator
   at: 2026-12-23T03:40:50Z
