@@ -6,7 +6,7 @@ title: Each client's CI job is a workflow file of its own, so adding a client ch
 status: backlog
 owner: alex
 created: 2026-12-23T03:28:53Z
-updated: 2026-12-23T03:28:53Z
+updated: 2026-12-23T03:29:51Z
 transitions: []
 tags: []
 after: [S-0146]
@@ -36,4 +36,4 @@ Each client's CI job lives in a workflow file of its own, as each client's publi
 
 ## Notes
 
-Found in the rebase analysis of 2026-12-22. Waits for the test-tiers story, since each new workflow's `paths` names that story's per-project tier script.
+Found in the rebase analysis of 2026-12-22. Waits for S-0146 (after): each new workflow's `paths` names the per-project tier script S-0146 makes, and both change `docs/contributors/index.md`.
