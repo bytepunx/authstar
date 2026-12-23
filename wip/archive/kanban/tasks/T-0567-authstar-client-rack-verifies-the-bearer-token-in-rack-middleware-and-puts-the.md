@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 20
-      output: 7463
-      cache_read: 2384600
-      cache_write: 26694
-      cost: 0.8082
+      input: 18
+      output: 5419
+      cache_read: 2351463
+      cache_write: 31200
+      cost: 0.8071
 ---
 # T-0567 Authstar::Client::Rack verifies the Bearer token in Rack middleware and puts the claims in the Rack env
 

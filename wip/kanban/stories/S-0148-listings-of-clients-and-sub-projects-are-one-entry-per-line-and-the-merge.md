@@ -6,7 +6,7 @@ title: Listings of clients and sub-projects are one entry per line and the merge
 status: backlog
 owner: alex
 created: 2026-12-23T03:28:53Z
-updated: 2026-12-23T03:44:32Z
+updated: 2026-12-23T03:47:40Z
 transitions: []
 tags: [scripts, clients, git]
 topics: [documentation, git, testing]
@@ -22,23 +22,43 @@ usage:
   seconds: 0
   models: []
   strategic:
-    - kind: orchestrator
-      seconds: 7
+    - kind: planner
+      seconds: 389
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 3
-          output: 24
-          cache_read: 100240
-          cache_write: 31874
-          cost: 0.1455
-draft: true
+          input: 84
+          output: 29854
+          cache_read: 5397162
+          cache_write: 153881
+          cost: 2.9079
+    - kind: orchestrator
+      seconds: 125
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 41
+          output: 324
+          cache_read: 1334172
+          cache_write: 234780
+          cost: 1.7279
+cost_of_delay:
+  inputs:
+    time_lost_per_cycle: 20m
+    by: orchestrator
+    at: 2026-12-23T03:45:40Z
+  value: 50
+  by: planner-S-0148
+  at: 2026-12-23T03:45:50Z
 forecast:
   duration: 50m
   delivery: 2026-12-24T01:14:00Z
   basis: "Its own forecast of 50m; 6th in the pull order with an in-progress limit of 2, behind S-0123, S-0126, S-0136, S-0110, S-0128, S-0129, S-0146 and S-0147."
   by: flai
   at: 2026-12-23T03:44:32Z
+finalized:
+  by: orchestrator
+  at: 2026-12-23T03:47:40Z
 ---
 # S-0148 Listings of clients and sub-projects are one entry per line and the merge drivers settle two stories that each add one
 
@@ -66,7 +86,7 @@ Found in the rebase analysis of 2026-12-22. Waits for S-0147 (after): S-0146 and
 
 ### Planning
 
-Drafted by planner-S-0148.
+Drafted by planner-S-0148. The plan's thread is TH-0304.
 
 `after`: S-0147 stays, as the operator declared it. This story reads S-0147's output: the CI paragraph of `docs/contributors/index.md` as S-0147's T-0609 rewrites it. Through S-0147 it also reads S-0146's output: the tier section of that guide and of `scripts/README.md`, and the shape of `system-flow.yaml`'s tiers, each naming its own `scripts/tiers/` script, which T-0612's replay copies. S-0146 needs no `after` of its own, since S-0147 already waits for it.
 
@@ -94,5 +114,5 @@ Assumptions:
 
 Figures:
 
-- Forecast: `flai forecast` gave 36m from size 14 (4 criteria, 10 touches). Raised to 50m: T-0611 must prove a line merge safe in a file flai owns, with `flai check --strict` in a scratch repository, and T-0612's replay grows to five listings and the manifest. Delivery is flai's 2026-12-23T23:29Z plus the 14m.
-- Cost of delay: the story has no inputs and no epic, so `flai cod` cannot work out a value. Asked on the plan's thread, recommending `time_lost_per_cycle` 20m.
+- Forecast: `flai forecast` gave 36m from size 14 (4 criteria, 10 touches). Raised to 50m: T-0611 must prove a line merge safe in a file flai owns, with `flai check --strict` in a scratch repository, and T-0612's replay grows to five listings and the manifest. flai has since set the delivery from the 50m and the pull order.
+- Cost of delay: 50 USD a week, as `flai cod` computes it from `time_lost_per_cycle` 20m, which the orchestrator set on TH-0304, at 150 USD an hour over a 168h cycle. It stands as computed. `system-flow.yaml` stopped about 0.7 send-backs a week at about 30m each. The listings' conflicts on `scripts/README.md` and the contributors guide are left out, since S-0146 and S-0147 also cut those.

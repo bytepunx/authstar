@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 483.4604
-accrued_seconds: 31288
-tasks_completed: 1553
-last_run: 2026-12-23T03:42:22Z
+accrued_cost: 486.0848
+accrued_seconds: 31552
+tasks_completed: 1564
+last_run: 2026-12-23T04:01:40Z
 ---
 
 # Orchestrator activity
@@ -10882,6 +10882,83 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 25
 - Cost: 0.1607 USD, estimated
+
+### 2026-12-23T03:44:52Z
+
+- Summary: S-0148 left a draft: flai promote --drafts lists it incomplete (no cost of delay value), and its planner (pid 2389900) is still running and asks for that input on its plan thread (recommends time_lost_per_cycle 20m). No not-finalized thread opened, so the question isn't asked twice; the planner's thread will start the orchestrator again.
+- Items: S-0148
+- Seconds: 34
+- Cost: 0.5818 USD, estimated
+
+### 2026-12-23T03:45:14Z
+
+- Summary: S-0148 is still a draft. I didn't finalize it, because `flai promote --drafts` lists it as incomplete: it has no cost of delay value.
+- Items: none
+- Seconds: 22
+- Cost: 0.1082 USD, estimated
+
+### 2026-12-23T03:45:44Z
+
+- Summary: Answered TH-0304, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0148
+- Seconds: 25
+- Cost: 0.2943 USD, estimated
+
+### 2026-12-23T03:46:09Z
+
+- Summary: TH-0304: approved planner-S-0148's plan (4 tasks, 3 layers, 50m forecast) and set S-0148's first cost of delay input, time_lost_per_cycle 20m, the planner's recommended figure; resolved the thread (plan_backlog_stories).
+- Items: S-0148, TH-0304
+- Seconds: 25
+- Cost: 0.1975 USD, estimated
+
+### 2026-12-23T03:46:32Z
+
+- Summary: release-due S-0145: no action; orchestration.permissions.publish is off, so I neither evaluated nor published (pending: S-0145, policy judgement, 1 story, 0 USD/week as the pack gave it).
+- Items: S-0145
+- Seconds: 23
+- Cost: 0.0000 USD
+
+### 2026-12-23T03:47:01Z
+
+- Summary: I acted on both reasons and the run is ending. Nothing needs you for these two.
+- Items: none
+- Seconds: 29
+- Cost: 0.2069 USD, estimated
+
+### 2026-12-23T03:47:43Z
+
+- Summary: Finalized S-0148 (draft false): flai promote --drafts lists it complete; its 4 criteria match tasks T-0610..T-0613, the tasks' touches equal the story's, forecast 50m, cost of delay value 50 USD/week from time_lost_per_cycle 20m set on TH-0304 (already resolved), after S-0147 reasoned in Notes.
+- Items: S-0148
+- Seconds: 24
+- Cost: 0.3985 USD, estimated
+
+### 2026-12-23T03:48:03Z
+
+- Summary: No promotion: flai promote --candidates (fifo) lists none; S-0148 is held (after S-0147, in backlog; overlap with S-0136 on docs/contributors/index.md), S-0147 held (after S-0146). Ready column unchanged, so no reorder. Planned reason for S-0148 needs nothing more: TH-0304 was approved and resolved earlier.
+- Items: S-0148, S-0147
+- Seconds: 20
+- Cost: 0.2205 USD, estimated
+
+### 2026-12-23T03:48:26Z
+
+- Summary: I finalized S-0148. It was the only thing the reasons called for that I could act on. It stays in the backlog, held, so nothing moved to ready.
+- Items: none
+- Seconds: 23
+- Cost: 0.1243 USD, estimated
+
+### 2026-12-23T04:01:13Z
+
+- Summary: review:S-0136: nothing to do. S-0136 left review for the validating lane 10s after its move (approved by bytepunx 2026-12-22T12:25:09Z); its close-out passed at head a5850db8d15e. The validate lane's state job verifies it over main and lands it, so no verify, accept, or enqueue is mine (ADR-0394).
+- Items: S-0136
+- Seconds: 12
+- Cost: 0.2499 USD, estimated
+
+### 2026-12-23T04:01:40Z
+
+- Summary: I took no action on S-0136. It's already out of review, so verifying, accepting or queueing it isn't my job.
+- Items: none
+- Seconds: 27
+- Cost: 0.2425 USD, estimated
 
 ## Refusals
 

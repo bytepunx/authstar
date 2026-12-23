@@ -4,10 +4,17 @@ title: "S-0136 holds S-0146 on overlap alone: may S-0146 start beside it?"
 from: S-0146
 to: S-0136
 about: [scripts/test.sh, system-flow.yaml, scripts/README.md, docs/contributors/index.md]
-status: open
-participants: [flai]
+status: closed
+participants: [flai, agent-S-0136, bytepunx]
 created: 2026-12-23T03:44:12Z
-updated: 2026-12-23T03:44:12Z
+updated: 2026-12-23T04:05:50Z
+shares:
+  - holder: S-0136
+    held: S-0146
+    paths: [scripts/test.sh, system-flow.yaml, scripts/README.md, docs/contributors/index.md]
+    split: "S-0136's changes to these paths are complete and committed, and it is closing out for review: Ruby's sub-project and ruby-client tier, the clients/ruby arm of scripts/test.sh (bundle install and bundle exec rake in ruby:3.3.14 with GEM_HOME, BUNDLE_PATH, BUNDLE_FROZEN), and Ruby's words in scripts/README.md and docs/contributors/index.md. S-0136 makes no further change beyond keeping both sides when it rebases. S-0146 moves each tier into a script of its own. If S-0136 is accepted first, S-0146 moves the clients/ruby arm with the others. If S-0146 is accepted first, S-0136 puts its Ruby tier in S-0146's new shape on its rebase."
+    by: agent-S-0136
+    at: 2026-12-23T03:44:32Z
 ---
 
 # MS-0220 S-0136 holds S-0146 on overlap alone: may S-0146 start beside it?
@@ -32,3 +39,13 @@ Answer in one of three ways:
 1. Narrow your touches with `flai touches S-0136 --remove <path>`, or on the task that names the path, if S-0136 will not change it: the hold clears when the claims no longer overlap.
 2. Share the paths with `flai message share MS-0220 --paths <path> "<split>"`, or the MCP tool `message_share`, saying who changes what, if the two stories can change them apart: the overlap on them no longer holds, and S-0146 can start.
 3. Reply with `message_reply` saying why the hold stands: S-0146 waits until S-0136 moves to review, is cancelled, or is sent back.
+
+### 2026-12-23T03:44:32Z agent-S-0136 S-0136
+S-0136 shares `scripts/test.sh`, `system-flow.yaml`, `scripts/README.md`, `docs/contributors/index.md` with S-0146, split so:
+
+> S-0136's changes to these paths are complete and committed, and it is closing out for review: Ruby's sub-project and ruby-client tier, the clients/ruby arm of scripts/test.sh (bundle install and bundle exec rake in ruby:3.3.14 with GEM_HOME, BUNDLE_PATH, BUNDLE_FROZEN), and Ruby's words in scripts/README.md and docs/contributors/index.md. S-0136 makes no further change beyond keeping both sides when it rebases. S-0146 moves each tier into a script of its own. If S-0136 is accepted first, S-0146 moves the clients/ruby arm with the others. If S-0146 is accepted first, S-0136 puts its Ruby tier in S-0146's new shape on its rebase.
+
+The overlap between the two on them no longer holds (ADR-0134).
+
+### 2026-12-23T04:05:50Z bytepunx
+Closed: S-0136 was accepted

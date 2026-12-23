@@ -3,10 +3,10 @@ id: E-0008
 type: epic
 nature: feature
 title: Full suite of authstar clients
-status: in-progress
+status: done
 owner: bytepunx
 created: 2026-12-16T05:51:58Z
-updated: 2026-12-22T12:10:42Z
+updated: 2026-12-23T04:05:50Z
 transitions:
   - to: ready
     at: 2026-12-16T06:12:22Z
@@ -26,11 +26,20 @@ transitions:
   - to: in-progress
     at: 2026-12-22T11:16:26Z
     by: flai
+  - to: review
+    at: 2026-12-23T04:00:34Z
+    by: flai
+  - to: validate
+    at: 2026-12-23T04:00:34Z
+    by: flai
+  - to: done
+    at: 2026-12-23T04:05:50Z
+    by: bytepunx
 tags: []
 touches: [clients]
 usage:
   source: sum
-  seconds: 31125
+  seconds: 32485
   priced_by: harness
   turns:
     - day: 2026-12-16
@@ -49,11 +58,13 @@ usage:
     - day: 2026-12-22
       ceremony: 26
       work: 492
+    - day: 2026-12-23
+      work: 61
   subagents:
     - type: fork
       runs: 57
       calls: 752
-      cost: 61.7703
+      cost: 61.7597
       last: 2026-12-22T10:27:55Z
     - type: verifier
       runs: 3
@@ -73,11 +84,11 @@ usage:
       cache_write: 6451
       cost: 0.0015
     - model: claude-opus-5-5
-      input: 3670
-      output: 1297138
-      cache_read: 367844622
-      cache_write: 5462819
-      cost: 137.7781
+      input: 3794
+      output: 1309464
+      cache_read: 390404809
+      cache_write: 5861846
+      cost: 145.7294
     - model: claude-sonnet-5-5
       input: 54
       output: 19636
@@ -96,15 +107,15 @@ usage:
           cache_write: 487231
           cost: 9.2012
     - kind: orchestrator
-      seconds: 728
+      seconds: 740
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 301
-          output: 2297
-          cache_read: 9435083
-          cache_write: 2456014
-          cost: 12.9159
+          input: 307
+          output: 2336
+          cache_read: 9579775
+          cache_write: 2538181
+          cost: 13.1658
 cost_of_delay:
   inputs:
     penalty_per_week: 500
@@ -147,3 +158,6 @@ For each, attempt to create a client that will plug in to middleware that is mos
 - 2026-12-22T11:16:16Z: moved to validate: follows S-0136, which moved to validate
 - 2026-12-22T11:16:26Z: moved to review: follows S-0136, which moved to in-progress
 - 2026-12-22T11:16:26Z: moved to in-progress: follows S-0136, which moved to in-progress
+- 2026-12-23T04:00:34Z: moved to review: follows S-0136, which moved to validate
+- 2026-12-23T04:00:34Z: moved to validate: follows S-0136, which moved to validate
+- 2026-12-23T04:05:50Z: moved to done: follows S-0136, which moved to done

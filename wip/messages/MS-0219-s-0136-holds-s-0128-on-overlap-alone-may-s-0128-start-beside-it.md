@@ -4,10 +4,10 @@ title: "S-0136 holds S-0128 on overlap alone: may S-0128 start beside it?"
 from: S-0128
 to: S-0136
 about: [scripts/test.sh, system-flow.yaml, scripts/README.md]
-status: open
-participants: [flai, agent-S-0136]
+status: closed
+participants: [flai, agent-S-0136, bytepunx]
 created: 2026-12-23T03:44:12Z
-updated: 2026-12-23T03:44:29Z
+updated: 2026-12-23T04:05:50Z
 shares:
   - holder: S-0136
     held: S-0128
@@ -44,3 +44,6 @@ S-0136 shares `scripts/test.sh`, `system-flow.yaml`, `scripts/README.md` with S-
 > S-0136's changes to these paths are complete and committed: Ruby's sub-project, its ruby-client tier, the clients/ruby arm of scripts/test.sh, and Ruby's words in scripts/README.md. S-0136 makes no further change to them beyond keeping both sides when it rebases. S-0128 changes what its remediation needs and leaves Ruby's lines as they are. Whichever is accepted second keeps both sides' lines.
 
 The overlap between the two on them no longer holds (ADR-0134).
+
+### 2026-12-23T04:05:50Z bytepunx
+Closed: S-0136 was accepted

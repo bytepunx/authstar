@@ -4,10 +4,10 @@ title: "Plan for E-0008: a shared conformance suite, then TypeScript and Rust ga
 anchor:
   path: wip/kanban/epics/E-0008-full-suite-of-authstar-clients.md
   item: E-0008
-status: open
-participants: [planner-E-0008]
+status: resolved
+participants: [planner-E-0008, bytepunx]
 created: 2026-12-16T06:12:59Z
-updated: 2026-12-16T06:12:59Z
+updated: 2026-12-23T04:05:50Z
 ---
 
 # TH-0260 Plan for E-0008: a shared conformance suite, then TypeScript and Rust gaps, then Go, Python, Java, .NET, Ruby, and Elixir clients
@@ -74,3 +74,6 @@ The six new-language stories name S-0127 in `after`. Each reads three things S-0
 ## For you to confirm
 
 Confirm or change the package names in the table, and the choice to run every new tier in Docker. Nothing waits on either: a different answer changes words in the stories, not their tasks or layers.
+
+### 2026-12-23T04:05:50Z bytepunx
+Resolved: S-0136 was accepted

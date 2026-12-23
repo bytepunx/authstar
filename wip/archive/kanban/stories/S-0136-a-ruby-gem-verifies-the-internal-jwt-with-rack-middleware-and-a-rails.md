@@ -3,11 +3,11 @@ id: S-0136
 type: story
 nature: feature
 title: A Ruby gem verifies the internal JWT, with Rack middleware and a Rails integration, and publishes to RubyGems
-status: in-progress
+status: done
 parent: E-0008
 owner: bytepunx
 created: 2026-12-16T06:05:09Z
-updated: 2026-12-23T03:37:43Z
+updated: 2026-12-23T04:05:50Z
 transitions:
   - to: ready
     at: 2026-12-22T08:48:33Z
@@ -36,9 +36,18 @@ transitions:
   - to: in-progress
     at: 2026-12-23T03:37:43Z
     by: bytepunx
+  - to: review
+    at: 2026-12-23T04:00:24Z
+    by: agent-S-0136
+  - to: validate
+    at: 2026-12-23T04:00:34Z
+    by: flai
+  - to: done
+    at: 2026-12-23T04:05:50Z
+    by: bytepunx
 tags: [clients, ruby]
 topics: [jwt, documentation, release, ruby]
-touches: [clients/ruby, clients/ruby/authstar-client.gemspec, clients/ruby/Gemfile, clients/ruby/Gemfile.lock, clients/ruby/Rakefile, clients/ruby/lib/authstar/client.rb, clients/ruby/lib/authstar/client/version.rb, clients/ruby/lib/authstar/client/claims.rb, clients/ruby/lib/authstar/client/errors.rb, clients/ruby/lib/authstar/client/verifier.rb, clients/ruby/lib/authstar/client/static_keys.rb, clients/ruby/lib/authstar/client/jwks_keys.rb, clients/ruby/lib/authstar/client/per_tenant_keys.rb, clients/ruby/lib/authstar/client/rack.rb, clients/ruby/lib/authstar/client/rails.rb, clients/ruby/test/test_helper.rb, clients/ruby/test/verifier_test.rb, clients/ruby/test/conformance_test.rb, clients/ruby/test/jwks_keys_test.rb, clients/ruby/test/per_tenant_keys_test.rb, clients/ruby/test/rack_test.rb, clients/ruby/test/rails_test.rb, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-ruby.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, design/issues/I-0126-two-steps-of-the-ruby-gem-s-release-path-could-not-be-checked-whether-release.md, design/issues/summary.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md]
+touches: [clients/ruby, clients/ruby/authstar-client.gemspec, clients/ruby/Gemfile, clients/ruby/Gemfile.lock, clients/ruby/Rakefile, clients/ruby/lib/authstar/client.rb, clients/ruby/lib/authstar/client/version.rb, clients/ruby/lib/authstar/client/claims.rb, clients/ruby/lib/authstar/client/errors.rb, clients/ruby/lib/authstar/client/verifier.rb, clients/ruby/lib/authstar/client/static_keys.rb, clients/ruby/lib/authstar/client/jwks_keys.rb, clients/ruby/lib/authstar/client/per_tenant_keys.rb, clients/ruby/lib/authstar/client/rack.rb, clients/ruby/lib/authstar/client/rails.rb, clients/ruby/test/test_helper.rb, clients/ruby/test/verifier_test.rb, clients/ruby/test/conformance_test.rb, clients/ruby/test/jwks_keys_test.rb, clients/ruby/test/per_tenant_keys_test.rb, clients/ruby/test/rack_test.rb, clients/ruby/test/rails_test.rb, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/ci.yml", docs/contributors/index.md, clients/release-please-config.json, clients/.release-please-manifest.json, ".github/workflows/publish-ruby.yml", docs/operators/index.md, clients/README.md, docs/developers/index.md, design/tech/tech-stack.md, design/system/overview.md, design/issues/I-0126-two-steps-of-the-ruby-gem-s-release-path-could-not-be-checked-whether-release.md, design/issues/summary.md, design/issues/I-0099-a-story-s-worktree-starts-with-no-node-modules-so-its-close-out-stops-at-the.md, design/issues/I-0128-a-story-s-rebase-merge-handed-to-the-merger-was-left-unsettled-the-merger-s-run.md]
 after: [S-0127]
 agent:
   harness: claude-code
@@ -47,17 +56,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 3420
+  seconds: 4780
   priced_by: harness
   turns:
     - day: 2026-12-22
       ceremony: 5
       work: 85
+    - day: 2026-12-23
+      work: 61
   subagents:
     - type: fork
       runs: 7
       calls: 98
-      cost: 8.05
+      cost: 8.0394
       last: 2026-12-22T10:27:55Z
     - type: verifier
       runs: 1
@@ -77,11 +88,11 @@ usage:
       cache_write: 6451
       cost: 0.0015
     - model: claude-opus-5-5
-      input: 412
-      output: 150411
-      cache_read: 48059100
-      cache_write: 537980
-      cost: 16.2882
+      input: 536
+      output: 162737
+      cache_read: 70619287
+      cache_write: 937007
+      cost: 24.2395
     - model: claude-sonnet-5-5
       input: 14
       output: 4334
@@ -90,15 +101,15 @@ usage:
       cost: 0.2002
   strategic:
     - kind: orchestrator
-      seconds: 104
+      seconds: 116
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 40
-          output: 324
-          cache_read: 1195257
-          cache_write: 382219
-          cost: 1.7258
+          input: 46
+          output: 363
+          cache_read: 1339949
+          cache_write: 464386
+          cost: 1.9757
 cost_of_delay:
   value: 52.29
   by: planner-E-0008
@@ -177,3 +188,4 @@ Figures:
 - 2026-12-22T11:16:26Z: moved to in-progress: state job S-0136-20261222T111626Z on entering validate: the rebase stopped on conflicts in .github/workflows/ci.yml, docs/contributors/index.md, scripts/README.md and 2 more: the rebase of story/S-0136 onto main stopped on conflicts in .github/workflows/ci.yml, docs/contributors/index.md, scripts/README.md, scripts/test.sh, system-flow.yaml, which flai aborted, so the branch is as it was; its output is in /home/alex/git/bytepunx/authstar/.flai-cache/verify/jobs/S-0136.state.log
 - 2026-12-22T11:33:51Z: moved to in-progress: Failed rebase
 - 2026-12-23T03:37:43Z: moved to in-progress: failed rebase
+- 2026-12-23T04:00:34Z: moved to validate: approved by bytepunx at 2026-12-22T12:25:09Z; flai serve pulled it into the validating lane validate, first in approval order among the eligible, the lane then holding 1 of its limit of 1 (ADR-0394)

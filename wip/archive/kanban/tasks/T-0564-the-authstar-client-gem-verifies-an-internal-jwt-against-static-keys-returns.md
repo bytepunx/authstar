@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 54
-      output: 19584
-      cache_read: 6257491
-      cache_write: 70047
-      cost: 2.1208
+      input: 47
+      output: 14220
+      cache_read: 6170534
+      cache_write: 81873
+      cost: 2.118
 ---
 # T-0564 The authstar-client gem verifies an internal JWT against static keys, returns frozen claims, and passes every conformance vector
 

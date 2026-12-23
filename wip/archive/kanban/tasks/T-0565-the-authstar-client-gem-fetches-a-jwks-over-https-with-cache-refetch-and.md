@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 22
-      output: 7970
-      cache_read: 2546689
-      cache_write: 28508
-      cost: 0.8631
+      input: 19
+      output: 5787
+      cache_read: 2511299
+      cache_write: 33321
+      cost: 0.862
 ---
 # T-0565 The authstar-client gem fetches a JWKS over HTTPS with cache, refetch, and cooldown, and resolves each tenant's JWKS from its domain
 
