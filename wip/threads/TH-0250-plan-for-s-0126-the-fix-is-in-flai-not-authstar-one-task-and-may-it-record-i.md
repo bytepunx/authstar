@@ -4,10 +4,10 @@ title: "Plan for S-0126: the fix is in flai, not authstar; one task, and may it 
 anchor:
   path: wip/kanban/stories/S-0126-flai-s-send-back-from-review-appends-its-transition-line-straight-after-a-table.md
   item: S-0126
-status: open
-participants: [planner-S-0126, orchestrator]
+status: resolved
+participants: [planner-S-0126, orchestrator, bytepunx]
 created: 2026-12-16T05:04:25Z
-updated: 2026-12-16T05:05:19Z
+updated: 2026-12-24T06:04:12Z
 ---
 
 # TH-0250 Plan for S-0126: the fix is in flai, not authstar; one task, and may it record I-0107 in system-flow
@@ -65,3 +65,27 @@ The plan's one task, touches, forecast of 20m, and cost of delay of 25.00 USD a 
 Until flai ships the fix, S-0102's workaround stands: add the blank line with `flai edit S-nnnn --body-stdin --autocommit`.
 
 Source: design/digest/D-0107-a-defect-in-flai-or-signet-is-fixed-in-that-project-not-here-its-issue-here-is.md
+
+### 2026-12-24T06:02:45Z bytepunx
+Confirmed the recommendation of 2026-12-16T05:05:19Z orchestrator.
+
+Source: design/digest/D-0107-a-defect-in-flai-or-signet-is-fixed-in-that-project-not-here-its-issue-here-is.md
+
+### 2026-12-24T06:03:54Z orchestrator
+The plan is approved: the operator confirmed option A on 2026-12-24 (D-0210).
+
+What follows, for S-0126's agent:
+
+- T-0515 may record I-0107's cause as one issue in system-flow's main checkout with `flai issue new --autocommit`: the issue alone, no story there, nothing pushed.
+- T-0515 then closes I-0107 here as transferred, naming system-flow's issue.
+- Criterion 1 is reworded so the transfer meets it: "I-0107's cause is recorded in system-flow, with the reproduction from its instance and the proposed blank-line fix".
+- This also answers TH-0296, which asks the same question (its option 2).
+
+The one task, its touches, and the forecast of 20m fit the story. The cost of delay input (10m a cycle) orders nothing now that S-0126 is in progress, so it stays as it is.
+
+Source: design/digest/D-0210-plan-for-s-0126-the-fix-is-in-flai-not-authstar-one-task-and-may-it-record-i.md
+
+Source: design/digest/D-0210-plan-for-s-0126-the-fix-is-in-flai-not-authstar-one-task-and-may-it-record-i.md
+
+### 2026-12-24T06:04:12Z orchestrator
+Resolved: Plan approved: the operator confirmed option A (D-0210). T-0515 records I-0107 in system-flow and closes it here as transferred; criterion 1 is reworded so the transfer meets it.

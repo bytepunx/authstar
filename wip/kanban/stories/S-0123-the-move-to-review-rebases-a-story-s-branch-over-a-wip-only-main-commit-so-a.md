@@ -6,7 +6,7 @@ title: The move to review rebases a story's branch over a wip-only main commit, 
 status: in-progress
 owner: bytepunx
 created: 2026-12-16T00:37:30Z
-updated: 2026-12-22T12:49:28Z
+updated: 2026-12-24T06:04:42Z
 transitions:
   - to: ready
     at: 2026-12-22T12:47:24Z
@@ -90,7 +90,7 @@ This story remediates [I-0104](../../../design/issues/I-0104-the-move-to-review-
 - [ ] I-0104 is closed with `flai issue close I-0104 --reason` saying what fixed it
 
 ## Tasks
-- T-0507 Record I-0104's cause in flai and file the fix with system-flow
+- T-0507 Transfer I-0104 to system-flow as an issue there, and close it here as transferred
 - T-0508 Show that a deploy still counts after a rebase over a wip-only main commit, and close I-0104
 
 ## Notes

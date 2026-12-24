@@ -6,7 +6,7 @@ title: flai's send-back from review appends its transition line straight after a
 status: in-progress
 owner: bytepunx
 created: 2026-12-16T05:01:02Z
-updated: 2026-12-22T12:48:49Z
+updated: 2026-12-24T06:04:42Z
 transitions:
   - to: ready
     at: 2026-12-22T12:47:25Z
@@ -16,6 +16,7 @@ transitions:
     by: agent-S-0126
 blocked:
   - from: 2026-12-22T12:48:49Z
+    until: 2026-12-24T06:04:42Z
     reason: awaiting the operator on TH-0296
 tags: [workflow, upstream, markdown]
 topics: [review, workflow]
@@ -51,15 +52,15 @@ usage:
           cache_write: 119198
           cost: 3.0431
     - kind: orchestrator
-      seconds: 96
+      seconds: 153
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 32
-          output: 303
-          cache_read: 927909
-          cache_write: 202751
-          cost: 1.2232
+          input: 42
+          output: 372
+          cache_read: 1191892
+          cache_write: 286708
+          cost: 1.6067
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m

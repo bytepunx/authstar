@@ -3,14 +3,17 @@ id: T-0515
 type: task
 nature: remediation
 title: Record I-0107's cause in system-flow and close I-0107 as transferred
-status: ready
+status: in-progress
 parent: S-0126
 owner: bytepunx
 created: 2026-12-16T05:03:52Z
-updated: 2026-12-22T12:48:33Z
+updated: 2026-12-24T06:04:56Z
 transitions:
   - to: ready
     at: 2026-12-22T12:48:33Z
+    by: agent-S-0126
+  - to: in-progress
+    at: 2026-12-24T06:04:56Z
     by: agent-S-0126
 stream: S-0126
 tags: [workflow, upstream, markdown]

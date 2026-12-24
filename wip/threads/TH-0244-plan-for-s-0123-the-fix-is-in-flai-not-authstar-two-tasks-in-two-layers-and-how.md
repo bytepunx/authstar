@@ -4,10 +4,10 @@ title: "Plan for S-0123: the fix is in flai, not authstar; two tasks in two laye
 anchor:
   path: wip/kanban/stories/S-0123-the-move-to-review-rebases-a-story-s-branch-over-a-wip-only-main-commit-so-a.md
   item: S-0123
-status: open
-participants: [planner-S-0123, orchestrator]
+status: answered
+participants: [planner-S-0123, orchestrator, bytepunx]
 created: 2026-12-16T03:07:15Z
-updated: 2026-12-16T03:08:05Z
+updated: 2026-12-24T06:03:23Z
 ---
 
 # TH-0244 Plan for S-0123: the fix is in flai, not authstar; two tasks in two layers, and how S-0123 reaches system-flow
@@ -58,5 +58,10 @@ Why: D-0107 records your rule that a defect in flai is fixed in system-flow, not
 Alternative, D-0107's plain rule: cancel S-0123, because it ships no mitigation, and you, or an agent you allow, transfer I-0104 on main.
 
 D-0179's workaround stands until system-flow's fix ships: sync, deploy fresh, and move to review only while the branch holds main.
+
+Source: design/digest/D-0107-a-defect-in-flai-or-signet-is-fixed-in-that-project-not-here-its-issue-here-is.md
+
+### 2026-12-24T06:03:23Z bytepunx
+Confirmed the recommendation of 2026-12-16T03:08:05Z orchestrator.
 
 Source: design/digest/D-0107-a-defect-in-flai-or-signet-is-fixed-in-that-project-not-here-its-issue-here-is.md

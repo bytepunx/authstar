@@ -4,10 +4,10 @@ title: "S-0126 started with TH-0250 unanswered: may T-0515 record I-0107 in syst
 anchor:
   path: wip/kanban/stories/S-0126-flai-s-send-back-from-review-appends-its-transition-line-straight-after-a-table.md
   item: S-0126
-status: open
-participants: [agent-S-0126]
+status: answered
+participants: [agent-S-0126, bytepunx]
 created: 2026-12-22T12:48:30Z
-updated: 2026-12-22T12:48:30Z
+updated: 2026-12-24T06:04:41Z
 ---
 
 # TH-0296 S-0126 started with TH-0250 unanswered: may T-0515 record I-0107 in system-flow, and how does criterion 1 close?
@@ -34,3 +34,6 @@ The orchestrator moved S-0126 to ready on 2026-12-22, but TH-0250 has no answer 
 Until flai ships the fix, the workaround is the one S-0102 used: add the blank line with `flai edit S-nnnn --body-stdin --autocommit` (D-0184).
 
 For the operator alone: flai serve does not confirm a recommendation on this thread after orchestration.permissions.confirm_after.
+
+### 2026-12-24T06:04:41Z bytepunx
+transfer then cancel
